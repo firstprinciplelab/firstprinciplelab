@@ -1,0 +1,3072 @@
+
+
+================================================
+FILE PATH: ./universal/boot.js
+================================================
+
+'use strict';
+
+import { createUniversalViewRuntime } from './index.js';
+
+const existing = globalThis.RawNode?.view;
+export const runtime = existing?.start && existing?.scan
+  ? existing
+  : createUniversalViewRuntime(globalThis.RawNodeUniversalViewConfig || {});
+
+function start() {
+  runtime.start(globalThis.document).catch((error) => runtime.reportError(error, { phase: 'boot' }));
+}
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else queueMicrotask(start);
+}
+
+export default runtime;
+
+
+================================================
+FILE PATH: ./universal/runtime/HydrationMarkerScanner.js
+================================================
+
+'use strict';
+
+import { UniversalViewHydrationError } from '../errors/UniversalViewBrowserError.js';
+import { deepFreeze } from '../support/safe.js';
+
+function marker(data) {
+  const source = String(data || '').trim();
+  const match = source.match(/^(\/)?rv:([th]):(\d+)$/);
+  if (!match) return null;
+  return { close: !!match[1], kind: match[2], id: Number(match[3]) };
+}
+
+export class HydrationMarkerScanner {
+  constructor(options = {}) {
+    this.maxMarkers = Math.max(1, Number(options.maxMarkers) || 100_000);
+    this.strict = options.strict === true;
+    this.canMutate = typeof options.canMutate === 'function'
+      ? options.canMutate
+      : () => true;
+  }
+
+  scan(root) {
+    if (!root) throw new UniversalViewHydrationError('Hydration root is required.', { code: 'UNIVERSAL_VIEW_HYDRATION_ROOT_REQUIRED' });
+    const document = root.ownerDocument || (root.nodeType === 9 ? root : globalThis.document);
+    if (!document?.createTreeWalker) throw new UniversalViewHydrationError('DOM TreeWalker is unavailable.', { code: 'UNIVERSAL_VIEW_TREE_WALKER_UNAVAILABLE' });
+    const textParts = new Map();
+    const htmlParts = new Map();
+    const stack = [];
+    const mismatches = [];
+    let count = 0;
+    const walker = document.createTreeWalker(root, globalThis.NodeFilter?.SHOW_COMMENT ?? 128, null);
+
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const info = marker(node.data);
+      if (!info) continue;
+      count++;
+      if (count > this.maxMarkers) throw new UniversalViewHydrationError(`Hydration marker count exceeds ${this.maxMarkers}.`, { code: 'UNIVERSAL_VIEW_HYDRATION_MARKER_LIMIT' });
+      if (!info.close) {
+        stack.push({ ...info, node });
+        continue;
+      }
+      let index = -1;
+      for (let cursor = stack.length - 1; cursor >= 0; cursor--) {
+        if (stack[cursor].kind === info.kind && stack[cursor].id === info.id) { index = cursor; break; }
+      }
+      if (index === -1) {
+        mismatches.push({ code: 'UNIVERSAL_VIEW_MARKER_CLOSE_WITHOUT_OPEN', kind: info.kind, id: info.id });
+        continue;
+      }
+      const open = stack[index];
+      if (index !== stack.length - 1) mismatches.push({ code: 'UNIVERSAL_VIEW_MARKER_CROSSING_RANGE', kind: info.kind, id: info.id });
+      stack.splice(index);
+      if (info.kind === 't') {
+        if (textParts.has(info.id)) mismatches.push({ code: 'UNIVERSAL_VIEW_MARKER_DUPLICATE', kind: info.kind, id: info.id });
+        const text = this.ensureText(open.node, node, document);
+        if (text) textParts.set(info.id, text);
+        else mismatches.push({ code: 'UNIVERSAL_VIEW_MARKER_TEXT_NODE_MISSING', kind: info.kind, id: info.id });
+      } else {
+        if (htmlParts.has(info.id)) mismatches.push({ code: 'UNIVERSAL_VIEW_MARKER_DUPLICATE', kind: info.kind, id: info.id });
+        htmlParts.set(info.id, { start: open.node, end: node });
+      }
+    }
+    for (const open of stack) mismatches.push({ code: 'UNIVERSAL_VIEW_MARKER_OPEN_WITHOUT_CLOSE', kind: open.kind, id: open.id });
+    if (this.strict && mismatches.length) throw new UniversalViewHydrationError('Hydration marker mismatch detected.', { code: 'UNIVERSAL_VIEW_MARKER_MISMATCH', details: { mismatches } });
+    return deepFreeze({ textParts, htmlParts, mismatches, markers: count });
+  }
+
+  ensureText(start, end, document) {
+    let node = start.nextSibling;
+    while (node && node !== end) {
+      if (node.nodeType === 3) return node;
+      node = node.nextSibling;
+    }
+    if (!this.canMutate(start, end)) return null;
+    const text = document.createTextNode('');
+    end.parentNode?.insertBefore(text, end);
+    return text;
+  }
+}
+
+export default HydrationMarkerScanner;
+
+
+================================================
+FILE PATH: ./universal/runtime/CompanionRuntime.js
+================================================
+
+'use strict';
+
+import { UniversalViewHydrationError } from '../errors/UniversalViewBrowserError.js';
+import { emit, timeoutPromise } from '../support/safe.js';
+
+function mountFunction(module) {
+  return module?.mount
+    || module?.hydrate
+    || module?.activate
+    || module?.default?.mount
+    || module?.default?.hydrate
+    || module?.default?.activate
+    || module?.default
+    || module;
+}
+
+async function disposeValue(value) {
+  if (!value) return;
+  if (typeof value === 'function') return await value();
+  if (typeof value?.[Symbol.asyncDispose] === 'function') return await value[Symbol.asyncDispose]();
+  if (typeof value?.[Symbol.dispose] === 'function') return value[Symbol.dispose]();
+  for (const method of ['dispose', 'unmount', 'deactivate', 'close', 'destroy', 'stop']) {
+    if (typeof value?.[method] === 'function') return await value[method]();
+  }
+}
+
+export class CompanionRuntime {
+  constructor(options = {}) {
+    this.modulePolicy = options.modulePolicy;
+    this.timeoutMs = Number(options.timeoutMs) || 15_000;
+    this.records = new Map();
+    this.pending = new Map();
+    this.inflight = new Map();
+    this.metrics = {
+      mounted: 0,
+      failed: 0,
+      disposed: 0,
+      cancelled: 0,
+      deduped: 0,
+    };
+  }
+
+  async mountAll(root, declarations = [], context = {}) {
+    const mounted = [];
+    for (const declaration of declarations || []) {
+      const record = await this.mount(root, declaration, context);
+      if (record) mounted.push(record);
+    }
+    return mounted;
+  }
+
+  async mount(root, declaration, context = {}) {
+    const id = String(
+      declaration.id
+      || declaration.module
+      || `companion:${this.records.size + this.inflight.size}`,
+    );
+    const descriptorId = context.descriptor?.id || 'view';
+    const key = `${descriptorId}:${id}`;
+    if (this.records.has(key)) {
+      this.metrics.deduped++;
+      return this.records.get(key);
+    }
+    if (this.inflight.has(key)) {
+      this.metrics.deduped++;
+      return await this.inflight.get(key);
+    }
+
+    const operation = this._mount(
+      root,
+      declaration,
+      { ...context, descriptorId },
+      { id, key },
+    ).finally(() => {
+      this.inflight.delete(key);
+      this.pending.delete(key);
+    });
+    this.inflight.set(key, operation);
+    return await operation;
+  }
+
+  async _mount(root, declaration, context, identity) {
+    const { id, key } = identity;
+    const scope = context.scope?.child?.({
+      root,
+      descriptor: context.descriptor,
+      context: context.viewContext,
+    }) || context.scope;
+    scope?.activate?.();
+    const controller = new AbortController();
+    const pending = {
+      id,
+      key,
+      descriptorId: context.descriptorId,
+      scope,
+      controller,
+      cancelled: false,
+    };
+    this.pending.set(key, pending);
+    scope?.own?.(() => controller.abort(), {
+      label: `companion:${id}:abort`,
+    });
+
+    try {
+      const module = await this.modulePolicy.import(
+        declaration.module || declaration.specifier,
+        {
+          descriptorId: context.descriptorId,
+          companion: id,
+          signal: controller.signal,
+        },
+      );
+      if (pending.cancelled || controller.signal.aborted || scope?.signal?.aborted) {
+        return {
+          id,
+          key,
+          descriptorId: context.descriptorId,
+          declaration,
+          scope: null,
+          state: 'disposed',
+          mountCount: 0,
+          unmountCount: 0,
+        };
+      }
+      const mount = mountFunction(module);
+      if (typeof mount !== 'function') {
+        throw new UniversalViewHydrationError(
+          `Companion '${id}' does not export mount(), hydrate(), or activate().`,
+          { code: 'UNIVERSAL_VIEW_COMPANION_MOUNT_MISSING' },
+        );
+      }
+      const result = await timeoutPromise(
+        mount(root, {
+          ...context,
+          scope,
+          signal: controller.signal,
+          companion: declaration,
+          module,
+        }),
+        declaration.timeoutMs || this.timeoutMs,
+        {
+          controller,
+          code: 'UNIVERSAL_VIEW_COMPANION_TIMEOUT',
+          message: `Companion '${id}' timed out.`,
+        },
+      );
+      if (pending.cancelled || controller.signal.aborted || scope?.signal?.aborted) {
+        try { await disposeValue(result); } catch {}
+        return {
+          id,
+          key,
+          descriptorId: context.descriptorId,
+          declaration,
+          scope: null,
+          state: 'disposed',
+          mountCount: 0,
+          unmountCount: 0,
+        };
+      }
+      scope?.own?.(result, { label: `companion:${id}:cleanup` });
+      const record = {
+        id,
+        key,
+        descriptorId: context.descriptorId,
+        declaration,
+        module,
+        scope,
+        state: 'mounted',
+        mountCount: 1,
+        unmountCount: 0,
+      };
+      this.records.set(key, record);
+      this.metrics.mounted++;
+      emit(root, 'rawnode:view:companion:mounted', {
+        id,
+        descriptorId: context.descriptorId,
+      });
+      return record;
+    } catch (error) {
+      if (pending.cancelled || controller.signal.aborted || scope?.signal?.aborted) {
+        try { await scope?.dispose?.({ reason: error }); } catch {}
+        return {
+          id,
+          key,
+          descriptorId: context.descriptorId,
+          declaration,
+          scope: null,
+          state: 'disposed',
+          mountCount: 0,
+          unmountCount: 0,
+        };
+      }
+      this.metrics.failed++;
+      try { await scope?.dispose?.({ reason: error }); } catch {}
+      emit(root, 'rawnode:view:companion:error', {
+        id,
+        descriptorId: context.descriptorId,
+        error,
+      });
+      if (declaration.required !== false) throw error;
+      return {
+        id,
+        key,
+        descriptorId: context.descriptorId,
+        declaration,
+        scope: null,
+        state: 'failed',
+        error,
+        mountCount: 0,
+        unmountCount: 0,
+      };
+    }
+  }
+
+  async dispose(descriptorId = null) {
+    const disposed = [];
+    for (const [key, pending] of [...this.pending]) {
+      if (descriptorId && pending.descriptorId !== descriptorId) continue;
+      pending.cancelled = true;
+      this.metrics.cancelled++;
+      try { pending.controller.abort(); } catch {}
+      try { await pending.scope?.dispose?.(); } catch {}
+      this.pending.delete(key);
+      disposed.push({
+        id: pending.id,
+        descriptorId: pending.descriptorId,
+        state: 'disposed',
+        pending: true,
+      });
+    }
+    for (const [key, record] of [...this.records]) {
+      if (descriptorId && record.descriptorId !== descriptorId) continue;
+      try { await record.scope?.dispose?.(); } catch {}
+      record.state = 'disposed';
+      if (record.mountCount > record.unmountCount) record.unmountCount++;
+      this.metrics.disposed++;
+      this.records.delete(key);
+      disposed.push(record);
+    }
+    return disposed;
+  }
+
+  snapshot() {
+    return {
+      active: [...this.records.values()].map((record) => ({
+        id: record.id,
+        state: record.state,
+        descriptorId: record.descriptorId,
+        mountCount: record.mountCount,
+        unmountCount: record.unmountCount,
+      })),
+      pending: [...this.pending.values()].map((record) => ({
+        id: record.id,
+        descriptorId: record.descriptorId,
+        cancelled: record.cancelled,
+      })),
+      inflight: [...this.inflight.keys()],
+      metrics: { ...this.metrics },
+    };
+  }
+}
+
+export default CompanionRuntime;
+
+
+================================================
+FILE PATH: ./universal/runtime/BrowserCapabilityRegistry.js
+================================================
+
+'use strict';
+
+import { UniversalViewModuleError } from '../errors/UniversalViewBrowserError.js';
+import { deepFreeze } from '../support/safe.js';
+
+function globalPath(...names) {
+  return async () => {
+    for (const name of names) {
+      const value = name.split('.').reduce((current, part) => current?.[part], globalThis);
+      if (value) return value;
+    }
+    return null;
+  };
+}
+
+export class BrowserCapabilityRegistry {
+  constructor(options = {}) {
+    this.modulePolicy = options.modulePolicy || null;
+    this.entries = new Map();
+    this.values = new Map();
+    this.inflight = new Map();
+    this.closed = false;
+    this.frozen = false;
+    this.metrics = { resolves: 0, hits: 0, failures: 0 };
+    if (options.defaults !== false) this.registerDefaults();
+    for (const [name, definition] of Object.entries(options.capabilities || {})) this.register(name, definition, { replace: true });
+  }
+
+  registerDefaults() {
+    this.register('reactivity', { specifier: '#reactivity', required: true });
+    this.register('directives', { specifier: '#directives' });
+    this.register('resources', { specifier: '#resource' });
+    this.register('cache', { specifier: '#cache' });
+    this.register('persistence', { specifier: '#storage' });
+    this.register('cross-tab', { specifier: '#cache-observer' });
+    this.register('offline', { specifier: '#offline-queue' });
+    this.register('mvc', { specifier: '#mvc' });
+    this.register('realtime', { specifier: '#ws', construct: false });
+    this.register('live', { loader: globalPath('RawNode.live', 'rawnode.live', 'RawNodeLive') });
+    this.register('sdspa', { loader: globalPath('RawNode.sdspa', 'rawnode.sdspa', 'RawNodeSdspa') });
+    this.register('editor', { loader: globalPath('RawNode.editor', 'rawnode.editor', 'RawNodeEditor') });
+    this.register('islands', { value: true });
+    this.register('companions', { value: true });
+    return this;
+  }
+
+  register(name, definition, options = {}) {
+    if (this.closed) throw new UniversalViewModuleError('Capability registry is closed.', { code: 'UNIVERSAL_VIEW_CAPABILITY_REGISTRY_CLOSED' });
+    if (this.frozen) throw new UniversalViewModuleError('Capability registry is frozen.', { code: 'UNIVERSAL_VIEW_CAPABILITY_REGISTRY_FROZEN' });
+    const key = String(name || '').trim();
+    if (!key) throw new TypeError('Capability name is required.');
+    if (this.entries.has(key) && options.replace !== true) throw new Error(`Universal View capability already exists: ${key}.`);
+    const record = typeof definition === 'function'
+      ? { loader: definition }
+      : definition && typeof definition === 'object'
+        ? { ...definition }
+        : { value: definition };
+    if (record.specifier) this.modulePolicy?.authorize?.(record.specifier);
+    this.entries.set(key, Object.freeze({ owned: false, ...record }));
+    this.values.delete(key);
+    this.inflight.delete(key);
+    return this;
+  }
+
+  freeze() { this.frozen = true; return this; }
+
+  has(name) { return this.entries.has(String(name)); }
+  loaded(name) { return this.values.has(String(name)); }
+  get(name, fallback = null) { return this.values.get(String(name)) ?? fallback; }
+
+  async resolve(name, context = {}) {
+    if (this.closed) throw new UniversalViewModuleError('Capability registry is closed.', { code: 'UNIVERSAL_VIEW_CAPABILITY_REGISTRY_CLOSED' });
+    const key = String(name);
+    if (this.values.has(key)) { this.metrics.hits++; return this.values.get(key); }
+    if (this.inflight.has(key)) return await this.inflight.get(key);
+    const definition = this.entries.get(key);
+    if (!definition) throw new UniversalViewModuleError(`Universal View capability is not registered: ${key}.`, { code: 'UNIVERSAL_VIEW_CAPABILITY_UNREGISTERED', details: { capability: key } });
+    const operation = (async () => {
+      this.metrics.resolves++;
+      let value;
+      if (Object.prototype.hasOwnProperty.call(definition, 'value')) value = definition.value;
+      else if (typeof definition.loader === 'function') value = await definition.loader({ ...context, capability: key, registry: this });
+      else if (definition.specifier) {
+        if (!this.modulePolicy) throw new UniversalViewModuleError('Capability module policy is unavailable.', { code: 'UNIVERSAL_VIEW_MODULE_POLICY_MISSING' });
+        value = await this.modulePolicy.import(definition.specifier, { ...context, capability: key });
+      }
+      if (value == null && definition.required === true) throw new UniversalViewModuleError(`Required Universal View capability '${key}' is unavailable.`, { code: 'UNIVERSAL_VIEW_CAPABILITY_REQUIRED' });
+      this.values.set(key, value);
+      return value;
+    })().catch((error) => {
+      this.metrics.failures++;
+      throw error;
+    }).finally(() => this.inflight.delete(key));
+    this.inflight.set(key, operation);
+    return await operation;
+  }
+
+  async resolveMany(names = [], context = {}) {
+    const unique = [...new Set((names || []).map(String))];
+    const values = await Promise.all(unique.map((name) => this.resolve(name, context)));
+    return Object.fromEntries(unique.map((name, index) => [name, values[index]]));
+  }
+
+  snapshot() {
+    return deepFreeze({
+      closed: this.closed,
+      frozen: this.frozen,
+      registered: [...this.entries.keys()].sort(),
+      loaded: [...this.values.keys()].sort(),
+      inflight: [...this.inflight.keys()].sort(),
+      metrics: { ...this.metrics },
+    });
+  }
+
+  async close() {
+    if (this.closed) return;
+    this.closed = true;
+    const names = [...this.values.keys()].reverse();
+    for (const name of names) {
+      const definition = this.entries.get(name);
+      if (definition?.owned !== true) continue;
+      const value = this.values.get(name);
+      try {
+        if (typeof value?.[Symbol.asyncDispose] === 'function') await value[Symbol.asyncDispose]();
+        else if (typeof value?.dispose === 'function') await value.dispose();
+        else if (typeof value?.close === 'function') await value.close();
+      } catch {}
+    }
+    this.entries.clear();
+    this.values.clear();
+    this.inflight.clear();
+  }
+}
+
+export default BrowserCapabilityRegistry;
+
+
+================================================
+FILE PATH: ./universal/runtime/UniversalViewRuntime.js
+================================================
+
+'use strict';
+
+import {
+  UniversalViewBrowserError,
+  UniversalViewHydrationError,
+  UniversalViewStateError,
+} from '../errors/UniversalViewBrowserError.js';
+import {
+  deepFreeze,
+  emit,
+  parseBoundedJson,
+  sha256,
+  stableStringify,
+  utf8Bytes,
+} from '../support/safe.js';
+import {
+  installPageLifecycleGlobal,
+  installSdspaLifecycle,
+} from '../adapters/platform.js';
+import { BrowserCapabilityRegistry } from './BrowserCapabilityRegistry.js';
+import { CompanionRuntime } from './CompanionRuntime.js';
+import { DomOwnershipRegistry } from './DomOwnershipRegistry.js';
+import { HydrationScope } from './HydrationScope.js';
+import { IslandRuntime } from './IslandRuntime.js';
+import { ModulePolicy } from './ModulePolicy.js';
+import { createReactiveContext, hydrateBindings } from './hydrateBindings.js';
+
+const DESCRIPTOR_SELECTOR =
+  'script[type="application/json"][data-rn-universal-view]';
+const STATE_SELECTOR =
+  'script[type="application/json"][data-rn-universal-state]';
+const STRATEGIES = new Set([
+  'load',
+  'idle',
+  'visible',
+  'interaction',
+  'media',
+  'manual',
+  'never',
+]);
+
+function cssEscape(value) {
+  if (globalThis.CSS?.escape) return CSS.escape(String(value));
+  return String(value).replace(
+    /[^a-zA-Z0-9_-]/g,
+    (character) => `\\${character.codePointAt(0).toString(16)} `,
+  );
+}
+
+function descriptorWithoutIntegrity(descriptor) {
+  const copy = { ...descriptor };
+  delete copy.integrity;
+  return copy;
+}
+
+function descriptorProfile(options = {}) {
+  const name = String(options.profile || 'enterprise');
+  const strict = name === 'strict' || name === 'production';
+  return Object.freeze({
+    name,
+    strict,
+    strictMarkers: options.strictMarkers ?? strict,
+    strictModules: options.strictModules ?? strict,
+    requireDescriptorIntegrity:
+      options.requireDescriptorIntegrity ?? strict,
+    requireStateIntegrity: options.requireStateIntegrity ?? strict,
+    requireArtifactIntegrity: options.requireArtifactIntegrity ?? strict,
+    requireModuleAuthorization:
+      options.requireModuleAuthorization ?? strict,
+    hardReloadOnBuildMismatch:
+      options.hardReloadOnBuildMismatch ?? strict,
+    allowRawHtml: options.allowRawHtml ?? !strict,
+    observe: options.observe ?? !strict,
+    maxDescriptorBytes: Number(options.maxDescriptorBytes) || 256 * 1024,
+    maxStateBytes: Number(options.maxStateBytes) || 256 * 1024,
+    maxErrors: Number(options.maxErrors) || 256,
+  });
+}
+
+function rootFromContext(context, document) {
+  const candidate = context.root
+    || context.target
+    || context.element
+    || context.container
+    || context.navigation?.target
+    || document;
+  if (typeof candidate === 'string') {
+    try { return document?.querySelector?.(candidate) || document; }
+    catch { return document; }
+  }
+  return candidate || document;
+}
+
+function strategyOf(descriptor) {
+  const strategy = String(
+    descriptor.hydration?.strategy || 'load',
+  ).trim().toLowerCase();
+  if (!STRATEGIES.has(strategy)) {
+    throw new UniversalViewHydrationError(
+      `Unsupported Universal View hydration strategy '${strategy}'.`,
+      {
+        code: 'UNIVERSAL_VIEW_HYDRATION_STRATEGY_INVALID',
+        descriptorId: descriptor.id || null,
+        details: { strategy },
+      },
+    );
+  }
+  return strategy;
+}
+
+function replayEvent(event) {
+  try {
+    const options = { bubbles: true, cancelable: true, composed: true };
+    if (
+      typeof MouseEvent === 'function'
+      && event instanceof MouseEvent
+    ) {
+      return new MouseEvent(event.type, {
+        ...options,
+        clientX: event.clientX,
+        clientY: event.clientY,
+        button: event.button,
+        buttons: event.buttons,
+        ctrlKey: event.ctrlKey,
+        shiftKey: event.shiftKey,
+        altKey: event.altKey,
+        metaKey: event.metaKey,
+      });
+    }
+    if (
+      typeof KeyboardEvent === 'function'
+      && event instanceof KeyboardEvent
+    ) {
+      return new KeyboardEvent(event.type, {
+        ...options,
+        key: event.key,
+        code: event.code,
+        repeat: event.repeat,
+        ctrlKey: event.ctrlKey,
+        shiftKey: event.shiftKey,
+        altKey: event.altKey,
+        metaKey: event.metaKey,
+      });
+    }
+    return new Event(event.type, options);
+  } catch {
+    return null;
+  }
+}
+
+function descriptorModules(descriptor) {
+  return [
+    descriptor.artifacts?.dom?.module,
+    ...(descriptor.islands || []).map((item) => item.module),
+    ...(descriptor.companions || []).map((item) => item.module),
+  ].filter(Boolean);
+}
+
+export class UniversalViewRuntime {
+  constructor(options = {}) {
+    this.document = options.document || globalThis.document || null;
+    this.profile = descriptorProfile(options);
+    this.modulePolicy = options.modulePolicy || new ModulePolicy({
+      sameOrigin: options.sameOriginModules !== false,
+      allowAliases: options.allowModuleAliases !== false,
+      allowedPrefixes: options.allowedModulePrefixes,
+      allowedOrigins: options.allowedModuleOrigins,
+      loader: options.moduleLoader,
+      baseUrl: options.baseUrl || this.document?.baseURI,
+      requireAuthorization: this.profile.requireModuleAuthorization,
+    });
+    this.capabilities = options.capabilities
+      instanceof BrowserCapabilityRegistry
+      ? options.capabilities
+      : new BrowserCapabilityRegistry({
+          modulePolicy: this.modulePolicy,
+          capabilities: options.capabilityLoaders,
+        });
+    this.ownership = options.ownership
+      || new DomOwnershipRegistry(options.ownershipOptions);
+    this.islands = options.islands || new IslandRuntime({
+      modulePolicy: this.modulePolicy,
+      ownership: this.ownership,
+      timeoutMs: options.islandTimeoutMs,
+      maxPropsBytes: options.maxIslandPropsBytes,
+      strictModules: this.profile.strictModules,
+      requireDeclared: this.profile.strictModules,
+      logger: options.logger,
+    });
+    this.companions = options.companions || new CompanionRuntime({
+      modulePolicy: this.modulePolicy,
+      timeoutMs: options.companionTimeoutMs,
+    });
+    this.logger = options.logger || console;
+    this.trustedTypesPolicy = options.trustedTypesPolicy || null;
+    this.buildId = options.buildId || null;
+    this.scopes = new Map();
+    this.pending = new Map();
+    this.operations = new Map();
+    this.rootScopes = new WeakMap();
+    this.rootScope = new HydrationScope({
+      id: 'rawnode-universal-view-runtime',
+      root: this.document,
+      context: Object.create(null),
+    }).activate();
+    this.started = false;
+    this.closed = false;
+    this.observer = null;
+    this.metrics = {
+      descriptors: 0,
+      scheduled: 0,
+      hydrated: 0,
+      skipped: 0,
+      mismatches: 0,
+      disposed: 0,
+      failures: 0,
+    };
+    this.errors = [];
+    this._installGlobal = options.exposeGlobal !== false;
+    this._installSdspa = options.sdspa !== false;
+  }
+
+  async start(root = this.document) {
+    if (this.closed) {
+      throw new UniversalViewBrowserError(
+        'Universal View runtime is closed.',
+        { code: 'UNIVERSAL_VIEW_RUNTIME_CLOSED' },
+      );
+    }
+    if (!this.started) {
+      this.started = true;
+      if (this._installGlobal) {
+        this.rootScope.own(installPageLifecycleGlobal(this), {
+          label: 'global',
+        });
+      }
+      if (this._installSdspa) {
+        this.rootScope.own(
+          installSdspaLifecycle(this, { document: this.document }),
+          { label: 'sdspa-lifecycle' },
+        );
+      }
+      if (
+        this.profile.observe
+        && typeof MutationObserver === 'function'
+        && this.document?.documentElement
+      ) {
+        this.observer = new MutationObserver((mutations) => {
+          for (const mutation of mutations) {
+            for (const node of mutation.addedNodes || []) {
+              if (node.nodeType !== 1) continue;
+              if (
+                node.matches?.(DESCRIPTOR_SELECTOR)
+                || node.querySelector?.(DESCRIPTOR_SELECTOR)
+              ) {
+                void this.scan(node.parentElement || node).catch((error) => {
+                  this.reportError(error, { phase: 'observer' });
+                });
+              }
+            }
+          }
+        });
+        this.observer.observe(this.document.documentElement, {
+          childList: true,
+          subtree: true,
+        });
+        this.rootScope.own(this.observer, {
+          label: 'descriptor-observer',
+        });
+      }
+      if (this.profile.strict) this.capabilities.freeze();
+    }
+    await this.scan(root);
+    emit(this.document, 'rawnode:view:runtime:started', {
+      snapshot: this.snapshot(),
+    });
+    return this;
+  }
+
+  async scan(root = this.document) {
+    if (!root?.querySelectorAll && !root?.matches) return [];
+    const scripts = [];
+    if (root.matches?.(DESCRIPTOR_SELECTOR)) scripts.push(root);
+    scripts.push(...(root.querySelectorAll?.(DESCRIPTOR_SELECTOR) || []));
+    const output = [];
+    for (const script of scripts) {
+      const id = script.getAttribute('data-rn-universal-view');
+      if (
+        id
+        && (
+          this.scopes.has(id)
+          || this.pending.has(id)
+          || this.operations.has(id)
+        )
+      ) continue;
+      try {
+        output.push(await this.hydrateScript(script));
+      } catch (error) {
+        this.reportError(error, { phase: 'scan', descriptorId: id });
+        if (this.profile.strict) throw error;
+      }
+    }
+    return output;
+  }
+
+  async hydrateScript(script, options = {}) {
+    const descriptor = this.parseDescriptor(script);
+    this.metrics.descriptors++;
+    await this.verifyDescriptor(descriptor);
+    const root = this.findRoot(descriptor, script);
+    if (!root) {
+      throw new UniversalViewHydrationError(
+        `Universal View root not found for '${descriptor.id}'.`,
+        {
+          code: 'UNIVERSAL_VIEW_ROOT_NOT_FOUND',
+          descriptorId: descriptor.id,
+          details: { rootSelector: descriptor.rootSelector },
+        },
+      );
+    }
+
+    const existingOwner = this.ownership.ownerOf(root);
+    if (existingOwner && existingOwner.owner !== 'view') {
+      const error = new UniversalViewHydrationError(
+        `Universal View cannot own a ${existingOwner.owner} DOM boundary.`,
+        {
+          code: 'UNIVERSAL_VIEW_DOM_OWNER_CONFLICT',
+          descriptorId: descriptor.id,
+          details: { owner: existingOwner.owner },
+        },
+      );
+      if (this.profile.strict) throw error;
+      this.metrics.skipped++;
+      emit(root, 'rawnode:view:skipped-owner', {
+        descriptorId: descriptor.id,
+        owner: existingOwner.owner,
+      });
+      return { descriptor, root, skipped: true, error };
+    }
+
+    const strategy = strategyOf(descriptor);
+    if (
+      descriptor.hydration?.enabled === false
+      || strategy === 'never'
+    ) {
+      this.metrics.skipped++;
+      return { descriptor, root, skipped: true };
+    }
+
+    await this.verifyBuild(descriptor);
+    this.authorizeDescriptorModules(descriptor);
+    if (strategy !== 'load' && options.force !== true) {
+      return this.scheduleHydration(script, descriptor, root, strategy);
+    }
+    return await this.hydrateDescriptor(script, descriptor, root);
+  }
+
+  authorizeDescriptorModules(descriptor) {
+    const modules = descriptorModules(descriptor);
+    this.modulePolicy.authorizeMany(modules);
+    if (
+      this.profile.requireArtifactIntegrity
+      && descriptor.artifacts?.dom?.module
+      && !descriptor.artifacts?.dom?.sha256
+    ) {
+      throw new UniversalViewHydrationError(
+        'The Universal View DOM artifact lacks required integrity metadata.',
+        {
+          code: 'UNIVERSAL_VIEW_DOM_ARTIFACT_HASH_REQUIRED',
+          descriptorId: descriptor.id,
+          details: { module: descriptor.artifacts.dom.module },
+        },
+      );
+    }
+    return modules;
+  }
+
+  scheduleHydration(script, descriptor, root, strategy) {
+    if (this.pending.has(descriptor.id)) {
+      return this.pending.get(descriptor.id);
+    }
+    const scope = new HydrationScope({
+      id: `${descriptor.id}:schedule`,
+      root,
+      descriptor,
+      parent: this.rootScope,
+    }).activate();
+    const record = {
+      id: descriptor.id,
+      descriptor,
+      root,
+      script,
+      strategy,
+      state: 'scheduled',
+      scope,
+      trigger: null,
+      promise: null,
+    };
+    this.pending.set(descriptor.id, record);
+    this.metrics.scheduled++;
+    root.setAttribute?.('data-rn-view-hydration', 'scheduled');
+
+    const run = async (event = null) => {
+      if (record.state !== 'scheduled' || this.closed) {
+        return record.promise;
+      }
+      record.state = 'running';
+      record.trigger?.();
+      record.trigger = null;
+      await scope.dispose().catch(() => {});
+      record.promise = this.hydrateDescriptor(
+        script,
+        descriptor,
+        root,
+        { triggerEvent: event },
+      );
+      try { return await record.promise; }
+      finally { this.pending.delete(descriptor.id); }
+    };
+    record.run = run;
+
+    if (strategy === 'manual') return record;
+    if (strategy === 'idle') {
+      if (typeof requestIdleCallback === 'function') {
+        const id = requestIdleCallback(() => void run(), {
+          timeout: descriptor.hydration?.timeoutMs || 2_000,
+        });
+        record.trigger = () => globalThis.cancelIdleCallback?.(id);
+      } else {
+        const id = setTimeout(() => void run(), 0);
+        record.trigger = () => clearTimeout(id);
+      }
+      scope.own(() => record.trigger?.(), { label: 'scheduled-idle' });
+      return record;
+    }
+    if (strategy === 'visible') {
+      if (typeof IntersectionObserver !== 'function') {
+        queueMicrotask(() => void run());
+        return record;
+      }
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        void run();
+      }, { rootMargin: descriptor.hydration?.rootMargin || '128px' });
+      observer.observe(root);
+      record.trigger = () => observer.disconnect();
+      scope.own(observer, { label: 'scheduled-visible' });
+      return record;
+    }
+    if (strategy === 'media') {
+      const query = descriptor.hydration?.media
+        || root.getAttribute?.('data-rn-view-media');
+      if (!query || typeof matchMedia !== 'function') {
+        queueMicrotask(() => void run());
+        return record;
+      }
+      const media = matchMedia(query);
+      const listener = () => {
+        if (!media.matches) return;
+        media.removeEventListener?.('change', listener);
+        media.removeListener?.(listener);
+        void run();
+      };
+      media.addEventListener?.('change', listener);
+      if (!media.addEventListener) media.addListener?.(listener);
+      record.trigger = () => {
+        media.removeEventListener?.('change', listener);
+        media.removeListener?.(listener);
+      };
+      scope.own(record.trigger, { label: 'scheduled-media' });
+      listener();
+      return record;
+    }
+    if (strategy === 'interaction') {
+      const types = descriptor.hydration?.events
+        || ['click', 'focusin', 'input', 'pointerenter'];
+      const listener = (event) => {
+        for (const type of types) root.removeEventListener(type, listener, true);
+        try {
+          event.preventDefault?.();
+          event.stopImmediatePropagation?.();
+        } catch {}
+        void run(event).then(() => {
+          const replay = replayEvent(event);
+          if (replay && event.target?.dispatchEvent) {
+            event.target.dispatchEvent(replay);
+          }
+        }).catch((error) => this.reportError(error, {
+          phase: 'interaction-hydration',
+          descriptorId: descriptor.id,
+        }));
+      };
+      for (const type of types) root.addEventListener(type, listener, true);
+      record.trigger = () => {
+        for (const type of types) root.removeEventListener(type, listener, true);
+      };
+      scope.own(record.trigger, { label: 'scheduled-interaction' });
+      return record;
+    }
+    queueMicrotask(() => void run());
+    return record;
+  }
+
+  async hydrate(id) {
+    const record = this.pending.get(String(id));
+    if (!record) return this.scopes.get(String(id)) || null;
+    return await record.run();
+  }
+
+  async hydrateDescriptor(script, descriptor, root, options = {}) {
+    if (this.operations.has(descriptor.id)) {
+      return await this.operations.get(descriptor.id);
+    }
+    const operation = this._hydrateDescriptor(
+      script,
+      descriptor,
+      root,
+      options,
+    ).finally(() => this.operations.delete(descriptor.id));
+    this.operations.set(descriptor.id, operation);
+    return await operation;
+  }
+
+  async _hydrateDescriptor(script, descriptor, root, options = {}) {
+    if (this.scopes.has(descriptor.id)) {
+      return {
+        descriptor,
+        root,
+        scope: this.scopes.get(descriptor.id),
+        deduped: true,
+      };
+    }
+
+    const scope = new HydrationScope({
+      id: descriptor.id,
+      root,
+      descriptor,
+      context: Object.create(null),
+      parent: this.rootScope,
+    });
+    this.scopes.set(descriptor.id, scope);
+    this.rootScopes.set(root, scope);
+    this.ownership.claim(root, 'view', { descriptorId: descriptor.id });
+    scope.own(() => this.ownership.release(root, 'view'), {
+      label: 'dom-ownership',
+    });
+    scope.own(() => {
+      this.scopes.delete(descriptor.id);
+      this.rootScopes.delete(root);
+    }, { label: 'runtime-index' });
+
+    const assertHydrationActive = () => {
+      if (!scope.signal.aborted) return;
+      throw new UniversalViewHydrationError(
+        `Universal View '${descriptor.id}' hydration was cancelled.`,
+        {
+          code: 'UNIVERSAL_VIEW_HYDRATION_ABORTED',
+          descriptorId: descriptor.id,
+          details: { reason: scope.signal.reason?.message || null },
+        },
+      );
+    };
+
+    try {
+      scope.state = 'hydrating';
+      root.setAttribute?.('data-rn-view-hydration', 'hydrating');
+      const state = await this.readState(
+        descriptor,
+        script.ownerDocument || this.document,
+      );
+      assertHydrationActive();
+      const capabilities = await this.capabilities.resolveMany(
+        descriptor.capabilities || [],
+        {
+          descriptorId: descriptor.id,
+          descriptor,
+          root,
+          signal: scope.signal,
+        },
+      );
+      assertHydrationActive();
+      const Reactive = capabilities.reactivity
+        || this.capabilities.get('reactivity');
+      const viewContext = createReactiveContext(state, Reactive, {
+        $descriptor: descriptor,
+        $capabilities: this.capabilities,
+        $runtime: this,
+        $root: root,
+        $live: capabilities.live || null,
+        $sdspa: capabilities.sdspa || null,
+        $editor: capabilities.editor || null,
+        $resources: Object.create(null),
+      });
+      scope.context = viewContext;
+      emit(root, 'rawnode:view:hydrating', { descriptor, state });
+      let bindingReport = null;
+      const domModule = descriptor.artifacts?.dom?.module;
+      let bindings = null;
+      if (domModule) {
+        const module = await this.modulePolicy.import(domModule, {
+          descriptorId: descriptor.id,
+          descriptor,
+          root,
+          signal: scope.signal,
+          artifact: 'dom',
+        });
+        assertHydrationActive();
+        bindings = module.bindings
+          || module.default?.bindings
+          || module.default
+          || module;
+      }
+      if (bindings || capabilities.directives) {
+        bindingReport = hydrateBindings(
+          root,
+          bindings || {},
+          viewContext,
+          {
+            scope,
+            Reactive,
+            directives: capabilities.directives || null,
+            ownership: this.ownership,
+            strictMarkers: this.profile.strictMarkers,
+            allowRawHtml: this.profile.allowRawHtml,
+            trustedTypesPolicy: this.trustedTypesPolicy,
+          },
+        );
+        if (bindingReport.mismatches?.length) {
+          this.handleMismatch(
+            descriptor,
+            root,
+            bindingReport.mismatches,
+          );
+        }
+      }
+      if ((descriptor.islands || []).length) {
+        const records = this.islands.scan(
+          root,
+          descriptor.islands,
+          {
+            descriptor,
+            scope,
+            viewContext,
+            capabilities,
+            runtime: this,
+          },
+        );
+        await this.islands.settleInitial(records);
+        assertHydrationActive();
+      }
+      if ((descriptor.companions || []).length) {
+        await this.companions.mountAll(
+          root,
+          descriptor.companions,
+          {
+            descriptor,
+            scope,
+            viewContext,
+            capabilities,
+            runtime: this,
+            triggerEvent: options.triggerEvent || null,
+          },
+        );
+        assertHydrationActive();
+      }
+      assertHydrationActive();
+      scope.activate();
+      root.setAttribute?.('data-rn-view-hydration', 'hydrated');
+      this.metrics.hydrated++;
+      emit(root, 'rawnode:view:hydrated', {
+        descriptor,
+        scope: scope.snapshot(),
+        bindings: bindingReport,
+      });
+      return {
+        descriptor,
+        root,
+        scope,
+        state,
+        capabilities,
+        bindings: bindingReport,
+      };
+    } catch (error) {
+      const cancelled = scope.signal.aborted
+        || error?.code === 'UNIVERSAL_VIEW_HYDRATION_ABORTED';
+      if (!cancelled) this.metrics.failures++;
+      root.setAttribute?.(
+        'data-rn-view-hydration',
+        cancelled ? 'disposed' : 'failed',
+      );
+      await scope.dispose({ reason: error }).catch(() => {});
+      if (cancelled) {
+        return {
+          descriptor,
+          root,
+          scope,
+          cancelled: true,
+          error,
+        };
+      }
+      throw new UniversalViewHydrationError(
+        `Universal View '${descriptor.id}' failed to hydrate.`,
+        {
+          cause: error,
+          code: error?.code || 'UNIVERSAL_VIEW_HYDRATION_FAILED',
+          descriptorId: descriptor.id,
+        },
+      );
+    }
+  }
+
+  parseDescriptor(script) {
+    try {
+      return deepFreeze(parseBoundedJson(
+        script.textContent || '{}',
+        {
+          maxBytes: this.profile.maxDescriptorBytes,
+          maxDepth: 32,
+          maxKeys: 10_000,
+          maxArrayItems: 10_000,
+        },
+      ));
+    } catch (cause) {
+      throw new UniversalViewStateError(
+        'Universal View descriptor JSON is invalid.',
+        {
+          cause,
+          code: cause?.code || 'UNIVERSAL_VIEW_DESCRIPTOR_JSON',
+          descriptorId: script.getAttribute(
+            'data-rn-universal-view',
+          ),
+        },
+      );
+    }
+  }
+
+  async verifyDescriptor(descriptor) {
+    if (!descriptor?.id || !descriptor?.view) {
+      throw new UniversalViewStateError(
+        'Universal View descriptor requires id and view.',
+        { code: 'UNIVERSAL_VIEW_DESCRIPTOR_INVALID' },
+      );
+    }
+    const expected = descriptor.integrity?.descriptor;
+    if (!expected) {
+      if (this.profile.requireDescriptorIntegrity) {
+        throw new UniversalViewStateError(
+          'Universal View descriptor integrity is required.',
+          {
+            code: 'UNIVERSAL_VIEW_DESCRIPTOR_HASH_REQUIRED',
+            descriptorId: descriptor.id,
+          },
+        );
+      }
+      return true;
+    }
+    const actual = await sha256(stableStringify(
+      descriptorWithoutIntegrity(descriptor),
+    ));
+    if (!actual && this.profile.requireDescriptorIntegrity) {
+      throw new UniversalViewStateError(
+        'Web Crypto is required to verify Universal View descriptor integrity.',
+        {
+          code: 'UNIVERSAL_VIEW_CRYPTO_UNAVAILABLE',
+          descriptorId: descriptor.id,
+        },
+      );
+    }
+    if (actual && actual !== expected) {
+      throw new UniversalViewStateError(
+        'Universal View descriptor integrity verification failed.',
+        {
+          code: 'UNIVERSAL_VIEW_DESCRIPTOR_HASH_MISMATCH',
+          descriptorId: descriptor.id,
+          details: { expected, actual },
+        },
+      );
+    }
+    return true;
+  }
+
+  async readState(descriptor, document) {
+    const id = descriptor.publicState?.id || descriptor.id;
+    const script = document?.querySelector?.(
+      `${STATE_SELECTOR}[data-rn-universal-state="${cssEscape(id)}"]`,
+    );
+    if (!script) {
+      if (descriptor.publicState?.bytes > 0) {
+        throw new UniversalViewStateError(
+          `Public state script is missing for '${id}'.`,
+          {
+            code: 'UNIVERSAL_VIEW_STATE_SCRIPT_MISSING',
+            descriptorId: descriptor.id,
+          },
+        );
+      }
+      return Object.create(null);
+    }
+    const source = script.textContent || '{}';
+    if (utf8Bytes(source) > this.profile.maxStateBytes * 2) {
+      throw new UniversalViewStateError(
+        'Encoded public state exceeds the browser input budget.',
+        {
+          code: 'UNIVERSAL_VIEW_STATE_SOURCE_BYTES',
+          descriptorId: descriptor.id,
+        },
+      );
+    }
+
+    let state;
+    try {
+      state = parseBoundedJson(source, {
+        maxBytes: this.profile.maxStateBytes * 2,
+        maxDepth: 24,
+        maxKeys: 4_096,
+        maxArrayItems: 20_000,
+        maxStringBytes: 128 * 1024,
+      });
+    } catch (cause) {
+      throw new UniversalViewStateError(
+        'Public state JSON is invalid.',
+        {
+          cause,
+          code: cause?.code || 'UNIVERSAL_VIEW_STATE_JSON',
+          descriptorId: descriptor.id,
+        },
+      );
+    }
+    const canonical = stableStringify(state);
+    const actualBytes = utf8Bytes(canonical);
+    if (actualBytes > this.profile.maxStateBytes) {
+      throw new UniversalViewStateError(
+        'Public state exceeds the browser state budget.',
+        {
+          code: 'UNIVERSAL_VIEW_STATE_BYTES',
+          descriptorId: descriptor.id,
+          details: {
+            bytes: actualBytes,
+            maxBytes: this.profile.maxStateBytes,
+          },
+        },
+      );
+    }
+    const declaredBytes = Number(descriptor.publicState?.bytes) || 0;
+    if (declaredBytes && declaredBytes !== actualBytes) {
+      throw new UniversalViewStateError(
+        'Public state byte identity does not match the descriptor.',
+        {
+          code: 'UNIVERSAL_VIEW_STATE_SIZE_MISMATCH',
+          descriptorId: descriptor.id,
+          details: { expected: declaredBytes, actual: actualBytes },
+        },
+      );
+    }
+    const expected = descriptor.publicState?.sha256
+      || script.getAttribute('data-rn-state-sha256');
+    if (expected) {
+      const actual = await sha256(canonical);
+      if (!actual && this.profile.requireStateIntegrity) {
+        throw new UniversalViewStateError(
+          'Web Crypto is required to verify public state integrity.',
+          {
+            code: 'UNIVERSAL_VIEW_CRYPTO_UNAVAILABLE',
+            descriptorId: descriptor.id,
+          },
+        );
+      }
+      if (actual && actual !== expected) {
+        throw new UniversalViewStateError(
+          'Public state integrity verification failed.',
+          {
+            code: 'UNIVERSAL_VIEW_STATE_HASH_MISMATCH',
+            descriptorId: descriptor.id,
+            details: { expected, actual },
+          },
+        );
+      }
+    } else if (this.profile.requireStateIntegrity) {
+      throw new UniversalViewStateError(
+        'Public state integrity is required.',
+        {
+          code: 'UNIVERSAL_VIEW_STATE_HASH_REQUIRED',
+          descriptorId: descriptor.id,
+        },
+      );
+    }
+    return state;
+  }
+
+  findRoot(descriptor, script) {
+    const document = script.ownerDocument || this.document;
+    if (descriptor.rootSelector) {
+      try { return document.querySelector(descriptor.rootSelector); }
+      catch (cause) {
+        throw new UniversalViewHydrationError(
+          `Invalid Universal View root selector '${descriptor.rootSelector}'.`,
+          {
+            cause,
+            code: 'UNIVERSAL_VIEW_ROOT_SELECTOR_INVALID',
+            descriptorId: descriptor.id,
+          },
+        );
+      }
+    }
+    return document.querySelector(
+      `[data-rn-view-id="${cssEscape(descriptor.id)}"]`,
+    ) || document.body || document.documentElement;
+  }
+
+  async verifyBuild(descriptor) {
+    const current = this.buildId
+      || this.document?.documentElement?.getAttribute?.('data-rn-build')
+      || null;
+    if (!current || !descriptor.buildId || current === descriptor.buildId) {
+      return true;
+    }
+    emit(this.document, 'rawnode:view:build-mismatch', {
+      expected: current,
+      actual: descriptor.buildId,
+      descriptorId: descriptor.id,
+    });
+    if (
+      this.profile.hardReloadOnBuildMismatch
+      && typeof globalThis.location?.reload === 'function'
+    ) {
+      globalThis.location.reload();
+    }
+    throw new UniversalViewHydrationError(
+      'Universal View build identity mismatch.',
+      {
+        code: 'UNIVERSAL_VIEW_BUILD_MISMATCH',
+        descriptorId: descriptor.id,
+        details: { expected: current, actual: descriptor.buildId },
+      },
+    );
+  }
+
+  handleMismatch(descriptor, root, mismatches) {
+    this.metrics.mismatches += mismatches.length;
+    const policy = descriptor.hydration?.mismatch || 'recover-boundary';
+    emit(root, 'rawnode:view:hydration-mismatch', {
+      descriptorId: descriptor.id,
+      policy,
+      mismatches,
+    });
+    if (
+      policy === 'reload'
+      && typeof globalThis.location?.reload === 'function'
+    ) {
+      globalThis.location.reload();
+    }
+    if (
+      policy === 'throw'
+      || (this.profile.strict && policy !== 'warn')
+    ) {
+      throw new UniversalViewHydrationError(
+        'Universal View hydration markers do not match SSR output.',
+        {
+          code: 'UNIVERSAL_VIEW_HYDRATION_MISMATCH',
+          descriptorId: descriptor.id,
+          details: { policy, mismatches },
+        },
+      );
+    }
+  }
+
+  async activatePage(context = {}) {
+    const root = rootFromContext(context, this.document);
+    return await this.scan(root);
+  }
+
+  async deactivatePage(context = {}) {
+    const root = rootFromContext(context, this.document);
+    const disposed = [];
+
+    for (const [id, record] of [...this.pending]) {
+      if (
+        root
+        && record.root !== root
+        && !root.contains?.(record.root)
+        && !record.root?.contains?.(root)
+      ) continue;
+      record.state = 'cancelled';
+      record.trigger?.();
+      await record.scope?.dispose?.().catch(() => {});
+      this.pending.delete(id);
+      disposed.push({ id, pending: true });
+    }
+
+    for (const [id, scope] of [...this.scopes]) {
+      if (
+        root
+        && scope.root !== root
+        && !root.contains?.(scope.root)
+        && !scope.root?.contains?.(root)
+      ) continue;
+      await this.islands.dispose(scope.root);
+      await this.companions.dispose(id);
+      disposed.push(await scope.dispose({
+        reason: Object.assign(
+          new Error('SDSPA page deactivated.'),
+          { code: 'UNIVERSAL_VIEW_PAGE_DEACTIVATED' },
+        ),
+      }));
+      this.metrics.disposed++;
+    }
+    return disposed;
+  }
+
+  async dispose(target = null) {
+    if (!target) return await this.deactivatePage({ root: this.document });
+    if (typeof target === 'string') {
+      const pending = this.pending.get(target);
+      if (pending) {
+        pending.state = 'cancelled';
+        pending.trigger?.();
+        await pending.scope?.dispose?.().catch(() => {});
+        this.pending.delete(target);
+        return { id: target, pending: true, disposed: true };
+      }
+      const scope = this.scopes.get(target);
+      if (!scope) return null;
+      await this.islands.dispose(scope.root);
+      await this.companions.dispose(target);
+      this.metrics.disposed++;
+      return await scope.dispose();
+    }
+    const scope = this.rootScopes.get(target);
+    if (!scope) return null;
+    return await this.dispose(scope.id);
+  }
+
+  reportError(error, context = {}) {
+    const normalized = error instanceof Error
+      ? error
+      : new UniversalViewBrowserError(String(error));
+    this.errors.push({
+      at: Date.now(),
+      code: normalized.code || null,
+      message: normalized.message,
+      phase: context.phase || null,
+      descriptorId: context.descriptorId || normalized.descriptorId || null,
+    });
+    if (this.errors.length > this.profile.maxErrors) {
+      this.errors.splice(0, this.errors.length - this.profile.maxErrors);
+    }
+    this.logger?.error?.(
+      '[rawnode-universal-view]',
+      normalized,
+      context,
+    );
+    emit(this.document, 'rawnode:view:error', {
+      error: normalized,
+      context,
+    });
+    return normalized;
+  }
+
+  snapshot() {
+    return deepFreeze({
+      started: this.started,
+      closed: this.closed,
+      profile: this.profile,
+      buildId: this.buildId,
+      scopes: [...this.scopes.values()].map((scope) => scope.snapshot()),
+      pending: [...this.pending.values()].map((record) => ({
+        id: record.id,
+        strategy: record.strategy,
+        state: record.state,
+      })),
+      operations: [...this.operations.keys()],
+      capabilities: this.capabilities.snapshot(),
+      modulePolicy: this.modulePolicy.snapshot(),
+      ownership: this.ownership.snapshot(),
+      islands: this.islands.snapshot(),
+      companions: this.companions.snapshot(),
+      metrics: { ...this.metrics },
+      errors: [...this.errors],
+    });
+  }
+
+  async close() {
+    if (this.closed) return;
+    this.closed = true;
+    this.observer?.disconnect?.();
+    this.observer = null;
+    await this.deactivatePage({ root: this.document });
+    await this.islands.dispose();
+    await this.companions.dispose();
+    await this.rootScope.dispose();
+    await this.capabilities.close();
+    this.scopes.clear();
+    this.pending.clear();
+    this.operations.clear();
+    emit(this.document, 'rawnode:view:runtime:closed', {});
+  }
+
+  async [Symbol.asyncDispose]() {
+    await this.close();
+  }
+}
+
+export default UniversalViewRuntime;
+
+
+================================================
+FILE PATH: ./universal/runtime/ModulePolicy.js
+================================================
+
+'use strict';
+
+import { UniversalViewModuleError } from '../errors/UniversalViewBrowserError.js';
+import { deepFreeze, utf8Bytes } from '../support/safe.js';
+
+function currentBaseUrl(explicit = null) {
+  if (explicit) return String(explicit);
+  if (globalThis.document?.baseURI) return String(globalThis.document.baseURI);
+  if (globalThis.location?.href) return String(globalThis.location.href);
+  return null;
+}
+
+function hasPathTraversal(value) {
+  let decoded = String(value || '').replaceAll('\\', '/');
+  for (let pass = 0; pass < 3; pass++) {
+    try {
+      const next = decodeURIComponent(decoded);
+      if (next === decoded) break;
+      decoded = next.replaceAll('\\', '/');
+    } catch { break; }
+  }
+  return decoded.split('/').some((segment) => segment === '..');
+}
+
+export class ModulePolicy {
+  constructor(options = {}) {
+    this.sameOrigin = options.sameOrigin !== false;
+    this.allowAliases = options.allowAliases !== false;
+    this.allowedPrefixes = Object.freeze([
+      ...(options.allowedPrefixes
+        || ['#', '/__rnv__/views/', '/assets/js/', './']),
+    ]);
+    this.allowedOrigins = new Set(options.allowedOrigins || []);
+    this.maxSpecifierBytes = Number(options.maxSpecifierBytes) || 2_048;
+    this.loader = typeof options.loader === 'function' ? options.loader : null;
+    this.baseUrl = currentBaseUrl(options.baseUrl);
+    this.requireAuthorization = options.requireAuthorization === true;
+    this.authorized = new Set(options.authorizedModules || []);
+    this.metrics = {
+      validated: 0,
+      imported: 0,
+      denied: 0,
+      failed: 0,
+    };
+  }
+
+  authorize(specifier) {
+    const value = String(specifier || '').trim();
+    if (!value) return this;
+    this.authorized.add(value);
+    try {
+      const normalized = this._normalize(value, { authorizeCheck: false });
+      this.authorized.add(normalized);
+    } catch {}
+    return this;
+  }
+
+  authorizeMany(specifiers = []) {
+    for (const specifier of specifiers || []) this.authorize(specifier);
+    return this;
+  }
+
+  revoke(specifier) {
+    const value = String(specifier || '').trim();
+    this.authorized.delete(value);
+    try { this.authorized.delete(this._normalize(value, { authorizeCheck: false })); }
+    catch {}
+    return this;
+  }
+
+  isAuthorized(specifier) {
+    const value = String(specifier || '').trim();
+    if (this.authorized.has(value)) return true;
+    try { return this.authorized.has(this._normalize(value, { authorizeCheck: false })); }
+    catch { return false; }
+  }
+
+  _prefixAllowed(value) {
+    return this.allowedPrefixes.some((prefix) => (
+      prefix === '#'
+        ? value.startsWith('#')
+        : value.startsWith(prefix)
+    ));
+  }
+
+  _normalize(specifier, options = {}) {
+    const value = String(specifier || '').trim();
+    if (!value || value.includes('\0')) {
+      throw new UniversalViewModuleError(
+        'Module specifier is empty or invalid.',
+        { code: 'UNIVERSAL_VIEW_MODULE_SPECIFIER_INVALID' },
+      );
+    }
+    if (utf8Bytes(value) > this.maxSpecifierBytes) {
+      throw new UniversalViewModuleError(
+        'Module specifier exceeds the byte limit.',
+        {
+          code: 'UNIVERSAL_VIEW_MODULE_SPECIFIER_BYTES',
+          details: {
+            bytes: utf8Bytes(value),
+            maxSpecifierBytes: this.maxSpecifierBytes,
+          },
+        },
+      );
+    }
+
+    let normalized = value;
+    if (value.startsWith('#')) {
+      if (!this.allowAliases || !this._prefixAllowed(value)) {
+        throw new UniversalViewModuleError(
+          `Module alias is denied: ${value}.`,
+          { code: 'UNIVERSAL_VIEW_MODULE_ALIAS_DENIED' },
+        );
+      }
+    } else if (
+      value.startsWith('/')
+      || value.startsWith('./')
+      || value.startsWith('../')
+    ) {
+      if (hasPathTraversal(value)) {
+        throw new UniversalViewModuleError(
+          `Module path traversal is denied: ${value}.`,
+          { code: 'UNIVERSAL_VIEW_MODULE_TRAVERSAL' },
+        );
+      }
+      if (!this._prefixAllowed(value)) {
+        throw new UniversalViewModuleError(
+          `Module path prefix is denied: ${value}.`,
+          { code: 'UNIVERSAL_VIEW_MODULE_PREFIX_DENIED' },
+        );
+      }
+      if (this.baseUrl) normalized = new URL(value, this.baseUrl).href;
+      if (this.sameOrigin && globalThis.location?.origin) {
+        const resolved = new URL(normalized, globalThis.location.href);
+        if (
+          resolved.origin !== globalThis.location.origin
+          && !this.allowedOrigins.has(resolved.origin)
+        ) {
+          throw new UniversalViewModuleError(
+            'Cross-origin module import is denied.',
+            {
+              code: 'UNIVERSAL_VIEW_MODULE_CROSS_ORIGIN',
+              details: { origin: resolved.origin },
+            },
+          );
+        }
+      }
+    } else {
+      let url;
+      try { url = new URL(value, this.baseUrl || undefined); }
+      catch (cause) {
+        throw new UniversalViewModuleError(
+          `Invalid module URL: ${value}.`,
+          {
+            cause,
+            code: 'UNIVERSAL_VIEW_MODULE_URL_INVALID',
+          },
+        );
+      }
+      if (
+        this.sameOrigin
+        && globalThis.location?.origin
+        && url.origin !== globalThis.location.origin
+        && !this.allowedOrigins.has(url.origin)
+      ) {
+        throw new UniversalViewModuleError(
+          `Cross-origin module is denied: ${url.origin}.`,
+          {
+            code: 'UNIVERSAL_VIEW_MODULE_CROSS_ORIGIN',
+            details: { origin: url.origin },
+          },
+        );
+      }
+      normalized = url.href;
+    }
+
+    if (
+      options.authorizeCheck !== false
+      && this.requireAuthorization
+      && !this.authorized.has(value)
+      && !this.authorized.has(normalized)
+    ) {
+      throw new UniversalViewModuleError(
+        `Module is not authorized by the Universal View descriptor or registry: ${value}.`,
+        {
+          code: 'UNIVERSAL_VIEW_MODULE_UNAUTHORIZED',
+          details: { specifier: value, normalized },
+        },
+      );
+    }
+    return normalized;
+  }
+
+  validate(specifier) {
+    try {
+      const value = this._normalize(specifier);
+      this.metrics.validated++;
+      return value;
+    } catch (error) {
+      this.metrics.denied++;
+      throw error;
+    }
+  }
+
+  async import(specifier, context = {}) {
+    const safe = this.validate(specifier);
+    try {
+      const module = this.loader
+        ? await this.loader(safe, context)
+        : await import(safe);
+      this.metrics.imported++;
+      return module;
+    } catch (cause) {
+      this.metrics.failed++;
+      throw new UniversalViewModuleError(
+        `Failed to import Universal View module '${safe}'.`,
+        {
+          cause,
+          code: 'UNIVERSAL_VIEW_MODULE_IMPORT_FAILED',
+          descriptorId: context.descriptorId || null,
+          details: { specifier: safe },
+        },
+      );
+    }
+  }
+
+  snapshot() {
+    return deepFreeze({
+      sameOrigin: this.sameOrigin,
+      allowAliases: this.allowAliases,
+      allowedPrefixes: [...this.allowedPrefixes],
+      allowedOrigins: [...this.allowedOrigins].sort(),
+      maxSpecifierBytes: this.maxSpecifierBytes,
+      requireAuthorization: this.requireAuthorization,
+      authorized: [...this.authorized].sort(),
+      metrics: { ...this.metrics },
+    });
+  }
+}
+
+export default ModulePolicy;
+
+
+================================================
+FILE PATH: ./universal/runtime/hydrateBindings.js
+================================================
+
+'use strict';
+
+import { UniversalViewHydrationError } from '../errors/UniversalViewBrowserError.js';
+import { emit } from '../support/safe.js';
+import { HydrationMarkerScanner } from './HydrationMarkerScanner.js';
+
+function asString(value) { return value == null ? '' : String(value); }
+
+function clearRange(start, end, ownership, root) {
+  let node = start.nextSibling;
+  while (node && node !== end) {
+    const next = node.nextSibling;
+    if (ownership?.canMutate(node, 'view', root) !== false) node.remove();
+    node = next;
+  }
+}
+
+function replaceRange(range, value, context) {
+  const { root, ownership, trustedTypesPolicy, allowRawHtml } = context;
+  if (ownership?.canMutate(range.start, 'view', root) === false) return false;
+  if (ownership?.canMutate(range.end, 'view', root) === false) return false;
+  if (!allowRawHtml && !trustedTypesPolicy) {
+    throw new UniversalViewHydrationError('Reactive raw HTML update requires a Trusted Types policy or explicit raw HTML capability.', { code: 'UNIVERSAL_VIEW_RAW_HTML_DENIED' });
+  }
+  clearRange(range.start, range.end, ownership, root);
+  const document = range.end.ownerDocument || globalThis.document;
+  const template = document.createElement('template');
+  const html = trustedTypesPolicy?.createHTML ? trustedTypesPolicy.createHTML(asString(value)) : asString(value);
+  template.innerHTML = html;
+  range.end.parentNode?.insertBefore(template.content, range.end);
+  return true;
+}
+
+function normalizeBindings(input) {
+  if (Array.isArray(input)) {
+    const normalized = { textExprs: Object.create(null), htmlExprs: Object.create(null), eventFns: Object.create(null), bindFns: Object.create(null), modelFns: Object.create(null) };
+    for (const binding of input) {
+      if (binding?.kind === 't') normalized.textExprs[binding.id] = binding.get;
+      else if (binding?.kind === 'h') normalized.htmlExprs[binding.id] = binding.get;
+    }
+    return normalized;
+  }
+  return {
+    textExprs: input?.textExprs || Object.create(null),
+    htmlExprs: input?.htmlExprs || Object.create(null),
+    eventFns: input?.eventFns || Object.create(null),
+    bindFns: input?.bindFns || Object.create(null),
+    modelFns: input?.modelFns || Object.create(null),
+  };
+}
+
+export function createReactiveContext(publicState = {}, Reactive = null, extras = {}) {
+  const reactive = Reactive?.reactive || Reactive?.default?.reactive;
+  const state = typeof reactive === 'function' ? reactive(publicState || {}) : publicState || {};
+  for (const [key, value] of Object.entries(extras || {})) {
+    try { Object.defineProperty(state, key, { configurable: true, enumerable: false, writable: true, value }); }
+    catch { state[key] = value; }
+  }
+  if (!Object.prototype.hasOwnProperty.call(state, '$state')) {
+    try { Object.defineProperty(state, '$state', { configurable: true, enumerable: false, writable: false, value: state }); }
+    catch {}
+  }
+  return state;
+}
+
+function installGeneratedBindings(ctx, bindings) {
+  for (const [key, fn] of Object.entries(bindings.eventFns)) ctx[key] = ($event, $el) => fn(ctx, $event, $el);
+  for (const [key, fn] of Object.entries(bindings.bindFns)) ctx[key] = () => fn(ctx);
+  for (const [key, fn] of Object.entries(bindings.modelFns)) {
+    try { ctx[key] = fn(ctx); }
+    catch { ctx[key] = () => fn(ctx); }
+  }
+  return ctx;
+}
+
+function bindOwnedDirectives(root, ctx, directives, ownership, scope) {
+  if (!directives) return 0;
+  const applyOne = directives.applyDirectivesToElement;
+  if (typeof applyOne !== 'function') {
+    if (typeof directives.applyDirectivesTree === 'function') {
+      scope.own(directives.applyDirectivesTree(root, ctx), { label: 'reactive-directives' });
+      return 1;
+    }
+    return 0;
+  }
+  const candidates = [];
+  if (root.nodeType === 1 && [...(root.attributes || [])].some((attribute) => attribute.name?.startsWith('r-'))) candidates.push(root);
+  for (const element of root.querySelectorAll?.('*') || []) {
+    if (![...(element.attributes || [])].some((attribute) => attribute.name?.startsWith('r-'))) continue;
+    if (ownership?.canMutate(element, 'view', root) === false) continue;
+    candidates.push(element);
+  }
+  for (const element of candidates) scope.own(applyOne(element, ctx, { owner: 'view', scope }), { label: `directive:${element.tagName?.toLowerCase?.() || 'node'}` });
+  return candidates.length;
+}
+
+export function hydrateBindings(root, inputBindings, ctx, options = {}) {
+  const scope = options.scope;
+  if (!scope) throw new UniversalViewHydrationError('Hydration scope is required.', { code: 'UNIVERSAL_VIEW_SCOPE_REQUIRED' });
+  const bindings = normalizeBindings(inputBindings);
+  installGeneratedBindings(ctx, bindings);
+  const scanner = options.scanner || new HydrationMarkerScanner({
+    strict: options.strictMarkers === true,
+    maxMarkers: options.maxMarkers,
+    canMutate: (start, end) => (
+      options.ownership?.canMutate(start, 'view', root) !== false
+      && options.ownership?.canMutate(end, 'view', root) !== false
+    ),
+  });
+  const parts = scanner.scan(root);
+  let textBound = 0;
+  let htmlBound = 0;
+
+  for (const [id, getter] of Object.entries(bindings.textExprs)) {
+    const node = parts.textParts.get(Number(id)) || parts.textParts.get(id);
+    if (!node || typeof getter !== 'function') continue;
+    let initialized = false;
+    let previous;
+    scope.effect(options.Reactive, () => {
+      const value = asString(getter(ctx));
+      if (!initialized || value !== previous) {
+        if (options.ownership?.canMutate(node, 'view', root) !== false) node.nodeValue = value;
+        previous = value;
+        initialized = true;
+      }
+    }, { label: `text:${id}` });
+    textBound++;
+  }
+
+  for (const [id, getter] of Object.entries(bindings.htmlExprs)) {
+    const range = parts.htmlParts.get(Number(id)) || parts.htmlParts.get(id);
+    if (!range || typeof getter !== 'function') continue;
+    let initialized = false;
+    let previous;
+    scope.effect(options.Reactive, () => {
+      const value = asString(getter(ctx));
+      if (!initialized || value !== previous) {
+        replaceRange(range, value, {
+          root,
+          ownership: options.ownership,
+          trustedTypesPolicy: options.trustedTypesPolicy,
+          allowRawHtml: options.allowRawHtml === true,
+        });
+        previous = value;
+        initialized = true;
+      }
+    }, { label: `html:${id}` });
+    htmlBound++;
+  }
+
+  const directivesBound = bindOwnedDirectives(root, ctx, options.directives, options.ownership, scope);
+  const report = { textBound, htmlBound, directivesBound, textParts: parts.textParts, htmlParts: parts.htmlParts, markers: parts.markers, mismatches: parts.mismatches };
+  emit(root, 'rawnode:view:hydrated-bindings', report);
+  return report;
+}
+
+export default hydrateBindings;
+
+
+================================================
+FILE PATH: ./universal/runtime/DomOwnershipRegistry.js
+================================================
+
+'use strict';
+
+import { deepFreeze } from '../support/safe.js';
+
+const DEFAULT_RULES = Object.freeze([
+  Object.freeze({ owner: 'editor', selector: 'raw-editor,[data-rn-editor],[data-editor-document],[data-editor-root]' }),
+  Object.freeze({ owner: 'live', selector: '[raw-live],[rn-live],[data-rn-live],[data-live-component],[data-rn-live-component],[data-rn-component-id],[data-rn-cid]' }),
+]);
+
+export class DomOwnershipRegistry {
+  constructor(options = {}) {
+    this.rules = [];
+    this.boundaries = new WeakMap();
+    for (const rule of options.rules || DEFAULT_RULES) this.register(rule.owner, rule.selector);
+  }
+
+  register(owner, selector) {
+    const name = String(owner || '').trim();
+    const query = String(selector || '').trim();
+    if (!name || !query) throw new TypeError('DOM ownership registration requires owner and selector.');
+    this.rules.push(Object.freeze({ owner: name, selector: query }));
+    return this;
+  }
+
+  claim(node, owner, metadata = {}) {
+    if (node && typeof node === 'object') this.boundaries.set(node, Object.freeze({ owner: String(owner), metadata: { ...metadata } }));
+    return () => this.release(node, owner);
+  }
+
+  release(node, owner = null) {
+    const current = this.boundaries.get(node);
+    if (!current || (owner && current.owner !== owner)) return false;
+    return this.boundaries.delete(node);
+  }
+
+  ownerOf(node, stopAt = null) {
+    let current = node?.nodeType === 1 ? node : node?.parentElement || null;
+    while (current) {
+      const explicit = this.boundaries.get(current);
+      if (explicit) return explicit;
+      const attr = current.getAttribute?.('data-rn-owner');
+      if (attr) return { owner: attr, metadata: { explicit: true }, node: current };
+      for (const rule of this.rules) {
+        try { if (current.matches?.(rule.selector)) return { owner: rule.owner, metadata: { selector: rule.selector }, node: current }; }
+        catch {}
+      }
+      if (current === stopAt) break;
+      current = current.parentElement;
+    }
+    return null;
+  }
+
+  canMutate(node, owner = 'view', root = null) {
+    const record = this.ownerOf(node, root);
+    return !record || record.owner === owner;
+  }
+
+  snapshot() {
+    return deepFreeze({ rules: this.rules.map((rule) => ({ ...rule })) });
+  }
+}
+
+export default DomOwnershipRegistry;
+
+
+================================================
+FILE PATH: ./universal/runtime/IslandRuntime.js
+================================================
+
+'use strict';
+
+import { UniversalViewHydrationError } from '../errors/UniversalViewBrowserError.js';
+import { emit, parseBoundedJson, timeoutPromise } from '../support/safe.js';
+
+const STATES = Object.freeze([
+  'discovered',
+  'scheduled',
+  'loading',
+  'mounting',
+  'hydrated',
+  'failed',
+  'disposing',
+  'disposed',
+]);
+const STRATEGIES = new Set([
+  'load',
+  'idle',
+  'visible',
+  'interaction',
+  'media',
+  'manual',
+  'never',
+]);
+const SELECTOR = '[data-rn-island],[data-rnr-island]';
+
+function strategy(element, declaration = {}) {
+  return String(
+    declaration.strategy
+    || declaration.hydrate
+    || element.getAttribute('data-rn-hydrate')
+    || element.getAttribute('data-rnr-hydrate-on')
+    || element.getAttribute('data-rnr-hydrate')
+    || 'load',
+  ).trim().toLowerCase();
+}
+
+function islandName(element, declaration = {}) {
+  return String(
+    declaration.name
+    || element.getAttribute('data-rn-island')
+    || element.getAttribute('data-rnr-island')
+    || '',
+  ).trim();
+}
+
+function mountFunction(module) {
+  return module?.mount
+    || module?.hydrate
+    || module?.default?.mount
+    || module?.default?.hydrate
+    || module?.default
+    || module;
+}
+
+async function disposeValue(value) {
+  if (!value) return;
+  if (typeof value === 'function') return await value();
+  if (typeof value?.[Symbol.asyncDispose] === 'function') return await value[Symbol.asyncDispose]();
+  if (typeof value?.[Symbol.dispose] === 'function') return value[Symbol.dispose]();
+  for (const method of ['dispose', 'unmount', 'close', 'destroy', 'stop']) {
+    if (typeof value?.[method] === 'function') return await value[method]();
+  }
+}
+
+function eventClone(event) {
+  try {
+    const options = { bubbles: true, cancelable: true, composed: true };
+    if (
+      typeof MouseEvent === 'function'
+      && event instanceof MouseEvent
+    ) {
+      return new MouseEvent(event.type, {
+        ...options,
+        clientX: event.clientX,
+        clientY: event.clientY,
+        button: event.button,
+        buttons: event.buttons,
+        ctrlKey: event.ctrlKey,
+        shiftKey: event.shiftKey,
+        altKey: event.altKey,
+        metaKey: event.metaKey,
+      });
+    }
+    if (
+      typeof KeyboardEvent === 'function'
+      && event instanceof KeyboardEvent
+    ) {
+      return new KeyboardEvent(event.type, {
+        ...options,
+        key: event.key,
+        code: event.code,
+        repeat: event.repeat,
+        ctrlKey: event.ctrlKey,
+        shiftKey: event.shiftKey,
+        altKey: event.altKey,
+        metaKey: event.metaKey,
+      });
+    }
+    return new Event(event.type, options);
+  } catch {
+    return null;
+  }
+}
+
+function declarationFor(element, byName, declarations) {
+  const name = islandName(element);
+  if (byName.has(name)) return byName.get(name);
+  for (const declaration of declarations) {
+    if (!declaration?.selector) continue;
+    try { if (element.matches(declaration.selector)) return declaration; }
+    catch {}
+  }
+  return null;
+}
+
+export class IslandRuntime {
+  constructor(options = {}) {
+    this.modulePolicy = options.modulePolicy;
+    this.ownership = options.ownership || null;
+    this.registry = new Map();
+    this.records = new WeakMap();
+    this.active = new Set();
+    this.timeoutMs = Number(options.timeoutMs) || 15_000;
+    this.maxPropsBytes = Number(options.maxPropsBytes) || 256 * 1024;
+    this.strictModules = options.strictModules !== false;
+    this.requireDeclared = options.requireDeclared
+      ?? this.strictModules;
+    this.logger = options.logger || console;
+    this.metrics = {
+      discovered: 0,
+      scheduled: 0,
+      hydrated: 0,
+      failed: 0,
+      disposed: 0,
+      cancelled: 0,
+    };
+  }
+
+  register(name, loader) {
+    if (!name || typeof loader !== 'function') {
+      throw new TypeError('Island registration requires name and loader.');
+    }
+    this.registry.set(String(name), loader);
+    return this;
+  }
+
+  unregister(name) {
+    return this.registry.delete(String(name));
+  }
+
+  scan(root, declarations = [], context = {}) {
+    const list = Array.isArray(declarations) ? declarations : [];
+    const byName = new Map(
+      list
+        .filter((declaration) => declaration?.name)
+        .map((declaration) => [String(declaration.name), declaration]),
+    );
+    const elements = [];
+    if (root?.nodeType === 1 && root.matches?.(SELECTOR)) elements.push(root);
+    elements.push(...(root?.querySelectorAll?.(SELECTOR) || []));
+    const records = [];
+
+    for (const element of elements) {
+      if (this.ownership?.canMutate(element, 'view', root) === false) continue;
+      const name = islandName(element);
+      const declaration = declarationFor(element, byName, list);
+      if (
+        this.requireDeclared
+        && !declaration
+        && !this.registry.has(name)
+      ) {
+        throw new UniversalViewHydrationError(
+          `Island '${name || '(unnamed)'}' is not authorized by the Universal View descriptor or registry.`,
+          {
+            code: 'UNIVERSAL_VIEW_ISLAND_UNAUTHORIZED',
+            descriptorId: context.descriptor?.id || null,
+            details: { name },
+          },
+        );
+      }
+      const record = this.schedule(
+        element,
+        declaration || { name },
+        context,
+      );
+      if (record) records.push(record);
+    }
+    return records;
+  }
+
+  async settleInitial(records = []) {
+    const promises = records
+      .filter((record) => record?.mode === 'load' && record.promise)
+      .map((record) => record.promise);
+    if (promises.length) await Promise.all(promises);
+    return records;
+  }
+
+  schedule(element, declaration = {}, context = {}) {
+    const existing = this.records.get(element);
+    if (existing && !['failed', 'disposed'].includes(existing.state)) {
+      return existing;
+    }
+    if (existing) this.active.delete(existing);
+
+    const mode = strategy(element, declaration);
+    if (!STRATEGIES.has(mode)) {
+      throw new UniversalViewHydrationError(
+        `Unsupported island hydration strategy '${mode}'.`,
+        {
+          code: 'UNIVERSAL_VIEW_ISLAND_STRATEGY_INVALID',
+          descriptorId: context.descriptor?.id || null,
+          details: { mode },
+        },
+      );
+    }
+
+    const record = {
+      element,
+      name: islandName(element, declaration),
+      declaration,
+      mode,
+      state: 'discovered',
+      error: null,
+      cleanup: null,
+      cancelTrigger: null,
+      cancelled: false,
+      scope: null,
+      promise: null,
+      mountCount: 0,
+      unmountCount: 0,
+    };
+    if (!record.name) return null;
+
+    this.records.set(element, record);
+    this.active.add(record);
+    this.metrics.discovered++;
+
+    const run = (triggerEvent = null) => {
+      if (
+        record.cancelled
+        || ['hydrated', 'loading', 'mounting', 'disposing', 'disposed']
+          .includes(record.state)
+      ) return record.promise || Promise.resolve(record);
+      this._clearTrigger(record);
+      record.promise = this.hydrate(
+        element,
+        declaration,
+        { ...context, triggerEvent },
+      );
+      record.promise.catch((error) => {
+        if (declaration.required === false) return;
+        this.logger?.error?.(
+          '[rawnode-universal-view] island hydration failed',
+          error,
+        );
+      });
+      return record.promise;
+    };
+
+    record.state = 'scheduled';
+    this.metrics.scheduled++;
+    element.setAttribute('data-rn-island-state', record.state);
+
+    if (mode === 'never' || mode === 'manual') return record;
+    if (mode === 'load') {
+      record.promise = run();
+      return record;
+    }
+    if (mode === 'idle') {
+      if (typeof requestIdleCallback === 'function') {
+        const id = requestIdleCallback(() => run(), { timeout: 2_000 });
+        record.cancelTrigger = () => globalThis.cancelIdleCallback?.(id);
+      } else {
+        const id = setTimeout(() => run(), 0);
+        record.cancelTrigger = () => clearTimeout(id);
+      }
+      return record;
+    }
+    if (mode === 'visible') {
+      if (typeof IntersectionObserver !== 'function') {
+        record.promise = run();
+        return record;
+      }
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        run();
+      }, { rootMargin: declaration.rootMargin || '128px' });
+      observer.observe(element);
+      record.cancelTrigger = () => observer.disconnect();
+      return record;
+    }
+    if (mode === 'media') {
+      const query = declaration.media
+        || element.getAttribute('data-rn-media');
+      if (!query || typeof matchMedia !== 'function') {
+        record.promise = run();
+        return record;
+      }
+      const media = matchMedia(query);
+      const listener = () => {
+        if (!media.matches) return;
+        media.removeEventListener?.('change', listener);
+        media.removeListener?.(listener);
+        run();
+      };
+      if (typeof media.addEventListener === 'function') {
+        media.addEventListener('change', listener);
+      } else {
+        media.addListener?.(listener);
+      }
+      record.cancelTrigger = () => {
+        media.removeEventListener?.('change', listener);
+        media.removeListener?.(listener);
+      };
+      listener();
+      return record;
+    }
+    if (mode === 'interaction') {
+      const types = Array.isArray(declaration.events)
+        && declaration.events.length
+        ? declaration.events.map(String)
+        : ['click', 'focusin', 'input', 'pointerenter'];
+      const listener = (event) => {
+        for (const type of types) {
+          element.removeEventListener(type, listener, true);
+        }
+        try {
+          event.preventDefault?.();
+          event.stopImmediatePropagation?.();
+        } catch {}
+        run(event).then(() => {
+          const replay = eventClone(event);
+          if (replay && event.target?.dispatchEvent) {
+            event.target.dispatchEvent(replay);
+          }
+        }).catch(() => {});
+      };
+      for (const type of types) {
+        element.addEventListener(type, listener, true);
+      }
+      record.cancelTrigger = () => {
+        for (const type of types) {
+          element.removeEventListener(type, listener, true);
+        }
+      };
+      return record;
+    }
+    return record;
+  }
+
+  _clearTrigger(record) {
+    try { record.cancelTrigger?.(); } catch {}
+    record.cancelTrigger = null;
+  }
+
+  async hydrate(element, declaration = {}, context = {}) {
+    const record = this.records.get(element)
+      || this.schedule(element, declaration, context);
+    if (!record) return null;
+    if (record.state === 'hydrated') return record;
+    if (record.cancelled || ['disposing', 'disposed'].includes(record.state)) {
+      return record;
+    }
+    this._clearTrigger(record);
+
+    const scope = context.scope?.child?.({
+      root: element,
+      descriptor: context.descriptor,
+      context: context.viewContext,
+    }) || context.scope;
+    record.scope = scope;
+    scope?.activate?.();
+    const controller = new AbortController();
+    scope?.own?.(() => controller.abort(), {
+      label: `island:${record.name}:abort`,
+    });
+
+    try {
+      record.state = 'loading';
+      element.setAttribute('data-rn-island-state', record.state);
+      emit(element, 'rawnode:view:island:loading', {
+        name: record.name,
+        descriptorId: context.descriptor?.id || null,
+      });
+      const props = parseBoundedJson(
+        element.getAttribute('data-rn-props')
+        || element.getAttribute('data-rnr-props')
+        || '{}',
+        { maxBytes: this.maxPropsBytes },
+      );
+      const registered = this.registry.get(record.name);
+      const specifier = declaration.module
+        || declaration.specifier
+        || element.getAttribute('data-rn-module');
+      if (!registered && !specifier) {
+        throw new UniversalViewHydrationError(
+          `Island '${record.name}' has no registered or manifested module.`,
+          { code: 'UNIVERSAL_VIEW_ISLAND_MODULE_REQUIRED' },
+        );
+      }
+      const module = registered
+        ? await registered({
+            element,
+            props,
+            name: record.name,
+            signal: controller.signal,
+            context,
+          })
+        : await this.modulePolicy.import(specifier, {
+            descriptorId: context.descriptor?.id,
+            island: record.name,
+            signal: controller.signal,
+          });
+      if (record.cancelled || controller.signal.aborted || scope?.signal?.aborted) {
+        record.state = 'disposed';
+        return record;
+      }
+      record.state = 'mounting';
+      element.setAttribute('data-rn-island-state', record.state);
+      const mount = mountFunction(module);
+      if (typeof mount !== 'function') {
+        throw new UniversalViewHydrationError(
+          `Island '${record.name}' module does not export mount() or hydrate().`,
+          { code: 'UNIVERSAL_VIEW_ISLAND_MOUNT_MISSING' },
+        );
+      }
+      const result = await timeoutPromise(
+        mount(element, props, {
+          ...context,
+          scope,
+          signal: controller.signal,
+          island: record.name,
+          module,
+        }),
+        declaration.timeoutMs || this.timeoutMs,
+        {
+          controller,
+          code: 'UNIVERSAL_VIEW_ISLAND_TIMEOUT',
+          message: `Island '${record.name}' timed out.`,
+        },
+      );
+      if (record.cancelled || controller.signal.aborted || scope?.signal?.aborted) {
+        try { await disposeValue(result); } catch {}
+        record.state = 'disposed';
+        return record;
+      }
+      record.cleanup = result;
+      scope?.own?.(result, { label: `island:${record.name}:cleanup` });
+      record.mountCount++;
+      record.state = 'hydrated';
+      this.metrics.hydrated++;
+      element.setAttribute('data-rn-island-state', record.state);
+      emit(element, 'rawnode:view:island:hydrated', {
+        name: record.name,
+        descriptorId: context.descriptor?.id || null,
+      });
+      return record;
+    } catch (error) {
+      if (record.cancelled || ['disposing', 'disposed'].includes(record.state)) {
+        try { await scope?.dispose?.({ reason: error }); } catch {}
+        record.state = 'disposed';
+        return record;
+      }
+      record.state = 'failed';
+      record.error = error;
+      this.metrics.failed++;
+      element.setAttribute('data-rn-island-state', record.state);
+      emit(element, 'rawnode:view:island:error', {
+        name: record.name,
+        error,
+        descriptorId: context.descriptor?.id || null,
+      });
+      try { await scope?.dispose?.({ reason: error }); } catch {}
+      if (declaration.required !== false) throw error;
+      this.logger?.warn?.(
+        '[rawnode-universal-view] optional island failed',
+        error,
+      );
+      return record;
+    }
+  }
+
+  async hydrateManual(target, context = {}) {
+    const record = typeof target === 'string'
+      ? [...this.active].find((entry) => entry.name === target)
+      : this.records.get(target);
+    if (!record) return null;
+    record.cancelled = false;
+    return await this.hydrate(
+      record.element,
+      record.declaration,
+      context,
+    );
+  }
+
+  async dispose(root = null) {
+    const disposed = [];
+    for (const record of [...this.active]) {
+      if (
+        root
+        && record.element !== root
+        && !root.contains?.(record.element)
+      ) continue;
+      if (record.state === 'disposed') continue;
+      record.cancelled = true;
+      this.metrics.cancelled++;
+      this._clearTrigger(record);
+      record.state = 'disposing';
+      record.element?.setAttribute?.('data-rn-island-state', record.state);
+      try { await record.scope?.dispose?.(); } catch {}
+      if (record.mountCount > record.unmountCount) record.unmountCount++;
+      record.state = 'disposed';
+      this.metrics.disposed++;
+      record.element?.setAttribute?.('data-rn-island-state', record.state);
+      this.records.delete(record.element);
+      this.active.delete(record);
+      disposed.push(record);
+    }
+    return disposed;
+  }
+
+  snapshot() {
+    return {
+      registered: [...this.registry.keys()].sort(),
+      active: [...this.active].map((record) => ({
+        name: record.name,
+        mode: record.mode,
+        state: record.state,
+        mountCount: record.mountCount,
+        unmountCount: record.unmountCount,
+        error: record.error?.message || null,
+      })),
+      metrics: { ...this.metrics },
+      states: STATES,
+    };
+  }
+}
+
+export default IslandRuntime;
+
+
+================================================
+FILE PATH: ./universal/runtime/HydrationScope.js
+================================================
+
+'use strict';
+
+import { UniversalViewHydrationError } from '../errors/UniversalViewBrowserError.js';
+import { deepFreeze, emit, randomId, timeoutPromise } from '../support/safe.js';
+
+function disposer(value) {
+  if (!value) return null;
+  if (typeof value === 'function') return value;
+  if (typeof value?.[Symbol.asyncDispose] === 'function') return () => value[Symbol.asyncDispose]();
+  if (typeof value?.[Symbol.dispose] === 'function') return () => value[Symbol.dispose]();
+  for (const method of ['dispose', 'disconnect', 'unsubscribe', 'close', 'abort', 'unmount', 'destroy', 'stop']) {
+    if (typeof value?.[method] === 'function') return () => value[method]();
+  }
+  return null;
+}
+
+export class HydrationScope {
+  constructor(options = {}) {
+    this.id = options.id || randomId('rnuv-scope');
+    this.root = options.root || null;
+    this.descriptor = options.descriptor || null;
+    this.parent = options.parent || null;
+    this.context = options.context || Object.create(null);
+    this.controller = new AbortController();
+    this.signal = this.controller.signal;
+    this.disposables = [];
+    this.children = new Set();
+    this.state = 'created';
+    this.paused = false;
+    this.errors = [];
+    this.metrics = { owned: 0, effects: 0, listeners: 0, observers: 0, timers: 0, disposed: 0 };
+    if (this.parent) this.parent.children.add(this);
+  }
+
+  own(value, metadata = {}) {
+    const dispose = disposer(value);
+    if (!dispose) return value;
+    this.disposables.push({ dispose, label: metadata.label || null, async: metadata.async === true });
+    this.metrics.owned++;
+    return value;
+  }
+
+  child(options = {}) {
+    return new HydrationScope({ ...options, parent: this, descriptor: options.descriptor || this.descriptor, context: options.context || this.context });
+  }
+
+  effect(Reactive, fn, options = {}) {
+    const effect = Reactive?.effect || Reactive?.default?.effect;
+    if (typeof effect !== 'function') {
+      if (!this.paused && !this.signal.aborted) fn();
+      this.metrics.effects++;
+      return this.own(() => {}, { label: options.label || 'effect:fallback' });
+    }
+    const stop = effect(() => {
+      if (this.paused || this.signal.aborted) return;
+      return fn();
+    }, options.deps, options);
+    this.metrics.effects++;
+    return this.own(stop, { label: options.label || 'effect' });
+  }
+
+  listen(target, type, listener, options = undefined) {
+    if (!target?.addEventListener) return () => {};
+    target.addEventListener(type, listener, options);
+    const off = () => target.removeEventListener(type, listener, options);
+    this.metrics.listeners++;
+    return this.own(off, { label: `listener:${type}` });
+  }
+
+  abortOn(signal, listener = null) {
+    if (!signal?.addEventListener) return () => {};
+    const handler = () => {
+      try { listener?.(signal.reason); } catch {}
+      if (!this.signal.aborted) this.controller.abort(signal.reason);
+    };
+    if (signal.aborted) handler();
+    else signal.addEventListener('abort', handler, { once: true });
+    return this.own(() => signal.removeEventListener?.('abort', handler), {
+      label: 'abort-signal',
+    });
+  }
+
+  observe(observer, target, options = undefined) {
+    if (!observer?.observe || !target) return observer;
+    observer.observe(target, options);
+    this.metrics.observers++;
+    return this.own(observer, { label: 'observer' });
+  }
+
+  timer(callback, delay, options = {}) {
+    const id = options.interval === true ? setInterval(callback, delay) : setTimeout(callback, delay);
+    this.metrics.timers++;
+    return this.own(() => options.interval === true ? clearInterval(id) : clearTimeout(id), { label: options.label || 'timer' });
+  }
+
+  activate() {
+    if (this.state === 'disposed' || this.state === 'disposing') throw new UniversalViewHydrationError('Cannot activate a disposed hydration scope.', { code: 'UNIVERSAL_VIEW_SCOPE_DISPOSED', descriptorId: this.descriptor?.id });
+    this.state = 'active';
+    this.paused = false;
+    emit(this.root, 'rawnode:view:scope:active', { scope: this.snapshot() });
+    return this;
+  }
+
+  pause() {
+    if (this.state === 'disposed') return this;
+    this.paused = true;
+    this.state = 'paused';
+    emit(this.root, 'rawnode:view:scope:paused', { id: this.id, descriptorId: this.descriptor?.id || null });
+    return this;
+  }
+
+  resume() {
+    if (this.state === 'disposed') return this;
+    this.paused = false;
+    this.state = 'active';
+    emit(this.root, 'rawnode:view:scope:resumed', { id: this.id, descriptorId: this.descriptor?.id || null });
+    return this;
+  }
+
+  updateContext(values = {}) {
+    for (const [key, value] of Object.entries(values || {})) this.context[key] = value;
+    emit(this.root, 'rawnode:view:scope:context', { id: this.id, keys: Object.keys(values || {}) });
+    return this;
+  }
+
+  snapshot() {
+    return deepFreeze({
+      id: this.id,
+      descriptorId: this.descriptor?.id || null,
+      state: this.state,
+      paused: this.paused,
+      aborted: this.signal.aborted,
+      disposables: this.disposables.length,
+      children: this.children.size,
+      errors: this.errors.map((error) => ({ code: error?.code || null, message: error?.message || String(error) })),
+      metrics: { ...this.metrics },
+    });
+  }
+
+  async dispose(options = {}) {
+    if (this.state === 'disposed') return this.snapshot();
+    if (this.state === 'disposing') return this._disposePromise;
+    this.state = 'disposing';
+    this.controller.abort(options.reason || Object.assign(new Error('Hydration scope disposed.'), { code: 'UNIVERSAL_VIEW_SCOPE_DISPOSED' }));
+    this._disposePromise = (async () => {
+      for (const child of [...this.children].reverse()) {
+        try { await child.dispose(options); }
+        catch (error) { this.errors.push(error); }
+      }
+      this.children.clear();
+      for (const entry of this.disposables.splice(0).reverse()) {
+        try {
+          const result = entry.dispose();
+          if (result && typeof result.then === 'function') await timeoutPromise(result, options.timeoutMs || 5_000, { code: 'UNIVERSAL_VIEW_SCOPE_DISPOSE_TIMEOUT' });
+          this.metrics.disposed++;
+        } catch (error) { this.errors.push(error); }
+      }
+      this.parent?.children?.delete?.(this);
+      this.state = 'disposed';
+      emit(this.root, 'rawnode:view:scope:disposed', { scope: this.snapshot() });
+      return this.snapshot();
+    })();
+    return await this._disposePromise;
+  }
+
+  async [Symbol.asyncDispose]() { await this.dispose(); }
+}
+
+export default HydrationScope;
+
+
+================================================
+FILE PATH: ./universal/index.js
+================================================
+
+'use strict';
+
+export * from './errors/UniversalViewBrowserError.js';
+export * from './support/safe.js';
+export * from './runtime/ModulePolicy.js';
+export * from './runtime/BrowserCapabilityRegistry.js';
+export * from './runtime/DomOwnershipRegistry.js';
+export * from './runtime/HydrationScope.js';
+export * from './runtime/HydrationMarkerScanner.js';
+export * from './runtime/hydrateBindings.js';
+export * from './runtime/IslandRuntime.js';
+export * from './runtime/CompanionRuntime.js';
+export * from './runtime/UniversalViewRuntime.js';
+export * from './adapters/platform.js';
+
+import { UniversalViewRuntime } from './runtime/UniversalViewRuntime.js';
+
+export function createUniversalViewRuntime(options = {}) {
+  return new UniversalViewRuntime(options);
+}
+
+export default UniversalViewRuntime;
+
+
+================================================
+FILE PATH: ./universal/adapters/platform.js
+================================================
+
+'use strict';
+
+export function installSdspaLifecycle(runtime, options = {}) {
+  const document = options.document || globalThis.document;
+  if (!document?.addEventListener) return () => {};
+  const leaving = (event) => { void runtime.deactivatePage(event.detail || {}).catch((error) => runtime.reportError(error, { phase: 'sdspa:leaving' })); };
+  const committed = (event) => { void runtime.activatePage(event.detail || {}).catch((error) => runtime.reportError(error, { phase: 'sdspa:committed' })); };
+  document.addEventListener('sdspa:page:leaving', leaving);
+  document.addEventListener('sdspa:dom:committed', committed);
+  document.addEventListener('sdspa:navigation:ready', committed);
+  return () => {
+    document.removeEventListener('sdspa:page:leaving', leaving);
+    document.removeEventListener('sdspa:dom:committed', committed);
+    document.removeEventListener('sdspa:navigation:ready', committed);
+  };
+}
+
+export function installPageLifecycleGlobal(runtime) {
+  globalThis.RawNode = globalThis.RawNode || {};
+  const previous = globalThis.RawNode.view;
+  globalThis.RawNode.view = runtime;
+  globalThis.rawnode = globalThis.rawnode || {};
+  if (!globalThis.rawnode.view) globalThis.rawnode.view = runtime;
+  return () => {
+    if (globalThis.RawNode?.view === runtime) globalThis.RawNode.view = previous || null;
+    if (globalThis.rawnode?.view === runtime) delete globalThis.rawnode.view;
+  };
+}
+
+export function resolvePlatformRuntime(name) {
+  const candidates = {
+    live: [globalThis.RawNode?.live, globalThis.rawnode?.live, globalThis.RawNodeLive],
+    sdspa: [globalThis.RawNode?.sdspa, globalThis.rawnode?.sdspa, globalThis.RawNodeSdspa],
+    editor: [globalThis.RawNode?.editor, globalThis.rawnode?.editor, globalThis.RawNodeEditor],
+  };
+  return (candidates[name] || []).find(Boolean) || null;
+}
+
+
+================================================
+FILE PATH: ./universal/support/safe.js
+================================================
+
+'use strict';
+
+export const BLOCKED_KEYS = Object.freeze(new Set(['__proto__', 'prototype', 'constructor']));
+
+export function isPlainObject(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+export function utf8Bytes(value) {
+  const text = String(value ?? '');
+  if (typeof TextEncoder === 'function') return new TextEncoder().encode(text).byteLength;
+  return unescape(encodeURIComponent(text)).length;
+}
+
+export function deepFreeze(value, seen = new WeakSet()) {
+  if (!value || typeof value !== 'object' || seen.has(value)) return value;
+  seen.add(value);
+  for (const child of Object.values(value)) deepFreeze(child, seen);
+  return Object.freeze(value);
+}
+
+export function stableValue(value) {
+  if (Array.isArray(value)) return value.map(stableValue);
+  if (!isPlainObject(value)) return value;
+  return Object.fromEntries(Object.keys(value).sort().map((key) => [key, stableValue(value[key])]));
+}
+
+export function stableStringify(value) { return JSON.stringify(stableValue(value)); }
+
+export function clonePublicValue(value, options = {}, state = null) {
+  const limits = {
+    maxDepth: options.maxDepth || 24,
+    maxKeys: options.maxKeys || 4_096,
+    maxArrayItems: options.maxArrayItems || 20_000,
+    maxStringBytes: options.maxStringBytes || 128 * 1024,
+  };
+  const runtime = state || { depth: 0, keys: 0, seen: new WeakSet() };
+  if (value == null || typeof value === 'boolean' || typeof value === 'number') return Number.isFinite(value) || value == null || typeof value !== 'number' ? value : null;
+  if (typeof value === 'string') {
+    if (utf8Bytes(value) > limits.maxStringBytes) throw Object.assign(new RangeError('Public state string limit exceeded.'), { code: 'UNIVERSAL_VIEW_STATE_STRING_LIMIT' });
+    return value;
+  }
+  if (typeof value !== 'object') throw Object.assign(new TypeError(`Unsupported public state type: ${typeof value}.`), { code: 'UNIVERSAL_VIEW_STATE_TYPE' });
+  if (runtime.seen.has(value)) throw Object.assign(new TypeError('Cyclic public state is not supported.'), { code: 'UNIVERSAL_VIEW_STATE_CYCLE' });
+  if (runtime.depth >= limits.maxDepth) throw Object.assign(new RangeError('Public state depth limit exceeded.'), { code: 'UNIVERSAL_VIEW_STATE_DEPTH_LIMIT' });
+  runtime.seen.add(value);
+  runtime.depth++;
+  try {
+    if (Array.isArray(value)) {
+      if (value.length > limits.maxArrayItems) throw Object.assign(new RangeError('Public state array limit exceeded.'), { code: 'UNIVERSAL_VIEW_STATE_ARRAY_LIMIT' });
+      return value.map((item) => clonePublicValue(item, limits, runtime));
+    }
+    if (!isPlainObject(value)) throw Object.assign(new TypeError('Public state must contain plain objects.'), { code: 'UNIVERSAL_VIEW_STATE_OBJECT_TYPE' });
+    const output = Object.create(null);
+    for (const [key, child] of Object.entries(value)) {
+      if (BLOCKED_KEYS.has(key)) throw Object.assign(new TypeError(`Unsafe public state key: ${key}.`), { code: 'UNIVERSAL_VIEW_STATE_KEY' });
+      runtime.keys++;
+      if (runtime.keys > limits.maxKeys) throw Object.assign(new RangeError('Public state key limit exceeded.'), { code: 'UNIVERSAL_VIEW_STATE_KEY_LIMIT' });
+      output[key] = clonePublicValue(child, limits, runtime);
+    }
+    return output;
+  } finally {
+    runtime.depth--;
+    runtime.seen.delete(value);
+  }
+}
+
+export function parseBoundedJson(text, options = {}) {
+  const source = String(text ?? '');
+  if (utf8Bytes(source) > (options.maxBytes || 256 * 1024)) throw Object.assign(new RangeError('JSON payload exceeds the configured byte limit.'), { code: 'UNIVERSAL_VIEW_JSON_BYTES' });
+  return clonePublicValue(JSON.parse(source || '{}'), options);
+}
+
+export async function sha256(value) {
+  const bytes = typeof value === 'string' ? new TextEncoder().encode(value) : value;
+  if (!globalThis.crypto?.subtle) return null;
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export function timeoutPromise(promise, milliseconds, options = {}) {
+  const timeout = Number(milliseconds) || 0;
+  if (timeout <= 0) return Promise.resolve(promise);
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      options.controller?.abort?.(Object.assign(new Error(options.message || 'Operation timed out.'), { code: options.code || 'UNIVERSAL_VIEW_TIMEOUT' }));
+      reject(Object.assign(new Error(options.message || 'Operation timed out.'), { code: options.code || 'UNIVERSAL_VIEW_TIMEOUT' }));
+    }, timeout);
+    Promise.resolve(promise).then(
+      (value) => { if (settled) return; settled = true; clearTimeout(timer); resolve(value); },
+      (error) => { if (settled) return; settled = true; clearTimeout(timer); reject(error); },
+    );
+  });
+}
+
+export function emit(target, name, detail = {}) {
+  try {
+    target?.dispatchEvent?.(new CustomEvent(name, { detail }));
+    if (target !== globalThis.document) globalThis.document?.dispatchEvent?.(new CustomEvent(name, { detail }));
+  } catch {}
+}
+
+export function randomId(prefix = 'rnuv') {
+  try { return `${prefix}-${crypto.randomUUID()}`; }
+  catch { return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`; }
+}
+
+
+================================================
+FILE PATH: ./universal/errors/UniversalViewBrowserError.js
+================================================
+
+'use strict';
+
+export class UniversalViewBrowserError extends Error {
+  constructor(message, options = {}) {
+    super(message, { cause: options.cause });
+    this.name = options.name || 'UniversalViewBrowserError';
+    this.code = options.code || 'UNIVERSAL_VIEW_BROWSER_ERROR';
+    this.phase = options.phase || null;
+    this.descriptorId = options.descriptorId || null;
+    this.details = options.details || null;
+    this.retryable = options.retryable === true;
+  }
+
+  toJSON() {
+    return {
+      name: this.name,
+      code: this.code,
+      message: this.message,
+      phase: this.phase,
+      descriptorId: this.descriptorId,
+      details: this.details,
+      retryable: this.retryable,
+    };
+  }
+}
+
+export class UniversalViewHydrationError extends UniversalViewBrowserError {
+  constructor(message, options = {}) {
+    super(message, { ...options, name: 'UniversalViewHydrationError', code: options.code || 'UNIVERSAL_VIEW_HYDRATION_ERROR', phase: options.phase || 'hydrate' });
+  }
+}
+
+export class UniversalViewModuleError extends UniversalViewBrowserError {
+  constructor(message, options = {}) {
+    super(message, { ...options, name: 'UniversalViewModuleError', code: options.code || 'UNIVERSAL_VIEW_MODULE_ERROR', phase: options.phase || 'module' });
+  }
+}
+
+export class UniversalViewStateError extends UniversalViewBrowserError {
+  constructor(message, options = {}) {
+    super(message, { ...options, name: 'UniversalViewStateError', code: options.code || 'UNIVERSAL_VIEW_STATE_ERROR', phase: options.phase || 'state' });
+  }
+}

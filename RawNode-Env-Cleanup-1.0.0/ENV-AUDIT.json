@@ -1,0 +1,726 @@
+{
+  "schemaVersion": 1,
+  "source": "Pasted text(31).txt",
+  "original": {
+    "lines": 1911,
+    "assignments": 1122,
+    "uniqueKeys": 1082,
+    "duplicateKeys": 34,
+    "conflictingDuplicateKeys": 8
+  },
+  "cleaned": {
+    "lines": 1787,
+    "assignments": 1086,
+    "uniqueKeys": 1086,
+    "duplicateKeys": 0,
+    "unquotedHashValues": 0
+  },
+  "duplicates": [
+    {
+      "key": "MONGO_ENABLED",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 50,
+          "value": "true"
+        },
+        {
+          "line": 628,
+          "value": "true"
+        }
+      ],
+      "selected": "true"
+    },
+    {
+      "key": "MONGO_EAGER_CONNECT",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 52,
+          "value": "true"
+        },
+        {
+          "line": 844,
+          "value": "true"
+        }
+      ],
+      "selected": "true"
+    },
+    {
+      "key": "MONGO_FAIL_FAST",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 53,
+          "value": "true"
+        },
+        {
+          "line": 845,
+          "value": "true"
+        }
+      ],
+      "selected": "true"
+    },
+    {
+      "key": "MONGO_BOOT_SUMMARY",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 54,
+          "value": "true"
+        },
+        {
+          "line": 629,
+          "value": "true"
+        }
+      ],
+      "selected": "true"
+    },
+    {
+      "key": "MONGO_READY_TIMEOUT_MS",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 55,
+          "value": "15000"
+        },
+        {
+          "line": 848,
+          "value": "15000"
+        }
+      ],
+      "selected": "15000"
+    },
+    {
+      "key": "MONGO_MIN_POOL_SIZE",
+      "conflicting": true,
+      "occurrences": [
+        {
+          "line": 61,
+          "value": "1"
+        },
+        {
+          "line": 640,
+          "value": "2"
+        }
+      ],
+      "selected": "2"
+    },
+    {
+      "key": "MONGO_MAX_POOL_SIZE",
+      "conflicting": true,
+      "occurrences": [
+        {
+          "line": 62,
+          "value": "10"
+        },
+        {
+          "line": 641,
+          "value": "20"
+        }
+      ],
+      "selected": "20"
+    },
+    {
+      "key": "MONGO_MAX_CONNECTING",
+      "conflicting": true,
+      "occurrences": [
+        {
+          "line": 63,
+          "value": "2"
+        },
+        {
+          "line": 642,
+          "value": "4"
+        }
+      ],
+      "selected": "4"
+    },
+    {
+      "key": "MONGO_WAIT_QUEUE_TIMEOUT_MS",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 64,
+          "value": "5000"
+        },
+        {
+          "line": 643,
+          "value": "5000"
+        }
+      ],
+      "selected": "5000"
+    },
+    {
+      "key": "MONGO_MAX_IDLE_TIME_MS",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 65,
+          "value": "0"
+        },
+        {
+          "line": 636,
+          "value": "0"
+        }
+      ],
+      "selected": "0"
+    },
+    {
+      "key": "MONGO_RETRY_READS",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 77,
+          "value": "false"
+        },
+        {
+          "line": 662,
+          "value": "false"
+        }
+      ],
+      "selected": "false"
+    },
+    {
+      "key": "MONGO_RETRY_WRITES",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 78,
+          "value": "false"
+        },
+        {
+          "line": 663,
+          "value": "false"
+        }
+      ],
+      "selected": "false"
+    },
+    {
+      "key": "MONGO_RETRY_ATTEMPTS",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 79,
+          "value": "0"
+        },
+        {
+          "line": 664,
+          "value": "0"
+        }
+      ],
+      "selected": "0"
+    },
+    {
+      "key": "MONGO_RETRY_BASE_DELAY_MS",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 80,
+          "value": "25"
+        },
+        {
+          "line": 665,
+          "value": "25"
+        }
+      ],
+      "selected": "25"
+    },
+    {
+      "key": "MONGO_RETRY_MAX_DELAY_MS",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 81,
+          "value": "1000"
+        },
+        {
+          "line": 666,
+          "value": "1000"
+        }
+      ],
+      "selected": "1000"
+    },
+    {
+      "key": "MONGO_OBSERVABILITY",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 85,
+          "value": "true"
+        },
+        {
+          "line": 646,
+          "value": "true"
+        }
+      ],
+      "selected": "true"
+    },
+    {
+      "key": "MONGO_METRICS",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 86,
+          "value": "true"
+        },
+        {
+          "line": 647,
+          "value": "true"
+        }
+      ],
+      "selected": "true"
+    },
+    {
+      "key": "MONGO_METRICS_PREFIX",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 87,
+          "value": "rawnode_mongo"
+        },
+        {
+          "line": 648,
+          "value": "rawnode_mongo"
+        }
+      ],
+      "selected": "rawnode_mongo"
+    },
+    {
+      "key": "MONGO_EMIT_EVENTS",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 88,
+          "value": "true"
+        },
+        {
+          "line": 649,
+          "value": "true"
+        }
+      ],
+      "selected": "false"
+    },
+    {
+      "key": "MONGO_LOG_COMMANDS",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 89,
+          "value": "false"
+        },
+        {
+          "line": 650,
+          "value": "false"
+        }
+      ],
+      "selected": "false"
+    },
+    {
+      "key": "MONGO_LOG_SLOW_COMMANDS",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 90,
+          "value": "true"
+        },
+        {
+          "line": 651,
+          "value": "true"
+        }
+      ],
+      "selected": "true"
+    },
+    {
+      "key": "MONGO_SLOW_COMMAND_MS",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 92,
+          "value": "50"
+        },
+        {
+          "line": 652,
+          "value": "50"
+        }
+      ],
+      "selected": "250"
+    },
+    {
+      "key": "MONGO_REDACT_COMMANDS",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 93,
+          "value": "true"
+        },
+        {
+          "line": 653,
+          "value": "true"
+        }
+      ],
+      "selected": "true"
+    },
+    {
+      "key": "MONGO_REDACT_FIELDS",
+      "conflicting": true,
+      "occurrences": [
+        {
+          "line": 94,
+          "value": "password,pass,pwd,secret,token,accessToken,refreshToken,authorization,apiKey,api_key,privateKey,certificate,cert,ca,pfx,passphrase"
+        },
+        {
+          "line": 654,
+          "value": "password,pass,pwd,secret,token,accessToken,refreshToken,authorization,apiKey,api_key,privateKey"
+        }
+      ],
+      "selected": "password,pass,pwd,secret,token,accessToken,refreshToken,authorization,apiKey,api_key,privateKey,certificate,cert,ca,pfx,passphrase"
+    },
+    {
+      "key": "MONGO_HEALTH_CHECK_ON_BOOT",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 97,
+          "value": "true"
+        },
+        {
+          "line": 657,
+          "value": "true"
+        },
+        {
+          "line": 846,
+          "value": "true"
+        }
+      ],
+      "selected": "true"
+    },
+    {
+      "key": "MONGO_HEALTH_PING",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 98,
+          "value": "true"
+        },
+        {
+          "line": 658,
+          "value": "true"
+        },
+        {
+          "line": 847,
+          "value": "true"
+        }
+      ],
+      "selected": "true"
+    },
+    {
+      "key": "MONGO_HEALTH_TIMEOUT_MS",
+      "conflicting": true,
+      "occurrences": [
+        {
+          "line": 99,
+          "value": "5000"
+        },
+        {
+          "line": 659,
+          "value": "2000"
+        },
+        {
+          "line": 849,
+          "value": "5000"
+        }
+      ],
+      "selected": "5000"
+    },
+    {
+      "key": "WS_CLUSTER_ENABLED",
+      "conflicting": true,
+      "occurrences": [
+        {
+          "line": 568,
+          "value": "true"
+        },
+        {
+          "line": 697,
+          "value": "false"
+        },
+        {
+          "line": 1777,
+          "value": "false"
+        }
+      ],
+      "selected": "false"
+    },
+    {
+      "key": "WS_PRESENCE_ENABLED",
+      "conflicting": true,
+      "occurrences": [
+        {
+          "line": 569,
+          "value": "true"
+        },
+        {
+          "line": 698,
+          "value": "false"
+        },
+        {
+          "line": 1798,
+          "value": "false"
+        }
+      ],
+      "selected": "false"
+    },
+    {
+      "key": "WS_RTC_DIRECTORY_ENABLED",
+      "conflicting": true,
+      "occurrences": [
+        {
+          "line": 570,
+          "value": "true"
+        },
+        {
+          "line": 699,
+          "value": "false"
+        },
+        {
+          "line": 1807,
+          "value": "false"
+        }
+      ],
+      "selected": "false"
+    },
+    {
+      "key": "WS_RTC_DIRECTORY_HEARTBEAT_MS",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 571,
+          "value": "10000"
+        },
+        {
+          "line": 1810,
+          "value": "10000"
+        }
+      ],
+      "selected": "10000"
+    },
+    {
+      "key": "WS_RTC_DIRECTORY_NODE_TTL_MS",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 572,
+          "value": "30000"
+        },
+        {
+          "line": 1811,
+          "value": "30000"
+        }
+      ],
+      "selected": "30000"
+    },
+    {
+      "key": "WS_RTC_DIRECTORY_PEER_TTL_MS",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 573,
+          "value": "120000"
+        },
+        {
+          "line": 1812,
+          "value": "120000"
+        }
+      ],
+      "selected": "120000"
+    },
+    {
+      "key": "LIVE_CLUSTER_ENABLED",
+      "conflicting": false,
+      "occurrences": [
+        {
+          "line": 691,
+          "value": "false"
+        },
+        {
+          "line": 700,
+          "value": "false"
+        }
+      ],
+      "selected": "false"
+    }
+  ],
+  "effectiveChanges": {
+    "LIVE_TRACE": {
+      "before": "true",
+      "after": "false"
+    },
+    "MONGO_EMIT_EVENTS": {
+      "before": "true",
+      "after": "false"
+    },
+    "MONGO_INCLUDE_STACK_IN_DEVELOPMENT": {
+      "before": "",
+      "after": "false"
+    },
+    "MONGO_REDACT_FIELDS": {
+      "before": "password,pass,pwd,secret,token,accessToken,refreshToken,authorization,apiKey,api_key,privateKey",
+      "after": "password,pass,pwd,secret,token,accessToken,refreshToken,authorization,apiKey,api_key,privateKey,certificate,cert,ca,pfx,passphrase"
+    },
+    "MONGO_SLOW_COMMAND_MS": {
+      "before": "50",
+      "after": "250"
+    },
+    "MONGO_VALIDATOR_DEFAULT": {
+      "before": "",
+      "after": "false"
+    },
+    "MONGO_VALIDATOR_PRESERVE_NATIVE": {
+      "before": "",
+      "after": "true"
+    },
+    "MONGO_VALIDATOR_SCHEMA_DIALECT": {
+      "before": "",
+      "after": "rawmongo"
+    },
+    "PWA_BACKGROUND_COLOR": {
+      "before": "",
+      "after": "#111111"
+    },
+    "PWA_THEME_COLOR": {
+      "before": "",
+      "after": "#111111"
+    },
+    "SDSPA_LAYOUT_TARGET": {
+      "before": "",
+      "after": "#rn-layout"
+    },
+    "SDSPA_TARGET": {
+      "before": "",
+      "after": "#app"
+    }
+  },
+  "security": [
+    {
+      "key": "APP_KEY",
+      "line": 26,
+      "status": "set"
+    },
+    {
+      "key": "RAWNODE_APP_KEY",
+      "line": 27,
+      "status": "reference"
+    },
+    {
+      "key": "DB_PASSWORD",
+      "line": 43,
+      "status": "empty"
+    },
+    {
+      "key": "HASH_PEPPER",
+      "line": 146,
+      "status": "placeholder-or-weak"
+    },
+    {
+      "key": "AUTH_PASSWORD_PEPPER",
+      "line": 148,
+      "status": "reference"
+    },
+    {
+      "key": "JWT_SECRET",
+      "line": 164,
+      "status": "set"
+    },
+    {
+      "key": "SESSION_SECRET",
+      "line": 203,
+      "status": "placeholder-or-weak"
+    },
+    {
+      "key": "MAILGUN_API_KEY",
+      "line": 249,
+      "status": "set"
+    },
+    {
+      "key": "MAILGUN_SIGNING_KEY",
+      "line": 250,
+      "status": "set"
+    },
+    {
+      "key": "GOOGLE_CLIENT_SECRET",
+      "line": 322,
+      "status": "empty"
+    },
+    {
+      "key": "GOOGLE_REFRESH_TOKEN",
+      "line": 323,
+      "status": "empty"
+    },
+    {
+      "key": "GOOGLE_SA_PRIVATE_KEY_PEM",
+      "line": 327,
+      "status": "empty"
+    },
+    {
+      "key": "GMAIL_APP_PASS",
+      "line": 331,
+      "status": "empty"
+    },
+    {
+      "key": "CACHE_REDIS_PASSWORD",
+      "line": 512,
+      "status": "empty"
+    },
+    {
+      "key": "LIVE_SECRET",
+      "line": 593,
+      "status": "placeholder-or-weak"
+    },
+    {
+      "key": "UDP_HANDSHAKE_SECRET",
+      "line": 879,
+      "status": "set"
+    },
+    {
+      "key": "LOG_AUDIT_SECRET",
+      "line": 1122,
+      "status": "empty"
+    },
+    {
+      "key": "STRIPE_SANDBOX_API_KEY",
+      "line": 1222,
+      "status": "empty"
+    },
+    {
+      "key": "STRIPE_API_KEY",
+      "line": 1223,
+      "status": "empty"
+    },
+    {
+      "key": "STRIPE_WEBHOOK_SECRET",
+      "line": 1225,
+      "status": "empty"
+    },
+    {
+      "key": "STRIPE_WEBHOOK_SECRETS",
+      "line": 1227,
+      "status": "empty"
+    },
+    {
+      "key": "PAYMENT_ENCRYPTION_KEY",
+      "line": 1317,
+      "status": "empty"
+    },
+    {
+      "key": "WS_REDIS_PASSWORD",
+      "line": 1646,
+      "status": "empty"
+    },
+    {
+      "key": "WS_CLUSTER_SECRET",
+      "line": 1664,
+      "status": "empty"
+    }
+  ]
+}

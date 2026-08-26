@@ -1,0 +1,13 @@
+# RawNode layered environment files
+.env
+.env.local
+.env.*.local
+.env.secrets.local
+
+# Keep shared, non-secret fragments and templates
+!.env.example
+!.env.secrets.example
+!.env.d/
+!.env.d/*.env
+!.env.environments/
+!.env.environments/*.env

@@ -1,0 +1,8 @@
+'use strict';
+import { hmacSha256, safeEqualHex, stableStringify } from '../support/index.js';
+export class TcpStudioManifestValidator {
+ constructor(options={}){this.key=options.key||process.env.TCP_STUDIO_MANIFEST_HMAC_KEY||null;}
+ sign(manifest){if(!this.key)throw new Error('TCP Studio manifest signing key is unavailable.');const value={...manifest};delete value.signature;return Object.freeze({...value,signature:{algorithm:'hmac-sha256',value:hmacSha256(this.key,stableStringify(value))}});}
+ validate(manifest,options={}){const issues=[];if(!manifest||typeof manifest!=='object')issues.push({code:'TCP_MANIFEST_INVALID',severity:'error',message:'TCP Studio manifest must be an object.'});else{if(manifest.protocol!=='tcp')issues.push({code:'TCP_MANIFEST_PROTOCOL',severity:'error',message:'TCP Studio manifest protocol must be tcp.'});if(!manifest.buildId)issues.push({code:'TCP_MANIFEST_BUILD_ID',severity:'error',message:'TCP Studio manifest buildId is missing.'});if(options.requireSignature&&!manifest.signature)issues.push({code:'TCP_MANIFEST_SIGNATURE_MISSING',severity:'error',message:'TCP Studio manifest signature is required.'});if(manifest.signature){if(!this.key)issues.push({code:'TCP_MANIFEST_SIGNATURE_KEY_MISSING',severity:'error',message:'TCP Studio manifest signature key is unavailable.'});else{const value={...manifest};delete value.signature;const expected=hmacSha256(this.key,stableStringify(value));if(!safeEqualHex(expected,manifest.signature.value))issues.push({code:'TCP_MANIFEST_SIGNATURE_INVALID',severity:'error',message:'TCP Studio manifest signature is invalid.'});}}}return{ok:!issues.some((entry)=>entry.severity==='error'),issues};}
+}
+export default TcpStudioManifestValidator;

@@ -1,0 +1,362 @@
+@extends('layouts.app')
+
+@section('title', 'Analytics Dashboard | Mama Africa VIP')
+@endsection
+
+@section('pagestyle')
+<link rel="stylesheet" href="{{asset('vendor/css/pages/cards-advance.css')}}" data-rn-head  />
+@endsection
+
+@section('vendorstyle')
+<link rel="stylesheet" href="{{asset('vendor/libs/perfect-scrollbar/perfect-scrollbar.css')}}" data-rn-head  />
+<link rel="stylesheet" href="{{asset('vendor/libs/apex-charts/apex-charts.css')}}" data-rn-head  />
+<link rel="stylesheet" href="{{asset('vendor/libs/swiper/swiper.css')}}" data-rn-head  />
+@endsection
+
+@section('content')
+<div
+  class="container-xxl flex-grow-1 container-p-y"
+  id="mama-africa-analytics-dashboard"
+  data-analytics-url="/admin/analytics/summary"
+  data-sell-url="/app-sales-create"
+  data-orders-url="/app-ecommerce-order-list"
+  data-products-url="/app-ecommerce-product-list"
+  data-categories-url="/app-ecommerce-category-list"
+>
+  <div id="analytics-dashboard-alert"></div>
+
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-6 row-gap-4">
+    <div>
+      <h4 class="mb-1">Mama Africa Analytics</h4>
+      <p class="mb-0 text-muted">Sales performance, product velocity, inventory risk, employee activity, and payment analytics.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-3">
+      <a href="/app-sales-create" class="btn btn-success">
+        <i class="icon-base ti tabler-cash-register me-1"></i> Sell / Place Order
+      </a>
+      <a href="/app-ecommerce-order-list" class="btn btn-label-primary">
+        <i class="icon-base ti tabler-receipt me-1"></i> Orders
+      </a>
+      <button type="button" class="btn btn-label-secondary" id="btn-refresh-analytics">
+        <i class="icon-base ti tabler-refresh me-1"></i> Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="row g-6 mb-6">
+    <div class="col-xl-3 col-md-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="mb-1 text-muted">Today Revenue</p>
+              <h4 class="mb-1" data-card="todayRevenue">RWF 0</h4>
+              <small data-card-change="todayRevenue" class="text-muted">0.0%</small>
+            </div>
+            <span class="avatar rounded bg-label-success"><i class="icon-base ti tabler-currency-franc icon-md"></i></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="mb-1 text-muted">Today Orders</p>
+              <h4 class="mb-1" data-card="todayOrders">0</h4>
+              <small data-card-change="todayOrders" class="text-muted">0.0%</small>
+            </div>
+            <span class="avatar rounded bg-label-primary"><i class="icon-base ti tabler-shopping-cart icon-md"></i></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="mb-1 text-muted">Average Order</p>
+              <h4 class="mb-1" data-card="avgOrderValue">RWF 0</h4>
+              <small data-card-change="avgOrderValue" class="text-muted">0.0%</small>
+            </div>
+            <span class="avatar rounded bg-label-info"><i class="icon-base ti tabler-chart-arrows-vertical icon-md"></i></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="mb-1 text-muted">Items Sold Today</p>
+              <h4 class="mb-1" data-card="itemsSoldToday">0</h4>
+              <small data-card-change="itemsSoldToday" class="text-muted">0.0%</small>
+            </div>
+            <span class="avatar rounded bg-label-warning"><i class="icon-base ti tabler-bottle icon-md"></i></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-6 mb-6">
+    <div class="col-xl-8">
+      <div class="card h-100">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <div>
+            <h5 class="card-title mb-0">Revenue Analytics</h5>
+            <small class="text-muted">Last 30 days revenue, orders, and balances due</small>
+          </div>
+          <span class="badge bg-label-primary" id="analytics-generated-at">Live</span>
+        </div>
+        <div class="card-body">
+          <div id="analyticsRevenueTrendChart"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Payment Methods</h5>
+          <small class="text-muted">Revenue by payment channel</small>
+        </div>
+        <div class="card-body">
+          <div id="analyticsPaymentMethodChart"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-6 mb-6">
+    <div class="col-xl-4 col-md-6">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Month Snapshot</h5>
+        </div>
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-4">
+            <span class="text-muted">Month Revenue</span>
+            <strong data-card="monthRevenue">RWF 0</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-4">
+            <span class="text-muted">Last 30 Days</span>
+            <strong data-card="last30Revenue">RWF 0</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-4">
+            <span class="text-muted">Outstanding Balance</span>
+            <strong data-card="balanceDue">RWF 0</strong>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span class="text-muted">Inventory Value</span>
+            <strong data-card="inventoryValue">RWF 0</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Order Status</h5>
+        </div>
+        <div class="card-body">
+          <div id="analyticsOrderStatusChart"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 col-md-12">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Operational Health</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-4">
+            <div class="col-6">
+              <div class="border rounded p-3 h-100">
+                <small class="text-muted">Active Products</small>
+                <h5 class="mb-0" data-card="activeProducts">0</h5>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="border rounded p-3 h-100">
+                <small class="text-muted">Low Stock</small>
+                <h5 class="mb-0" data-card="lowStock">0</h5>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="border rounded p-3 h-100">
+                <small class="text-muted">Out of Stock</small>
+                <h5 class="mb-0" data-card="outOfStock">0</h5>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="border rounded p-3 h-100">
+                <small class="text-muted">Active Users</small>
+                <h5 class="mb-0" data-card="activeUsers">0</h5>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-6 mb-6">
+    <div class="col-xl-6">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Monthly Revenue Trend</h5>
+        </div>
+        <div class="card-body">
+          <div id="analyticsMonthlyRevenueChart"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-6">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Orders by Hour</h5>
+          <small class="text-muted">Last 30 days</small>
+        </div>
+        <div class="card-body">
+          <div id="analyticsHourlyOrdersChart"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-6 mb-6">
+    <div class="col-xl-6">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="card-title mb-0">Top Products</h5>
+            <small class="text-muted">Best sellers by revenue</small>
+          </div>
+          <a href="/app-ecommerce-product-list" class="btn btn-sm btn-label-primary">Products</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th class="text-end">Units</th>
+                <th class="text-end">Revenue</th>
+              </tr>
+            </thead>
+            <tbody id="analytics-top-products-body">
+              <tr><td colspan="3" class="text-muted text-center py-5">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-6">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="card-title mb-0">Category Revenue</h5>
+            <small class="text-muted">Sales by product category</small>
+          </div>
+          <a href="/app-ecommerce-category-list" class="btn btn-sm btn-label-primary">Categories</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th class="text-end">Products</th>
+                <th class="text-end">Revenue</th>
+              </tr>
+            </thead>
+            <tbody id="analytics-top-categories-body">
+              <tr><td colspan="3" class="text-muted text-center py-5">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-6 mb-6">
+    <div class="col-xl-4">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Low Stock Watchlist</h5>
+        </div>
+        <div class="list-group list-group-flush" id="analytics-low-stock-list">
+          <div class="list-group-item text-muted text-center py-5">Loading...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Employee Performance</h5>
+        </div>
+        <div class="list-group list-group-flush" id="analytics-employee-list">
+          <div class="list-group-item text-muted text-center py-5">Loading...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Analytics Insights</h5>
+        </div>
+        <div class="list-group list-group-flush" id="analytics-insights-list">
+          <div class="list-group-item text-muted text-center py-5">Loading...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <div>
+        <h5 class="card-title mb-0">Recent Orders</h5>
+        <small class="text-muted">Latest recorded sales</small>
+      </div>
+      <a href="/app-ecommerce-order-list" class="btn btn-sm btn-label-primary">View All</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Customer</th>
+            <th>Employee</th>
+            <th>Payment</th>
+            <th class="text-end">Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="analytics-recent-orders-body">
+          <tr><td colspan="6" class="text-muted text-center py-5">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+@endsection
+
+@section('vendorscript')
+<script src="{{asset('vendor/libs/apex-charts/apexcharts.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/swiper/swiper.js')}}" data-rn-page-script></script>
+@endsection
+
+@section('pagescript')
+<script src="{{asset('js/dashboards-analytics.js')}}?v=rawnode-analytics-1" data-rn-page-script></script>
+@endsection

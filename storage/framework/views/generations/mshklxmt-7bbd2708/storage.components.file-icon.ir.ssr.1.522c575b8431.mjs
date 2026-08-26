@@ -1,0 +1,38 @@
+'use strict';
+
+export const meta = {
+  "schemaVersion": 2,
+  "buildId": "mshklxmt-7bbd2708",
+  "viewName": "storage.components.file-icon",
+  "file": "storage/components/file-icon.rnv",
+  "hash": "522c575b8431fb1cdbd2b2f91591af64f91300ca307c83eded854b06e60a203b",
+  "target": "ssr",
+  "compiler": "ir",
+  "hydrate": true,
+  "dependencies": [],
+  "compilerMeta": {
+    "compiler": "ir",
+    "target": "ssr",
+    "hydrate": true,
+    "bindings": [
+      {
+        "id": 0,
+        "kind": "t",
+        "mode": "esc",
+        "ctx": 0
+      }
+    ]
+  }
+};
+
+export default async function render(data, escape) {
+let _out = '';
+const __rv_u = (v) => (typeof v === 'function' && (typeof v.set === 'function' || v._isComputed === true)) ? v() : v;
+const __rv_raw = (v, context = 'html') => (data && data.$sys && typeof data.$sys.raw === 'function') ? data.$sys.raw(v, { context }) : (v ?? '');
+_out += "<span class=\"storage-file-icon\">";
+_out += "<!--rv:t:0-->";
+_out += escape(__rv_u((data.value ?? '')));
+_out += "<!--/rv:t:0-->";
+_out += "</span>\n";
+return _out;
+}

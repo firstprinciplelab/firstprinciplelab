@@ -1,0 +1,53 @@
+@props({
+  docsSection: null,
+  docsNode: null,
+  docsShell: null,
+  docsChrome: null,
+  docsBasePath: '/docs/1.x'
+})
+
+<a
+  href="{{ docsChrome?.logo?.href ?? docsShell?.home ?? docsSection?.home ?? docsBasePath ?? '/docs/1.x' }}"
+  class="app-brand-link docs-brand-link {{ docsChrome?.logo?.className ?? '' }}"
+  aria-label="{{ docsChrome?.logo?.ariaLabel ?? docsChrome?.logo?.text ?? docsShell?.title ?? docsSection?.title ?? 'RawNode' }} documentation home"
+>
+  @if(docsChrome?.logo?.src)
+    <span class="app-brand-logo docs-brand-logo" aria-hidden="true">
+      <img
+        src="{{ docsChrome.logo.src }}"
+        alt=""
+        width="{{ docsChrome?.logo?.width ?? 32 }}"
+        height="{{ docsChrome?.logo?.height ?? 22 }}"
+        loading="eager"
+        decoding="async"
+      />
+    </span>
+  @elseif(docsChrome?.logo?.icon)
+    <span
+      class="app-brand-logo docs-brand-logo docs-brand-icon bg-label-{{ docsChrome?.logo?.tone ?? 'primary' }}"
+      aria-hidden="true"
+    >
+      <i class="icon-base ti {{ docsChrome.logo.icon }}"></i>
+    </span>
+  @else
+    <span class="app-brand-logo docs-brand-logo text-{{ docsChrome?.logo?.tone ?? 'primary' }}" aria-hidden="true">
+      <svg width="32" height="22" viewBox="0 0 32 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 4.6C2 2.06 4.06 0 6.6 0H18.2L30 10.92L18.2 22H6.6C4.06 22 2 19.94 2 17.4V4.6Z" fill="currentColor" />
+        <path d="M8.1 5.05H13.45C17.3 5.05 19.55 6.87 19.55 10.05C19.55 12.2 18.48 13.78 16.55 14.57L20.55 18.2H16.25L12.87 15.05H11.38V18.2H8.1V5.05ZM11.38 7.8V12.3H13.3C15.2 12.3 16.22 11.52 16.22 10.05C16.22 8.58 15.2 7.8 13.3 7.8H11.38Z" fill="var(--bs-body-bg)" />
+        <circle cx="24.7" cy="5.35" r="1.45" fill="var(--bs-body-bg)" />
+        <circle cx="26.9" cy="10.95" r="1.15" fill="var(--bs-body-bg)" />
+        <circle cx="24.7" cy="16.55" r="1.45" fill="var(--bs-body-bg)" />
+      </svg>
+    </span>
+  @endif
+
+  <span class="app-brand-text docs-brand-text menu-text fw-bold ms-3 text-truncate">
+    {{ docsChrome?.logo?.text ?? docsShell?.brand ?? docsShell?.title ?? docsSection?.brand ?? docsSection?.title ?? 'RawNode' }}
+  </span>
+
+  @if((docsChrome?.logo?.badge ?? 'Docs') !== false)
+    <span class="badge bg-label-{{ docsChrome?.logo?.badgeTone ?? docsChrome?.logo?.tone ?? 'primary' }} ms-2">
+      {{ docsChrome?.logo?.badge ?? 'Docs' }}
+    </span>
+  @endif
+</a>

@@ -1,0 +1,26 @@
+@props({
+  items: [],
+  docsNavTree: [],
+  docsBasePath: '/docs/1.x',
+  docsCurrentPath: null,
+  docsSection: null,
+  docsNode: null
+})
+
+@if((items && items.length) || (docsNavTree && docsNavTree.length))
+  @component('docs.partials.nav-tree', {
+    items: (items && items.length) ? items : docsNavTree,
+    level: 0,
+    maxDepth: 24,
+    docsBasePath: docsBasePath,
+    docsCurrentPath: docsCurrentPath,
+    docsSection: docsSection,
+    docsNode: docsNode
+  })
+  @endcomponent
+@else
+  <div class="docs-sidebar-empty px-4 py-4 text-body-secondary">
+    <i class="icon-base ti tabler-list-search me-1"></i>
+    No documentation navigation was supplied.
+  </div>
+@endif

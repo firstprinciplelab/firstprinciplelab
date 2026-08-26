@@ -1,0 +1,73 @@
+Symbol or feature,Canonical source file,Public import,Runtime,Prerequisites,Stability,Examples
+EditorEngine,src/editor/src/editor/core/EditorEngine.js,import { EditorEngine } from 'rawnode/editor',Server,Schema + repositories; optional history/outbox/security,Preferred public API,"9,13,45"
+EditorSchema,src/editor/src/editor/core/Schema.js,import { EditorSchema } from 'rawnode/editor',Server,None,Preferred public API,"7,8"
+createDefaultEditorSchema,src/editor/src/editor/core/Schema.js,import { createDefaultEditorSchema } from 'rawnode/editor',Server,None,Preferred public API,"2,3,4,7"
+createEditorDocument,src/editor/src/editor/core/Document.js,import { createEditorDocument } from 'rawnode/editor',Server or tests,EditorSchema,Preferred public API,"2,4"
+normalizeEditorDocument,src/editor/src/editor/core/Document.js,import { normalizeEditorDocument } from 'rawnode/editor',Server or migration,EditorSchema,Preferred public API,3
+applyEditorOperation,src/editor/src/editor/core/Operation.js,import { applyEditorOperation } from 'rawnode/editor',Server or tests,Document + schema,Preferred public API,4
+applyEditorOperationDetailed,src/editor/src/editor/core/Operation.js,import { applyEditorOperationDetailed } from 'rawnode/editor',Server or tests,Document + schema,Preferred public API,"4,5"
+EditorManager,src/editor/src/editor/application/EditorManager.js,import { EditorManager } from 'rawnode/editor',Server,EditorEngine,Preferred public API,"10,11"
+EditorDocumentHandle,src/editor/src/editor/application/EditorManager.js,import { EditorDocumentHandle } from 'rawnode/editor',Server,EditorManager + context,Preferred public API,10
+EditorRepository,src/editor/src/editor/storage/EditorRepository.js,import { EditorRepository } from 'rawnode/editor',Server,Concrete adapter,Preferred public contract,13
+RawMongoEditorRepository,src/editor/src/editor/storage/RawMongoEditorRepository.js,import { RawMongoEditorRepository } from 'rawnode/editor',Server,Configured RawMongo runtime,Preferred production adapter,13
+EditorHistoryRepository,src/editor/src/editor/storage/EditorHistoryRepository.js,import { EditorHistoryRepository } from 'rawnode/editor',Server,Concrete adapter,Preferred public contract,30
+RawMongoEditorHistoryRepository,src/editor/src/editor/storage/RawMongoEditorHistoryRepository.js,import { RawMongoEditorHistoryRepository } from 'rawnode/editor',Server,Configured RawMongo runtime,Preferred production adapter,13
+EditorOutboxRepository,src/editor/src/editor/storage/EditorOutboxRepository.js,import { EditorOutboxRepository } from 'rawnode/editor',Server,Concrete adapter,Preferred public contract,"15,41"
+RawMongoEditorOutboxRepository,src/editor/src/editor/storage/RawMongoEditorOutboxRepository.js,import { RawMongoEditorOutboxRepository } from 'rawnode/editor',Server,Configured RawMongo runtime,Preferred production adapter,"13,15"
+EditorCacheRepository,src/editor/src/editor/storage/EditorCacheRepository.js,import { EditorCacheRepository } from 'rawnode/editor',Server,Cache client contract,Preferred public API,15
+EditorUnitOfWork,src/editor/src/editor/application/EditorUnitOfWork.js,import { EditorUnitOfWork } from 'rawnode/editor',Server,Repository/history/outbox/schema/config,Preferred public API,13
+EditorOutboxWorker,src/editor/src/editor/application/EditorOutboxWorker.js,import { EditorOutboxWorker } from 'rawnode/editor',Server worker,Outbox + Events,Preferred public API,"15,41,45"
+EditorProtocol,src/editor/src/editor/protocol/EditorProtocol.js,import { EditorProtocol } from 'rawnode/editor',Server,Protocol versions 1 and 2,Preferred Core protocol,16
+RevisionService,src/editor/src/editor/history/RevisionService.js,import { RevisionService } from 'rawnode/editor',Server,History repository,Preferred public API,30
+DiffService,src/editor/src/editor/history/DiffService.js,import { DiffService } from 'rawnode/editor',Server,None,Preferred public API,30
+HtmlRenderer,src/editor/src/editor/renderers/HtmlRenderer.js,import { HtmlRenderer } from 'rawnode/editor',Server,Schema + security policy,Preferred public API,"6,7"
+PlainTextRenderer,src/editor/src/editor/renderers/PlainTextRenderer.js,import { PlainTextRenderer } from 'rawnode/editor',Server,Schema,Preferred public API,6
+MarkdownRenderer,src/editor/src/editor/renderers/MarkdownRenderer.js,import { MarkdownRenderer } from 'rawnode/editor',Server,Schema + security policy,Preferred public API,6
+JsonRenderer,src/editor/src/editor/renderers/JsonRenderer.js,import { JsonRenderer } from 'rawnode/editor',Server,Schema,Preferred public API,6
+EditorSecurityPolicy,src/editor/src/editor/security/EditorSecurityPolicy.js,import { EditorSecurityPolicy } from 'rawnode/editor',Server,Security configuration,Preferred public API,"6,38"
+TrustedEditorHtml,src/editor/src/editor/security/EditorSecurityPolicy.js,import { TrustedEditorHtml } from 'rawnode/editor',Server,Explicit trusted content authority,Restricted public capability,38
+EditorAuthorizer,src/editor/src/editor/security/EditorAuthorizer.js,import { EditorAuthorizer } from 'rawnode/editor',Server,Application policy/Auth/Access,Preferred public API,36
+EditorRateLimiter,src/editor/src/editor/security/EditorRateLimiter.js,import { EditorRateLimiter } from 'rawnode/editor',Server,Optional shared store adapter,Preferred public API,39
+EditorMetrics,src/editor/src/editor/observability/EditorMetrics.js,import { EditorMetrics } from 'rawnode/editor',Server,None,Preferred public API,40
+EditorAudit,src/editor/src/editor/observability/EditorAudit.js,import { EditorAudit } from 'rawnode/editor',Server,Optional sink/Events,Preferred public API,40
+EditorHealth,src/editor/src/editor/observability/EditorHealth.js,import { EditorHealth } from 'rawnode/editor',Server,Services to probe,Preferred public API,40
+EditorRealtimeBridge,src/editor/src/editor/realtime/EditorRealtimeBridge.js,import { EditorRealtimeBridge } from 'rawnode/editor',Server,Existing WebSocket server,Preferred Core realtime bridge,"26,41"
+ConnectionRegistry,src/editor/src/editor/realtime/ConnectionRegistry.js,import { ConnectionRegistry } from 'rawnode/editor',Server,None,Preferred public API,"26,27"
+EditorController,src/editor/src/editor/http/EditorController.js,import { EditorController } from 'rawnode/editor',Server HTTP,EditorEngine and request context,Preferred public API,17
+registerEditorRoutes,src/editor/src/editor/http/routes.js,import { registerEditorRoutes } from 'rawnode/editor',Server HTTP,RawNode router + Editor services,Preferred public API,16
+EditorServiceProvider,src/editor/src/editor/EditorServiceProvider.js,import { EditorServiceProvider } from 'rawnode/editor',Server framework,RawNode container,Module provider; Foundation provider preferred in full framework,11
+RawEditor,src/editor/resources/assets/js/editor/RawEditor.js,import { RawEditor } from 'rawnode/editor/client',Browser,DOM + HTTP Editor API,Preferred public Client API,"18,19"
+RawEditorState,src/editor/resources/assets/js/editor/RawEditorState.js,import { RawEditorState } from 'rawnode/editor/client',Browser or Node-compatible tests,None,Preferred public Client API,20
+EditorRealtimeClient (compatibility),src/editor/resources/assets/js/editor/EditorRealtimeClient.js,import { EditorRealtimeClient } from 'rawnode/editor/client',Browser,Native WebSocket endpoint,Compatibility API for direct sockets,25
+OfflineOperationQueue,src/editor/resources/assets/js/editor/transport/OfflineOperationQueue.js,import { OfflineOperationQueue } from 'rawnode/editor/client',Browser or Node-compatible tests,Storage adapter for durability,Preferred public Client API,"24,26"
+ClientSchema,src/editor/resources/assets/js/editor/schema/ClientSchema.js,import { ClientSchema } from 'rawnode/editor/client',Browser or Node-compatible tests,None,Preferred public Client API,"8,23"
+EditorCommandChain,src/editor/resources/assets/js/editor/RawEditor.js,import { EditorCommandChain } from 'rawnode/editor/client',Browser or Node-compatible tests,RawEditor-compatible object,Preferred public Client API,22
+EditorCodePreview,src/editor/resources/assets/js/editor/components/EditorCodePreview.js,import { EditorCodePreview } from 'rawnode/editor/client',Browser,DOM,Preferred public Client API,18
+KeyedRenderer,src/editor/resources/assets/js/editor/rendering/KeyedRenderer.js,No public root export,Browser,RawEditor internal use,Internal Client API; do not import in applications,"18,34"
+MemoryEditorRepository,src/editor/src/editor/testing/MemoryEditorRepository.js,import { MemoryEditorRepository } from 'rawnode/editor/testing',Node tests,None,Preferred Testing API,"1,2,9,43"
+MemoryEditorHistoryRepository,src/editor/src/editor/testing/MemoryEditorHistoryRepository.js,import { MemoryEditorHistoryRepository } from 'rawnode/editor/testing',Node tests,None,Preferred Testing API,"1,2,9,43"
+MemoryEditorOutboxRepository,src/editor/src/editor/testing/MemoryEditorOutboxRepository.js,import { MemoryEditorOutboxRepository } from 'rawnode/editor/testing',Node tests,None,Preferred Testing API,"1,2,9,43"
+FakeClock,src/editor/src/editor/testing/FakeClock.js,import { FakeClock } from 'rawnode/editor/testing',Node tests,None,Preferred Testing API,"1,2,9,43"
+DeterministicEditorIdGenerator,src/editor/src/editor/testing/DeterministicEditorIdGenerator.js,import { DeterministicEditorIdGenerator } from 'rawnode/editor/testing',Node tests,None,Preferred Testing API,"1,2,9,43"
+FakeEditorTransport,src/editor/src/editor/testing/FakeEditorTransport.js,import { FakeEditorTransport } from 'rawnode/editor/testing',Node tests,None,Preferred Testing API,"1,2,9,43"
+EditorFactory,src/editor/src/editor/testing/EditorFactory.js,import { EditorFactory } from 'rawnode/editor/testing',Node tests,None,Preferred Testing API,"1,2,9,43"
+createEditorTestHarness,src/editor/src/editor/testing/EditorFactory.js,import { createEditorTestHarness } from 'rawnode/editor/testing',Node tests,None,Preferred Testing API,"1,2,9,43"
+EditorAssertions,src/editor/src/editor/testing/EditorAssertions.js,import { EditorAssertions } from 'rawnode/editor/testing',Node tests,None,Preferred Testing API,"1,2,9,43"
+EditorKernel,src/editor/enterprise/EditorKernel.js,No current root package export; use application-local source only,Server,Explicit application integration,Internal API / Application extension,"28,32,33"
+DocumentTree,src/editor/enterprise/model/DocumentTree.js,No current root package export; use application-local source only,Server,Explicit application integration,Internal API / Application extension,28
+EditorTransaction,src/editor/enterprise/model/EditorTransaction.js,No current root package export; use application-local source only,Server/Client transaction model,Explicit application integration,Internal API / Application extension,28
+RebaseEngine,src/editor/enterprise/collaboration/RebaseEngine.js,No current root package export; use application-local source only,Server,Explicit application integration,Internal API / Application extension,28
+CommentService,src/editor/enterprise/collaboration/CommentService.js,No current root package export; use application-local source only,Server,Explicit application integration,Internal API / Application extension,29
+EditorialWorkflow,src/editor/enterprise/workflow/EditorialWorkflow.js,No current root package export; use application-local source only,Server,Explicit application integration,Internal API / Application extension,31
+ExtensionRegistry,src/editor/enterprise/extensions/ExtensionRegistry.js,No current root package export; use application-local source only,Server,Explicit application integration,Internal API / Application extension,32
+PresenceService,src/editor/enterprise/realtime/PresenceService.js,No current root package export; use application-local source only,Server,Explicit application integration,Internal API / Application extension,27
+EditorRealtimeGateway,src/editor/enterprise/realtime/EditorRealtimeGateway.js,No current root package export; use application-local source only,Server,Explicit application integration,Internal API / Application extension,"26,27,28"
+registerEditorRealtimeRoutes,src/editor/enterprise/realtime/registerEditorRealtimeRoutes.js,No current root package export; use application-local source only,Server,Explicit application integration,Internal API / Application extension,26
+EditorTelemetry,src/editor/enterprise/observability/EditorTelemetry.js,No current root package export; use application-local source only,Server,Explicit application integration,Internal API / Application extension,40
+EditorStudioServiceProvider,src/editor/enterprise/providers/EditorStudioServiceProvider.js,No current root package export; use application-local source only,Server framework,Explicit application integration,Internal API / Application extension,"33,35"
+RawSocketTransport,resources/assets/js/editor/enterprise/RawSocketTransport.js,Dynamic browser alias only after Studio provider/import-map integration,Browser,Studio assets + import map,Browser import-map API / Application extension,26
+Enterprise EditorRealtimeClient,resources/assets/js/editor/enterprise/EditorRealtimeClient.js,Dynamic browser alias only after Studio provider/import-map integration,Browser,Studio assets + import map,Browser import-map API / Application extension,26
+EditorStudioApplication,resources/assets/js/editor/studio/EditorStudioApplication.js,Dynamic browser alias only after Studio provider/import-map integration,Browser,Studio assets + import map,Browser import-map API / Application extension,"33,34"
+RawEditorStudioElement,resources/assets/js/editor/studio/RawEditorStudioElement.js,Dynamic browser alias only after Studio provider/import-map integration,Browser,Studio assets + import map,Browser import-map API / Application extension,33
+StudioCommandRegistry,resources/assets/js/editor/studio/CommandRegistry.js,Dynamic browser alias only after Studio provider/import-map integration,Browser,Studio assets + import map,Browser import-map API / Application extension,33
+EditorPluginHost,resources/assets/js/editor/studio/EditorPluginHost.js,Dynamic browser alias only after Studio provider/import-map integration,Browser,Studio assets + import map,Browser import-map API / Application extension,33

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-04T22:30:46.257Z",
+  "module": "RawMongo Enterprise vNext additive upgrade",
+  "runtime": {
+    "node": "22.16.0",
+    "platform": "linux-x64"
+  },
+  "compatibility": {
+    "baselineRootExports": 237,
+    "additiveRootExports": 66,
+    "removedRootExports": 0,
+    "externalRuntimeDependencies": 0
+  },
+  "validation": {
+    "ok": true,
+    "sourceFilesChecked": 231,
+    "tests": {
+      "total": 51,
+      "passed": 49,
+      "failed": 0,
+      "skipped": 2,
+      "liveMongoExecuted": false
+    },
+    "liveMongoDB": {
+      "run": false,
+      "reason": "RAWMONGO_INTEGRATION_URI was not supplied in the build environment"
+    },
+    "benchmark": {
+      "scope": "in-process CPU/memory microbenchmark; not end-to-end MongoDB throughput",
+      "rounds": 3,
+      "iterationsPerRound": 20000,
+      "contiguousWireThroughputRatioMedian": 1.0255005037572196,
+      "contiguousWirePercentChangeMedian": 2.5500503757219493,
+      "percentChangeByRound": [
+        -4.743784041027836,
+        3.5930574132746558,
+        2.5500503757219493
+      ]
+    },
+    "report": "validation/VALIDATION.enterprise.json"
+  },
+  "implementation": {
+    "acknowledgementBoundary": true,
+    "frameAwareBackpressure": true,
+    "chunkedChecksumVerification": true,
+    "hierarchicalResourceBudgets": true,
+    "compiledModelDefinitions": true,
+    "protectedQueryAst": true,
+    "transactionAwareCache": true,
+    "fencedOutbox": true,
+    "tamperEvidentAudit": true,
+    "fieldProtection": true,
+    "onlineMigrationsAndBackfills": true,
+    "boundedObservability": true,
+    "namedConnectionManager": true,
+    "generatedDeclarations": true
+  }
+}

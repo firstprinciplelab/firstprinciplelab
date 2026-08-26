@@ -1,0 +1,13 @@
+@extends('layouts.editor')
+
+@section('title'){{ article.title }}@endsection
+
+@section('content')
+<article class="published-article">
+  <header>
+    <p class="eyebrow">{{ article.status }}</p>
+    <h1>{{ article.title }}</h1>
+  </header>
+  {!! articleHtml !!}
+</article>
+@endsection

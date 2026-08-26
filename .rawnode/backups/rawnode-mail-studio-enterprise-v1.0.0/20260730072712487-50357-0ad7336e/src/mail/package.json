@@ -1,0 +1,52 @@
+{
+  "name": "rawnode-mail",
+  "version": "1.0.0",
+  "description": "RawNode Mail \u2014 zero-dependency enterprise mail delivery subsystem",
+  "keywords": [
+    "zero",
+    "deps",
+    "mail",
+    "enterprise",
+    "rawnode",
+    "zero-dependency",
+    "smtp",
+    "webhooks",
+    "dkim"
+  ],
+  "homepage": "https://github.com/rawnode/rawnode-mail#readme",
+  "bugs": {
+    "url": "https://github.com/rawnode/rawnode-mail/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rawnode/rawnode-mail.git"
+  },
+  "license": "ISC",
+  "author": "RawNode",
+  "type": "commonjs",
+  "main": "index.js",
+  "bin": {
+    "rawnode-mail": "bin/index.js"
+  },
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:enterprise": "node --test tests/enterprise"
+  },
+  "exports": {
+    ".": {
+      "require": "./index.js",
+      "import": "./index.mjs"
+    },
+    "./enterprise": {
+      "require": "./src/submodules/enterprise/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

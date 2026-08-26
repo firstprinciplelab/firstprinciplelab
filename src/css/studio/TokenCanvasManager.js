@@ -1,0 +1,2 @@
+'use strict';
+export class TokenCanvasManager { constructor(options={}){this.manager=options.manager;} snapshot(){return this.manager.tokens.snapshot();} set(name,value,options={}){this.manager.token(name,value,options);return this.manager.tokens.get(name);} remove(name){return this.manager.tokens.remove?.(name)||false;} dependencies(name){const variable=this.manager.tokens.variable?.(name)||name;return this.manager.intelligence?.invalidate?.({tokens:[variable]})||null;} } export default TokenCanvasManager;

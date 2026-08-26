@@ -1,0 +1,5 @@
+'use strict';
+import WebSocketLintReport from './WebSocketLintReport.js';
+import WebSocketVariableContract from '../contracts/WebSocketVariableContract.js';
+export class WebSocketStudioValidator { validate(registry,options={}){const issues=[];for(const entry of registry.all()){for(const [name,rule] of Object.entries(entry.variables||{})){try{new WebSocketVariableContract(name,rule);}catch(error){issues.push({code:'WS_VARIABLE_CONTRACT_INVALID',severity:'error',definition:entry.id,variable:name,message:error?.message||String(error)});}}if(entry.kind==='application'&&!entry.definitions?.length)issues.push({code:'WS_APPLICATION_EMPTY',severity:'warning',definition:entry.id,message:`Application [${entry.id}] has no definitions.`});if(entry.kind==='client-application'&&!entry.routes?.length)issues.push({code:'WS_CLIENT_APPLICATION_EMPTY',severity:'warning',definition:entry.id,message:`Client application [${entry.id}] has no routes.`});}if(options.strict)for(const issue of issues)if(issue.severity==='warning')issue.strict=true;return new WebSocketLintReport(issues);} }
+export default WebSocketStudioValidator;

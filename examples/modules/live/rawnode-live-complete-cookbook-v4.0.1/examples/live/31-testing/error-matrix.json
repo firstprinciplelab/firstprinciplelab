@@ -1,0 +1,62 @@
+[
+  {
+    "code": "LIVE_COMPONENT_NOT_FOUND",
+    "stage": "registry",
+    "retryable": false,
+    "browser": "rehydrate or show not-found"
+  },
+  {
+    "code": "LIVE_ACTION_NOT_EXPOSED",
+    "stage": "action resolution",
+    "retryable": false,
+    "browser": "release loading and show denied"
+  },
+  {
+    "code": "LIVE_ACTION_VALIDATION_FAILED",
+    "stage": "validation",
+    "retryable": false,
+    "browser": "render field/action errors"
+  },
+  {
+    "code": "LIVE_ACTION_DENIED",
+    "stage": "application policy middleware",
+    "retryable": false,
+    "browser": "show safe authorization error"
+  },
+  {
+    "code": "LIVE_REVISION_CONFLICT",
+    "stage": "snapshot revision",
+    "retryable": true,
+    "browser": "rehydrate before retry"
+  },
+  {
+    "code": "LIVE_SNAPSHOT_SIGNATURE_INVALID",
+    "stage": "snapshot verification",
+    "retryable": false,
+    "browser": "discard state and reload component"
+  },
+  {
+    "code": "LIVE_PAYLOAD_TOO_LARGE",
+    "stage": "admission",
+    "retryable": false,
+    "browser": "do not retry unchanged payload"
+  },
+  {
+    "code": "LIVE_ACTION_CANCELLED",
+    "stage": "scheduler",
+    "retryable": false,
+    "browser": "release loading state"
+  },
+  {
+    "code": "LIVE_OFFLINE_REJECTED",
+    "stage": "offline admission",
+    "retryable": false,
+    "browser": "keep operation local/unsubmitted"
+  },
+  {
+    "code": "LIVE_UPLOAD_FAILED",
+    "stage": "HTTP upload data plane",
+    "retryable": true,
+    "browser": "offer task retry"
+  }
+]

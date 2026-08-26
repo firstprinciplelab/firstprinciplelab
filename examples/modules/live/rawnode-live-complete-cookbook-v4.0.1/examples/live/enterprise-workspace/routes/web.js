@@ -1,0 +1,16 @@
+'use strict';
+import { Router } from '#Router';
+import TenantDashboard from '../app/Http/Live/TenantDashboard.js';
+import IncidentBoard from '../app/Http/Live/IncidentBoard.js';
+import SupportRoom from '../app/Http/Live/SupportRoom.js';
+import ActivityTimeline from '../app/Http/Live/ActivityTimeline.js';
+import FileAttachmentPanel from '../app/Http/Live/FileAttachmentPanel.js';
+import AdminDiagnostics from '../app/Http/Live/AdminDiagnostics.js';
+const options = (name, title, room) => ({ name, title, room, page: true, sdspa: true, middleware: ['auth', 'tenant'] });
+Router.live('/operations', TenantDashboard, options('operations.index', 'Operations', 'tenant.{tenantId}.dashboard'));
+Router.live('/operations/incidents', IncidentBoard, options('operations.incidents', 'Incidents', 'tenant.{tenantId}.incidents'));
+Router.live('/operations/support', SupportRoom, options('operations.support', 'Support', 'tenant.{tenantId}.support'));
+Router.live('/operations/activity', ActivityTimeline, options('operations.activity', 'Activity', 'tenant.{tenantId}.activity'));
+Router.live('/operations/attachments', FileAttachmentPanel, options('operations.attachments', 'Attachments', 'tenant.{tenantId}.attachments'));
+Router.live('/operations/diagnostics', AdminDiagnostics, options('operations.diagnostics', 'Diagnostics', 'tenant.{tenantId}.diagnostics'));
+export default Router;

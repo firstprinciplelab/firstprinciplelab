@@ -1,0 +1,110 @@
+
+/* resources/assets/css/rawnode-css/primitives/input.css */
+
+.rn-input {
+  width: 100%;
+  min-height: var(--rn-control-h, 2.5rem);
+
+  padding: var(--rn-control-py, 0.55rem) var(--rn-control-px, 0.7rem);
+
+  border-radius: var(--rn-radius-md);
+  border: 1px solid var(--rn-border);
+  background: var(--rn-bg);
+  color: var(--rn-fg);
+
+  font: inherit;
+  line-height: var(--rn-line, 1.4);
+
+  transition:
+    border-color var(--rn-motion-fast),
+    box-shadow var(--rn-motion-fast),
+    background var(--rn-motion-fast);
+}
+
+.rn-input:hover {
+  border-color: var(--rn-border-hover, var(--rn-border));
+}
+
+
+/* ---------------------------------------------
+   Focus (the most important state)
+--------------------------------------------- */
+.rn-input:focus {
+  outline: none;
+  border-color: var(--rn-focus, #3b82f6);
+  box-shadow: var(--rn-ring);
+}
+
+/* If :focus-visible exists, keep border color but reserve the ring for keyboard focus */
+@supports selector(:focus-visible) {
+  .rn-input:focus {
+    box-shadow: none;
+  }
+  .rn-input:focus-visible {
+    outline: none;
+    border-color: var(--rn-focus, #3b82f6);
+    box-shadow: var(--rn-ring);
+  }
+}
+
+
+
+/* ---------------------------------------------
+   Placeholder
+--------------------------------------------- */
+.rn-input::placeholder {
+  color: var(--rn-muted);
+}
+
+/* ---------------------------------------------
+   Disabled
+--------------------------------------------- */
+.rn-input:disabled,
+.rn-input[rn-disabled],
+.rn-input[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: var(--rn-disabled-bg, #f3f4f6);
+}
+
+
+/* ---------------------------------------------
+   Error (semantic, not visual naming)
+--------------------------------------------- */
+.rn-input[rn-error],
+.rn-input[aria-invalid="true"] {
+  border-color: var(--rn-error, #dc2626);
+}
+
+.rn-input[rn-error]:focus,
+.rn-input[aria-invalid="true"]:focus {
+  border-color: var(--rn-error, #dc2626);
+  box-shadow: var(--rn-ring-error);
+}
+
+@supports selector(:focus-visible) {
+  .rn-input[rn-error]:focus,
+  .rn-input[aria-invalid="true"]:focus {
+    box-shadow: none;
+  }
+  .rn-input[rn-error]:focus-visible,
+  .rn-input[aria-invalid="true"]:focus-visible {
+    box-shadow: var(--rn-ring-error);
+  }
+}
+
+/* Success state (optional, but very useful for wizards/forms) */
+.rn-input[rn-success] {
+  border-color: var(--rn-success, #059669);
+}
+
+.rn-input[rn-success]:focus {
+  border-color: var(--rn-success, #059669);
+  box-shadow: var(--rn-ring-success);
+}
+
+@supports selector(:focus-visible) {
+  .rn-input[rn-success]:focus { box-shadow: none; }
+  .rn-input[rn-success]:focus-visible { box-shadow: var(--rn-ring-success); }
+}
+

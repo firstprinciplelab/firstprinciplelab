@@ -1,0 +1,1 @@
+'use strict';import test from 'node:test';import assert from 'node:assert/strict';import ChatApplication from '../../../app/Websocket/Applications/ChatApplication.js';test('ChatApplication exposes a stable WebSocket Studio contract',()=>{const contract=ChatApplication.describe();assert.equal(contract.kind,'application');assert.equal(contract.namespace,'/chat');});

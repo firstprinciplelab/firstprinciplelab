@@ -1,0 +1,18 @@
+export { createNameDomain } from './name.js';
+export { createAddressDomain } from './address.js';
+export { createInternetDomain } from './internet.js';
+export { createPhoneDomain } from './phone.js';
+export { createLoremDomain } from './lorem.js';
+export { createDateDomain } from './date.js';
+export { createBusinessDomain } from './business.js';
+export { createFinanceDomain } from './finance.js';
+export { createRandomDomain } from './random.js';
+export { createDataTypeDomain } from './dataType.js';
+export { createCommerceDomain } from './commerce.js';
+export { createAuthDomain } from './auth.js';
+export { createContentDomain } from './content.js';
+export { createLogisticsDomain } from './logistics.js';
+export { createAnalyticsDomain } from './analytics.js';
+export { createSystemDomain } from './system.js';
+export { createIotDomain } from './iot.js';
+export { createProfileDomain, ProfileBuilder } from './profile.js';

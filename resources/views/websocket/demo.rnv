@@ -1,0 +1,203 @@
+@extends('layouts.app')
+
+@section('title')
+{{ title }}
+@endsection
+
+@section('content')
+<main
+  class="container py-5"
+  data-ws-demo
+  aria-labelledby="ws-demo-title"
+>
+  <header class="mb-4">
+    <p class="text-muted mb-2">
+      RawNode Unified · WebSocket · Protocol Routes
+    </p>
+
+    <h1 id="ws-demo-title">
+      {{ title }}
+    </h1>
+
+    <p>
+      This page connects to
+      <code>{{ wsDemo.path }}</code>
+      using the
+      <code>{{ wsDemo.namespace }}</code>
+      namespace.
+    </p>
+  </header>
+
+  <section
+    class="card mb-4"
+    aria-labelledby="ws-connection-title"
+  >
+    <div class="card-body">
+      <h2 id="ws-connection-title" class="h5">
+        Connection
+      </h2>
+
+      <dl class="row mb-0">
+        <dt class="col-sm-3">
+          Status
+        </dt>
+
+        <dd class="col-sm-9">
+          <strong
+            id="ws-demo-status"
+            data-state="connecting"
+            aria-live="polite"
+          >
+            Connecting…
+          </strong>
+        </dd>
+
+        <dt class="col-sm-3">
+          Endpoint
+        </dt>
+
+        <dd class="col-sm-9">
+          <code>{{ wsDemo.path }}</code>
+        </dd>
+
+        <dt class="col-sm-3">
+          Namespace
+        </dt>
+
+        <dd class="col-sm-9">
+          <code>{{ wsDemo.namespace }}</code>
+        </dd>
+
+        <dt class="col-sm-3">
+          User
+        </dt>
+
+        <dd class="col-sm-9">
+          <code>{{ wsDemo.userId }}</code>
+        </dd>
+      </dl>
+    </div>
+  </section>
+
+  <section
+    class="card mb-4"
+    aria-labelledby="ws-message-title"
+  >
+    <div class="card-body">
+      <h2
+        id="ws-message-title"
+        class="h5"
+      >
+        Send a message
+      </h2>
+
+      <form id="ws-demo-form">
+        <div class="mb-3">
+          <label
+            for="ws-demo-room"
+            class="form-label"
+          >
+            Room
+          </label>
+
+          <input
+            id="ws-demo-room"
+            class="form-control"
+            name="room"
+            type="text"
+            value="{{ wsDemo.room }}"
+            maxlength="128"
+            autocomplete="off"
+            required
+          >
+        </div>
+
+        <div class="mb-3">
+          <label
+            for="ws-demo-message"
+            class="form-label"
+          >
+            Message
+          </label>
+
+          <input
+            id="ws-demo-message"
+            class="form-control"
+            name="message"
+            type="text"
+            maxlength="5000"
+            autocomplete="off"
+            placeholder="Write a message…"
+            required
+          >
+        </div>
+
+        <button
+          id="ws-demo-submit"
+          class="btn btn-primary"
+          type="submit"
+        >
+          Send message
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <section
+    class="card mb-4"
+    aria-labelledby="ws-messages-title"
+  >
+    <div class="card-body">
+      <h2
+        id="ws-messages-title"
+        class="h5"
+      >
+        Messages
+      </h2>
+
+      <ul
+        id="ws-demo-messages"
+        class="list-group"
+        aria-live="polite"
+      ></ul>
+    </div>
+  </section>
+
+  <section
+    class="card"
+    aria-labelledby="ws-log-title"
+  >
+    <div class="card-body">
+      <h2
+        id="ws-log-title"
+        class="h5"
+      >
+        Event log
+      </h2>
+
+      <pre
+        id="ws-demo-log"
+        class="mb-0"
+        aria-live="polite"
+      ></pre>
+    </div>
+  </section>
+</main>
+
+<!--
+  The WebSocketDemoController supplied wsDemo to this view.
+
+  @json(wsDemo) serializes that object for the browser client.
+-->
+<script
+  type="application/json"
+  id="ws-demo-config"
+>@json(wsDemo)</script>
+@endsection
+
+@push('scripts')
+<script
+  type="module"
+  src="{{ asset('js/browser-client.js') }}"
+></script>
+@endpush

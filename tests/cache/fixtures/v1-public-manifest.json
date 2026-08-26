@@ -1,0 +1,319 @@
+{
+  "schemaVersion": 1,
+  "description": "RawNode Cache V1 public compatibility baseline captured before the enterprise upgrade.",
+  "exports": [
+    "CacheClearCommand",
+    "CacheDoctorCommand",
+    "CacheForgetCommand",
+    "CacheLockTimeoutError",
+    "CacheManager",
+    "CacheRepository",
+    "CacheStatsCommand",
+    "CacheTagSet",
+    "CacheTagsFlushCommand",
+    "LocalCacheLock",
+    "RawNodeCache",
+    "RedisCacheInvalidationBus",
+    "RedisCacheLock",
+    "createModelCache",
+    "createRouteCacheMiddleware",
+    "default",
+    "parseDurationMs",
+    "parseDurationSeconds",
+    "registerViewCache"
+  ],
+  "symbols": {
+    "CacheClearCommand": {
+      "type": "function",
+      "prototype": [
+        "handle"
+      ]
+    },
+    "CacheDoctorCommand": {
+      "type": "function",
+      "prototype": [
+        "handle"
+      ]
+    },
+    "CacheForgetCommand": {
+      "type": "function",
+      "prototype": [
+        "handle"
+      ]
+    },
+    "CacheLockTimeoutError": {
+      "type": "function",
+      "prototype": []
+    },
+    "CacheManager": {
+      "type": "function",
+      "prototype": [
+        "_flushByPrefix",
+        "applyRemoteInvalidation",
+        "clearCommand",
+        "close",
+        "configSnapshot",
+        "doctorCommand",
+        "flushStore",
+        "forgetCommand",
+        "health",
+        "jitter",
+        "namespace",
+        "prometheus",
+        "publishInvalidation",
+        "repo",
+        "repository",
+        "startInvalidationBus",
+        "stats",
+        "statsCommand",
+        "store",
+        "swr",
+        "tagSet",
+        "tags",
+        "tagsFlushCommand",
+        "tenant",
+        "ttl"
+      ]
+    },
+    "CacheRepository": {
+      "type": "function",
+      "prototype": [
+        "_operationOptions",
+        "_rememberWithLock",
+        "_tagVersionParts",
+        "cache",
+        "clone",
+        "decrement",
+        "del",
+        "delMany",
+        "delete",
+        "expiresIn",
+        "flexible",
+        "flush",
+        "flushTags",
+        "forever",
+        "forget",
+        "get",
+        "has",
+        "health",
+        "increment",
+        "info",
+        "jitter",
+        "key",
+        "lock",
+        "many",
+        "metrics",
+        "namespace",
+        "ns",
+        "prefix",
+        "prometheus",
+        "pull",
+        "put",
+        "putMany",
+        "remember",
+        "rememberForever",
+        "set",
+        "staleFor",
+        "stats",
+        "store",
+        "swr",
+        "tag",
+        "tags",
+        "tenant",
+        "touch",
+        "ttl",
+        "ttlOf",
+        "ttlSeconds"
+      ]
+    },
+    "CacheStatsCommand": {
+      "type": "function",
+      "prototype": [
+        "handle"
+      ]
+    },
+    "CacheTagSet": {
+      "type": "function",
+      "prototype": [
+        "clearLocal",
+        "flush",
+        "redisKey",
+        "tagKey",
+        "version",
+        "versions"
+      ]
+    },
+    "CacheTagsFlushCommand": {
+      "type": "function",
+      "prototype": [
+        "handle"
+      ]
+    },
+    "LocalCacheLock": {
+      "type": "function",
+      "prototype": [
+        "acquire",
+        "block",
+        "release"
+      ]
+    },
+    "RawNodeCache": {
+      "type": "function",
+      "prototype": [
+        "_armExpiryTimer",
+        "_checkExpiryBudgeted",
+        "_deleteInternal",
+        "_enqueueL2Command",
+        "_expireFromWheel",
+        "_flushL2Queue",
+        "_hook",
+        "_hydrateFromL2Payload",
+        "_initRedis",
+        "_l2Key",
+        "_maybeCompact",
+        "_now",
+        "_pack",
+        "_packEnvelope",
+        "_readL2",
+        "_schedule",
+        "_scheduleImmediateSweep",
+        "_scheduleL2Flush",
+        "_startHousekeeping",
+        "_unpack",
+        "_unpackEnvelope",
+        "_unschedule",
+        "_writeL2",
+        "add",
+        "clear",
+        "close",
+        "decrement",
+        "del",
+        "delMany",
+        "diagnostics",
+        "flush",
+        "forever",
+        "get",
+        "getAsync",
+        "getOrFetch",
+        "getStats",
+        "has",
+        "health",
+        "increment",
+        "info",
+        "keys",
+        "many",
+        "metrics",
+        "persist",
+        "prometheus",
+        "pull",
+        "putMany",
+        "set",
+        "touch",
+        "ttlOf",
+        "use"
+      ]
+    },
+    "RedisCacheInvalidationBus": {
+      "type": "function",
+      "prototype": [
+        "onMessage",
+        "publish",
+        "start",
+        "stop"
+      ]
+    },
+    "RedisCacheLock": {
+      "type": "function",
+      "prototype": [
+        "acquire",
+        "block",
+        "extend",
+        "release"
+      ]
+    },
+    "createModelCache": {
+      "type": "function",
+      "prototype": []
+    },
+    "createRouteCacheMiddleware": {
+      "type": "function",
+      "prototype": []
+    },
+    "default": {
+      "type": "function",
+      "prototype": [
+        "_armExpiryTimer",
+        "_checkExpiryBudgeted",
+        "_deleteInternal",
+        "_enqueueL2Command",
+        "_expireFromWheel",
+        "_flushL2Queue",
+        "_hook",
+        "_hydrateFromL2Payload",
+        "_initRedis",
+        "_l2Key",
+        "_maybeCompact",
+        "_now",
+        "_pack",
+        "_packEnvelope",
+        "_readL2",
+        "_schedule",
+        "_scheduleImmediateSweep",
+        "_scheduleL2Flush",
+        "_startHousekeeping",
+        "_unpack",
+        "_unpackEnvelope",
+        "_unschedule",
+        "_writeL2",
+        "add",
+        "clear",
+        "close",
+        "decrement",
+        "del",
+        "delMany",
+        "diagnostics",
+        "flush",
+        "forever",
+        "get",
+        "getAsync",
+        "getOrFetch",
+        "getStats",
+        "has",
+        "health",
+        "increment",
+        "info",
+        "keys",
+        "many",
+        "metrics",
+        "persist",
+        "prometheus",
+        "pull",
+        "putMany",
+        "set",
+        "touch",
+        "ttlOf",
+        "use"
+      ]
+    },
+    "parseDurationMs": {
+      "type": "function",
+      "prototype": []
+    },
+    "parseDurationSeconds": {
+      "type": "function",
+      "prototype": []
+    },
+    "registerViewCache": {
+      "type": "function",
+      "prototype": []
+    }
+  },
+  "behavioralContracts": [
+    "RawNodeCache remains the default export.",
+    "RawNodeCache.get() and set() retain synchronous L1 behavior.",
+    "Redis remains optional and memory-only construction remains supported.",
+    "CacheRepository fluent methods remain immutable and async.",
+    "Existing Redis value markers and legacy L2 envelopes remain readable.",
+    "Existing service-container bindings and Cache facade accessor remain stable."
+  ]
+}

@@ -1,0 +1,64 @@
+--- a/config/sdspa.js	2026-08-07 13:08:30.703474502 +0000
++++ b/config/sdspa.js	2026-08-07 13:23:33.302363219 +0000
+@@ -174,6 +174,61 @@
+     maxStateBytes: int('SDSPA_MAX_STATE_BYTES', 512 * 1024),
+     maxTitleBytes: int('SDSPA_MAX_TITLE_BYTES', 8 * 1024),
+   },
++
++  /*
++   * Application-facing authoring layer.
++   * Production uses the compiled manifest; development may discover definitions
++   * once during boot. No request performs filesystem discovery.
++   */
++  authoring: {
++    enabled: bool('SDSPA_AUTHORING', true),
++    defaultApplication: process.env.SDSPA_DEFAULT_APPLICATION || 'default',
++    defaultShell: process.env.SDSPA_DEFAULT_SHELL || 'default',
++    defaultShellKey: process.env.SDSPA_DEFAULT_SHELL_KEY || null,
++    viewRoot: process.env.SDSPA_VIEW_ROOT || 'sdspa.pages',
++    exposeOrigins: bool('SDSPA_EXPOSE_ORIGINS', false),
++    freezeOnBoot: bool('SDSPA_FREEZE_APPLICATIONS', process.env.NODE_ENV === 'production'),
++    applications: [],
++    shells: [],
++    pages: [],
++    discovery: {
++      enabled: bool('SDSPA_DISCOVERY', process.env.NODE_ENV !== 'production'),
++      maxFiles: int('SDSPA_DISCOVERY_MAX_FILES', 10_000),
++      paths: {
++        applications: process.env.SDSPA_APPLICATIONS_PATH || 'app/Sdspa/Applications',
++        shells: process.env.SDSPA_SHELLS_PATH || process.env.SDSPA_LAYOUTS_PATH || 'app/Sdspa/Layouts',
++        pages: process.env.SDSPA_PAGES_PATH || 'app/Sdspa/Pages',
++      },
++    },
++    manifest: {
++      enabled: bool('SDSPA_APPLICATION_MANIFEST', true),
++      required: bool('SDSPA_APPLICATION_MANIFEST_REQUIRED', process.env.NODE_ENV === 'production'),
++      path: process.env.SDSPA_APPLICATION_MANIFEST_PATH || 'storage/framework/sdspa/application-manifest.json',
++    },
++    limits: {
++      maxApplications: int('SDSPA_MAX_APPLICATIONS', 256),
++      maxShells: int('SDSPA_MAX_SHELLS', 1_024),
++      maxPages: int('SDSPA_MAX_PAGES', 50_000),
++    },
++  },
++
++  /* End-user navigation defaults; the browser runtime consumes this object. */
++  experience: {
++    feedback: {
++      enabled: bool('SDSPA_FEEDBACK', true),
++      delayMs: int('SDSPA_FEEDBACK_DELAY_MS', 120),
++      minimumVisibleMs: int('SDSPA_FEEDBACK_MIN_VISIBLE_MS', 180),
++      progressSelector: process.env.SDSPA_PROGRESS_SELECTOR || '#rn-sdspa-progress,[data-rn-sdspa-progress]',
++      announce: bool('SDSPA_FEEDBACK_ANNOUNCE', true),
++      errorUi: bool('SDSPA_ERROR_UI', true),
++    },
++    duplicateWindowMs: int('SDSPA_DUPLICATE_WINDOW_MS', 750),
++    dirtyForms: {
++      enabled: bool('SDSPA_DIRTY_FORM_GUARD', true),
++      message: process.env.SDSPA_DIRTY_FORM_MESSAGE || 'You have unsaved changes. Leave this page?',
++    },
++  },
++
+   compatibility: {
+     profile: process.env.SDSPA_COMPATIBILITY || 'enterprise',
+   },

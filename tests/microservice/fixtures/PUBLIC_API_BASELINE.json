@@ -1,0 +1,1772 @@
+{
+  "schema": "rawnode.microservice.public-api/v1",
+  "baselineVersion": "1.0.1",
+  "compatibilityLine": "1.x",
+  "apiLevel": 1,
+  "contractLevel": 1,
+  "envelopeVersion": 1,
+  "policy": {
+    "removals": "forbidden-within-1.x",
+    "kindChanges": "forbidden-within-1.x",
+    "methodRemovals": "forbidden-within-1.x",
+    "additions": "allowed"
+  },
+  "surfaces": {
+    "#microservice": {
+      "file": "overlay/src/microservice/index.js",
+      "exports": {
+        "AuthorizationError": {
+          "kind": "class",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "Bulkhead": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "acquire",
+            "cleanup",
+            "close",
+            "dequeue",
+            "enqueue",
+            "execute",
+            "release",
+            "releaseHandle",
+            "remove",
+            "snapshot",
+            "unlink"
+          ],
+          "accessors": []
+        },
+        "BulkheadRejectedError": {
+          "kind": "class",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "CircuitBreaker": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "_advance",
+            "_index",
+            "_removeBucket",
+            "_resetWindow",
+            "allow",
+            "close",
+            "open",
+            "record",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "CircuitOpenError": {
+          "kind": "class",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "CompositeServiceRegistry": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "deregister",
+            "health",
+            "list",
+            "register",
+            "renew",
+            "servicesList",
+            "snapshot",
+            "watch",
+            "writer"
+          ],
+          "accessors": []
+        },
+        "ContractCompatibilityAnalyzer": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "analyze"
+          ],
+          "accessors": []
+        },
+        "ContractRegistry": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "assertMutable",
+            "freeze",
+            "list",
+            "manifest",
+            "operation",
+            "register",
+            "service",
+            "snapshot",
+            "unregister"
+          ],
+          "accessors": []
+        },
+        "ContractViolationError": {
+          "kind": "class",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "DELIVERY_MODES": {
+          "kind": "object"
+        },
+        "Deadline": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "child",
+            "close",
+            "remainingMs",
+            "throwIfExpired"
+          ],
+          "accessors": [
+            "signal"
+          ]
+        },
+        "DeadlineExceededError": {
+          "kind": "class",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "DeadlineScheduler": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "arm",
+            "close",
+            "compact",
+            "flush",
+            "pruneCancelled",
+            "schedule",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "DeliveryState": {
+          "kind": "object"
+        },
+        "DeliveryUncertainError": {
+          "kind": "class",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "DiscoveryError": {
+          "kind": "class",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "EndpointSelector": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "begin",
+            "endpointState",
+            "select",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "EnvelopeSigner": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "prune",
+            "sign",
+            "snapshot",
+            "verify"
+          ],
+          "accessors": []
+        },
+        "EventTransportAdapter": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "call",
+            "supports"
+          ],
+          "accessors": []
+        },
+        "FlightRecorder": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "clear",
+            "recent",
+            "record",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "HttpServiceBridge": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "attach",
+            "close",
+            "detach",
+            "health"
+          ],
+          "accessors": []
+        },
+        "HttpTransportAdapter": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "call",
+            "close"
+          ],
+          "accessors": []
+        },
+        "IdempotencyConflictError": {
+          "kind": "class",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "LocalTransportAdapter": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "call",
+            "health",
+            "supports"
+          ],
+          "accessors": []
+        },
+        "MICROSERVICE_COMMANDS": {
+          "kind": "object"
+        },
+        "MICROSERVICE_COMPATIBILITY_PROFILES": {
+          "kind": "object"
+        },
+        "MICROSERVICE_STATES": {
+          "kind": "object"
+        },
+        "MakeMicroserviceCommand": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "handle"
+          ],
+          "accessors": []
+        },
+        "MakeMicroserviceContractCommand": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "handle"
+          ],
+          "accessors": []
+        },
+        "MakeMicroserviceWorkflowCommand": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "handle"
+          ],
+          "accessors": []
+        },
+        "MemoryDeadLetterStore": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "add",
+            "close",
+            "get",
+            "list",
+            "remove",
+            "replay",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "MemoryIdempotencyStore": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "delete",
+            "ensureCapacity",
+            "fingerprint",
+            "get",
+            "prune",
+            "run",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "MemoryInbox": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "begin",
+            "close",
+            "complete",
+            "fail",
+            "get",
+            "has",
+            "prune",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "MemoryServiceRegistry": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "assertOpen",
+            "close",
+            "deregister",
+            "health",
+            "list",
+            "prune",
+            "register",
+            "renew",
+            "servicesList",
+            "snapshot",
+            "watch"
+          ],
+          "accessors": []
+        },
+        "MemoryWorkflowStore": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "create",
+            "delete",
+            "get",
+            "list",
+            "prune",
+            "snapshot",
+            "update"
+          ],
+          "accessors": []
+        },
+        "MicroserviceCallCommand": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "handle"
+          ],
+          "accessors": []
+        },
+        "MicroserviceClient": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "call",
+            "command",
+            "emit",
+            "proxy",
+            "query"
+          ],
+          "accessors": []
+        },
+        "MicroserviceConfiguration": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "get",
+            "snapshot",
+            "toJSON"
+          ],
+          "accessors": []
+        },
+        "MicroserviceConfigurationError": {
+          "kind": "class",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "MicroserviceContractsCommand": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "handle"
+          ],
+          "accessors": []
+        },
+        "MicroserviceDeadLetterListCommand": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "handle"
+          ],
+          "accessors": []
+        },
+        "MicroserviceDeadLetterReplayCommand": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "handle"
+          ],
+          "accessors": []
+        },
+        "MicroserviceDoctor": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "inspect"
+          ],
+          "accessors": []
+        },
+        "MicroserviceDoctorCommand": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "handle"
+          ],
+          "accessors": []
+        },
+        "MicroserviceDrainCommand": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "handle"
+          ],
+          "accessors": []
+        },
+        "MicroserviceError": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "toJSON"
+          ],
+          "accessors": []
+        },
+        "MicroserviceGenerator": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "contract",
+            "register",
+            "service",
+            "workflow",
+            "write"
+          ],
+          "accessors": []
+        },
+        "MicroserviceListCommand": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "handle"
+          ],
+          "accessors": []
+        },
+        "MicroserviceManager": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "attachEventConsumers",
+            "attachRoutes",
+            "call",
+            "client",
+            "close",
+            "command",
+            "consumeDefinitionModule",
+            "consumeDefinitionValue",
+            "createDeadLetterStore",
+            "createIdempotencyStore",
+            "createInbox",
+            "createRegistry",
+            "createWorkflowStore",
+            "doctor",
+            "drain",
+            "emitEvent",
+            "emitSafe",
+            "health",
+            "liveness",
+            "manifest",
+            "middleware",
+            "middlewareFor",
+            "middlewareForOperation",
+            "prepare",
+            "prometheus",
+            "query",
+            "readiness",
+            "registerBuiltInTransports",
+            "registerSaga",
+            "registerService",
+            "replayDeadLetter",
+            "service",
+            "snapshot",
+            "start",
+            "topology",
+            "transport",
+            "verifyManifest",
+            "workflow"
+          ],
+          "accessors": []
+        },
+        "MicroserviceManifestCommand": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "handle"
+          ],
+          "accessors": []
+        },
+        "MicroserviceManifestCompiler": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "compile"
+          ],
+          "accessors": []
+        },
+        "MicroserviceManifestManager": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "build",
+            "read",
+            "snapshot",
+            "validate",
+            "verify",
+            "write"
+          ],
+          "accessors": []
+        },
+        "MicroserviceMetrics": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "counter",
+            "gauge",
+            "get",
+            "observe",
+            "prometheus",
+            "reset",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "MicroserviceMetricsCommand": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "handle"
+          ],
+          "accessors": []
+        },
+        "MicroserviceServiceProvider": {
+          "kind": "class",
+          "static": [
+            "after",
+            "before",
+            "capabilities",
+            "dependencies",
+            "optionalDependsOn",
+            "optionalIntegrations",
+            "priority",
+            "providerId",
+            "provides",
+            "version"
+          ],
+          "prototype": [
+            "boot",
+            "close",
+            "installHelpers",
+            "register",
+            "registerCommands",
+            "registerReadiness",
+            "teardown"
+          ],
+          "accessors": []
+        },
+        "MicroserviceStudioManager": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "circuits",
+            "dashboard",
+            "deadLetters",
+            "instances",
+            "prometheus",
+            "service",
+            "services",
+            "snapshot",
+            "workflows"
+          ],
+          "accessors": []
+        },
+        "MicroserviceTopologyCommand": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "handle"
+          ],
+          "accessors": []
+        },
+        "MicroserviceWorkflowListCommand": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "handle"
+          ],
+          "accessors": []
+        },
+        "MiddlewarePipeline": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "compile",
+            "resolve"
+          ],
+          "accessors": []
+        },
+        "OPERATION_KINDS": {
+          "kind": "object"
+        },
+        "OperationDefinition": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "toJSON"
+          ],
+          "accessors": []
+        },
+        "OperationNotFoundError": {
+          "kind": "class",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "ProtocolServiceBridge": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "attachTcp",
+            "attachUdp",
+            "attachWs",
+            "close",
+            "health"
+          ],
+          "accessors": []
+        },
+        "RawMongoDeadLetterStore": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "add",
+            "close",
+            "get",
+            "list",
+            "remove",
+            "replay",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "RawMongoIdempotencyStore": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "delete",
+            "executeOwned",
+            "fingerprint",
+            "get",
+            "run",
+            "snapshot",
+            "wait"
+          ],
+          "accessors": []
+        },
+        "RawMongoInbox": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "begin",
+            "close",
+            "complete",
+            "fail",
+            "get",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "RawMongoWorkflowStore": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "create",
+            "delete",
+            "get",
+            "list",
+            "snapshot",
+            "update"
+          ],
+          "accessors": []
+        },
+        "RawNodeProtocolTransportAdapter": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "call",
+            "resolveClient"
+          ],
+          "accessors": []
+        },
+        "RedisDeadLetterStore": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "add",
+            "close",
+            "get",
+            "key",
+            "list",
+            "markFailed",
+            "remove",
+            "replay",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "RedisIdempotencyStore": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "key",
+            "run",
+            "snapshot",
+            "wait"
+          ],
+          "accessors": []
+        },
+        "RedisInbox": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "begin",
+            "close",
+            "complete",
+            "fail",
+            "get",
+            "key",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "RedisLeaseRegistry": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "assertOpen",
+            "close",
+            "deregister",
+            "ensureSubscription",
+            "health",
+            "leaseKey",
+            "list",
+            "register",
+            "renew",
+            "serviceKey",
+            "servicesList",
+            "snapshot",
+            "watch",
+            "writeLease"
+          ],
+          "accessors": []
+        },
+        "RedisWorkflowStore": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "conflict",
+            "create",
+            "delete",
+            "get",
+            "key",
+            "list",
+            "snapshot",
+            "update"
+          ],
+          "accessors": []
+        },
+        "ResilienceManager": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "bulkhead",
+            "circuit",
+            "close",
+            "execute",
+            "key",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "RetryBudget": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "refill",
+            "snapshot",
+            "take"
+          ],
+          "accessors": []
+        },
+        "RetryPolicy": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "canRetry",
+            "delay",
+            "snapshot",
+            "wait"
+          ],
+          "accessors": []
+        },
+        "SERVICE_ENVELOPE_BYTES": {
+          "kind": "symbol"
+        },
+        "SERVICE_ENVELOPE_SCHEMA": {
+          "kind": "string"
+        },
+        "SERVICE_INSTANCE_STATES": {
+          "kind": "object"
+        },
+        "SagaDefinition": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "toJSON"
+          ],
+          "accessors": []
+        },
+        "ServiceClientFactory": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "clear",
+            "client",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "ServiceContext": {
+          "kind": "class",
+          "static": [
+            "bind",
+            "create",
+            "current",
+            "run"
+          ],
+          "prototype": [],
+          "accessors": []
+        },
+        "ServiceDefinition": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "hasOperation",
+            "operation",
+            "toJSON"
+          ],
+          "accessors": []
+        },
+        "ServiceDefinitionLoader": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "load",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "ServiceDiscovery": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "health",
+            "invalidate",
+            "refresh",
+            "resolve",
+            "snapshot",
+            "watch"
+          ],
+          "accessors": []
+        },
+        "ServiceDispatcher": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "beginDrain",
+            "compiledDestination",
+            "dispatch",
+            "health",
+            "invalidateCompiled",
+            "invoke",
+            "register",
+            "resume",
+            "snapshot",
+            "unregister",
+            "use",
+            "useOperation",
+            "useService",
+            "waitForIdle"
+          ],
+          "accessors": []
+        },
+        "ServiceInstance": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "endpoint",
+            "live",
+            "ready",
+            "toJSON"
+          ],
+          "accessors": []
+        },
+        "ServiceNotFoundError": {
+          "kind": "class",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "ServiceTrustStore": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "freeze",
+            "register",
+            "resolve",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "SignatureVerificationError": {
+          "kind": "class",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "StaticServiceRegistry": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "deregister",
+            "health",
+            "list",
+            "load",
+            "register",
+            "renew",
+            "servicesList",
+            "snapshot",
+            "watch"
+          ],
+          "accessors": []
+        },
+        "TopologyAnalyzer": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "analyze"
+          ],
+          "accessors": []
+        },
+        "TransportAdapter": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "call",
+            "close",
+            "health",
+            "snapshot",
+            "supports"
+          ],
+          "accessors": []
+        },
+        "TransportError": {
+          "kind": "class",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "TransportRegistry": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "freeze",
+            "get",
+            "health",
+            "list",
+            "register",
+            "select",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "WorkflowEngine": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "compensate",
+            "context",
+            "execute",
+            "get",
+            "list",
+            "persist",
+            "register",
+            "resume",
+            "snapshot",
+            "start"
+          ],
+          "accessors": []
+        },
+        "bindServiceContext": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "createServiceContext": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "createServiceEnvelope": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "createTraceContext": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "currentServiceContext": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "deadlineScheduler": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "default": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "attachEventConsumers",
+            "attachRoutes",
+            "call",
+            "client",
+            "close",
+            "command",
+            "consumeDefinitionModule",
+            "consumeDefinitionValue",
+            "createDeadLetterStore",
+            "createIdempotencyStore",
+            "createInbox",
+            "createRegistry",
+            "createWorkflowStore",
+            "doctor",
+            "drain",
+            "emitEvent",
+            "emitSafe",
+            "health",
+            "liveness",
+            "manifest",
+            "middleware",
+            "middlewareFor",
+            "middlewareForOperation",
+            "prepare",
+            "prometheus",
+            "query",
+            "readiness",
+            "registerBuiltInTransports",
+            "registerSaga",
+            "registerService",
+            "replayDeadLetter",
+            "service",
+            "snapshot",
+            "start",
+            "topology",
+            "transport",
+            "verifyManifest",
+            "workflow"
+          ],
+          "accessors": []
+        },
+        "defineOperation": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "defineSaga": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "defineService": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "envelopeSigningPayload": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "operationResult": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "parseTraceparent": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "resolveMicroserviceCompatibilityProfile": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "runWithServiceContext": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "validateServiceEnvelope": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "withDelivery": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "writeWasAttempted": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        }
+      }
+    },
+    "#microservice/contracts": {
+      "file": "overlay/src/microservice/contracts/index.js",
+      "exports": {
+        "ContractCompatibilityAnalyzer": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "analyze"
+          ],
+          "accessors": []
+        },
+        "ContractRegistry": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "assertMutable",
+            "freeze",
+            "list",
+            "manifest",
+            "operation",
+            "register",
+            "service",
+            "snapshot",
+            "unregister"
+          ],
+          "accessors": []
+        },
+        "DELIVERY_MODES": {
+          "kind": "object"
+        },
+        "OPERATION_KINDS": {
+          "kind": "object"
+        },
+        "OperationDefinition": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "toJSON"
+          ],
+          "accessors": []
+        },
+        "ServiceDefinition": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "hasOperation",
+            "operation",
+            "toJSON"
+          ],
+          "accessors": []
+        },
+        "defineOperation": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        },
+        "defineService": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        }
+      }
+    },
+    "#microservice/discovery": {
+      "file": "overlay/src/microservice/discovery/index.js",
+      "exports": {
+        "CompositeServiceRegistry": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "deregister",
+            "health",
+            "list",
+            "register",
+            "renew",
+            "servicesList",
+            "snapshot",
+            "watch",
+            "writer"
+          ],
+          "accessors": []
+        },
+        "MemoryServiceRegistry": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "assertOpen",
+            "close",
+            "deregister",
+            "health",
+            "list",
+            "prune",
+            "register",
+            "renew",
+            "servicesList",
+            "snapshot",
+            "watch"
+          ],
+          "accessors": []
+        },
+        "RedisLeaseRegistry": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "assertOpen",
+            "close",
+            "deregister",
+            "ensureSubscription",
+            "health",
+            "leaseKey",
+            "list",
+            "register",
+            "renew",
+            "serviceKey",
+            "servicesList",
+            "snapshot",
+            "watch",
+            "writeLease"
+          ],
+          "accessors": []
+        },
+        "SERVICE_INSTANCE_STATES": {
+          "kind": "object"
+        },
+        "ServiceDefinitionLoader": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "load",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "ServiceDiscovery": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "health",
+            "invalidate",
+            "refresh",
+            "resolve",
+            "snapshot",
+            "watch"
+          ],
+          "accessors": []
+        },
+        "ServiceInstance": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "endpoint",
+            "live",
+            "ready",
+            "toJSON"
+          ],
+          "accessors": []
+        },
+        "StaticServiceRegistry": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "deregister",
+            "health",
+            "list",
+            "load",
+            "register",
+            "renew",
+            "servicesList",
+            "snapshot",
+            "watch"
+          ],
+          "accessors": []
+        }
+      }
+    },
+    "#microservice/resilience": {
+      "file": "overlay/src/microservice/resilience/index.js",
+      "exports": {
+        "Bulkhead": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "acquire",
+            "cleanup",
+            "close",
+            "dequeue",
+            "enqueue",
+            "execute",
+            "release",
+            "releaseHandle",
+            "remove",
+            "snapshot",
+            "unlink"
+          ],
+          "accessors": []
+        },
+        "CircuitBreaker": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "_advance",
+            "_index",
+            "_removeBucket",
+            "_resetWindow",
+            "allow",
+            "close",
+            "open",
+            "record",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "Deadline": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "child",
+            "close",
+            "remainingMs",
+            "throwIfExpired"
+          ],
+          "accessors": [
+            "signal"
+          ]
+        },
+        "DeadlineScheduler": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "arm",
+            "close",
+            "compact",
+            "flush",
+            "pruneCancelled",
+            "schedule",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "ResilienceManager": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "bulkhead",
+            "circuit",
+            "close",
+            "execute",
+            "key",
+            "snapshot"
+          ],
+          "accessors": []
+        },
+        "RetryBudget": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "refill",
+            "snapshot",
+            "take"
+          ],
+          "accessors": []
+        },
+        "RetryPolicy": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "canRetry",
+            "delay",
+            "snapshot",
+            "wait"
+          ],
+          "accessors": []
+        },
+        "deadlineScheduler": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        }
+      }
+    },
+    "#microservice/transports": {
+      "file": "overlay/src/microservice/transport/index.js",
+      "exports": {
+        "EventTransportAdapter": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "call",
+            "supports"
+          ],
+          "accessors": []
+        },
+        "HttpTransportAdapter": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "call",
+            "close"
+          ],
+          "accessors": []
+        },
+        "LocalTransportAdapter": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "call",
+            "health",
+            "supports"
+          ],
+          "accessors": []
+        },
+        "RawNodeProtocolTransportAdapter": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "call",
+            "resolveClient"
+          ],
+          "accessors": []
+        },
+        "TransportAdapter": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "call",
+            "close",
+            "health",
+            "snapshot",
+            "supports"
+          ],
+          "accessors": []
+        },
+        "TransportRegistry": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "freeze",
+            "get",
+            "health",
+            "list",
+            "register",
+            "select",
+            "snapshot"
+          ],
+          "accessors": []
+        }
+      }
+    },
+    "#microservice/workflows": {
+      "file": "overlay/src/microservice/workflow/index.js",
+      "exports": {
+        "MemoryWorkflowStore": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "create",
+            "delete",
+            "get",
+            "list",
+            "prune",
+            "snapshot",
+            "update"
+          ],
+          "accessors": []
+        },
+        "RawMongoWorkflowStore": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "create",
+            "delete",
+            "get",
+            "list",
+            "snapshot",
+            "update"
+          ],
+          "accessors": []
+        },
+        "RedisWorkflowStore": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "conflict",
+            "create",
+            "delete",
+            "get",
+            "key",
+            "list",
+            "snapshot",
+            "update"
+          ],
+          "accessors": []
+        },
+        "SagaDefinition": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "toJSON"
+          ],
+          "accessors": []
+        },
+        "WorkflowEngine": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "compensate",
+            "context",
+            "execute",
+            "get",
+            "list",
+            "persist",
+            "register",
+            "resume",
+            "snapshot",
+            "start"
+          ],
+          "accessors": []
+        },
+        "defineSaga": {
+          "kind": "function",
+          "static": [],
+          "prototype": [],
+          "accessors": []
+        }
+      }
+    },
+    "#microservice/security": {
+      "file": "overlay/src/microservice/security/index.js",
+      "exports": {
+        "EnvelopeSigner": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "prune",
+            "sign",
+            "snapshot",
+            "verify"
+          ],
+          "accessors": []
+        },
+        "ServiceTrustStore": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "freeze",
+            "register",
+            "resolve",
+            "snapshot"
+          ],
+          "accessors": []
+        }
+      }
+    },
+    "#microservice/testing": {
+      "file": "overlay/src/microservice/testing/index.js",
+      "exports": {
+        "FakeServiceRegistry": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "failNext",
+            "list"
+          ],
+          "accessors": []
+        },
+        "FaultInjectingTransport": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "call",
+            "supports"
+          ],
+          "accessors": []
+        },
+        "MemoryServiceRegistry": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "assertOpen",
+            "close",
+            "deregister",
+            "health",
+            "list",
+            "prune",
+            "register",
+            "renew",
+            "servicesList",
+            "snapshot",
+            "watch"
+          ],
+          "accessors": []
+        },
+        "MemoryWorkflowStore": {
+          "kind": "class",
+          "static": [],
+          "prototype": [
+            "close",
+            "create",
+            "delete",
+            "get",
+            "list",
+            "prune",
+            "snapshot",
+            "update"
+          ],
+          "accessors": []
+        }
+      }
+    },
+    "#microservice/provider": {
+      "file": "overlay/src/microservice/integrations/MicroserviceServiceProvider.js",
+      "exports": {
+        "MicroserviceServiceProvider": {
+          "kind": "class",
+          "static": [
+            "after",
+            "before",
+            "capabilities",
+            "dependencies",
+            "optionalDependsOn",
+            "optionalIntegrations",
+            "priority",
+            "providerId",
+            "provides",
+            "version"
+          ],
+          "prototype": [
+            "boot",
+            "close",
+            "installHelpers",
+            "register",
+            "registerCommands",
+            "registerReadiness",
+            "teardown"
+          ],
+          "accessors": []
+        },
+        "default": {
+          "kind": "class",
+          "static": [
+            "after",
+            "before",
+            "capabilities",
+            "dependencies",
+            "optionalDependsOn",
+            "optionalIntegrations",
+            "priority",
+            "providerId",
+            "provides",
+            "version"
+          ],
+          "prototype": [
+            "boot",
+            "close",
+            "installHelpers",
+            "register",
+            "registerCommands",
+            "registerReadiness",
+            "teardown"
+          ],
+          "accessors": []
+        }
+      }
+    },
+    "#microservice/config": {
+      "file": "overlay/config/microservice.js",
+      "exports": {
+        "default": {
+          "kind": "object"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+"use strict";
+export const bindings = {};
+const __rv_esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const __rv_raw = (ctx, value, context = "html") => (ctx && ctx.$security && typeof ctx.$security.raw === "function") ? ctx.$security.raw(value, { context }) : (value ?? "");
+bindings.textExprs = Object.create(null);
+bindings.htmlExprs = Object.create(null);
+bindings.eventFns = Object.create(null);
+bindings.bindFns = Object.create(null);
+bindings.modelFns = Object.create(null);
+bindings.bindFns["__rv_p0"] = (ctx) => ("docs-sidebar-section-icon bg-label-" + __rv_esc(ctx.docsChrome?.sectionSummary?.tone ?? ctx.docsChrome?.logo?.tone ?? 'primary'));
+bindings.bindFns["__rv_p1"] = (ctx) => ("icon-base ti " + __rv_esc(ctx.docsChrome?.sectionSummary?.icon ?? ctx.docsNode?.icon ?? ctx.docsChrome?.logo?.icon));
+bindings.textExprs[2] = (ctx) => (ctx.docsChrome?.sectionSummary?.title ?? ctx.docsNode?.title ?? ctx.docsSection?.title);
+bindings.textExprs[3] = (ctx) => (ctx.docsChrome?.sectionSummary?.subtitle ?? ctx.docsNode?.subtitle ?? ctx.docsSection?.subtitle);
+bindings.bindFns["__rv_p4"] = (ctx) => ("badge bg-label-" + __rv_esc(ctx.docsChrome?.sectionSummary?.badgeTone ?? 'primary'));
+bindings.textExprs[5] = (ctx) => (ctx.docsChrome?.sectionSummary?.badge);
+bindings.bindFns["__rv_p6"] = (ctx) => (__rv_esc(ctx.node.home ?? '#'));
+bindings.textExprs[7] = (ctx) => (ctx.node.title ?? ctx.node.key);

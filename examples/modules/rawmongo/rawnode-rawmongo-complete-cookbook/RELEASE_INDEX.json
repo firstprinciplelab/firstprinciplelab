@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-08-05T02:40:19.786573Z",
+  "package": {
+    "name": "rawnode-rawmongo-complete-cookbook",
+    "version": "1.0.0"
+  },
+  "sourcePolicy": "latest uploaded sources only; retained source gaps are explicitly qualified",
+  "contents": {
+    "handbookSections": 35,
+    "examples": 100,
+    "completeApplications": 3,
+    "documentationFiles": 16,
+    "benchmarkScenarios": 22,
+    "acceptanceCriteria": 133,
+    "commands": {
+      "rawmongo": 23,
+      "dataStudio": 88,
+      "total": 111
+    },
+    "publicSurface": {
+      "entrypoints": 15,
+      "declaredExports": 639
+    }
+  },
+  "validation": {
+    "ok": true,
+    "activeJavaScriptModules": 612,
+    "importTargets": 127,
+    "offlineTests": {
+      "tests": 65,
+      "pass": 64,
+      "fail": 0,
+      "skipped": 1
+    },
+    "examples": {
+      "passed": 100,
+      "total": 100,
+      "topologyGatedSkips": 12
+    },
+    "integrationTests": {
+      "tests": 4,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 4
+    },
+    "types": {
+      "rawMongo": "passed",
+      "rawBson": "qualified-missing-declaration-targets"
+    },
+    "zeroDependency": "passed-with-source-manifest-qualification"
+  },
+  "liveCertification": {
+    "performed": false,
+    "reason": "No RawMongo integration URI, replica-set URI, sharded URI, TLS URI, or authenticated URI was configured in the validation environment."
+  },
+  "knownQualifications": [
+    "Framework package/import-map source was not included in the uploads.",
+    "RawMongo package.json was not included; active-source bare-import scan found no external runtime imports.",
+    "RawBSON manifest references ESM/CJS/declaration targets absent from the uploaded bundle.",
+    "Retained Foundation providers/index.js evidence has an unrelated duplicate import and is excluded from the active syntax gate."
+  ],
+  "primaryFiles": [
+    "README.md",
+    "HANDBOOK.md",
+    "docs/API_TO_EXAMPLE_INDEX.md",
+    "docs/COMMAND_REFERENCE.md",
+    "docs/ENVIRONMENT_REFERENCE.md",
+    "docs/PRODUCTION_DEPLOYMENT.md",
+    "docs/OPERATIONS_RUNBOOK.md",
+    "docs/ACCEPTANCE_MATRIX.md",
+    "VALIDATION_REPORT.json",
+    "benchmarks/RESULTS.md"
+  ]
+}

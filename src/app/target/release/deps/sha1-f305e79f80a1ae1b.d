@@ -1,0 +1,10 @@
+/Users/ericsonweah/Local Sites/raw-press/app/public/wp-content/plugins/rawpress/resources/assets/js/apps/src/rawpress-http/target/release/deps/sha1-f305e79f80a1ae1b.d: /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.6/src/lib.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.6/src/compress.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.6/src/compress/soft.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.6/src/compress/x86.rs
+
+/Users/ericsonweah/Local Sites/raw-press/app/public/wp-content/plugins/rawpress/resources/assets/js/apps/src/rawpress-http/target/release/deps/libsha1-f305e79f80a1ae1b.rlib: /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.6/src/lib.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.6/src/compress.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.6/src/compress/soft.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.6/src/compress/x86.rs
+
+/Users/ericsonweah/Local Sites/raw-press/app/public/wp-content/plugins/rawpress/resources/assets/js/apps/src/rawpress-http/target/release/deps/libsha1-f305e79f80a1ae1b.rmeta: /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.6/src/lib.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.6/src/compress.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.6/src/compress/soft.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.6/src/compress/x86.rs
+
+/Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.6/src/lib.rs:
+/Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.6/src/compress.rs:
+/Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.6/src/compress/soft.rs:
+/Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha1-0.10.6/src/compress/x86.rs:

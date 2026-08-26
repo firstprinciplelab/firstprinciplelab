@@ -1,0 +1,3 @@
+'use strict';
+export class HttpDependencyAnalyzer { analyze(context={}){const definitions=context.contracts?.definitions||[];const nodes=definitions.map((entry)=>`${entry.kind}:${entry.id}`);const edges=[];const unresolved=[];const ids=new Set(definitions.map((entry)=>entry.id));for(const entry of definitions){for(const dependency of [...(entry.requires||[]),...(entry.optional||[])]){edges.push({from:`${entry.kind}:${entry.id}`,to:String(dependency)});if(!ids.has(String(dependency)))unresolved.push({definition:entry.id,dependency:String(dependency)});}}return Object.freeze({ok:unresolved.length===0,nodes:Object.freeze(nodes),edges:Object.freeze(edges),unresolved:Object.freeze(unresolved)});} }
+export default HttpDependencyAnalyzer;

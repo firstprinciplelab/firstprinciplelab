@@ -1,0 +1,1 @@
+Rawnode is a fully self-contained 100% zero dependencies (not even dev dependencies)  dual-nature (unopinionated and opinionated) sovereign batteries included full stack NodeJs framework. 

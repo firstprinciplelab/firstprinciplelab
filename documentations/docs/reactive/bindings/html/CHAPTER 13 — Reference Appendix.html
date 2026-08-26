@@ -1,0 +1,608 @@
+<div class="category-info helper pt0" id="chapter-13-reference-appendix">
+  <h3 class="category-title">
+    <strong>CHAPTER 13 — Reference Appendix</strong>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-13-reference-appendix">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+  <h4 class="category-description">
+    <em>(Production-Grade, Enterprise-Level Documentation)</em>
+  </h4>
+</div>
+
+<hr>
+
+<div class="category-info" id="glossary">
+  <h3 class="category-title">
+    1. Glossary (Module-Specific Terms)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#glossary">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">
+    This appendix defines terms exactly as they are used by
+    <code>resources/assets/js/reactive/libs/bindings.js</code>. ✓ Confirmed by source.
+  </p>
+
+  <h4 class="category-description">Binding</h4>
+  <p class="category-content">
+    A reactive connection between a <strong>source</strong> (signal/getter/value) and a DOM
+    <strong>target</strong> (element + key), created through <code>bind()</code> or shorthands like
+    <code>text()</code>, <code>attr()</code>, <code>classMap()</code>, etc. ✓ Confirmed.
+  </p>
+
+  <h4 class="category-description">Source</h4>
+  <p class="category-content">
+    The value you bind from. It may be:
+  </p>
+  <ul class="category-content">
+    <li>a getter function <code>() =&gt; any</code>, or</li>
+    <li>a raw value (wrapped into a getter)</li>
+  </ul>
+  <p class="category-content">Wrapping uses <code>toGetter()</code>. ✓ Confirmed.</p>
+
+  <h4 class="category-description">Getter</h4>
+  <p class="category-content">
+    A function used by the reactive system (<code>rxEffect</code>) to track dependencies and re-run when they change.
+    ✓ Confirmed.
+  </p>
+
+  <h4 class="category-description">Disposer</h4>
+  <p class="category-content">
+    A function <code>() =&gt; void</code> returned by most binding APIs to stop the reactive effect and future DOM updates.
+    ✓ Confirmed.
+  </p>
+
+  <h4 class="category-description">Logical key</h4>
+  <p class="category-content">
+    The canonical key used both in plugin hooks and internal routing (e.g. <code>"textContent"</code>,
+    <code>"class"</code>, <code>"attr:href"</code>). ✓ Confirmed.
+  </p>
+
+  <h4 class="category-description">Lane / Priority</h4>
+  <p class="category-content">
+    Determines scheduling order:
+  </p>
+  <ul class="category-content">
+    <li><strong>high</strong> → lane 0</li>
+    <li><strong>normal</strong> → lane 1</li>
+    <li><strong>low</strong> → lane 2</li>
+  </ul>
+  <p class="category-content">
+    Three FIFO queues, drained in order, per time slice. ✓ Confirmed.
+  </p>
+
+  <h4 class="category-description">Slice / Time slicing</h4>
+  <p class="category-content">
+    DOM writes are not performed immediately; instead each write is queued and executed cooperatively
+    inside timed “slices.” ✓ Confirmed.
+  </p>
+
+  <h4 class="category-description">Scheduler mode</h4>
+  <p class="category-content">One of:</p>
+  <ul class="category-content">
+    <li><code>"microtask"</code> (queueMicrotask / Promise)</li>
+    <li><code>"raf"</code> (requestAnimationFrame)</li>
+    <li><code>"idle"</code> (requestIdleCallback, only if supported)</li>
+  </ul>
+  <p class="category-content">✓ Confirmed.</p>
+
+  <h4 class="category-description">Local binder registry</h4>
+  <p class="category-content">
+    Registry allowing override/extension of key routing.  
+    <strong>Last registered wins.</strong> ✓ Confirmed.
+  </p>
+</div>
+
+<div class="category-info" id="binding-key-grammar">
+  <h3 class="category-title">
+    2. Binding Key Grammar Index (What <code>bind()</code> Understands)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#binding-key-grammar">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">
+    <code>bind(el, key, source, opts?)</code> is a routing layer that interprets <code>key</code> and forwards
+    to the correct built-in binder (or a local override). ✓ Confirmed.
+  </p>
+
+  <h4 class="category-description">2.1 Key forms</h4>
+
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Key form</th>
+          <th>Meaning</th>
+          <th>Routes to</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>"text"</code> / <code>"textContent"</code></td>
+          <td>Set textContent</td>
+          <td><code>text()</code> ✓</td>
+        </tr>
+        <tr>
+          <td><code>"class"</code> / <code>"className"</code></td>
+          <td>Diff class list</td>
+          <td><code>classMap()</code> ✓</td>
+        </tr>
+        <tr>
+          <td><code>"style"</code></td>
+          <td>Diff inline styles</td>
+          <td><code>styleMap()</code> ✓</td>
+        </tr>
+        <tr>
+          <td><code>"attr:&lt;name&gt;"</code></td>
+          <td>Attribute binding</td>
+          <td><code>attr()</code> ✓</td>
+        </tr>
+        <tr>
+          <td><code>"prop:&lt;name&gt;"</code></td>
+          <td>Property binding</td>
+          <td><code>prop()</code> ✓</td>
+        </tr>
+        <tr>
+          <td><code>"dataset.&lt;key&gt;"</code></td>
+          <td>Dataset key binding</td>
+          <td>Inline dataset setter ✓</td>
+        </tr>
+        <tr>
+          <td><code>"aria.&lt;key&gt;"</code> or <code>"aria-&lt;name&gt;"</code></td>
+          <td>ARIA attribute binding</td>
+          <td><code>attr("aria-*")</code> ✓</td>
+        </tr>
+        <tr>
+          <td>Any other string</td>
+          <td>Prefer property assign; else attribute</td>
+          <td>Default binder ✓</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description">
+      <strong>ARIA differs:</strong><br>
+      • <code>aria()</code> maps booleans to <code>"true"</code>/<code>"false"</code> ✓<br>
+      • <code>attr("aria-*")</code> removes attribute when <code>false</code> ✓<br>
+      If you need explicit <code>"false"</code>, prefer <code>aria()</code>.
+    </p>
+  </div>
+
+  <h4 class="category-description">2.2 Local binder override precedence</h4>
+
+  <p class="category-content">Routing order inside <code>bind()</code>:</p>
+
+  <ol class="category-content">
+    <li>Local binder override (last registered wins) ✓</li>
+    <li>Shorthand routing (text/class/style/attr/prop/etc.) ✓</li>
+    <li>Default fallback (property-or-attribute) ✓</li>
+  </ol>
+</div>
+
+<div class="category-info" id="plugin-hooks-appendix">
+  <h3 class="category-title">
+    3. Bindings Plugin Hooks (Hook Names + Payload Shapes)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#plugin-hooks-appendix">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">
+    Bindings expose an internal plugin system <strong>local to this module</strong>. Plugins are stored in a
+    <code>Set</code> and hook calls are wrapped in <code>try/catch</code> so they <strong>never throw into userland</strong>.
+    ✓ Confirmed.
+  </p>
+
+  <h4 class="category-description">3.1 Hook names</h4>
+
+  <p class="category-content">A plugin may implement any of:</p>
+
+  <ul class="category-content">
+    <li><code>onBindCreate(payload)</code></li>
+    <li><code>onBindUpdate(payload)</code></li>
+    <li><code>onBindError(payload)</code></li>
+    <li><code>onIdle(payload)</code></li>
+  </ul>
+
+  <h4 class="category-description">3.2 Hook payload reference</h4>
+
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Hook</th>
+          <th>When it runs</th>
+          <th>Payload</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>onBindCreate</code></td>
+          <td>When a reactive binding is mounted</td>
+          <td><code>{ el, key }</code> ✓ Confirmed</td>
+        </tr>
+        <tr>
+          <td><code>onBindUpdate</code></td>
+          <td>After a scheduled DOM apply completes</td>
+          <td><code>{ el, key, next, prev, durationMs }</code> ✓ Confirmed</td>
+        </tr>
+        <tr>
+          <td><code>onBindError</code></td>
+          <td>When apply() throws inside scheduled work</td>
+          <td><strong>Error object only</strong> ✓ Confirmed (dispatcher drops extra args)</td>
+        </tr>
+        <tr>
+          <td><code>onIdle</code></td>
+          <td>When all lanes are empty after a slice</td>
+          <td><code>{ ts }</code> (epoch timestamp) ✓ Confirmed</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note js-note">
+    <h4 class="note-title">Important quirk: <code>onBindError</code></h4>
+    <p class="note-description">
+      <code>mountReactive()</code> calls <code>_plugCall("onBindError", err, {el,key})</code>,
+      but the dispatcher only forwards the <strong>second argument</strong>.  
+      Plugins therefore receive <strong>only the thrown error</strong>.
+    </p>
+  </div>
+
+  <h4 class="category-description">3.3 Minimal instrumentation plugin (copy/paste)</h4>
+
+  <div class="code-highlight">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { useBindingsPlugin } from "./bindings.js";
+
+const uninstall = useBindingsPlugin({
+  onBindCreate({ el, key }) {
+    console.debug("[bindings] create:", key, el);
+  },
+  onBindUpdate({ key, durationMs, next, prev }) {
+    console.debug("[bindings] update:", key, { durationMs, prev, next });
+  },
+  onBindError(err) {
+    console.error("[bindings] error:", err);
+  },
+  onIdle({ ts }) {
+    console.debug("[bindings] idle:", new Date(ts).toISOString());
+  },
+});
+
+// later:
+// uninstall();
+</code></pre>
+  </div>
+</div>
+
+<div class="category-info" id="scheduler-appendix">
+  <h3 class="category-title">
+    4. Scheduler Appendix (Modes, Defaults, Lane Model, State Snapshot)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#scheduler-appendix">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">
+    Bindings maintain their own cooperative scheduler (separate from the reactive flush loop),
+    dedicated to batching and de-janking DOM writes. ✓ Confirmed.
+  </p>
+
+  <h4 class="category-description">4.1 Defaults (initialization)</h4>
+
+  <p class="category-content">On module init, scheduler defaults are seeded from:</p>
+
+  <ul class="category-content">
+    <li><code>mode</code> ← <code>getDirectiveSchedulerPolicy().mode</code> or <code>"microtask"</code></li>
+    <li><code>sliceMs</code> ← <code>getDirectiveSchedulerPolicy().budgetMs</code> or <code>7</code> (integer)</li>
+    <li><code>defaultPriority</code> ← <code>"normal"</code></li>
+  </ul>
+
+  <p class="category-content">✓ Confirmed through initialization IIFE.</p>
+
+  <h4 class="category-description">4.2 Lane model</h4>
+
+  <p class="category-content">Three FIFO queues:</p>
+
+  <ul class="category-content">
+    <li><code>L_HIGH = 0</code></li>
+    <li><code>L_NORMAL = 1</code></li>
+    <li><code>L_LOW = 2</code></li>
+  </ul>
+
+  <p class="category-content">
+    Each slice drains lanes in fixed order: <strong>high → normal → low</strong>. ✓ Confirmed.
+  </p>
+
+  <h4 class="category-description">4.3 Scheduler modes</h4>
+
+  <p class="category-content"><code>tick()</code> uses:</p>
+
+  <ul class="category-content">
+    <li><code>requestAnimationFrame</code> in <code>"raf"</code> mode</li>
+    <li><code>requestIdleCallback</code> in <code>"idle"</code> mode (if available)</li>
+    <li>otherwise microtasks via <code>queueMicrotask</code> / <code>Promise.then</code></li>
+  </ul>
+
+  <p class="category-content">✓ Confirmed by <code>tick()</code> and <code>setBindingScheduler()</code>.</p>
+
+  <h4 class="category-description">4.4 What <code>durationMs</code> measures</h4>
+
+  <p class="category-content">
+    In <code>mountReactive()</code>:
+  </p>
+
+  <ul class="category-content">
+    <li><code>t0</code> is captured <strong>before</strong> calling <code>get()</code></li>
+    <li>DOM apply runs inside scheduled work</li>
+    <li><code>durationMs = now() - t0</code> at end of apply</li>
+  </ul>
+
+  <p class="category-content">
+    Therefore <code>durationMs</code> measures:
+  </p>
+
+  <ul class="category-content">
+    <li>reactive read time</li>
+    <li>queue waiting time</li>
+    <li>DOM apply time</li>
+  </ul>
+
+  <p class="category-content">✓ Confirmed.</p>
+
+  <h4 class="category-description">4.5 Internal state snapshot (for debugging mental model)</h4>
+
+  <div class="code-highlight">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">// Lanes
+const L_HIGH = 0, L_NORMAL = 1, L_LOW = 2;
+
+// Per-lane FIFO queues
+const Q = [
+  [], // high
+  [], // normal
+  [], // low
+];
+
+// Scheduler state
+let scheduled = false;
+
+let SCHED = {
+  mode: "microtask" | "raf" | "idle",
+  sliceMs: number,
+  defaultPriority: "high" | "normal" | "low",
+};
+</code></pre>
+  </div>
+</div>
+
+<div class="category-info" id="local-binder-registry">
+  <h3 class="category-title">
+    5. Local Binder Registry Appendix
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#local-binder-registry">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">
+    <code>registerBinder(matcher, binderFn)</code> allows extending or overriding <code>bind()</code> routing.
+    ✓ Confirmed.
+  </p>
+
+  <h4 class="category-description">5.1 Matcher types</h4>
+
+  <ul class="category-content">
+    <li><code>string</code> — exact match</li>
+    <li><code>RegExp</code> — matched via <code>test(key)</code></li>
+    <li><code>(key) =&gt; boolean</code> — custom predicate</li>
+  </ul>
+
+  <h4 class="category-description">5.2 Resolution rule</h4>
+
+  <p class="category-content">
+    Registry is scanned backwards: <strong>last registered wins</strong>. ✓ Confirmed.
+  </p>
+
+  <h4 class="category-description">5.3 Binder function signature</h4>
+
+  <div class="code-highlight">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">(el, key, get, opts) =&gt; disposer</code></pre>
+  </div>
+
+  <p class="category-content">
+    Where <code>get</code> is a normalized getter produced by <code>toGetter()</code>.
+    ✓ Confirmed.
+  </p>
+
+  <h4 class="category-description">5.4 Built-in local registrations</h4>
+
+  <ul class="category-content">
+    <li><code>^prop:(value|checked|disabled)$</code> → <code>prop()</code></li>
+    <li><code>"text"</code> / <code>"textContent"</code> → <code>text()</code></li>
+    <li><code>"class"</code> → <code>classMap()</code></li>
+    <li><code>"style"</code> → <code>styleMap()</code></li>
+  </ul>
+
+  <p class="category-content">✓ Confirmed by initialization.</p>
+</div>
+
+<div class="category-info" id="known-quirks">
+  <h3 class="category-title">
+    6. Known Quirks (Confirmed by Source)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#known-quirks">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="category-subsection" id="quirk-select-multiple">
+    <h4 class="category-description">
+      6.1 <code>&lt;select multiple&gt;</code> array handling in <code>prop("value")</code> is unreachable
+    </h4>
+
+    <p class="category-content">
+      There is a branch intended to support arrays in multi-selects, but it appears
+      <strong>after</strong> an unconditional <code>return</code>.  
+      That block therefore never runs. ✓ Confirmed.
+    </p>
+
+    <div class="note js-note">
+      <h4 class="note-title">Tip</h4>
+      <p class="note-description">
+        Implement <code>prop:value</code> support for <code>&lt;select multiple&gt;</code> via
+        <code>registerBinder()</code> if needed.
+      </p>
+    </div>
+  </div>
+
+  <div class="category-subsection" id="quirk-aria-false">
+    <h4 class="category-description">
+      6.2 <code>attr("aria-*")</code> removes attributes on <code>false</code>
+    </h4>
+
+    <p class="category-content">
+      <code>attr()</code> removes attributes when <code>v === false</code>, even for ARIA keys.
+      ✓ Confirmed.
+    </p>
+
+    <p class="category-content">
+      For explicit ARIA <code>"false"</code>, prefer <code>aria()</code>, which normalizes booleans into strings.
+      ✓ Confirmed.
+    </p>
+  </div>
+</div>
+
+<div class="category-info" id="events-emitted">
+  <h3 class="category-title">
+    7. “Events Emitted” Reference
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#events-emitted">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="category-subsection">
+    <h4 class="category-description">7.1 DOM events</h4>
+
+    <p class="category-content">
+      ✓ Confirmed: <strong>No DOM <code>CustomEvent</code></strong> or <code>dispatchEvent</code> calls occur inside
+      <code>bindings.js</code>.
+      Observability is purely through plugin hooks.
+    </p>
+  </div>
+
+  <div class="category-subsection">
+    <h4 class="category-description">7.2 Plugin “events” (hook calls)</h4>
+
+    <ul class="category-content">
+      <li><code>onBindCreate</code></li>
+      <li><code>onBindUpdate</code></li>
+      <li><code>onBindError</code></li>
+      <li><code>onIdle</code></li>
+    </ul>
+
+    <p class="category-content">✓ Confirmed.</p>
+  </div>
+</div>
+
+<div class="category-info" id="global-bridge">
+  <h3 class="category-title">
+    8. Global Bridge (UMD/IIFE Attachment) Reference
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#global-bridge">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">
+    Even as an ES module, <code>bindings.js</code> also attaches a global namespace if executed in a browser environment:
+  </p>
+
+  <ul class="category-content">
+    <li>Name: <code>rawnodeReactiveBindings</code></li>
+    <li>Behavior: idempotent (does nothing if already defined)</li>
+    <li>Contains: all module exports</li>
+  </ul>
+
+  <p class="category-content">✓ Confirmed.</p>
+
+  <h4 class="category-description">8.1 Global API surface snapshot</h4>
+
+  <div class="code-highlight">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">globalThis.rawnodeReactiveBindings = {
+  bind,
+  classMap,
+  styleMap,
+  text,
+  attr,
+  prop,
+  dataset,
+  aria,
+  registerBinder,
+  setBindingScheduler,
+  useBindingsPlugin,
+  postMeasure,
+};
+</code></pre>
+  </div>
+
+  <h4 class="category-description">8.2 Minimal “no bundler” usage pattern</h4>
+
+  <div class="code-highlight">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-html js-code">&lt;div id="out"&gt;&lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import { signal } from "./effect-shim.js";
+  import "./bindings.js"; // populates globalThis.rawnodeReactiveBindings
+
+  const { bind } = globalThis.rawnodeReactiveBindings;
+
+  const count = signal(0);
+  setInterval(() =&gt; count.set(n =&gt; n + 1), 1000);
+
+  bind(document.getElementById("out"), "text", count);
+&lt;/script&gt;</code></pre>
+  </div>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description">
+      The global bridge only exists once the module executes.  
+      Because <code>bindings.js</code> contains ESM imports, you must load it using <code>type="module"</code>.
+    </p>
+  </div>
+</div>
+
+<div class="category-info" id="appendix-summary">
+  <h3 class="category-title">
+    9. Appendix Summary
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#appendix-summary">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">
+    In <code>bindings.js</code>, the most relevant reference surfaces are:
+  </p>
+
+  <ul class="category-content">
+    <li><strong>Key grammar</strong> of <code>bind()</code> routing.</li>
+    <li><strong>Plugin hooks</strong> for instrumentation:  
+      <code>onBindCreate</code>, <code>onBindUpdate</code>, <code>onBindError</code>, <code>onIdle</code>.
+    </li>
+    <li><strong>Scheduler API</strong> via <code>setBindingScheduler()</code>.</li>
+    <li><strong>Local registry</strong> for custom binders (<code>registerBinder()</code>).</li>
+    <li><strong>Known quirks</strong> (e.g., unreachable <code>&lt;select multiple&gt;</code> branch).</li>
+  </ul>
+
+  <p class="category-content">
+    All statements above are directly confirmed by the source implementation.
+  </p>
+</div>

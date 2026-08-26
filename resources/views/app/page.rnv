@@ -1,0 +1,69 @@
+@extends('layouts.app')
+
+@section('content')
+<section
+  class="app-standard-page"
+  data-app-page="{{ pageKey ?? '' }}"
+  aria-labelledby="app-page-title"
+>
+  <nav
+    aria-label="breadcrumb"
+    class="mb-4"
+  >
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item">
+        <a href="/app/dashboard">
+          Dashboard
+        </a>
+      </li>
+
+      <li
+        class="breadcrumb-item active"
+        aria-current="page"
+      >
+        {{ heading ?? title ?? 'Page' }}
+      </li>
+    </ol>
+  </nav>
+
+  <div class="card">
+    <div class="card-body">
+      <div class="d-flex align-items-start gap-4">
+        <div class="avatar">
+          <span class="avatar-initial rounded bg-label-primary">
+            <i class="icon-base ti {{ icon ?? 'tabler-file' }}"></i>
+          </span>
+        </div>
+
+        <div class="flex-grow-1">
+          <h1
+            id="app-page-title"
+            class="h3 mb-2"
+          >
+            {{ heading ?? title ?? 'Application Page' }}
+          </h1>
+
+          <p class="text-body-secondary mb-4">
+            {{ description ?? 'Server-rendered RawNode application page.' }}
+          </p>
+
+          <div class="alert alert-success mb-0">
+            <div class="d-flex align-items-start gap-2">
+              <i class="icon-base ti tabler-circle-check mt-1"></i>
+
+              <div>
+                <strong>SDSPA commit completed.</strong>
+
+                <div>
+                  The page content changed while
+                  <code>#rn-layout</code> remained mounted.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+@endsection

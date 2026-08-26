@@ -1,0 +1,2 @@
+'use strict';
+export class LayoutConstraintInspector { inspect(snapshot={}){const issues=[];if(snapshot.overflowsX)issues.push({level:'error',code:'CSS_LAYOUT_OVERFLOW_X'});if(snapshot.overflowsY)issues.push({level:'warning',code:'CSS_LAYOUT_OVERFLOW_Y'});if(Number(snapshot.rect?.width||0)<=0||Number(snapshot.rect?.height||0)<=0)issues.push({level:'warning',code:'CSS_LAYOUT_ZERO_AREA'});return Object.freeze({ok:!issues.some((issue)=>issue.level==='error'),snapshot,issues});} } export default LayoutConstraintInspector;

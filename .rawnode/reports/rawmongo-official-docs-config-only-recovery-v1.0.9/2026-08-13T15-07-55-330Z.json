@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "release": "rawmongo-official-docs-config-only-recovery-v1.0.9",
+  "generatedAt": "2026-08-13T15:07:58.197Z",
+  "root": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org",
+  "ok": false,
+  "summary": {
+    "checks": 11,
+    "passed": 10,
+    "failed": 1,
+    "warnings": 0
+  },
+  "configuredLimit": 100000,
+  "rawmongoGraph": {
+    "keys": 1585,
+    "objects": 336,
+    "maxDepth": 6
+  },
+  "docsRegistryGraph": {
+    "keys": 26680,
+    "objects": 3304,
+    "maxDepth": 8
+  },
+  "docsConfigGraph": {
+    "keys": 27220,
+    "objects": 3414,
+    "maxDepth": 8
+  },
+  "checks": [
+    {
+      "name": "syntax:config-docs-rawmongo",
+      "ok": true
+    },
+    {
+      "name": "config-boundary:no-generated-manifest-import",
+      "ok": true
+    },
+    {
+      "name": "config-boundary:no-generated-coverage-import",
+      "ok": true
+    },
+    {
+      "name": "config-boundary:no-complete-focused-sidebar-imports",
+      "ok": true
+    },
+    {
+      "name": "config-boundary:no-embedded-catalog-or-coverage",
+      "ok": true
+    },
+    {
+      "name": "config-boundary:rawmongo-graph-bounded",
+      "ok": true,
+      "keys": 1585,
+      "objects": 336,
+      "maxDepth": 6
+    },
+    {
+      "name": "config-boundary:docs-registry-under-limit",
+      "ok": true,
+      "keys": 26680,
+      "objects": 3304,
+      "maxDepth": 8,
+      "limit": 100000,
+      "headroom": 73320
+    },
+    {
+      "name": "config-boundary:top-level-docs-under-limit",
+      "ok": true,
+      "keys": 27220,
+      "objects": 3414,
+      "maxDepth": 8,
+      "limit": 100000,
+      "headroom": 72780
+    },
+    {
+      "name": "content:829-pages-preserved",
+      "ok": true,
+      "pages": 829
+    },
+    {
+      "name": "scope:route-layout-browser-left-untouched",
+      "ok": true,
+      "files": {
+        "config/docs/menus/rawmongo/layouts.js": "bd6ec2e63645475a42d5001bedecf6d2adca0b10f044b794dd74c73ff9413b1e",
+        "routes/official-docs/rawmongo.js": "77ffff00423f03b0e7a6441706003a75bc6e025619b3c326ec1102e42fa1b09b",
+        "resources/assets/js/docs/rawmongo-page.js": "0654e76c25f5a30e3adaa406658099b0fdf04ba40aa37f9b6a4068628d40353f"
+      }
+    },
+    {
+      "name": "actual-config:key-limit-probe",
+      "ok": false,
+      "status": "failed-key-limit",
+      "code": 1,
+      "output": "\nfile:///Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org/src/config/src/submodules/core/index.js:1002\n            if (keys > maxKeys) throw new ConfigError(`Compiled configuration exceeds ${maxKeys} keys`, { code: \"CONFIG_LIMIT_KEYS\", stage: \"compile\", details: { keys, maxKeys } });\n                                      ^\n\nConfigError: Compiled configuration exceeds 100000 keys\n    at assertConfigLimits (file:///Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org/src/config/src/submodules/core/index.js:1002:39)\n    at ConfigService._buildCandidate (file:///Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org/src/config/src/submodules/core/index.js:1156:9)\n    at async file:///Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org/src/config/src/submodules/core/index.js:1082:35\n    at async file:///Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org/.rawnode/tmp/rawmongo-docs-config-only-probe-81885-8f56e137-42cf-48a0-9f52-e3133b7beaf1.mjs:16:7\nEmitted 'error' event on ConfigService instance at:\n    at ConfigService._emitError (file:///Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org/src/config/src/submodules/core/index.js:2272:18)\n    at file:///Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org/src/config/src/submodules/core/index.js:1102:22\n    at async file:///Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org/.rawnode/tmp/rawmongo-docs-config-only-probe-81885-8f56e137-42cf-48a0-9f52-e3133b7beaf1.mjs:16:7 {\n  code: 'CONFIG_LIMIT_KEYS',\n  stage: 'compile',\n  path: undefined,\n  source: undefined,\n  environment: undefined,\n  recoverable: false,\n  hint: undefined,\n  details: { keys: 100001, maxKeys: 100000 }\n}\n\nNode.js v22.17.0\n"
+    }
+  ],
+  "warnings": []
+}

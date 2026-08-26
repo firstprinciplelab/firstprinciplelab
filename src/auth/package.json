@@ -1,0 +1,64 @@
+{
+  "name": "rawnode-auth",
+  "version": "2.0.0-identity.0",
+  "description": "RawNode Identity Platform \u2014 zero-dependency authentication, authorization, assurance, sessions, devices, tokens, passkeys, and identity lifecycle.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./index.js"
+    },
+    "./identity": {
+      "types": "./types/identity.d.ts",
+      "import": "./src/identity/index.js"
+    },
+    "./testing": {
+      "types": "./types/testing.d.ts",
+      "import": "./testing/index.js"
+    },
+    "./config": {
+      "types": "./types/config.d.ts",
+      "import": "./config/auth.js"
+    },
+    "./provider": {
+      "types": "./types/provider.d.ts",
+      "import": "./src/integrations/AuthServiceProvider.js"
+    },
+    "./middleware": {
+      "types": "./types/middleware.d.ts",
+      "import": "./src/middleware/authenticate.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "config",
+    "src",
+    "testing",
+    "types",
+    "database",
+    "console",
+    "studio",
+    "tools",
+    "bench",
+    "README.md",
+    "ARCHITECTURE.md",
+    "MIGRATION.md",
+    "CHANGELOG.md",
+    "VALIDATION.md",
+    "MANIFEST.json"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "sideEffects": false,
+  "dependencies": {},
+  "optionalDependencies": {},
+  "peerDependencies": {},
+  "scripts": {
+    "check": "node tools/check-source.js && node tools/check-exports.js && node tools/check-compatibility.js && node tools/check-zero-deps.js && node tools/check-types.js && node tools/check-manifest.js && node tools/check-package-consumer.js",
+    "test": "node --test tests/*.test.js",
+    "bench": "node bench/identity.js"
+  }
+}

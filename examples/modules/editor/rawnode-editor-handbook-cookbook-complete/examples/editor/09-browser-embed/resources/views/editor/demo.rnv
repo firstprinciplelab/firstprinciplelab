@@ -1,0 +1,17 @@
+@extends('editor.layout')
+
+@section('title')Edit {{ documentId }}@endsection
+
+@section('content')
+  <h1>Edit {{ title }}</h1>
+  <raw-editor
+    document-id="{{ documentId }}"
+    endpoint="/api/editor/{{ documentId }}"
+    actor-id="{{ actorId }}"
+    realtime
+  ></raw-editor>
+@endsection
+
+@push('scripts')
+  <script type="module" src="/assets/js/editor-example.js"></script>
+@endpush

@@ -1,0 +1,2 @@
+'use strict';
+export default class UploadController { constructor(app) { this.app = app; } async store(req, res) { const result = await this.app.resolve('storage.uploads').admit(req.params.definition, req, { filename: req.headers['x-file-name'], contentType: req.headers['content-type'], contentLength: Number(req.headers['content-length']) || undefined, tenantId: req.tenantId || null, actorId: req.user?.id || null, context: { authContext: req.user || {} } }); return res.status(201).json(result); } }

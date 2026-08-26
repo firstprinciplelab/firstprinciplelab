@@ -1,0 +1,430 @@
+
+
+================================================
+FILE PATH: ./KanbanServiceProvider.js
+================================================
+
+// app/Providers/KanbanServiceProvider.js
+'use strict';
+
+import { User } from '#models/User.js';
+import KanbanBoard from '#models/KanbanBoard.js';
+import KanbanService from '#services/Kanban/KanbanService.js';
+import KanbanRealtimeTicketService from '#services/Kanban/KanbanRealtimeTicketService.js';
+import { boardRoom, userRoom } from '#services/Kanban/KanbanRealtimeService.js';
+import { findById, userId, safeResolve } from '#services/Kanban/KanbanSupport.js';
+
+function bindSingleton(app, key, factory) {
+  if (typeof app?.singleton === 'function') return app.singleton(key, factory);
+  return app?.container?.singleton?.(key, factory);
+}
+
+export default class KanbanServiceProvider {
+  static dependencies = ['app'];
+  static priority = 36;
+
+  constructor(app) {
+    this.app = app;
+    this._namespaceBound = false;
+  }
+
+  register() {
+    bindSingleton(this.app, 'kanban.realtime.tickets', () => new KanbanRealtimeTicketService());
+
+    bindSingleton(this.app, 'kanban.service', () => new KanbanService({
+      access: safeResolve(this.app, 'access'),
+      events: safeResolve(this.app, 'events'),
+      ws: safeResolve(this.app, 'ws') || safeResolve(this.app, 'websocket'),
+      storage: safeResolve(this.app, 'storage'),
+      cache: safeResolve(this.app, 'cache'),
+      logger: safeResolve(this.app, 'logger', console),
+    }));
+
+    bindSingleton(this.app, 'kanban.access', () => this.app.resolve('kanban.service').access);
+    bindSingleton(this.app, 'kanban.activity', () => this.app.resolve('kanban.service').activity);
+    bindSingleton(this.app, 'kanban.realtime', () => this.app.resolve('kanban.service').realtime);
+    bindSingleton(this.app, 'kanban.notifications', () => this.app.resolve('kanban.service').notifications);
+    bindSingleton(this.app, 'kanban.uploads', () => this.app.resolve('kanban.service').uploads);
+
+    if (typeof this.app.kanban !== 'function') this.app.kanban = () => this.app.resolve('kanban.service');
+  }
+
+  async boot() {
+    this.bindNamespace();
+  }
+
+  bindNamespace() {
+    if (this._namespaceBound || process.env.KANBAN_REALTIME === 'false') return;
+    const ws = safeResolve(this.app, 'ws') || safeResolve(this.app, 'websocket');
+    if (!ws?.of) return;
+
+    const namespace = ws.of('/kanban');
+    if (!namespace?.use || !namespace?.on) return;
+
+    const tickets = this.app.resolve('kanban.realtime.tickets');
+
+    namespace.use(async (socket, next) => {
+      try {
+        const ticket = socket?.handshake?.query?.ticket || socket?.handshake?.query?.token || '';
+        const claims = tickets.verify(ticket);
+        const user = await findById(User, claims.sub);
+        if (!user || String(user.get?.('status') || user.status || 'active') !== 'active') {
+          throw new Error('Kanban realtime user is unavailable.');
+        }
+        socket.data = socket.data || Object.create(null);
+        socket.data.user = user;
+        socket.user = user;
+        socket.data.claims = claims;
+        next?.();
+      } catch (error) {
+        next?.(error);
+      }
+    });
+
+    namespace.on('connection', (socket) => {
+      const user = socket?.data?.user || socket?.user || null;
+      const uid = userId(user);
+      if (!uid) return socket.disconnect?.(1008, 'Unauthenticated');
+
+      socket.join?.(userRoom(uid));
+
+      socket.on?.('kanban:subscribe', async (payload = {}, ack = null) => {
+        try {
+          const service = this.app.resolve('kanban.service');
+          const boardIds = Array.isArray(payload.board_ids)
+            ? payload.board_ids
+            : Array.isArray(payload.boardIds)
+              ? payload.boardIds
+              : payload.board_id ? [payload.board_id] : [];
+          const subscribed = [];
+          for (const boardId of [...new Set(boardIds.map(String).filter(Boolean))].slice(0, 100)) {
+            const board = await findById(KanbanBoard, boardId);
+            if (!board || !(await service.access.canViewBoard(user, board))) continue;
+            socket.join?.(boardRoom(boardId));
+            subscribed.push(boardId);
+          }
+          if (typeof ack === 'function') ack({ ok: true, subscribed });
+        } catch (error) {
+          if (typeof ack === 'function') ack({ ok: false, message: error?.message || 'Kanban subscription failed.' });
+        }
+      });
+
+      socket.on?.('kanban:unsubscribe', (payload = {}, ack = null) => {
+        const boardIds = Array.isArray(payload.board_ids)
+          ? payload.board_ids
+          : Array.isArray(payload.boardIds)
+            ? payload.boardIds
+            : payload.board_id ? [payload.board_id] : [];
+        const unsubscribed = [...new Set(boardIds.map(String).filter(Boolean))].slice(0, 100);
+        for (const boardId of unsubscribed) socket.leave?.(boardRoom(boardId));
+        if (typeof ack === 'function') ack({ ok: true, unsubscribed });
+      });
+    });
+
+    this._namespaceBound = true;
+  }
+}
+
+export { KanbanServiceProvider };
+
+================================================
+FILE PATH: ./CalendarServiceProvider.js
+================================================
+
+// app/Providers/CalendarServiceProvider.js
+
+import CalendarService from '../Services/Calendar/CalendarService.js';
+import { userId } from '../Services/Calendar/CalendarAccessService.js';
+
+function safeResolve(app, key, fallback = null) {
+  try { return app?.resolve?.(key) ?? fallback; } catch { return fallback; }
+}
+
+function socketUser(socket) {
+  return socket?.data?.user
+    || socket?.request?.user
+    || socket?.handshake?.user
+    || socket?.auth?.user
+    || null;
+}
+
+export default class CalendarServiceProvider {
+  static dependencies = ['app'];
+  static priority = 35;
+
+  constructor(app) {
+    this.app = app;
+    this._socketBound = false;
+  }
+
+  register() {
+    this.app.singleton('calendar.service', () => new CalendarService({
+      access: safeResolve(this.app, 'access'),
+      events: safeResolve(this.app, 'events'),
+      ws: safeResolve(this.app, 'ws') || safeResolve(this.app, 'websocket'),
+      cache: safeResolve(this.app, 'cache'),
+      logger: safeResolve(this.app, 'logger', console),
+    }));
+
+    this.app.singleton('calendar.access', () => this.app.resolve('calendar.service').access);
+    this.app.singleton('calendar.activity', () => this.app.resolve('calendar.service').activity);
+    this.app.singleton('calendar.realtime', () => this.app.resolve('calendar.service').realtime);
+    this.app.singleton('calendar.reminders', () => this.app.resolve('calendar.service').reminders);
+
+    if (typeof this.app.calendar !== 'function') {
+      this.app.calendar = () => this.app.resolve('calendar.service');
+    }
+  }
+
+  async boot() {
+    this.bindSocketNamespace();
+  }
+
+  bindSocketNamespace() {
+    if (this._socketBound || process.env.CALENDAR_REALTIME === 'false') return;
+    const ws = safeResolve(this.app, 'ws') || safeResolve(this.app, 'websocket');
+    if (!ws?.of) return;
+
+    const namespace = ws.of('/calendar');
+    if (!namespace?.on) return;
+
+    namespace.on('connection', (socket) => {
+      const user = socketUser(socket);
+      const uid = userId(user);
+
+      if (uid) socket.join?.(`user:${uid}`);
+
+      socket.on?.('calendar:subscribe', async (payload = {}, ack = null) => {
+        try {
+          if (!user || !uid) throw new Error('Unauthenticated calendar socket.');
+
+          const service = this.app.resolve('calendar.service');
+          const visible = await service.visibleCalendars(user, { includePublic: true, includePending: false });
+          const allowed = new Set(visible.map((calendar) => String(calendar.get('_id'))));
+          const requested = Array.isArray(payload.calendarIds) ? payload.calendarIds.map(String) : [];
+          const subscribed = [];
+
+          for (const calendarId of requested) {
+            if (!allowed.has(calendarId)) continue;
+            socket.join?.(`calendar:${calendarId}`);
+            subscribed.push(calendarId);
+          }
+
+          if (typeof ack === 'function') ack({ ok: true, subscribed });
+        } catch (error) {
+          if (typeof ack === 'function') ack({ ok: false, message: error?.message || 'Calendar subscription failed.' });
+        }
+      });
+
+      socket.on?.('calendar:unsubscribe', (payload = {}, ack = null) => {
+        const requested = Array.isArray(payload.calendarIds) ? payload.calendarIds.map(String) : [];
+        for (const calendarId of requested) socket.leave?.(`calendar:${calendarId}`);
+        if (typeof ack === 'function') ack({ ok: true, unsubscribed: requested });
+      });
+    });
+
+    this._socketBound = true;
+  }
+}
+
+export { CalendarServiceProvider };
+
+================================================
+FILE PATH: ./MailCenterServiceProvider.js
+================================================
+
+// app/Providers/MailCenterServiceProvider.js
+import { dotenv } from '#dotenv';
+
+dotenv.cascadeConfigSync();
+import { User } from '#models/User.js';
+import MailCenterService from '#servicesMail/MailCenterService.js';
+import { mailUserRoom } from '#servicesMail/MailRealtimeService.js';
+import { clean, idOf, value } from '#servicesMail/MailSupport.js';
+
+function safeResolve(app, key, fallback = null) {
+  try { return app?.resolve?.(key) ?? fallback; } catch { return fallback; }
+}
+
+function bindSingleton(app, key, factory) {
+  if (typeof app?.singleton === 'function') {
+    return app.singleton(key, factory);
+  }
+
+  if (typeof app?.container?.singleton === 'function') {
+    return app.container.singleton(key, factory);
+  }
+
+  throw new Error(
+    `[MailCenterServiceProvider] Application cannot register singleton '${key}'.`
+  );
+}
+
+export default class MailCenterServiceProvider {
+  static dependencies = ['app'];
+  static priority = 38;
+  static provides = [
+    'mail.center',
+    'mail.mailbox',
+    'mail.dispatch',
+    'mail.inbound',
+    'mail.uploads',
+    'mail.realtime',
+    'mail.realtime.tickets',
+  ];
+
+  constructor(app) {
+    this.app = app;
+    this._namespaceBound = false;
+  }
+
+  register() {
+    bindSingleton(this.app, 'mail.center', () => new MailCenterService({
+      mail: safeResolve(this.app, 'mail.manager') || safeResolve(this.app, 'mail'),
+      storage: safeResolve(this.app, 'storage'),
+      events: safeResolve(this.app, 'events'),
+      ws: safeResolve(this.app, 'ws') || safeResolve(this.app, 'websocket'),
+      cache: safeResolve(this.app, 'cache'),
+      logger: safeResolve(this.app, 'logger', console),
+    }));
+
+    bindSingleton(this.app, 'mail.mailbox', () => this.app.resolve('mail.center').mailbox);
+    bindSingleton(this.app, 'mail.dispatch', () => this.app.resolve('mail.center').dispatch);
+    bindSingleton(this.app, 'mail.inbound', () => this.app.resolve('mail.center').inbound);
+    bindSingleton(this.app, 'mail.uploads', () => this.app.resolve('mail.center').uploads);
+    bindSingleton(this.app, 'mail.realtime', () => this.app.resolve('mail.center').realtime);
+    bindSingleton(this.app, 'mail.realtime.tickets', () => this.app.resolve('mail.center').tickets);
+
+    if (typeof this.app.mailbox !== 'function') this.app.mailbox = () => this.app.resolve('mail.mailbox');
+    if (typeof this.app.mailCenter !== 'function') this.app.mailCenter = () => this.app.resolve('mail.center');
+  }
+
+    async boot() {
+    if (process.env.MAIL_CENTER_ENABLED === 'false') {
+      console.warn('[MailCenterServiceProvider] Disabled by configuration.');
+      return;
+    }
+
+    const center = this.app.resolve('mail.center');
+
+    if (!center) {
+      throw new Error(
+        '[MailCenterServiceProvider] mail.center was not registered.'
+      );
+    }
+
+    this.bindNamespace();
+
+    const health = typeof center.health === 'function'
+      ? center.health()
+      : { status: 'registered' };
+
+    console.log('[MailCenterServiceProvider] Ready', {
+      mailbox: Boolean(center.mailbox),
+      dispatch: Boolean(center.dispatch),
+      inbound: Boolean(center.inbound),
+      uploads: Boolean(center.uploads),
+      realtime: Boolean(center.realtime),
+    });
+
+    const events = safeResolve(this.app, 'events');
+
+    if (events?.dispatch) {
+      await Promise.resolve(
+        events.dispatch('mail:center:ready', health)
+      ).catch((error) => {
+        console.warn(
+          '[MailCenterServiceProvider] Could not dispatch ready event:',
+          error?.message || error
+        );
+      });
+    }
+  }
+
+  bindNamespace() {
+    if (this._namespaceBound || process.env.MAIL_REALTIME === 'false') return;
+    const ws = safeResolve(this.app, 'ws') || safeResolve(this.app, 'websocket');
+    if (!ws?.of) return;
+    const namespace = ws.of('/mail');
+    if (!namespace?.use || !namespace?.on) return;
+    const tickets = this.app.resolve('mail.realtime.tickets');
+
+    namespace.use(async (socket, next) => {
+      try {
+        const ticket = socket?.handshake?.query?.ticket
+          || socket?.handshake?.query?.token
+          || socket?.auth?.ticket
+          || '';
+        const claims = tickets.verify(ticket);
+        const user = await User.find(claims.sub);
+        if (!user || value(user, 'status', 'active') !== 'active') throw new Error('Mail realtime user is unavailable.');
+        socket.data = socket.data || Object.create(null);
+        socket.data.user = user;
+        socket.data.claims = claims;
+        socket.user = user;
+        next?.();
+      } catch (error) {
+        next?.(error);
+      }
+    });
+
+    namespace.on('connection', (socket) => {
+      const user = socket?.data?.user || socket?.user || null;
+      const uid = idOf(user);
+      if (!uid) return socket.disconnect?.(1008, 'Unauthenticated');
+      socket.join?.(mailUserRoom(uid));
+      socket.emit?.('mail:ready', { ok: true, user_id: uid, connected_at: new Date().toISOString() });
+
+      socket.on?.('mail:ping', (payload = {}, ack = null) => {
+        if (typeof ack === 'function') ack({ ok: true, at: new Date().toISOString(), echo: clean(payload?.id, 100) });
+      });
+    });
+
+    this._namespaceBound = true;
+  }
+}
+
+export { MailCenterServiceProvider };
+
+
+================================================
+FILE PATH: ./UserProviderServiceProvider.js
+================================================
+
+'use strict';
+
+// app/Providers/UserProviderServiceProvider.js
+
+/**
+ * Service Provider.
+ *
+ * Providers are responsible for:
+ *  - binding services into the container
+ *  - performing boot-time setup
+ *
+ * This provider can be auto-discovered if placed under app/Providers.
+ */
+export class UserProviderServiceProvider {
+  static dependencies = ['app'];
+  static priority = 0;
+
+  constructor(app) {
+    this.app = app;
+  }
+
+  /**
+   * Register bindings into the container.
+   * This method should be synchronous.
+   */
+  register() {
+    // Example:
+    // this.app.bind('example', () => new ExampleService());
+  }
+
+  /**
+   * Boot logic after all providers are registered.
+   */
+  async boot() {
+    // Optional boot logic
+  }
+}

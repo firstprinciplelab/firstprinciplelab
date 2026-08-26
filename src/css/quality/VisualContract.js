@@ -1,0 +1,4 @@
+'use strict';
+import { deepFreeze, sha256 } from '../intelligence/support.js';
+export class VisualContract { constructor(input = {}) { this.id = String(input.id || input.name || ''); if (!this.id) throw new TypeError('Visual contract id is required.'); this.description = String(input.description || ''); this.target = input.target || null; this.assertions = deepFreeze((input.assertions || []).map((assertion, index) => ({ id: assertion.id || `${this.id}:${index}`, severity: assertion.severity || 'error', ...assertion }))); this.matrix = deepFreeze({ ...(input.matrix || {}) }); this.metadata = deepFreeze({ ...(input.metadata || {}) }); this.identity = sha256({ id: this.id, target: this.target, assertions: this.assertions, matrix: this.matrix }); deepFreeze(this); } }
+export default VisualContract;

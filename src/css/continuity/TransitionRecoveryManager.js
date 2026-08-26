@@ -1,0 +1,3 @@
+'use strict';
+export class TransitionRecoveryManager { constructor(options = {}) { this.restore = options.restore || null; this.focus = options.focus || null; this.scroll = options.scroll || null; } async recover(transaction, context = {}) { const snapshot = transaction.source; const results = { restored: false, focus: false, scroll: false }; if (this.restore && snapshot) { await this.restore(snapshot, context); results.restored = true; } if (this.focus && snapshot?.focus) { await this.focus(snapshot.focus, context); results.focus = true; } if (this.scroll && snapshot?.scroll) { await this.scroll(snapshot.scroll, context); results.scroll = true; } return Object.freeze(results); } }
+export default TransitionRecoveryManager;

@@ -1,0 +1,26 @@
+@extends('layouts.live.app')
+
+@section('title', 'RawNode Live Counter')
+
+@section('content')
+  <section class="container py-4">
+    <div class="mb-4">
+      <h1 class="mb-2">RawNode Live Counter</h1>
+      <p class="text-body-secondary mb-0">
+        This page embeds the same server-authoritative component through the
+        <code>@live</code> directive. No frontend Counter class is required.
+      </p>
+    </div>
+
+    @live('counter', {
+      count: 5,
+      step: 1,
+      min: -100,
+      max: 100,
+      resetTo: 5,
+      title: 'Embedded RawNode Live Counter'
+    }, {
+      room: 'examples.live-counter'
+    })
+  </section>
+@endsection

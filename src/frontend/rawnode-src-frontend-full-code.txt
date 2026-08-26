@@ -1,0 +1,2226 @@
+
+
+================================================
+FILE PATH: ./studio/analysis/FrontendAssetGraph.js
+================================================
+
+'use strict';
+
+import path from 'node:path';
+import { normalizePath } from '../support/index.js';
+
+export class FrontendAssetGraph {
+  constructor(options = {}) { this.root = path.resolve(options.root || process.cwd()); }
+
+  build(files = [], importMap = {}) {
+    const byPath = new Map(files.map((file) => [normalizePath(file.path), file]));
+    const edges = [];
+    const external = [];
+    const unresolved = [];
+    for (const file of files) {
+      if (!file.imports?.length) continue;
+      for (const specifier of file.imports) {
+        const resolved = resolveSpecifier(file.path, specifier, importMap);
+        if (resolved && byPath.has(resolved)) edges.push(Object.freeze({ from: file.path, to: resolved, specifier }));
+        else if (specifier.startsWith('#') && hasImportMapEntry(specifier, importMap)) external.push(Object.freeze({ from: file.path, specifier, target: resolved }));
+        else if (specifier.startsWith('.') || specifier.startsWith('#')) unresolved.push(Object.freeze({ from: file.path, specifier, resolved }));
+      }
+    }
+    const cycles = detectCycles(byPath.keys(), edges);
+    return Object.freeze({ nodes: Object.freeze([...byPath.keys()].sort()), edges: Object.freeze(edges), external: Object.freeze(external), unresolved: Object.freeze(unresolved), cycles: Object.freeze(cycles), ok: unresolved.length === 0 && cycles.length === 0 });
+  }
+}
+function resolveSpecifier(from, specifier, importMap) {
+  if (specifier.startsWith('.')) return normalizePath(path.posix.normalize(path.posix.join(path.posix.dirname(normalizePath(from)), specifier.endsWith('.js') ? specifier : `${specifier}.js`)));
+  if (specifier.startsWith('#')) {
+    const exact = importMap[specifier];
+    if (exact) return publicTarget(exact);
+    const prefix = Object.keys(importMap).filter((key) => key.endsWith('/') && specifier.startsWith(key)).sort((a, b) => b.length - a.length)[0];
+    if (prefix) return publicTarget(`${importMap[prefix]}${specifier.slice(prefix.length)}`);
+  }
+  return null;
+}
+function hasImportMapEntry(specifier, importMap) { if (Object.prototype.hasOwnProperty.call(importMap, specifier)) return true; return Object.keys(importMap).some((key) => key.endsWith('/') && specifier.startsWith(key)); }
+function publicTarget(target) { const value = String(target); if (!value.startsWith('/assets/')) return null; return normalizePath(`resources/${value.replace(/^\/+/, '')}`); }
+function detectCycles(nodes, edges) {
+  const adjacency = new Map([...nodes].map((node) => [node, []]));
+  for (const edge of edges) adjacency.get(edge.from)?.push(edge.to);
+  const visiting = new Set(); const visited = new Set(); const stack = []; const cycles = [];
+  const visit = (node) => {
+    if (visiting.has(node)) { const index = stack.indexOf(node); cycles.push(Object.freeze([...stack.slice(index), node])); return; }
+    if (visited.has(node)) return;
+    visiting.add(node); stack.push(node);
+    for (const next of adjacency.get(node) || []) visit(next);
+    stack.pop(); visiting.delete(node); visited.add(node);
+  };
+  for (const node of adjacency.keys()) visit(node);
+  return cycles;
+}
+export default FrontendAssetGraph;
+
+
+================================================
+FILE PATH: ./studio/analysis/FrontendSourceScanner.js
+================================================
+
+'use strict';
+
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { extractImports, fileSnapshot, normalizePath, walkFiles } from '../support/index.js';
+
+const DEFAULT_ROOTS = Object.freeze([
+  'resources/assets/js/app',
+  'resources/assets/js/reactive/studio',
+  'resources/assets/css',
+  'resources/views/frontend',
+  'resources/views/layouts/frontend',
+  'resources/frontend/stories',
+  'app/Frontend',
+  'routes/frontend.js',
+  'routes/http/frontend.js',
+  'routes/ws/frontend.js',
+]);
+
+export class FrontendSourceScanner {
+  constructor(options = {}) {
+    this.root = path.resolve(options.root || process.cwd());
+    this.roots = Object.freeze([...(options.roots || DEFAULT_ROOTS)]);
+    this.maxFiles = Number(options.maxFiles) || 20_000;
+  }
+
+  async scan(options = {}) {
+    const files = [];
+    for (const relative of this.roots) {
+      const absolute = path.resolve(this.root, relative);
+      if (path.extname(absolute)) {
+        try { files.push(absolute); } catch {}
+        continue;
+      }
+      files.push(...await walkFiles(absolute, { maxFiles: this.maxFiles }));
+    }
+    const excluded = new Set(options.excluded || ['resources/assets/js/app/manifest.js']);
+    const unique = [...new Set(files)].filter((absolute) => !excluded.has(normalizePath(path.relative(this.root, absolute)))).sort();
+    const records = [];
+    for (const absolute of unique) {
+      let snapshot;
+      try { snapshot = await fileSnapshot(this.root, absolute); }
+      catch (error) { if (error?.code === 'ENOENT') continue; throw error; }
+      const source = ['.js', '.mjs', '.cjs', '.rnv', '.md', '.css'].includes(snapshot.extension)
+        ? await readFile(absolute, 'utf8')
+        : '';
+      records.push(Object.freeze({
+        ...snapshot,
+        kind: inferKind(snapshot.path),
+        imports: snapshot.extension === '.js' || snapshot.extension === '.mjs' ? Object.freeze(extractImports(source)) : Object.freeze([]),
+        metadata: Object.freeze(extractMetadata(snapshot.path, source)),
+      }));
+    }
+    return Object.freeze(records);
+  }
+}
+
+export function inferKind(file) {
+  const value = normalizePath(file);
+  if (/\/applications\//.test(value)) return 'application';
+  if (/\/features\//.test(value)) return 'feature';
+  if (/\/controllers\//.test(value)) return 'controller';
+  if (/\/models\//.test(value)) return 'model';
+  if (/\/stores?\//.test(value)) return 'store';
+  if (/\/routes?\//.test(value) || /^routes\//.test(value)) return 'route';
+  if (/\/pages\//.test(value)) return 'page';
+  if (/\/layouts\//.test(value)) return 'layout';
+  if (/\/components\//.test(value)) return 'component';
+  if (/\/islands\//.test(value)) return 'island';
+  if (/\/ui\//.test(value)) return 'ui';
+  if (/\/stories\//.test(value)) return 'story';
+  if (value.endsWith('.css')) return 'style';
+  if (value.endsWith('.rnv')) return 'view';
+  return 'source';
+}
+
+function extractMetadata(file, source) {
+  const metadata = Object.create(null);
+  metadata.exportsMount = /\bexport\s+(?:async\s+)?function\s+mount\b|\bexport\s+const\s+mount\b/.test(source);
+  metadata.exportsUnmount = /\bexport\s+(?:async\s+)?function\s+unmount\b|\bexport\s+const\s+unmount\b/.test(source);
+  metadata.componentKey = match(source, /\bstatic\s+key\s*=\s*['"]([^'"]+)['"]/);
+  metadata.customElement = match(source, /customElements\.define\(\s*['"]([^'"]+)['"]/)
+    || match(source, /\btagName\s*=\s*['"]([^'"]+)['"]/);
+  metadata.pageName = match(source, /\bname\s*:\s*['"]([^'"]+)['"]/);
+  metadata.pagePath = match(source, /\bpath\s*:\s*['"]([^'"]+)['"]/);
+  metadata.routeNames = Object.freeze([...source.matchAll(/\bname\s*:\s*['"]([^'"]+)['"]/g)].map((item) => item[1]));
+  metadata.routerOutlet = match(source, /\boutlet\s*:\s*['"]([^'"]+)['"]/);
+  metadata.layoutTarget = match(source, /\bid\s*=\s*['"]([^'"]+)['"]/);
+  metadata.islandSelectors = Object.freeze([...source.matchAll(/data-rn-island(?:-name)?\s*=\s*['"]([^'"]+)['"]/g)].map((item) => item[1]));
+  metadata.hydrationStrategies = Object.freeze([...source.matchAll(/data-(?:rn-)?hydrate\s*=\s*['"]([^'"]+)['"]/g)].map((item) => item[1]));
+  metadata.file = file;
+  return metadata;
+}
+function match(source, pattern) { return source.match(pattern)?.[1] || null; }
+export { DEFAULT_ROOTS as FRONTEND_SOURCE_ROOTS };
+export default FrontendSourceScanner;
+
+
+================================================
+FILE PATH: ./studio/analysis/FrontendHydrationPlanner.js
+================================================
+
+'use strict';
+
+import { deepFreeze } from '../support/index.js';
+
+const STRATEGIES = new Set(['immediate', 'visible', 'idle', 'interaction', 'manual', 'never']);
+
+export class FrontendHydrationPlanner {
+  plan(files = [], options = {}) {
+    const boundaries = [];
+    const issues = [];
+    for (const file of files) {
+      const metadata = file.metadata || {};
+      for (const name of metadata.islandSelectors || []) {
+        const strategy = metadata.hydrationStrategies?.[0] || options.defaultStrategy || 'visible';
+        boundaries.push(Object.freeze({ file: file.path, name, strategy, kind: 'island' }));
+        if (!STRATEGIES.has(strategy)) issues.push(Object.freeze({ level: 'error', code: 'hydration-strategy-invalid', file: file.path, name, strategy }));
+      }
+      if (file.kind === 'page' && (metadata.exportsMount || metadata.exportsUnmount)) {
+        boundaries.push(Object.freeze({ file: file.path, name: metadata.pageName || file.path, strategy: 'manual', kind: 'page', mount: metadata.exportsMount, unmount: metadata.exportsUnmount }));
+        if (metadata.exportsMount && !metadata.exportsUnmount) issues.push(Object.freeze({ level: 'error', code: 'page-unmount-missing', file: file.path, message: 'Page exports mount() but not unmount().' }));
+      }
+    }
+    const totals = Object.freeze({ boundaries: boundaries.length, islands: boundaries.filter((item) => item.kind === 'island').length, pages: boundaries.filter((item) => item.kind === 'page').length });
+    return deepFreeze({ ok: !issues.some((item) => item.level === 'error'), totals, boundaries, issues });
+  }
+}
+export { STRATEGIES as FRONTEND_HYDRATION_STRATEGIES };
+export default FrontendHydrationPlanner;
+
+
+================================================
+FILE PATH: ./studio/analysis/FrontendDiagnostics.js
+================================================
+
+'use strict';
+
+import { access } from 'node:fs/promises';
+import path from 'node:path';
+import { deepFreeze } from '../support/index.js';
+
+const REQUIRED = Object.freeze([
+  'resources/assets/js/reactive/index.js',
+  'resources/assets/js/reactive/runtime/index.js',
+  'resources/assets/js/reactive/router/enterprise.js',
+  'resources/assets/js/reactive/ssr/index.js',
+  'resources/assets/js/reactive/hydration/index.js',
+  'config/importmap.js',
+  'config/frontend.js',
+]);
+
+export class FrontendDiagnostics {
+  constructor(options = {}) { this.root = path.resolve(options.root || process.cwd()); this.manager = options.manager || null; }
+  async doctor(options = {}) {
+    const checks = [];
+    for (const relative of REQUIRED) checks.push(await exists(this.root, relative));
+    const manifest = await this.manager?.manifestManager?.verify({ required: options.requireManifest === true }).catch((error) => ({ ok: false, error: { code: error.code, message: error.message } }));
+    if (manifest) checks.push(Object.freeze({ name: 'frontend manifest', ok: manifest.ok !== false, severity: options.requireManifest ? 'error' : 'warning', details: manifest }));
+    const importmap = await this.manager?.importMapInspector?.inspect({ required: ['#reactive', '#mvc', '#frontend/', '#frontend-studio'] }).catch((error) => ({ ok: false, issues: [{ level: 'error', message: error.message }] }));
+    if (importmap) checks.push(Object.freeze({ name: 'frontend import map', ok: importmap.ok, severity: 'error', details: importmap }));
+    const errors = checks.filter((item) => !item.ok && item.severity === 'error');
+    const warnings = checks.filter((item) => !item.ok && item.severity !== 'error');
+    return deepFreeze({ ok: errors.length === 0, root: this.root, checks, errors, warnings });
+  }
+  health() { return deepFreeze({ ok: true, root: this.root, manifest: this.manager?.manifestManager?.snapshot?.() || null, definitions: this.manager?.registry?.snapshot?.() || null, cache: this.manager?.snapshot?.() || null }); }
+}
+async function exists(root, relative) { try { await access(path.join(root, relative)); return Object.freeze({ name: relative, ok: true, severity: 'error' }); } catch { return Object.freeze({ name: relative, ok: false, severity: 'error' }); } }
+export default FrontendDiagnostics;
+
+
+================================================
+FILE PATH: ./studio/analysis/FrontendImportMapInspector.js
+================================================
+
+'use strict';
+
+import path from 'node:path';
+import { importFresh, inside, maskUrl, normalizePath } from '../support/index.js';
+
+export class FrontendImportMapInspector {
+  constructor(options = {}) {
+    this.root = path.resolve(options.root || process.cwd());
+    this.file = path.resolve(this.root, options.file || 'config/importmap.js');
+    this.allowedExternalOrigins = new Set(options.allowedExternalOrigins || []);
+  }
+
+  async inspect(options = {}) {
+    const module = await importFresh(this.file);
+    const map = module.default?.imports ? module.default : { imports: module.imports || module.default || {}, scopes: module.scopes || {} };
+    const imports = map.imports || {};
+    const entries = [];
+    const issues = [];
+    for (const [specifier, target] of Object.entries(imports).sort(([a], [b]) => a.localeCompare(b))) {
+      const record = classify(specifier, target, this.root);
+      entries.push(record);
+      if (specifier.endsWith('/') !== String(target).endsWith('/')) issues.push(issue('error', 'prefix-mismatch', specifier, 'Import-map prefix specifiers and targets must both end with /.'));
+      if (record.external && this.allowedExternalOrigins.size && !this.allowedExternalOrigins.has(record.origin)) issues.push(issue('error', 'external-origin-denied', specifier, `External origin is not allowlisted: ${record.origin}`));
+      if (/^(?:javascript|data):/i.test(String(target))) issues.push(issue('error', 'unsafe-target', specifier, 'Unsafe import-map target protocol.'));
+    }
+    for (const required of options.required || []) if (!(required in imports)) issues.push(issue('error', 'missing-required', required, 'Required import-map specifier is missing.'));
+    return Object.freeze({
+      ok: !issues.some((item) => item.level === 'error'),
+      file: normalizePath(path.relative(this.root, this.file)),
+      entries: Object.freeze(entries),
+      scopes: map.scopes || {},
+      issues: Object.freeze(issues),
+    });
+  }
+}
+function classify(specifier, target, root) {
+  const value = String(target);
+  let external = false; let origin = null; let file = null;
+  try { const url = new URL(value, 'http://rawnode.local'); external = url.origin !== 'http://rawnode.local'; origin = external ? url.origin : null; }
+  catch {}
+  if (!external && value.startsWith('/')) file = path.resolve(root, 'public', value.replace(/^\/+/, ''));
+  return Object.freeze({ specifier, target: maskUrl(value), external, origin, file: file ? normalizePath(path.relative(root, file)) : null });
+}
+function issue(level, code, specifier, message) { return Object.freeze({ level, code, specifier, message }); }
+export default FrontendImportMapInspector;
+
+
+================================================
+FILE PATH: ./studio/analysis/FrontendSecurityScanner.js
+================================================
+
+'use strict';
+
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { deepFreeze } from '../support/index.js';
+
+const RULES = Object.freeze([
+  { code: 'eval', level: 'error', pattern: /\beval\s*\(/g, message: 'eval() is forbidden in generated enterprise frontend code.' },
+  { code: 'function-constructor', level: 'error', pattern: /\bnew\s+Function\s*\(/g, message: 'The Function constructor is forbidden.' },
+  { code: 'javascript-url', level: 'error', pattern: /javascript\s*:/gi, message: 'javascript: URL detected.' },
+  { code: 'document-write', level: 'error', pattern: /document\.write\s*\(/g, message: 'document.write() is forbidden.' },
+  { code: 'inner-html', level: 'warning', pattern: /\.innerHTML\s*=/g, message: 'Direct innerHTML assignment requires explicit trusted-content review.' },
+  { code: 'unsafe-html', level: 'warning', pattern: /\bhtmlUnsafe\s*\(/g, message: 'htmlUnsafe() requires explicit policy review.' },
+  { code: 'inline-event', level: 'warning', pattern: /\son[a-z]+\s*=\s*['"]/gi, message: 'Inline DOM event handler detected.' },
+  { code: 'global-listener', level: 'warning', pattern: /(?:window|document|globalThis)\.addEventListener\s*\(/g, message: 'Global listener must have an explicit disposer or AbortSignal.' },
+]);
+
+export class FrontendSecurityScanner {
+  constructor(options = {}) { this.root = path.resolve(options.root || process.cwd()); }
+  async scan(files = [], options = {}) {
+    const findings = [];
+    for (const file of files) {
+      if (!['.js', '.mjs', '.rnv', '.md'].includes(file.extension)) continue;
+      const source = await readFile(path.join(this.root, file.path), 'utf8').catch(() => '');
+      for (const rule of RULES) {
+        rule.pattern.lastIndex = 0;
+        for (let match; (match = rule.pattern.exec(source));) {
+          findings.push(Object.freeze({ level: rule.level, code: rule.code, file: file.path, offset: match.index, message: rule.message }));
+          if (findings.length >= Number(options.maxFindings || 5000)) break;
+        }
+      }
+    }
+    return deepFreeze({ ok: !findings.some((item) => item.level === 'error'), findings, summary: { errors: findings.filter((item) => item.level === 'error').length, warnings: findings.filter((item) => item.level === 'warning').length } });
+  }
+}
+export { RULES as FRONTEND_SECURITY_RULES };
+export default FrontendSecurityScanner;
+
+
+================================================
+FILE PATH: ./studio/FrontendStudioManager.js
+================================================
+
+'use strict';
+
+import { rm } from 'node:fs/promises';
+import path from 'node:path';
+import { FrontendDefinitionRegistry } from './registry/FrontendDefinitionRegistry.js';
+import { FrontendStoryLoader } from './registry/FrontendStoryLoader.js';
+import { FrontendPresetRegistry } from './presets/FrontendPresetRegistry.js';
+import { FrontendImportMapInspector } from './analysis/FrontendImportMapInspector.js';
+import { FrontendAssetGraph } from './analysis/FrontendAssetGraph.js';
+import { FrontendHydrationPlanner } from './analysis/FrontendHydrationPlanner.js';
+import { FrontendSecurityScanner } from './analysis/FrontendSecurityScanner.js';
+import { FrontendDiagnostics } from './analysis/FrontendDiagnostics.js';
+import { FrontendManifestCompiler } from './manifest/FrontendManifestCompiler.js';
+import { FrontendManifestManager } from './manifest/FrontendManifestManager.js';
+import { FrontendGenerator } from './generation/FrontendGenerator.js';
+import { FrontendSsrRenderer } from './rendering/FrontendSsrRenderer.js';
+import { FrontendPreviewManager } from './preview/FrontendPreviewManager.js';
+import { FrontendStudioServer } from './preview/FrontendStudioServer.js';
+import { FrontendSnapshotManager } from './testing/FrontendSnapshotManager.js';
+import { FrontendVariableContract } from './contracts/FrontendVariableContract.js';
+import { deepFreeze, parseBool, redact, safeResolve } from './support/index.js';
+
+export class FrontendStudioManager {
+  constructor(options = {}) {
+    this.app = options.app || null;
+    this.root = path.resolve(options.root || this.app?.rootPath || this.app?.basePath || process.cwd());
+    this.logger = options.logger || safeResolve(this.app, 'logger') || console;
+    this.events = options.events || null;
+    this.view = options.view || null;
+    this.config = normalizeConfig(this.root, options.config || {});
+    this.metricsState = { createdAt: Date.now(), manifestBuilds: 0, renders: 0, previews: 0, snapshots: 0, errors: 0 };
+
+    this.registry = options.registry || new FrontendDefinitionRegistry({ root: this.root, directories: this.config.paths.definitions, maxDefinitions: this.config.limits.applications });
+    this.stories = options.stories || new FrontendStoryLoader({ root: this.root, directory: this.config.paths.stories, maxStories: this.config.limits.stories });
+    this.presets = options.presets || new FrontendPresetRegistry();
+    this.importMapInspector = options.importMapInspector || new FrontendImportMapInspector({ root: this.root, path: this.config.paths.importmap, allowedOrigins: this.config.security.allowedExternalOrigins });
+    this.assetGraph = options.assetGraph || new FrontendAssetGraph({ root: this.root });
+    this.hydrationPlanner = options.hydrationPlanner || new FrontendHydrationPlanner(this.config.hydration);
+    this.securityScanner = options.securityScanner || new FrontendSecurityScanner({ root: this.root, ...this.config.security });
+    this.compiler = options.compiler || new FrontendManifestCompiler({
+      root: this.root,
+      config: this.config,
+      definitionRegistry: this.registry,
+      storyLoader: this.stories,
+      importMapInspector: this.importMapInspector,
+      assetGraph: this.assetGraph,
+      hydrationPlanner: this.hydrationPlanner,
+      securityScanner: this.securityScanner,
+      maxFiles: this.config.limits.files,
+      limits: {
+        maxFiles: this.config.limits.files,
+        maxRoutes: this.config.limits.routes,
+        maxComponents: this.config.limits.components,
+        maxManifestBytes: this.config.limits.manifestBytes,
+      },
+    });
+    this.manifest = options.manifest || new FrontendManifestManager({ root: this.root, compiler: this.compiler, path: this.config.paths.manifest, modulePath: this.config.paths.manifestModule, required: this.config.manifest.required });
+    this.manifestManager = this.manifest;
+    this.renderer = options.renderer || new FrontendSsrRenderer({ app: this.app, view: this.view, maxHtmlBytes: this.config.limits.ssrHtmlBytes, timeoutMs: this.config.limits.renderTimeoutMs });
+    this.preview = options.preview || new FrontendPreviewManager({ root: this.root, renderer: this.renderer, storyLoader: this.stories, manifest: this.manifest, directory: this.config.paths.previews });
+    this.snapshots = options.snapshots || new FrontendSnapshotManager({ root: this.root, directory: this.config.paths.snapshots });
+    this.generator = options.generator || new FrontendGenerator({ app: this.app, root: this.root, manager: options.generationManager, config: this.config });
+    this.server = options.server || new FrontendStudioServer({ app: this.app, manager: this, ...this.config.localServer });
+    this.diagnostics = options.diagnostics || new FrontendDiagnostics({ root: this.root, manager: this });
+    this.initialized = false;
+    this.lastManifest = null;
+  }
+
+  setView(view) { this.view = view; this.renderer.setView(view); return this; }
+  setEvents(events) { this.events = events; return this; }
+
+  async initialize(options = {}) {
+    await this.registry.discover({ refresh: options.refresh === true });
+    await this.stories.discover({ refresh: options.refresh === true });
+    let verification = null;
+    if (options.verifyManifest === true || this.config.manifest.verifyOnBoot) verification = await this.manifest.verify({ required: this.config.manifest.required });
+    this.initialized = true;
+    return deepFreeze({ ok: verification?.ok !== false, definitions: this.registry.snapshot(), stories: (await this.stories.list()).length, manifest: verification });
+  }
+
+  async buildManifest(options = {}) { try { this.metricsState.manifestBuilds++; this.lastManifest = await this.manifest.build(options); return this.lastManifest; } catch (error) { this.metricsState.errors++; throw error; } }
+  async verifyManifest(options = {}) { return this.manifest.verify(options); }
+  async manifestDiff() { return this.manifest.diff(); }
+  manifestFingerprint() { return this.manifest.fingerprint(this.lastManifest); }
+
+  async catalog(options = {}) {
+    const manifest = options.refresh ? await this.compiler.compile({ refresh: true }) : (this.lastManifest || await this.manifest.load().catch(() => null) || await this.compiler.compile());
+    return deepFreeze({
+      ok: manifest.validation?.ok !== false,
+      buildId: manifest.buildId,
+      applications: manifest.definitions || [],
+      routes: manifest.routes || [], pages: manifest.pages || [], layouts: manifest.layouts || [],
+      components: manifest.components || [], islands: manifest.islands || [], webComponents: manifest.webComponents || [],
+      features: manifest.features || [], ui: manifest.ui || [], stories: manifest.stories || [], validation: manifest.validation,
+    });
+  }
+  async list(kind, options = {}) { const catalog = await this.catalog(options); const key = normalizeCollection(kind); return catalog[key] || []; }
+  async show(kind, name, options = {}) {
+    const items = await this.list(kind, options); const selected = String(name || '').toLowerCase();
+    return items.find((item) => [item.id, item.name, item.key, item.tag, item.file, item.path].filter(Boolean).some((value) => String(value).toLowerCase() === selected)) || null;
+  }
+  async applications(options = {}) { await this.registry.discover(options); return this.registry.list().map(({ definition: _definition, ...item }) => item); }
+  async application(name) { await this.registry.discover(); const { definition: _definition, ...record } = this.registry.require(name); return record; }
+  async story(subject, name = 'default') { return this.stories.load(subject, name); }
+
+  async validateVariables(contract, values, options = {}) { const selected = contract instanceof FrontendVariableContract ? contract : new FrontendVariableContract(contract || {}); return selected.validate(values || {}, options); }
+  async lint(options = {}) { const manifest = await this.compiler.compile({ refresh: options.refresh === true }); return deepFreeze({ ok: manifest.validation.ok, validation: manifest.validation, security: manifest.security, importmap: manifest.importmap, hydration: manifest.hydration, assetGraph: { unresolved: manifest.assetGraph.unresolved, cycles: manifest.assetGraph.cycles } }); }
+
+  async render(subject, options = {}) { try { this.metricsState.renders++; this._hydrateRuntimeServices(); return await this.renderer.render(subject, options); } catch (error) { this.metricsState.errors++; throw error; } }
+  async previewStory(subject, options = {}) { try { this.metricsState.previews++; this._hydrateRuntimeServices(); return await this.preview.preview(subject, options); } catch (error) { this.metricsState.errors++; throw error; } }
+  async snapshotStory(subject, story = 'default', options = {}) { const preview = await this.previewStory(subject, { ...options, story }); this.metricsState.snapshots++; return this.snapshots.compare(subject, story, preview, options); }
+
+  async doctor(options = {}) { this._hydrateRuntimeServices(); return this.diagnostics.doctor(options); }
+  async health() { const doctor = await this.doctor({ requireManifest: false }); return deepFreeze({ ok: doctor.ok, initialized: this.initialized, doctor, server: this.server.snapshot(), manifest: this.manifest.snapshot(), registry: this.registry.snapshot() }); }
+  metrics() { return deepFreeze({ ...this.metricsState, uptimeMs: Date.now() - this.metricsState.createdAt, definitions: this.registry.records.size, server: this.server.snapshot() }); }
+
+  async reactiveDiagnostics(kind = 'runtime') {
+    const manifest = this.lastManifest || await this.manifest.load().catch(() => null) || await this.compiler.compile();
+    const map = {
+      runtime: { profile: this.config.profile, mode: this.config.mode, files: manifest.files.length, applications: manifest.definitions.length },
+      security: manifest.security,
+      directives: { source: 'resources/assets/js/reactive/directives', disposal: 'WeakMap/WeakSet', scheduler: 'cooperative' },
+      components: { count: manifest.components.length, items: manifest.components },
+      metrics: this.metrics(),
+      manifest,
+    };
+    return deepFreeze({ ok: true, kind, data: map[kind] || map.runtime });
+  }
+
+  async optimize() { const manifest = await this.buildManifest({ write: true, refresh: true }); return deepFreeze({ ok: manifest.validation.ok, buildId: manifest.buildId, validation: manifest.validation, caches: { manifest: true } }); }
+  async clear() { await Promise.all([rm(path.resolve(this.root, this.config.paths.previews), { recursive: true, force: true }), rm(path.resolve(this.root, this.config.paths.snapshots), { recursive: true, force: true })]); this.registry.clear(); this.stories.clear(); this.lastManifest = null; return { ok: true, cleared: ['previews', 'snapshots', 'registry', 'stories'] }; }
+  snapshot() { return deepFreeze({ root: this.root, initialized: this.initialized, config: redact(this.config), manifest: this.manifest.snapshot(), registry: this.registry.snapshot(), metrics: this.metrics(), server: this.server.snapshot() }); }
+  async close() { await this.server.close(); }
+
+  _hydrateRuntimeServices() {
+    if (!this.view) this.setView(safeResolve(this.app, 'view'));
+    if (!this.events) this.events = safeResolve(this.app, 'events');
+  }
+}
+
+function normalizeConfig(root, input) {
+  const paths = input.paths || {};
+  const limits = input.limits || {};
+  return deepFreeze({
+    enabled: parseBool(input.enabled, true), profile: String(input.profile || process.env.FRONTEND_PROFILE || 'production'), mode: String(input.mode || process.env.FRONTEND_MODE || 'spa'),
+    basePath: String(input.basePath || process.env.FRONTEND_BASE_PATH || '/app'), strictImports: input.strictImports !== false,
+    paths: {
+      definitions: paths.definitions || ['app/Frontend/Applications', 'app/Frontend/Definitions'], stories: paths.stories || 'resources/frontend/stories',
+      views: paths.views || 'resources/views/frontend', importmap: paths.importmap || 'config/importmap.js',
+      manifest: paths.manifest || 'storage/framework/frontend/manifests/application.json', manifestModule: paths.manifestModule || 'resources/assets/js/app/manifest.js',
+      previews: paths.previews || 'storage/framework/frontend/previews', snapshots: paths.snapshots || 'storage/framework/frontend/snapshots',
+    },
+    limits: {
+      files: Number(limits.files || 20_000), applications: Number(limits.applications || 4096), stories: Number(limits.stories || 10_000),
+      routes: Number(limits.routes || 4096), components: Number(limits.components || 4096), manifestBytes: Number(limits.manifestBytes || 4 * 1024 * 1024),
+      ssrHtmlBytes: Number(limits.ssrHtmlBytes || 4 * 1024 * 1024), renderTimeoutMs: Number(limits.renderTimeoutMs || 15_000),
+    },
+    manifest: { required: parseBool(input.manifest?.required, process.env.NODE_ENV === 'production'), verifyOnBoot: parseBool(input.manifest?.verifyOnBoot, false) },
+    hydration: { strategy: input.hydration?.strategy || 'immediate', timeoutMs: Number(input.hydration?.timeoutMs || 15_000) },
+    security: { strict: input.security?.strict !== false, allowedExternalOrigins: input.security?.allowedExternalOrigins || [], allowUnsafeHtml: input.security?.allowUnsafeHtml === true },
+    localServer: { host: input.localServer?.host || '127.0.0.1', port: Number(input.localServer?.port || 0), requireToken: input.localServer?.requireToken !== false },
+    root,
+  });
+}
+function normalizeCollection(kind) { const key = String(kind || '').toLowerCase().replace(/[-_]/g, ''); return ({ application: 'applications', applications: 'applications', route: 'routes', routes: 'routes', page: 'pages', pages: 'pages', layout: 'layouts', layouts: 'layouts', component: 'components', components: 'components', island: 'islands', islands: 'islands', webcomponent: 'webComponents', webcomponents: 'webComponents', feature: 'features', features: 'features', story: 'stories', stories: 'stories', ui: 'ui' })[key] || key; }
+export default FrontendStudioManager;
+
+
+================================================
+FILE PATH: ./studio/contracts/FrontendVariableContract.js
+================================================
+
+'use strict';
+
+import { BLOCKED_KEYS, deepFreeze, frontendError, isPlainObject, stableStringify } from '../support/index.js';
+
+const TYPES = new Set(['any', 'string', 'number', 'integer', 'boolean', 'array', 'object', 'url']);
+
+export class FrontendVariableContract {
+  constructor(definitions = {}, options = {}) {
+    this.definitions = new Map();
+    this.unknown = String(options.unknown || 'error');
+    this.maxBytes = Number(options.maxBytes) || 1024 * 1024;
+    for (const [path, rule] of Object.entries(definitions || {})) this.define(path, rule);
+  }
+
+  define(path, rule = {}) {
+    const name = String(path || '').trim();
+    if (!name || name.split('.').some((part) => !part || BLOCKED_KEYS.has(part))) throw frontendError(`Unsafe frontend variable path: ${path}`, 'FRONTEND_VARIABLE_PATH_INVALID');
+    const source = typeof rule === 'string' ? parseRule(rule) : { ...rule };
+    const type = String(source.type || 'any').toLowerCase();
+    if (!TYPES.has(type)) throw frontendError(`Unknown frontend variable type: ${type}`, 'FRONTEND_VARIABLE_TYPE_INVALID');
+    this.definitions.set(name, Object.freeze({
+      type, required: source.required === true, nullable: source.nullable === true,
+      sensitive: source.sensitive === true, default: source.default,
+      min: source.min == null ? null : Number(source.min), max: source.max == null ? null : Number(source.max),
+    }));
+    return this;
+  }
+
+  validate(input = {}) {
+    if (!isPlainObject(input)) return { ok: false, errors: [{ path: '$', code: 'type', message: 'Frontend variables must be an object.' }], value: {} };
+    let bytes;
+    try { bytes = Buffer.byteLength(stableStringify(input)); }
+    catch (error) { return { ok: false, errors: [{ path: '$', code: error.code || 'serialization', message: error.message }], value: {} }; }
+    const errors = [];
+    if (bytes > this.maxBytes) errors.push({ path: '$', code: 'size', message: `Frontend variables exceed ${this.maxBytes} bytes.` });
+    const output = structuredCloneSafe(input);
+    for (const [name, rule] of this.definitions) {
+      let value = get(output, name);
+      if (value === undefined && rule.default !== undefined) { set(output, name, rule.default); value = rule.default; }
+      if (value === undefined) { if (rule.required) errors.push({ path: name, code: 'required', message: 'Value is required.' }); continue; }
+      if (value === null && rule.nullable) continue;
+      const issue = validateType(value, rule);
+      if (issue) errors.push({ path: name, ...issue });
+    }
+    if (this.unknown === 'error') {
+      for (const leaf of leaves(input)) if (![...this.definitions].some(([name]) => leaf === name || name.startsWith(`${leaf}.`) || leaf.startsWith(`${name}.`))) errors.push({ path: leaf, code: 'unknown', message: 'Unknown frontend variable.' });
+    }
+    return deepFreeze({ ok: errors.length === 0, bytes, errors, value: output });
+  }
+
+  toJSON() { return { unknown: this.unknown, maxBytes: this.maxBytes, definitions: Object.fromEntries(this.definitions) }; }
+}
+
+function parseRule(value) {
+  const pieces = String(value).split('|').map((part) => part.trim()).filter(Boolean);
+  const output = {};
+  for (const piece of pieces) {
+    if (piece === 'required' || piece === 'nullable' || piece === 'sensitive') output[piece] = true;
+    else if (TYPES.has(piece)) output.type = piece;
+  }
+  return output;
+}
+function validateType(value, rule) {
+  const type = rule.type;
+  const valid = type === 'any'
+    || (type === 'string' && typeof value === 'string')
+    || (type === 'number' && typeof value === 'number' && Number.isFinite(value))
+    || (type === 'integer' && Number.isSafeInteger(value))
+    || (type === 'boolean' && typeof value === 'boolean')
+    || (type === 'array' && Array.isArray(value))
+    || (type === 'object' && isPlainObject(value))
+    || (type === 'url' && validUrl(value));
+  if (!valid) return { code: 'type', message: `Expected ${type}.` };
+  const size = typeof value === 'string' || Array.isArray(value) ? value.length : null;
+  if (size != null && rule.min != null && size < rule.min) return { code: 'min', message: `Minimum length is ${rule.min}.` };
+  if (size != null && rule.max != null && size > rule.max) return { code: 'max', message: `Maximum length is ${rule.max}.` };
+  return null;
+}
+function validUrl(value) { try { const url = new URL(String(value)); return ['http:', 'https:', '/'].includes(url.protocol) || String(value).startsWith('/'); } catch { return String(value).startsWith('/'); } }
+function get(object, key) { return key.split('.').reduce((value, part) => value == null ? undefined : value[part], object); }
+function set(object, key, value) { const parts = key.split('.'); let cursor = object; for (const part of parts.slice(0, -1)) cursor = cursor[part] ||= {}; cursor[parts.at(-1)] = value; }
+function leaves(value, prefix = '', output = []) { if (!isPlainObject(value)) { if (prefix) output.push(prefix); return output; } for (const [key, child] of Object.entries(value)) { if (BLOCKED_KEYS.has(key)) continue; const next = prefix ? `${prefix}.${key}` : key; if (isPlainObject(child)) leaves(child, next, output); else output.push(next); } return output; }
+function structuredCloneSafe(value) { return JSON.parse(stableStringify(value)); }
+export default FrontendVariableContract;
+
+
+================================================
+FILE PATH: ./studio/contracts/FrontendArtifactDefinition.js
+================================================
+
+'use strict';
+
+import { deepFreeze, frontendError, normalizeIdentifier } from '../support/index.js';
+
+export const FRONTEND_ARTIFACT_KINDS = Object.freeze([
+  'application', 'feature', 'controller', 'model', 'store', 'router', 'route',
+  'page', 'layout', 'view', 'component', 'island', 'web-component', 'resource',
+  'repository', 'service', 'policy', 'middleware', 'form', 'transport', 'plugin',
+  'test', 'ui-library', 'ui-component', 'theme', 'token', 'pattern', 'icon', 'story', 'preset',
+]);
+
+export class FrontendArtifactDefinition {
+  constructor(input = {}) {
+    const kind = normalizeIdentifier(input.kind || 'component');
+    if (!FRONTEND_ARTIFACT_KINDS.includes(kind)) throw frontendError(`Unsupported frontend artifact kind: ${kind}`, 'FRONTEND_ARTIFACT_KIND_INVALID');
+    this.kind = kind;
+    this.name = String(input.name || '').trim();
+    if (!this.name) throw frontendError('Frontend artifact name is required.', 'FRONTEND_ARTIFACT_NAME_REQUIRED');
+    this.id = normalizeIdentifier(input.id || this.name);
+    this.version = String(input.version || '1.0.0');
+    this.path = input.path ? String(input.path) : null;
+    this.capabilities = Object.freeze([...(input.capabilities || [])].map(String));
+    this.variables = deepFreeze({ ...(input.variables || {}) });
+    this.metadata = deepFreeze({ ...(input.metadata || {}) });
+    Object.freeze(this);
+  }
+  toJSON() { return { kind: this.kind, name: this.name, id: this.id, version: this.version, path: this.path, capabilities: [...this.capabilities], variables: this.variables, metadata: this.metadata }; }
+}
+export default FrontendArtifactDefinition;
+
+
+================================================
+FILE PATH: ./studio/contracts/FrontendApplicationDefinition.js
+================================================
+
+'use strict';
+
+import { csv, deepFreeze, frontendError, normalizeIdentifier } from '../support/index.js';
+
+export const FRONTEND_MODES = Object.freeze(['enhanced', 'islands', 'spa', 'sdspa', 'ssr', 'hybrid']);
+export const FRONTEND_STATE_OWNERS = Object.freeze(['browser', 'server', 'shared-protocol']);
+
+export class FrontendApplicationDefinition {
+  constructor(input = {}) {
+    const source = typeof input === 'function' ? input() : input;
+    if (!source || typeof source !== 'object') throw frontendError('Frontend application definition must be an object.', 'FRONTEND_DEFINITION_INVALID');
+    const id = normalizeIdentifier(source.id || source.name || 'main');
+    const mode = String(source.mode || 'spa').toLowerCase();
+    if (!FRONTEND_MODES.includes(mode)) throw frontendError(`Unsupported frontend mode: ${mode}`, 'FRONTEND_MODE_INVALID', { mode, allowed: FRONTEND_MODES });
+    const stateOwner = String(source.stateOwner || (mode === 'hybrid' ? 'shared-protocol' : 'browser')).toLowerCase();
+    if (!FRONTEND_STATE_OWNERS.includes(stateOwner)) throw frontendError(`Unsupported state owner: ${stateOwner}`, 'FRONTEND_STATE_OWNER_INVALID');
+
+    this.id = id;
+    this.name = String(source.name || id);
+    this.version = String(source.version || '1.0.0');
+    this.mode = mode;
+    this.preset = normalizeIdentifier(source.preset || 'blank');
+    this.basePath = normalizeBasePath(source.basePath || '/app');
+    this.entry = String(source.entry || `/assets/js/app/applications/${id}.js`);
+    this.outlet = String(source.outlet || '#app');
+    this.layout = source.layout ? String(source.layout) : null;
+    this.stateOwner = stateOwner;
+    this.routes = Object.freeze(csv(source.routes));
+    this.components = Object.freeze(csv(source.components));
+    this.features = Object.freeze(csv(source.features));
+    this.plugins = Object.freeze(csv(source.plugins));
+    this.realtime = deepFreeze({
+      mode: source.realtime?.mode || source.realtime || 'none',
+      namespace: source.realtime?.namespace || null,
+      serverAuthoritative: stateOwner === 'server',
+    });
+    this.hydration = deepFreeze({
+      strategy: source.hydration?.strategy || hydrationDefault(mode),
+      replayEvents: source.hydration?.replayEvents !== false,
+      timeoutMs: bounded(source.hydration?.timeoutMs, 15_000, 0, 120_000),
+    });
+    this.security = deepFreeze({
+      strictImports: source.security?.strictImports !== false,
+      sameOrigin: source.security?.sameOrigin !== false,
+      allowUnsafeHtml: source.security?.allowUnsafeHtml === true,
+      allowedExternalOrigins: Object.freeze(csv(source.security?.allowedExternalOrigins)),
+    });
+    this.metadata = deepFreeze({ ...(source.metadata || {}) });
+    Object.freeze(this);
+  }
+
+  toJSON() {
+    return {
+      id: this.id, name: this.name, version: this.version, mode: this.mode,
+      preset: this.preset, basePath: this.basePath, entry: this.entry,
+      outlet: this.outlet, layout: this.layout, stateOwner: this.stateOwner,
+      routes: [...this.routes], components: [...this.components], features: [...this.features],
+      plugins: [...this.plugins], realtime: this.realtime, hydration: this.hydration,
+      security: this.security, metadata: this.metadata,
+    };
+  }
+}
+
+function normalizeBasePath(value) {
+  let selected = String(value || '/').trim();
+  if (!selected.startsWith('/')) selected = `/${selected}`;
+  selected = selected.replace(/\/+/g, '/').replace(/\/$/, '');
+  return selected || '/';
+}
+function hydrationDefault(mode) {
+  if (mode === 'islands') return 'visible';
+  if (mode === 'enhanced' || mode === 'sdspa') return 'manual';
+  return 'immediate';
+}
+function bounded(value, fallback, minimum, maximum) {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.min(maximum, Math.max(minimum, Math.trunc(number))) : fallback;
+}
+export default FrontendApplicationDefinition;
+
+
+================================================
+FILE PATH: ./studio/manifest/FrontendManifestCompiler.js
+================================================
+
+'use strict';
+
+import { sha256, stableStringify, deepFreeze, nowIso } from '../support/index.js';
+import { FrontendSourceScanner } from '../analysis/FrontendSourceScanner.js';
+import { FrontendImportMapInspector } from '../analysis/FrontendImportMapInspector.js';
+import { FrontendAssetGraph } from '../analysis/FrontendAssetGraph.js';
+import { FrontendHydrationPlanner } from '../analysis/FrontendHydrationPlanner.js';
+import { FrontendSecurityScanner } from '../analysis/FrontendSecurityScanner.js';
+import { FrontendManifestValidator } from './FrontendManifestValidator.js';
+
+export class FrontendManifestCompiler {
+  constructor(options = {}) {
+    this.root = options.root || process.cwd();
+    this.scanner = options.scanner || new FrontendSourceScanner(options);
+    this.importMapInspector = options.importMapInspector || new FrontendImportMapInspector(options);
+    this.assetGraph = options.assetGraph || new FrontendAssetGraph(options);
+    this.hydrationPlanner = options.hydrationPlanner || new FrontendHydrationPlanner(options);
+    this.securityScanner = options.securityScanner || new FrontendSecurityScanner(options);
+    this.validator = options.validator || new FrontendManifestValidator(options.limits || options);
+    this.definitionRegistry = options.definitionRegistry || null;
+    this.storyLoader = options.storyLoader || null;
+    this.config = options.config || {};
+  }
+
+  async compile(options = {}) {
+    const files = await this.scanner.scan(options);
+    const importmap = await this.importMapInspector.inspect({ required: options.requiredImports || ['#reactive', '#mvc', '#frontend/', '#frontend-studio'] });
+    const assetGraph = this.assetGraph.build(files, Object.fromEntries(importmap.entries.map((item) => [item.specifier, item.target])));
+    const hydration = this.hydrationPlanner.plan(files, { defaultStrategy: this.config?.hydration?.strategy || 'immediate' });
+    const security = await this.securityScanner.scan(files, options);
+    const definitions = this.definitionRegistry ? await this.definitionRegistry.discover({ refresh: options.refresh === true }) : [];
+    const stories = this.storyLoader ? await this.storyLoader.discover({ refresh: options.refresh === true }) : [];
+    const routes = records(files, 'route').flatMap(routeRecords);
+    const pages = records(files, 'page').map(pageRecord);
+    const layouts = records(files, 'layout').map(layoutRecord);
+    const components = records(files, 'component').map(componentRecord);
+    const islands = records(files, 'island').map(islandRecord);
+    const webComponents = components.filter((item) => item.tag);
+    const features = records(files, 'feature').map(simpleRecord);
+    const ui = records(files, 'ui').map(simpleRecord);
+    const payload = {
+      schemaVersion: 2,
+      profile: String(this.config.profile || 'production'),
+      mode: String(this.config.mode || 'spa'),
+      generatedAt: nowIso(),
+      definitions: definitions.map(({ definition: _definition, ...item }) => item),
+      files,
+      routes,
+      pages,
+      layouts,
+      components,
+      islands,
+      webComponents,
+      features,
+      ui,
+      stories: stories.map(({ data: _data, ...story }) => story),
+      importmap,
+      assetGraph,
+      hydration,
+      security,
+    };
+    const canonical = stableStringify({ ...payload, generatedAt: null });
+    payload.buildId = sha256(canonical);
+    payload.serializedBytes = Buffer.byteLength(stableStringify(payload));
+    payload.validation = this.validator.validate(payload, { strictImports: this.config.strictImports !== false });
+    return deepFreeze(payload);
+  }
+}
+function records(files, kind) { return files.filter((file) => file.kind === kind); }
+function simpleRecord(file) { return Object.freeze({ file: file.path, sha256: file.sha256, bytes: file.bytes }); }
+function routeRecords(file) { const names = file.metadata?.routeNames?.length ? file.metadata.routeNames : [null]; return names.map((name) => Object.freeze({ file: file.path, name, path: file.metadata?.pagePath || null, sha256: file.sha256 })); }
+function pageRecord(file) { return Object.freeze({ file: file.path, name: file.metadata?.pageName || null, path: file.metadata?.pagePath || null, mount: file.metadata?.exportsMount === true, unmount: file.metadata?.exportsUnmount === true, sha256: file.sha256 }); }
+function layoutRecord(file) { return Object.freeze({ file: file.path, target: file.metadata?.layoutTarget || null, sha256: file.sha256 }); }
+function componentRecord(file) { return Object.freeze({ file: file.path, key: file.metadata?.componentKey || null, tag: file.metadata?.customElement || null, sha256: file.sha256 }); }
+function islandRecord(file) { return Object.freeze({ file: file.path, selectors: file.metadata?.islandSelectors || [], strategies: file.metadata?.hydrationStrategies || [], sha256: file.sha256 }); }
+export default FrontendManifestCompiler;
+
+
+================================================
+FILE PATH: ./studio/manifest/FrontendManifestValidator.js
+================================================
+
+'use strict';
+
+import { deepFreeze } from '../support/index.js';
+
+export class FrontendManifestValidator {
+  constructor(options = {}) {
+    this.limits = Object.freeze({
+      files: Number(options.maxFiles) || 20_000,
+      routes: Number(options.maxRoutes) || 4096,
+      components: Number(options.maxComponents) || 4096,
+      manifestBytes: Number(options.maxManifestBytes) || 4 * 1024 * 1024,
+    });
+  }
+
+  validate(manifest, options = {}) {
+    const issues = [];
+    if (!manifest || typeof manifest !== 'object') issues.push(issue('error', 'manifest-invalid', 'Frontend manifest must be an object.'));
+    const files = manifest?.files || [];
+    const routes = manifest?.routes || [];
+    const components = manifest?.components || [];
+    if (files.length > this.limits.files) issues.push(issue('error', 'file-limit', `Frontend file count exceeds ${this.limits.files}.`));
+    if (routes.length > this.limits.routes) issues.push(issue('error', 'route-limit', `Frontend route count exceeds ${this.limits.routes}.`));
+    if (components.length > this.limits.components) issues.push(issue('error', 'component-limit', `Frontend component count exceeds ${this.limits.components}.`));
+    duplicates(routes.map((item) => item.name).filter(Boolean), 'route-name-duplicate', issues);
+    duplicates(components.map((item) => item.key).filter(Boolean), 'component-key-duplicate', issues);
+    duplicates((manifest?.webComponents || []).map((item) => item.tag).filter(Boolean), 'custom-element-duplicate', issues);
+    for (const component of components) if (component.key && !/^[a-z][a-z0-9._-]*$/i.test(component.key)) issues.push(issue('error', 'component-key-invalid', `Invalid component key: ${component.key}`, component.file));
+    for (const component of manifest?.webComponents || []) if (component.tag && !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$/.test(component.tag)) issues.push(issue('error', 'custom-element-tag-invalid', `Invalid custom element tag: ${component.tag}`, component.file));
+    for (const route of routes) if (route.path && !String(route.path).startsWith('/')) issues.push(issue('error', 'route-path-invalid', `Route path must begin with /: ${route.path}`, route.file));
+    for (const unresolved of manifest?.assetGraph?.unresolved || []) issues.push(issue(options.strictImports === false ? 'warning' : 'error', 'import-unresolved', `Unresolved import ${unresolved.specifier}`, unresolved.from));
+    for (const cycle of manifest?.assetGraph?.cycles || []) issues.push(issue('warning', 'import-cycle', `Import cycle: ${cycle.join(' -> ')}`));
+    for (const hydrationIssue of manifest?.hydration?.issues || []) issues.push(hydrationIssue);
+    for (const mapIssue of manifest?.importmap?.issues || []) issues.push(mapIssue);
+    for (const securityIssue of manifest?.security?.findings || []) issues.push(securityIssue);
+    if (manifest?.serializedBytes > this.limits.manifestBytes) issues.push(issue('error', 'manifest-size', `Manifest exceeds ${this.limits.manifestBytes} bytes.`));
+    return deepFreeze({ ok: !issues.some((item) => item.level === 'error'), issues, summary: { errors: issues.filter((item) => item.level === 'error').length, warnings: issues.filter((item) => item.level === 'warning').length } });
+  }
+}
+function duplicates(values, code, issues) { const seen = new Set(); for (const value of values) { if (seen.has(value)) issues.push(issue('error', code, `Duplicate value: ${value}`)); seen.add(value); } }
+function issue(level, code, message, file = null) { return Object.freeze({ level, code, message, file }); }
+export default FrontendManifestValidator;
+
+
+================================================
+FILE PATH: ./studio/manifest/FrontendManifestManager.js
+================================================
+
+'use strict';
+
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { deepFreeze, frontendError, sha256, stableStringify } from '../support/index.js';
+
+export class FrontendManifestManager {
+  constructor(options = {}) {
+    this.root = path.resolve(options.root || process.cwd());
+    this.compiler = options.compiler;
+    this.path = path.resolve(this.root, options.path || 'storage/framework/frontend/manifests/application.json');
+    this.modulePath = path.resolve(this.root, options.modulePath || 'resources/assets/js/app/manifest.js');
+    this.required = options.required === true;
+    this.last = null;
+  }
+
+  async build(options = {}) {
+    if (!this.compiler) throw frontendError('Frontend manifest compiler is not configured.', 'FRONTEND_MANIFEST_COMPILER_MISSING');
+    const manifest = await this.compiler.compile(options);
+    if (options.write !== false) {
+      await atomicWrite(this.path, `${JSON.stringify(manifest, null, 2)}\n`);
+      await atomicWrite(this.modulePath, renderModule(manifest));
+    }
+    this.last = manifest;
+    return manifest;
+  }
+
+  async load(options = {}) {
+    try {
+      const manifest = JSON.parse(await readFile(this.path, 'utf8'));
+      this.last = manifest;
+      return manifest;
+    } catch (error) {
+      if (error?.code === 'ENOENT' && options.required !== true && !this.required) return null;
+      throw frontendError(`Frontend manifest could not be loaded: ${error.message}`, 'FRONTEND_MANIFEST_LOAD_FAILED', { path: this.path }, error);
+    }
+  }
+
+  async verify(options = {}) {
+    const stored = await this.load({ required: options.required === true });
+    if (!stored) return deepFreeze({ ok: options.required !== true, required: options.required === true, exists: false, path: path.relative(this.root, this.path).replace(/\\/g, '/') });
+    const current = await this.compiler.compile({ refresh: true });
+    const same = stored.buildId === current.buildId;
+    return deepFreeze({ ok: same, exists: true, required: options.required === true, storedBuildId: stored.buildId, currentBuildId: current.buildId, path: path.relative(this.root, this.path).replace(/\\/g, '/'), validation: current.validation });
+  }
+
+  async diff() {
+    const stored = await this.load();
+    const current = await this.compiler.compile({ refresh: true });
+    if (!stored) return deepFreeze({ ok: false, missing: true, currentBuildId: current.buildId });
+    const oldFiles = new Map((stored.files || []).map((item) => [item.path, item]));
+    const newFiles = new Map((current.files || []).map((item) => [item.path, item]));
+    const added = []; const removed = []; const changed = [];
+    for (const [file, record] of newFiles) { const previous = oldFiles.get(file); if (!previous) added.push(file); else if (previous.sha256 !== record.sha256) changed.push(file); }
+    for (const file of oldFiles.keys()) if (!newFiles.has(file)) removed.push(file);
+    return deepFreeze({ ok: true, changed: stored.buildId !== current.buildId, storedBuildId: stored.buildId, currentBuildId: current.buildId, added, removed, modified: changed });
+  }
+
+  fingerprint(value = this.last) { return value?.buildId || (value ? sha256(stableStringify(value)) : null); }
+  snapshot() { return { path: path.relative(this.root, this.path).replace(/\\/g, '/'), modulePath: path.relative(this.root, this.modulePath).replace(/\\/g, '/'), required: this.required, buildId: this.last?.buildId || null }; }
+}
+function renderModule(manifest) { return `'use strict';\n\n// Generated by RawNode Frontend Studio.\nexport const frontendManifest = Object.freeze(${JSON.stringify(manifest, null, 2)});\nexport default frontendManifest;\n`; }
+async function atomicWrite(target, content) { await mkdir(path.dirname(target), { recursive: true }); const temporary = `${target}.${process.pid}.${randomUUID()}.tmp`; await writeFile(temporary, content, 'utf8'); await rename(temporary, target); }
+export default FrontendManifestManager;
+
+
+================================================
+FILE PATH: ./studio/index.js
+================================================
+
+'use strict';
+export * from './errors/FrontendStudioError.js';
+export * from './support/index.js';
+export * from './contracts/FrontendApplicationDefinition.js';
+export * from './contracts/FrontendArtifactDefinition.js';
+export * from './contracts/FrontendVariableContract.js';
+export * from './presets/FrontendPresetRegistry.js';
+export * from './registry/FrontendDefinitionRegistry.js';
+export * from './registry/FrontendStoryLoader.js';
+export * from './analysis/FrontendSourceScanner.js';
+export * from './analysis/FrontendImportMapInspector.js';
+export * from './analysis/FrontendAssetGraph.js';
+export * from './analysis/FrontendHydrationPlanner.js';
+export * from './analysis/FrontendSecurityScanner.js';
+export * from './analysis/FrontendDiagnostics.js';
+export * from './manifest/FrontendManifestValidator.js';
+export * from './manifest/FrontendManifestCompiler.js';
+export * from './manifest/FrontendManifestManager.js';
+export * from './generation/FrontendTemplates.js';
+export * from './generation/FrontendGenerator.js';
+export * from './rendering/FrontendSsrRenderer.js';
+export * from './preview/FrontendPreviewManager.js';
+export * from './preview/FrontendStudioServer.js';
+export * from './testing/FrontendSnapshotManager.js';
+export * from './FrontendStudioManager.js';
+export * from './console/index.js';
+import { FrontendStudioManager } from './FrontendStudioManager.js';
+export function createFrontendStudio(options = {}) { return new FrontendStudioManager(options); }
+export default createFrontendStudio;
+
+
+================================================
+FILE PATH: ./studio/testing/FrontendSnapshotManager.js
+================================================
+
+'use strict';
+
+import { mkdir, readFile, readdir, rm } from 'node:fs/promises';
+import path from 'node:path';
+import { sha256, stableStringify } from '../support/index.js';
+
+export class FrontendSnapshotManager {
+  constructor(options = {}) {
+    this.root = path.resolve(options.root || process.cwd());
+    this.directory = path.resolve(this.root, options.directory || 'storage/framework/frontend/snapshots');
+  }
+  async compare(subject, story, value, options = {}) {
+    const file = this.path(subject, story);
+    const normalized = normalize(value);
+    const serialized = `${stableStringify(normalized, 2)}\n`;
+    let current = null;
+    try { current = await readFile(file, 'utf8'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    if (options.update === true || current == null) {
+      await mkdir(path.dirname(file), { recursive: true });
+      await import('node:fs/promises').then(({ writeFile }) => writeFile(file, serialized));
+      return Object.freeze({ ok: true, updated: true, created: current == null, file: relative(this.root, file), sha256: sha256(serialized) });
+    }
+    return Object.freeze({ ok: current === serialized, updated: false, file: relative(this.root, file), expectedSha256: sha256(current), actualSha256: sha256(serialized) });
+  }
+  async list() {
+    const output = [];
+    const walk = async (directory) => { let entries; try { entries = await readdir(directory, { withFileTypes: true }); } catch (error) { if (error.code === 'ENOENT') return; throw error; } for (const entry of entries) { const absolute = path.join(directory, entry.name); if (entry.isDirectory()) await walk(absolute); else if (entry.isFile() && entry.name.endsWith('.json')) output.push(relative(this.root, absolute)); } };
+    await walk(this.directory); return output.sort();
+  }
+  async clear() { await rm(this.directory, { recursive: true, force: true }); return { ok: true, cleared: relative(this.root, this.directory) }; }
+  path(subject, story) { return path.join(this.directory, safe(subject), `${safe(story || 'default')}.json`); }
+}
+function normalize(value) {
+  const clone = JSON.parse(stableStringify(value));
+  const scrub = (item) => { if (Array.isArray(item)) return item.map(scrub); if (!item || typeof item !== 'object') return item; const output = {}; for (const [key, child] of Object.entries(item)) { if (/generatedAt|timestamp|durationMs|buildId|transactionId|requestId|correlationId/i.test(key)) continue; output[key] = scrub(child); } return output; };
+  return scrub(clone);
+}
+function safe(value) { return String(value || 'snapshot').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'snapshot'; }
+function relative(root, file) { return path.relative(root, file).split(path.sep).join('/'); }
+export default FrontendSnapshotManager;
+
+
+================================================
+FILE PATH: ./studio/package.json
+================================================
+
+{
+  "name": "@rawnode/frontend-studio",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "sideEffects": false
+}
+
+
+================================================
+FILE PATH: ./studio/support/index.js
+================================================
+
+'use strict';
+
+import { createHash, randomUUID } from 'node:crypto';
+import { readFile, readdir, realpath, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+export const BLOCKED_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
+export const FRONTEND_SOURCE_EXTENSIONS = new Set(['.js', '.mjs', '.cjs', '.json', '.rnv', '.md', '.css']);
+
+export function isPlainObject(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+export function parseBool(value, fallback = false) {
+  if (value === true || value === false) return value;
+  if (value == null || value === '') return fallback;
+  const normalized = String(value).trim().toLowerCase();
+  if (['1', 'true', 'yes', 'y', 'on', 'enabled', 'enable'].includes(normalized)) return true;
+  if (['0', 'false', 'no', 'n', 'off', 'disabled', 'disable'].includes(normalized)) return false;
+  return fallback;
+}
+
+export function boundedInteger(value, fallback, minimum = 0, maximum = Number.MAX_SAFE_INTEGER) {
+  const number = Number(value);
+  if (!Number.isSafeInteger(number)) return fallback;
+  return Math.min(maximum, Math.max(minimum, number));
+}
+
+export function csv(value, fallback = []) {
+  if (value == null || value === '') return [...fallback];
+  const values = Array.isArray(value) ? value : [value];
+  return [...new Set(values.flatMap((item) => String(item).split(',')).map((item) => item.trim()).filter(Boolean))];
+}
+
+export function normalizePath(value) {
+  return String(value || '').replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+/g, '/');
+}
+
+export function inside(root, candidate) {
+  const relative = path.relative(path.resolve(root), path.resolve(candidate));
+  return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));
+}
+
+export function resolveInside(root, value) {
+  const base = path.resolve(root);
+  const candidate = path.resolve(base, String(value || '.'));
+  if (!inside(base, candidate)) throw frontendError('Frontend path escapes the application root.', 'FRONTEND_PATH_ESCAPE', { root: base, candidate });
+  return candidate;
+}
+
+export function safeRelative(root, absolute) {
+  if (!inside(root, absolute)) throw frontendError('Frontend path is outside the application root.', 'FRONTEND_PATH_ESCAPE', { root, absolute });
+  return normalizePath(path.relative(root, absolute));
+}
+
+export function sha256(value) {
+  return createHash('sha256').update(value).digest('hex');
+}
+
+export function stableStringify(value, space = 0) {
+  const seen = new WeakSet();
+  const normalize = (input) => {
+    if (input === undefined) return null;
+    if (input === null || typeof input !== 'object') return input;
+    if (seen.has(input)) throw frontendError('Circular frontend data cannot be serialized.', 'FRONTEND_CIRCULAR_DATA');
+    seen.add(input);
+    let output;
+    if (Array.isArray(input)) output = input.map(normalize);
+    else {
+      output = Object.create(null);
+      for (const key of Object.keys(input).sort()) {
+        if (BLOCKED_KEYS.has(key)) continue;
+        output[key] = normalize(input[key]);
+      }
+    }
+    seen.delete(input);
+    return output;
+  };
+  return JSON.stringify(normalize(value), null, space);
+}
+
+export function deepFreeze(value, seen = new WeakSet()) {
+  if (!value || typeof value !== 'object' || seen.has(value)) return value;
+  seen.add(value);
+  for (const child of Object.values(value)) deepFreeze(child, seen);
+  return Object.freeze(value);
+}
+
+export function clone(value) {
+  if (value == null || typeof value !== 'object') return value;
+  return JSON.parse(stableStringify(value));
+}
+
+export function frontendError(message, code = 'FRONTEND_STUDIO_ERROR', details = null, cause = undefined) {
+  const error = new Error(String(message), cause ? { cause } : undefined);
+  error.name = 'FrontendStudioError';
+  error.code = code;
+  if (details) error.details = details;
+  return error;
+}
+
+export async function walkFiles(root, options = {}) {
+  const base = path.resolve(root);
+  const output = [];
+  const maxFiles = boundedInteger(options.maxFiles, 20_000, 1, 1_000_000);
+  const extensions = options.extensions || FRONTEND_SOURCE_EXTENSIONS;
+  const ignored = new Set(options.ignored || ['node_modules', '.git', '.rawnode']);
+
+  const visit = async (directory) => {
+    let entries;
+    try { entries = await readdir(directory, { withFileTypes: true }); }
+    catch (error) { if (error?.code === 'ENOENT') return; throw error; }
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      if (ignored.has(entry.name)) continue;
+      if (output.length >= maxFiles) throw frontendError(`Frontend file limit exceeded: ${maxFiles}`, 'FRONTEND_FILE_LIMIT');
+      const absolute = path.join(directory, entry.name);
+      if (entry.isDirectory()) await visit(absolute);
+      else if (entry.isFile() && (!extensions || extensions.has(path.extname(entry.name).toLowerCase()))) output.push(absolute);
+    }
+  };
+  await visit(base);
+  return output;
+}
+
+export async function readText(file, fallback = null) {
+  try { return await readFile(file, 'utf8'); }
+  catch (error) { if (error?.code === 'ENOENT') return fallback; throw error; }
+}
+
+export async function fileSnapshot(root, absolute, options = {}) {
+  const content = await readFile(absolute);
+  return deepFreeze({
+    path: safeRelative(root, absolute),
+    bytes: content.byteLength,
+    sha256: sha256(content),
+    extension: path.extname(absolute).toLowerCase(),
+    ...(options.includeContent ? { content: content.toString('utf8') } : {}),
+  });
+}
+
+export async function importFresh(file) {
+  const absolute = path.resolve(file);
+  const info = await stat(absolute);
+  return await import(`${pathToFileURL(absolute).href}?mtime=${Math.trunc(info.mtimeMs)}&v=${randomUUID()}`);
+}
+
+export async function assertNoSymlinkEscape(root, candidate) {
+  const base = await realpath(root);
+  const absolute = resolveInside(base, candidate);
+  let current = path.dirname(absolute);
+  while (inside(base, current)) {
+    try {
+      const actual = await realpath(current);
+      if (!inside(base, actual)) throw frontendError('Frontend path traverses a symlink outside the application root.', 'FRONTEND_SYMLINK_ESCAPE', { current, actual });
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error;
+    }
+    if (current === base) break;
+    const parent = path.dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+  return absolute;
+}
+
+export function extractImports(source = '') {
+  const imports = [];
+  const pattern = /(?:\bimport\s*(?:[^'"()]*?\sfrom\s*)?|\bexport\s+[^'"]*?\sfrom\s*|\bimport\s*\()\s*['"]([^'"]+)['"]/g;
+  for (let match; (match = pattern.exec(source));) imports.push(match[1]);
+  return [...new Set(imports)];
+}
+
+export function maskUrl(value) {
+  try {
+    const url = new URL(String(value));
+    if (url.username) url.username = '***';
+    if (url.password) url.password = '***';
+    for (const key of [...url.searchParams.keys()]) {
+      if (/token|secret|key|signature|credential/i.test(key)) url.searchParams.set(key, '[REDACTED]');
+    }
+    return url.toString();
+  } catch { return String(value || ''); }
+}
+
+export function redact(value, depth = 0) {
+  if (depth > 16) return '[DEPTH_LIMIT]';
+  if (Array.isArray(value)) return value.map((item) => redact(item, depth + 1));
+  if (!isPlainObject(value)) return value;
+  const output = Object.create(null);
+  for (const [key, item] of Object.entries(value)) {
+    if (BLOCKED_KEYS.has(key)) continue;
+    output[key] = /password|secret|token|cookie|authorization|credential|private.?key|api.?key/i.test(key)
+      ? '[REDACTED]'
+      : redact(item, depth + 1);
+  }
+  return output;
+}
+
+export function safeResolve(app, key, fallback = null) {
+  try { return app?.resolve?.(key) ?? app?.container?.resolve?.(key) ?? fallback; }
+  catch { return fallback; }
+}
+
+export async function safeResolveAsync(app, key, fallback = null) {
+  try {
+    if (typeof app?.resolveAsync === 'function') return await app.resolveAsync(key);
+    if (typeof app?.container?.resolveAsync === 'function') return await app.container.resolveAsync(key);
+    return safeResolve(app, key, fallback);
+  } catch { return fallback; }
+}
+
+export function normalizeIdentifier(value, fallback = 'frontend') {
+  const source = String(value || fallback).trim();
+  const normalized = source
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .replace(/[^A-Za-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .toLowerCase();
+  if (!normalized) throw frontendError('Frontend identifier is empty.', 'FRONTEND_IDENTIFIER_INVALID', { value });
+  return normalized;
+}
+
+export function className(value, fallback = 'Frontend') {
+  return normalizeIdentifier(value, fallback).split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join('');
+}
+
+export function camelName(value, fallback = 'frontend') {
+  const pascal = className(value, fallback);
+  return pascal[0].toLowerCase() + pascal.slice(1);
+}
+
+export function nowIso() { return new Date().toISOString(); }
+
+
+================================================
+FILE PATH: ./studio/registry/FrontendStoryLoader.js
+================================================
+
+'use strict';
+
+import { readdir } from 'node:fs/promises';
+import path from 'node:path';
+import { deepFreeze, frontendError, importFresh, inside, normalizeIdentifier } from '../support/index.js';
+
+export class FrontendStoryLoader {
+  constructor(options = {}) {
+    this.root = path.resolve(options.root || process.cwd());
+    this.directory = path.resolve(this.root, options.directory || 'resources/frontend/stories');
+    this.maxStories = Number(options.maxStories) || 10_000;
+    this.cache = new Map();
+  }
+
+  async list(subject = null, options = {}) {
+    const records = await this.discover(options);
+    if (!subject) return records;
+    const id = normalizeIdentifier(subject);
+    return records.filter((record) => record.subject === id);
+  }
+
+  async discover(options = {}) {
+    if (this.cache.size && options.refresh !== true) return [...this.cache.values()];
+    if (!inside(this.root, this.directory)) throw frontendError('Frontend story directory escapes application root.', 'FRONTEND_STORY_PATH_ESCAPE');
+    const output = new Map();
+    let count = 0;
+    const visit = async (directory) => {
+      let entries;
+      try { entries = await readdir(directory, { withFileTypes: true }); }
+      catch (error) { if (error?.code === 'ENOENT') return; throw error; }
+      entries.sort((a, b) => a.name.localeCompare(b.name));
+      for (const entry of entries) {
+        if (entry.name.startsWith('.') || entry.name.startsWith('_')) continue;
+        const absolute = path.join(directory, entry.name);
+        if (entry.isDirectory()) await visit(absolute);
+        else if (entry.isFile() && /\.(?:js|mjs|json)$/i.test(entry.name)) {
+          if (++count > this.maxStories) throw frontendError(`Frontend story limit exceeded: ${this.maxStories}`, 'FRONTEND_STORY_LIMIT');
+          const relative = path.relative(this.directory, absolute).replace(/\\/g, '/');
+          const pieces = relative.replace(/\.(?:js|mjs|json)$/i, '').split('/');
+          const subject = normalizeIdentifier(pieces.slice(0, -1).join('-') || pieces[0]);
+          const name = normalizeIdentifier(pieces.at(-1));
+          let value;
+          if (absolute.endsWith('.json')) value = JSON.parse(await import('node:fs/promises').then(({ readFile }) => readFile(absolute, 'utf8')));
+          else { const module = await importFresh(absolute); value = module.default ?? module.story ?? module; }
+          const record = deepFreeze({ id: `${subject}:${name}`, subject, name, source: relative, data: normalizeStory(value) });
+          if (output.has(record.id)) throw frontendError(`Duplicate frontend story: ${record.id}`, 'FRONTEND_STORY_DUPLICATE');
+          output.set(record.id, record);
+        }
+      }
+    };
+    await visit(this.directory);
+    this.cache = output;
+    return [...output.values()].sort((a, b) => a.id.localeCompare(b.id));
+  }
+
+  async load(subject, name = 'default', options = {}) {
+    await this.discover(options);
+    const id = `${normalizeIdentifier(subject)}:${normalizeIdentifier(name)}`;
+    const record = this.cache.get(id);
+    if (!record) throw frontendError(`Frontend story not found: ${id}`, 'FRONTEND_STORY_NOT_FOUND');
+    return record;
+  }
+
+  clear() { this.cache.clear(); }
+}
+function normalizeStory(value) {
+  if (typeof value === 'function') value = value();
+  if (!value || typeof value !== 'object') return { props: {}, state: {}, context: {}, viewport: null };
+  return { props: { ...(value.props || value.data || {}) }, state: { ...(value.state || {}) }, context: { ...(value.context || {}) }, viewport: value.viewport || null, route: value.route || null, network: value.network || null, metadata: { ...(value.metadata || {}) } };
+}
+export default FrontendStoryLoader;
+
+
+================================================
+FILE PATH: ./studio/registry/FrontendDefinitionRegistry.js
+================================================
+
+'use strict';
+
+import { readdir, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { FrontendApplicationDefinition } from '../contracts/FrontendApplicationDefinition.js';
+import { deepFreeze, frontendError, importFresh, inside, normalizeIdentifier } from '../support/index.js';
+
+export class FrontendDefinitionRegistry {
+  constructor(options = {}) {
+    this.root = path.resolve(options.root || process.cwd());
+    this.directories = (options.directories || ['app/Frontend/Applications', 'app/Frontend/Definitions'])
+      .map((value) => path.resolve(this.root, value));
+    this.strict = options.strict !== false;
+    this.maxDefinitions = Number(options.maxDefinitions) || 4096;
+    this.records = new Map();
+    this.loaded = false;
+    this.revision = 0;
+  }
+
+  async discover(options = {}) {
+    if (this.loaded && options.refresh !== true) return this.list();
+    const records = new Map();
+    for (const directory of this.directories) {
+      if (!inside(this.root, directory)) throw frontendError('Frontend definition directory escapes the application root.', 'FRONTEND_DEFINITION_PATH_ESCAPE');
+      for (const file of await discoverFiles(directory, this.maxDefinitions)) {
+        const module = await importFresh(file);
+        const values = exportedValues(module);
+        for (const value of values) {
+          const record = normalizeDefinition(value, file, this.root);
+          if (!record) continue;
+          if (records.has(record.id)) throw frontendError(`Duplicate frontend application definition: ${record.id}`, 'FRONTEND_DEFINITION_DUPLICATE', { existing: records.get(record.id).source, incoming: record.source });
+          records.set(record.id, record);
+        }
+      }
+    }
+    this.records = records;
+    this.loaded = true;
+    this.revision++;
+    return this.list();
+  }
+
+  register(definition, options = {}) {
+    const normalized = definition instanceof FrontendApplicationDefinition ? definition : new FrontendApplicationDefinition(definition);
+    if (this.records.has(normalized.id) && options.replace !== true) throw frontendError(`Frontend application definition already registered: ${normalized.id}`, 'FRONTEND_DEFINITION_DUPLICATE');
+    const record = deepFreeze({ ...normalized.toJSON(), source: options.source || 'runtime', definition: normalized });
+    this.records.set(normalized.id, record);
+    this.revision++;
+    return record;
+  }
+
+  get(name) { return this.records.get(normalizeIdentifier(name)) || null; }
+  require(name) { const record = this.get(name); if (!record) throw frontendError(`Frontend application definition not found: ${name}`, 'FRONTEND_DEFINITION_NOT_FOUND'); return record; }
+  list() { return [...this.records.values()].sort((a, b) => a.id.localeCompare(b.id)); }
+  clear() { this.records.clear(); this.loaded = false; this.revision++; }
+  snapshot() { return deepFreeze({ loaded: this.loaded, revision: this.revision, count: this.records.size, definitions: this.list().map(({ definition: _definition, ...item }) => item) }); }
+}
+
+async function discoverFiles(directory, limit) {
+  const output = [];
+  const visit = async (current) => {
+    let entries;
+    try { entries = await readdir(current, { withFileTypes: true }); }
+    catch (error) { if (error?.code === 'ENOENT') return; throw error; }
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      if (entry.name.startsWith('.') || entry.name.startsWith('_')) continue;
+      const absolute = path.join(current, entry.name);
+      if (entry.isDirectory()) await visit(absolute);
+      else if (entry.isFile() && /\.(?:js|mjs)$/i.test(entry.name)) {
+        output.push(absolute);
+        if (output.length > limit) throw frontendError(`Frontend definition limit exceeded: ${limit}`, 'FRONTEND_DEFINITION_LIMIT');
+      }
+    }
+  };
+  await visit(directory);
+  return output;
+}
+function exportedValues(module) {
+  const values = [];
+  if (module.default != null) values.push(module.default);
+  for (const [name, value] of Object.entries(module)) if (name !== 'default' && /Definition$|Application$|Frontend$/.test(name)) values.push(value);
+  return [...new Set(values)];
+}
+function normalizeDefinition(value, file, root) {
+  let candidate = value;
+  if (typeof candidate === 'function') {
+    try { candidate = /^class\s/.test(Function.prototype.toString.call(candidate)) ? new candidate() : candidate(); }
+    catch (error) { throw frontendError(`Could not instantiate frontend definition from ${file}: ${error.message}`, 'FRONTEND_DEFINITION_LOAD_FAILED', { file }, error); }
+  }
+  if (!candidate || typeof candidate !== 'object') return null;
+  const definition = candidate instanceof FrontendApplicationDefinition ? candidate : new FrontendApplicationDefinition(candidate);
+  const source = path.relative(root, file).replace(/\\/g, '/');
+  return deepFreeze({ ...definition.toJSON(), source, definition });
+}
+export default FrontendDefinitionRegistry;
+
+
+================================================
+FILE PATH: ./studio/preview/FrontendStudioServer.js
+================================================
+
+'use strict';
+
+import http from 'node:http';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { isIP } from 'node:net';
+
+export class FrontendStudioServer {
+  constructor(options = {}) {
+    this.app = options.app || null;
+    this.manager = options.manager || null;
+    this.host = options.host || '127.0.0.1';
+    this.port = Number(options.port || 0);
+    this.server = null;
+    this.token = null;
+    this.startedAt = null;
+  }
+  async start(options = {}) {
+    if (this.server?.listening) return this.snapshot();
+    const host = String(options.host || this.host || '127.0.0.1');
+    const port = Math.max(0, Math.min(65535, Number(options.port ?? this.port) || 0));
+    const loopback = isLoopback(host);
+    const token = String(options.token || randomBytes(24).toString('base64url'));
+    if (!loopback && !token) throw new Error('Frontend Studio requires authentication on non-loopback hosts.');
+    await assertStartAllowed(this.app, 'frontend.studio.listen');
+    this.token = token;
+    this.server = http.createServer((request, response) => this._handle(request, response));
+    this.server.keepAliveTimeout = 5_000;
+    this.server.headersTimeout = 10_000;
+    this.server.requestTimeout = 15_000;
+    await new Promise((resolve, reject) => { this.server.once('error', reject); this.server.listen(port, host, () => { this.server.off('error', reject); resolve(); }); });
+    this.startedAt = new Date().toISOString();
+    return this.snapshot();
+  }
+  async close() { const server = this.server; this.server = null; if (!server) return; await new Promise((resolve) => server.close(() => resolve())); }
+  snapshot() { const address = this.server?.address?.(); const host = typeof address === 'object' && address ? address.address : this.host; const port = typeof address === 'object' && address ? address.port : this.port; return Object.freeze({ ok: true, listening: !!this.server?.listening, host, port, url: `http://${displayHost(host)}:${port}/#token=${encodeURIComponent(this.token || '')}`, token: this.token, startedAt: this.startedAt }); }
+  async _handle(request, response) {
+    const nonce = randomBytes(18).toString('base64url');
+    securityHeaders(response, nonce);
+    const url = new URL(request.url || '/', 'http://localhost');
+    const supplied = request.headers.authorization?.replace(/^Bearer\s+/i, '') || url.searchParams.get('token') || '';
+    if (!safeEqual(supplied, this.token)) return json(response, 401, { ok: false, error: 'Unauthorized' });
+    if (request.method !== 'GET') return json(response, 405, { ok: false, error: 'Method not allowed' });
+    if (url.pathname === '/api/manifest') return json(response, 200, await this.manager?.manifest?.load?.().catch(() => null));
+    if (url.pathname === '/api/health') return json(response, 200, await this.manager?.health?.());
+    if (url.pathname === '/api/catalog') return json(response, 200, await this.manager?.catalog?.());
+    if (url.pathname === '/') { response.statusCode = 200; response.setHeader('content-type', 'text/html; charset=utf-8'); return response.end(page(nonce)); }
+    return json(response, 404, { ok: false, error: 'Not found' });
+  }
+}
+async function assertStartAllowed(app, operation) {
+  try {
+    const module = await import('../../../foundation/lifecycle/InvocationContext.js');
+    module.assertTransportStartAllowed?.(app, operation);
+    return;
+  } catch (error) {
+    if (error?.code === 'RUNTIME_START_DENIED') throw error;
+    const guard = app?.tryResolve?.('runtime.start.guard', null) || app?.container?.tryResolve?.('runtime.start.guard', null);
+    guard?.assertTransport?.(operation);
+  }
+}
+function page(nonce) { return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RawNode Frontend Studio</title><style nonce="${escapeHtml(nonce)}">body{font:15px system-ui;background:#101014;color:#f7f7fb;margin:0}main{max-width:1000px;margin:auto;padding:2rem}section{background:#19191f;border:1px solid #30303a;border-radius:12px;padding:1rem;margin:1rem 0}pre{white-space:pre-wrap;overflow:auto}</style></head><body><main><h1>RawNode Frontend Studio</h1><p>Read-only application, manifest, hydration, asset, and security diagnostics.</p><section><h2>Health</h2><pre id="health">Loading…</pre></section><section><h2>Catalog</h2><pre id="catalog">Loading…</pre></section></main><script nonce="${escapeHtml(nonce)}" type="module">const fragment=new URLSearchParams(location.hash.slice(1));const token=fragment.get('token')||'';history.replaceState(null,'',location.pathname);const headers={authorization:'Bearer '+token};for(const id of ['health','catalog']){fetch('/api/'+id,{headers}).then(r=>r.json()).then(v=>document.getElementById(id).textContent=JSON.stringify(v,null,2)).catch(e=>document.getElementById(id).textContent=e.message)}</script></body></html>`; }
+function securityHeaders(response, nonce) { response.setHeader('cache-control', 'no-store'); response.setHeader('pragma', 'no-cache'); response.setHeader('x-content-type-options', 'nosniff'); response.setHeader('referrer-policy', 'no-referrer'); response.setHeader('x-frame-options', 'DENY'); response.setHeader('cross-origin-opener-policy', 'same-origin'); response.setHeader('cross-origin-resource-policy', 'same-origin'); response.setHeader('permissions-policy', 'camera=(), microphone=(), geolocation=()'); response.setHeader('content-security-policy', `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`); }
+function escapeHtml(value) { return String(value || '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character])); }
+function json(response, status, value) { response.statusCode = status; response.setHeader('content-type', 'application/json; charset=utf-8'); response.end(`${JSON.stringify(value, null, 2)}\n`); }
+function isLoopback(host) { return host === 'localhost' || host === '::1' || host === '127.0.0.1' || host.startsWith('127.'); }
+function displayHost(host) { return isIP(host) === 6 ? `[${host}]` : host; }
+function safeEqual(left, right) { const a = Buffer.from(String(left || '')); const b = Buffer.from(String(right || '')); return a.length === b.length && a.length > 0 && timingSafeEqual(a, b); }
+export default FrontendStudioServer;
+
+
+================================================
+FILE PATH: ./studio/preview/FrontendPreviewManager.js
+================================================
+
+'use strict';
+
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { redact, sha256, stableStringify } from '../support/index.js';
+
+export class FrontendPreviewManager {
+  constructor(options = {}) {
+    this.root = path.resolve(options.root || process.cwd());
+    this.renderer = options.renderer;
+    this.storyLoader = options.storyLoader || null;
+    this.manifest = options.manifest || null;
+    this.directory = path.resolve(this.root, options.directory || 'storage/framework/frontend/previews');
+  }
+  async preview(subject, options = {}) {
+    const storyName = options.story || 'default';
+    const story = this.storyLoader ? await this.storyLoader.load(subject, storyName).catch(() => null) : null;
+    const data = { ...(story?.data || story || {}), ...(options.data || {}) };
+    const rendered = await this.renderer.render(subject, { ...options, data, view: options.view || story?.view || null, includeData: false });
+    const manifest = options.includeManifest === false ? null : await this.manifest?.load?.().catch(() => null);
+    const report = Object.freeze({
+      ok: true,
+      subject: String(subject),
+      story: storyName,
+      rendered: { source: rendered.source, bytes: rendered.bytes, durationMs: rendered.durationMs, hydration: rendered.hydration },
+      manifest: manifest ? { schemaVersion: manifest.schemaVersion, buildId: manifest.buildId, validation: manifest.validation } : null,
+      variables: redact(data),
+    });
+    const directory = path.join(this.directory, safe(subject), safe(storyName));
+    await mkdir(directory, { recursive: true });
+    const files = {
+      'preview.html': rendered.html,
+      'story.json': `${stableStringify(redact(data), 2)}\n`,
+      'report.json': `${stableStringify(report, 2)}\n`,
+      'integrity.json': `${stableStringify({ algorithm: 'sha256', html: sha256(rendered.html), report: sha256(stableStringify(report)) }, 2)}\n`,
+    };
+    for (const [name, content] of Object.entries(files)) await writeFile(path.join(directory, name), content);
+    return Object.freeze({ ...report, directory: relative(this.root, directory), files: Object.keys(files).map((name) => `${relative(this.root, directory)}/${name}`) });
+  }
+}
+function safe(value) { return String(value || 'preview').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'preview'; }
+function relative(root, file) { return path.relative(root, file).split(path.sep).join('/'); }
+export default FrontendPreviewManager;
+
+
+================================================
+FILE PATH: ./studio/rendering/FrontendSsrRenderer.js
+================================================
+
+'use strict';
+
+import { Buffer } from 'node:buffer';
+import { frontendError, stableStringify } from '../support/index.js';
+
+export class FrontendSsrRenderer {
+  constructor(options = {}) {
+    this.app = options.app || null;
+    this.view = options.view || null;
+    this.maxHtmlBytes = Number(options.maxHtmlBytes || 4 * 1024 * 1024);
+    this.timeoutMs = Number(options.timeoutMs || 15_000);
+  }
+
+  setView(view) { this.view = view; return this; }
+
+  async render(subject, options = {}) {
+    const selected = normalizeSubject(subject, options);
+    const startedAt = performanceNow();
+    const timeout = this.timeoutMs > 0 ? AbortSignal.timeout(this.timeoutMs) : null;
+    const signal = combineSignals(options.signal, timeout);
+    if (signal?.aborted) throw signal.reason;
+    let html = '';
+    let source = 'projection';
+
+    if (selected.view) {
+      const view = this.view || safeResolve(this.app, 'view');
+      if (!view?.render) throw frontendError('RawNode View is required for Frontend Studio SSR rendering.', 'FRONTEND_VIEW_UNAVAILABLE');
+      html = await view.render(selected.view, selected.data, { ...(options.render || {}), hydrate: options.hydrate === true, signal });
+      source = 'rawnode-view';
+    } else if (typeof selected.renderer === 'function') {
+      html = await selected.renderer(selected.data, { signal, app: this.app });
+      source = 'renderer';
+    } else {
+      html = projectionHtml(selected);
+    }
+
+    html = String(html ?? '');
+    const bytes = Buffer.byteLength(html);
+    if (bytes > this.maxHtmlBytes) throw frontendError(`Frontend SSR output exceeds ${this.maxHtmlBytes} bytes.`, 'FRONTEND_SSR_OUTPUT_TOO_LARGE', { bytes });
+    return Object.freeze({
+      ok: true,
+      subject: selected.id,
+      source,
+      html,
+      bytes,
+      durationMs: Math.max(0, performanceNow() - startedAt),
+      hydration: Object.freeze({ enabled: options.hydrate === true, strategy: options.strategy || 'none' }),
+      data: options.includeData === true ? JSON.parse(stableStringify(selected.data)) : undefined,
+    });
+  }
+}
+
+function normalizeSubject(subject, options) {
+  if (subject && typeof subject === 'object') return { id: subject.id || subject.name || 'frontend', view: subject.view || options.view || null, renderer: subject.renderer || null, data: { ...(subject.data || {}), ...(options.data || {}) } };
+  return { id: String(subject || options.view || 'frontend'), view: options.view || (String(subject || '').includes('::') || String(subject || '').includes('.') ? String(subject) : null), renderer: options.renderer || null, data: { ...(options.data || {}) } };
+}
+function projectionHtml(subject) {
+  const title = escapeHtml(subject.data?.title || subject.id);
+  const payload = escapeHtml(stableStringify(subject.data || {}));
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head><body><main id="app" data-rn-frontend-preview="${escapeHtml(subject.id)}"><h1>${title}</h1><pre>${payload}</pre></main></body></html>`;
+}
+function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[character])); }
+function safeResolve(app, key) { try { return app?.resolve?.(key) || app?.container?.resolve?.(key) || null; } catch { return null; } }
+function combineSignals(first, second) {
+  if (!first) return second; if (!second) return first;
+  if (typeof AbortSignal.any === 'function') return AbortSignal.any([first, second]);
+  const controller = new AbortController();
+  for (const signal of [first, second]) { if (signal.aborted) controller.abort(signal.reason); else signal.addEventListener('abort', () => controller.abort(signal.reason), { once: true }); }
+  return controller.signal;
+}
+function performanceNow() { return globalThis.performance?.now?.() ?? Date.now(); }
+export default FrontendSsrRenderer;
+
+
+================================================
+FILE PATH: ./studio/errors/FrontendStudioError.js
+================================================
+
+'use strict';
+
+export class FrontendStudioError extends Error {
+  constructor(message, options = {}) {
+    super(String(message), options.cause ? { cause: options.cause } : undefined);
+    this.name = options.name || this.constructor.name;
+    this.code = options.code || 'FRONTEND_STUDIO_ERROR';
+    this.status = options.status || 500;
+    this.details = options.details || null;
+  }
+}
+export class FrontendConfigurationError extends FrontendStudioError {
+  constructor(message, options = {}) { super(message, { ...options, name: 'FrontendConfigurationError', code: options.code || 'FRONTEND_CONFIGURATION_ERROR', status: 400 }); }
+}
+export class FrontendDefinitionNotFoundError extends FrontendStudioError {
+  constructor(name, options = {}) { super(`Frontend definition [${name}] was not found.`, { ...options, name: 'FrontendDefinitionNotFoundError', code: 'FRONTEND_DEFINITION_NOT_FOUND', status: 404, details: { name, ...(options.details || {}) } }); }
+}
+export class FrontendGenerationError extends FrontendStudioError {
+  constructor(message, options = {}) { super(message, { ...options, name: 'FrontendGenerationError', code: options.code || 'FRONTEND_GENERATION_ERROR', status: 400 }); }
+}
+export class FrontendManifestError extends FrontendStudioError {
+  constructor(message, options = {}) { super(message, { ...options, name: 'FrontendManifestError', code: options.code || 'FRONTEND_MANIFEST_ERROR', status: 400 }); }
+}
+export class FrontendSecurityError extends FrontendStudioError {
+  constructor(message, options = {}) { super(message, { ...options, name: 'FrontendSecurityError', code: options.code || 'FRONTEND_SECURITY_ERROR', status: 403 }); }
+}
+export default FrontendStudioError;
+
+
+================================================
+FILE PATH: ./studio/presets/FrontendPresetRegistry.js
+================================================
+
+'use strict';
+
+import { deepFreeze, frontendError, normalizeIdentifier } from '../support/index.js';
+
+const BUILTINS = Object.freeze({
+  blank: Object.freeze({ mode: 'spa', layout: 'blank', features: [], components: [], description: 'Minimal application shell.' }),
+  dashboard: Object.freeze({ mode: 'spa', layout: 'dashboard', features: ['navigation', 'dashboard'], components: ['Sidebar', 'Topbar', 'StatCard'], description: 'Authenticated dashboard application.' }),
+  authentication: Object.freeze({ mode: 'spa', layout: 'authentication', features: ['auth'], components: ['LoginForm', 'PasswordField'], description: 'Authentication and account entry flows.' }),
+  documentation: Object.freeze({ mode: 'sdspa', layout: 'documentation', features: ['docs', 'search'], components: ['DocsSidebar', 'TableOfContents'], description: 'Server-driven documentation application.' }),
+  marketing: Object.freeze({ mode: 'islands', layout: 'marketing', features: ['marketing'], components: ['Hero', 'FeatureGrid', 'CallToAction'], description: 'Server-rendered marketing site with hydrated islands.' }),
+  commerce: Object.freeze({ mode: 'hybrid', layout: 'commerce', features: ['catalog', 'cart'], components: ['ProductCard', 'CartSummary'], description: 'Commerce shell with explicit realtime ownership.' }),
+  editor: Object.freeze({ mode: 'hybrid', layout: 'editor', features: ['editor'], components: ['EditorShell', 'PresencePanel'], description: 'RawNode Editor integration shell.' }),
+  operations: Object.freeze({ mode: 'spa', layout: 'operations', features: ['operations'], components: ['HealthCard', 'MetricsPanel'], description: 'Operational control-plane frontend.' }),
+  admin: Object.freeze({ mode: 'spa', layout: 'admin', features: ['admin', 'auth'], components: ['AdminSidebar', 'ResourceTable'], description: 'Administration application.' }),
+});
+
+export class FrontendPresetRegistry {
+  constructor(options = {}) {
+    this.presets = new Map();
+    this.frozen = false;
+    for (const [name, definition] of Object.entries(BUILTINS)) this.register(name, definition, { replace: true });
+    for (const [name, definition] of Object.entries(options.presets || {})) this.register(name, definition, { replace: true });
+  }
+  register(name, definition = {}, options = {}) {
+    if (this.frozen) throw frontendError('Frontend preset registry is frozen.', 'FRONTEND_PRESET_REGISTRY_FROZEN');
+    const id = normalizeIdentifier(name || definition.name);
+    if (this.presets.has(id) && options.replace !== true) throw frontendError(`Frontend preset already registered: ${id}`, 'FRONTEND_PRESET_DUPLICATE');
+    const record = deepFreeze({ id, name: definition.name || id, description: definition.description || '', mode: definition.mode || 'spa', layout: definition.layout || 'blank', features: [...(definition.features || [])], components: [...(definition.components || [])], options: { ...(definition.options || {}) } });
+    this.presets.set(id, record);
+    return record;
+  }
+  get(name) { return this.presets.get(normalizeIdentifier(name)) || null; }
+  require(name) { const preset = this.get(name); if (!preset) throw frontendError(`Unknown frontend preset: ${name}`, 'FRONTEND_PRESET_NOT_FOUND'); return preset; }
+  list() { return [...this.presets.values()].sort((a, b) => a.id.localeCompare(b.id)); }
+  freeze() { this.frozen = true; return this; }
+  toJSON() { return { presets: this.list(), frozen: this.frozen }; }
+}
+export { BUILTINS as FRONTEND_BUILTIN_PRESETS };
+export default FrontendPresetRegistry;
+
+
+================================================
+FILE PATH: ./studio/generation/FrontendTemplates.js
+================================================
+
+'use strict';
+
+import { camelName, className, normalizeIdentifier } from '../support/index.js';
+
+function header(file, note = 'Generated by RawNode Frontend Studio.') {
+  return `'use strict';\n\n// ${file}\n// ${note}\n\n`;
+}
+function q(value) { return JSON.stringify(String(value)); }
+function basePath(value) { const selected = String(value || '/app').replace(/^([^/])/, '/$1').replace(/\/$/, ''); return selected || '/'; }
+function modeLayout(mode) { return ['spa', 'sdspa', 'hybrid', 'islands', 'enhanced', 'ssr'].includes(mode) ? mode : 'spa'; }
+
+export function applicationFiles(name, options = {}) {
+  const id = normalizeIdentifier(name || 'main');
+  const Class = className(id);
+  const mode = modeLayout(String(options.mode || 'spa').toLowerCase());
+  const preset = normalizeIdentifier(options.preset || 'blank');
+  const root = `resources/assets/js/app/applications/${id}`;
+  const path = basePath(options.basePath || `/${id === 'main' ? 'app' : id}`);
+  const files = {
+    [`app/Frontend/Applications/${Class}Application.js`]: applicationDefinitionTemplate(Class, { id, mode, preset, basePath: path, stateOwner: options.stateOwner }),
+    [`${root}/index.js`]: browserApplicationTemplate(Class, { id, mode, preset, basePath: path }),
+    [`${root}/routes.js`]: routeTemplate(`${Class}Home`, { name: `${id}.home`, path, page: `${Class}HomePage`, layout: `${Class}Layout` }),
+    [`${root}/pages/${Class}HomePage.js`]: pageTemplate(`${Class}HomePage`, { title: `${Class} home`, route: path }),
+    [`${root}/layouts/${Class}Layout.js`]: layoutModuleTemplate(`${Class}Layout`, { mode }),
+    [`${root}/stores/${id}Store.js`]: storeTemplate(`${Class}Store`),
+    [`${root}/services/${Class}HttpService.js`]: serviceTemplate(`${Class}HttpService`),
+    [`${root}/controllers/${Class}Controller.js`]: controllerTemplate(`${Class}Controller`),
+    [`resources/views/layouts/frontend/${id}-${mode}.rnv`]: rnvLayoutTemplate({ id, Class, mode }),
+    [`resources/views/frontend/${id}/index.rnv`]: rnvPageTemplate({ id, Class, mode }),
+    [`resources/assets/css/frontend/${id}.css`]: applicationCssTemplate(id),
+    [`routes/frontend/${id}.js`]: serverRouteTemplate({ id, Class, basePath: path, mode }),
+    [`resources/frontend/stories/applications/${id}/default.js`]: applicationStoryTemplate(Class, { id, mode, preset, basePath: path }),
+    [`tests/Frontend/Applications/${Class}Application.test.js`]: applicationTestTemplate(Class, { id, mode }),
+  };
+  if (options.uiLibrary) Object.assign(files, uiLibraryFiles(`${Class}Ui`, { namespace: id }));
+  if (options.auth) files[`${root}/policies/${Class}RoutePolicy.js`] = policyTemplate(`${Class}RoutePolicy`);
+  if (options.realtime && options.realtime !== 'none') files[`${root}/transports/${Class}RealtimeTransport.js`] = transportTemplate(`${Class}RealtimeTransport`, { mode: options.realtime });
+  if (mode === 'sdspa' || mode === 'hybrid') files[`${root}/sdspa.js`] = sdspaPageModuleTemplate(Class);
+  return files;
+}
+
+export function featureFiles(name, options = {}) {
+  const id = normalizeIdentifier(name);
+  const Class = className(id);
+  const root = `resources/assets/js/app/features/${id}`;
+  const all = options.all === true;
+  const selected = (key) => all || options[key] === true;
+  const files = {
+    [`${root}/index.js`]: featureIndexTemplate(Class, id),
+  };
+  if (selected('controller')) files[`${root}/${Class}Controller.js`] = controllerTemplate(`${Class}Controller`);
+  if (selected('model')) files[`${root}/${Class}.js`] = modelTemplate(Class);
+  if (selected('repository')) files[`${root}/${Class}Repository.js`] = repositoryTemplate(`${Class}Repository`, Class);
+  if (selected('service')) files[`${root}/${Class}Service.js`] = serviceTemplate(`${Class}Service`);
+  if (selected('store')) files[`${root}/${id}Store.js`] = storeTemplate(`${Class}Store`);
+  if (selected('route')) files[`${root}/${id}.routes.js`] = routeTemplate(`${Class}Index`, { name: `${id}.index`, path: `/${id}`, page: `${Class}Page`, pageImport: `./${Class}Page.js`, layout: options.layout || 'MainLayout' });
+  if (selected('page')) files[`${root}/${Class}Page.js`] = pageTemplate(`${Class}Page`, { title: Class, route: `/${id}` });
+  if (selected('view')) files[`${root}/${Class}View.js`] = viewTemplate(`${Class}View`);
+  for (const component of String(options.components || '').split(',').map((item) => item.trim()).filter(Boolean)) {
+    files[`${root}/components/${className(component)}.js`] = componentTemplate(className(component), { style: 'reactive', key: `${id}-${normalizeIdentifier(component)}` });
+  }
+  if (selected('form')) files[`${root}/${Class}Form.js`] = formTemplate(`${Class}Form`);
+  if (selected('policy')) files[`${root}/${Class}Policy.js`] = policyTemplate(`${Class}Policy`);
+  if (selected('story')) files[`resources/frontend/stories/features/${id}/default.js`] = featureStoryTemplate(Class, id);
+  if (selected('test')) files[`tests/Frontend/Features/${Class}Feature.test.js`] = featureTestTemplate(Class, id);
+  return files;
+}
+
+export function artifactFile(kind, name, options = {}) {
+  const id = normalizeIdentifier(name);
+  const Class = className(id);
+  const roots = {
+    controller: 'resources/assets/js/app/controllers', model: 'resources/assets/js/app/models', store: 'resources/assets/js/app/stores',
+    router: 'resources/assets/js/app/router', route: 'resources/assets/js/app/routes', page: 'resources/assets/js/app/pages',
+    layout: 'resources/assets/js/app/layouts', view: 'resources/assets/js/app/views', component: 'resources/assets/js/app/components/reactive',
+    'create-component': 'resources/assets/js/app/components/create', 'functional-component': 'resources/assets/js/app/components/functional',
+    'web-component': 'resources/assets/js/app/components/web', island: 'resources/assets/js/app/islands',
+    'realtime-component': 'resources/assets/js/app/components/realtime', companion: 'resources/assets/js/app/components/companions',
+    repository: 'resources/assets/js/app/repositories', service: 'resources/assets/js/app/services', resource: 'resources/assets/js/app/resources',
+    policy: 'resources/assets/js/app/policies', middleware: 'resources/assets/js/app/middleware', form: 'resources/assets/js/app/forms',
+    transport: 'resources/assets/js/app/transports', plugin: 'resources/assets/js/app/plugins', test: 'tests/Frontend',
+    definition: 'app/Frontend/Definitions', preset: 'app/Frontend/Presets', story: 'resources/frontend/stories/components',
+  };
+  const root = roots[kind];
+  if (!root) throw new TypeError(`Unknown Frontend Studio artifact kind: ${kind}`);
+  const suffix = suffixFor(kind);
+  const file = kind === 'story' ? `${root}/${id}/${normalizeIdentifier(options.story || 'default')}.js` : `${root}/${Class}${suffix}.js`;
+  const template = templateFor(kind, Class, id, options);
+  return { file, content: template };
+}
+
+export function uiLibraryFiles(name, options = {}) {
+  const id = normalizeIdentifier(name);
+  const Class = className(id);
+  const root = `resources/assets/js/app/ui/${id}`;
+  return {
+    [`${root}/index.js`]: header(`${root}/index.js`) + `export * from './tokens/index.js';\nexport * from './primitives/index.js';\nexport * from './components/index.js';\nexport * from './patterns/index.js';\n`,
+    [`${root}/tokens/index.js`]: tokenModuleTemplate(`${id}.brand.primary`, options.primary || '#695cff'),
+    [`${root}/primitives/index.js`]: header(`${root}/primitives/index.js`) + `export { default as ${Class}Button } from './${Class}Button.js';\n`,
+    [`${root}/primitives/${Class}Button.js`]: componentTemplate(`${Class}Button`, { style: 'web', key: `${id}-button`, tag: `${id}-button` }),
+    [`${root}/components/index.js`]: header(`${root}/components/index.js`) + `export const components = Object.freeze([]);\n`,
+    [`${root}/patterns/index.js`]: header(`${root}/patterns/index.js`) + `export const patterns = Object.freeze([]);\n`,
+    [`resources/assets/css/ui/${id}/tokens.css`]: `:root {\n  --${id}-color-brand-primary: ${options.primary || '#695cff'};\n  --${id}-space-1: .25rem;\n  --${id}-space-2: .5rem;\n  --${id}-radius: .5rem;\n}\n`,
+    [`resources/assets/css/ui/${id}/themes.css`]: `[data-theme="${id}"] { --color-brand-primary: var(--${id}-color-brand-primary); }\n`,
+    [`resources/frontend/stories/ui/${id}/default.js`]: `export default Object.freeze({ name: 'default', props: { label: '${Class} button' } });\n`,
+    [`tests/Frontend/Ui/${Class}Ui.test.js`]: applicationTestTemplate(`${Class}Ui`, { id, mode: 'ui-library' }),
+  };
+}
+
+export function uiComponentFiles(name, options = {}) {
+  const library = normalizeIdentifier(options.library || 'raw-ui');
+  const id = normalizeIdentifier(name);
+  const Class = className(id);
+  const root = `resources/assets/js/app/ui/${library}/${options.kind === 'pattern' ? 'patterns' : options.kind === 'component' ? 'components' : 'primitives'}`;
+  const files = { [`${root}/${Class}.js`]: componentTemplate(Class, { style: options.webComponent ? 'web' : 'reactive', key: `${library}-${id}`, tag: options.webComponent ? `${library}-${id}` : null }) };
+  if (options.story !== false) files[`resources/frontend/stories/ui/${library}/${id}/default.js`] = `export default Object.freeze({ name: 'default', props: {} });\n`;
+  if (options.test !== false) files[`tests/Frontend/Ui/${Class}.test.js`] = applicationTestTemplate(Class, { id, mode: 'component' });
+  return files;
+}
+
+export function themeFiles(name) {
+  const id = normalizeIdentifier(name);
+  return {
+    [`resources/assets/css/ui/themes/${id}.css`]: `[data-theme="${id}"] {\n  color-scheme: light dark;\n  --color-surface: #ffffff;\n  --color-text: #17171b;\n}\n@media (prefers-color-scheme: dark) {\n  [data-theme="${id}"] { --color-surface: #111116; --color-text: #f7f7fb; }\n}\n`,
+    [`resources/assets/js/app/ui/themes/${id}.js`]: header(`resources/assets/js/app/ui/themes/${id}.js`) + `export const theme = Object.freeze({ id: ${q(id)}, stylesheet: '/assets/css/ui/themes/${id}.css' });\nexport default theme;\n`,
+  };
+}
+export function tokenFiles(name, value = '') { const id = normalizeIdentifier(name.replace(/\./g, '-')); return { [`resources/assets/js/app/ui/tokens/${id}.js`]: tokenModuleTemplate(name, value || null) }; }
+export function patternFiles(name) { const id = normalizeIdentifier(name); const Class = className(id); return { [`resources/assets/js/app/ui/patterns/${Class}.js`]: componentTemplate(Class, { style: 'reactive', key: `pattern-${id}` }) }; }
+export function iconFiles(name) { const id = normalizeIdentifier(name); const Class = className(id); return { [`resources/assets/js/app/ui/icons/${Class}Icon.js`]: iconTemplate(Class, id) }; }
+export function presetFiles(name, options = {}) { const id = normalizeIdentifier(name); const Class = className(id); return { [`app/Frontend/Presets/${Class}Preset.js`]: presetTemplate(Class, id, options) }; }
+export function storyFiles(subject, story = 'default', options = {}) { const id = normalizeIdentifier(subject); const selected = normalizeIdentifier(story); return { [`resources/frontend/stories/${options.kind || 'components'}/${id}/${selected}.js`]: `export default Object.freeze({\n  name: ${q(selected)},\n  subject: ${q(id)},\n  props: Object.freeze({}),\n  state: Object.freeze({}),\n  route: null,\n  viewport: 'desktop',\n});\n` }; }
+
+function templateFor(kind, Class, id, options) {
+  switch (kind) {
+    case 'controller': return controllerTemplate(`${Class}Controller`);
+    case 'model': return modelTemplate(Class);
+    case 'store': return storeTemplate(`${Class}Store`);
+    case 'router': return routerTemplate(`${Class}Router`);
+    case 'route': return routeTemplate(Class, { name: id, path: options.path || `/${id}`, page: `${Class}Page`, layout: `${Class}Layout` });
+    case 'page': return pageTemplate(`${Class}Page`, { title: Class, route: options.path || `/${id}` });
+    case 'layout': return layoutModuleTemplate(`${Class}Layout`, { mode: options.mode || 'spa' });
+    case 'view': return viewTemplate(`${Class}View`);
+    case 'component': return componentTemplate(Class, { ...options, style: options.style || 'reactive', key: options.key || id });
+    case 'create-component': return componentTemplate(Class, { ...options, style: 'create', key: id });
+    case 'functional-component': return componentTemplate(Class, { ...options, style: 'functional', key: id });
+    case 'web-component': return componentTemplate(Class, { ...options, style: 'web', key: id, tag: options.tag || `rn-${id}` });
+    case 'island': return componentTemplate(Class, { ...options, style: 'island', key: id });
+    case 'realtime-component': return realtimeComponentTemplate(Class, id, options);
+    case 'companion': return companionTemplate(Class, id);
+    case 'repository': return repositoryTemplate(`${Class}Repository`, Class);
+    case 'service': return serviceTemplate(`${Class}Service`);
+    case 'resource': return resourceTemplate(`${Class}Resource`);
+    case 'policy': return policyTemplate(`${Class}Policy`);
+    case 'middleware': return middlewareTemplate(`${Class}Middleware`);
+    case 'form': return formTemplate(`${Class}Form`);
+    case 'transport': return transportTemplate(`${Class}Transport`, options);
+    case 'plugin': return pluginTemplate(`${Class}Plugin`, id);
+    case 'test': return applicationTestTemplate(Class, { id, mode: 'artifact' });
+    case 'definition': return applicationDefinitionTemplate(Class, { id, mode: options.mode || 'spa', preset: options.preset || 'blank', basePath: options.basePath || `/${id}` });
+    case 'preset': return presetTemplate(Class, id, options);
+    case 'story': return storyFiles(id, options.story || 'default', options)[`resources/frontend/stories/${options.kind || 'components'}/${id}/${normalizeIdentifier(options.story || 'default')}.js`];
+    default: throw new TypeError(`Unsupported frontend template: ${kind}`);
+  }
+}
+function suffixFor(kind) { return ({ controller: 'Controller', store: 'Store', router: 'Router', route: 'Route', page: 'Page', layout: 'Layout', view: 'View', repository: 'Repository', service: 'Service', resource: 'Resource', policy: 'Policy', middleware: 'Middleware', form: 'Form', transport: 'Transport', plugin: 'Plugin', companion: 'Companion', 'realtime-component': '', definition: '', preset: 'Preset' })[kind] || ''; }
+
+function applicationDefinitionTemplate(Class, options) {
+  return header(`app/Frontend/Applications/${Class}Application.js`) + `export default Object.freeze({\n  id: ${q(options.id)},\n  name: ${q(Class)},\n  version: '1.0.0',\n  mode: ${q(options.mode)},\n  preset: ${q(options.preset)},\n  basePath: ${q(options.basePath)},\n  entry: ${q(`/assets/js/app/applications/${options.id}/index.js`)},\n  outlet: '#app',\n  stateOwner: ${q(options.stateOwner || (options.mode === 'hybrid' ? 'shared-protocol' : 'browser'))},\n  hydration: Object.freeze({ strategy: ${q(options.mode === 'islands' ? 'visible' : options.mode === 'sdspa' ? 'manual' : 'immediate')}, replayEvents: true }),\n  security: Object.freeze({ strictImports: true, sameOrigin: true, allowUnsafeHtml: false }),\n});\n`;
+}
+function browserApplicationTemplate(Class, options) {
+  return header(`resources/assets/js/app/applications/${options.id}/index.js`) + `import { ReactiveRuntime } from '#reactive/runtime';\nimport { Router } from '#reactive/mvc';\nimport { routes } from './routes.js';\nimport { create${Class}Store } from './stores/${options.id}Store.js';\n\nlet application = null;\n\nexport async function mount(context = {}) {\n  if (application) return application;\n  const scope = new AbortController();\n  const runtime = new ReactiveRuntime({ profile: 'production', security: { strict: true } });\n  const store = create${Class}Store();\n  const router = new Router({ routes, base: ${q(options.basePath)} });\n  await runtime.start?.({ signal: scope.signal });\n  await router.start?.({ outlet: document.querySelector('#app'), signal: scope.signal });\n  application = Object.freeze({ runtime, router, store, scope, context });\n  return application;\n}\n\nexport async function unmount() {\n  if (!application) return;\n  application.scope.abort(new DOMException('Frontend application unmounted.', 'AbortError'));\n  await application.router?.stop?.();\n  await application.runtime?.close?.();\n  application = null;\n}\n\nexport default Object.freeze({ id: ${q(options.id)}, mode: ${q(options.mode)}, mount, unmount });\n`;
+}
+function routeTemplate(Class, options) { return header(`route ${options.name}`) + `export const routes = Object.freeze([{\n  name: ${q(options.name)}, path: ${q(options.path)}, layout: ${q(options.layout)},\n  async component() { return (await import(${q(options.pageImport || `./pages/${options.page}.js`)})).default; },\n  async loader({ signal } = {}) { if (signal?.aborted) throw signal.reason; return Object.freeze({}); },\n  meta: Object.freeze({ title: ${q(Class)} }),\n}]);\nexport default routes;\n`; }
+function pageTemplate(Class, options) { return header(`${Class}.js`) + `import { RuntimeScope } from '#reactive/lifecycle';\n\nexport default class ${Class} {\n  constructor(context = {}) { this.context = context; this.scope = new RuntimeScope({ name: ${q(Class)} }); }\n  async mount(target, context = {}) {\n    if (!target) throw new TypeError('${Class}.mount() requires a target.');\n    const signal = context.signal || this.context.signal;\n    if (signal?.aborted) throw signal.reason;\n    target.replaceChildren(Object.assign(document.createElement('section'), { className: 'rn-page', textContent: ${q(options.title || Class)} }));\n    return this;\n  }\n  async unmount() { await this.scope?.close?.(); }\n}\n`; }
+function layoutModuleTemplate(Class, options) { return header(`${Class}.js`) + `export default Object.freeze({\n  name: ${q(Class)}, mode: ${q(options.mode || 'spa')}, outlet: '#app',\n  async mount(target) { target?.setAttribute?.('data-rn-layout', ${q(Class)}); },\n  async unmount(target) { target?.removeAttribute?.('data-rn-layout'); },\n});\n`; }
+function rnvLayoutTemplate(options) {
+  const sdspa = options.mode === 'sdspa' || options.mode === 'hybrid';
+  return `<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width,initial-scale=1">\n  <title>@yield('title', '${options.Class}')</title>\n  @importmap\n  <link rel="stylesheet" href="{{ asset('css/frontend/${options.id}.css') }}">\n  ${sdspa ? '<template id="__RAWNODE_SDSPA_HEAD__">@yield(\'head\')</template>' : ''}\n</head>\n<body data-rn-frontend=${q(options.id)} data-rn-mode=${q(options.mode)}>\n  <div id="rn-layout">\n    <main id="app" data-router-outlet>@yield('content')</main>\n  </div>\n  @yield('pagescript')\n</body>\n</html>\n`;
+}
+function rnvPageTemplate(options) { return `@extends('layouts.frontend.${options.id}-${options.mode}')\n@section('title', '${options.Class}')\n@section('content')\n  <section class="rn-frontend-shell" aria-busy="true">Loading ${options.Class}…</section>\n@endsection\n@section('pagescript')\n  <script type="module">\n    import application from '#frontend/applications/${options.id}/index.js';\n    await application.mount({ mode: ${q(options.mode)} });\n  </script>\n@endsection\n`; }
+function serverRouteTemplate(options) { return header(`routes/frontend/${options.id}.js`) + `export default function register${options.Class}FrontendRoutes(router) {\n  const render = (_req, res) => res.render('frontend.${options.id}.index', { frontend: Object.freeze({ id: ${q(options.id)}, mode: ${q(options.mode)} }) });\n  router.get(${q(options.basePath)}, render).name?.(${q(`${options.id}.home`)});\n  router.get(${q(`${options.basePath}/*path`)}, render).name?.(${q(`${options.id}.fallback`)});\n}\n`; }
+function applicationCssTemplate(id) { return `:root { --rn-${id}-surface: #fff; --rn-${id}-text: #17171b; }\n.rn-frontend-shell { min-block-size: 100dvh; color: var(--rn-${id}-text); background: var(--rn-${id}-surface); }\n[data-router-outlet][aria-busy="true"] { cursor: progress; }\n`; }
+function applicationStoryTemplate(Class, options) { return `export default Object.freeze({ name: 'default', application: ${q(options.id)}, mode: ${q(options.mode)}, preset: ${q(options.preset)}, route: ${q(options.basePath)}, viewport: 'desktop' });\n`; }
+function applicationTestTemplate(Class, options) { return `import test from 'node:test';\nimport assert from 'node:assert/strict';\n\ntest('${Class} ${options.mode || ''} contract', () => {\n  assert.equal(typeof ${q(options.id || Class)}, 'string');\n});\n`; }
+function controllerTemplate(Class) { return header(`${Class}.js`) + `export default class ${Class} {\n  constructor(options = {}) { this.store = options.store || null; this.service = options.service || null; this.scope = options.scope || null; }\n  async index(context = {}) { if (context.signal?.aborted) throw context.signal.reason; return this.service?.list?.(context) ?? []; }\n  async close() { await this.scope?.close?.(); }\n}\n`; }
+function modelTemplate(Class) { return header(`${Class}.js`) + `import { Model } from '#reactive/mvc';\nexport default class ${Class} extends Model { static resource = ${q(normalizeIdentifier(Class))}; static fields = Object.freeze(['id']); }\n`; }
+function storeTemplate(Class) { const fn = `create${Class}`; return header(`${Class}.js`) + `import { createStore } from '#reactive/mvc';\nexport function ${fn}(initial = {}) { return createStore({ status: 'idle', error: null, items: [], ...initial }); }\nexport default ${fn};\n`; }
+function routerTemplate(Class) { return header(`${Class}.js`) + `import { Router } from '#reactive/mvc';\nexport function create${Class}(routes = [], options = {}) { return new Router({ routes, ...options }); }\nexport default create${Class};\n`; }
+function viewTemplate(Class) { return header(`${Class}.js`) + `export default function ${Class}(data = {}) {\n  const section = document.createElement('section');\n  section.className = 'rn-view';\n  section.textContent = String(data.title || ${q(Class)});\n  return section;\n}\n`; }
+function componentTemplate(Class, options) {
+  const style = options.style || 'reactive';
+  if (style === 'functional') return header(`${Class}.js`) + `export default function ${Class}(props = {}) { const el = document.createElement('div'); el.textContent = String(props.label || ${q(Class)}); return el; }\n`;
+  if (style === 'web') { const tag = options.tag || `rn-${normalizeIdentifier(Class)}`; return header(`${Class}.js`) + `export default class ${Class} extends HTMLElement {\n  connectedCallback() { if (!this.shadowRoot) this.attachShadow({ mode: 'open' }); this.shadowRoot.replaceChildren(Object.assign(document.createElement('slot'))); }\n  disconnectedCallback() {}\n}\nif (!customElements.get(${q(tag)})) customElements.define(${q(tag)}, ${Class});\n`; }
+  if (style === 'island') return header(`${Class}.js`) + `export const island = Object.freeze({ selector: '[data-rn-island="${options.key}"]', strategy: ${q(options.hydration || 'visible')}, async mount(target, props = {}) { target.textContent = String(props.label || ${q(Class)}); return () => target.replaceChildren(); } });\nexport default island;\n`;
+  if (style === 'create') return header(`${Class}.js`) + `import { createComponent } from '#reactive/component';\nexport default createComponent({ key: ${q(options.key)}, state: () => ({ ready: true }), actions: {}, render({ state }) { return String(state.ready ? ${q(Class)} : ''); } });\n`;
+  return header(`${Class}.js`) + `import { ReactiveComponent } from '#reactive/component';\nexport default class ${Class} extends ReactiveComponent {\n  static key = ${q(options.key)};\n  static props = Object.freeze({ label: { type: 'string', default: ${q(Class)} } });\n  state() { return { ready: true }; }\n  render() { return String(this.props?.label || ${q(Class)}); }\n  async unmount() { await super.unmount?.(); }\n}\n`;
+}
+function realtimeComponentTemplate(Class, id, options) {
+  const ws = options.realtime === 'ws';
+  if (!ws) return header(`${Class}.js`) + `import { LiveClientComponent } from '#reactive/live';\nexport default class ${Class} extends LiveClientComponent {\n  static key = ${q(id)};\n  static serverComponent = ${q(id)};\n  static serverActions = Object.freeze([]);\n  state() { return { connected: false, messages: [] }; }\n}\n`;
+  return header(`${Class}.js`) + `import { ReactiveComponent } from '#reactive/component/client';\nimport { createWSClient } from '#ws-client';\nexport default class ${Class} extends ReactiveComponent {\n  static key = ${q(id)};\n  state() { return { connected: false, messages: [] }; }\n  async initialize(context) { await super.initialize(context); this.socket = createWSClient({ url: this.host?.dataset?.wsUrl || location.origin.replace(/^http/, 'ws') }); this.socket.core.on('connection', () => this.state.connected = true); }\n  async beforeUnmount(context) { this.socket?.close?.(); await super.beforeUnmount(context); }\n}\n`;
+}
+function companionTemplate(Class, id) { return header(`${Class}Companion.js`) + `import { LiveClientComponent } from '#reactive/live';\nexport default class ${Class}Companion extends LiveClientComponent { static key = ${q(`${id}-companion`)}; static serverComponent = ${q(id)}; static serverActions = Object.freeze([]); state() { return { pending: false, error: null }; } }\n`; }
+function repositoryTemplate(Class, ModelClass) { return header(`${Class}.js`) + `export default class ${Class} {\n  constructor(client) { this.client = client; }\n  async list({ signal, query = {} } = {}) { if (signal?.aborted) throw signal.reason; return this.client.get('/${normalizeIdentifier(ModelClass)}', { signal, query }); }\n  async find(id, { signal } = {}) { if (signal?.aborted) throw signal.reason; return this.client.get(\`/${normalizeIdentifier(ModelClass)}/\${encodeURIComponent(id)}\`, { signal }); }\n}\n`; }
+function serviceTemplate(Class) { return header(`${Class}.js`) + `export default class ${Class} { constructor(options = {}) { Object.assign(this, options); } async list(context = {}) { if (context.signal?.aborted) throw context.signal.reason; return this.repository?.list?.(context) ?? []; } async close() {} }\n`; }
+function resourceTemplate(Class) { return header(`${Class}.js`) + `export default class ${Class} { static from(value = {}) { return Object.freeze({ ...value }); } }\n`; }
+function policyTemplate(Class) { return header(`${Class}.js`) + `export default class ${Class} { viewAny(user) { return Boolean(user); } view(user, record) { return Boolean(user && record); } create(user) { return Boolean(user); } update(user, record) { return Boolean(user && record); } delete(user, record) { return Boolean(user && record); } }\n`; }
+function middlewareTemplate(Class) { return header(`${Class}.js`) + `export default async function ${Class}(context, next) { if (context.signal?.aborted) throw context.signal.reason; return next(); }\n`; }
+function formTemplate(Class) { return header(`${Class}.js`) + `export default class ${Class} { constructor(values = {}) { this.values = { ...values }; this.errors = Object.create(null); } validate() { this.errors = Object.create(null); return Object.freeze({ ok: true, errors: this.errors }); } toJSON() { return { ...this.values }; } }\n`; }
+function transportTemplate(Class, options = {}) { return header(`${Class}.js`) + `export default class ${Class} { constructor(config = {}) { this.config = Object.freeze({ mode: ${q(options.mode || 'http')}, ...config }); this.controller = null; } async connect({ signal } = {}) { if (signal?.aborted) throw signal.reason; this.controller = new AbortController(); return this; } async publish(topic, payload, { signal } = {}) { if (signal?.aborted) throw signal.reason; return { topic, payload }; } async close() { this.controller?.abort(); this.controller = null; } }\n`; }
+function pluginTemplate(Class, id) { return header(`${Class}.js`) + `export default Object.freeze({ name: ${q(id)}, async register(runtime) { runtime.provide?.(${q(`plugin.${id}`)}, Object.freeze({ ready: true })); }, async start() {}, async stop() {} });\n`; }
+function featureIndexTemplate(Class, id) { return header(`features/${id}/index.js`) + `export const feature = Object.freeze({ name: ${q(id)}, version: '1.0.0', async register(context = {}) { context.runtime?.provide?.(${q(`feature.${id}`)}, feature); } });\nexport default feature;\n`; }
+function featureStoryTemplate(Class, id) { return `export default Object.freeze({ name: 'default', feature: ${q(id)}, props: {}, state: { status: 'idle' } });\n`; }
+function featureTestTemplate(Class, id) { return applicationTestTemplate(`${Class}Feature`, { id, mode: 'feature' }); }
+function sdspaPageModuleTemplate(Class) { return header(`${Class}/sdspa.js`) + `let mounted = false;\nexport async function mount(context = {}) { if (mounted) return; mounted = true; if (context.signal?.aborted) throw context.signal.reason; }\nexport async function unmount() { mounted = false; }\nexport default Object.freeze({ mount, unmount });\n`; }
+function tokenModuleTemplate(name, value) { return header(`token ${name}`) + `export const token = Object.freeze({ name: ${q(name)}, value: ${JSON.stringify(value)} });\nexport default token;\n`; }
+function iconTemplate(Class, id) { return header(`${Class}Icon.js`) + `export default function ${Class}Icon(options = {}) { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('role', options.decorative ? 'presentation' : 'img'); const path = document.createElementNS(svg.namespaceURI, 'path'); path.setAttribute('d', 'M5 12h14'); svg.append(path); return svg; }\n`;
+}
+function presetTemplate(Class, id, options) { return header(`app/Frontend/Presets/${Class}Preset.js`) + `export default Object.freeze({ id: ${q(id)}, label: ${q(Class)}, mode: ${q(options.mode || 'spa')}, layout: ${q(options.layout || 'app')}, features: Object.freeze([]), components: Object.freeze([]), security: Object.freeze({ strict: true }) });\n`; }
+
+export default Object.freeze({ applicationFiles, featureFiles, artifactFile, uiLibraryFiles, uiComponentFiles, themeFiles, tokenFiles, patternFiles, iconFiles, presetFiles, storyFiles });
+
+
+================================================
+FILE PATH: ./studio/generation/FrontendGenerator.js
+================================================
+
+'use strict';
+
+import { mkdir, open, readFile, rename, rm, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import {
+  applicationFiles,
+  artifactFile,
+  featureFiles,
+  iconFiles,
+  patternFiles,
+  presetFiles,
+  storyFiles,
+  themeFiles,
+  tokenFiles,
+  uiComponentFiles,
+  uiLibraryFiles,
+} from './FrontendTemplates.js';
+import { assertNoSymlinkEscape, frontendError, normalizeIdentifier, safeResolve } from '../support/index.js';
+
+export class FrontendGenerator {
+  constructor(options = {}) {
+    this.app = options.app || null;
+    this.root = path.resolve(options.root || this.app?.rootPath || this.app?.basePath || process.cwd());
+    this.manager = options.manager || null;
+    this.config = options.config || {};
+  }
+
+  async install(options = {}) {
+    const name = options.name || 'Main';
+    return this.makeApplication(name, { mode: options.mode || this.config.mode || 'spa', preset: options.preset || 'blank', basePath: options.basePath || this.config.basePath || '/app', uiLibrary: options.uiLibrary !== false, auth: options.auth === true, realtime: options.realtime || 'none', ...options });
+  }
+  async makeApplication(name, options = {}) { return this._write(`frontend-app:${normalizeIdentifier(name)}`, applicationFiles(name, options), options, { artifact: 'frontend-application', name }); }
+  async makeFeature(name, options = {}) { return this._write(`frontend-feature:${normalizeIdentifier(name)}`, featureFiles(name, options), options, { artifact: 'frontend-feature', name }); }
+  async makeArtifact(kind, name, options = {}) { const selected = artifactFile(kind, name, options); return this._write(`frontend-${kind}:${normalizeIdentifier(name)}`, { [selected.file]: selected.content }, options, { artifact: kind, name }); }
+  async makeUiLibrary(name, options = {}) { return this._write(`frontend-ui-library:${normalizeIdentifier(name)}`, uiLibraryFiles(name, options), options, { artifact: 'ui-library', name }); }
+  async makeUiComponent(name, options = {}) { return this._write(`frontend-ui-component:${normalizeIdentifier(name)}`, uiComponentFiles(name, options), options, { artifact: 'ui-component', name }); }
+  async makeTheme(name, options = {}) { return this._write(`frontend-theme:${normalizeIdentifier(name)}`, themeFiles(name), options, { artifact: 'theme', name }); }
+  async makeToken(name, options = {}) { return this._write(`frontend-token:${normalizeIdentifier(name.replace(/\./g, '-'))}`, tokenFiles(name, options.value), options, { artifact: 'token', name }); }
+  async makePattern(name, options = {}) { return this._write(`frontend-pattern:${normalizeIdentifier(name)}`, patternFiles(name), options, { artifact: 'pattern', name }); }
+  async makeIcon(name, options = {}) { return this._write(`frontend-icon:${normalizeIdentifier(name)}`, iconFiles(name), options, { artifact: 'icon', name }); }
+  async makePreset(name, options = {}) { return this._write(`frontend-preset:${normalizeIdentifier(name)}`, presetFiles(name, options), options, { artifact: 'preset', name }); }
+  async makeStory(subject, story = 'default', options = {}) { return this._write(`frontend-story:${normalizeIdentifier(subject)}:${normalizeIdentifier(story)}`, storyFiles(subject, story, options), options, { artifact: 'story', subject, story }); }
+
+  async _write(planName, files, options = {}, metadata = {}) {
+    if (!files || Object.keys(files).length === 0) throw frontendError('Frontend generator produced no files.', 'FRONTEND_GENERATION_EMPTY', metadata);
+    const manager = this._manager();
+    const plan = manager.plan({
+      name: planName,
+      metadata: { generator: 'rawnode.frontend.studio', schemaVersion: 1, ...metadata },
+    });
+    for (const [relative, content] of Object.entries(files).sort(([a], [b]) => a.localeCompare(b))) {
+      await assertNoSymlinkEscape(this.root, path.join(this.root, relative));
+      manager.write(plan, relative, content, { overwrite: options.force === true, mode: 0o644 });
+    }
+    const result = await plan.execute({ dryRun: options.dryRun === true, diff: options.diff !== false });
+    return Object.freeze({ ...result, artifact: metadata.artifact || null, generated: Object.keys(files).sort() });
+  }
+
+  _manager() {
+    if (this.manager) return this.manager;
+    this.manager = safeResolve(this.app, 'console.generation') || safeResolve(this.app, 'generation.manager') || new PrimitiveGenerationManager({ root: this.root });
+    return this.manager;
+  }
+}
+
+class PrimitiveGenerationManager {
+  constructor(options = {}) { this.root = path.resolve(options.root || process.cwd()); }
+  plan(options = {}) { return new PrimitivePlan({ root: this.root, ...options }); }
+  write(plan, relative, content, options = {}) { plan.write(relative, content, options); return plan; }
+}
+class PrimitivePlan {
+  constructor(options = {}) { this.root = options.root; this.name = options.name || 'frontend-generation'; this.metadata = options.metadata || {}; this.operations = []; }
+  write(relative, content, options = {}) {
+    const target = path.resolve(this.root, relative);
+    const rel = path.relative(this.root, target);
+    if (rel.startsWith('..') || path.isAbsolute(rel)) throw frontendError('Generation target escapes application root.', 'FRONTEND_PATH_ESCAPE', { relative });
+    const first = rel.split(path.sep)[0];
+    if (!['app', 'src', 'config', 'resources', 'routes', 'database', 'storage', 'tests'].includes(first)) throw frontendError(`Generation root [${first}] is not allowed.`, 'FRONTEND_GENERATION_ROOT_DENIED');
+    this.operations.push({ type: 'write', target, relative: rel.split(path.sep).join('/'), content: String(content), options });
+  }
+  async execute(options = {}) {
+    const inspected = [];
+    for (const operation of this.operations) {
+      let before = null;
+      try { before = await readFile(operation.target, 'utf8'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+      if (before != null && before !== operation.content && operation.options.overwrite !== true) throw frontendError(`Frontend target already exists: ${operation.relative}`, 'FRONTEND_TARGET_EXISTS');
+      inspected.push({ type: 'write', relative: operation.relative, action: before == null ? 'create' : before === operation.content ? 'unchanged' : 'replace', bytes: Buffer.byteLength(operation.content) });
+    }
+    if (options.dryRun === true) return Object.freeze({ ok: true, dryRun: true, name: this.name, metadata: this.metadata, count: inspected.length, operations: Object.freeze(inspected.map(Object.freeze)) });
+    const completed = [];
+    try {
+      for (const operation of this.operations) {
+        const entry = inspected.find((item) => item.relative === operation.relative);
+        if (entry.action === 'unchanged') continue;
+        const before = await readFile(operation.target).catch((error) => error.code === 'ENOENT' ? null : Promise.reject(error));
+        await atomicWrite(operation.target, operation.content);
+        completed.push({ ...operation, before });
+      }
+    } catch (error) {
+      for (const operation of completed.reverse()) {
+        if (operation.before == null) await rm(operation.target, { force: true });
+        else await atomicWrite(operation.target, operation.before);
+      }
+      throw error;
+    }
+    return Object.freeze({ ok: true, dryRun: false, name: this.name, metadata: this.metadata, count: inspected.length, operations: Object.freeze(inspected.map(Object.freeze)), transactionId: `primitive-${Date.now()}-${randomUUID().slice(0, 8)}` });
+  }
+}
+async function atomicWrite(target, content) {
+  await mkdir(path.dirname(target), { recursive: true });
+  const temporary = `${target}.${process.pid}.${randomUUID()}.tmp`;
+  const handle = await open(temporary, 'wx', 0o644);
+  try { await handle.writeFile(content); await handle.sync(); } finally { await handle.close(); }
+  await rename(temporary, target);
+}
+
+export default FrontendGenerator;
+
+
+================================================
+FILE PATH: ./studio/console/index.js
+================================================
+
+'use strict';
+export * from './FrontendStudioCommands.js';
+export { default } from './FrontendStudioCommands.js';
+
+
+================================================
+FILE PATH: ./studio/console/FrontendStudioCommands.js
+================================================
+
+'use strict';
+
+import path from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { parseBool, redact, safeResolve } from '../support/index.js';
+
+export const PROVIDER_OWNER = 'provider:frontend';
+export const COMMAND_TAG = 'console.command';
+
+const GENERATOR_META = Object.freeze({
+  boot: 'none', requires: ['frontend.studio'], optional: ['console.generation'], remoteAllowed: false,
+  tags: ['frontend', 'frontend.studio', 'generator'],
+});
+const READ_META = Object.freeze({
+  boot: 'application', requires: ['frontend.studio'], optional: ['logger', 'events', 'view'],
+  tags: ['frontend', 'frontend.studio', 'operations'],
+});
+const RENDER_META = Object.freeze({ ...READ_META, requires: ['frontend.studio'], optional: ['view', 'logger', 'events'], tags: ['frontend', 'frontend.studio', 'rendering'] });
+const MUTATION_META = Object.freeze({
+  ...READ_META, destructive: true, remoteAllowed: false, lock: Object.freeze({ ttl: '2m', wait: '5s' }), tags: ['frontend', 'frontend.studio', 'mutation'],
+});
+
+export class FrontendStudioCommand {
+  constructor(studio, definition = {}) {
+    if (!studio) throw new TypeError('Frontend Studio command requires a FrontendStudioManager.');
+    this.studio = studio;
+    Object.assign(this, {
+      signature: '', description: '', boot: 'application', requires: ['frontend.studio'], optional: ['logger', 'events', 'view'],
+      invocation: 'context', processMode: 'finite', allowTransportStart: false, allowTransportAutoStart: false,
+      allowBackgroundStart: false, allowBackgroundAutoStart: false, owner: PROVIDER_OWNER, source: 'rawnode/frontend-studio',
+      outputFormats: ['ansi', 'plain', 'json'], remoteAllowed: true, tags: ['frontend', 'frontend.studio'], examples: [],
+      sensitiveOptions: [], destructive: false, timeoutMs: 0, ...definition,
+    });
+  }
+  async handle(context) { context.throwIfAborted?.(); const result = await this.execute(context); report(context, result, this.description); return result; }
+  async execute() { throw new Error(`${this.constructor.name}.execute() is not implemented.`); }
+}
+class OperationCommand extends FrontendStudioCommand { constructor(studio, definition, operation) { super(studio, definition); this.operation = operation; } async execute(context) { return this.operation.call(this, context, helpers(context)); } }
+function define(studio, definition, operation) { return new OperationCommand(studio, definition, operation); }
+
+export function createFrontendStudioCommands(studio) {
+  const commands = [];
+  const add = (definition, operation) => commands.push(define(studio, definition, operation));
+
+  // Application and vertical-slice composition.
+  add({ ...GENERATOR_META, signature: 'make:frontend-app {name} {--mode=spa} {--preset=blank} {--base-path=} {--state-owner=} {--auth} {--api} {--realtime=none} {--ui-library} {--stories} {--tests} {--all} {--dry-run} {--diff} {--force}', description: 'Generate a complete RawNode frontend application shell.' }, async (_c, h) => studio.generator.makeApplication(h.arg('name'), generation(h, { mode: h.opt('mode', 'spa'), preset: h.opt('preset', 'blank'), basePath: h.opt('base-path'), stateOwner: h.opt('state-owner'), auth: h.flag('auth'), api: h.flag('api'), realtime: h.opt('realtime', 'none'), uiLibrary: h.flag('ui-library') || h.flag('all'), stories: h.flag('stories') || h.flag('all'), tests: h.flag('tests') || h.flag('all'), all: h.flag('all') })));
+  add({ ...GENERATOR_META, signature: 'make:frontend-feature {name} {--controller} {--model} {--repository} {--service} {--store} {--route} {--page} {--view} {--components=} {--form} {--policy} {--story} {--test} {--all} {--dry-run} {--diff} {--force}', description: 'Generate a vertical frontend feature slice.' }, async (_c, h) => studio.generator.makeFeature(h.arg('name'), generation(h, pickFlags(h, ['controller','model','repository','service','store','route','page','view','form','policy','story','test','all'], { components: h.opt('components') }))));
+
+  const artifacts = [
+    ['make:frontend-controller','controller'], ['make:frontend-model','model'], ['make:frontend-store','store'], ['make:frontend-router','router'],
+    ['make:frontend-route','route'], ['make:frontend-page','page'], ['make:frontend-layout','layout'], ['make:frontend-view','view'],
+    ['make:frontend-component','component'], ['make:frontend-create-component','create-component'], ['make:frontend-functional-component','functional-component'],
+    ['make:frontend-web-component','web-component'], ['make:frontend-island','island'], ['make:frontend-realtime-component','realtime-component'],
+    ['make:frontend-companion','companion'], ['make:frontend-repository','repository'], ['make:frontend-service','service'], ['make:frontend-resource','resource'],
+    ['make:frontend-policy','policy'], ['make:frontend-middleware','middleware'], ['make:frontend-form','form'], ['make:frontend-transport','transport'],
+    ['make:frontend-plugin','plugin'], ['make:frontend-test','test'], ['make:frontend-definition','definition'],
+  ];
+  for (const [name, kind] of artifacts) {
+    add({ ...GENERATOR_META, signature: `${name} {name} {--style=} {--mode=} {--path=} {--tag=} {--realtime=live} {--hydration=visible} {--dry-run} {--diff} {--force}`, description: `Generate a ${kind} frontend artifact.` }, async (_c, h) => studio.generator.makeArtifact(kind, h.arg('name'), generation(h, { style: h.opt('style'), mode: h.opt('mode'), path: h.opt('path'), tag: h.opt('tag'), realtime: h.opt('realtime', 'live'), hydration: h.opt('hydration', 'visible') })));
+  }
+  add({ ...GENERATOR_META, signature: 'make:reactive {name} {--style=reactive} {--realtime=} {--dry-run} {--diff} {--force}', description: 'Compatibility alias for a RawNode reactive frontend component.' }, async (_c, h) => studio.generator.makeArtifact(h.opt('realtime') ? 'realtime-component' : 'component', h.arg('name'), generation(h, { style: h.opt('style', 'reactive'), realtime: h.opt('realtime') })));
+  add({ ...GENERATOR_META, signature: 'make:frontend-ui-library {name} {--primary=} {--tokens} {--themes=} {--primitives} {--stories} {--tests} {--all} {--dry-run} {--diff} {--force}', description: 'Generate a zero-dependency RawNode UI library and design-token foundation.' }, async (_c, h) => studio.generator.makeUiLibrary(h.arg('name'), generation(h, { primary: h.opt('primary'), themes: h.opt('themes'), all: h.flag('all') })));
+  add({ ...GENERATOR_META, signature: 'make:frontend-ui-component {name} {--library=raw-ui} {--kind=primitive} {--web-component} {--story} {--test} {--dry-run} {--diff} {--force}', description: 'Generate a UI primitive, component, or pattern.' }, async (_c, h) => studio.generator.makeUiComponent(h.arg('name'), generation(h, { library: h.opt('library', 'raw-ui'), kind: h.opt('kind', 'primitive'), webComponent: h.flag('web-component'), story: h.optBool('story', true), test: h.optBool('test', true) })));
+  add({ ...GENERATOR_META, signature: 'make:frontend-theme {name} {--dry-run} {--diff} {--force}', description: 'Generate a semantic frontend theme.' }, async (_c, h) => studio.generator.makeTheme(h.arg('name'), generation(h)));
+  add({ ...GENERATOR_META, signature: 'make:frontend-token {name} {--value=} {--dry-run} {--diff} {--force}', description: 'Generate a design token module.' }, async (_c, h) => studio.generator.makeToken(h.arg('name'), generation(h, { value: h.opt('value') })));
+  add({ ...GENERATOR_META, signature: 'make:frontend-pattern {name} {--dry-run} {--diff} {--force}', description: 'Generate a reusable UI pattern.' }, async (_c, h) => studio.generator.makePattern(h.arg('name'), generation(h)));
+  add({ ...GENERATOR_META, signature: 'make:frontend-icon {name} {--dry-run} {--diff} {--force}', description: 'Generate an accessible zero-dependency SVG icon adapter.' }, async (_c, h) => studio.generator.makeIcon(h.arg('name'), generation(h)));
+  add({ ...GENERATOR_META, signature: 'make:frontend-story {subject} {story=default} {--kind=components} {--dry-run} {--diff} {--force}', description: 'Generate a deterministic frontend story.' }, async (_c, h) => studio.generator.makeStory(h.arg('subject'), h.arg('story', 'default'), generation(h, { kind: h.opt('kind', 'components') })));
+  add({ ...GENERATOR_META, signature: 'make:frontend-preset {name} {--mode=spa} {--layout=app} {--dry-run} {--diff} {--force}', description: 'Generate an inspectable frontend application preset.' }, async (_c, h) => studio.generator.makePreset(h.arg('name'), generation(h, { mode: h.opt('mode', 'spa'), layout: h.opt('layout', 'app') })));
+  add({ ...GENERATOR_META, signature: 'frontend:install {name=Main} {--mode=spa} {--preset=blank} {--base-path=/app} {--ui-library} {--dry-run} {--diff} {--force}', description: 'Install a complete Frontend Studio architecture through one transaction.' }, async (_c, h) => studio.generator.install(generation(h, { name: h.arg('name', 'Main'), mode: h.opt('mode', 'spa'), preset: h.opt('preset', 'blank'), basePath: h.opt('base-path', '/app'), uiLibrary: h.optBool('ui-library', true) })));
+
+  // Catalog and definitions.
+  add({ ...READ_META, signature: 'frontend:list {kind?} {--refresh}', description: 'List Frontend Studio applications or one artifact category.' }, async (_c, h) => ({ ok: true, kind: h.arg('kind', 'applications'), items: await studio.list(h.arg('kind', 'applications'), { refresh: h.flag('refresh') }) }));
+  add({ ...READ_META, signature: 'frontend:applications {--refresh}', description: 'List discovered frontend application definitions.' }, async (_c, h) => ({ ok: true, applications: await studio.applications({ refresh: h.flag('refresh') }) }));
+  add({ ...READ_META, signature: 'frontend:application:show {name}', description: 'Show one normalized frontend application definition.' }, async (_c, h) => ({ ok: true, application: await studio.application(h.arg('name')) }));
+  for (const [command, kind] of [['frontend:features','features'],['frontend:components','components'],['frontend:pages','pages'],['frontend:layouts','layouts'],['frontend:routes','routes'],['frontend:islands','islands'],['frontend:web-components','webComponents'],['frontend:ui','ui']]) {
+    add({ ...READ_META, signature: `${command} {--refresh}`, description: `List compiled frontend ${kind}.` }, async (_c, h) => ({ ok: true, [kind]: await studio.list(kind, { refresh: h.flag('refresh') }) }));
+  }
+  for (const [command, kind] of [['frontend:component:show','components'],['frontend:page:show','pages'],['frontend:layout:show','layouts'],['frontend:route:show','routes'],['frontend:ui:show','ui']]) {
+    add({ ...READ_META, signature: `${command} {name}`, description: `Inspect one compiled frontend ${kind.slice(0,-1)}.` }, async (_c, h) => ({ ok: true, [kind.slice(0,-1)]: await studio.show(kind, h.arg('name')) }));
+  }
+  add({ ...READ_META, signature: 'frontend:stories {subject?} {--refresh}', description: 'List deterministic frontend stories.' }, async (_c, h) => ({ ok: true, stories: await studio.stories.list(h.arg('subject'), { refresh: h.flag('refresh') }) }));
+  add({ ...READ_META, signature: 'frontend:story:show {subject} {story=default}', description: 'Show one normalized frontend story.' }, async (_c, h) => ({ ok: true, story: await studio.story(h.arg('subject'), h.arg('story', 'default')) }));
+  add({ ...READ_META, signature: 'frontend:presets', description: 'List built-in and application frontend presets.' }, async () => ({ ok: true, presets: studio.presets.list() }));
+  add({ ...READ_META, signature: 'frontend:preset:show {name}', description: 'Inspect one frontend preset.' }, async (_c, h) => ({ ok: true, preset: studio.presets.require(h.arg('name')) }));
+
+  // Manifest, import map, graph, hydration, security, rendering, and snapshots.
+  add({ ...READ_META, signature: 'frontend:manifest {--write} {--refresh}', description: 'Compile the authoritative Frontend Studio manifest.' }, async (_c, h) => studio.buildManifest({ write: h.flag('write'), refresh: h.flag('refresh') }));
+  add({ ...READ_META, signature: 'frontend:manifest:verify {--required}', description: 'Verify the stored frontend manifest against current sources.' }, async (_c, h) => studio.verifyManifest({ required: h.flag('required') }));
+  add({ ...READ_META, signature: 'frontend:manifest:diff', description: 'Diff the stored frontend manifest against current sources.' }, async () => studio.manifestDiff());
+  add({ ...READ_META, signature: 'frontend:manifest:fingerprint', description: 'Print the current deterministic frontend fingerprint.' }, async () => { const manifest = await studio.compiler.compile(); return { ok: true, fingerprint: manifest.buildId, schemaVersion: manifest.schemaVersion }; });
+  add({ ...READ_META, signature: 'frontend:importmap', description: 'Inspect the normalized browser import map.' }, async () => studio.importMapInspector.inspect());
+  add({ ...READ_META, signature: 'frontend:importmap:verify', description: 'Validate required aliases, prefixes, origins, and target paths.' }, async () => studio.importMapInspector.inspect({ required: ['#reactive', '#mvc', '#frontend/', '#frontend-studio', '#ui/'] }));
+  add({ ...READ_META, signature: 'frontend:assets:graph', description: 'Inspect frontend module dependencies, unresolved imports, and cycles.' }, async () => { const manifest = await studio.compiler.compile(); return { ok: manifest.assetGraph.unresolved.length === 0, assetGraph: manifest.assetGraph }; });
+  add({ ...READ_META, signature: 'frontend:hydrate:plan', description: 'Inspect component and island hydration strategies and lifecycle issues.' }, async () => { const manifest = await studio.compiler.compile(); return { ok: manifest.hydration.issues?.every?.((item) => item.level !== 'error') !== false, hydration: manifest.hydration }; });
+  add({ ...RENDER_META, signature: 'frontend:ssr:render {subject} {--view=} {--story=default} {--data=} {--data-file=} {--hydrate}', description: 'Render a bounded frontend SSR projection without starting a listener.', sensitiveOptions: ['data'] }, async (_c, h) => studio.render(h.arg('subject'), { view: h.opt('view'), data: await h.data(), hydrate: h.flag('hydrate') }));
+  add({ ...READ_META, signature: 'frontend:sdspa:doctor', description: 'Validate SDSPA configuration, page lifecycle exports, and managed assets.' }, async () => { const manifest = await studio.compiler.compile(); const pages = manifest.pages.filter((page) => page.file.includes('sdspa') || page.mount); const issues = pages.filter((page) => !page.unmount).map((page) => ({ level: 'warning', code: 'sdspa-unmount-missing', file: page.file })); return { ok: !issues.some((item) => item.level === 'error'), pages, issues }; });
+  add({ ...READ_META, signature: 'frontend:lint {--refresh}', description: 'Run import-map, asset-graph, hydration, manifest, and security linting.' }, async (_c, h) => studio.lint({ refresh: h.flag('refresh') }));
+  add({ ...READ_META, signature: 'frontend:test {--refresh}', description: 'Run deterministic static Frontend Studio contract validation.' }, async (_c, h) => { const [doctor, lint] = await Promise.all([studio.doctor(), studio.lint({ refresh: h.flag('refresh') })]); return { ok: doctor.ok && lint.ok, doctor, lint }; });
+  add({ ...RENDER_META, signature: 'frontend:preview {subject} {--story=default} {--view=} {--data=} {--data-file=} {--hydrate}', description: 'Create bounded HTML, story, integrity, and report preview artifacts.', sensitiveOptions: ['data'] }, async (_c, h) => studio.previewStory(h.arg('subject'), { story: h.opt('story', 'default'), view: h.opt('view'), data: await h.data(), hydrate: h.flag('hydrate') }));
+  add({ ...RENDER_META, signature: 'frontend:snapshots {subject?} {story?} {--update}', description: 'Compare or update deterministic frontend snapshots.' }, async (_c, h) => snapshotAcross(studio, h));
+
+  // Diagnostics and lifecycle.
+  add({ ...READ_META, signature: 'frontend:doctor {--require-manifest}', description: 'Diagnose Frontend Studio sources, aliases, manifest, security, and lifecycle contracts.' }, async (_c, h) => studio.doctor({ requireManifest: h.flag('require-manifest') }));
+  add({ ...READ_META, signature: 'frontend:health', description: 'Inspect Frontend Studio readiness without listener startup.' }, async () => studio.health());
+  add({ ...READ_META, signature: 'frontend:config', description: 'Print the redacted normalized Frontend Studio configuration.' }, async () => ({ ok: true, config: redact(studio.config) }));
+  add({ ...READ_META, signature: 'frontend:cache', description: 'Inspect View and Frontend Studio cache state.' }, async () => ({ ok: true, frontend: studio.snapshot(), view: safeResolve(studio.app, 'view.cache')?.snapshot?.() || null }));
+  add({ ...MUTATION_META, signature: 'frontend:clear {--apply}', description: 'Clear Frontend Studio previews, snapshots, and discovery caches.', lock: Object.freeze({ ttl: '1m', wait: '3s' }) }, async (_c, h) => { requireApply(h, 'frontend:clear'); return studio.clear(); });
+  add({ ...READ_META, signature: 'frontend:optimize', description: 'Compile and persist the production frontend manifest.' }, async () => studio.optimize());
+  add({ ...READ_META, signature: 'frontend:studio {--host=127.0.0.1} {--port=0} {--token=}', description: 'Start the explicit token-protected local Frontend Studio.', processMode: 'long-running', allowTransportStart: true, allowTransportAutoStart: false, allowBackgroundStart: true, allowBackgroundAutoStart: false, remoteAllowed: false, sensitiveOptions: ['token'] }, async (context, h) => { const result = await studio.server.start({ host: h.opt('host', studio.config.localServer.host), port: h.integer('port', studio.config.localServer.port, 0, 65535), token: h.opt('token') || undefined }); if (!context.io?.isMachine?.()) context.io?.info?.(`Frontend Studio: ${result.url}`); await waitForAbort(context.signal); await studio.server.close(); return { ok: true, closed: true }; });
+
+  // Low-level reactive runtime diagnostics remain a distinct namespace.
+  for (const kind of ['runtime','security','directives','components','metrics','manifest']) add({ ...READ_META, signature: `reactive:${kind}`, description: `Inspect rawnode-reactive ${kind} contracts through Frontend Studio.` }, async () => studio.reactiveDiagnostics(kind));
+  add({ ...READ_META, signature: 'reactive:doctor', description: 'Diagnose the rawnode-reactive runtime, import map, lifecycle, and security contracts.' }, async () => { const [doctor, runtime] = await Promise.all([studio.doctor(), studio.reactiveDiagnostics('runtime')]); return { ok: doctor.ok, doctor, runtime }; });
+
+  return Object.freeze(commands);
+}
+
+export function registerFrontendStudioCommands(app, studio, options = {}) {
+  const commands = options.commands || createFrontendStudioCommands(studio);
+  const bindings = [];
+  for (const command of commands) {
+    const name = String(command.signature || '').trim().split(/\s+/)[0];
+    if (!name) continue;
+    const key = `command.${name.replace(/:/g, '.')}`;
+    if (bindInstance(app, key, command, options.collisionPolicy || 'preserve')) {
+      tag(app, key, COMMAND_TAG, 'frontend.command', 'frontend.studio.command');
+      bindings.push(key);
+    }
+  }
+  return Object.freeze({ commands, bindings });
+}
+
+function helpers(context) {
+  const input = context.input;
+  const cwd = path.resolve(context.workingDirectory || process.cwd());
+  const h = {
+    arg: (name, fallback = undefined) => input?.argument?.(name, fallback) ?? fallback,
+    opt: (name, fallback = undefined) => input?.option?.(name, fallback) ?? fallback,
+    flag: (name) => { const value = input?.option?.(name, false); return parseBool(value, value === true); },
+    optBool: (name, fallback) => parseBool(input?.option?.(name, fallback), fallback),
+    integer: (name, fallback, minimum = Number.MIN_SAFE_INTEGER, maximum = Number.MAX_SAFE_INTEGER) => { const value = Number(input?.option?.(name, fallback)); return Number.isSafeInteger(value) && value >= minimum && value <= maximum ? value : fallback; },
+  };
+  h.data = async () => { let value = {}; const file = h.opt('data-file'); if (file) value = JSON.parse(await readFile(path.resolve(cwd, file), 'utf8')); const inline = h.opt('data'); if (inline) value = { ...value, ...(typeof inline === 'object' ? inline : JSON.parse(String(inline))) }; return value; };
+  return h;
+}
+function generation(h, extra = {}) { return { dryRun: h.flag('dry-run'), diff: h.optBool('diff', true), force: h.flag('force'), ...extra }; }
+function pickFlags(h, names, extra = {}) { const output = { ...extra }; for (const name of names) output[name] = h.flag(name); return output; }
+async function snapshotAcross(studio, h) { const subjects = h.arg('subject') ? [h.arg('subject')] : (await studio.stories.list()).map((entry) => entry.subject); const unique = [...new Set(subjects)]; const results = []; for (const subject of unique) { const stories = h.arg('story') ? [h.arg('story')] : (await studio.stories.list(subject)).map((entry) => entry.name); for (const story of (stories.length ? stories : ['default'])) { try { results.push(await studio.snapshotStory(subject, story, { update: h.flag('update') })); } catch (error) { results.push({ ok: false, subject, story, error: { code: error.code, message: error.message } }); } } } return { ok: results.every((item) => item.ok), count: results.length, results }; }
+function requireApply(h, name) { if (!h.flag('apply')) throw Object.assign(new Error(`${name} requires explicit --apply authorization.`), { code: 'FRONTEND_APPLY_FLAG_REQUIRED' }); }
+function report(context, result, fallback) { if (context.io?.isMachine?.()) return; if (result?.ok === false) context.io?.warning?.(result.message || `${fallback} completed with issues.`); else context.io?.success?.(result?.message || fallback || 'Frontend Studio command completed.'); }
+function bindInstance(app, key, value, policy = 'preserve') { if (isBound(app, key)) { if (policy === 'preserve') return false; if (policy !== 'replace') throw new Error(`Application binding [${key}] already exists.`); try { app?.container?.forget?.(key); } catch {} } if (typeof app?.instance === 'function') app.instance(key, value); else if (typeof app?.container?.instance === 'function') app.container.instance(key, value); else if (typeof app?.singleton === 'function') app.singleton(key, () => value); else if (typeof app?.bind === 'function') app.bind(key, () => value, { singleton: true }); else throw new TypeError(`Application cannot bind Frontend Studio command [${key}].`); return true; }
+function isBound(app, key) { try { return typeof app?.bound === 'function' ? app.bound(key) : !!app?.container?.has?.(key); } catch { return false; } }
+function tag(app, key, ...values) { try { if (typeof app?.tag === 'function') return app.tag(key, ...values); if (typeof app?.container?.tag === 'function') return app.container.tag(key, ...values); } catch {} }
+async function waitForAbort(signal) { if (!signal) return new Promise(() => {}); if (signal.aborted) return; await new Promise((resolve) => signal.addEventListener('abort', resolve, { once: true })); }
+export default createFrontendStudioCommands;

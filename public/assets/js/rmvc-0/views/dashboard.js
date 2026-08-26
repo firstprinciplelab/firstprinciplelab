@@ -1,0 +1,138 @@
+'use strict';
+
+import { el, icon, money, date } from '#rmvc/core/dom.js';
+
+function statCard({ key, label, iconName, tone = 'primary', value = '0', help = '' }) {
+  return el('div', { class: 'col-sm-6 col-xl-3' },
+    el('div', { class: 'card h-100' },
+      el('div', { class: 'card-body' },
+        el('div', { class: 'd-flex align-items-start justify-content-between' },
+          el('div', { class: 'content-left' },
+            el('span', { class: 'text-heading' }, label),
+            el('div', { class: 'd-flex align-items-center my-1' },
+              el('h4', { class: 'mb-0 me-2', dataset: { metric: key } }, value),
+            ),
+            el('small', { class: 'mb-0 text-body-secondary' }, help),
+          ),
+          el('span', { class: `rmvc-stat-icon bg-label-${tone}` }, icon(iconName, 'icon-26px')),
+        ),
+      ),
+    ),
+  );
+}
+
+export function dashboardView({ stats = {}, recent = [] } = {}) {
+  const root = el('section', { dataset: { view: 'rmvc.dashboard' } },
+    el('div', { class: 'd-flex flex-wrap align-items-center justify-content-between gap-3 mb-6' },
+      el('div', {},
+        el('h4', { class: 'mb-1' }, 'Reactive MVC Dashboard'),
+        el('p', { class: 'mb-0 text-body-secondary' }, 'Vuexy presentation, RawNode routing, controllers, models, and store.'),
+      ),
+      el('div', { class: 'd-flex gap-2' },
+        el('button', {
+          type: 'button',
+          class: 'btn btn-outline-primary',
+          dataset: { action: 'refresh-dashboard' },
+        }, icon('refresh', 'me-2'), 'Refresh'),
+        el('a', {
+          href: '/rmvc/projects/create',
+          class: 'btn btn-primary',
+          dataset: { rmvcLink: '1' },
+        }, icon('plus', 'me-2'), 'New project'),
+      ),
+    ),
+
+    el('div', { class: 'row g-6 mb-6' },
+      statCard({ key: 'projects', label: 'Projects', iconName: 'folders', value: stats.projects ?? 0, help: 'Identity-mapped models' }),
+      statCard({ key: 'active', label: 'Active', iconName: 'circle-check', tone: 'success', value: stats.active ?? 0, help: 'Currently in progress' }),
+      statCard({ key: 'averageProgress', label: 'Avg. progress', iconName: 'chart-line', tone: 'info', value: `${stats.averageProgress ?? 0}%`, help: 'Reactive aggregate' }),
+      statCard({ key: 'budget', label: 'Portfolio budget', iconName: 'currency-dollar', tone: 'warning', value: money(stats.budget ?? 0), help: 'Across loaded projects' }),
+    ),
+
+    el('div', { class: 'row g-6' },
+      el('div', { class: 'col-xl-8' },
+        el('div', { class: 'card h-100' },
+          el('div', { class: 'card-header d-flex justify-content-between align-items-center' },
+            el('div', {},
+              el('h5', { class: 'mb-1' }, 'Recent projects'),
+              el('small', { class: 'text-body-secondary' }, 'Rendered by a registered RMVC browser view.'),
+            ),
+            el('a', { href: '/rmvc/projects', class: 'btn btn-sm btn-label-primary', dataset: { rmvcLink: '1' } }, 'View all'),
+          ),
+          el('div', { class: 'table-responsive' },
+            el('table', { class: 'table table-hover rmvc-table mb-0' },
+              el('thead', {},
+                el('tr', {},
+                  el('th', {}, 'Project'),
+                  el('th', {}, 'Status'),
+                  el('th', {}, 'Progress'),
+                  el('th', {}, 'Due'),
+                ),
+              ),
+              el('tbody', { dataset: { recentProjects: '1' } },
+                ...recent.map((project) => el('tr', {},
+                  el('td', {},
+                    el('a', {
+                      href: `/rmvc/projects/${encodeURIComponent(project.slug)}`,
+                      class: 'fw-medium',
+                      dataset: { rmvcLink: '1' },
+                    }, project.name),
+                    el('div', { class: 'small text-body-secondary' }, project.owner || 'Unassigned'),
+                  ),
+                  el('td', {}, el('span', { class: `badge bg-label-${project.status === 'active' ? 'success' : 'secondary'}` }, project.status)),
+                  el('td', {},
+                    el('div', { class: 'd-flex align-items-center gap-2' },
+                      el('div', { class: 'progress flex-grow-1', style: { height: '6px', minWidth: '80px' } },
+                        el('div', {
+                          class: 'progress-bar',
+                          role: 'progressbar',
+                          style: { width: `${Math.max(0, Math.min(100, Number(project.progress) || 0))}%` },
+                          'aria-valuenow': project.progress || 0,
+                          'aria-valuemin': '0',
+                          'aria-valuemax': '100',
+                        }),
+                      ),
+                      el('small', {}, `${project.progress || 0}%`),
+                    ),
+                  ),
+                  el('td', {}, date(project.due_at)),
+                )),
+              ),
+            ),
+          ),
+        ),
+      ),
+
+      el('div', { class: 'col-xl-4' },
+        el('div', { class: 'card h-100' },
+          el('div', { class: 'card-header' },
+            el('h5', { class: 'mb-1' }, 'Runtime posture'),
+            el('small', { class: 'text-body-secondary' }, 'The page owns its effects and listeners.'),
+          ),
+          el('div', { class: 'card-body' },
+            el('ul', { class: 'list-unstyled mb-0 d-grid gap-4' },
+              runtimeItem('Transactional navigation', 'A stale route cannot overwrite a newer route.', 'route'),
+              runtimeItem('Controller scopes', 'AbortSignals and cleanup stacks are isolated per action.', 'shield-check'),
+              runtimeItem('Model identity map', 'The same record keeps one canonical browser model instance.', 'database'),
+              runtimeItem('Persistent store', 'Theme and application state synchronize across tabs.', 'device-floppy'),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  return root;
+}
+
+function runtimeItem(title, description, iconName) {
+  return el('li', { class: 'd-flex gap-3' },
+    el('span', { class: 'avatar avatar-sm bg-label-primary rounded' }, icon(iconName, 'icon-20px')),
+    el('div', {},
+      el('h6', { class: 'mb-1' }, title),
+      el('small', { class: 'text-body-secondary' }, description),
+    ),
+  );
+}
+
+export default dashboardView;

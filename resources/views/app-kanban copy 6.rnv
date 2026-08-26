@@ -1,0 +1,199 @@
+@extends('layouts.app')
+
+@section('title')
+Kanban
+@endsection
+
+@section('vendorstyle')
+  <link rel="stylesheet" href="{{asset('vendor/libs/jkanban/jkanban.css')}}" data-rn-head />
+  <link rel="stylesheet" href="{{asset('vendor/libs/select2/select2.css')}}" data-rn-head />
+  <link rel="stylesheet" href="{{asset('vendor/libs/flatpickr/flatpickr.css')}}" data-rn-head />
+  <link rel="stylesheet" href="{{asset('vendor/libs/quill/typography.css')}}" data-rn-head />
+  <link rel="stylesheet" href="{{asset('vendor/libs/quill/katex.css')}}" data-rn-head />
+  <link rel="stylesheet" href="{{asset('vendor/libs/quill/editor.css')}}" data-rn-head />
+@endsection
+
+@section('pagestyle')
+  <link rel="stylesheet" href="{{asset('vendor/css/pages/app-kanban.css')}}" data-rn-head />
+  <style data-rn-head>
+    .kanban-page-alert:empty { display: none; }
+    .kanban-wrapper .kanban-container { min-height: 480px; }
+    .kanban-item .kanban-task-title { white-space: normal; }
+    .kanban-item .kanban-task-description { white-space: normal; }
+    .kanban-fallback-board {
+      min-width: 280px;
+      max-width: 320px;
+      border: 1px solid var(--bs-border-color);
+      border-radius: .75rem;
+      background: var(--bs-card-bg);
+    }
+  </style>
+@endsection
+
+@section('content')
+<div
+  class="app-kanban"
+  id="kanban-page"
+  data-kanban-url="/admin/kanban/data"
+  data-board-store-url="/admin/kanban/boards"
+  data-board-update-url="/admin/kanban/boards/:id"
+  data-board-delete-url="/admin/kanban/boards/:id"
+  data-task-store-url="/admin/kanban/tasks"
+  data-task-show-url="/admin/kanban/tasks/:id"
+  data-task-update-url="/admin/kanban/tasks/:id"
+  data-task-delete-url="/admin/kanban/tasks/:id"
+  data-reorder-url="/admin/kanban/reorder"
+>
+    <div id="kanban-page-alert" class="kanban-page-alert mb-4"></div>
+
+    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-6 gap-3">
+        <div>
+            <h4 class="mb-1">Kanban</h4>
+            <p class="mb-0 text-body-secondary">Track Mama Africa VIP tasks, operations, and follow-ups.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-kanban-refresh">
+            <i class="icon-base ti tabler-refresh me-1"></i> Refresh
+        </button>
+    </div>
+
+    <!-- Add new board -->
+    <div class="row">
+        <div class="col-12">
+            <form class="kanban-add-new-board" data-no-sdspa data-rn-ajax onsubmit="return false;">
+                <label class="kanban-add-board-btn" for="kanban-add-board-input">
+                    <i class="icon-base ti tabler-plus"></i>
+                    <span class="align-middle">Add new board</span>
+                </label>
+                <input
+                    type="text"
+                    class="form-control w-px-250 kanban-add-board-input mb-4 d-none"
+                    placeholder="Add Board Title"
+                    id="kanban-add-board-input"
+                    autocomplete="off"
+                    required
+                />
+                <div class="mb-4 kanban-add-board-input d-none">
+                    <button type="submit" class="btn btn-primary btn-sm me-4">Add</button>
+                    <button type="button" class="btn btn-label-secondary btn-sm kanban-add-board-cancel-btn">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Kanban Wrapper -->
+    <div class="kanban-wrapper"></div>
+
+    <!-- Edit Task/Task & Activities -->
+    <div class="offcanvas offcanvas-end kanban-update-item-sidebar" tabindex="-1" aria-labelledby="kanban-update-item-title" data-rn-offcanvas>
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title" id="kanban-update-item-title">Edit Task</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body pt-0">
+            <div class="nav-align-top">
+                <ul class="nav nav-tabs mb-5 rounded-0">
+                    <li class="nav-item">
+                        <button type="button" class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-update">
+                            <i class="icon-base ti tabler-edit icon-18px me-1_5"></i>
+                            <span class="align-middle">Edit</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-activity">
+                            <i class="icon-base ti tabler-chart-pie-2 icon-18px me-1_5"></i>
+                            <span class="align-middle">Activity</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="tab-content p-0">
+                <div class="tab-pane fade show active" id="tab-update" role="tabpanel">
+                    <form id="kanban-task-form" data-no-sdspa data-rn-ajax onsubmit="return false;">
+                        <input type="hidden" id="kanban-task-id" value="" />
+                        <input type="hidden" id="kanban-task-board-id" value="" />
+
+                        <div id="kanban-form-alert" class="mb-4"></div>
+
+                        <div class="mb-5">
+                            <label class="form-label" for="title">Title</label>
+                            <input type="text" id="title" class="form-control" placeholder="Enter title" />
+                        </div>
+                        <div class="mb-5">
+                            <label class="form-label" for="due-date">Due Date</label>
+                            <input type="text" id="due-date" class="form-control" placeholder="Enter due date" />
+                        </div>
+                        <div class="mb-5">
+                            <label class="form-label" for="label">Label</label>
+                            <select class="select2 select2-label form-select" id="label">
+                                <option data-color="bg-label-primary" value="General">General</option>
+                                <option data-color="bg-label-success" value="Sales">Sales</option>
+                                <option data-color="bg-label-warning" value="Stock">Stock</option>
+                                <option data-color="bg-label-info" value="Order">Order</option>
+                                <option data-color="bg-label-secondary" value="Admin">Admin</option>
+                                <option data-color="bg-label-danger" value="Urgent">Urgent</option>
+                            </select>
+                        </div>
+                        <div class="mb-5">
+                            <label class="form-label" for="kanban-task-priority">Priority</label>
+                            <select class="form-select" id="kanban-task-priority">
+                                <option value="low">Low</option>
+                                <option value="normal" selected>Normal</option>
+                                <option value="high">High</option>
+                                <option value="urgent">Urgent</option>
+                            </select>
+                        </div>
+                        <div class="mb-5">
+                            <label class="form-label" for="kanban-task-assigned">Assigned</label>
+                            <input type="text" id="kanban-task-assigned" class="form-control" placeholder="Names separated by commas" />
+                        </div>
+                        <div class="mb-5">
+                            <label class="form-label">Description / Comment</label>
+                            <div class="comment-editor border-bottom-0"></div>
+                            <div class="d-flex justify-content-end">
+                                <div class="comment-toolbar">
+                                    <span class="ql-formats me-0">
+                                        <button type="button" class="ql-bold"></button>
+                                        <button type="button" class="ql-italic"></button>
+                                        <button type="button" class="ql-underline"></button>
+                                        <button type="button" class="ql-link"></button>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-primary" id="btn-kanban-task-save">Update</button>
+                                <button type="button" class="btn btn-label-danger" id="btn-kanban-task-delete">Delete</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="tab-pane fade text-heading" id="tab-activity" role="tabpanel">
+                    <div id="kanban-task-activity" class="text-body-secondary">
+                        Select a task to see its activity and metadata.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@section('vendorscript')
+    <script src="{{asset('vendor/libs/moment/moment.js')}}" data-rn-page-script></script>
+    <script src="{{asset('vendor/libs/flatpickr/flatpickr.js')}}" data-rn-page-script></script>
+    <script src="{{asset('vendor/libs/select2/select2.js')}}" data-rn-page-script></script>
+    <script src="{{asset('vendor/libs/jkanban/jkanban.js')}}" data-rn-page-script></script>
+    <script src="{{asset('vendor/libs/quill/katex.js')}}" data-rn-page-script></script>
+    <script src="{{asset('vendor/libs/quill/quill.js')}}" data-rn-page-script></script>
+@endsection
+
+@section('pagescript')
+    <script src="{{asset('js/app-kanban.js')}}?v=rawnode-kanban-2" data-rn-page-script></script>
+@endsection
+
+@section('buildscript')
+@endsection

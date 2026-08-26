@@ -1,0 +1,604 @@
+<!-- ========================================================= -->
+<!-- CHAPTER 11 — Compatibility (PART 1)                      -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Section 1                                        -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="chapter-11-compatibility">
+    <h3 class="category-title">
+        CHAPTER 11 — Compatibility
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-11-compatibility">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+    <p class="category-description">
+        <em>(Production-Grade, Enterprise-Level Documentation)</em>
+    </p>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 1. Compatibility Goals        -->
+<!-- ============================= -->
+
+<div class="category-info" id="compatibility-goals">
+    <h3 class="category-title">
+        1. Compatibility Goals (What DomX Tries to Guarantee)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#compatibility-goals">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        <code>domx.js</code> is intentionally designed to be:
+    </p>
+
+    <ul>
+        <li><strong>Build-free in modern browsers</strong> (ES modules, ES2020+ syntax)</li>
+        <li><strong>Defensive in mixed environments</strong> (feature detection + no-throw event bus + fallbacks)</li>
+        <li><strong>Composable inside RawNode Reactive</strong> (cooperates with <code>helpers.js</code> scheduling policy and optionally syncs with <code>directives.js</code>)</li>
+    </ul>
+
+    <p class="category-content">
+        That said, <code>domx.js</code> is a <strong>DOM library</strong>.  
+        It can be <em>imported</em> in non-DOM environments (SSR/Node) in many cases, but 
+        <strong>most DOM-mutating methods require a real <code>document</code></strong>.
+    </p>
+</div>
+
+<hr />
+
+<!-- END PART 1 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 11 — Compatibility (PART 2)                      -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Section 2 (Runtime Environments)                 -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="runtime-environments">
+    <h3 class="category-title">
+        2. Runtime Environments
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#runtime-environments">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <!-- ============================= -->
+    <!-- 2.1 Browser (Supported)       -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">2.1 Browser (Primary / Supported) ✅ Confirmed</h4>
+
+    <p class="category-content">
+        DomX is written for the browser:
+    </p>
+
+    <ul>
+        <li>Uses DOM APIs (<code>document</code>, <code>Element</code>, <code>Node</code>, <code>querySelectorAll</code>, <code>classList</code>, <code>dataset</code>, etc.)</li>
+        <li>Uses browser schedulers (<code>queueMicrotask</code>, <code>requestAnimationFrame</code>, <code>requestIdleCallback</code> when available)</li>
+        <li>Uses browser observers (<code>MutationObserver</code>, <code>IntersectionObserver</code> when available)</li>
+        <li>Uses native event facilities (<code>addEventListener</code>, <code>CustomEvent</code>)</li>
+    </ul>
+
+    <h4 class="category-description">Minimum expectation (practical)</h4>
+
+    <p class="category-content">
+        <strong>Evergreen browsers</strong> with ES2020 + standard DOM APIs.
+    </p>
+
+    <div class="note js-note">
+        <h4 class="note-title">Note</h4>
+        <p class="note-description">
+            DomX <strong>does not require</strong> a virtual DOM, a compiler, or any framework runtime beyond its own imports.  
+            It operates directly on real DOM nodes.
+        </p>
+    </div>
+
+    <hr />
+
+    <!-- ============================= -->
+    <!-- 2.2 SSR / Node                -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">2.2 SSR / Node (Import-safe with constraints) ⚠️ Needs correct usage</h4>
+
+    <p class="category-content">
+        DomX includes some guards like:
+    </p>
+
+    <ul>
+        <li><code>HAS_DOC = typeof document !== "undefined" && !!document</code></li>
+        <li>Selector path <code>toArray(...)</code> returns <code>[]</code> when there is no document</li>
+        <li><code>configureDomxAutoDispose(...)</code> returns <code>false</code> if no DOM / no MutationObserver</li>
+    </ul>
+
+    <p class="category-content">
+        However:
+    </p>
+
+    <ul>
+        <li>Many operations create nodes (<code>document.createTextNode</code>, <code>document.createElement("template")</code>, etc.)</li>
+        <li>Many methods assume DOM globals exist (<code>window</code> is referenced in <code>.onIntersect(...)</code>)</li>
+    </ul>
+
+    <h4 class="category-description">SSR rule of thumb</h4>
+
+    <ul>
+        <li>✅ You may import DomX on the server <strong>if you never call DOM-touching methods</strong></li>
+        <li>✅ You may safely reference exported functions that only update scheduler policy (as long as they don’t touch <code>document</code>)</li>
+        <li>❌ Do not call <code>$()</code>, <code>.append()</code>, <code>.html()</code>, <code>.bindList()</code>, etc. without a real DOM</li>
+    </ul>
+
+    <h4 class="category-description">SSR-safe import pattern (recommended)</h4>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+// server.js (or SSR entry)
+let $ = null;
+
+export async function getDomx() {
+  if (typeof window === "undefined" || typeof document === "undefined") return null;
+  if ($) return $;
+  const mod = await import("./domx.js");
+  $ = mod.default;
+  return $;
+}
+</code></pre>
+    </div>
+
+    <div class="note js-note">
+        <h4 class="note-title">Tip</h4>
+        <p class="note-description">
+            If you run SSR with a DOM shim (like JSDOM), DomX <em>may</em> work, but observers 
+            such as <code>MutationObserver</code> or <code>IntersectionObserver</code> may not behave
+            the same or may be unavailable entirely.
+        </p>
+    </div>
+
+    <hr />
+
+    <!-- ============================= -->
+    <!-- 2.3 RawNode / WordPress etc.  -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">2.3 RawNode / WordPress / “Script tag” Environments ✅ Confirmed (with module loading)</h4>
+
+    <p class="category-content">
+        DomX is an ES module file. Practically, this means:
+    </p>
+
+    <ul>
+        <li>Use <code>&lt;script type="module"&gt;</code> in the browser, <strong>or</strong></li>
+        <li>Use a bundler that preserves ESM imports</li>
+    </ul>
+
+    <p class="category-content">
+        DomX also publishes a small global bridge for plugin ecosystems:
+    </p>
+
+    <ul>
+        <li><code>globalThis.__DX__</code> (or <code>window.__DX__</code>)</li>
+        <li><code>globalThis.__DOMX__</code> aliasing <code>__DX__</code></li>
+    </ul>
+
+    <p class="category-content">
+        This helps when:
+    </p>
+
+    <ul>
+        <li>You want <strong>plugin extensions to queue</strong> before DomX loads</li>
+        <li>You want devtools or instrumentation to find the active DomX namespace</li>
+    </ul>
+</div>
+
+<hr />
+
+<!-- END PART 2 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 11 — Compatibility (PART 3)                      -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Sections 3 and 4                                 -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="language-requirements">
+    <h3 class="category-title">
+        3. JavaScript Language Requirements (ES2020+)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#language-requirements">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX uses modern syntax/features, including:
+    </p>
+
+    <ul>
+        <li>ES modules (<code>import/export</code>)</li>
+        <li>Dynamic <code>import("./directives.js")</code> for optional policy sync</li>
+        <li>Optional chaining (<code>?.</code>) and nullish coalescing (<code>??</code>)</li>
+        <li><code>Map</code>, <code>Set</code>, <code>WeakMap</code></li>
+        <li><code>Promise</code> + microtasks</li>
+    </ul>
+
+    <p class="category-content">
+        <strong>What this implies:</strong>
+    </p>
+
+    <ul>
+        <li>Legacy browsers lacking ESM or dynamic import require transpilation/polyfills.</li>
+        <li>Modern browsers run DomX natively with no build step.</li>
+    </ul>
+</div>
+
+<hr />
+
+<div class="category-info" id="browser-feature-matrix">
+    <h3 class="category-title">
+        4. Browser Feature Matrix
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#browser-feature-matrix">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Below is a compatibility matrix derived directly from the module’s feature detection and call sites.
+    </p>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Feature / API</th>
+                    <th>Where DomX uses it</th>
+                    <th>Required?</th>
+                    <th>Fallback / Behavior</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>document</code>, <code>Element</code>, <code>Node</code></td>
+                    <td>Nearly all DOM ops</td>
+                    <td><strong>Yes</strong> (for DOM use)</td>
+                    <td>Selection paths return empty when <code>document</code> missing</td>
+                </tr>
+                <tr>
+                    <td><code>querySelectorAll</code></td>
+                    <td><code>$()</code>, <code>.find()</code></td>
+                    <td>Yes</td>
+                    <td>If scope cannot query, returns <code>[]</code></td>
+                </tr>
+                <tr>
+                    <td><code>queueMicrotask</code></td>
+                    <td>Scheduling (<code>qMicro</code>)</td>
+                    <td>No</td>
+                    <td>Fallback: <code>Promise.resolve().then(fn)</code></td>
+                </tr>
+                <tr>
+                    <td><code>requestAnimationFrame</code></td>
+                    <td>Pipeline scheduling, default pipeline mode</td>
+                    <td>No</td>
+                    <td>Fallback: microtask scheduling</td>
+                </tr>
+                <tr>
+                    <td><code>requestIdleCallback</code></td>
+                    <td>Optional scheduling mode</td>
+                    <td>No</td>
+                    <td>Fallback to microtasks</td>
+                </tr>
+                <tr>
+                    <td><code>MutationObserver</code></td>
+                    <td>Auto-dispose</td>
+                    <td>No</td>
+                    <td><code>configureDomxAutoDispose()</code> returns <code>false</code> if absent</td>
+                </tr>
+                <tr>
+                    <td><code>IntersectionObserver</code></td>
+                    <td><code>.onIntersect(...)</code></td>
+                    <td>No</td>
+                    <td>Method becomes a no-op if unsupported</td>
+                </tr>
+                <tr>
+                    <td>Web Animations API (<code>el.animate</code>)</td>
+                    <td><code>.animate(...)</code></td>
+                    <td>No</td>
+                    <td>Silently ignored if missing</td>
+                </tr>
+                <tr>
+                    <td><code>CustomEvent</code></td>
+                    <td><code>.trigger(...)</code></td>
+                    <td>No</td>
+                    <td>Wrapped in <code>try/catch</code>; no throw if unavailable</td>
+                </tr>
+                <tr>
+                    <td><code>&lt;template&gt;</code> element</td>
+                    <td><code>toNode(..., { unsafe:true })</code></td>
+                    <td><strong>Yes</strong> for unsafe HTML parsing</td>
+                    <td>DomX relies on template parsing; no alternate parser built in</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<hr />
+
+<!-- END PART 3 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 11 — Compatibility (PART 4)                      -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Sections 5 and 6                                 -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="scheduling-compatibility">
+    <h3 class="category-title">
+        5. Scheduling Compatibility
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#scheduling-compatibility">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX coordinates with scheduling in two places:
+    </p>
+
+    <!-- ============================= -->
+    <!-- 5.1 POLICY scheduler          -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">5.1 DomX “policy” scheduler (cooperative work) ✅ Confirmed</h4>
+
+    <ul>
+        <li>Internal <code>POLICY = { mode, sliceMs }</code></li>
+        <li>Configurable via <code>configureDomxScheduler({ mode, sliceMs })</code></li>
+        <li>Attempts to sync <code>helpers.js</code> policy via <code>setHelpersPolicy(...)</code></li>
+    </ul>
+
+    <h4 class="category-description">Supported modes</h4>
+
+    <ul>
+        <li><code>"microtask"</code></li>
+        <li><code>"raf"</code></li>
+        <li><code>"idle"</code></li>
+    </ul>
+
+    <!-- ============================= -->
+    <!-- 5.2 Pipeline scheduler        -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">5.2 Pipeline scheduler (measure → mutate) ✅ Confirmed</h4>
+
+    <p class="category-content">
+        DomX includes a FastDOM-like queue:
+    </p>
+
+    <ul>
+        <li><code>measure(fn)</code> queues reads</li>
+        <li><code>mutate(fn)</code> queues writes</li>
+        <li><code>flushDomxPipeline()</code> drains reads then writes</li>
+    </ul>
+
+    <p class="category-content">
+        Scheduling mode defaults to <code>"raf"</code> when available, otherwise <code>"microtask"</code>.
+    </p>
+
+    <div class="note js-note">
+        <h4 class="note-title">Tip</h4>
+        <p class="note-description">
+            If embedding DomX inside CMS/webview/legacy environments, consider forcing microtask mode:
+            <br /><br />
+            <code>configureDomxPipeline({ mode: "microtask", sliceMs: 7 })</code>
+        </p>
+    </div>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 6. Directive System Interop   -->
+<!-- ============================= -->
+
+<div class="category-info" id="directive-interop">
+    <h3 class="category-title">
+        6. Directive System Interop (Optional Integration)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#directive-interop">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX performs an <strong>optional dynamic import</strong> of <code>./directives.js</code> at module load:
+    </p>
+
+    <ul>
+        <li>If the module exports <code>getDirectiveSchedulerPolicy()</code>, DomX reads <code>{ mode, budgetMs }</code></li>
+        <li>DomX updates <code>POLICY.mode</code> and <code>POLICY.sliceMs</code> accordingly</li>
+        <li>DomX attempts to sync helpers’ scheduling policy via <code>setHelpersPolicy(...)</code></li>
+    </ul>
+
+    <h4 class="category-description">What this means for compatibility</h4>
+
+    <ul>
+        <li>If you ship <strong>DomX + directives</strong>, they converge on the same cooperative scheduling policy.</li>
+        <li>If you ship <strong>DomX alone</strong>, everything still works; it simply won’t auto-sync from directives.</li>
+    </ul>
+
+    <div class="note js-note">
+        <h4 class="note-title">Note</h4>
+        <p class="note-description">
+            This is intentionally <strong>best-effort</strong> and never throws.  
+            Any dynamic import or policy sync error is swallowed.
+        </p>
+    </div>
+</div>
+
+<hr />
+
+<!-- END PART 4 -->
+<!-- ========================================================= -->
+<!-- CHAPTER 11 — Compatibility (PART 5)                       -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Sections 7, 8, and 9                              -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="global-bridge-compat">
+    <h3 class="category-title">
+        7. Global Bridge Compatibility (<code>__DX__</code> / <code>__DOMX__</code>)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#global-bridge-compat">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        At the end of the module, DomX publishes a global bridge:
+    </p>
+
+    <ul>
+        <li><code>__DX__.proto</code> — the <code>DomX.prototype</code> reference (published once)</li>
+        <li><code>__DX__.wait</code> — queued functions that receive the prototype to patch</li>
+        <li><code>__DX__.domx</code> — the active <code>domx</code> namespace object</li>
+        <li><code>__DOMX__</code> — an alias to <code>__DX__</code></li>
+    </ul>
+
+    <h4 class="category-description">7.1 Why this matters</h4>
+
+    <p class="category-content">
+        This bridge enables plugin/extender code to run in <strong>any load order</strong>.
+    </p>
+
+    <h4 class="category-description">Patch-before-load example (classic CMS scenario)</h4>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-html">
+<script>
+  // Runs before domx.js is loaded.
+  window.__DX__ = window.__DX__ || { proto: null, wait: [], domx: null };
+  window.__DX__.wait.push((proto) => {
+    proto.flash = function () {
+      return this.addClass("flash").cleanup(() => this.removeClass("flash"));
+    };
+  });
+</script>
+
+<script type="module" src="/resources/assets/js/reactive/libs/domx.js"></script>
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        When DomX loads, it flushes <code>wait[]</code> into <code>DomX.prototype</code>.
+    </p>
+
+    <h4 class="category-description">7.2 Multi-version warning</h4>
+
+    <p class="category-content">
+        Because <code>proto</code> is only assigned once (<code>if (!G.__DX__.proto) ...</code>), loading multiple DomX versions can create mismatches:
+    </p>
+
+    <ul>
+        <li><code>__DX__.proto</code> may point to an older prototype</li>
+        <li><code>__DX__.domx</code> may be overwritten by the last-loaded module</li>
+    </ul>
+
+    <div class="note js-note">
+        <h4 class="note-title">Warning</h4>
+        <p class="note-description">
+            Avoid loading multiple versions of DomX on the same page.  
+            If unavoidable, isolate them (iframe / separate realm) or ensure only one publishes the bridge.
+        </p>
+    </div>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 8. Practical Compatibility Checklist -->
+<!-- ============================= -->
+
+<div class="category-info" id="compatibility-checklist">
+    <h3 class="category-title">
+        8. Practical Compatibility Checklist
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#compatibility-checklist">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <h4 class="category-description">8.1 If you are in a modern browser</h4>
+    <ul>
+        <li>Load as ESM (<code>&lt;script type="module"&gt;</code> or via bundler)</li>
+        <li>You’re good to go</li>
+    </ul>
+
+    <h4 class="category-description">8.2 If you need auto-cleanup for “DOM removed outside DomX”</h4>
+
+    <ul>
+        <li>Ensure <code>MutationObserver</code> exists</li>
+        <li>Call:</li>
+    </ul>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+import { configureDomxAutoDispose } from "./domx.js";
+configureDomxAutoDispose({ enabled: true });
+</code></pre>
+    </div>
+
+    <ul>
+        <li>If it returns <code>false</code>, auto-dispose is not supported in your environment.</li>
+    </ul>
+
+    <h4 class="category-description">8.3 If you need <code>.onIntersect()</code></h4>
+    <ul>
+        <li>Ensure <code>IntersectionObserver</code> exists</li>
+        <li>Ensure <code>window</code> exists (don’t call in SSR)</li>
+    </ul>
+
+    <h4 class="category-description">8.4 If you need non-blocking large list updates</h4>
+
+    <ul>
+        <li>Ensure <code>helpers.js</code> is present</li>
+        <li>Configure slice budgets to fit your environment:</li>
+    </ul>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+import { configureDomxScheduler } from "./domx.js";
+configureDomxScheduler({ mode: "idle", sliceMs: 8 });
+</code></pre>
+    </div>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 9. Summary                    -->
+<!-- ============================= -->
+
+<div class="category-info" id="compatibility-summary">
+    <h3 class="category-title">
+        9. Summary
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#compatibility-summary">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX compatibility is built around a simple truth:
+    </p>
+
+    <ul>
+        <li><strong>DomX is a DOM-first library</strong> (browser is the primary runtime).</li>
+        <li>Uses <strong>feature detection</strong> and <strong>best-effort fallbacks</strong> for scheduling, observers, events, animations.</li>
+        <li>Can be imported in SSR, but you must <strong>not call DOM APIs without a DOM</strong>.</li>
+        <li>For CMS-like environments, the <code>__DX__</code> / <code>__DOMX__</code> bridge enables <strong>load-order-agnostic extension</strong>.</li>
+        <li>Avoid multiple DomX versions in the same JS realm to prevent prototype/namespace mismatches.</li>
+    </ul>
+</div>
+
+<hr />
+
+<!-- END CHAPTER 11 — PART 5 -->

@@ -1,0 +1,13 @@
+#!/usr/bin/env node
+
+import app from './bootstrap/app.js';
+import { Kernel } from './src/console/Kernel.js';
+
+// 1. Initialize Console Kernel
+const kernel =  new Kernel(app);
+
+// 2. Register Application Commands (optional, if we scanned folders)
+// kernel.load(app.path('app/Console/Commands')); 
+
+// 3. Handle Input
+kernel.handle(process.argv);

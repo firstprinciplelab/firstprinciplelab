@@ -1,0 +1,8 @@
+<section>
+  <h1>{{ title }}</h1>
+  <ul>
+    @foreach((members || []) as member)
+      <li>{{ member.name || member.email || member.id }}</li>
+    @endforeach
+  </ul>
+</section>

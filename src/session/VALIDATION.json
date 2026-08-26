@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-07-27T05:16:48.244Z",
+  "package": {
+    "name": "@rawnode/session",
+    "version": "3.1.0"
+  },
+  "runtime": {
+    "node": "v22.16.0",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "ok": true,
+  "summary": {
+    "completed": 8,
+    "expected": 8,
+    "passed": 8,
+    "failed": 0,
+    "tests": {
+      "tests": 61,
+      "passed": 61,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "zeroRuntimeDependencies": true,
+    "typeDeclarations": true,
+    "installedPackageConsumer": true,
+    "unchangedSessionZeroWriteInvariant": true
+  },
+  "steps": [
+    {
+      "name": "source",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 496.702,
+      "stdout": "Checked 84 JavaScript modules and relative imports: OK\n",
+      "stderr": ""
+    },
+    {
+      "name": "exports",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 54.833,
+      "stdout": "Validated 7 importable package entrypoints, declarations, and canonical provider identity: OK\n",
+      "stderr": ""
+    },
+    {
+      "name": "compatibility",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 59.145,
+      "stdout": "Compatibility verified across 41 V1 exports, 13 classes, and legacy lifecycle probes\n",
+      "stderr": ""
+    },
+    {
+      "name": "zeroDependencies",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 23.256,
+      "stdout": "Zero-dependency runtime contract: OK\n",
+      "stderr": ""
+    },
+    {
+      "name": "tests",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 754.571,
+      "stdout": "nded JSON\nok 3 - standalone CLI benchmark returns bounded JSON\n  ---\n  duration_ms: 88.150381\n  type: 'test'\n  ...\n# Subtest: documented package subpaths resolve through self-reference\nok 4 - documented package subpaths resolve through self-reference\n  ---\n  duration_ms: 55.362279\n  type: 'test'\n  ...\n# Subtest: package remains runtime dependency-free and publishes declarations\nok 5 - package remains runtime dependency-free and publishes declarations\n  ---\n  duration_ms: 6.277983\n  type: 'test'\n  ...\n# Subtest: standalone CLI has a valid shebang and executable mode\nok 6 - standalone CLI has a valid shebang and executable mode\n  ---\n  duration_ms: 1.018457\n  type: 'test'\n  ...\n# Subtest: fresh session migration accepts an injected Schema service\nok 7 - fresh session migration accepts an injected Schema service\n  ---\n  duration_ms: 1.25813\n  type: 'test'\n  ...\n# Subtest: enterprise migrations remain additive and injectable\nok 8 - enterprise migrations remain additive and injectable\n  ---\n  duration_ms: 0.955751\n  type: 'test'\n  ...\n# Subtest: all V1 exports remain available\nok 9 - all V1 exports remain available\n  ---\n  duration_ms: 0.949031\n  type: 'test'\n  ...\n# Subtest: all V1 public prototype methods remain available\nok 10 - all V1 public prototype methods remain available\n  ---\n  duration_ms: 0.417981\n  type: 'test'\n  ...\n# Subtest: enterprise additions are exported without replacing the legacy surface\nok 11 - enterprise additions are exported without replacing the legacy surface\n  ---\n  duration_ms: 0.20761\n  type: 'test'\n  ...\n# Subtest: MemoryStore CAS permits exactly one winner for one expected version\nok 12 - MemoryStore CAS permits exactly one winner for one expected version\n  ---\n  duration_ms: 1.619767\n  type: 'test'\n  ...\n# Subtest: parallel requests reject stale writes and invoke conflict hooks once\nok 13 - parallel requests reject stale writes and invoke conflict hooks once\n  ---\n  duration_ms: 15.770126\n  type: 'test'\n  ...\n# Subtest: merge policy preserves non-overlapping changes from concurrent requests\nok 14 - merge policy preserves non-overlapping changes from concurrent requests\n  ---\n  duration_ms: 7.282301\n  type: 'test'\n  ...\n# Subtest: mutations made while persistence is awaiting I/O are saved in a later pass\nok 15 - mutations made while persistence is awaiting I/O are saved in a later pass\n  ---\n  duration_ms: 43.380345\n  type: 'test'\n  ...\n# Subtest: profiles normalize and freeze all plain configuration branches\nok 16 - profiles normalize and freeze all plain configuration branches\n  ---\n  duration_ms: 1.738184\n  type: 'test'\n  ...\n# Subtest: legacy options normalize without changing their accepted names\nok 17 - legacy options normalize without changing their accepted names\n  ---\n  duration_ms: 0.916273\n  type: 'test'\n  ...\n# Subtest: invalid enum and range values fail at boot\nok 18 - invalid enum and range values fail at boot\n  ---\n  duration_ms: 0.59297\n  type: 'test'\n  ...\n# Subtest: configuration exposes immutable DX helpers without changing snapshots\nok 19 - configuration exposes immutable DX helpers without changing snapshots\n  ---\n  duration_ms: 0.285867\n  type: 'test'\n  ...\n# Subtest: Session facade follows the active request across asynchronous boundaries without leaking globally\nok 20 - Session facade follows the active request across asynchronous boundaries without leaking globally\n  ---\n  duration_ms: 20.761442\n  type: 'test'\n  ...\n# Subtest: changed session persists once and unchanged request performs zero writes\nok 21 - changed session persists once and unchanged request performs zero writes\n  ---\n  duration_ms: 15.454682\n  type: 'test'\n  ...\n# Subtest: reserved application keys remain available through the fluent API\nok 22 - reserved application keys remain available through the fluent API\n  ---\n  duration_ms: 3.800269\n  type: 'test'\n  ...\n# Subtest: flash data lives for exactly the next request\nok 23 - flash data lives for exactly the next request\n  ---\n  duration_ms: 3.750001\n  type: 'test'\n  ...\n# Subtest: CSRF-only sessions persist when keepCsrfWhenEmpty is enabled\nok 24 - CSRF-only sessions persist when keepCsrfWhenEmpty is enabled\n  ---\n  duration_ms: 4.023856\n  type: 'test'\n  ...\n# Subtest: transactions restore data and mutation revisions after rollback\nok 25 - transactions restore data and mutation revisions after rollback\n  ---\n  duration_ms: 3.212783\n  type: 'test'\n  ...\n# Subtest: commit hooks fire once at durable boundaries\nok 26 - commit hooks fire once at durable boundaries\n  ---\n  duration_ms: 2.098018\n  type: 'test'\n  ...\n# Subtest: security-sensitive afterEnd responses persist before the finish boundary\nok 27 - security-sensitive afterEnd responses persist before the finish boundary\n  ---\n  duration_ms: 27.701229\n  type: 'test'\n  ...\n# Subtest: failed security-sensitive beforeEnd commit does not issue a session cookie\nok 28 - failed security-sensitive beforeEnd commit does not issue a session cookie\n  ---\n  duration_ms: 1.522124\n  type: 'test'\n  ...\n# Subtest: a new stateful session cannot be allocated after headers are sent\nok 29 - a new stateful session cannot be allocated after headers are sent\n  ---\n  duration_ms: 2.824294\n  type: 'test'\n  ...\n# Subtest: request aliases and response flash helpers remain fluent and persist for the next request\nok 30 - request aliases and response flash helpers remain fluent and persist for the next request\n  ---\n  duration_ms: 3.48338\n  type: 'test'\n  ...\n# Subtest: authenticated invalidation rejects tampering and replay-window expiry\nok 31 - authenticated invalidation rejects tampering and replay-window expiry\n  ---\n  duration_ms: 1.420885\n  type: 'test'\n  ...\n# Subtest: tenant invalidation propagates once across nodes and suppresses self echoes\nok 32 - tenant invalidation propagates once across nodes and suppresses self echoes\n  ---\n  duration_ms: 4.959524\n  type: 'test'\n  ...\n# Subtest: canonical provider binds manager, middleware, operations, and commands once\nok 33 - canonical provider binds manager, middleware, operations, and commands once\n  ---\n  duration_ms: 7.845102\n  type: 'test'\n  ...\n# Subtest: commit queue bounds in-flight work and drains admitted tasks\nok 34 - commit queue bounds in-flight work and drains admitted tasks\n  ---\n  duration_ms: 2.109892\n  type: 'test'\n  ...\n# Subtest: nonessential touches may be dropped while essential writes are rejected explicitly\nok 35 - nonessential touches may be dropped while essential writes are rejected explicitly\n  ---\n  duration_ms: 1.134943\n  type: 'test'\n  ...\n# Subtest: canonical provider preserves V1 bindings while exposing the enterprise runtime\nok 36 - canonical provider preserves V1 bindings while exposing the enterprise runtime\n  ---\n  duration_ms: 16.060063\n  type: 'test'\n  ...\n# Subtest: disabled CSRF resolves to a callable no-op middleware\nok 37 - disabled CSRF resolves to a callable no-op middleware\n  ---\n  duration_ms: 1.039649\n  type: 'test'\n  ...\n# Subtest: compat flushConfig remains callable after resolution without mutating the active manager\nok 38 - compat flushConfig remains callable after resolution without mutating the active manager\n  ---\n  duration_ms: 2.290066\n  type: 'test'\n  ...\n# Subtest: exported SessionStoreManager retains the V1 provider constructor and operational methods\nok 39 - exported SessionStoreManager retains the V1 provider constructor and operational methods\n  ---\n  duration_ms: 1.256528\n  type: 'test'\n  ...\n# Subtest: production fail-fast policy rejects placeholder session secrets before publishing bindings\nok 40 - production fail-fast policy rejects placeholder session secrets before publishing bindings\n  ---\n  duration_ms: 0.955948\n  type: 'test'\n  ...\n# Subtest: provider wires authenticated Redis invalidation without taking ownership of shared clients\nok 41 - provider wires authenticated Redis invalidation without taking ownership of shared clients\n  ---\n  duration_ms: 4.81806\n  type: 'test'\n  ...\n# Subtest: production Mongo topology satisfies durable store, registry, and revocation policy\nok 42 - production Mongo topology satisfies durable store, registry, and revocation policy\n  ---\n  duration_ms: 3.370299\n  type: 'test'\n  ...\n# Subtest: v3 stateless tokens roundtrip and enforce cryptographic expiry\nok 43 - v3 stateless tokens roundtrip and enforce cryptographic expiry\n  ---\n  duration_ms: 12.169509\n  type: 'test'\n  ...\n# Subtest: key rotation reads a retired key and marks the cookie for reissue\nok 44 - key rotation reads a retired key and marks the cookie for reissue\n  ---\n  duration_ms: 1.784186\n  type: 'test'\n  ...\n# Subtest: request-aware __Host auto prefix is both emitted and subsequently read\nok 45 - request-aware __Host auto prefix is both emitted and subsequently read\n  ---\n  duration_ms: 2.258273\n  type: 'test'\n  ...\n# Subtest: duplicate-cookie policies are bounded and deterministic\nok 46 - duplicate-cookie policies are bounded and deterministic\n  ---\n  duration_ms: 0.384575\n  type: 'test'\n  ...\n# Subtest: serializer byte bounds apply before stateful persistence\nok 47 - serializer byte bounds apply before stateful persistence\n  ---\n  duration_ms: 0.667631\n  type: 'test'\n  ...\n# Subtest: stateless mutation after headers is rejected because it cannot be represented\nok 48 - stateless mutation after headers is rejected because it cannot be represented\n  ---\n  duration_ms: 1.727147\n  type: 'test'\n  ...\n# Subtest: RedisStore satisfies atomic distributed store semantics through one Lua operation\nok 49 - RedisStore satisfies atomic distributed store semantics through one Lua operation\n  ---\n  duration_ms: 3.100077\n  type: 'test'\n  ...\n# Subtest: MongoStore satisfies atomic conditional-update semantics\nok 50 - MongoStore satisfies atomic conditional-update semantics\n  ---\n  duration_ms: 1.591624\n  type: 'test'\n  ...\n# Subtest: Redis distributed registry and revocation epochs preserve user and tenant scope\nok 51 - Redis distributed registry and revocation epochs preserve user and tenant scope\n  ---\n  duration_ms: 3.13127\n  type: 'test'\n  ...\n# Subtest: Mongo distributed registry and revocation epochs preserve user and tenant scope\nok 52 - Mongo distributed registry and revocation epochs preserve user and tenant scope\n  ---\n  duration_ms: 1.899959\n  type: 'test'\n  ...\n# Subtest: adapters close only clients they explicitly own\nok 53 - adapters close only clients they explicitly own\n  ---\n  duration_ms: 0.278832\n  type: 'test'\n  ...\n# Subtest: MemoryStore satisfies the shared enterprise store contract\nok 54 - MemoryStore satisfies the shared enterprise store contract\n  ---\n  duration_ms: 2.050692\n  type: 'test'\n  ...\n# Subtest: MemoryStore applies item and byte admission bounds\nok 55 - MemoryStore applies item and byte admission bounds\n  ---\n  duration_ms: 0.638449\n  type: 'test'\n  ...\n# Subtest: EncryptedStore never silently downgrades CAS guarantees\nok 56 - EncryptedStore never silently downgrades CAS guarantees\n  ---\n  duration_ms: 2.898571\n  type: 'test'\n  ...\n# Subtest: store manager preserves nested Redis prefix and lock options\nok 57 - store manager preserves nested Redis prefix and lock options\n  ---\n  duration_ms: 0.967388\n  type: 'test'\n  ...\n# Subtest: store manager preserves nested Mongo collection option\nok 58 - store manager preserves nested Mongo collection option\n  ---\n  duration_ms: 0.473167\n  type: 'test'\n  ...\n# Subtest: FakeSession and FakeSessionClock support controller-level tests\nok 59 - FakeSession and FakeSessionClock support controller-level tests\n  ---\n  duration_ms: 0.657182\n  type: 'test'\n  ...\n# Subtest: fault store injects deterministic failures\nok 60 - fault store injects deterministic failures\n  ---\n  duration_ms: 0.943663\n  type: 'test'\n  ...\n# Subtest: read-only middleware and recorder compose with the request harness\nok 61 - read-only middleware and recorder compose with the request harness\n  ---\n  duration_ms: 9.532916\n  type: 'test'\n  ...\n1..61\n# tests 61\n# suites 0\n# pass 61\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 702.730744\n",
+      "stderr": ""
+    },
+    {
+      "name": "types",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 983.264,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "installedConsumer",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 729.416,
+      "stdout": "Installed-package consumer: OK (rawnode-session-3.1.0.tgz)\n",
+      "stderr": ""
+    },
+    {
+      "name": "benchmark",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 567.576,
+      "stdout": "{\n  \"ok\": true,\n  \"generatedAt\": \"2026-07-27T05:16:48.237Z\",\n  \"runtime\": {\n    \"node\": \"v22.16.0\",\n    \"platform\": \"linux\",\n    \"arch\": \"x64\",\n    \"pid\": 9531\n  },\n  \"configuration\": {\n    \"iterations\": 2000,\n    \"requestIterations\": 500,\n    \"profile\": \"test\",\n    \"conflict\": \"reject\"\n  },\n  \"results\": {\n    \"serializerPrepare\": {\n      \"iterations\": 2000,\n      \"milliseconds\": 8.694,\n      \"operationsPerSecond\": 230046.963,\n      \"microsecondsPerOperation\": 4.347\n    },\n    \"statelessTokenEncode\": {\n      \"iterations\": 2000,\n      \"milliseconds\": 41.029,\n      \"operationsPerSecond\": 48746.258,\n      \"microsecondsPerOperation\": 20.514\n    },\n    \"memoryAtomicCas\": {\n      \"iterations\": 2000,\n      \"milliseconds\": 25.029,\n      \"operationsPerSecond\": 79906.612,\n      \"microsecondsPerOperation\": 12.515\n    },\n    \"middlewareNoCookie\": {\n      \"iterations\": 500,\n      \"milliseconds\": 90.54,\n      \"operationsPerSecond\": 5522.393,\n      \"microsecondsPerOperation\": 181.081\n    },\n    \"middlewareUnchangedStateful\": {\n      \"iterations\": 500,\n      \"milliseconds\": 132.566,\n      \"operationsPerSecond\": 3771.694,\n      \"microsecondsPerOperation\": 265.133,\n      \"storeWrites\": 0\n    },\n    \"middlewareChangedStateful\": {\n      \"iterations\": 500,\n      \"milliseconds\": 164.617,\n      \"operationsPerSecond\": 3037.355,\n      \"microsecondsPerOperation\": 329.234,\n      \"storeWrites\": 500\n    }\n  },\n  \"invariant\": {\n    \"unchangedSessionStoreWrites\": 0,\n    \"passed\": true\n  }\n}\n",
+      "stderr": ""
+    }
+  ],
+  "benchmark": {
+    "ok": true,
+    "generatedAt": "2026-07-27T05:16:48.237Z",
+    "runtime": {
+      "node": "v22.16.0",
+      "platform": "linux",
+      "arch": "x64",
+      "pid": 9531
+    },
+    "configuration": {
+      "iterations": 2000,
+      "requestIterations": 500,
+      "profile": "test",
+      "conflict": "reject"
+    },
+    "results": {
+      "serializerPrepare": {
+        "iterations": 2000,
+        "milliseconds": 8.694,
+        "operationsPerSecond": 230046.963,
+        "microsecondsPerOperation": 4.347
+      },
+      "statelessTokenEncode": {
+        "iterations": 2000,
+        "milliseconds": 41.029,
+        "operationsPerSecond": 48746.258,
+        "microsecondsPerOperation": 20.514
+      },
+      "memoryAtomicCas": {
+        "iterations": 2000,
+        "milliseconds": 25.029,
+        "operationsPerSecond": 79906.612,
+        "microsecondsPerOperation": 12.515
+      },
+      "middlewareNoCookie": {
+        "iterations": 500,
+        "milliseconds": 90.54,
+        "operationsPerSecond": 5522.393,
+        "microsecondsPerOperation": 181.081
+      },
+      "middlewareUnchangedStateful": {
+        "iterations": 500,
+        "milliseconds": 132.566,
+        "operationsPerSecond": 3771.694,
+        "microsecondsPerOperation": 265.133,
+        "storeWrites": 0
+      },
+      "middlewareChangedStateful": {
+        "iterations": 500,
+        "milliseconds": 164.617,
+        "operationsPerSecond": 3037.355,
+        "microsecondsPerOperation": 329.234,
+        "storeWrites": 500
+      }
+    },
+    "invariant": {
+      "unchangedSessionStoreWrites": 0,
+      "passed": true
+    }
+  },
+  "integrationCoverage": {
+    "deterministicRedisAdapter": true,
+    "deterministicRawMongoAdapter": true,
+    "liveRedisServer": false,
+    "liveRawMongoDeployment": false,
+    "note": "Redis and RawMongo adapter semantics are covered with API-compatible deterministic fakes. A live infrastructure probe remains a deployment gate for the target environment."
+  }
+}

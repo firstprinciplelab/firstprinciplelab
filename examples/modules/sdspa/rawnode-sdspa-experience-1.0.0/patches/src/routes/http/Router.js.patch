@@ -1,0 +1,266 @@
+--- a/src/routes/http/Router.js	2026-08-07 13:08:27.026786828 +0000
++++ b/src/routes/http/Router.js	2026-08-07 13:34:14.391966555 +0000
+@@ -159,6 +159,104 @@
+     return s || "id";
+ }
+ 
++function isPlainRecord(value) {
++    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
++    const prototype = Object.getPrototypeOf(value);
++    return prototype === Object.prototype || prototype === null;
++}
++
++function mergeSdspaOptions(current = {}, patch = {}) {
++    const output = { ...(isPlainRecord(current) ? current : {}) };
++    for (const [key, value] of Object.entries(isPlainRecord(patch) ? patch : {})) {
++        if (value === undefined) continue;
++        if (
++            isPlainRecord(value) &&
++            isPlainRecord(output[key]) &&
++            ["cache", "prefetch", "transition", "history", "focus", "scroll", "security", "metadata", "meta"].includes(key)
++        ) {
++            output[key] = { ...output[key], ...value };
++            continue;
++        }
++        output[key] = value;
++    }
++    return output;
++}
++
++function sdspaMetaFromOptions(options = {}, source = null) {
++    const component = source?.key || source?.componentName || source?.name || (typeof source === "string" ? source : null);
++    const values = {
++        sdspaComponent: component,
++        sdspaApplication: options.application ?? options.appId,
++        sdspaShell: options.shell,
++        sdspaTarget: options.target,
++        sdspaLayoutTarget: options.layoutTarget,
++        sdspaLayout: options.layout,
++        sdspaLayoutVersion: options.layoutVersion,
++        sdspaLayoutKey: options.layoutKey ?? options.layoutCompatibilityKey,
++        sdspaBuild: options.buildId,
++        sdspaAssets: options.assets,
++        sdspaModules: options.modules ?? options.pageModules,
++        sdspaRegions: options.regions,
++    };
++    const meta = {
++        sdspa: true,
++        sdspaVersion: 3,
++        live: options.live === true || options.adapter === "live",
++    };
++    for (const [key, value] of Object.entries(values)) {
++        if (value !== undefined && value !== null) meta[key] = value;
++    }
++    return meta;
++}
++
++function syncSdspaRoute(route, patch = null) {
++    if (!route) return null;
++    if (patch) route._sdspaOptions = mergeSdspaOptions(route._sdspaOptions, patch);
++    route.meta = {
++        ...(route.meta || {}),
++        ...sdspaMetaFromOptions(route._sdspaOptions || {}, route._sdspaSource),
++    };
++    return route;
++}
++
++function mergeRouteMeta(left, right) {
++    const output = { ...(left || {}), ...(right || {}) };
++    if (left?.sdspaDefaults || right?.sdspaDefaults) {
++        output.sdspaDefaults = mergeSdspaOptions(left?.sdspaDefaults, right?.sdspaDefaults);
++    }
++    return output;
++}
++
++function sdspaGroupOptions(options = {}) {
++    const {
++        prefix,
++        middleware,
++        name,
++        as,
++        where,
++        meta,
++        application,
++        appId,
++        ...defaults
++    } = options || {};
++    const selectedApplication = application ?? appId ?? null;
++    return {
++        prefix,
++        middleware,
++        name,
++        as,
++        where,
++        meta: {
++            ...(meta || {}),
++            ...(selectedApplication ? { sdspaApplication: selectedApplication } : {}),
++            sdspaDefaults: mergeSdspaOptions(meta?.sdspaDefaults, {
++                ...defaults,
++                ...(selectedApplication ? { application: selectedApplication } : {}),
++            }),
++        },
++    };
++}
++
+ const ULTRA_INTERNAL_ERROR = Buffer.from("Internal Server Error");
+ 
+ /**
+@@ -552,7 +650,9 @@
+             throw new Error("Router.app(path, ...) expects a path starting with '/'.");
+         }
+ 
+-        const routeMiddleware = options?.middleware;
++        const routeOptions = mergeSdspaOptions({}, options);
++        const routeMiddleware = routeOptions.middleware;
++        let routeRecord = null;
+         const handler = async (req, res) => {
+             const app = req?.app || res?.app || this.app || null;
+             let manager = null;
+@@ -568,46 +668,40 @@
+                 throw error;
+             }
+ 
++            const effectiveOptions = routeRecord?._sdspaOptions || routeOptions;
++            const effectivePath = routeRecord?.path || routePath;
+             const result = await manager.renderRoute({
+                 req,
+                 res,
+                 router: this,
+-                routePath,
++                route: routeRecord,
++                routePath: effectivePath,
+                 ComponentClass,
+-                options,
++                options: effectiveOptions,
+             });
+             if (result != null) return result;
+ 
+-            if (typeof options.fallback === "function") {
+-                return await options.fallback(req, res, {
++            if (typeof effectiveOptions.fallback === "function") {
++                return await effectiveOptions.fallback(req, res, {
+                     router: this,
+-                    routePath,
++                    route: routeRecord,
++                    routePath: effectivePath,
+                     ComponentClass,
+-                    options,
++                    options: effectiveOptions,
+                 });
+             }
+ 
+-            const error = new Error(`RawNode SDSPA is disabled for route '${routePath}'.`);
++            const error = new Error(`RawNode SDSPA is disabled for route '${effectivePath}'.`);
+             error.name = "SdspaConfigurationError";
+             error.code = "SDSPA_ROUTE_DISABLED";
+             throw error;
+         };
+ 
+         this.get(routePath, handler);
+-        this.meta({
+-            sdspa: true,
+-            sdspaVersion: 3,
+-            sdspaComponent: ComponentClass?.key || ComponentClass?.componentName || ComponentClass?.name || (typeof ComponentClass === "string" ? ComponentClass : null),
+-            sdspaTarget: options?.target || null,
+-            sdspaLayoutTarget: options?.layoutTarget || null,
+-            sdspaLayout: options?.layout ?? null,
+-            sdspaLayoutVersion: options?.layoutVersion ?? null,
+-            sdspaLayoutKey: options?.layoutKey || options?.layoutCompatibilityKey || null,
+-            sdspaAssets: options?.assets || null,
+-            sdspaModules: options?.modules || options?.pageModules || null,
+-            sdspaRegions: options?.regions || null,
+-            live: options?.live === true || options?.adapter === "live",
+-        });
++        routeRecord = this._lastRoute;
++        routeRecord._sdspaOptions = routeOptions;
++        routeRecord._sdspaSource = ComponentClass;
++        syncSdspaRoute(routeRecord);
+ 
+         if (routeMiddleware) this.middleware(routeMiddleware);
+         return this;
+@@ -810,7 +904,7 @@
+                 }
+                 if (g.name) namePrefix = joinRouteNamePrefix(namePrefix, g.name);
+                 if (g.where) groupWhere = { ...(groupWhere || {}), ...g.where };
+-                if (g.meta) groupMeta = { ...(groupMeta || {}), ...g.meta };
++                if (g.meta) groupMeta = mergeRouteMeta(groupMeta, g.meta);
+             }
+         }
+ 
+@@ -867,11 +961,43 @@
+ 
+         const fullName = joinRouteNamePrefix(this._lastRoute._namePrefix, name);
+         this._lastRoute.name = fullName;
++        if (this._lastRoute._sdspaOptions) {
++            this._lastRoute._sdspaOptions = mergeSdspaOptions(
++                this._lastRoute._sdspaOptions,
++                { name: fullName },
++            );
++            syncSdspaRoute(this._lastRoute);
++        }
+         this._namedRoutes.set(fullName, this._lastRoute);
+         return this;
+     }
+ 
+     /**
++     * Merge explicit differences into the last SDSPA route.
++     * Normal pages inherit shell, targets, build identity, navigation policy,
++     * security, and layout data from their application and shell definitions.
++     */
++    sdspaOptions(options = {}) {
++        if (!this._lastRoute?._sdspaOptions) return this;
++        syncSdspaRoute(this._lastRoute, options);
++        return this;
++    }
++
++    application(id) { return this.sdspaOptions({ application: id }); }
++    shell(id) { return this.sdspaOptions({ shell: id }); }
++    title(value) { return this.sdspaOptions({ title: value }); }
++    description(value) { return this.sdspaOptions({ description: value }); }
++    data(value) { return this.sdspaOptions({ props: value }); }
++    authorize(value) { return this.sdspaOptions({ authorize: value }); }
++    layout(value) { return this.sdspaOptions({ layout: value }); }
++    transition(value) { return this.sdspaOptions({ transition: typeof value === "string" ? { name: value } : value }); }
++    cache(value = true) { return this.sdspaOptions({ cache: typeof value === "boolean" ? { enabled: value } : value }); }
++    prefetch(value = true) { return this.sdspaOptions({ prefetch: typeof value === "boolean" ? { enabled: value } : value }); }
++    assets(value) { return this.sdspaOptions({ assets: value }); }
++    modules(value) { return this.sdspaOptions({ modules: value }); }
++    regions(value) { return this.sdspaOptions({ regions: value }); }
++
++    /**
+      * Constrain a param by regex (checked at match-time).
+      */
+     where(param, pattern) {
+@@ -1053,6 +1179,32 @@
+         return this;
+     }
+ 
++    /**
++     * Application-aware route group. Shared SDSPA defaults compile once into
++     * every child route while individual pages declare only their differences.
++     *
++     * Router.sdspaGroup('docs', { prefix: '/docs', shell: 'docs' }, (router) => {
++     *   router.sdspa('/about', 'about').title('About');
++     * });
++     */
++    sdspaGroup(application, options, callback) {
++        if (isPlainRecord(application)) {
++            callback = options;
++            options = application;
++            application = options.application || options.appId || null;
++        } else if (typeof options === "function") {
++            callback = options;
++            options = {};
++        }
++        if (typeof callback !== "function") {
++            throw new TypeError("Router.sdspaGroup(application, options, callback) requires a callback.");
++        }
++        return this.group(
++            sdspaGroupOptions({ ...(options || {}), application }),
++            callback,
++        );
++    }
++
+     setMiddlewareMap(map) {
+         this.middlewareMap = map || Object.create(null);
+         // Aliases may change -> invalidate compiled pipelines

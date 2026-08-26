@@ -1,0 +1,2 @@
+'use strict';
+export class DesignOperationBuffer{constructor(options={}){this.max=Math.max(1,Number(options.max||1000));this.operations=[];this.dropped=0;}push(operation){if(this.operations.length>=this.max){this.operations.shift();this.dropped++;}this.operations.push(operation);return operation;}drain(){const values=this.operations;this.operations=[];return values;}snapshot(){return Object.freeze({length:this.operations.length,dropped:this.dropped});}}export default DesignOperationBuffer;

@@ -1,0 +1,5 @@
+'use strict';
+import TcpLintReport from './TcpLintReport.js';
+import TcpVariableContract from '../contracts/TcpVariableContract.js';
+export class TcpStudioValidator { validate(registry,options={}){const issues=[];for(const entry of registry.all()){for(const [name,rule] of Object.entries(entry.variables||{})){try{new TcpVariableContract(name,rule);}catch(error){issues.push({code:'TCP_VARIABLE_CONTRACT_INVALID',severity:'error',definition:entry.id,variable:name,message:error?.message||String(error)});}}if(entry.kind==='application'&&!entry.definitions?.length)issues.push({code:'TCP_APPLICATION_EMPTY',severity:'warning',definition:entry.id,message:`TCP application [${entry.id}] has no definitions.`});if(['rpc','command','event','broadcast'].includes(entry.kind)&&entry.direction==='client-to-server'&&entry.mutates&&!entry.schema)issues.push({code:'TCP_MUTATION_SCHEMA_MISSING',severity:options.strict?'error':'warning',definition:entry.id,message:`Mutating TCP operation [${entry.id}] has no payload schema.`});}return new TcpLintReport(issues);} }
+export default TcpStudioValidator;

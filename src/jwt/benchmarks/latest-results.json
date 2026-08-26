@@ -1,0 +1,63 @@
+{
+  "runtime": {
+    "node": "v22.16.0",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "configuration": {
+    "iterations": 3000,
+    "asymmetricIterations": 500,
+    "jweIterations": 500
+  },
+  "eventLoopDelay": {
+    "meanMs": 21.248,
+    "p95Ms": 69.468,
+    "maxMs": 70.975
+  },
+  "results": [
+    {
+      "name": "HS256 sign",
+      "iterations": 3000,
+      "durationMs": 570.407,
+      "operationsPerSecond": 5259,
+      "averageMicroseconds": 190.136,
+      "batchP50Microseconds": 187.202,
+      "batchP95Microseconds": 276.905,
+      "cpuMs": 910,
+      "eventLoopUtilization": 1
+    },
+    {
+      "name": "HS256 verify",
+      "iterations": 3000,
+      "durationMs": 767.41,
+      "operationsPerSecond": 3909,
+      "averageMicroseconds": 255.803,
+      "batchP50Microseconds": 228.851,
+      "batchP95Microseconds": 619.486,
+      "cpuMs": 1020,
+      "eventLoopUtilization": 1
+    },
+    {
+      "name": "RS256 verify",
+      "iterations": 500,
+      "durationMs": 989.902,
+      "operationsPerSecond": 505,
+      "averageMicroseconds": 1979.804,
+      "batchP50Microseconds": 2936.31,
+      "batchP95Microseconds": 3504.594,
+      "cpuMs": 610,
+      "eventLoopUtilization": 0.73348
+    },
+    {
+      "name": "A256GCM JWE decrypt",
+      "iterations": 500,
+      "durationMs": 596.707,
+      "operationsPerSecond": 838,
+      "averageMicroseconds": 1193.414,
+      "batchP50Microseconds": 565.809,
+      "batchP95Microseconds": 2959.062,
+      "cpuMs": 540,
+      "eventLoopUtilization": 0.862796
+    }
+  ]
+}

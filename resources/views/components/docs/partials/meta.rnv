@@ -1,0 +1,84 @@
+<!-- resources/views/components/docs/partials/meta.rnv -->
+@props({
+  docsSection: null,
+  docsNode: null,
+  docsShell: null,
+  docsChrome: null,
+  docsBasePath: '/docs/1.x',
+  docsVersion: '1.x',
+  meta: null
+})
+
+@if((docsChrome?.versionMenu?.enabled ?? true) !== false)
+  <div class="dropdown w-100" data-docs-version-menu>
+    <button
+      class="btn btn-label-secondary dropdown-toggle w-100 d-flex align-items-center justify-content-between"
+      type="button"
+      data-bs-toggle="dropdown"
+      aria-expanded="false"
+      data-rn-no-sdspa
+    >
+      <span class="d-flex align-items-center gap-2 min-w-0">
+        <i class="icon-base ti {{ docsChrome?.versionMenu?.icon ?? 'tabler-versions' }}"></i>
+        <span class="text-truncate" data-docs-version-label>
+          {{ docsChrome?.versionMenu?.label ?? 'Version' }} {{ docsVersion ?? docsShell?.version ?? meta?.version ?? '1.x' }}
+        </span>
+      </span>
+    </button>
+
+    <ul class="dropdown-menu w-100">
+      @if(Array.isArray(docsChrome?.versions) && docsChrome.versions.length)
+        @foreach(docsChrome.versions as version)
+          <li>
+            <a
+              class="dropdown-item {{ (version.current ?? false) ? 'active' : '' }}"
+              href="{{ version.href ?? '#' }}"
+              data-docs-version-value="{{ version.value ?? version.label ?? '' }}"
+              @if(version.target) target="{{ version.target }}" @endif
+              @if(version.target === '_blank') rel="noopener noreferrer" @endif
+            >
+              @if(version.icon)
+                <i class="icon-base ti {{ version.icon }} me-2"></i>
+              @endif
+              {{ version.label ?? version.value ?? 'Version' }}
+              @if(version.badge)
+                <span class="badge bg-label-{{ version.badgeTone ?? 'primary' }} ms-auto">{{ version.badge }}</span>
+              @endif
+            </a>
+          </li>
+        @endforeach
+      @else
+        <li><a class="dropdown-item" href="{{ docsSection?.versions?.stable ?? docsBasePath ?? '/docs/1.x' }}" data-docs-version-value="1.x">1.x Stable</a></li>
+        <li><a class="dropdown-item" href="{{ docsSection?.versions?.next ?? '/docs/next' }}" data-docs-version-value="next">Next</a></li>
+      @endif
+
+      @if(docsSection?.changelog ?? docsShell?.changelog ?? docsChrome?.versionMenu?.changelog)
+        <li><hr class="dropdown-divider" /></li>
+        <li>
+          <a class="dropdown-item" href="{{ docsChrome?.versionMenu?.changelog ?? docsSection?.changelog ?? docsShell?.changelog }}">
+            <i class="icon-base ti tabler-history me-2"></i>
+            Changelog
+          </a>
+        </li>
+      @endif
+    </ul>
+  </div>
+@endif
+
+@if(Array.isArray(docsChrome?.metaLinks) && docsChrome.metaLinks.length)
+  <div class="docs-sidebar-meta-links d-grid gap-1 mt-3">
+    @foreach(docsChrome.metaLinks as link)
+      <a
+        class="btn btn-sm btn-text-secondary justify-content-start"
+        href="{{ link.href ?? '#' }}"
+        @if(link.target) target="{{ link.target }}" @endif
+        @if(link.target === '_blank') rel="noopener noreferrer" @endif
+      >
+        @if(link.icon)
+          <i class="icon-base ti {{ link.icon }} me-2"></i>
+        @endif
+        <span class="text-truncate">{{ link.label ?? link.title ?? 'Related' }}</span>
+      </a>
+    @endforeach
+  </div>
+@endif

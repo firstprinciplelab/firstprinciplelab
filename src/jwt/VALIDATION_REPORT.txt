@@ -1,0 +1,460 @@
+
+> rawnode-jwt-enterprise-upgrade@2.0.0 validate
+> npm run check && npm run check:types && npm test && npm run ci:zero-deps
+
+
+> rawnode-jwt-enterprise-upgrade@2.0.0 check
+> node tools/check-source.js
+
+Checked 47 JavaScript files, relative imports, package exports, entrypoints, and zero-dependency contract: OK
+
+> rawnode-jwt-enterprise-upgrade@2.0.0 check:types
+> tsc -p tsconfig.types.json
+
+
+> rawnode-jwt-enterprise-upgrade@2.0.0 test
+> node --test --test-concurrency=1 tests/*.test.js
+
+TAP version 13
+# Subtest: compact JWE dir round-trips authenticated JSON
+ok 1 - compact JWE dir round-trips authenticated JSON
+  ---
+  duration_ms: 8.252233
+  type: 'test'
+  ...
+# Subtest: compact JWE RSA-OAEP-256 round-trips authenticated JSON
+ok 2 - compact JWE RSA-OAEP-256 round-trips authenticated JSON
+  ---
+  duration_ms: 476.689274
+  type: 'test'
+  ...
+# Subtest: compact JWE ECDH-ES round-trips authenticated JSON
+ok 3 - compact JWE ECDH-ES round-trips authenticated JSON
+  ---
+  duration_ms: 8.81743
+  type: 'test'
+  ...
+# Subtest: DPoP binds proof to method, URI, access token, and replay cache
+ok 4 - DPoP binds proof to method, URI, access token, and replay cache
+  ---
+  duration_ms: 8.087666
+  type: 'test'
+  ...
+# Subtest: verification enforces cnf.jkt confirmation-key binding
+ok 5 - verification enforces cnf.jkt confirmation-key binding
+  ---
+  duration_ms: 1.931855
+  type: 'test'
+  ...
+# Subtest: DPoP proof is bound to an access token cnf.jkt claim
+ok 6 - DPoP proof is bound to an access token cnf.jkt claim
+  ---
+  duration_ms: 4.394426
+  type: 'test'
+  ...
+# Subtest: JWE rejects duplicate protected-header members before decryption
+ok 7 - JWE rejects duplicate protected-header members before decryption
+  ---
+  duration_ms: 0.560846
+  type: 'test'
+  ...
+# Subtest: JWE applies plaintext and compact-segment size limits
+ok 8 - JWE applies plaintext and compact-segment size limits
+  ---
+  duration_ms: 1.583712
+  type: 'test'
+  ...
+# Subtest: JWE key unwrap and content authentication failures are indistinguishable
+ok 9 - JWE key unwrap and content authentication failures are indistinguishable
+  ---
+  duration_ms: 386.011086
+  type: 'test'
+  ...
+# Subtest: generateJwtSecret creates an exact 32-byte base64 environment value
+ok 10 - generateJwtSecret creates an exact 32-byte base64 environment value
+  ---
+  duration_ms: 4.308876
+  type: 'test'
+  ...
+# Subtest: generateJwtSecret supports 64 bytes, base64url, and hex
+ok 11 - generateJwtSecret supports 64 bytes, base64url, and hex
+  ---
+  duration_ms: 1.045609
+  type: 'test'
+  ...
+# Subtest: existing HMAC key generation remains compatible and honors encoding
+ok 12 - existing HMAC key generation remains compatible and honors encoding
+  ---
+  duration_ms: 1.135427
+  type: 'test'
+  ...
+# Subtest: persistEnvironmentSecret replaces placeholders atomically and protects real secrets
+ok 13 - persistEnvironmentSecret replaces placeholders atomically and protects real secrets
+  ---
+  duration_ms: 10.785363
+  type: 'test'
+  ...
+# Subtest: JwtSecretGenerateCommand redacts by default and supports value-only reveal
+ok 14 - JwtSecretGenerateCommand redacts by default and supports value-only reveal
+  ---
+  duration_ms: 1.20831
+  type: 'test'
+  ...
+# Subtest: JWT command registry includes jwt:secret:generate
+ok 15 - JWT command registry includes jwt:secret:generate
+  ---
+  duration_ms: 0.361592
+  type: 'test'
+  ...
+# Subtest: RawNode Console parse-to-handle lifecycle generates the requested secret
+ok 16 - RawNode Console parse-to-handle lifecycle generates the requested secret
+  ---
+  duration_ms: 1.277361
+  type: 'test'
+  ...
+# Subtest: RawNode Console JSON mode returns one redacted result without self-printing
+ok 17 - RawNode Console JSON mode returns one redacted result without self-printing
+  ---
+  duration_ms: 0.671489
+  type: 'test'
+  ...
+# Subtest: RawNode Console command persists to an env file without revealing the value
+ok 18 - RawNode Console command persists to an env file without revealing the value
+  ---
+  duration_ms: 4.307924
+  type: 'test'
+  ...
+# Subtest: standalone CLI prints an exact env-safe value
+ok 19 - standalone CLI prints an exact env-safe value
+  ---
+  duration_ms: 111.036559
+  type: 'test'
+  ...
+# Subtest: HS256 remains sign/verify compatible
+ok 20 - HS256 remains sign/verify compatible
+  ---
+  duration_ms: 5.145738
+  type: 'test'
+  ...
+# Subtest: HS384 remains sign/verify compatible
+ok 21 - HS384 remains sign/verify compatible
+  ---
+  duration_ms: 0.827258
+  type: 'test'
+  ...
+# Subtest: HS512 remains sign/verify compatible
+ok 22 - HS512 remains sign/verify compatible
+  ---
+  duration_ms: 0.570821
+  type: 'test'
+  ...
+# Subtest: RS256 remains sign/verify compatible
+ok 23 - RS256 remains sign/verify compatible
+  ---
+  duration_ms: 134.590345
+  type: 'test'
+  ...
+# Subtest: RS384 remains sign/verify compatible
+ok 24 - RS384 remains sign/verify compatible
+  ---
+  duration_ms: 316.054043
+  type: 'test'
+  ...
+# Subtest: RS512 remains sign/verify compatible
+ok 25 - RS512 remains sign/verify compatible
+  ---
+  duration_ms: 165.036682
+  type: 'test'
+  ...
+# Subtest: PS256 remains sign/verify compatible
+ok 26 - PS256 remains sign/verify compatible
+  ---
+  duration_ms: 403.493713
+  type: 'test'
+  ...
+# Subtest: PS384 remains sign/verify compatible
+ok 27 - PS384 remains sign/verify compatible
+  ---
+  duration_ms: 274.46954
+  type: 'test'
+  ...
+# Subtest: PS512 remains sign/verify compatible
+ok 28 - PS512 remains sign/verify compatible
+  ---
+  duration_ms: 126.120507
+  type: 'test'
+  ...
+# Subtest: ES256 remains sign/verify compatible
+ok 29 - ES256 remains sign/verify compatible
+  ---
+  duration_ms: 3.56833
+  type: 'test'
+  ...
+# Subtest: ES384 remains sign/verify compatible
+ok 30 - ES384 remains sign/verify compatible
+  ---
+  duration_ms: 5.720935
+  type: 'test'
+  ...
+# Subtest: ES512 remains sign/verify compatible
+ok 31 - ES512 remains sign/verify compatible
+  ---
+  duration_ms: 10.15864
+  type: 'test'
+  ...
+# (node:8826) ExperimentalWarning: The Ed448 Web Crypto API algorithm is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Ed25519 remains sign/verify compatible
+ok 32 - Ed25519 remains sign/verify compatible
+  ---
+  duration_ms: 2.641154
+  type: 'test'
+  ...
+# Subtest: Ed448 remains sign/verify compatible
+ok 33 - Ed448 remains sign/verify compatible
+  ---
+  duration_ms: 3.103696
+  type: 'test'
+  ...
+# Subtest: EdDSA remains sign/verify compatible
+ok 34 - EdDSA remains sign/verify compatible
+  ---
+  duration_ms: 3.474596
+  type: 'test'
+  ...
+# Subtest: complete verification preserves the legacy {header,payload} shape
+ok 35 - complete verification preserves the legacy {header,payload} shape
+  ---
+  duration_ms: 1.11315
+  type: 'test'
+  ...
+# Subtest: verifySafe returns a discriminated result
+ok 36 - verifySafe returns a discriminated result
+  ---
+  duration_ms: 0.347602
+  type: 'test'
+  ...
+# Subtest: public standalone facade retains direct API and enterprise additions
+ok 37 - public standalone facade retains direct API and enterprise additions
+  ---
+  duration_ms: 4.463573
+  type: 'test'
+  ...
+# Subtest: external signer contract signs without exposing private material to the runtime
+ok 38 - external signer contract signs without exposing private material to the runtime
+  ---
+  duration_ms: 0.932433
+  type: 'test'
+  ...
+# Subtest: runtime-backed middleware attaches verified metadata and rejects invalid presented credentials
+ok 39 - runtime-backed middleware attaches verified metadata and rejects invalid presented credentials
+  ---
+  duration_ms: 10.600335
+  type: 'test'
+  ...
+# Subtest: revocation persistence is awaited before success is returned
+ok 40 - revocation persistence is awaited before success is returned
+  ---
+  duration_ms: 16.309418
+  type: 'test'
+  ...
+# Subtest: KeyRing publishes public-only JWKS with an ETag
+ok 41 - KeyRing publishes public-only JWKS with an ETag
+  ---
+  duration_ms: 296.827312
+  type: 'test'
+  ...
+# Subtest: JwtDoctor identifies unsafe production posture and accepts hardened posture
+ok 42 - JwtDoctor identifies unsafe production posture and accepts hardened posture
+  ---
+  duration_ms: 1.569021
+  type: 'test'
+  ...
+# Subtest: JwtServiceProvider preserves legacy bindings while exposing strict runtime services
+ok 43 - JwtServiceProvider preserves legacy bindings while exposing strict runtime services
+  ---
+  duration_ms: 8.497899
+  type: 'test'
+  ...
+# Subtest: refresh-token reuse detection is atomic when cache supports add
+ok 44 - refresh-token reuse detection is atomic when cache supports add
+  ---
+  duration_ms: 0.887857
+  type: 'test'
+  ...
+# Subtest: package export rawnode-jwt-enterprise-upgrade resolves
+ok 45 - package export rawnode-jwt-enterprise-upgrade resolves
+  ---
+  duration_ms: 73.046716
+  type: 'test'
+  ...
+# Subtest: package export rawnode-jwt-enterprise-upgrade/runtime resolves
+ok 46 - package export rawnode-jwt-enterprise-upgrade/runtime resolves
+  ---
+  duration_ms: 1.91531
+  type: 'test'
+  ...
+# Subtest: package export rawnode-jwt-enterprise-upgrade/middleware resolves
+ok 47 - package export rawnode-jwt-enterprise-upgrade/middleware resolves
+  ---
+  duration_ms: 0.349335
+  type: 'test'
+  ...
+# Subtest: package export rawnode-jwt-enterprise-upgrade/jwe resolves
+ok 48 - package export rawnode-jwt-enterprise-upgrade/jwe resolves
+  ---
+  duration_ms: 0.311489
+  type: 'test'
+  ...
+# Subtest: package export rawnode-jwt-enterprise-upgrade/dpop resolves
+ok 49 - package export rawnode-jwt-enterprise-upgrade/dpop resolves
+  ---
+  duration_ms: 0.302536
+  type: 'test'
+  ...
+# Subtest: package export rawnode-jwt-enterprise-upgrade/console resolves
+ok 50 - package export rawnode-jwt-enterprise-upgrade/console resolves
+  ---
+  duration_ms: 4.94348
+  type: 'test'
+  ...
+# Subtest: package export rawnode-jwt-enterprise-upgrade/provider resolves
+ok 51 - package export rawnode-jwt-enterprise-upgrade/provider resolves
+  ---
+  duration_ms: 3.776427
+  type: 'test'
+  ...
+# Subtest: package export rawnode-jwt-enterprise-upgrade/config resolves
+ok 52 - package export rawnode-jwt-enterprise-upgrade/config resolves
+  ---
+  duration_ms: 0.406308
+  type: 'test'
+  ...
+# Subtest: JWKS store verifies rotated keys and negative-caches unknown kids
+ok 53 - JWKS store verifies rotated keys and negative-caches unknown kids
+  ---
+  duration_ms: 167.024608
+  type: 'test'
+  ...
+# Subtest: JWKS store rejects duplicate kid and private material
+ok 54 - JWKS store rejects duplicate kid and private material
+  ---
+  duration_ms: 72.207878
+  type: 'test'
+  ...
+# Subtest: JWKS stale keys survive transient failures but not malformed rotations
+ok 55 - JWKS stale keys survive transient failures but not malformed rotations
+  ---
+  duration_ms: 137.925738
+  type: 'test'
+  ...
+# Subtest: JWKS requires an explicit JSON Content-Type in hardened mode
+ok 56 - JWKS requires an explicit JSON Content-Type in hardened mode
+  ---
+  duration_ms: 277.602426
+  type: 'test'
+  ...
+# Subtest: JWKS honors Retry-After and suppresses repeated refreshes during backoff
+ok 57 - JWKS honors Retry-After and suppresses repeated refreshes during backoff
+  ---
+  duration_ms: 235.482237
+  type: 'test'
+  ...
+# Subtest: closing a JWKS store aborts an in-flight request
+ok 58 - closing a JWKS store aborts an in-flight request
+  ---
+  duration_ms: 5.407108
+  type: 'test'
+  ...
+# Subtest: KeyRing signs with primary key and verifies retiring keys
+ok 59 - KeyRing signs with primary key and verifies retiring keys
+  ---
+  duration_ms: 14.767148
+  type: 'test'
+  ...
+# Subtest: fluent token and verifier builders compose policy and claims
+ok 60 - fluent token and verifier builders compose policy and claims
+  ---
+  duration_ms: 1.916663
+  type: 'test'
+  ...
+# Subtest: namespaced revocation and subject-wide revoked-before work
+ok 61 - namespaced revocation and subject-wide revoked-before work
+  ---
+  duration_ms: 5.885608
+  type: 'test'
+  ...
+# Subtest: runtime emits bounded metrics
+ok 62 - runtime emits bounded metrics
+  ---
+  duration_ms: 1.486289
+  type: 'test'
+  ...
+# Subtest: RSA JWK cannot be coerced into an HMAC secret
+ok 63 - RSA JWK cannot be coerced into an HMAC secret
+  ---
+  duration_ms: 52.465564
+  type: 'test'
+  ...
+# Subtest: prototype-chain kid values are never resolved
+ok 64 - prototype-chain kid values are never resolved
+  ---
+  duration_ms: 1.912957
+  type: 'test'
+  ...
+# Subtest: prototype-chain tenant values are never resolved
+ok 65 - prototype-chain tenant values are never resolved
+  ---
+  duration_ms: 0.567656
+  type: 'test'
+  ...
+# Subtest: strict parser rejects non-canonical Base64URL
+ok 66 - strict parser rejects non-canonical Base64URL
+  ---
+  duration_ms: 0.576619
+  type: 'test'
+  ...
+# Subtest: strict parser rejects duplicate protected-header members
+ok 67 - strict parser rejects duplicate protected-header members
+  ---
+  duration_ms: 0.53643
+  type: 'test'
+  ...
+# Subtest: production profile enforces exact exp boundary
+ok 68 - production profile enforces exact exp boundary
+  ---
+  duration_ms: 1.824206
+  type: 'test'
+  ...
+# Subtest: production profile rejects weak HMAC secrets
+ok 69 - production profile rejects weak HMAC secrets
+  ---
+  duration_ms: 0.620984
+  type: 'test'
+  ...
+# Subtest: production profile requires an algorithm allow-list or key-bound algorithm
+ok 70 - production profile requires an algorithm allow-list or key-bound algorithm
+  ---
+  duration_ms: 0.663617
+  type: 'test'
+  ...
+# Subtest: optional production middleware ignores missing credentials but rejects presented invalid credentials
+ok 71 - optional production middleware ignores missing credentials but rejects presented invalid credentials
+  ---
+  duration_ms: 1.122654
+  type: 'test'
+  ...
+1..71
+# tests 71
+# suites 0
+# pass 71
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4816.744648
+
+> rawnode-jwt-enterprise-upgrade@2.0.0 ci:zero-deps
+> node -e "const p=require('./package.json');const bad=['dependencies','optionalDependencies','peerDependencies'].filter(k=>p[k]&&Object.keys(p[k]).length);if(bad.length){console.error('Zero-dependency violation:',bad);process.exit(2)}console.log('Zero-dependency contract: OK')"
+
+Zero-dependency contract: OK

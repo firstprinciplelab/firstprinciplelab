@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "package": "RawNode Live Markdown RNV compiler hotfix",
+  "version": "5.1.2",
+  "installedAt": "2026-08-02T03:38:47.020Z",
+  "root": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org",
+  "backupRoot": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org/.rawnode/backups/live-markdown-rnv-hotfix/2026-08-02T03-38-47-018Z",
+  "replaced": [
+    {
+      "path": "src/view/compiler/lexer2.js",
+      "mode": 420,
+      "sha256": "d5433e1aadce857c382015ab6f46d2810a4c6c1d04c2cb3c18e47ef3dafb0c53",
+      "installedSha256": "03e4290ac7da99b01312983e652383a682a85a11259cea1e83b1376629f00cd6"
+    },
+    {
+      "path": "resources/views/live/markdown-counter.md",
+      "mode": 420,
+      "sha256": "08ea6d533f0f982b1165217478a81dfb3b52e206ca558c4eef1874934de276cd",
+      "installedSha256": "0ef277f5955f2f4d4214c7a8560383023b01e0269f4ef5ae820682ee8bf0d937"
+    },
+    {
+      "path": "resources/views/live/markdown-contact-form.md",
+      "mode": 420,
+      "sha256": "a73dc76081f01a56afd2c95d38c63d8de2847ceba1ca68db4b9ee9d66f80669f",
+      "installedSha256": "aaf9f7409f7d26b9f16c6685e6146c60ea82a1610e8fb4d4c4507f2206ac1beb"
+    },
+    {
+      "path": "resources/views/live/docs-search.md",
+      "mode": 420,
+      "sha256": "8c09633177e0b4a47bae5f7ac725e7f1fd1553a021c13378252d8b85ce9539dd",
+      "installedSha256": "d0e57b9841ee45ebdd1b2852b94e2921dc97facff690726dc0fd0e5dfd49db88"
+    },
+    {
+      "path": "src/view/compiler/ir/expr.js",
+      "mode": 420,
+      "sha256": "9a7060cf74170194b73bb496e9a66f85f2e6e3b087607ae2273d655daf0ca386",
+      "installedSha256": "1ecf5379b1f8ea617a18f4542122ac93348cb06ca5c8d8bd81dcd555f7d76954"
+    }
+  ],
+  "created": [
+    {
+      "path": "tests/live-markdown/rnv-directive-spacing-regression.test.js",
+      "mode": 420,
+      "installedSha256": "5ce9c58920f85cb4a4a3b859331aeca84133ee5294d95d69715f071673e16a38"
+    }
+  ],
+  "validation": {
+    "syntaxFiles": 3,
+    "testFile": "tests/live-markdown/rnv-directive-spacing-regression.test.js",
+    "testOutput": "TAP version 13\n# Subtest: IR directives accept Blade-style whitespace before argument lists\nok 1 - IR directives accept Blade-style whitespace before argument lists\n  ---\n  duration_ms: 3.339209\n  type: 'test'\n  ...\n# Subtest: foreach ternaries scope both branches and preserve loop locals\nok 2 - foreach ternaries scope both branches and preserve loop locals\n  ---\n  duration_ms: 1.385815\n  type: 'test'\n  ...\n# Subtest: boolean attributes keep separators around dynamic attributes and tag closers\nok 3 - boolean attributes keep separators around dynamic attributes and tag closers\n  ---\n  duration_ms: 1.046627\n  type: 'test'\n  ...\n# Subtest: object literal keys remain unscoped while ternary values are scoped\nok 4 - object literal keys remain unscoped while ternary values are scoped\n  ---\n  duration_ms: 0.557357\n  type: 'test'\n  ...\n# Subtest: the exact Counter, Contact, Search, and nested controls compile and render\nok 5 - the exact Counter, Contact, Search, and nested controls compile and render\n  ---\n  duration_ms: 8.198317\n  type: 'test'\n  ...\n# Subtest: Markdown examples inherit render context instead of serializing objects into directive attributes\nok 6 - Markdown examples inherit render context instead of serializing objects into directive attributes\n  ---\n  duration_ms: 1.83885\n  type: 'test'\n  ...\n1..6\n# tests 6\n# suites 0\n# pass 6\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 111.402931\n"
+  }
+}

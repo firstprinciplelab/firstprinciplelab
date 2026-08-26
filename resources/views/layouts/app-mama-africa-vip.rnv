@@ -1,0 +1,302 @@
+<!doctype html>
+
+<html
+  lang="{{ lang ?? 'en' }}"
+  class="layout-navbar-fixed layout-menu-fixed layout-compact rn-sdspa-ready {{ htmlClass ?? '' }}"
+  dir="{{ dir ?? 'ltr' }}"
+  data-skin="{{ skin ?? 'default' }}"
+  data-bs-theme="{{ theme ?? 'dark' }}"
+  data-assets-path="{{ assetsPath ?? '../../assets/' }}"
+  data-template="{{ template ?? 'vertical-menu-template-dark' }}"
+  data-rn-layout-key="vuexy.vertical.dark"
+  data-rn-sdspa="enabled"
+  data-rn-sdspa-target="#app"
+  data-rn-sdspa-layout-target="#rn-layout">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+    <meta name="robots" content="{{ robots ?? 'noindex, nofollow' }}" />
+    <meta name="csrf-token" content="{{ csrfToken ?? csrf ?? '' }}" data-rn-head />
+    <title>@yield('title', title ?? 'Dashboard') | {{ appName ?? 'Mama Africa VIP' }}</title>
+
+    <meta name="description" content="{{ description ?? 'Mama Africa VIP admin dashboard powered by RawNode SDSPA.' }}" data-rn-head />
+    <meta name="application-name" content="{{ appName ?? 'Mama Africa VIP' }}" />
+    <meta name="theme-color" content="{{ themeColor ?? '#161d31' }}" data-rn-head data-rn-spa-head />
+    <meta name="rn-sdspa-target" content="#app" />
+    <meta name="rn-sdspa-layout-target" content="#rn-layout" />
+    <meta name="rn-template" content="vuexy.vertical.dark" />
+    @yield('meta')
+    @stack('meta')
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{{asset('img/favicon/favicon.ico')}}" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&ampdisplay=swap"
+      rel="stylesheet" />
+
+    <link rel="stylesheet" href="{{asset('vendor/fonts/iconify-icons.css')}}" />
+
+    <script src="{{asset('vendor/libs/@algolia/autocomplete-js.js')}}" data-rn-core></script>
+
+    <!-- Core CSS -->
+    <!-- build:css assets/vendor/css/theme.css -->
+    <link rel="stylesheet" href="{{asset('vendor/libs/node-waves/node-waves.css')}}" />
+    <link rel="stylesheet" href="{{asset('vendor/libs/pickr/pickr-themes.css')}}" />
+    <link rel="stylesheet" href="{{asset('vendor/css/core.css')}}" />
+    <link rel="stylesheet" href="{{asset('css/demo.css')}}" />
+
+    <!-- Base vendor CSS from the true Vuexy shell -->
+    <link rel="stylesheet" href="{{asset('vendor/libs/perfect-scrollbar/perfect-scrollbar.css')}}" />
+    <link rel="stylesheet" href="{{asset('vendor/fonts/flag-icons.css')}}" />
+
+
+    <!-- endbuild -->
+
+    <!-- Route/page vendor CSS -->
+    @yield('vendorstyle')
+    @stack('vendorstyle')
+
+    <!-- Backward-compatible Vuexy/Laravel section name used by some pages. -->
+    @yield('buildstyle')
+    @stack('buildstyle')
+
+    <!-- Route/page CSS -->
+    @yield('pagestyle')
+    @stack('pagestyle')
+    @stack('head')
+    {!! head ?? '' !!}
+
+    <!-- RawNode SDSPA shell helpers -->
+    <link rel="stylesheet" href="{{asset('css/rawnode-sdspa-shell.css')}}" data-rn-core />
+
+    <!-- Helpers -->
+    <script src="{{asset('vendor/js/helpers.js')}}" data-rn-core></script>
+    <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
+
+    <!--? Template customizer: To hide customizer set displayCustomizer value false in config.js. -->
+    <script src="{{asset('vendor/js/template-customizer.js')}}" data-rn-core></script>
+
+    <!--? Config: Mandatory theme config file contains global vars & default theme options. -->
+    <script src="{{asset('js/config.js')}}" data-rn-core></script>
+  </head>
+
+  <body class="{{ bodyClass ?? '' }}" data-rn-sdspa-body data-rn-vuexy-shell="vertical-menu-template-dark">
+    <a class="rn-skip-link" href="#app">Skip to content</a>
+    <div id="rn-sdspa-progress" class="rn-sdspa-progress" aria-hidden="true"><span></span></div>
+    <div id="rn-sdspa-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Layout wrapper -->
+    <div
+      id="rn-layout"
+      class="layout-wrapper layout-content-navbar"
+      data-rn-layout="vuexy.vertical.dark"
+      data-rn-sdspa-shell
+      data-rn-sdspa-region="layout">
+      <div class="layout-container">
+        <!-- Menu -->
+        <aside id="layout-menu" class="layout-menu menu-vertical menu" data-rn-sdspa-region="sidebar" aria-label="Primary navigation">
+          <div class="app-brand demo ">
+            <a href="/admin/dashboard" class="app-brand-link" aria-label="Mama Africa VIP dashboard">
+              <span class="app-brand-logo demo">
+                <span class="text-primary">
+                 @include('partials.logos.sidebar-nav')
+                </span>
+              </span>
+              <span class="app-brand-text demo menu-text fw-bold ms-3">{{ brandName ?? 'Mama Africa' }}</span>
+            </a>
+
+            <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto" data-rn-no-sdspa aria-label="Toggle navigation menu">
+              <i class="icon-base ti menu-toggle-icon d-none d-xl-block"></i>
+              <i class="icon-base ti tabler-x d-block d-xl-none"></i>
+            </a>
+          </div>
+
+          <div class="menu-inner-shadow"></div>
+
+          @include('partials.sidebar-nav')
+        </aside>
+
+        <div class="menu-mobile-toggler d-xl-none rounded-1">
+          <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large text-bg-secondary p-2 rounded-1" data-rn-no-sdspa aria-label="Open navigation menu">
+            <i class="ti tabler-menu icon-base"></i>
+            <i class="ti tabler-chevron-right icon-base"></i>
+          </a>
+        </div>
+        <!-- / Menu -->
+
+        <!-- Layout container -->
+        <div class="layout-page">
+          <!-- Navbar -->
+          @include('partials.navbar')
+          <!-- / Navbar -->
+
+          <!-- Content wrapper -->
+          <div class="content-wrapper">
+            <!-- Content -->
+            <main
+              id="app"
+              class="container-xxl flex-grow-1 container-p-y"
+              data-rn-sdspa-target
+              data-rn-sdspa-region="content"
+              role="main"
+              tabindex="-1"
+              aria-live="polite"
+              aria-busy="false">
+              @yield('content')
+              {!! $slot ?? slot ?? '' !!}
+            </main>
+            <!-- / Content -->
+
+            <!-- Footer -->
+            <footer class="content-footer footer bg-footer-theme" data-rn-sdspa-region="footer">
+              <div class="container-xxl">
+                <div
+                  class="footer-container d-flex align-items-center justify-content-between py-4 flex-md-row flex-column">
+                  <div class="text-body">
+                    &#169; {{ new Date().getFullYear() }}, made with ❤️ by
+                    <a href="https://firstprinciplelab.com" target="_blank" rel="noopener noreferrer" class="footer-link">First Principle Lab LLC</a>
+                    <span class="d-none d-sm-inline">| Salt Lake City, Utah, USA</span>
+                  </div>
+                  <div class="d-none d-lg-inline-block">
+                    @yield('footerlinks')
+                    @stack('footerlinks')
+                  </div>
+                </div>
+              </div>
+            </footer>
+            <!-- / Footer -->
+
+            <div class="content-backdrop fade"></div>
+          </div>
+          <!-- Content wrapper -->
+        </div>
+        <!-- / Layout page -->
+      </div>
+
+      <!-- Overlay -->
+      <div class="layout-overlay layout-menu-toggle"></div>
+
+      <!-- Drag Target Area To SlideIn Menu On Small Screens -->
+      <div class="drag-target"></div>
+    </div>
+    <!-- / Layout wrapper -->
+
+    <!-- Core JS -->
+    <!-- build:js assets/vendor/js/theme.js -->
+    <script src="{{asset('vendor/libs/jquery/jquery.js')}}" data-rn-core></script>
+    <script src="{{asset('vendor/libs/popper/popper.js')}}" data-rn-core></script>
+    <script src="{{asset('vendor/js/bootstrap.js')}}" data-rn-core></script>
+    <script src="{{asset('vendor/libs/node-waves/node-waves.js')}}" data-rn-core></script>
+    <script src="{{asset('vendor/libs/pickr/pickr.js')}}" data-rn-core></script>
+    <script src="{{asset('vendor/libs/perfect-scrollbar/perfect-scrollbar.js')}}" data-rn-core></script>
+    <script src="{{asset('vendor/libs/hammer/hammer.js')}}" data-rn-core></script>
+    <script src="{{asset('vendor/libs/i18n/i18n.js')}}" data-rn-core></script>
+    <script src="{{asset('vendor/js/menu.js')}}" data-rn-core></script>
+    <!-- endbuild -->
+
+    <!-- Route/page vendor JS -->
+    @yield('vendorscript')
+    @stack('vendorscript')
+
+    <!-- Backward-compatible Vuexy/Laravel section name used by some pages. -->
+    @yield('buildscript')
+    @stack('buildscript')
+
+    <!-- Main JS -->
+    <script src="{{asset('js/main.js')}}" data-rn-core></script>
+    <script src="{{asset('js/sidebar-active.js')}}" type="module" data-rn-core></script>
+
+    <script type="application/json" id="rn-runtime-config">
+      {
+        "app": {
+          "name": "{{ appName ?? 'Mama Africa VIP' }}",
+          "shell": "vuexy.vertical.dark",
+          "env": "{{ appEnv ?? 'development' }}"
+        },
+        "sdspa": {
+          "enabled": true,
+          "target": "#app",
+          "layoutTarget": "#rn-layout",
+          "morph": true,
+          "preserveScroll": true,
+          "titleStrategy": "server",
+          "fallbackReload": true,
+          "debug": false,
+          "head": {
+            "enabled": true,
+            "attr": "data-rn-head",
+            "manageAttr": "data-rn-spa-head",
+            "allowInlineScripts": false
+          },
+          "navigation": {
+            "sameOrigin": true,
+            "interceptLinks": true,
+            "interceptForms": true,
+            "timeoutMs": 30000,
+            "allowedPrefixes": ["/"],
+            "deny": ["/admin/impersonate", "/logout"]
+          },
+          "history": {
+            "enabled": true,
+            "restoreOnPop": true
+          },
+          "scroll": {
+            "restore": true,
+            "topOnNavigate": true
+          },
+          "assets": {
+            "enabled": true,
+            "autoStyles": true,
+            "autoScripts": true,
+            "waitForStyles": false,
+            "reloadScripts": true,
+            "instantDomReady": true,
+            "failFast": false,
+            "replayEvents": ["rawnode:page:load", "rawnode:sdspa:page:load"]
+          },
+          "client": {
+            "autoStart": true
+          }
+        },
+        "live": {
+          "path": "/",
+          "authMode": "cookie",
+          "debug": false,
+          "spa": {
+            "enabled": false
+          },
+          "protocol": {
+            "version": 2,
+            "envelope": false
+          },
+          "diagnostics": {
+            "enabled": true,
+            "maxEvents": 256,
+            "emitPerformanceMarks": false
+          }
+        },
+        "vuexy": {
+          "activeMenuSelector": "#layout-menu .menu-link[href]",
+          "appTarget": "#app",
+          "progressTarget": "#rn-sdspa-progress",
+          "announcerTarget": "#rn-sdspa-announcer"
+        }
+      }
+    </script>
+    <script type="module" src="{{asset('js/rawnode-vuexy-sdspa.js')}}" data-rn-core></script>
+    <script type="module" src="{{asset('js/rawnode-sdspa.js')}}" data-rn-core></script>
+    <script type="module" src="{{asset('js/rawnode-reactive.js')}}" data-rn-core></script>
+    <script type="module" src="{{asset('js/live.js')}}" data-rn-core></script>
+    @stack('scripts')
+
+    <!-- Route/page JS -->
+    @yield('pagescript')
+    @stack('pagescript')
+  </body>
+</html>

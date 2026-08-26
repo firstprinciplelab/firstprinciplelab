@@ -1,0 +1,16 @@
+<!-- resources/views/sdspa/pages/my-first-page.rnv -->
+
+<article
+  class="rn-sdspa-page"
+  data-sdspa-page="my-first-page"
+>
+  <header class="rn-sdspa-page__header">
+    <h1>
+      {{ title || 'MyFirstPage' }}
+    </h1>
+  </header>
+
+  <section class="rn-sdspa-page__content">
+    {{ content || '' }}
+  </section>
+</article>

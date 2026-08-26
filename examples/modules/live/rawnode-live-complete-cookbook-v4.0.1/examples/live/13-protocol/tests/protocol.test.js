@@ -1,0 +1,4 @@
+'use strict';
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { LIVE_PROTOCOL_VERSION,LIVE_DELIVERY_STATE,LIVE_PACKET,encodeLivePacket,normalizeLivePacket,negotiateLiveProtocol } from '#live';
+test('protocol v3 negotiates capabilities and preserves tuple compatibility',()=>{ const n=negotiateLiveProtocol({supportedVersions:[3,2],capabilities:['delivery-states','resume']},{supportedVersions:[3,2,1],capabilities:['delivery-states','resume','action-batching']}); assert.equal(n.protocolVersion,3); assert.deepEqual(n.capabilities,['delivery-states','resume']); const packet=encodeLivePacket(LIVE_PACKET.ACK,{status:LIVE_DELIVERY_STATE.ACCEPTED}); assert.equal(normalizeLivePacket(packet).type,'ack'); assert.equal(normalizeLivePacket(['live_action',{action:'increment'}]).type,'live_action'); });

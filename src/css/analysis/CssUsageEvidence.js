@@ -1,0 +1,7 @@
+'use strict';
+function addTokens(value,set){for(const token of String(value||'').split(/\s+/))if(token)set.add(token);}
+export class CssUsageEvidence{
+ build(input={}){const classes=new Set(input.classes||[]),ids=new Set(input.ids||[]),tags=new Set((input.tags||[]).map((v)=>String(v).toLowerCase())),selectors=new Set(input.selectors||[]);for(const html of input.html||[]){const text=String(html||'');for(const match of text.matchAll(/\bclass\s*=\s*["']([^"']*)["']/gi))addTokens(match[1],classes);for(const match of text.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi))ids.add(match[1]);for(const match of text.matchAll(/<([a-z][a-z0-9-]*)\b/gi))tags.add(match[1].toLowerCase());}for(const manifest of input.manifests||[])walk(manifest,(key,value)=>{if(typeof value!=='string')return;if(/class(?:Name|es)?$/i.test(key))addTokens(value,classes);else if(/^id$/i.test(key))ids.add(value);else if(/selector/i.test(key))selectors.add(value);});return Object.freeze({classes:Object.freeze([...classes]),ids:Object.freeze([...ids]),tags:Object.freeze([...tags]),selectors:Object.freeze([...selectors]),dynamicPatterns:Object.freeze([...(input.dynamicPatterns||[])])});}
+}
+function walk(value,visit,key=''){if(Array.isArray(value)){for(const item of value)walk(item,visit,key);return;}if(!value||typeof value!=='object'){visit(key,value);return;}for(const [childKey,child]of Object.entries(value))walk(child,visit,childKey);}
+export default CssUsageEvidence;

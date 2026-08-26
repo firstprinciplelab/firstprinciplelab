@@ -1,0 +1,1 @@
+'use strict';export class RouteInspector{constructor(runtime){this.runtime=runtime;}all(options={}){return this.runtime?.router?.list?.(options)||this.runtime?.manifest?.list?.(options)||[];}show(name){return this.runtime?.inspect?.(name)||null;}}export default RouteInspector;

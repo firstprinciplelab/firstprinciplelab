@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-07-27",
+  "currentCacheRegression": {
+    "tests": 57,
+    "pass": 57,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "frameworkOverlay": {
+    "tests": 10,
+    "pass": 10,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "environmentProfiles": {
+    "ok": true,
+    "development": {
+      "state": "ready",
+      "profile": "enterprise",
+      "readiness": {
+        "ok": true,
+        "failures": []
+      },
+      "commands": 18
+    },
+    "production": {
+      "state": "ready",
+      "profile": "production",
+      "readiness": {
+        "ok": true,
+        "failures": []
+      },
+      "commands": 18
+    }
+  },
+  "currentEnvCompatibility": {
+    "state": "ready",
+    "profile": "compat",
+    "readinessOk": true,
+    "commands": 18
+  },
+  "sourcePolicy": {
+    "imports": [
+      "node:perf_hooks",
+      "#cache"
+    ],
+    "unexpectedExternalImports": [],
+    "usesSyncFs": false,
+    "containsNpmPackageImport": false,
+    "providerBytes": 83541,
+    "providerLines": 1948,
+    "testFiles": [
+      "cache-service-provider-config.test.js",
+      "cache-service-provider-enterprise.test.js",
+      "cache-service-provider-foundation.test.js"
+    ],
+    "ok": true
+  },
+  "ok": true
+}

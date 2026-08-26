@@ -1,0 +1,2 @@
+export { BrowserEventFabric, createBrowserEventFabric, BrowserEventDispatcher, BrowserRuntimeAdapter, WebEventCrypto, DomEventTargetAdapter, BrowserLifecycleAdapter, BrowserIntegrationManager, LiveEventsBridge, SdspaEventsBridge, ReactiveEventsBridge, ViewEventsBridge, BroadcastChannelEventTransport, MessagePortEventTransport, DomCustomEventTransport, BrowserWebSocketEventTransport, ServiceWorkerEventTransport, LiveEventTransport } from './index.js';
+export { BrowserEventFabric as default } from './index.js';

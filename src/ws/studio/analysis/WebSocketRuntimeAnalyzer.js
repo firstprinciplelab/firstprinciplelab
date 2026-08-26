@@ -1,0 +1,4 @@
+'use strict';
+import { projectDiagnostic } from '../support/index.js';
+export class WebSocketRuntimeAnalyzer { constructor(runtime=null){this.runtime=runtime;} analyze(){if(!this.runtime)return{available:false,issues:[{code:'WS_RUNTIME_UNAVAILABLE',severity:'warning',message:'WebSocket runtime manager is unavailable.'}]};const engine=this.runtime.peekEngine?.()||this.runtime.currentEngine?.()||null;let health=null,snapshot=null;try{health=this.runtime.health?.();}catch(error){health={error:error?.message||String(error)};}try{snapshot=this.runtime.snapshot?.({includeSettings:false});}catch(error){snapshot={error:error?.message||String(error)};}return{available:true,state:this.runtime.state,engineCreated:Boolean(engine),generation:this.runtime.engineGeneration?.()||0,health:projectDiagnostic(health),snapshot:projectDiagnostic(snapshot),issues:[]};} }
+export default WebSocketRuntimeAnalyzer;

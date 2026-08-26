@@ -1,0 +1,45 @@
+<!-- resources/views/chat/partials/messages.rnv -->
+<section class="rn-chat-timeline-shell" aria-label="Message timeline">
+  <div class="rn-chat-reconnect-banner" data-chat-reconnect-banner hidden role="status">
+    Reconnecting to RawNode Unified… pending messages remain in the durable browser outbox.
+  </div>
+
+  <div
+    class="rn-chat-status-banner"
+    data-chat-status-banner
+    data-level="info"
+    role="status"
+    aria-live="polite"
+    hidden
+  >
+    <strong data-chat-status-title>RawNode Chat</strong>
+    <span data-chat-status-message></span>
+  </div>
+
+  <button
+    class="btn btn-sm btn-outline-secondary rn-chat-history-button"
+    type="button"
+    data-chat-action="load-history"
+    hidden
+  >
+    Load older messages
+  </button>
+
+  <div class="rn-chat-history-loading" data-chat-history-loading hidden role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    Loading message history…
+  </div>
+
+  <div id="rn-chat-message-list" class="rn-chat-message-list" aria-live="polite" aria-relevant="additions text">
+    <div class="rn-chat-skeleton" data-chat-skeleton>
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <div class="rn-chat-empty" data-chat-empty hidden>
+    <strong>No messages yet</strong>
+    <span>Start the conversation in this room.</span>
+  </div>
+
+  <div class="rn-chat-typing" data-chat-typing aria-live="polite"></div>
+</section>

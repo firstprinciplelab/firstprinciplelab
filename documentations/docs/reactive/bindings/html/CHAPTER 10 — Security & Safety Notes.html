@@ -1,0 +1,454 @@
+<div class="category-info helper pt0" id="chapter-10-security-safety-notes">
+  <h3 class="category-title">
+    <strong>CHAPTER 10 — Security &amp; Safety Notes</strong>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-10-security-safety-notes">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+  <h4 class="category-description">
+    <em>(Production-Grade, Enterprise-Level Documentation)</em>
+  </h4>
+</div>
+
+<hr>
+
+<div class="category-info" id="security-posture">
+  <h3 class="category-title">
+    1. Security Posture of <code>bindings.js</code>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#security-posture">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">
+    <code>bindings.js</code> is a <strong>DOM mutation layer</strong>: it takes values (usually from signals/getters)
+    and <strong>writes them into the live DOM</strong> via properties, attributes, classList, styles, dataset,
+    and ARIA attributes. ✓ Confirmed.
+  </p>
+
+  <p class="category-content">
+    Because it is intentionally <strong>zero-dependency</strong> and “build-free,” it also intentionally
+    <strong>does not ship an HTML/URL sanitizer</strong> and does not attempt to guess “safe” vs “unsafe” content.
+    In security terms, that means:
+  </p>
+
+  <ul class="category-content">
+    <li>✓ Confirmed: <code>text()</code> writes via <code>textContent</code> (safe against HTML injection).</li>
+    <li>✓ Confirmed: <code>bind()</code> <em>by default</em> prefers <strong>property assignment</strong> if the property exists.</li>
+    <li>✓ Confirmed: <code>attr()</code> performs <code>setAttribute()</code> with <strong>no validation</strong> of name/value.</li>
+    <li>✓ Confirmed: <code>styleMap()</code> can set <code>style.cssText</code> when given a string.</li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description">
+      <code>bindings.js</code> will happily bind user-controlled data into sensitive DOM sinks
+      (<code>innerHTML</code>, <code>onclick</code>, <code>href</code>, <code>src</code>, …) if you ask it to.
+      This is by design. <strong>Your application must enforce the safety boundary.</strong>
+    </p>
+  </div>
+</div>
+
+<div class="category-info" id="attack-surface-map">
+  <h3 class="category-title">
+    2. Attack Surface Map
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#attack-surface-map">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Binding / Sink</th>
+          <th>How it writes</th>
+          <th>Risk level</th>
+          <th>Why it matters</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>text()</code> / <code>bind(...,"text")</code></td>
+          <td><code>node.textContent</code></td>
+          <td><strong>Low</strong></td>
+          <td>Strings inserted as text, not HTML. ✓ Confirmed.</td>
+        </tr>
+        <tr>
+          <td><code>attr()</code> / <code>bind(...,"attr:*")</code></td>
+          <td><code>setAttribute()</code></td>
+          <td><strong>High</strong></td>
+          <td>Can set event handlers (<code>on*</code>), URLs, loaders (<code>src</code>), SVG refs. ✓ Confirmed.</td>
+        </tr>
+        <tr>
+          <td>Default <code>bind(...)</code></td>
+          <td><code>el[key] = v</code> else <code>setAttribute</code></td>
+          <td><strong>High</strong></td>
+          <td>Keys like <code>innerHTML</code>, <code>srcdoc</code>, <code>outerHTML</code> are dangerous sinks. ✓ Confirmed.</td>
+        </tr>
+        <tr>
+          <td><code>styleMap()</code></td>
+          <td><code>cssText</code> or per-property set</td>
+          <td><strong>Medium–High</strong></td>
+          <td>CSS can load URLs, override styles, or impact layout. ✓ Confirmed.</td>
+        </tr>
+        <tr>
+          <td><code>classMap()</code></td>
+          <td><code>classList.add/remove</code></td>
+          <td>Low</td>
+          <td>Mostly safe; main risk is DoS-level churn. ✓ Confirmed.</td>
+        </tr>
+        <tr>
+          <td><code>dataset()</code></td>
+          <td><code>dataset[k] = ...</code></td>
+          <td>Low–Medium</td>
+          <td>Consumed by app logic; avoid putting secrets here. ✓ Confirmed.</td>
+        </tr>
+        <tr>
+          <td><code>aria()</code></td>
+          <td><code>setAttribute("aria-*")</code></td>
+          <td>Low</td>
+          <td>Accessibility metadata; avoid sensitive data. ✓ Confirmed.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="category-info" id="xss-footguns">
+  <h3 class="category-title">
+    3. The Two Big XSS Footguns
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#xss-footguns">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="category-subsection" id="binding-innerHTML">
+    <h4 class="category-description">3.1 Binding to <code>innerHTML</code> / <code>outerHTML</code> via default <code>bind()</code></h4>
+
+    <div class="code-highlight">
+      <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { bind } from "./bindings.js";
+
+const el = document.querySelector("#box");
+
+// ❌ UNSAFE if userHtml() is not sanitized
+bind(el, "innerHTML", () =&gt; userHtml());</code></pre>
+    </div>
+
+    <p class="category-content">✓ Confirmed: <code>bind()</code> prefers property assignment (<code>el.innerHTML</code>) when key exists.</p>
+
+    <div class="note js-note">
+      <h4 class="note-title">Warning</h4>
+      <p class="note-description"><code>bindings.js</code> does not sanitize HTML.  
+      If you bind HTML, <strong>you</strong> must guarantee safety.</p>
+    </div>
+  </div>
+
+  <div class="category-subsection" id="binding-onevents">
+    <h4 class="category-description">3.2 Binding to event-handler attributes (<code>attr:on*</code>)</h4>
+
+    <div class="code-highlight">
+      <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { bind } from "./bindings.js";
+
+const img = document.querySelector("img");
+
+// ❌ UNSAFE: inline event-handlers execute JS
+bind(img, "attr:onerror", () =&gt; "alert('pwned')");</code></pre>
+    </div>
+
+    <p class="category-content">✓ Confirmed: <code>attr()</code> simply calls <code>setAttribute()</code>.</p>
+
+    <div class="note js-note">
+      <h4 class="note-title">Tip</h4>
+      <p class="note-description">Prefer real event listeners via <code>directives.js</code> (<code>r-on</code>) instead of inline handler attributes.</p>
+    </div>
+  </div>
+</div>
+
+<div class="category-info" id="url-navigation-safety">
+  <h3 class="category-title">
+    4. URL &amp; Navigation Safety (<code>href</code>, <code>src</code>, SVG <code>xlink:href</code>)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#url-navigation-safety">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">4.1 Why URLs are special</h4>
+
+  <p class="category-content">
+    Binding URL-bearing attributes can:
+  </p>
+
+  <ul class="category-content">
+    <li>trigger navigation (<code>href</code>)</li>
+    <li>load resources (<code>src</code>)</li>
+    <li>activate JavaScript URLs (`javascript:`)</li>
+  </ul>
+
+  <p class="category-content">
+    <strong>bindings.js does not restrict schemes.</strong>  
+    ✓ Confirmed: <code>attr()</code> simply calls <code>setAttribute()</code>.
+  </p>
+
+  <h4 class="category-description">4.2 SVG/XLink gotcha</h4>
+
+  <p class="category-content">
+    <code>attr()</code> detects namespace prefixes like <code>xlink:*</code> and uses <code>setAttributeNS</code>.  
+    ✓ Confirmed.
+  </p>
+
+  <div class="code-highlight">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { bind } from "./bindings.js";
+
+const use = document.querySelector("use");
+
+// ⚠️ Still a URL sink (SVG/XLink)
+bind(use, "attr:xlink:href", () =&gt; "#icon-check");</code></pre>
+  </div>
+
+  <p class="category-content">URLs in SVG are equally security-relevant as HTML URLs.</p>
+</div>
+
+<div class="category-info" id="hardening-patterns">
+  <h3 class="category-title">
+    5. Hardening Pattern: “Safe Binders” with <code>registerBinder()</code>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#hardening-patterns">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">
+    One of the strongest security techniques in RawNode Reactive is:  
+    <strong>override dangerous keys so unsafe usage becomes impossible by default.</strong>
+  </p>
+
+  <p class="category-content">
+    ✓ Confirmed: <code>bind()</code> checks local binder registry first, and <strong>last registered wins</strong>.
+  </p>
+
+  <h4 class="category-description">5.1 Block <code>innerHTML</code> entirely</h4>
+
+  <div class="code-highlight">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { registerBinder, text } from "./bindings.js";
+
+/**
+ * ❌ Disallow binding to innerHTML by replacing with safe textContent.
+ */
+const unregister = registerBinder("innerHTML", (el, _key, get, opts) =&gt; {
+  return text(el, () =&gt; get(), opts);
+});</code></pre>
+  </div>
+
+  <p class="category-content">Why it works:</p>
+
+  <ul class="category-content">
+    <li><code>bind("innerHTML")</code> now routes to your override.</li>
+    <li><code>text()</code> uses <code>textContent</code>, which is safe against HTML injection.</li>
+  </ul>
+
+  <h4 class="category-description">5.2 Allow HTML only via an explicit “unsafe” binder</h4>
+
+  <p class="category-content">
+    Many enterprise apps require a “loud” or “intentional” opt-in to unsafe sinks:
+  </p>
+
+  <div class="code-highlight">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { registerBinder } from "./bindings.js";
+
+// Block the dangerous key:
+registerBinder("innerHTML", (el) =&gt; {
+  console.warn("[bindings] innerHTML blocked:", el);
+  return () =&gt; {};
+});
+
+// Provide a separate, explicit unsafe binder:
+registerBinder("unsafe:html", (el, _key, get) =&gt; {
+  el.innerHTML = String(get() ?? "");
+  return () =&gt; {};
+});</code></pre>
+  </div>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description">
+      If you want <strong>reactive</strong> unsafe HTML, you must implement your own effect around the value  
+      (because <code>mountReactive()</code> is intentionally private).  
+      Or: sanitize → then call standard <code>bind()</code>.
+    </p>
+  </div>
+</div>
+
+<div class="category-info" id="plugins-observability">
+  <h3 class="category-title">
+    6. Plugins &amp; Observability: Security Implications
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#plugins-observability">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">
+    Plugins receive insight into every binding creation and update:
+  </p>
+
+  <ul class="category-content">
+    <li><code>onBindCreate({el,key})</code> ✓ Confirmed</li>
+    <li><code>onBindUpdate({el,key,next,prev,durationMs})</code> ✓ Confirmed</li>
+    <li><code>onBindError(err)</code> ✓ error object only</li>
+    <li><code>onIdle({ts})</code> ✓ Confirmed</li>
+  </ul>
+
+  <p class="category-content">
+    This gives plugins the ability to:
+  </p>
+
+  <ul class="category-content">
+    <li>observe values bound into DOM</li>
+    <li>log or export sensitive data</li>
+    <li>bypass app-level sanitization</li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description">
+      Treat <strong>all bindings plugins as trusted code</strong>.  
+      They run inside the same closure scope as your application logic.
+    </p>
+  </div>
+
+  <h4 class="category-description">6.1 “Silent failure” as a security concept</h4>
+
+  <p class="category-content">
+    Because scheduled tasks <strong>swallow errors</strong>, you should rely on <code>onBindError</code>  
+    if you need an audit trail of failed DOM updates.
+  </p>
+
+  <div class="code-highlight">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">useBindingsPlugin({
+  onBindError(err) {
+    console.error("[bindings:error]", err);
+  },
+  onBindCreate({ el, key }) {
+    if (key === "innerHTML" || key.startsWith("attr:on")) {
+      console.warn("[bindings] risky sink created:", key, el);
+    }
+  }
+});</code></pre>
+  </div>
+</div>
+
+<div class="category-info" id="ui-dos-risks">
+  <h3 class="category-title">
+    7. “Safety” Includes UI Denial-of-Service (DoS) Risks
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#ui-dos-risks">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">
+    Even if you avoid XSS, you can degrade responsiveness by binding huge or unbounded data.
+  </p>
+
+  <p class="category-content">
+    <code>classMap()</code> is designed for high churn:
+  </p>
+
+  <ul class="category-content">
+    <li>O(n) set-building</li>
+    <li>O(n) diffing</li>
+    <li>chunked removals/additions ✓ Confirmed</li>
+  </ul>
+
+  <p class="category-content">
+    But unbounded class sets can still cause:
+  </p>
+
+  <ul class="category-content">
+    <li>long apply cycles (especially if you increase <code>sliceMs</code>)</li>
+    <li>layout thrash if used with style changes</li>
+    <li>browser memory churn</li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Tip</h4>
+    <p class="note-description">
+      Clamp class lists from untrusted input:
+      <br>• maximum number of classes  
+      <br>• maximum length per class  
+      <br>• enforce allowlists
+    </p>
+  </div>
+
+  <p class="category-content">
+    The same logic applies to <code>styleMap()</code> when using raw <code>cssText</code>.
+  </p>
+</div>
+
+<div class="category-info" id="production-hardening">
+  <h3 class="category-title">
+    8. Recommended Production Hardening Checklist
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#production-hardening">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">8.1 Enforce safe sinks</h4>
+
+  <ul class="category-content">
+    <li>Use <code>text()</code> for user-facing content (safe via <code>textContent</code>).</li>
+    <li>Block unsafe HTML keys via <code>registerBinder()</code>. ✓ Confirmed</li>
+  </ul>
+
+  <h4 class="category-description">8.2 Treat URLs as untrusted</h4>
+
+  <ul class="category-content">
+    <li>Validate or sanitize <code>href</code> / <code>src</code> values</li>
+    <li>Disallow <code>javascript:</code> and unknown schemes</li>
+  </ul>
+
+  <h4 class="category-description">8.3 Use CSP (Content Security Policy)</h4>
+
+  <p class="category-content">
+    CSP provides runtime protection against:
+  </p>
+
+  <ul class="category-content">
+    <li>inline event-handlers</li>
+    <li>unsafe HTML injection</li>
+    <li>unexpected script execution</li>
+  </ul>
+
+  <h4 class="category-description">8.4 Don’t put secrets in the DOM</h4>
+
+  <p class="category-content">
+    Even “safe” sinks like <code>textContent</code> or <code>dataset</code>  
+    are readable by browser extensions, debugging tools, and third-party scripts.
+  </p>
+</div>
+
+<div class="category-info" id="chapter-summary-security">
+  <h3 class="category-title">
+    9. Chapter Summary
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-summary-security">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content"><strong>Security with <code>bindings.js</code> comes down to a single rule:</strong></p>
+
+  <blockquote>
+    <p><strong><code>bindings.js</code> is powerful, but it is not a sanitizer.</strong></p>
+  </blockquote>
+
+  <ul class="category-content">
+    <li><code>text()</code> is safe because it writes via <code>textContent</code>.</li>
+    <li><code>attr()</code> / default <code>bind()</code> will set whatever you give them.</li>
+    <li>You can enforce safety centrally via <code>registerBinder()</code>.</li>
+    <li>Plugins provide visibility, but must be treated as trusted code.</li>
+  </ul>
+</div>

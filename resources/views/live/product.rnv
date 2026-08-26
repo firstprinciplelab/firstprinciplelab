@@ -1,0 +1,15 @@
+<div class="rn-live-component">
+  <h3>Product</h3>
+  <p>TODO: edit this view.</p>
+  <span>Counter: {{ counter }}</span>
+
+  <ul>
+  @foreach(products as product)
+    <li>
+      <strong>{{ product.name }}</strong>
+      <span>{{ product.price }}</span>
+      <small>Stock: {{ product.stock }}</small>
+    </li>
+  @endforeach
+</ul>
+</div>

@@ -1,0 +1,179 @@
+{
+  "name": "validator",
+  "version": "3.0.0",
+  "description": "RawNode zero-dependency universal validation fabric and enterprise Validation Studio",
+  "keywords": [
+    "rawnode",
+    "validator",
+    "validation",
+    "schema",
+    "browser-validation",
+    "realtime-validation",
+    "zero-dependency",
+    "enterprise",
+    "nodejs"
+  ],
+  "homepage": "https://rawnode.org",
+  "license": "MIT",
+  "author": "RawNode",
+  "type": "commonjs",
+  "main": "./index.cjs",
+  "module": "./index.mjs",
+  "browser": "./src/runtime/browser/index.mjs",
+  "types": "./types/index.d.ts",
+  "sideEffects": [
+    "./src/runtime/browser/boot.mjs",
+    "./resources/assets/js/validator/boot.js",
+    "./resources/assets/js/validator/studio/*.js"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "bin": {
+    "validator": "./bin/index.js",
+    "rawnode-validator": "./bin/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "browser": "./src/runtime/browser/index.mjs",
+      "import": "./index.mjs",
+      "require": "./index.cjs"
+    },
+    "./universal": {
+      "types": "./types/universal.d.ts",
+      "import": "./src/universal/index.mjs",
+      "require": "./src/universal.cjs"
+    },
+    "./browser": {
+      "types": "./types/browser.d.ts",
+      "import": "./src/runtime/browser/index.mjs",
+      "default": "./src/runtime/browser/index.mjs"
+    },
+    "./browser/boot": {
+      "types": "./types/browser.d.ts",
+      "import": "./src/runtime/browser/boot.mjs",
+      "default": "./src/runtime/browser/boot.mjs"
+    },
+    "./browser/worker": {
+      "types": "./types/browser.d.ts",
+      "import": "./src/runtime/browser/worker.mjs",
+      "default": "./src/runtime/browser/worker.mjs"
+    },
+    "./studio": {
+      "types": "./types/studio.d.ts",
+      "import": "./src/studio/esm.mjs",
+      "require": "./src/studio/index.js"
+    },
+    "./manifest": {
+      "types": "./types/manifest.d.ts",
+      "import": "./src/manifest/esm.mjs",
+      "require": "./src/manifest/index.js"
+    },
+    "./compatibility": {
+      "types": "./types/compatibility.d.ts",
+      "import": "./src/compatibility/esm.mjs",
+      "require": "./src/compatibility/index.js"
+    },
+    "./transports": {
+      "types": "./types/transports.d.ts",
+      "import": "./src/integrations/esm.mjs",
+      "require": "./src/integrations/index.js"
+    },
+    "./integrations": {
+      "types": "./types/transports.d.ts",
+      "import": "./src/integrations/esm.mjs",
+      "require": "./src/integrations/index.js"
+    },
+    "./http": {
+      "types": "./types/http.d.ts",
+      "import": "./src/enterprise/esm/http.mjs",
+      "require": "./src/enterprise/http.js"
+    },
+    "./testing": {
+      "types": "./types/testing.d.ts",
+      "import": "./src/enterprise/esm/testing.mjs",
+      "require": "./src/enterprise/testing/index.js"
+    },
+    "./provider": {
+      "types": "./types/provider.d.ts",
+      "import": "./src/enterprise/esm/provider.mjs",
+      "require": "./ValidatorServiceProvider.js"
+    },
+    "./config": {
+      "types": "./types/config.d.ts",
+      "import": "./config/validator.mjs",
+      "require": "./config/validator.js"
+    },
+    "./legacy": {
+      "types": "./types/legacy.d.ts",
+      "import": "./legacy.mjs",
+      "require": "./legacy.cjs"
+    },
+    "./assets/validator": "./resources/assets/js/validator/index.js",
+    "./assets/validator/boot": "./resources/assets/js/validator/boot.js",
+    "./assets/validator/studio": "./resources/assets/js/validator/studio/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "config",
+    "docs",
+    "examples",
+    "resources/assets/js/validator",
+    "src/index.js",
+    "src/constants.js",
+    "src/enterprise",
+    "src/universal",
+    "src/universal.cjs",
+    "src/runtime",
+    "src/platform",
+    "src/manifest",
+    "src/compatibility",
+    "src/studio",
+    "src/integrations",
+    "src/submodules/app/index.js",
+    "src/submodules/app/legacy.js",
+    "src/submodules/email-domain/index.js",
+    "src/submodules/email-domain/legacy.js",
+    "src/submodules/email-domain/disposable.json",
+    "src/submodules/helpers",
+    "src/submodules/regex",
+    "src/submodules/rnbson/package.json",
+    "src/submodules/rnbson/lib",
+    "src/submodules/types",
+    "src/submodules/validator/index.js",
+    "types",
+    "index.js",
+    "index.cjs",
+    "index.mjs",
+    "legacy.cjs",
+    "legacy.mjs",
+    "ValidatorServiceProvider.js",
+    "README.md",
+    "CHANGELOG.md",
+    "UPGRADE.md",
+    "COMPATIBILITY.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node tools/run-tests.js",
+    "test:contract": "node tools/run-tests.js tests/compatibility",
+    "test:universal": "node tools/run-tests.js tests/universal tests/browser",
+    "test:security": "node tools/run-tests.js tests/manifest",
+    "test:studio": "node tools/run-tests.js tests/studio",
+    "check": "node tools/sync-browser-assets.js && node tools/check-source.js && node tools/check-exports.js && node tools/check-browser-boundaries.js && node tools/check-zero-deps.js",
+    "check:types": "node tools/check-types.js",
+    "doctor": "node ./bin/index.js doctor --json",
+    "bench": "node ./bin/index.js bench --json",
+    "compatibility": "node ./bin/index.js compatibility --json",
+    "prepack": "npm run check && npm test && npm run check:types",
+    "ci:zero-deps": "node tools/check-zero-deps.js",
+    "bench:suite": "node benchmarks/run.js",
+    "sync:browser-assets": "node tools/sync-browser-assets.js --write",
+    "check:browser-assets": "node tools/sync-browser-assets.js"
+  },
+  "dependencies": {},
+  "optionalDependencies": {},
+  "peerDependencies": {}
+}

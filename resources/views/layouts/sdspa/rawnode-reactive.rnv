@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="{{ locale || 'en' }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="rn-sdspa-layout" content="rawnode-reactive" />
+  <title>{{ title || 'RawnodeReactive' }}</title>
+  @importmap
+  <link rel="stylesheet" href="/assets/css/sdspa/application.css" />
+  <template id="__RAWNODE_SDSPA_HEAD__" data-rn-head>{{{ head || '' }}}</template>
+</head>
+<body>
+  <div id="rn-layout" data-rn-spa-persist data-sdspa-layout="rawnode-reactive">
+    <nav id="sdspa-navigation" data-rn-spa-persist></nav>
+    <main id="app" data-rn-spa-target>{{{ slot || content || '' }}}</main>
+  </div>
+  <script id="__RAWNODE_SDSPA_CONFIG__" type="application/json">{{{ sdspaConfigJson || '{}' }}}</script>
+  <script type="module" src="/assets/js/rawnode-sdspa.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{publicCalendar.name || 'Public Calendar'}} | Mama Africa VIP</title>
+  <link rel="stylesheet" href="{{asset('vendor/css/core.css')}}" />
+  <link rel="stylesheet" href="{{asset('vendor/libs/fullcalendar/fullcalendar.css')}}" />
+  <style>
+    body { min-height: 100vh; background: #141414; color: #f7f7f7; }
+    .public-calendar-shell { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
+    .public-calendar-card { background: #202020; border: 1px solid rgba(255,255,255,.1); border-radius: 1rem; padding: 1.25rem; }
+  </style>
+</head>
+<body>
+  <main class="public-calendar-shell">
+    <header class="mb-4">
+      <div class="text-uppercase text-warning small fw-semibold">Mama Africa VIP</div>
+      <h1 class="h3 mb-1">{{publicCalendar.name || 'Public Calendar'}}</h1>
+      <p class="text-secondary mb-0">{{publicCalendar.description || 'Public events and schedules.'}}</p>
+    </header>
+    <section class="public-calendar-card">
+      <div id="public-calendar"></div>
+    </section>
+  </main>
+  <script src="{{asset('vendor/libs/fullcalendar/fullcalendar.js')}}"></script>
+  <script>
+    (() => {
+      const events = @json(publicCalendarEvents || []);
+      const Calendar = window.Calendar || window.FullCalendar?.Calendar;
+      if (!Calendar) return;
+      const calendar = new Calendar(document.getElementById('public-calendar'), {
+        initialView: 'dayGridMonth',
+        events,
+        navLinks: true,
+        dayMaxEvents: true,
+        headerToolbar: { start: 'prev,next today', center: 'title', end: 'dayGridMonth,timeGridWeek,listMonth' },
+      });
+      calendar.render();
+    })();
+  </script>
+</body>
+</html>

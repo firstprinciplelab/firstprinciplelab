@@ -1,0 +1,63 @@
+--- a/src/sdspa/studio/generation/SdspaGenerator.js	2026-08-07 13:08:25.879748046 +0000
++++ b/src/sdspa/studio/generation/SdspaGenerator.js	2026-08-07 13:36:49.287197231 +0000
+@@ -17,28 +17,46 @@
+   }
+ 
+   files(kind, name, options = {}) {
+-    const ClassName = pascal(name); const key = kebab(name); if (!ClassName) throw new SdspaStudioGenerationError('A safe SDSPA artifact name is required.');
++    const ClassName = pascal(name);
++    const key = kind === 'page'
++      ? kebab(ClassName.replace(/Page$/i, ''))
++      : kebab(name);
++    if (!ClassName || !key) throw new SdspaStudioGenerationError('A safe SDSPA artifact name is required.');
+     const preset = this.presets?.get?.(options.preset || 'blank') || {};
+     const selected = { ...preset, ...options };
+     const files = {};
+     if (kind === 'application' || kind === 'app') {
+-      files[`app/Sdspa/Applications/${ClassName}Application.js`] = T.applicationTemplate(ClassName, selected);
+-      files[`app/Sdspa/Pages/${ClassName}HomePage.js`] = T.pageTemplate(`${ClassName}HomePage`, { ...selected, id: `${key}.home`, path: selected.basePath || `/${key}`, view: `sdspa.pages.${key}-home`, layout: `layouts.sdspa.${key}` });
+-      files[`app/Sdspa/Layouts/${ClassName}Layout.js`] = T.layoutDefinitionTemplate(ClassName, selected);
+-      files[`app/Sdspa/Modules/${ClassName}HomeModule.js`] = T.moduleDefinitionTemplate(`${ClassName}Home`, selected);
+-      files[`resources/assets/js/sdspa/app/modules/${key}-home.js`] = T.browserModuleTemplate(`${ClassName}Home`);
++      const basePath = selected.basePath || `/${key}`;
++      const moduleEnabled = selected.module === true || selected.client === true;
++      files[`app/Sdspa/Applications/${ClassName}Application.js`] = T.applicationTemplate(ClassName, { ...selected, basePath, shell: selected.shell || key });
++      files[`app/Sdspa/Pages/${ClassName}HomePage.js`] = T.pageTemplate(`${ClassName}HomePage`, {
++        ...selected,
++        application: key,
++        path: basePath,
++        view: `sdspa.pages.${key}.index`,
++        module: moduleEnabled,
++        moduleId: `${key}-home`,
++      });
++      files[`app/Sdspa/Layouts/${ClassName}Layout.js`] = T.layoutDefinitionTemplate(ClassName, { ...selected, view: `layouts.sdspa.${key}` });
+       files[`resources/views/layouts/sdspa/${key}.rnv`] = T.layoutViewTemplate(ClassName, selected);
+-      files[`resources/views/sdspa/pages/${key}-home.rnv`] = T.viewTemplate(`${ClassName}Home`);
+-      files[`routes/sdspa/${key}.js`] = T.routeTemplate(`${ClassName}HomePage`, { path: selected.basePath || `/${key}` });
+-      files[`resources/sdspa/stories/applications/${key}/default.js`] = T.storyTemplate(`${ClassName}HomePage`, 'default', { url: selected.basePath || `/${key}` });
+-      files[`tests/Sdspa/Applications/${ClassName}Application.test.js`] = T.testTemplate(`${ClassName}HomePage`);
++      files[`resources/views/sdspa/pages/${key}/index.rnv`] = T.viewTemplate(`${ClassName}Home`);
++      if (moduleEnabled) {
++        files[`app/Sdspa/Modules/${ClassName}HomeModule.js`] = T.moduleDefinitionTemplate(`${ClassName}Home`, selected);
++        files[`resources/assets/js/sdspa/app/modules/${key}-home.js`] = T.browserModuleTemplate(`${ClassName}Home`);
++      }
++      if (selected.route === true) files[`routes/sdspa/${key}.js`] = T.routeTemplate(`${ClassName}HomePage`, { path: basePath, routeName: `${key}.home` });
++      if (selected.story || selected.all) files[`resources/sdspa/stories/applications/${key}/default.js`] = T.storyTemplate(`${ClassName}HomePage`, 'default', { url: basePath });
++      if (selected.test || selected.all) files[`tests/Sdspa/Applications/${ClassName}Application.test.js`] = T.testTemplate(`${ClassName}HomePage`);
+       for (const integration of selected.integrations || []) Object.assign(files, this.files('integration', integration, { runtime: kebab(integration).replace(/-sdspa-integration$/, '') }));
+     } else if (kind === 'page') {
+-      files[`app/Sdspa/Pages/${ClassName}.js`] = T.pageTemplate(ClassName, selected);
++      const moduleEnabled = selected.module === true || selected.client === true;
++      files[`app/Sdspa/Pages/${ClassName}.js`] = T.pageTemplate(ClassName, { ...selected, module: moduleEnabled, moduleId: key });
+       files[`resources/views/sdspa/pages/${key}.${selected.markdown ? 'md' : 'rnv'}`] = T.viewTemplate(ClassName, selected);
+-      files[`app/Sdspa/Modules/${ClassName}Module.js`] = T.moduleDefinitionTemplate(ClassName, selected);
+-      files[`resources/assets/js/sdspa/app/modules/${key}.js`] = T.browserModuleTemplate(ClassName);
+-      if (selected.route !== false) files[`routes/sdspa/${key}.js`] = T.routeTemplate(ClassName, selected);
++      if (moduleEnabled) {
++        files[`app/Sdspa/Modules/${ClassName}Module.js`] = T.moduleDefinitionTemplate(ClassName, selected);
++        files[`resources/assets/js/sdspa/app/modules/${key}.js`] = T.browserModuleTemplate(ClassName);
++      }
++      if (selected.route === true) files[`routes/sdspa/${key}.js`] = T.routeTemplate(ClassName, selected);
+       if (selected.story || selected.all) files[`resources/sdspa/stories/pages/${key}/default.js`] = T.storyTemplate(ClassName, 'default', selected);
+       if (selected.test || selected.all) files[`tests/Sdspa/Pages/${ClassName}.test.js`] = T.testTemplate(ClassName);
+     } else if (kind === 'layout') {

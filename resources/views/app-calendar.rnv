@@ -1,0 +1,518 @@
+@extends('layouts.app')
+
+@section('title')
+Event Calendar
+@endsection
+
+@section('vendorstyle')
+<link rel="stylesheet" href="{{asset('vendor/libs/perfect-scrollbar/perfect-scrollbar.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/fullcalendar/fullcalendar.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/flatpickr/flatpickr.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/select2/select2.css')}}" data-rn-head />
+@endsection
+
+@section('pagestyle')
+<link rel="stylesheet" href="{{asset('vendor/css/pages/app-calendar.css')}}" data-rn-head />
+<style data-rn-head>
+  #calendar-page {
+    --mav-calendar-border: rgba(var(--bs-body-color-rgb), .12);
+    --mav-calendar-surface: rgba(var(--bs-body-color-rgb), .035);
+  }
+
+  #calendar-page .mav-calendar-alert:empty,
+  #calendar-page .mav-calendar-empty:empty { display: none; }
+  #calendar-page .fc-event { cursor: pointer; }
+  #calendar-page .calendar-event-meta { font-size: .8125rem; color: var(--bs-secondary-color); }
+  #calendar-page .mav-calendar-list { max-height: 18rem; overflow: auto; }
+  #calendar-page .mav-calendar-item {
+    border: 1px solid transparent;
+    border-radius: .75rem;
+    padding: .65rem .75rem;
+    transition: background-color .15s ease, border-color .15s ease;
+  }
+  #calendar-page .mav-calendar-item:hover {
+    background: var(--mav-calendar-surface);
+    border-color: var(--mav-calendar-border);
+  }
+  #calendar-page .mav-calendar-dot {
+    width: .65rem;
+    height: .65rem;
+    display: inline-block;
+    border-radius: 50%;
+    flex: 0 0 .65rem;
+  }
+  #calendar-page .mav-scope-card {
+    border: 1px solid var(--mav-calendar-border);
+    border-radius: .75rem;
+    padding: .75rem;
+    background: var(--mav-calendar-surface);
+  }
+  #calendar-page .mav-calendar-toolbar {
+    border-bottom: 1px solid var(--bs-border-color);
+    padding: 1rem 1.25rem;
+  }
+  #calendar-page .mav-event-permissions {
+    border: 1px solid var(--mav-calendar-border);
+    border-radius: .75rem;
+    padding: .8rem;
+    background: var(--mav-calendar-surface);
+  }
+  #calendar-page .mav-activity-item {
+    position: relative;
+    padding-left: 1.35rem;
+    padding-bottom: 1rem;
+  }
+  #calendar-page .mav-activity-item::before {
+    content: '';
+    position: absolute;
+    left: .2rem;
+    top: .35rem;
+    width: .55rem;
+    height: .55rem;
+    border-radius: 50%;
+    background: var(--bs-primary);
+  }
+  #calendar-page .mav-activity-item::after {
+    content: '';
+    position: absolute;
+    left: .45rem;
+    top: .95rem;
+    bottom: 0;
+    width: 1px;
+    background: var(--bs-border-color);
+  }
+  #calendar-page .mav-activity-item:last-child::after { display: none; }
+  #calendar-page .mav-recurrence-weekdays .btn-check + .btn { min-width: 2.5rem; }
+  #calendar-page .select2-container { width: 100% !important; }
+  #calendar-page .fc .fc-toolbar { flex-wrap: wrap; gap: .5rem; }
+  #calendar-page .fc .fc-toolbar-title { font-size: 1.25rem; }
+
+  @media (max-width: 991.98px) {
+    #calendar-page .mav-calendar-toolbar .form-select,
+    #calendar-page .mav-calendar-toolbar .form-control { min-width: 0 !important; }
+  }
+</style>
+@endsection
+
+@section('content')
+<div
+  class="card app-calendar-wrapper"
+  id="calendar-page"
+  data-bootstrap-url="/admin/calendar/bootstrap"
+  data-users-url="/admin/calendar/users"
+  data-events-url="/admin/calendar/events"
+  data-event-store-url="/admin/calendar/events"
+  data-event-show-url="/admin/calendar/events/:id"
+  data-event-update-url="/admin/calendar/events/:id"
+  data-event-delete-url="/admin/calendar/events/:id"
+  data-event-respond-url="/admin/calendar/events/:id/respond"
+  data-event-activity-url="/admin/calendar/events/:id/activity"
+  data-calendars-url="/admin/calendar/calendars"
+  data-calendar-show-url="/admin/calendar/calendars/:id"
+  data-calendar-update-url="/admin/calendar/calendars/:id"
+  data-calendar-delete-url="/admin/calendar/calendars/:id"
+  data-calendar-invite-url="/admin/calendar/calendars/:id/members"
+  data-calendar-members-url="/admin/calendar/calendars/:id/members"
+  data-calendar-member-update-url="/admin/calendar/calendars/:id/members/:userId"
+  data-calendar-member-delete-url="/admin/calendar/calendars/:id/members/:userId"
+  data-calendar-respond-url="/admin/calendar/calendars/:id/respond"
+  data-notifications-url="/admin/calendar/notifications"
+  data-timezone="Africa/Kigali"
+>
+  <div id="calendar-alert" class="mav-calendar-alert p-4 pb-0"></div>
+
+  <div class="row g-0">
+    <aside class="col app-calendar-sidebar border-end" id="app-calendar-sidebar">
+      <div class="border-bottom p-5 d-grid gap-2">
+        <button type="button" class="btn btn-primary w-100" data-calendar-add>
+          <i class="icon-base ti tabler-calendar-plus me-2"></i>Add Event
+        </button>
+        <button type="button" class="btn btn-label-primary w-100" id="btn-add-calendar">
+          <i class="icon-base ti tabler-folder-plus me-2"></i>Add Calendar
+        </button>
+      </div>
+
+      <div class="px-3 pt-3">
+        <div class="inline-calendar"></div>
+      </div>
+
+      <hr class="my-4" />
+
+      <div class="px-5 pb-5">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div>
+            <h6 class="mb-0">My Calendars</h6>
+            <small class="text-body-secondary" id="calendar-summary-text">Loading…</small>
+          </div>
+          <button type="button" class="btn btn-sm btn-icon btn-text-secondary rounded-pill" id="btn-refresh-calendar" title="Refresh">
+            <i class="icon-base ti tabler-refresh"></i>
+          </button>
+        </div>
+
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="calendar-select-all" checked />
+          <label class="form-check-label" for="calendar-select-all">Show all accessible calendars</label>
+        </div>
+
+        <div id="calendar-list" class="mav-calendar-list d-grid gap-1" aria-live="polite"></div>
+        <div id="calendar-list-empty" class="text-center text-body-secondary small py-3 d-none">No calendars available.</div>
+
+        <hr class="my-4" />
+
+        <h6 class="mb-3">Visibility Scope</h6>
+        <div class="mav-scope-card d-grid gap-2">
+          <div class="form-check">
+            <input class="form-check-input calendar-scope" type="checkbox" value="mine" id="scope-mine" checked />
+            <label class="form-check-label" for="scope-mine">Owned by me</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input calendar-scope" type="checkbox" value="shared" id="scope-shared" checked />
+            <label class="form-check-label" for="scope-shared">Shared with me</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input calendar-scope" type="checkbox" value="invited" id="scope-invited" checked />
+            <label class="form-check-label" for="scope-invited">Event invitations</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input calendar-scope" type="checkbox" value="public" id="scope-public" checked />
+            <label class="form-check-label" for="scope-public">Public calendars</label>
+          </div>
+        </div>
+
+        <div id="pending-calendar-invitations" class="mt-4"></div>
+      </div>
+    </aside>
+
+    <main class="col app-calendar-content min-w-0">
+      <div class="mav-calendar-toolbar d-flex flex-column flex-xl-row gap-3 align-items-xl-center justify-content-between">
+        <div>
+          <h5 class="mb-1">RawNode Event Calendar</h5>
+          <small class="text-body-secondary">Private schedules, public events, team calendars, invitations, and reminders.</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <input type="search" class="form-control" id="calendar-search" placeholder="Search events" style="min-width: 12rem" />
+          <select class="form-select" id="calendar-type-filter" style="min-width: 10rem">
+            <option value="">All types</option>
+            <option value="meeting">Meeting</option>
+            <option value="shift">Shift</option>
+            <option value="reservation">Reservation</option>
+            <option value="maintenance">Maintenance</option>
+            <option value="inventory">Inventory</option>
+            <option value="holiday">Holiday</option>
+            <option value="personal">Personal</option>
+            <option value="promotion">Promotion</option>
+            <option value="other">Other</option>
+          </select>
+          <select class="form-select" id="calendar-status-filter" style="min-width: 10rem">
+            <option value="">Active statuses</option>
+            <option value="draft">Draft</option>
+            <option value="tentative">Tentative</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card shadow-none border-0">
+        <div class="card-body pb-0 position-relative">
+          <div id="calendar-loading" class="position-absolute top-50 start-50 translate-middle z-3 d-none">
+            <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading…</span></div>
+          </div>
+          <div id="calendar"></div>
+        </div>
+      </div>
+      <div class="app-overlay"></div>
+    </main>
+  </div>
+
+  <!-- Event detail/create offcanvas -->
+  <div class="offcanvas offcanvas-end event-sidebar" tabindex="-1" id="addEventSidebar" aria-labelledby="addEventSidebarLabel" style="width:min(760px,100vw)">
+    <div class="offcanvas-header border-bottom">
+      <div>
+        <h5 class="offcanvas-title" id="addEventSidebarLabel">Add Event</h5>
+        <div class="calendar-event-meta" id="calendar-event-mode-text">Create a schedule item.</div>
+      </div>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+
+    <div class="offcanvas-body">
+      <div id="calendar-form-alert" class="mav-calendar-alert mb-4"></div>
+
+      <form class="event-form" id="eventForm" action="/admin/calendar/events" method="POST" novalidate onsubmit="return false;" data-no-sdspa data-rn-ajax>
+        <input type="hidden" id="eventId" value="" />
+        <input type="hidden" id="eventVersion" value="" />
+
+        <div class="row g-4">
+          <div class="col-12 form-control-validation">
+            <label class="form-label" for="eventTitle">Title</label>
+            <input type="text" class="form-control" id="eventTitle" maxlength="180" placeholder="Example: Friday Live Music" required />
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="eventCalendar">Calendar</label>
+            <select class="form-select" id="eventCalendar" required></select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="eventType">Event Type</label>
+            <select class="form-select" id="eventType">
+              <option value="meeting">Meeting</option>
+              <option value="shift">Staff Shift</option>
+              <option value="reservation">Reservation / Booking</option>
+              <option value="maintenance">Maintenance</option>
+              <option value="inventory">Inventory</option>
+              <option value="holiday">Holiday</option>
+              <option value="personal">Personal</option>
+              <option value="promotion">Promotion / Live Event</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="eventVisibility">Visibility</label>
+            <select class="form-select" id="eventVisibility">
+              <option value="private">Private — organizer only</option>
+              <option value="attendees">Attendees — invitees only</option>
+              <option value="calendar" selected>Calendar members</option>
+              <option value="public">Public</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="eventStatus">Status</label>
+            <select class="form-select" id="eventStatus">
+              <option value="draft">Draft</option>
+              <option value="tentative">Tentative</option>
+              <option value="confirmed" selected>Confirmed</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="col-md-6 form-control-validation">
+            <label class="form-label" for="eventStartDate">Start</label>
+            <input type="text" class="form-control" id="eventStartDate" placeholder="Start date and time" />
+          </div>
+          <div class="col-md-6 form-control-validation">
+            <label class="form-label" for="eventEndDate">End</label>
+            <input type="text" class="form-control" id="eventEndDate" placeholder="End date and time" />
+          </div>
+
+          <div class="col-md-6">
+            <div class="form-check form-switch mt-4">
+              <input type="checkbox" class="form-check-input" id="allDaySwitch" />
+              <label class="form-check-label" for="allDaySwitch">All day</label>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="eventTimezone">Timezone</label>
+            <input type="text" class="form-control" id="eventTimezone" value="Africa/Kigali" />
+          </div>
+
+          <div class="col-12">
+            <div class="card border shadow-none">
+              <div class="card-header py-3 d-flex align-items-center justify-content-between">
+                <h6 class="mb-0">Recurrence</h6>
+                <span class="badge bg-label-secondary" id="recurrence-summary">Does not repeat</span>
+              </div>
+              <div class="card-body pt-1">
+                <div class="row g-3">
+                  <div class="col-md-5">
+                    <label class="form-label" for="eventRecurrenceFrequency">Repeats</label>
+                    <select class="form-select" id="eventRecurrenceFrequency">
+                      <option value="none">Does not repeat</option>
+                      <option value="daily">Daily</option>
+                      <option value="weekly">Weekly</option>
+                      <option value="monthly">Monthly</option>
+                      <option value="yearly">Yearly</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3 recurrence-field d-none">
+                    <label class="form-label" for="eventRecurrenceInterval">Every</label>
+                    <input type="number" class="form-control" id="eventRecurrenceInterval" min="1" max="365" value="1" />
+                  </div>
+                  <div class="col-md-4 recurrence-field d-none">
+                    <label class="form-label" for="eventRecurrenceUntil">Until</label>
+                    <input type="text" class="form-control" id="eventRecurrenceUntil" placeholder="Optional end date" />
+                  </div>
+                  <div class="col-12 recurrence-weekly-field d-none">
+                    <label class="form-label d-block">Repeat on</label>
+                    <div class="btn-group flex-wrap mav-recurrence-weekdays" role="group">
+                      <input type="checkbox" class="btn-check recurrence-weekday" id="weekday-mo" value="MO"><label class="btn btn-outline-primary" for="weekday-mo">Mon</label>
+                      <input type="checkbox" class="btn-check recurrence-weekday" id="weekday-tu" value="TU"><label class="btn btn-outline-primary" for="weekday-tu">Tue</label>
+                      <input type="checkbox" class="btn-check recurrence-weekday" id="weekday-we" value="WE"><label class="btn btn-outline-primary" for="weekday-we">Wed</label>
+                      <input type="checkbox" class="btn-check recurrence-weekday" id="weekday-th" value="TH"><label class="btn btn-outline-primary" for="weekday-th">Thu</label>
+                      <input type="checkbox" class="btn-check recurrence-weekday" id="weekday-fr" value="FR"><label class="btn btn-outline-primary" for="weekday-fr">Fri</label>
+                      <input type="checkbox" class="btn-check recurrence-weekday" id="weekday-sa" value="SA"><label class="btn btn-outline-primary" for="weekday-sa">Sat</label>
+                      <input type="checkbox" class="btn-check recurrence-weekday" id="weekday-su" value="SU"><label class="btn btn-outline-primary" for="weekday-su">Sun</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 select2-primary">
+            <label class="form-label" for="eventGuests">Invite Users</label>
+            <select class="select2 form-select" id="eventGuests" multiple></select>
+            <div class="form-text">Invited users see the event on their own calendar even when the calendar itself is private.</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="eventReminders">Reminders</label>
+            <select class="select2 form-select" id="eventReminders" multiple>
+              <option value="0">At start time</option>
+              <option value="5">5 minutes before</option>
+              <option value="15" selected>15 minutes before</option>
+              <option value="30">30 minutes before</option>
+              <option value="60">1 hour before</option>
+              <option value="1440">1 day before</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="eventLocation">Location</label>
+            <input type="text" class="form-control" id="eventLocation" maxlength="220" placeholder="RawNode" />
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="eventURL">Related URL</label>
+            <input type="url" class="form-control" id="eventURL" maxlength="500" placeholder="https://…" />
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="eventDescription">Description</label>
+            <textarea class="form-control" id="eventDescription" rows="4" maxlength="8000"></textarea>
+          </div>
+        </div>
+
+        <div id="event-invitation-response" class="mav-event-permissions mt-4 d-none">
+          <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+            <div>
+              <div class="fw-medium">Your invitation response</div>
+              <small class="text-body-secondary" id="event-attendee-status-text">Pending</small>
+            </div>
+            <div class="btn-group" role="group">
+              <button type="button" class="btn btn-sm btn-label-success" data-event-response="accepted">Accept</button>
+              <button type="button" class="btn btn-sm btn-label-warning" data-event-response="tentative">Maybe</button>
+              <button type="button" class="btn btn-sm btn-label-danger" data-event-response="declined">Decline</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h6 class="mb-0">Activity History</h6>
+            <button type="button" class="btn btn-sm btn-text-secondary" id="btn-refresh-event-activity">Refresh</button>
+          </div>
+          <div id="event-activity-loading" class="text-body-secondary small d-none">Loading activity…</div>
+          <div id="event-activity" class="mav-activity-list"></div>
+          <div id="event-activity-empty" class="text-body-secondary small py-2">Activity appears after the event is saved.</div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between mt-6 gap-2 border-top pt-4">
+          <div class="d-flex gap-2">
+            <button type="button" id="addEventBtn" class="btn btn-primary">Save Event</button>
+            <button type="button" class="btn btn-label-secondary btn-cancel" data-bs-dismiss="offcanvas">Cancel</button>
+          </div>
+          <button type="button" class="btn btn-label-danger btn-delete-event d-none">Cancel Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Calendar create/edit modal -->
+  <div class="modal fade" id="calendarManagerModal" tabindex="-1" aria-labelledby="calendarManagerModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header border-bottom">
+          <div>
+            <h5 class="modal-title" id="calendarManagerModalTitle">Add Calendar</h5>
+            <small class="text-body-secondary">Create a private, shared, team, or public calendar.</small>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="calendar-manager-alert" class="mav-calendar-alert mb-4"></div>
+          <form id="calendar-manager-form" onsubmit="return false;" data-no-sdspa data-rn-ajax>
+            <input type="hidden" id="calendarManagerId" value="" />
+            <div class="row g-4">
+              <div class="col-md-7">
+                <label class="form-label" for="calendarManagerName">Name</label>
+                <input type="text" class="form-control" id="calendarManagerName" maxlength="120" placeholder="Example: Bar Operations" required />
+              </div>
+              <div class="col-md-5">
+                <label class="form-label" for="calendarManagerVisibility">Visibility</label>
+                <select class="form-select" id="calendarManagerVisibility">
+                  <option value="private">Private</option>
+                  <option value="shared">Shared with invited members</option>
+                  <option value="team">All authorized staff</option>
+                  <option value="public">Public calendar</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="calendarManagerColor">Color</label>
+                <select class="form-select" id="calendarManagerColor">
+                  <option value="primary">Primary</option>
+                  <option value="success">Success</option>
+                  <option value="danger">Danger</option>
+                  <option value="warning">Warning</option>
+                  <option value="info">Info</option>
+                  <option value="secondary">Secondary</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="calendarManagerTimezone">Timezone</label>
+                <input type="text" class="form-control" id="calendarManagerTimezone" value="Africa/Kigali" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="calendarManagerEventVisibility">Default Event Visibility</label>
+                <select class="form-select" id="calendarManagerEventVisibility">
+                  <option value="private">Private</option>
+                  <option value="attendees">Attendees only</option>
+                  <option value="calendar" selected>Calendar members</option>
+                  <option value="public">Public</option>
+                </select>
+              </div>
+              <div class="col-md-8">
+                <label class="form-label" for="calendarManagerMembers">Invite Members</label>
+                <select class="select2 form-select" id="calendarManagerMembers" multiple></select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="calendarManagerMemberRole">Invite Role</label>
+                <select class="form-select" id="calendarManagerMemberRole">
+                  <option value="viewer" selected>Viewer</option>
+                  <option value="editor">Editor</option>
+                  <option value="manager">Manager</option>
+                </select>
+              </div>
+              <div class="col-12 d-none" id="calendar-existing-members-section">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <label class="form-label mb-0">Current Members</label>
+                  <small class="text-body-secondary" id="calendar-members-count"></small>
+                </div>
+                <div id="calendar-existing-members" class="d-grid gap-2"></div>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="calendarManagerDescription">Description</label>
+                <textarea class="form-control" id="calendarManagerDescription" rows="3" maxlength="2000"></textarea>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="btn-save-calendar">Save Calendar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
+
+@section('vendorscript')
+<script src="{{asset('vendor/libs/fullcalendar/fullcalendar.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/select2/select2.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/moment/moment.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/flatpickr/flatpickr.js')}}" data-rn-page-script></script>
+@endsection
+
+@section('pagescript')
+<script src="{{asset('js/app-calendar.js')}}?v=calendar-enterprise-1" data-rn-page-script></script>
+@endsection

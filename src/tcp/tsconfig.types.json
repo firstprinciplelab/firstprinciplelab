@@ -1,0 +1,104 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "baseUrl": ".",
+    "paths": {
+      "rawnode-tcp": [
+        "./types/index.d.ts"
+      ],
+      "rawnode-tcp/core": [
+        "./types/core.d.ts"
+      ],
+      "rawnode-tcp/server": [
+        "./types/server.d.ts"
+      ],
+      "rawnode-tcp/secure-server": [
+        "./types/server.d.ts"
+      ],
+      "rawnode-tcp/hybrid": [
+        "./types/server.d.ts"
+      ],
+      "rawnode-tcp/secure-hybrid": [
+        "./types/server.d.ts"
+      ],
+      "rawnode-tcp/stream-adapter": [
+        "./types/server.d.ts"
+      ],
+      "rawnode-tcp/client": [
+        "./types/client.d.ts"
+      ],
+      "rawnode-tcp/secure-client": [
+        "./types/client.d.ts"
+      ],
+      "rawnode-tcp/rpc": [
+        "./types/client.d.ts"
+      ],
+      "rawnode-tcp/socket": [
+        "./types/socket.d.ts"
+      ],
+      "rawnode-tcp/express": [
+        "./types/express.d.ts"
+      ],
+      "rawnode-tcp/protocol": [
+        "./types/protocol.d.ts"
+      ],
+      "rawnode-tcp/cluster": [
+        "./types/cluster.d.ts"
+      ],
+      "rawnode-tcp/flow": [
+        "./types/flow.d.ts"
+      ],
+      "rawnode-tcp/runtime": [
+        "./types/runtime.d.ts"
+      ],
+      "rawnode-tcp/contracts": [
+        "./types/contracts.d.ts"
+      ],
+      "rawnode-tcp/security": [
+        "./types/security.d.ts"
+      ],
+      "rawnode-tcp/observability": [
+        "./types/observability.d.ts"
+      ],
+      "rawnode-tcp/config": [
+        "./types/config.d.ts"
+      ],
+      "rawnode-tcp/integrations": [
+        "./types/integrations.d.ts"
+      ],
+      "rawnode-tcp/provider": [
+        "./types/integrations.d.ts"
+      ],
+      "rawnode-tcp/facade": [
+        "./types/integrations.d.ts"
+      ],
+      "rawnode-tcp/console": [
+        "./types/console.d.ts"
+      ],
+      "rawnode-tcp/testing": [
+        "./types/testing.d.ts"
+      ],
+      "rawnode-tcp/errors": [
+        "./types/errors.d.ts"
+      ],
+      "rawnode-tcp/legacy": [
+        "./types/client.d.ts"
+      ]
+    },
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable",
+      "ESNext.Disposable"
+    ]
+  },
+  "include": [
+    "tests/types/**/*.ts",
+    "types/**/*.d.ts"
+  ]
+}

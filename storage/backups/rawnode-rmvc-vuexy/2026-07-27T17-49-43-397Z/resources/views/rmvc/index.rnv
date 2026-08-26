@@ -1,0 +1,23 @@
+@extends('layouts.rmvc')
+
+@section('title')
+RawNode Reactive MVC
+@endsection
+
+@section('description')
+A Vuexy-powered, build-free RawNode Reactive MVC application shell.
+@endsection
+
+@section('content')
+<section class="card" data-rmvc-server-fallback>
+  <div class="card-body d-flex align-items-center gap-3">
+    <div class="spinner-border text-primary" role="status" aria-hidden="true"></div>
+    <div>
+      <h5 class="mb-1">Starting RawNode Reactive MVC</h5>
+      <p class="mb-0 text-body-secondary">
+        The server rendered this resilient shell. The browser MVC router will now resolve the current route.
+      </p>
+    </div>
+  </div>
+</section>
+@endsection

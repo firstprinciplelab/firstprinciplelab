@@ -1,0 +1,37 @@
+<main class="rn-nested-simple" data-rn-key="nested-rnv-simple-parent">
+  <header>
+    <p>Parent component</p>
+    <h1>{{ $props.title }}</h1>
+    <p>Parent rerenders: {{ parentRenders }}</p>
+  </header>
+
+  <div aria-label="Parent actions">
+    <button
+      type="button"
+      rn-click="changeMessage"
+      rn-loading.attr="disabled"
+    >
+      Change parent message
+    </button>
+
+    <button
+      type="button"
+      rn-click="changeAccent"
+      rn-loading.attr="disabled"
+    >
+      Change child accent
+    </button>
+  </div>
+
+  @liveChild(
+    $component,
+    'nested-rnv-simple-child',
+    {
+      message: message,
+      accent: accent
+    },
+    {
+      key: 'simple-child:primary'
+    }
+  )
+</main>

@@ -1,0 +1,69 @@
+{
+  "name": "rawnode-editor-enterprise-v2",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Compatibility-preserving enterprise upgrade for RawNode Editor",
+  "scripts": {
+    "check": "node tools/check-source.js",
+    "test": "node --test tests/editor/*.test.js",
+    "validate": "npm run check && npm test && npm run check:types",
+    "check:types": "tsc -p tsconfig.types.json",
+    "install:plan": "node integration/install-editor-upgrade.mjs --root . --json",
+    "bench": "node benchmarks/editor-benchmark.mjs"
+  },
+  "dependencies": {},
+  "optionalDependencies": {},
+  "peerDependencies": {},
+  "main": "./src/editor/index.js",
+  "types": "./types/editor/index.d.ts",
+  "sideEffects": [
+    "./resources/assets/js/editor/index.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./types/editor/index.d.ts",
+      "import": "./src/editor/index.js"
+    },
+    "./client": {
+      "types": "./types/editor/client.d.ts",
+      "import": "./resources/assets/js/editor/index.js"
+    },
+    "./testing": {
+      "types": "./types/editor/testing.d.ts",
+      "import": "./src/editor/testing/index.js"
+    },
+    "./config": {
+      "types": "./types/editor/config.d.ts",
+      "import": "./config/editor.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/editor",
+    "resources/assets/js/editor",
+    "config/editor.js",
+    "database/migrations",
+    "types",
+    "README.md",
+    "COMPATIBILITY.md",
+    "UPGRADE.md",
+    "docs",
+    "integration",
+    "benchmarks",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "MANIFEST.json",
+    "VALIDATION.json",
+    "BENCHMARK.json",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "rawnode-editor-upgrade": "./integration/install-editor-upgrade.mjs"
+  },
+  "license": "ISC",
+  "author": "RawNode"
+}

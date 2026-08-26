@@ -1,0 +1,2 @@
+"use strict";
+const BASIC=new Set(Array.from("@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞ ÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà"));const EXT=new Set(Array.from('^{}\\[~]|€'));function detectEncoding(t){let units=0;for(const c of String(t||'')){if(BASIC.has(c))units++;else if(EXT.has(c))units+=2;else return{encoding:'UCS-2',units:String(t||'').length,unicode:true}}return{encoding:'GSM-7',units,unicode:false}}module.exports={detectEncoding,GSM_BASIC:BASIC,GSM_EXTENSION:EXT};

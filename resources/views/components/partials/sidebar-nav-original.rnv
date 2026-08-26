@@ -1,0 +1,20 @@
+@props({
+  items: [],
+  docsNavTree: [],
+  docsSection: null,
+  docsNode: null,
+  docsBasePath: '/docs/1.x',
+  docsCurrentPath: null,
+  maxDepth: 24
+})
+
+@component('components/docs/partials/sidebar-nav', {
+  items: items,
+  docsNavTree: docsNavTree,
+  docsSection: docsSection,
+  docsNode: docsNode,
+  docsBasePath: docsBasePath,
+  docsCurrentPath: docsCurrentPath,
+  maxDepth: maxDepth
+})
+@endcomponent

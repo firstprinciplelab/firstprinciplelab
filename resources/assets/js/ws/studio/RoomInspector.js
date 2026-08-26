@@ -1,0 +1,1 @@
+'use strict';export class RoomInspector{constructor(runtime){this.runtime=runtime;}snapshot(){const socket=this.runtime?.socket;return Object.freeze({namespace:socket?.options?.namespace||socket?.nsp||'/',rooms:[...(socket?.rooms||[])]});}}export default RoomInspector;

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "description": "RawNode Config callable facade baseline captured before the enterprise consolidation.",
+  "methods": [
+    "boot", "reload", "freeze", "unfreeze", "get", "getNumber", "getBoolean",
+    "getArray", "getEnum", "has", "keys", "entries", "snapshot", "toJSON",
+    "explain", "errors", "set", "persist", "on", "namespace", "use",
+    "usePlugin", "unuse", "listPlugins", "overlayEnvPreview", "overlayEnvDryRun",
+    "overlayEnv", "applyEnvOverlay", "validate", "loadSnapshot"
+  ],
+  "behavioralContracts": [
+    "The default profile remains compat.",
+    "config(namespace) returns a namespace view.",
+    "arrays replace rather than concatenate during layered merges.",
+    "missing values return the supplied fallback outside strict mode.",
+    "runtime mutation remains opt-in.",
+    "the package default export remains callable."
+  ]
+}

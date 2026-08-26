@@ -1,0 +1,5 @@
+"use strict";
+const BASE=Object.freeze({name:'v1',hookErrorPolicy:'propagate',strictPhoneNumbers:false,scheduleMode:'wait',returnMode:'raw',retryAmbiguous:false,failOnUnsupportedCapability:false,isolateObservability:false,durableSchedulingRequired:false});
+const PROFILES=Object.freeze({v1:BASE,strict:Object.freeze({...BASE,name:'strict',strictPhoneNumbers:true,scheduleMode:'queue',returnMode:'detailed',failOnUnsupportedCapability:true}),production:Object.freeze({...BASE,name:'production',hookErrorPolicy:'isolate',strictPhoneNumbers:true,scheduleMode:'queue',returnMode:'detailed',failOnUnsupportedCapability:true,isolateObservability:true,durableSchedulingRequired:true})});
+function resolveCompatibilityProfile(profile='v1',overrides={}){const name=typeof profile==='string'?profile:profile?.name||'v1';const preset=PROFILES[name]||PROFILES.v1;return Object.freeze({...preset,...(profile&&typeof profile==='object'?profile:{}),...overrides,name})}
+module.exports={PROFILES,resolveCompatibilityProfile};

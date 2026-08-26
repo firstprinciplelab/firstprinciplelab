@@ -1,0 +1,726 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-07-14T10:38:01.560Z",
+  "package": {
+    "name": "rawnode-editor-enterprise-v2",
+    "version": "2.0.0",
+    "private": true,
+    "type": "module",
+    "description": "Compatibility-preserving enterprise upgrade for RawNode Editor",
+    "scripts": {
+      "check": "node tools/check-source.js",
+      "test": "node --test tests/editor/*.test.js",
+      "validate": "npm run check && npm test && npm run check:types",
+      "check:types": "tsc -p tsconfig.types.json",
+      "install:plan": "node integration/install-editor-upgrade.mjs --root . --json",
+      "bench": "node benchmarks/editor-benchmark.mjs"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "main": "./src/editor/index.js",
+    "types": "./types/editor/index.d.ts",
+    "sideEffects": [
+      "./resources/assets/js/editor/index.js"
+    ],
+    "exports": {
+      ".": {
+        "types": "./types/editor/index.d.ts",
+        "import": "./src/editor/index.js"
+      },
+      "./client": {
+        "types": "./types/editor/client.d.ts",
+        "import": "./resources/assets/js/editor/index.js"
+      },
+      "./testing": {
+        "types": "./types/editor/testing.d.ts",
+        "import": "./src/editor/testing/index.js"
+      },
+      "./config": {
+        "types": "./types/editor/config.d.ts",
+        "import": "./config/editor.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "files": [
+      "src/editor",
+      "resources/assets/js/editor",
+      "config/editor.js",
+      "database/migrations",
+      "types",
+      "README.md",
+      "COMPATIBILITY.md",
+      "UPGRADE.md",
+      "docs",
+      "integration",
+      "benchmarks",
+      "CHANGELOG.md",
+      "SECURITY.md",
+      "MANIFEST.json",
+      "VALIDATION.json",
+      "BENCHMARK.json",
+      "LICENSE"
+    ],
+    "engines": {
+      "node": ">=20.0.0"
+    },
+    "bin": {
+      "rawnode-editor-upgrade": "./integration/install-editor-upgrade.mjs"
+    },
+    "license": "ISC",
+    "author": "RawNode"
+  },
+  "fileCount": 108,
+  "totalBytes": 544867,
+  "hashAlgorithm": "sha256",
+  "files": [
+    {
+      "path": "BENCHMARK.json",
+      "bytes": 1374,
+      "mode": "0644",
+      "sha256": "7d11a6788f70eb4130cc59b7dc393623260615745c165d5108231df652dc607f"
+    },
+    {
+      "path": "benchmarks/editor-benchmark.mjs",
+      "bytes": 6773,
+      "mode": "0755",
+      "sha256": "d07982ae3a320dd554c8ab78e468f375bbf3cc217acb83ca8d2e568756165035"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 2203,
+      "mode": "0644",
+      "sha256": "cf61756d4d0e9056257affedc87475e7fb27985651d873f4261de2af05f07601"
+    },
+    {
+      "path": "COMPATIBILITY.md",
+      "bytes": 3950,
+      "mode": "0644",
+      "sha256": "17fe9548455fe14b61fdb124a5b1f8ffb1ca489aa27e99a3a3a8c38deb09af88"
+    },
+    {
+      "path": "config/editor.js",
+      "bytes": 8368,
+      "mode": "0644",
+      "sha256": "19b6d52201a69e35929d53db9ef6a240592a27b52dd4e174efa785eb24a50a62"
+    },
+    {
+      "path": "database/migrations/20260714000000_upgrade_editor_enterprise.js",
+      "bytes": 3349,
+      "mode": "0644",
+      "sha256": "ecce96b0eed23dc56edddbef77f2421bb1b68be9a8467d117a7a873b90cc06d9"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "bytes": 3877,
+      "mode": "0644",
+      "sha256": "e13029727399ee803faf0876eebe818e51e42ffa2e8db9c7db2f77a438783c49"
+    },
+    {
+      "path": "docs/IMPLEMENTATION_GUIDE.md",
+      "bytes": 6271,
+      "mode": "0644",
+      "sha256": "7ffb6478de067c1ea53da68bb98f27da653a95fb32a3a883abf25d04b52d1a13"
+    },
+    {
+      "path": "docs/VALIDATION.md",
+      "bytes": 2006,
+      "mode": "0644",
+      "sha256": "70382d27ef7abc826d47eb8b4effac2afc2b8f9b7899c43d3595be2c01976f78"
+    },
+    {
+      "path": "integration/install-editor-upgrade.mjs",
+      "bytes": 9044,
+      "mode": "0755",
+      "sha256": "6e91f275d909b26ce80444b66cbb3de83af77f1f6d73d425155d5488975daf86"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 738,
+      "mode": "0644",
+      "sha256": "0b43f98dd22a96df8c89a854616c361af350f685cdb74f535ce1f780cad5143a"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1825,
+      "mode": "0644",
+      "sha256": "1df9c7aa1ed17986d8b7abbbe8df1e2cdba87099894598daef13c9dc2e20de7f"
+    },
+    {
+      "path": "README.md",
+      "bytes": 7141,
+      "mode": "0644",
+      "sha256": "8cda9e443f82e9b72d5b2562d50857619763f1e5611873a90b3aa8f1242ecda2"
+    },
+    {
+      "path": "resources/assets/js/editor/components/EditorCodePreview.js",
+      "bytes": 3574,
+      "mode": "0644",
+      "sha256": "7a2b28b6b6738e56d67cd9070dfce5f21a320a9e7c8d760a69f3574047162f61"
+    },
+    {
+      "path": "resources/assets/js/editor/EditorRealtimeClient.js",
+      "bytes": 15249,
+      "mode": "0644",
+      "sha256": "3be497036c08d6a9a78101237fc4431188e4756b7fd9066d562e998c51c1d408"
+    },
+    {
+      "path": "resources/assets/js/editor/index.js",
+      "bytes": 1205,
+      "mode": "0644",
+      "sha256": "feba4627d36462f014e67ad264ecbe87184a3b328d42a0e4688dee0f661305ec"
+    },
+    {
+      "path": "resources/assets/js/editor/operations.js",
+      "bytes": 18866,
+      "mode": "0644",
+      "sha256": "2c6d27bad0f7c1c6ecc145ce4d7405c9b739f8c1f009388ac25d5b815c3fe536"
+    },
+    {
+      "path": "resources/assets/js/editor/RawEditor.js",
+      "bytes": 61750,
+      "mode": "0644",
+      "sha256": "b306278d48217ddd5f56c1e1e97369428200c6056fb130991134a0f0704741fa"
+    },
+    {
+      "path": "resources/assets/js/editor/RawEditorState.js",
+      "bytes": 15049,
+      "mode": "0644",
+      "sha256": "750348fe45ada958a7eb14b9f118e54284321cb639a0e1045b0f48e4351589e6"
+    },
+    {
+      "path": "resources/assets/js/editor/rendering/KeyedRenderer.js",
+      "bytes": 2311,
+      "mode": "0644",
+      "sha256": "00386941c499dc980ab2067825e24b286b40cff8a9f189bc997b4f4f8fc07408"
+    },
+    {
+      "path": "resources/assets/js/editor/rendering/SelectionPreserver.js",
+      "bytes": 4833,
+      "mode": "0644",
+      "sha256": "8da98195726716e6a333ece1cf59b80b376b47f5884be5e9c410f48a26b55171"
+    },
+    {
+      "path": "resources/assets/js/editor/schema/ClientSchema.js",
+      "bytes": 2415,
+      "mode": "0644",
+      "sha256": "a5b68b1454ac11676eab53c4fd816961c80cb003524d53ba06bec7672b8983db"
+    },
+    {
+      "path": "resources/assets/js/editor/transport/OfflineOperationQueue.js",
+      "bytes": 8626,
+      "mode": "0644",
+      "sha256": "e295cab016b83476743e1073ede6124b62091ba8775d00bff2c72906c0bc2e7b"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 2175,
+      "mode": "0644",
+      "sha256": "e01b99f83331d5a985873e03f20c39e0bbb13e201b0d38c0a1c369d8d8f8f32b"
+    },
+    {
+      "path": "src/editor/application/EditorContext.js",
+      "bytes": 2056,
+      "mode": "0644",
+      "sha256": "aaa3f08caf078daf67a0f0505321b3c7c7ed27fc4dde6dc849809c51e35baf4b"
+    },
+    {
+      "path": "src/editor/application/EditorManager.js",
+      "bytes": 2417,
+      "mode": "0644",
+      "sha256": "d941b4ea81ee665a4795c19f8c734dcbe691ab9b6c4f56f6677ad48be1181c66"
+    },
+    {
+      "path": "src/editor/application/EditorOutboxWorker.js",
+      "bytes": 2042,
+      "mode": "0644",
+      "sha256": "b7ebe2383baadafc832ce55136c3875e9a17270513aec8e16200308966c9c91d"
+    },
+    {
+      "path": "src/editor/application/EditorUnitOfWork.js",
+      "bytes": 16645,
+      "mode": "0644",
+      "sha256": "7c68b6841179416b754a9e36ba2ff18395015f5ab17e0fcd02e2ba4fbb60f647"
+    },
+    {
+      "path": "src/editor/application/KeyedMutex.js",
+      "bytes": 608,
+      "mode": "0644",
+      "sha256": "122cc9bdfb693b574c9ad34b5e62f9370ee228646e875ffd46444f5e53535bec"
+    },
+    {
+      "path": "src/editor/config/EditorConfig.js",
+      "bytes": 9801,
+      "mode": "0644",
+      "sha256": "fd8583e2ac99dc0359d2038e6ca34073a8bc6ec2c8aa6a1eb191b7fa5c1f4aaf"
+    },
+    {
+      "path": "src/editor/console/EditorCompactCommand.js",
+      "bytes": 1933,
+      "mode": "0644",
+      "sha256": "f689f24c827536263c95e5b2dbac73399350fc4e3c1b731bf3d6555515503438"
+    },
+    {
+      "path": "src/editor/console/EditorDoctorCommand.js",
+      "bytes": 1099,
+      "mode": "0644",
+      "sha256": "8b7a5acd91894e013d52fe95ad4dced61c34426b2c368e7a3817ece3ba526288"
+    },
+    {
+      "path": "src/editor/console/EditorExportCommand.js",
+      "bytes": 2269,
+      "mode": "0644",
+      "sha256": "28dc78aee410a7d6db62626c3de0ed3a7dd678933989d88595f06b8fd9e26512"
+    },
+    {
+      "path": "src/editor/console/EditorHistoryCommand.js",
+      "bytes": 735,
+      "mode": "0644",
+      "sha256": "8831670e3da89f0d7ab85f62587c2717452a5ebb91509dd34c466956e8d5a531"
+    },
+    {
+      "path": "src/editor/console/EditorImportCommand.js",
+      "bytes": 2082,
+      "mode": "0644",
+      "sha256": "3be53e9654a887500e49b719d6c2be244b265eb3dbdf11dadbc5f6bda1ca45b7"
+    },
+    {
+      "path": "src/editor/console/EditorInspectCommand.js",
+      "bytes": 1220,
+      "mode": "0644",
+      "sha256": "2439ffabffe0a02aec73367afa24b2d5e7511994fcb3eda7c536aad13d48248f"
+    },
+    {
+      "path": "src/editor/console/EditorMigrateSchemaCommand.js",
+      "bytes": 1940,
+      "mode": "0644",
+      "sha256": "3db1b97c060f906fa2257b137522d9581fc972c63e5c5a89b697cae210e191eb"
+    },
+    {
+      "path": "src/editor/console/EditorPruneCommand.js",
+      "bytes": 1242,
+      "mode": "0644",
+      "sha256": "8490a811fe79a484fc4916d349ee080e62577864924e158620d6e3ff43790c55"
+    },
+    {
+      "path": "src/editor/console/EditorRestoreCommand.js",
+      "bytes": 770,
+      "mode": "0644",
+      "sha256": "caafe86969b1548a9fcf1f5f32941060ba0b10cda7526b36384ca9be6071a457"
+    },
+    {
+      "path": "src/editor/console/MakeEditorBlockCommand.js",
+      "bytes": 3852,
+      "mode": "0644",
+      "sha256": "c9d263db414ea31d59343bc3b0749bcab60951199fdabdecc00dab66410c599c"
+    },
+    {
+      "path": "src/editor/console/MakeEditorMarkCommand.js",
+      "bytes": 1347,
+      "mode": "0644",
+      "sha256": "77cd0dd6d13f22f48799bc49ef04d9655116863680e38d5281aa1ef17e93127f"
+    },
+    {
+      "path": "src/editor/console/MakeEditorPolicyCommand.js",
+      "bytes": 1385,
+      "mode": "0644",
+      "sha256": "218cb6d0aae254067146cfd9577733706797a0b418827b696cb7695f552a958c"
+    },
+    {
+      "path": "src/editor/core/Document.js",
+      "bytes": 5402,
+      "mode": "0644",
+      "sha256": "d136bf814b5214ebdcf7593738c191cbc8f5b4de51130c91bfc99f8e248fa1af"
+    },
+    {
+      "path": "src/editor/core/EditorEngine.js",
+      "bytes": 20716,
+      "mode": "0644",
+      "sha256": "baf19eff8aa1ddc8c03c920c101eb77b1bc247054bacc8ba030b24d4d50f86d5"
+    },
+    {
+      "path": "src/editor/core/EditorError.js",
+      "bytes": 4263,
+      "mode": "0644",
+      "sha256": "9ed347c857a92b43c0fba1376667988a52d716824698ee32d2dcff9bc5c9d8d5"
+    },
+    {
+      "path": "src/editor/core/escape.js",
+      "bytes": 1064,
+      "mode": "0644",
+      "sha256": "9601538d2d6d1ad69a5d8722684cb41c6d567451813358c18b537830db0362ae"
+    },
+    {
+      "path": "src/editor/core/Limits.js",
+      "bytes": 3727,
+      "mode": "0644",
+      "sha256": "3487aa8d55251a986665efe4bab10868bc380c904c049f0d659021db29120c14"
+    },
+    {
+      "path": "src/editor/core/Operation.js",
+      "bytes": 18262,
+      "mode": "0644",
+      "sha256": "f70ebc674f2cdbcd9193a89030ff69964ed9cfe135f9b3b05fbd6109dc9d52a5"
+    },
+    {
+      "path": "src/editor/core/Schema.js",
+      "bytes": 21156,
+      "mode": "0644",
+      "sha256": "0857a1e49c9810ea0d9fa781df852e1f1f1c7dee9565a14624b40e888212becd"
+    },
+    {
+      "path": "src/editor/core/uid.js",
+      "bytes": 995,
+      "mode": "0644",
+      "sha256": "7f82db93a3fd5fe4ffebd40d7bd50a662d7e7e247f972cea5d0049bef41792cb"
+    },
+    {
+      "path": "src/editor/EditorServiceProvider.js",
+      "bytes": 12948,
+      "mode": "0644",
+      "sha256": "f5f654e442b73d2cd9c0909bd9580b4de94135955cea9707add2708706cda67b"
+    },
+    {
+      "path": "src/editor/history/DiffService.js",
+      "bytes": 1277,
+      "mode": "0644",
+      "sha256": "1f46003aa03b3a5850039ec04f386fd4c1798fa60fb0f17613aeb56fda781a4e"
+    },
+    {
+      "path": "src/editor/history/RevisionService.js",
+      "bytes": 1074,
+      "mode": "0644",
+      "sha256": "e4b1bf3084bb7f886350662a56b75d903bfc8f183ad800dfd10bc4a88c2073f1"
+    },
+    {
+      "path": "src/editor/http/EditorController.js",
+      "bytes": 10310,
+      "mode": "0644",
+      "sha256": "bc30cd331d095f4d541514d3c129e666da11346335a0f3016f6cfe3e7773a748"
+    },
+    {
+      "path": "src/editor/http/EditorRequestReader.js",
+      "bytes": 2554,
+      "mode": "0644",
+      "sha256": "dab8966f38679a07e4d8967916232d5b10caa1a8bf1944758380995936eb1099"
+    },
+    {
+      "path": "src/editor/http/EditorResponse.js",
+      "bytes": 2073,
+      "mode": "0644",
+      "sha256": "3a632ccba3a35fd26f7b2fa7e142562ce18c1a2ceafe1c3c39b7a21f880cdcc4"
+    },
+    {
+      "path": "src/editor/http/routes.js",
+      "bytes": 2138,
+      "mode": "0644",
+      "sha256": "ee4abf4b75b69d33e1934d8fabb849d2779097745d501f04c7c28ac8d48dbdb6"
+    },
+    {
+      "path": "src/editor/index.js",
+      "bytes": 4970,
+      "mode": "0644",
+      "sha256": "54c148e491e930257fbbd75d13ca5026ba8e201d606b74bd55083228e8244a34"
+    },
+    {
+      "path": "src/editor/observability/EditorAudit.js",
+      "bytes": 1916,
+      "mode": "0644",
+      "sha256": "70caadfaa4f16cd17946fb0d3e9a731d5c4ea80ffbb99b691bb20c64d2a29ed4"
+    },
+    {
+      "path": "src/editor/observability/EditorHealth.js",
+      "bytes": 1859,
+      "mode": "0644",
+      "sha256": "d0f18d23f85a188fce46dc5c0190a4bd0716e07008ac539e55b942eb973f412a"
+    },
+    {
+      "path": "src/editor/observability/EditorMetrics.js",
+      "bytes": 3464,
+      "mode": "0644",
+      "sha256": "f4b6f97f563ee05c37aea4418358f7e3da2f97ae5cab8fbb6f68188302549cb3"
+    },
+    {
+      "path": "src/editor/protocol/EditorProtocol.js",
+      "bytes": 2096,
+      "mode": "0644",
+      "sha256": "b93b00bb3b7ada92214067ebf418d8b0813a704d0d31b18c006887704df2954f"
+    },
+    {
+      "path": "src/editor/realtime/ConnectionRegistry.js",
+      "bytes": 1899,
+      "mode": "0644",
+      "sha256": "8661bef816ebf6560175628fc7c9a390e17b5cea7c70778edef6836914c32dec"
+    },
+    {
+      "path": "src/editor/realtime/EditorRealtimeBridge.js",
+      "bytes": 12551,
+      "mode": "0644",
+      "sha256": "d1984450cad7149dfce3228888d059696a8d74ac3c69954f4222555121590581"
+    },
+    {
+      "path": "src/editor/renderers/HtmlRenderer.js",
+      "bytes": 3401,
+      "mode": "0644",
+      "sha256": "e5ddab8de57fc877f682784d9ba6538f0fb409754acc14d178d71c916c33eb6d"
+    },
+    {
+      "path": "src/editor/renderers/JsonRenderer.js",
+      "bytes": 494,
+      "mode": "0644",
+      "sha256": "9d7f0535febf5b89458bb6372f3ba6e0cbefed1c6cf259638fd41af949eb0841"
+    },
+    {
+      "path": "src/editor/renderers/MarkdownRenderer.js",
+      "bytes": 1554,
+      "mode": "0644",
+      "sha256": "3ea7981c9e0e02a36c44bee93087ecc7330c52dd2d84be0988499749b187cc8b"
+    },
+    {
+      "path": "src/editor/renderers/PlainTextRenderer.js",
+      "bytes": 351,
+      "mode": "0644",
+      "sha256": "dae68a496ff975b577d519df4eb20e02847c3e4da554aeec91f174a05007d13c"
+    },
+    {
+      "path": "src/editor/security/EditorAuthorizer.js",
+      "bytes": 2548,
+      "mode": "0644",
+      "sha256": "fd49e560c71f9dcfd66704790e8c86edce75f3fa23a11c69cdb3650fe82575cc"
+    },
+    {
+      "path": "src/editor/security/EditorRateLimiter.js",
+      "bytes": 1586,
+      "mode": "0644",
+      "sha256": "d6876e309ffeae6701693654f257bf2fe675d29b0708acdbfc305de0477ed7dd"
+    },
+    {
+      "path": "src/editor/security/EditorSecurityPolicy.js",
+      "bytes": 7196,
+      "mode": "0644",
+      "sha256": "69684120e52245dfbd384d4606be35d19c0137c46ae9950735131b8e1dbf4546"
+    },
+    {
+      "path": "src/editor/storage/EditorCacheRepository.js",
+      "bytes": 2819,
+      "mode": "0644",
+      "sha256": "4669f2de9ad7c7f1962c1b4244401546fb345a1a1201a09016d6145aacd5d778"
+    },
+    {
+      "path": "src/editor/storage/EditorHistoryRepository.js",
+      "bytes": 966,
+      "mode": "0644",
+      "sha256": "76277653f1f3e376db2e17592f3a7eebf1ffdcfb56e68ba13b529a87720fcdb6"
+    },
+    {
+      "path": "src/editor/storage/EditorOutboxRepository.js",
+      "bytes": 353,
+      "mode": "0644",
+      "sha256": "2b71a462661eed45b25b4a221b627b203ac77ec94d95a268911fddcdf6dda866"
+    },
+    {
+      "path": "src/editor/storage/EditorRepository.js",
+      "bytes": 843,
+      "mode": "0644",
+      "sha256": "9e6663c5b663cf82772dc75bbd2094f0d21e05dfaab88716c6beb726e67c6583"
+    },
+    {
+      "path": "src/editor/storage/RawMongoEditorHistoryRepository.js",
+      "bytes": 10215,
+      "mode": "0644",
+      "sha256": "95acbeaa2d1cd932db8f1b2ce3ec83dfb5874b219c6518da9d94377b45cfff9c"
+    },
+    {
+      "path": "src/editor/storage/RawMongoEditorOutboxRepository.js",
+      "bytes": 4438,
+      "mode": "0644",
+      "sha256": "f5b8475f9a5aff6a894ae7265dec0c6ec416392f3b62a24b35251f1b679f51ae"
+    },
+    {
+      "path": "src/editor/storage/RawMongoEditorRepository.js",
+      "bytes": 6436,
+      "mode": "0644",
+      "sha256": "5fd4eef80d830515f995436f1f06aa8e40873ed5e4f15485021720a53cfea14c"
+    },
+    {
+      "path": "src/editor/storage/RawMongoRuntime.js",
+      "bytes": 664,
+      "mode": "0644",
+      "sha256": "6c24723a42b2b272f3ddf3848d98ac6896474f55bed013eb63b2d7c7955f30b3"
+    },
+    {
+      "path": "src/editor/storage/utils.js",
+      "bytes": 1222,
+      "mode": "0644",
+      "sha256": "4ff6a108f2b1423ae12dbaf4efa8d401fafdf8e67ea6b36edb491f67e3f77280"
+    },
+    {
+      "path": "src/editor/testing/DeterministicEditorIdGenerator.js",
+      "bytes": 582,
+      "mode": "0644",
+      "sha256": "0f268941b422c0afce9a6534809be49241111f52fcc262beb72674eb5eadc162"
+    },
+    {
+      "path": "src/editor/testing/EditorAssertions.js",
+      "bytes": 3448,
+      "mode": "0644",
+      "sha256": "317ff89571f64968a7ec38bc4b1c23247c71b14bc43de6e44f9739a70a849a70"
+    },
+    {
+      "path": "src/editor/testing/EditorFactory.js",
+      "bytes": 5061,
+      "mode": "0644",
+      "sha256": "47c0d04d4a2f53f48627bbc498c9d87b50d1d16c4ac1466e52ef28c38545d3df"
+    },
+    {
+      "path": "src/editor/testing/FakeClock.js",
+      "bytes": 859,
+      "mode": "0644",
+      "sha256": "47352c6133fd6ba2f17f602cf30e991273407d8affd169917218cd92b5443ca7"
+    },
+    {
+      "path": "src/editor/testing/FakeEditorTransport.js",
+      "bytes": 4261,
+      "mode": "0644",
+      "sha256": "bf8d6e55cc61a53428c927317ddf0a2e5cda993bede723cb070a81e1add5dc0d"
+    },
+    {
+      "path": "src/editor/testing/index.js",
+      "bytes": 598,
+      "mode": "0644",
+      "sha256": "4c7e78ad314ebfaa1c8da6016ddc223ecbdff975b84390746cc1e9f0851ece38"
+    },
+    {
+      "path": "src/editor/testing/MemoryEditorHistoryRepository.js",
+      "bytes": 6695,
+      "mode": "0644",
+      "sha256": "0349f5a6d8e27902f13d37ec342f5c93f455668852fa6c6f9a20f2ca23c59af6"
+    },
+    {
+      "path": "src/editor/testing/MemoryEditorOutboxRepository.js",
+      "bytes": 2481,
+      "mode": "0644",
+      "sha256": "0ccb936d7f46552aedd62d40894e057f92a1cfca7a52f1ec4e1bdf4af00db28b"
+    },
+    {
+      "path": "src/editor/testing/MemoryEditorRepository.js",
+      "bytes": 3791,
+      "mode": "0644",
+      "sha256": "d696e7c79b55f1b2168883e48faac95b05932a9e86e99c5d63e9db81be679c5e"
+    },
+    {
+      "path": "tests/editor/client-state.test.js",
+      "bytes": 5788,
+      "mode": "0644",
+      "sha256": "a615f33822a1c2b864ac5e01a521a1157f61678e8034c0ff82294bc0bd798c8f"
+    },
+    {
+      "path": "tests/editor/compatibility.test.js",
+      "bytes": 4803,
+      "mode": "0644",
+      "sha256": "5985b297378707963f468b090bd6960a98a7cb9682c5c518065b6728d4364ce7"
+    },
+    {
+      "path": "tests/editor/concurrency.test.js",
+      "bytes": 10992,
+      "mode": "0644",
+      "sha256": "e21520a3aa0cba6961fa5223410fc18adb24efac5ff4f87d95282251899a2751"
+    },
+    {
+      "path": "tests/editor/http.test.js",
+      "bytes": 5439,
+      "mode": "0644",
+      "sha256": "fdf2b90d927c69dc9b68a3047760648629b9fd99d05586cfc32e3bf157ea1ba1"
+    },
+    {
+      "path": "tests/editor/installer.test.js",
+      "bytes": 2405,
+      "mode": "0644",
+      "sha256": "041c6e2bd0d0530f4acd23d9f70218dced00503db7e6e303d775328aadc1632d"
+    },
+    {
+      "path": "tests/editor/package-contract.test.js",
+      "bytes": 1891,
+      "mode": "0644",
+      "sha256": "cf5fc5e2af91ed3e4c65af5f237542fb49df9da44676d7888775957f1b5dde33"
+    },
+    {
+      "path": "tests/editor/realtime.test.js",
+      "bytes": 3635,
+      "mode": "0644",
+      "sha256": "3ba474c7eb46120d0cf1e8b835d5845b78e1478f37a1b677b26426967e47a4b9"
+    },
+    {
+      "path": "tests/editor/security-schema.test.js",
+      "bytes": 5432,
+      "mode": "0644",
+      "sha256": "b9206b2d51e95182893b14aef82b66a8441da2cdc786604d6edd6c52952ce3b0"
+    },
+    {
+      "path": "tests/editor/testing-utilities.test.js",
+      "bytes": 1602,
+      "mode": "0644",
+      "sha256": "d6e92e408ca3e0bf64ab999b7fd34b4321285b2f992052d345b093c5af2a7335"
+    },
+    {
+      "path": "tests/types/consumer.ts",
+      "bytes": 1361,
+      "mode": "0644",
+      "sha256": "83565c4d216610041ea3968998978ae00a705f0aa07ac96c38e859328796e233"
+    },
+    {
+      "path": "tools/build-manifest.js",
+      "bytes": 1709,
+      "mode": "0755",
+      "sha256": "9f28dc29e7982d2992ec8a403b9a8674d855507e79b84e8c66b316eaac26998b"
+    },
+    {
+      "path": "tools/check-source.js",
+      "bytes": 1522,
+      "mode": "0755",
+      "sha256": "55f447e574a0d17a04c7deb5ee4392d9ceba96689e594e43dcdd76288cc7b87a"
+    },
+    {
+      "path": "tsconfig.types.json",
+      "bytes": 286,
+      "mode": "0644",
+      "sha256": "8e450d216516b8eef57ce7e66040e4b4471983468e0f8e61e4435634a105bf92"
+    },
+    {
+      "path": "types/editor/client.d.ts",
+      "bytes": 7502,
+      "mode": "0644",
+      "sha256": "d7d657600f8834c048fb2930a801a94f00438e56033c4f125142af1c9b330e0b"
+    },
+    {
+      "path": "types/editor/config.d.ts",
+      "bytes": 107,
+      "mode": "0644",
+      "sha256": "372c67a27817c3455682f6b4eec0ab1f2c9f7aadcecad3c5ac33daedaad946c3"
+    },
+    {
+      "path": "types/editor/index.d.ts",
+      "bytes": 28550,
+      "mode": "0644",
+      "sha256": "c06a3828b7beb5b118986fb6e9f4f6fe69f3dfe27bb45ce911d8c85c429acc84"
+    },
+    {
+      "path": "types/editor/testing.d.ts",
+      "bytes": 275,
+      "mode": "0644",
+      "sha256": "075b5178ab822135b2049dd1dbcea4fbb1ef0a71a7f4a5cd65d295051ddedd6a"
+    },
+    {
+      "path": "UPGRADE.md",
+      "bytes": 4225,
+      "mode": "0644",
+      "sha256": "67d27822082d697bee702d8222385f52dc5b26e31946f88e39b3c001ad1f3980"
+    },
+    {
+      "path": "VALIDATION.json",
+      "bytes": 1352,
+      "mode": "0644",
+      "sha256": "5cf49cdcb093480abae5502ec16f168c2965a569459dc60856c35a80067f973f"
+    }
+  ]
+}

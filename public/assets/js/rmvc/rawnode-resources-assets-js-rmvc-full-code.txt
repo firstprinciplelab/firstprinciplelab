@@ -1,0 +1,2526 @@
+
+
+================================================
+FILE PATH: ./middleware/auth.js
+================================================
+
+'use strict';
+
+export function requireUser(store) {
+  return async (req, _res, next) => {
+    if (!store.get('user')) {
+      const redirect = encodeURIComponent(req?.urlObject?.pathname || location.pathname);
+      location.assign(`/login?redirect=${redirect}`);
+      return false;
+    }
+    return next();
+  };
+}
+
+export function requireRole(store, ...roles) {
+  const expected = new Set(roles.flat(Infinity).map(String));
+  return async (_req, res, next) => {
+    const user = store.get('user');
+    const actual = new Set((user?.roles || []).map(String));
+    if (![...expected].some((role) => actual.has(role))) {
+      return res.status(403).json({
+        ok: false,
+        error: {
+          code: 'RMVC_FORBIDDEN',
+          message: 'You do not have permission to open this route.',
+        },
+      });
+    }
+    return next();
+  };
+}
+
+
+================================================
+FILE PATH: ./core/ViewRegistryEngine.js
+================================================
+
+'use strict';
+
+function normalizeName(name) {
+  return String(name || '')
+    .trim()
+    .replace(/\\/g, '/')
+    .replace(/\./g, '/')
+    .replace(/^\/+|\/+$/g, '')
+    .replace(/\/{2,}/g, '/');
+}
+
+function normalizeResult(value) {
+  if (value == null) return document.createDocumentFragment();
+  if (value?.nodeType != null) return value;
+  if (typeof value === 'string') {
+    const template = document.createElement('template');
+    template.innerHTML = value;
+    return template.content;
+  }
+  if (value?.node?.nodeType != null) return value.node;
+  throw new TypeError('A registered RMVC view must return a DOM Node, DocumentFragment, string, or { node }.');
+}
+
+/**
+ * Build-free browser view engine consumed by core/Router.js.
+ * It intentionally avoids /build/views and browser-side .rnv fetching.
+ */
+export class ViewRegistryEngine {
+  constructor(options = {}) {
+    this.views = new Map();
+    this.options = options;
+  }
+
+  register(name, renderer, options = {}) {
+    const key = normalizeName(name);
+    if (!key || typeof renderer !== 'function') {
+      throw new TypeError('ViewRegistryEngine.register(name, renderer) requires a valid name and function.');
+    }
+    if (this.views.has(key) && options.replace !== true) {
+      throw new Error(`RMVC view '${key}' is already registered.`);
+    }
+    this.views.set(key, renderer);
+    return this;
+  }
+
+  registerMany(definitions = {}, options = {}) {
+    for (const [name, renderer] of Object.entries(definitions || {})) {
+      this.register(name, renderer, options);
+    }
+    return this;
+  }
+
+  has(name) {
+    return this.views.has(normalizeName(name));
+  }
+
+  async render(name, data = {}, options = {}) {
+    const key = normalizeName(name);
+    const renderer = this.views.get(key);
+    if (!renderer) {
+      const error = new Error(`RMVC view '${key}' is not registered.`);
+      error.name = 'RmvcViewNotFoundError';
+      error.code = 'RMVC_VIEW_NOT_FOUND';
+      error.details = { view: key, available: [...this.views.keys()].sort() };
+      throw error;
+    }
+
+    const value = await renderer(data, {
+      ...options,
+      name: key,
+      engine: this,
+    });
+
+    return normalizeResult(value);
+  }
+
+  snapshot() {
+    return {
+      count: this.views.size,
+      views: [...this.views.keys()].sort(),
+    };
+  }
+}
+
+export default ViewRegistryEngine;
+
+
+================================================
+FILE PATH: ./core/projectTransport.js
+================================================
+
+'use strict';
+
+function clone(value) {
+  return typeof structuredClone === 'function'
+    ? structuredClone(value)
+    : JSON.parse(JSON.stringify(value));
+}
+
+function slugify(value) {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || `project-${Date.now()}`;
+}
+
+function uid() {
+  return globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+const initialProjects = [
+  {
+    id: 'p-1',
+    name: 'RawNode Documentation',
+    slug: 'rawnode-documentation',
+    description: 'Official RawNode framework documentation and interactive examples.',
+    status: 'active',
+    progress: 82,
+    budget: 48000,
+    currency: 'USD',
+    owner: 'Ericson',
+    due_at: '2026-09-30T00:00:00.000Z',
+    active: true,
+    created_at: '2026-06-01T00:00:00.000Z',
+    updated_at: '2026-07-27T00:00:00.000Z',
+  },
+  {
+    id: 'p-2',
+    name: 'RawNode Reactive MVC',
+    slug: 'rawnode-reactive-mvc',
+    description: 'Browser-native MVC built on fine-grained reactive primitives.',
+    status: 'active',
+    progress: 68,
+    budget: 36000,
+    currency: 'USD',
+    owner: 'Frontend Architecture',
+    due_at: '2026-10-15T00:00:00.000Z',
+    active: true,
+    created_at: '2026-07-01T00:00:00.000Z',
+    updated_at: '2026-07-27T00:00:00.000Z',
+  },
+  {
+    id: 'p-3',
+    name: 'RawNode Live',
+    slug: 'rawnode-live',
+    description: 'Signed server-driven real-time components over RawNode WebSocket.',
+    status: 'planning',
+    progress: 44,
+    budget: 24000,
+    currency: 'USD',
+    owner: 'Realtime Platform',
+    due_at: '2026-11-20T00:00:00.000Z',
+    active: true,
+    created_at: '2026-07-10T00:00:00.000Z',
+    updated_at: '2026-07-27T00:00:00.000Z',
+  },
+];
+
+function parseBody(body) {
+  if (body == null) return {};
+  if (typeof body === 'string') {
+    try { return JSON.parse(body); } catch { return {}; }
+  }
+  if (body instanceof FormData) return Object.fromEntries(body.entries());
+  return { ...body };
+}
+
+/**
+ * Standalone memory transport used by the downloadable example.
+ * Set data-rmvc-api-mode="http" to use the real RawNode API instead.
+ */
+export function createMemoryProjectTransport(seed = initialProjects) {
+  const records = new Map(seed.map((project) => [project.id, clone(project)]));
+
+  const byKey = (key) => [...records.values()].find((record) => record.id === key || record.slug === key) || null;
+
+  return async (method, rawUrl, options = {}) => {
+    if (options.signal?.aborted) throw options.signal.reason;
+    const url = new URL(rawUrl, location.origin);
+    const segments = url.pathname.split('/').filter(Boolean);
+    const key = segments.at(-1) === 'projects' ? null : decodeURIComponent(segments.at(-1) || '');
+    const verb = String(method || 'GET').toUpperCase();
+
+    await new Promise((resolve, reject) => {
+      const cleanup = () => options.signal?.removeEventListener?.('abort', abort);
+      const timer = setTimeout(() => {
+        cleanup();
+        resolve();
+      }, 90);
+      const abort = () => {
+        clearTimeout(timer);
+        cleanup();
+        reject(options.signal.reason || new DOMException('Aborted', 'AbortError'));
+      };
+      options.signal?.addEventListener?.('abort', abort, { once: true });
+    });
+
+    if (verb === 'GET' && !key) {
+      const list = [...records.values()];
+      const status = url.searchParams.get('status');
+      const filtered = status ? list.filter((item) => item.status === status) : list;
+      const direction = url.searchParams.get('sort')?.startsWith('-') ? -1 : 1;
+      const field = (url.searchParams.get('sort') || 'name').replace(/^-/, '');
+      filtered.sort((left, right) => String(left[field] ?? '').localeCompare(String(right[field] ?? '')) * direction);
+      return { data: clone(filtered), meta: { total: filtered.length } };
+    }
+
+    if (verb === 'GET' && key) {
+      const record = byKey(key);
+      if (!record) throw Object.assign(new Error('Project not found.'), { status: 404, code: 'PROJECT_NOT_FOUND' });
+      return { data: clone(record) };
+    }
+
+    if (verb === 'POST' && !key) {
+      const input = parseBody(options.body);
+      const now = new Date().toISOString();
+      const record = {
+        id: uid(),
+        ...input,
+        slug: input.slug || slugify(input.name),
+        progress: Number(input.progress) || 0,
+        budget: Number(input.budget) || 0,
+        active: input.active !== false && input.active !== 'false',
+        created_at: now,
+        updated_at: now,
+      };
+      records.set(record.id, record);
+      return { data: clone(record) };
+    }
+
+    if ((verb === 'PUT' || verb === 'PATCH') && key) {
+      const current = byKey(key);
+      if (!current) throw Object.assign(new Error('Project not found.'), { status: 404, code: 'PROJECT_NOT_FOUND' });
+      const input = parseBody(options.body);
+      const updated = {
+        ...current,
+        ...input,
+        progress: input.progress == null ? current.progress : Number(input.progress),
+        budget: input.budget == null ? current.budget : Number(input.budget),
+        active: input.active == null ? current.active : input.active !== false && input.active !== 'false',
+        updated_at: new Date().toISOString(),
+      };
+      records.set(current.id, updated);
+      return { data: clone(updated) };
+    }
+
+    if (verb === 'DELETE' && key) {
+      const current = byKey(key);
+      if (!current) return { data: { deleted: false } };
+      records.delete(current.id);
+      return { data: { deleted: true, id: current.id } };
+    }
+
+    throw Object.assign(new Error(`Unsupported memory API operation: ${verb} ${url.pathname}`), {
+      status: 405,
+      code: 'MEMORY_API_METHOD_NOT_ALLOWED',
+    });
+  };
+}
+
+export function installProjectTransport(ProjectClass, mode = 'http') {
+  if (String(mode).toLowerCase() === 'memory') {
+    ProjectClass.useFetcher(createMemoryProjectTransport());
+  }
+  return ProjectClass;
+}
+
+
+================================================
+FILE PATH: ./core/vuexy.js
+================================================
+
+'use strict';
+
+import { initials } from './dom.js';
+
+function bootstrapApi() {
+  return globalThis.bootstrap || null;
+}
+
+function refreshBootstrapWidgets(root = document) {
+  const api = bootstrapApi();
+  if (!api) return;
+
+  for (const element of root.querySelectorAll?.('[data-bs-toggle="tooltip"]') || []) {
+    api.Tooltip?.getOrCreateInstance?.(element);
+  }
+  for (const element of root.querySelectorAll?.('[data-bs-toggle="popover"]') || []) {
+    api.Popover?.getOrCreateInstance?.(element);
+  }
+}
+
+function normalizePath(value) {
+  try {
+    const url = new URL(value, location.origin);
+    return url.pathname.replace(/\/+$/, '') || '/';
+  } catch {
+    return String(value || '').replace(/\/+$/, '') || '/';
+  }
+}
+
+export function syncActiveMenu(pathname = location.pathname) {
+  const current = normalizePath(pathname);
+
+  for (const item of document.querySelectorAll('[data-rmvc-menu-item]')) {
+    const anchor = item.querySelector('a[href]');
+    const target = normalizePath(anchor?.getAttribute('href'));
+    const active = current === target || (target !== '/rmvc' && current.startsWith(`${target}/`));
+    item.classList.toggle('active', active);
+  }
+}
+
+export function applyTheme(theme) {
+  const requested = String(theme || 'dark').toLowerCase();
+  const resolved = requested === 'system'
+    ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    : requested;
+  document.documentElement.setAttribute('data-bs-theme', resolved === 'dark' ? 'dark' : 'light');
+  document.documentElement.dataset.rmvcTheme = requested;
+}
+
+export function updateShell(store, route = null) {
+  const user = store.get('user', null);
+  const name = user?.name || 'RawNode Developer';
+
+  for (const node of document.querySelectorAll('[data-rmvc-user-name]')) node.textContent = name;
+  for (const node of document.querySelectorAll('[data-rmvc-avatar]')) node.textContent = initials(name);
+
+  const count = store.get('projectCount', 0);
+  for (const node of document.querySelectorAll('[data-project-count]')) node.textContent = String(count);
+
+  const breadcrumb = document.querySelector('[data-rmvc-breadcrumb]');
+  if (breadcrumb) {
+    breadcrumb.textContent = route?.meta?.title || route?.name || 'Reactive MVC';
+  }
+}
+
+export function installVuexyBridge(router, store) {
+  const progress = document.querySelector('#rmvc-progress');
+  const outlet = document.querySelector('[data-rmvc-outlet]');
+  const disposers = [];
+
+  const begin = () => progress?.classList.add('is-active');
+  const finish = () => {
+    progress?.classList.remove('is-active');
+    outlet?.classList.remove('rmvc-route-enter');
+    void outlet?.offsetWidth;
+    outlet?.classList.add('rmvc-route-enter');
+  };
+
+  disposers.push(router.on('navigation:start', begin));
+  disposers.push(router.on('navigation:committed', ({ route, request } = {}) => {
+    finish();
+    syncActiveMenu(request?.url?.pathname || location.pathname);
+    updateShell(store, route);
+    refreshBootstrapWidgets(document);
+    outlet?.focus?.({ preventScroll: true });
+  }));
+  disposers.push(router.on('navigation:error', finish));
+  disposers.push(router.on('navigation:aborted', finish));
+  disposers.push(router.on('navigation:cancelled', finish));
+
+  const onThemeClick = (event) => {
+    const button = event.target.closest?.('[data-theme-choice]');
+    if (!button) return;
+    store.set('theme', button.dataset.themeChoice);
+  };
+  document.addEventListener('click', onThemeClick);
+  disposers.push(() => document.removeEventListener('click', onThemeClick));
+
+  const offTheme = store.subscribe('theme', () => applyTheme(store.get('theme', 'dark')));
+  disposers.push(offTheme);
+
+  const offUser = store.subscribe('user', () => updateShell(store, router.currentRoute));
+  const offCount = store.subscribe('projectCount', () => updateShell(store, router.currentRoute));
+  disposers.push(offUser, offCount);
+
+  applyTheme(store.get('theme', 'dark'));
+  syncActiveMenu();
+  updateShell(store, router.currentRoute);
+  refreshBootstrapWidgets(document);
+
+  return () => {
+    for (const dispose of disposers.splice(0).reverse()) {
+      try { dispose?.(); } catch {}
+    }
+  };
+}
+
+
+================================================
+FILE PATH: ./core/dom.js
+================================================
+
+'use strict';
+
+export function node(value, documentRef = document) {
+  if (value == null || value === false) return documentRef.createTextNode('');
+  if (value?.nodeType != null) return value;
+  return documentRef.createTextNode(String(value));
+}
+
+export function append(parent, ...children) {
+  for (const child of children.flat(Infinity)) parent.append(node(child, parent.ownerDocument || document));
+  return parent;
+}
+
+export function el(tag, attributes = {}, ...children) {
+  const element = document.createElement(tag);
+
+  for (const [key, value] of Object.entries(attributes || {})) {
+    if (value == null || value === false) continue;
+
+    if (key === 'class' || key === 'className') {
+      element.className = String(value);
+      continue;
+    }
+
+    if (key === 'text') {
+      element.textContent = String(value);
+      continue;
+    }
+
+    if (key === 'html') {
+      // Use only with framework-owned static markup. User values must use text.
+      element.innerHTML = String(value);
+      continue;
+    }
+
+    if (key === 'dataset' && value && typeof value === 'object') {
+      for (const [name, datasetValue] of Object.entries(value)) {
+        if (datasetValue != null) element.dataset[name] = String(datasetValue);
+      }
+      continue;
+    }
+
+    if (key === 'style' && value && typeof value === 'object') {
+      Object.assign(element.style, value);
+      continue;
+    }
+
+    if (key.startsWith('on') && typeof value === 'function') {
+      element.addEventListener(key.slice(2).toLowerCase(), value);
+      continue;
+    }
+
+    if (key in element && !key.includes('-') && typeof value !== 'object') {
+      try {
+        element[key] = value;
+        continue;
+      } catch {}
+    }
+
+    element.setAttribute(key, value === true ? '' : String(value));
+  }
+
+  return append(element, children);
+}
+
+export function fragment(...children) {
+  const output = document.createDocumentFragment();
+  return append(output, children);
+}
+
+export function listen(target, type, handler, options) {
+  target?.addEventListener?.(type, handler, options);
+  return () => target?.removeEventListener?.(type, handler, options);
+}
+
+export function clear(target) {
+  target?.replaceChildren?.();
+  return target;
+}
+
+export function icon(name, classes = '') {
+  return el('i', { class: `icon-base ti tabler-${name} ${classes}`.trim(), 'aria-hidden': 'true' });
+}
+
+export function money(value, currency = 'USD', locale = undefined) {
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: 0,
+  }).format(Number(value) || 0);
+}
+
+export function date(value, locale = undefined) {
+  if (!value) return '—';
+  const parsed = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(parsed.getTime())) return '—';
+  return new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  }).format(parsed);
+}
+
+export function initials(name = 'RawNode') {
+  return String(name)
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('') || 'RN';
+}
+
+export function formObject(formData) {
+  const output = Object.create(null);
+  for (const [key, value] of formData.entries()) {
+    if (Object.prototype.hasOwnProperty.call(output, key)) {
+      output[key] = Array.isArray(output[key]) ? [...output[key], value] : [output[key], value];
+    } else {
+      output[key] = value;
+    }
+  }
+  return output;
+}
+
+
+================================================
+FILE PATH: ./core/toasts.js
+================================================
+
+'use strict';
+
+import { effect } from '#reactivity';
+import { el, icon, listen } from './dom.js';
+
+export function installToastStack(store, target = document.querySelector('#rmvc-toast-stack')) {
+  if (!target) return () => {};
+  const notifications = store.select('notifications');
+  const rendered = new Set();
+  const cleanups = new Map();
+
+  const stop = effect(() => {
+    for (const note of notifications() || []) {
+      if (rendered.has(note.id)) continue;
+      rendered.add(note.id);
+      const toast = createToast(note);
+      target.append(toast);
+
+      const remove = () => {
+        cleanups.get(note.id)?.();
+        cleanups.delete(note.id);
+        toast.remove();
+        rendered.delete(note.id);
+        store.removeNotification(note.id);
+      };
+      cleanups.set(note.id, listen(toast.querySelector('[data-toast-close]'), 'click', remove));
+
+      requestAnimationFrame(() => toast.classList.add('show'));
+    }
+  });
+
+  return () => {
+    stop?.();
+    for (const cleanup of cleanups.values()) cleanup?.();
+    cleanups.clear();
+    rendered.clear();
+    target.replaceChildren();
+  };
+}
+
+function createToast(note) {
+  const tone = {
+    success: 'success',
+    error: 'danger',
+    danger: 'danger',
+    warning: 'warning',
+    info: 'info',
+  }[note.type] || 'primary';
+
+  return el('div', {
+    class: 'toast mb-3 show',
+    role: 'status',
+    'aria-live': 'polite',
+    dataset: { toastId: note.id },
+  },
+    el('div', { class: 'toast-header' },
+      el('span', { class: `avatar avatar-xs rounded bg-label-${tone} me-2` }, icon(note.type === 'success' ? 'check' : 'info-circle', 'icon-16px')),
+      el('strong', { class: 'me-auto' }, 'RawNode RMVC'),
+      el('small', { class: 'text-body-secondary' }, 'now'),
+      el('button', {
+        type: 'button',
+        class: 'btn-close ms-2',
+        dataset: { toastClose: '1' },
+        'aria-label': 'Close notification',
+      }),
+    ),
+    el('div', { class: 'toast-body' }, note.text),
+  );
+}
+
+
+================================================
+FILE PATH: ./models/Project.js
+================================================
+
+'use strict';
+
+import { Model } from '#mvc';
+import { appStore } from '#rmvc/store/appStore.js';
+
+export class Project extends Model {
+  static type = 'project';
+  static endpoint = '/api/rmvc/projects';
+  static primaryKey = 'id';
+  static routeKeyName = 'slug';
+  static cachePrefix = 'rmvc';
+  static cacheTtlMs = 10 * 60 * 1000;
+
+  static fillable = [
+    'name',
+    'slug',
+    'description',
+    'status',
+    'progress',
+    'budget',
+    'currency',
+    'owner',
+    'due_at',
+    'active',
+  ];
+
+  static guarded = ['id', 'created_at', 'updated_at'];
+  static hidden = ['internal_notes'];
+  static defaults = {
+    status: 'planning',
+    progress: 0,
+    budget: 0,
+    currency: 'USD',
+    active: true,
+  };
+
+  static casts = {
+    id: 'string',
+    progress: 'integer',
+    budget: 'number',
+    active: 'boolean',
+    due_at: 'date',
+    created_at: 'date',
+    updated_at: 'date',
+  };
+
+  static async validator(data) {
+    const errors = Object.create(null);
+    if (!String(data.name || '').trim()) errors.name = ['A project name is required.'];
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(String(data.slug || ''))) {
+      errors.slug = ['Use letters, numbers, and single hyphens only.'];
+    }
+    const progress = Number(data.progress);
+    if (!Number.isFinite(progress) || progress < 0 || progress > 100) {
+      errors.progress = ['Progress must be between 0 and 100.'];
+    }
+    return Object.keys(errors).length ? errors : true;
+  }
+}
+
+Project
+  .useStore(appStore)
+  .identity({ enabled: true, maxItems: 10_000 })
+  .bindParam('project', {
+    routeParam: 'project',
+    where: /^[a-z0-9]+(?:-[a-z0-9]+)*$/i,
+    ttlMs: 10 * 60 * 1000,
+  });
+
+export default Project;
+
+
+================================================
+FILE PATH: ./realtime/socket.js
+================================================
+
+'use strict';
+
+import { RawSocketClient } from '#ws';
+import { Project } from '#rmvc/models/Project.js';
+
+export class RmvcRealtime {
+  constructor(options = {}) {
+    this.enabled = options.enabled === true;
+    this.store = options.store;
+    this.url = options.url || `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws`;
+    this.socket = null;
+    this.state = this.enabled ? 'idle' : 'disabled';
+    this.lastError = null;
+    this.startedAt = 0;
+  }
+
+  start() {
+    if (!this.enabled || this.socket) return this;
+    this.startedAt = Date.now();
+    this.state = 'connecting';
+
+    const socket = new RawSocketClient(this.url, {
+      autoConnect: false,
+      reconnection: true,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 300,
+      reconnectionDelayMax: 10_000,
+      randomizationFactor: 0.25,
+      timeout: 15_000,
+      ackTimeout: 15_000,
+      offlineQueue: true,
+      maxQueueMessages: 1_000,
+      maxQueueBytes: 2 * 1024 * 1024,
+      queueOverflow: 'drop-oldest',
+      heartbeat: true,
+      auth: () => ({ csrf: document.querySelector('meta[name="csrf-token"]')?.content || null }),
+    });
+
+    socket.on('connect', () => { this.state = 'open'; });
+    socket.on('open', () => { this.state = 'open'; });
+    socket.on('disconnect', () => { this.state = 'closed'; });
+    socket.on('close', () => { this.state = 'closed'; });
+    socket.on('error', (error) => { this.lastError = error; });
+
+    socket.on('project.created', (payload) => this._upsert(payload));
+    socket.on('project.updated', (payload) => this._upsert(payload));
+    socket.on('project.deleted', (payload) => this._delete(payload));
+
+    this.socket = socket;
+    socket.connect();
+    return this;
+  }
+
+  _upsert(payload) {
+    const project = Project.upsert(payload?.project || payload);
+    if (project) this.store?.addNotification?.(`${project.name} changed in real time.`, 'info', 2_500);
+  }
+
+  _delete(payload) {
+    const id = payload?.id || payload?.project?.id;
+    if (id != null) Project.forgetIdentity?.(id);
+  }
+
+  emitWithAck(event, payload, options = {}) {
+    if (!this.socket) return Promise.reject(new Error('RMVC realtime is disabled.'));
+    return this.socket.timeout(options.timeoutMs || 10_000).emitWithAck(event, payload);
+  }
+
+  snapshot() {
+    return {
+      enabled: this.enabled,
+      state: this.state,
+      url: this.url,
+      uptimeMs: this.startedAt ? Date.now() - this.startedAt : 0,
+      socket: this.socket?.snapshot?.() || null,
+      lastError: this.lastError ? {
+        name: this.lastError.name,
+        message: this.lastError.message,
+        code: this.lastError.code || null,
+      } : null,
+    };
+  }
+
+  close() {
+    this.socket?.destroy?.();
+    this.socket = null;
+    this.state = 'closed';
+  }
+}
+
+export default RmvcRealtime;
+
+
+================================================
+FILE PATH: ./examples/03-controller-route.js
+================================================
+
+'use strict';
+
+import { Controller, Router } from '#mvc';
+import { signal, effect } from '#reactivity';
+import { ViewRegistryEngine } from '#rmvc/core/ViewRegistryEngine.js';
+import { el, listen } from '#rmvc/core/dom.js';
+
+class CounterController extends Controller {
+  async show(ctx) {
+    const count = signal(0);
+    const root = await ctx.render('counter');
+    const output = root.querySelector('[data-count]');
+
+    ctx.onCleanup(effect(() => {
+      output.textContent = String(count());
+    }));
+
+    ctx.onCleanup(listen(root.querySelector('button'), 'click', () => {
+      count.set((value) => value + 1);
+    }));
+  }
+}
+
+const engine = new ViewRegistryEngine().register('counter', () => el('section', {},
+  el('strong', { dataset: { count: '1' } }, '0'),
+  el('button', { type: 'button' }, 'Increment'),
+));
+
+const router = new Router(engine, '#app', { mode: 'client', forceClient: true });
+const controller = new CounterController({ router });
+router.get('/counter', controller.show, { name: 'counter.show' });
+
+
+================================================
+FILE PATH: ./examples/06-enterprise-runtime-assets.js
+================================================
+
+'use strict';
+
+import { createReactiveRuntime } from '#runtime';
+import { AssetManifest } from '#assets';
+import { ReactiveSecurityPolicy } from '#security';
+
+const buildId = document.documentElement.dataset.buildId || 'development';
+
+const security = new ReactiveSecurityPolicy({
+  profile: 'strict',
+  imports: {
+    buildId,
+    sameOrigin: true,
+    allowedPrefixes: ['/assets/js/'],
+  },
+  urls: {
+    allowedOrigins: [location.origin],
+    allowRelative: true,
+  },
+});
+
+const manifest = new AssetManifest([
+  {
+    id: 'project-report-style',
+    type: 'style',
+    url: '/assets/css/pages/project-report.css',
+    scope: 'page',
+    preload: true,
+    unload: 'when-unused',
+  },
+  {
+    id: 'project-report-controller',
+    type: 'module',
+    url: '/assets/js/pages/project-report.js',
+    dependencies: ['project-report-style'],
+    scope: 'page',
+    preload: true,
+    unload: 'when-unused',
+  },
+], {
+  id: 'rawnode-rmvc',
+  buildId,
+  base: document.baseURI,
+});
+
+const runtime = createReactiveRuntime({
+  profile: 'production',
+  buildId,
+  security,
+  assets: { manifest },
+});
+
+await runtime.boot();
+
+let activeOwner = 'application';
+
+export async function activateProjectReport(signal) {
+  const owner = `page:project-report:${crypto.randomUUID()}`;
+  const transaction = runtime.assets.begin({
+    owner,
+    previousOwner: activeOwner,
+    signal,
+  });
+
+  transaction.plan(['project-report-controller']);
+
+  try {
+    await transaction.preload();
+    await transaction.acquire();
+    await transaction.commit({
+      releasePrevious: true,
+      head: {
+        title: 'Project report — RawNode RMVC',
+        description: 'Enterprise project reporting.',
+      },
+    });
+    activeOwner = owner;
+  } catch (error) {
+    await transaction.rollback();
+    throw error;
+  }
+}
+
+
+================================================
+FILE PATH: ./examples/02-minimal-router.js
+================================================
+
+'use strict';
+
+import { Router, Route } from '#mvc';
+import { ViewRegistryEngine } from '#rmvc/core/ViewRegistryEngine.js';
+import { el } from '#rmvc/core/dom.js';
+
+const engine = new ViewRegistryEngine()
+  .register('home', () => el('h1', {}, 'Home'))
+  .register('users.show', ({ user }) => el('h1', {}, `User: ${user.name}`));
+
+const router = new Router(engine, '#app', {
+  mode: 'client',
+  forceClient: true,
+  captureLinks: true,
+  autoStart: false,
+});
+
+router.route(new Route({
+  method: 'GET',
+  path: '/',
+  name: 'home',
+  handler: Route.render('home'),
+}));
+
+router.get('/users/:id(\\d+)', async (req, res) => {
+  return res.render('users.show', {
+    user: { id: req.params.id, name: `User ${req.params.id}` },
+  });
+}, {
+  name: 'users.show',
+});
+
+router.start();
+await router.resolve(location.href, 'GET', { history: 'replace' });
+
+console.log(router.url('users.show', { id: 42 })); // /users/42
+
+
+================================================
+FILE PATH: ./examples/01-signals.js
+================================================
+
+'use strict';
+
+import { signal, computed, effect, batch } from '#reactivity';
+
+export function mountBasicCounter(root) {
+  const count = signal(0, { name: 'examples.counter' });
+  const doubled = computed(() => count() * 2);
+
+  const decrement = root.querySelector('[data-decrement]');
+  const increment = root.querySelector('[data-increment]');
+  const output = root.querySelector('[data-count]');
+  const doubledOutput = root.querySelector('[data-doubled]');
+
+  const render = effect(() => {
+    output.textContent = String(count());
+    doubledOutput.textContent = String(doubled());
+  });
+
+  const onIncrement = () => count.set((value) => value + 1);
+  const onDecrement = () => count.set((value) => value - 1);
+  increment.addEventListener('click', onIncrement);
+  decrement.addEventListener('click', onDecrement);
+
+  batch(() => {
+    count.set(2);
+    count.set((value) => value + 3);
+  });
+
+  return () => {
+    render?.();
+    increment.removeEventListener('click', onIncrement);
+    decrement.removeEventListener('click', onDecrement);
+  };
+}
+
+
+================================================
+FILE PATH: ./examples/05-provider-facade.js
+================================================
+
+'use strict';
+
+/**
+ * Compatibility/high-level RouteServiceProvider facade.
+ * Use this when your application already registers routes through #Router.
+ * The complete RMVC example uses core Router directly for its transactional
+ * DOM response surface and explicit browser ViewRegistryEngine.
+ */
+import Router from '#Router';
+import { store } from '#core/Store.js';
+import ProjectController from '#rmvc/controllers/ProjectController.js';
+
+const projects = new ProjectController({ store, Router });
+
+Router
+  .useStore(store)
+  .defineMiddleware('auth', async (_req, _res, next) => next());
+
+Router.group({
+  prefix: '/projects',
+  name: 'projects.',
+  middleware: ['auth'],
+}, () => {
+  Router.get('/', projects.index).name('index');
+  Router.get('/create', projects.create).name('create');
+  Router.post('/', projects.store).name('store');
+});
+
+await Router.resolve();
+
+
+================================================
+FILE PATH: ./examples/04-model-store.js
+================================================
+
+'use strict';
+
+import { Model, createStore } from '#mvc';
+
+const store = createStore({
+  profile: 'enterprise',
+  defaults: { theme: 'dark' },
+  app: { persist: true, broadcast: true },
+  models: { maxItems: 10_000, ttl: 300_000 },
+  vault: false,
+});
+
+class Article extends Model {
+  static endpoint = '/api/articles';
+  static routeKeyName = 'slug';
+  static fillable = ['title', 'slug', 'body', 'published'];
+  static casts = { published: 'boolean', created_at: 'date' };
+  static hidden = ['internal_notes'];
+}
+
+Article.useStore(store).identity({ enabled: true, maxItems: 10_000 });
+Article.bindParam('article', { routeParam: 'article', where: /^[a-z0-9-]+$/i });
+
+const article = Article.make({
+  title: 'RawNode Reactive MVC',
+  slug: 'rawnode-reactive-mvc',
+  body: 'Frontend MVC with primitive browser APIs.',
+  published: false,
+});
+
+await article.save({
+  retries: 2,
+  idempotencyKey: crypto.randomUUID(),
+});
+
+article.title = 'RawNode Reactive MVC — Enterprise';
+console.log(article.isDirty('title')); // true
+console.log(article.getChanges());
+article.rollback();
+
+const articles = await Article.query()
+  .where('published', true)
+  .orderBy('created_at', 'desc')
+  .limit(20)
+  .get({ cache: true });
+
+await store.transaction(async () => {
+  store.set('theme', 'dark');
+  store.set('articleCount', articles.length);
+});
+
+
+================================================
+FILE PATH: ./controllers/ProjectController.js
+================================================
+
+'use strict';
+
+import { Controller, ModelValidationError } from '#mvc';
+import { signal, computed, effect } from '#reactivity';
+import { formObject, listen } from '#rmvc/core/dom.js';
+import { Project } from '#rmvc/models/Project.js';
+import { renderProjectRows } from '#rmvc/views/projects/index.js';
+
+export class ProjectController extends Controller {
+  constructor(dependencies = {}) {
+    super({
+      actionTimeoutMs: 30_000,
+      middlewareTimeoutMs: 10_000,
+      ...dependencies,
+    });
+
+
+    this.afterEach(({ action }) => {
+      this.logger?.debug?.(`[ProjectController] completed ${action}`);
+    });
+  }
+
+  async index(ctx) {
+    const projects = signal(await Project.query().orderBy('name').limit(500).get({
+      signal: ctx.signal,
+      cache: true,
+      ttlMs: 5 * 60 * 1000,
+    }));
+    const query = signal(String(ctx.query.q || ''));
+
+    const filtered = computed(() => {
+      const needle = query().trim().toLowerCase();
+      if (!needle) return projects();
+      return projects().filter((project) => {
+        const haystack = [project.name, project.owner, project.status, project.description]
+          .map((value) => String(value || '').toLowerCase())
+          .join(' ');
+        return haystack.includes(needle);
+      });
+    });
+
+    const root = await ctx.render('rmvc.projects.index', {
+      projects: projects().map((project) => project.toJSON()),
+      query: query(),
+    });
+
+    const rows = root.querySelector('[data-project-rows]');
+    const empty = root.querySelector('[data-project-empty]');
+    const count = root.querySelector('[data-filtered-count]');
+
+    const stopRows = effect(() => {
+      const values = filtered().map((project) => project.toJSON());
+      const length = renderProjectRows(rows, values);
+      empty?.classList.toggle('d-none', length > 0);
+      rows?.closest('table')?.classList.toggle('d-none', length === 0);
+      if (count) count.textContent = `${length} project${length === 1 ? '' : 's'}`;
+      this.store.set('projectCount', projects().length);
+    });
+    ctx.onCleanup(stopRows);
+
+    const search = root.querySelector('[data-project-search]');
+    ctx.onCleanup(listen(search, 'input', (event) => query.set(event.target.value)));
+
+    const onAction = async (event) => {
+      const button = event.target.closest?.('[data-delete-project]');
+      if (!button) return;
+      const slug = button.dataset.deleteProject;
+      const project = await Project.findByRouteKey(slug, { signal: ctx.signal });
+      if (!project) return;
+      if (!confirm(`Delete ${project.name}?`)) return;
+
+      button.setAttribute('disabled', '');
+      try {
+        await project.delete({ signal: ctx.signal, optimistic: true, idempotencyKey: crypto.randomUUID() });
+        projects.set((current) => current.filter((item) => item.id() !== project.id()));
+        ctx.toast(`${project.name} deleted.`, 'success');
+      } catch (error) {
+        button.removeAttribute('disabled');
+        throw error;
+      }
+    };
+    ctx.onCleanup(listen(root, 'click', (event) => void onAction(event)));
+  }
+
+  async show(ctx) {
+    const project = this._boundProject(ctx);
+    this.store.module('projects')?.select(project);
+    await ctx.render('rmvc.projects.show', { project });
+  }
+
+  async create(ctx) {
+    await ctx.render('rmvc.projects.form', {
+      mode: 'create',
+      project: Project.make(),
+      errors: this.store.get('errors', {}),
+    });
+    ctx.clearFlash();
+  }
+
+  async store(ctx) {
+    const input = normalizeProjectInput(formObject(await ctx.req.formData()));
+    const project = Project.make(input);
+
+    try {
+      await project.save({
+        signal: ctx.signal,
+        retries: 2,
+        idempotencyKey: crypto.randomUUID(),
+      });
+    } catch (error) {
+      if (error instanceof ModelValidationError || error?.status === 422) {
+        ctx.flashErrors(error.errors || error.payload?.errors || {});
+        ctx.flashOld(input);
+        ctx.res.status(422);
+        await ctx.render('rmvc.projects.form', {
+          mode: 'create',
+          project,
+          errors: error.errors || error.payload?.errors || {},
+        });
+        return;
+      }
+      throw error;
+    }
+
+    this.store.set('projectCount', this.store.get('projectCount', 0) + 1);
+    ctx.toast(`${project.name} created.`, 'success');
+    ctx.redirect(this.router.url('rmvc.projects.show', { project }));
+  }
+
+  async edit(ctx) {
+    const project = this._boundProject(ctx);
+    await ctx.render('rmvc.projects.form', {
+      mode: 'edit',
+      project,
+      errors: this.store.get('errors', {}),
+    });
+    ctx.clearFlash();
+  }
+
+  async update(ctx) {
+    const project = this._boundProject(ctx);
+    const updateUrl = Project.showUrl(ctx.params.project);
+    const input = normalizeProjectInput(formObject(await ctx.req.formData()));
+    project.fill(input);
+
+    try {
+      await project.save({
+        signal: ctx.signal,
+        onlyDirty: true,
+        url: updateUrl,
+        retries: 2,
+        idempotencyKey: crypto.randomUUID(),
+      });
+    } catch (error) {
+      if (error instanceof ModelValidationError || error?.status === 422) {
+        ctx.res.status(422);
+        await ctx.render('rmvc.projects.form', {
+          mode: 'edit',
+          project,
+          errors: error.errors || error.payload?.errors || {},
+        });
+        return;
+      }
+      throw error;
+    }
+
+    ctx.toast(`${project.name} updated.`, 'success');
+    ctx.redirect(this.router.url('rmvc.projects.show', { project }));
+  }
+
+  async destroy(ctx) {
+    const project = this._boundProject(ctx);
+    await project.delete({ signal: ctx.signal, optimistic: true, idempotencyKey: crypto.randomUUID() });
+    this.store.set('projectCount', Math.max(0, this.store.get('projectCount', 0) - 1));
+    ctx.toast(`${project.name} deleted.`, 'success');
+    ctx.redirect(this.router.url('rmvc.projects.index'));
+  }
+
+  _boundProject(ctx) {
+    const project = ctx.req?.models?.project;
+    if (!project) throw this.abort(404, 'Project not found.', { routeKey: ctx.params.project });
+    return project;
+  }
+}
+
+function normalizeProjectInput(input) {
+  const normalized = { ...input };
+  normalized.progress = Number(input.progress || 0);
+  normalized.budget = Number(input.budget || 0);
+  normalized.active = input.active !== 'false';
+  if (input.due_at) normalized.due_at = new Date(`${input.due_at}T00:00:00.000Z`);
+  return normalized;
+}
+
+export default ProjectController;
+
+
+================================================
+FILE PATH: ./controllers/DashboardController.js
+================================================
+
+'use strict';
+
+import { Controller } from '#mvc';
+import { signal, computed, effect, batch } from '#reactivity';
+import { listen } from '#rmvc/core/dom.js';
+import { Project } from '#rmvc/models/Project.js';
+
+export class DashboardController extends Controller {
+  constructor(dependencies = {}) {
+    super({ actionTimeoutMs: 20_000, ...dependencies });
+
+    this.share({
+      applicationName: 'RawNode Reactive MVC',
+    });
+
+    this.beforeEach(({ action }) => {
+      this.logger?.debug?.(`[DashboardController] ${action}`);
+    });
+  }
+
+  async index(ctx) {
+    const projects = signal(await this._loadProjects(ctx.signal));
+    const refreshing = signal(false);
+
+    const stats = computed(() => {
+      const rows = projects();
+      const active = rows.filter((project) => project.status === 'active');
+      const progress = rows.length
+        ? Math.round(rows.reduce((sum, project) => sum + (Number(project.progress) || 0), 0) / rows.length)
+        : 0;
+      return {
+        projects: rows.length,
+        active: active.length,
+        averageProgress: progress,
+        budget: rows.reduce((sum, project) => sum + (Number(project.budget) || 0), 0),
+      };
+    });
+
+    const root = await ctx.render('rmvc.dashboard', {
+      stats: stats(),
+      recent: projects().slice(0, 5).map((project) => project.toJSON()),
+    });
+
+    const stopMetrics = effect(() => {
+      const value = stats();
+      setText(root, 'projects', value.projects);
+      setText(root, 'active', value.active);
+      setText(root, 'averageProgress', `${value.averageProgress}%`);
+      setText(root, 'budget', new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0,
+      }).format(value.budget));
+      this.store.set('projectCount', value.projects);
+    });
+    ctx.onCleanup(stopMetrics);
+
+    const refreshButton = root.querySelector('[data-action="refresh-dashboard"]');
+    const refresh = async () => {
+      if (refreshing()) return;
+      refreshing.set(true);
+      refreshButton?.setAttribute('disabled', '');
+      try {
+        const next = await this._loadProjects(ctx.signal, true);
+        batch(() => projects.set(next));
+        ctx.toast('Dashboard data refreshed.', 'success');
+      } finally {
+        refreshing.set(false);
+        refreshButton?.removeAttribute('disabled');
+      }
+    };
+    ctx.onCleanup(listen(refreshButton, 'click', () => void refresh()));
+  }
+
+  async _loadProjects(signal, force = false) {
+    return Project.query()
+      .orderBy('updated_at', 'desc')
+      .limit(100)
+      .get({
+        signal,
+        cache: true,
+        force,
+        ttlMs: 5 * 60 * 1000,
+      });
+  }
+}
+
+function setText(root, key, value) {
+  const target = root.querySelector(`[data-metric="${key}"]`);
+  if (target) target.textContent = String(value);
+}
+
+export default DashboardController;
+
+
+================================================
+FILE PATH: ./controllers/DiagnosticsController.js
+================================================
+
+'use strict';
+
+import { Controller } from '#mvc';
+import { listen } from '#rmvc/core/dom.js';
+import { Project } from '#rmvc/models/Project.js';
+
+export class DiagnosticsController extends Controller {
+  async index(ctx) {
+    const report = this._report();
+    const root = await ctx.render('rmvc.diagnostics', { report });
+
+    const refresh = root.querySelector('[data-refresh-diagnostics]');
+    const output = root.querySelector('[data-diagnostics-json]');
+    const network = root.querySelector('[data-network-state]');
+
+    ctx.onCleanup(listen(refresh, 'click', () => {
+      const next = this._report();
+      if (output) output.textContent = JSON.stringify(next, null, 2);
+      if (network) {
+        network.textContent = next.realtime?.state || 'disabled';
+        network.dataset.state = next.realtime?.state || 'closed';
+      }
+    }));
+  }
+
+  _report() {
+    const router = this.router.snapshot();
+    const store = this.store.snapshot({ includeModules: true });
+    const model = Project.stats();
+    const views = this.engine.snapshot();
+    const realtime = this.realtime?.snapshot?.() || { state: 'disabled' };
+
+    return {
+      generatedAt: new Date().toISOString(),
+      summary: {
+        routes: router.trie?.routeCount || 0,
+        identities: model.identities || 0,
+        modules: store.modules?.length || this.store.modules?.size || 0,
+        views: views.count || 0,
+      },
+      router,
+      store,
+      model,
+      views,
+      realtime,
+    };
+  }
+}
+
+export default DiagnosticsController;
+
+
+================================================
+FILE PATH: ./controllers/SettingsController.js
+================================================
+
+'use strict';
+
+import { Controller } from '#mvc';
+import { formObject } from '#rmvc/core/dom.js';
+
+export class SettingsController extends Controller {
+  async index(ctx) {
+    await ctx.render('rmvc.settings', {
+      settings: {
+        theme: this.store.get('theme', 'dark'),
+        density: this.store.get('density', 'compact'),
+        sidebarCollapsed: this.store.get('sidebarCollapsed', false),
+      },
+    });
+  }
+
+  async update(ctx) {
+    const input = formObject(await ctx.req.formData());
+
+    await this.store.transaction(async (store) => {
+      const theme = ['light', 'dark', 'system'].includes(input.theme) ? input.theme : 'dark';
+      const density = ['compact', 'comfortable'].includes(input.density) ? input.density : 'compact';
+      store.set('theme', theme);
+      store.set('density', density);
+      store.set('sidebarCollapsed', input.sidebarCollapsed === 'true');
+    });
+
+    ctx.toast('Application settings saved.', 'success');
+    ctx.redirect(this.router.url('rmvc.settings'), 303);
+  }
+}
+
+export default SettingsController;
+
+
+================================================
+FILE PATH: ./views/notFound.js
+================================================
+
+'use strict';
+
+import { el, icon } from '#rmvc/core/dom.js';
+
+export function notFoundView({ path = location.pathname } = {}) {
+  return el('section', { class: 'card rmvc-empty' },
+    el('div', { class: 'card-body' },
+      icon('map-off', 'icon-64px text-primary mb-4'),
+      el('h3', {}, 'Page not found'),
+      el('p', { class: 'text-body-secondary' }, `No browser MVC route matches ${path}.`),
+      el('a', { href: '/rmvc', class: 'btn btn-primary', dataset: { rmvcLink: '1' } }, icon('home', 'me-2'), 'Dashboard'),
+    ),
+  );
+}
+
+export default notFoundView;
+
+
+================================================
+FILE PATH: ./views/diagnostics.js
+================================================
+
+'use strict';
+
+import { el, icon } from '#rmvc/core/dom.js';
+
+export function diagnosticsView({ report = {} } = {}) {
+  const summary = report.summary || {};
+
+  return el('section', { dataset: { view: 'rmvc.diagnostics' } },
+    el('div', { class: 'd-flex flex-wrap align-items-center justify-content-between gap-3 mb-6' },
+      el('div', {},
+        el('h4', { class: 'mb-1' }, 'RMVC diagnostics'),
+        el('p', { class: 'mb-0 text-body-secondary' }, 'Router, Store, Model, view registry, and WebSocket snapshots.'),
+      ),
+      el('button', { type: 'button', class: 'btn btn-outline-primary', dataset: { refreshDiagnostics: '1' } }, icon('refresh', 'me-2'), 'Refresh'),
+    ),
+
+    el('div', { class: 'row g-6 mb-6' },
+      metric('Routes', summary.routes ?? 0, 'route'),
+      metric('Cached models', summary.identities ?? 0, 'database'),
+      metric('Store modules', summary.modules ?? 0, 'box-multiple'),
+      metric('Views', summary.views ?? 0, 'template'),
+    ),
+
+    el('div', { class: 'card' },
+      el('div', { class: 'card-header d-flex justify-content-between align-items-center' },
+        el('div', {},
+          el('h5', { class: 'mb-1' }, 'Complete snapshot'),
+          el('small', { class: 'text-body-secondary' }, 'Safe operational metadata only; do not expose secrets in production diagnostics.'),
+        ),
+        el('span', {
+          class: 'badge bg-label-secondary rmvc-network-badge',
+          dataset: { state: report.realtime?.state || 'closed', networkState: '1' },
+        }, report.realtime?.state || 'disabled'),
+      ),
+      el('div', { class: 'card-body' },
+        el('pre', { class: 'rmvc-code mb-0', dataset: { diagnosticsJson: '1' } }, JSON.stringify(report, null, 2)),
+      ),
+    ),
+  );
+}
+
+function metric(label, value, iconName) {
+  return el('div', { class: 'col-sm-6 col-xl-3' },
+    el('div', { class: 'card h-100' },
+      el('div', { class: 'card-body d-flex align-items-center gap-3' },
+        el('span', { class: 'avatar avatar-md rounded bg-label-primary' }, icon(iconName, 'icon-24px')),
+        el('div', {},
+          el('h4', { class: 'mb-0' }, String(value)),
+          el('small', { class: 'text-body-secondary' }, label),
+        ),
+      ),
+    ),
+  );
+}
+
+export default diagnosticsView;
+
+
+================================================
+FILE PATH: ./views/projects/show.js
+================================================
+
+'use strict';
+
+import { el, icon, money, date } from '#rmvc/core/dom.js';
+
+export function projectShowView({ project } = {}) {
+  const value = project?.toJSON?.() || project || {};
+
+  return el('section', { dataset: { view: 'rmvc.projects.show', project: value.slug } },
+    el('div', { class: 'd-flex flex-wrap align-items-center justify-content-between gap-3 mb-6' },
+      el('div', {},
+        el('div', { class: 'd-flex align-items-center gap-2 mb-1' },
+          el('h4', { class: 'mb-0' }, value.name || 'Project'),
+          el('span', { class: `badge bg-label-${value.status === 'active' ? 'success' : 'secondary'}` }, value.status || 'planning'),
+        ),
+        el('p', { class: 'mb-0 text-body-secondary' }, value.description || 'No description provided.'),
+      ),
+      el('div', { class: 'd-flex gap-2' },
+        el('a', { href: '/rmvc/projects', class: 'btn btn-label-secondary', dataset: { rmvcLink: '1' } }, icon('arrow-left', 'me-2'), 'Projects'),
+        el('a', { href: `/rmvc/projects/${encodeURIComponent(value.slug)}/edit`, class: 'btn btn-primary', dataset: { rmvcLink: '1' } }, icon('edit', 'me-2'), 'Edit'),
+      ),
+    ),
+
+    el('div', { class: 'row g-6' },
+      el('div', { class: 'col-xl-8' },
+        el('div', { class: 'card' },
+          el('div', { class: 'card-header' }, el('h5', { class: 'mb-0' }, 'Project overview')),
+          el('div', { class: 'card-body' },
+            el('div', { class: 'mb-5' },
+              el('div', { class: 'd-flex justify-content-between mb-2' },
+                el('span', {}, 'Delivery progress'),
+                el('span', { class: 'fw-medium' }, `${value.progress || 0}%`),
+              ),
+              el('div', { class: 'progress', style: { height: '9px' } },
+                el('div', {
+                  class: 'progress-bar',
+                  style: { width: `${Math.max(0, Math.min(100, Number(value.progress) || 0))}%` },
+                  role: 'progressbar',
+                  'aria-valuenow': value.progress || 0,
+                  'aria-valuemin': '0',
+                  'aria-valuemax': '100',
+                }),
+              ),
+            ),
+            el('div', { class: 'row g-4' },
+              detail('Owner', value.owner || 'Unassigned', 'user'),
+              detail('Budget', money(value.budget, value.currency || 'USD'), 'currency-dollar'),
+              detail('Due date', date(value.due_at), 'calendar-event'),
+              detail('Route key', value.slug || '—', 'route'),
+            ),
+          ),
+        ),
+      ),
+
+      el('div', { class: 'col-xl-4' },
+        el('div', { class: 'card' },
+          el('div', { class: 'card-header' }, el('h5', { class: 'mb-0' }, 'Model state')),
+          el('div', { class: 'card-body' },
+            el('dl', { class: 'row mb-0' },
+              el('dt', { class: 'col-6' }, 'Exists'), el('dd', { class: 'col-6 text-end' }, project?.exists ? 'Yes' : 'No'),
+              el('dt', { class: 'col-6' }, 'Dirty'), el('dd', { class: 'col-6 text-end' }, project?.isDirty?.() ? 'Yes' : 'No'),
+              el('dt', { class: 'col-6' }, 'Identity'), el('dd', { class: 'col-6 text-end' }, value.id || '—'),
+              el('dt', { class: 'col-6' }, 'Updated'), el('dd', { class: 'col-6 text-end' }, date(value.updated_at)),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+function detail(label, value, iconName) {
+  return el('div', { class: 'col-md-6' },
+    el('div', { class: 'd-flex gap-3' },
+      el('span', { class: 'avatar avatar-sm rounded bg-label-primary' }, icon(iconName, 'icon-20px')),
+      el('div', {},
+        el('small', { class: 'text-body-secondary d-block' }, label),
+        el('span', { class: 'fw-medium' }, value),
+      ),
+    ),
+  );
+}
+
+export default projectShowView;
+
+
+================================================
+FILE PATH: ./views/projects/index.js
+================================================
+
+'use strict';
+
+import { el, icon, money, date } from '#rmvc/core/dom.js';
+
+export function projectsIndexView({ projects = [], query = '' } = {}) {
+  const root = el('section', { dataset: { view: 'rmvc.projects.index' } },
+    el('div', { class: 'd-flex flex-wrap align-items-center justify-content-between gap-3 mb-6' },
+      el('div', {},
+        el('h4', { class: 'mb-1' }, 'Projects'),
+        el('p', { class: 'mb-0 text-body-secondary' }, 'ActiveRecord-style models backed by the enterprise Store cache.'),
+      ),
+      el('a', { href: '/rmvc/projects/create', class: 'btn btn-primary', dataset: { rmvcLink: '1' } }, icon('plus', 'me-2'), 'Create project'),
+    ),
+
+    el('div', { class: 'card' },
+      el('div', { class: 'card-header border-bottom' },
+        el('div', { class: 'row g-3 align-items-center' },
+          el('div', { class: 'col-md-7' },
+            el('label', { class: 'form-label', for: 'project-search' }, 'Search loaded projects'),
+            el('div', { class: 'input-group' },
+              el('span', { class: 'input-group-text' }, icon('search')),
+              el('input', {
+                id: 'project-search',
+                type: 'search',
+                class: 'form-control',
+                value: query,
+                placeholder: 'Name, owner, or status',
+                autocomplete: 'off',
+                dataset: { projectSearch: '1' },
+              }),
+            ),
+          ),
+          el('div', { class: 'col-md-5 text-md-end' },
+            el('span', { class: 'badge bg-label-primary', dataset: { filteredCount: '1' } }, `${projects.length} projects`),
+          ),
+        ),
+      ),
+
+      el('div', { class: 'table-responsive' },
+        el('table', { class: 'table table-hover rmvc-table mb-0' },
+          el('thead', {},
+            el('tr', {},
+              el('th', {}, 'Project'),
+              el('th', {}, 'Owner'),
+              el('th', {}, 'Status'),
+              el('th', {}, 'Budget'),
+              el('th', {}, 'Due'),
+              el('th', { class: 'text-end' }, 'Actions'),
+            ),
+          ),
+          el('tbody', { dataset: { projectRows: '1' } }),
+        ),
+      ),
+
+      el('div', { class: 'rmvc-empty d-none', dataset: { projectEmpty: '1' } },
+        el('div', {},
+          icon('folder-off', 'icon-48px text-body-secondary mb-3'),
+          el('h5', {}, 'No matching projects'),
+          el('p', { class: 'text-body-secondary' }, 'Change the search term or create a new project.'),
+        ),
+      ),
+    ),
+  );
+
+  return root;
+}
+
+export function renderProjectRows(target, projects = []) {
+  const rows = projects.map((project) => el('tr', { dataset: { projectId: project.id } },
+    el('td', {},
+      el('div', { class: 'd-flex align-items-center gap-3' },
+        el('span', { class: 'avatar avatar-sm rounded bg-label-primary' }, icon('folder', 'icon-20px')),
+        el('div', {},
+          el('a', {
+            href: `/rmvc/projects/${encodeURIComponent(project.slug)}`,
+            class: 'fw-medium text-heading',
+            dataset: { rmvcLink: '1' },
+          }, project.name),
+          el('div', { class: 'small text-body-secondary text-truncate', style: { maxWidth: '340px' } }, project.description || 'No description'),
+        ),
+      ),
+    ),
+    el('td', {}, project.owner || '—'),
+    el('td', {}, el('span', { class: `badge bg-label-${statusTone(project.status)}` }, project.status || 'planning')),
+    el('td', {}, money(project.budget, project.currency || 'USD')),
+    el('td', {}, date(project.due_at)),
+    el('td', { class: 'text-end' },
+      el('div', { class: 'dropdown' },
+        el('button', {
+          type: 'button',
+          class: 'btn btn-sm btn-icon btn-text-secondary rounded-pill dropdown-toggle hide-arrow',
+          'data-bs-toggle': 'dropdown',
+          'aria-label': `Actions for ${project.name}`,
+        }, icon('dots-vertical')),
+        el('div', { class: 'dropdown-menu dropdown-menu-end' },
+          el('a', { href: `/rmvc/projects/${encodeURIComponent(project.slug)}`, class: 'dropdown-item', dataset: { rmvcLink: '1' } }, icon('eye', 'me-2'), 'View'),
+          el('a', { href: `/rmvc/projects/${encodeURIComponent(project.slug)}/edit`, class: 'dropdown-item', dataset: { rmvcLink: '1' } }, icon('edit', 'me-2'), 'Edit'),
+          el('button', {
+            type: 'button',
+            class: 'dropdown-item text-danger',
+            dataset: { deleteProject: project.slug },
+          }, icon('trash', 'me-2'), 'Delete'),
+        ),
+      ),
+    ),
+  ));
+
+  target.replaceChildren(...rows);
+  return rows.length;
+}
+
+function statusTone(status) {
+  if (status === 'active') return 'success';
+  if (status === 'paused') return 'warning';
+  if (status === 'completed') return 'info';
+  return 'secondary';
+}
+
+export default projectsIndexView;
+
+
+================================================
+FILE PATH: ./views/projects/form.js
+================================================
+
+'use strict';
+
+import { el, icon } from '#rmvc/core/dom.js';
+
+export function projectFormView({ project = null, errors = {}, mode = 'create' } = {}) {
+  const value = project?.toJSON?.({ hidden: [] }) || project || {};
+  const editing = mode === 'edit';
+  const action = editing
+    ? `/rmvc/projects/${encodeURIComponent(value.slug)}/update`
+    : '/rmvc/projects';
+
+  const root = el('section', { dataset: { view: `rmvc.projects.${mode}` } },
+    el('div', { class: 'd-flex flex-wrap align-items-center justify-content-between gap-3 mb-6' },
+      el('div', {},
+        el('h4', { class: 'mb-1' }, editing ? `Edit ${value.name}` : 'Create project'),
+        el('p', { class: 'mb-0 text-body-secondary' }, 'The browser Router captures this form and dispatches it through a controller action.'),
+      ),
+      el('a', { href: editing ? `/rmvc/projects/${encodeURIComponent(value.slug)}` : '/rmvc/projects', class: 'btn btn-label-secondary', dataset: { rmvcLink: '1' } }, icon('arrow-left', 'me-2'), 'Cancel'),
+    ),
+
+    el('form', {
+      action,
+      method: 'post',
+      class: 'card',
+      dataset: { projectForm: '1' },
+    },
+      el('div', { class: 'card-header' }, el('h5', { class: 'mb-0' }, 'Project details')),
+      el('div', { class: 'card-body' },
+        el('div', { class: 'row g-5' },
+          field('name', 'Project name', value.name, errors.name, { required: true, col: 'col-md-8' }),
+          field('slug', 'Slug', value.slug, errors.slug, { required: true, col: 'col-md-4', pattern: '[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*' }),
+          field('owner', 'Owner', value.owner, errors.owner, { col: 'col-md-6' }),
+          selectField('status', 'Status', value.status || 'planning', ['planning', 'active', 'paused', 'completed'], { col: 'col-md-3' }),
+          field('progress', 'Progress (%)', value.progress ?? 0, errors.progress, { type: 'number', min: 0, max: 100, col: 'col-md-3' }),
+          field('budget', 'Budget', value.budget ?? 0, errors.budget, { type: 'number', min: 0, step: '0.01', col: 'col-md-4' }),
+          selectField('currency', 'Currency', value.currency || 'USD', ['USD', 'EUR', 'GBP', 'RWF'], { col: 'col-md-4' }),
+          field('due_at', 'Due date', dateInputValue(value.due_at), errors.due_at, { type: 'date', col: 'col-md-4' }),
+          el('div', { class: 'col-12' },
+            el('label', { class: 'form-label', for: 'project-description' }, 'Description'),
+            el('textarea', {
+              id: 'project-description',
+              name: 'description',
+              class: 'form-control',
+              rows: 5,
+              placeholder: 'What does this project deliver?',
+            }, value.description || ''),
+          ),
+        ),
+      ),
+      el('div', { class: 'card-footer d-flex justify-content-end gap-2' },
+        el('a', { href: '/rmvc/projects', class: 'btn btn-label-secondary', dataset: { rmvcLink: '1' } }, 'Cancel'),
+        el('button', { type: 'submit', class: 'btn btn-primary', dataset: { submitProject: '1' } },
+          icon(editing ? 'device-floppy' : 'plus', 'me-2'),
+          editing ? 'Save changes' : 'Create project',
+        ),
+      ),
+    ),
+  );
+
+  const nameInput = root.querySelector('[name="name"]');
+  const slugInput = root.querySelector('[name="slug"]');
+  if (!editing && nameInput && slugInput) {
+    nameInput.addEventListener('input', () => {
+      if (slugInput.dataset.touched === '1') return;
+      slugInput.value = slugify(nameInput.value);
+    });
+    slugInput.addEventListener('input', () => { slugInput.dataset.touched = '1'; });
+  }
+
+  return root;
+}
+
+function field(name, label, value, errors, options = {}) {
+  const input = el('input', {
+    id: `project-${name}`,
+    name,
+    type: options.type || 'text',
+    class: `form-control${errors?.length ? ' is-invalid' : ''}`,
+    value: value ?? '',
+    required: options.required,
+    min: options.min,
+    max: options.max,
+    step: options.step,
+    pattern: options.pattern,
+  });
+
+  return el('div', { class: options.col || 'col-md-6' },
+    el('label', { class: 'form-label', for: `project-${name}` }, label),
+    input,
+    ...(errors || []).map((error) => el('span', { class: 'rmvc-invalid-feedback' }, error)),
+  );
+}
+
+function selectField(name, label, value, options, config = {}) {
+  return el('div', { class: config.col || 'col-md-6' },
+    el('label', { class: 'form-label', for: `project-${name}` }, label),
+    el('select', { id: `project-${name}`, name, class: 'form-select' },
+      ...options.map((option) => el('option', { value: option, selected: option === value }, option[0].toUpperCase() + option.slice(1))),
+    ),
+  );
+}
+
+function dateInputValue(value) {
+  if (!value) return '';
+  const parsed = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString().slice(0, 10);
+}
+
+function slugify(value) {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export default projectFormView;
+
+
+================================================
+FILE PATH: ./views/index.js
+================================================
+
+'use strict';
+
+import { dashboardView } from './dashboard.js';
+import { projectsIndexView } from './projects/index.js';
+import { projectShowView } from './projects/show.js';
+import { projectFormView } from './projects/form.js';
+import { settingsView } from './settings.js';
+import { diagnosticsView } from './diagnostics.js';
+import { notFoundView } from './notFound.js';
+import { errorView } from './error.js';
+
+export function registerViews(engine) {
+  return engine.registerMany({
+    'rmvc.dashboard': dashboardView,
+    'rmvc.projects.index': projectsIndexView,
+    'rmvc.projects.show': projectShowView,
+    'rmvc.projects.form': projectFormView,
+    'rmvc.settings': settingsView,
+    'rmvc.diagnostics': diagnosticsView,
+    'rmvc.not-found': notFoundView,
+    'rmvc.error': errorView,
+  });
+}
+
+export default registerViews;
+
+
+================================================
+FILE PATH: ./views/error.js
+================================================
+
+'use strict';
+
+import { el, icon } from '#rmvc/core/dom.js';
+
+export function errorView({ error, retry } = {}) {
+  return el('section', { class: 'card rmvc-empty border-danger' },
+    el('div', { class: 'card-body' },
+      icon('alert-triangle', 'icon-64px text-danger mb-4'),
+      el('h3', {}, 'The page could not be loaded'),
+      el('p', { class: 'text-body-secondary' }, error?.message || 'An unexpected browser MVC error occurred.'),
+      el('div', { class: 'd-flex justify-content-center gap-2' },
+        el('button', { type: 'button', class: 'btn btn-danger', onClick: () => void retry?.() }, icon('refresh', 'me-2'), 'Try again'),
+        el('a', { href: '/rmvc', class: 'btn btn-label-secondary', dataset: { rmvcLink: '1' } }, 'Dashboard'),
+      ),
+    ),
+  );
+}
+
+export default errorView;
+
+
+================================================
+FILE PATH: ./views/dashboard.js
+================================================
+
+'use strict';
+
+import { el, icon, money, date } from '#rmvc/core/dom.js';
+
+function statCard({ key, label, iconName, tone = 'primary', value = '0', help = '' }) {
+  return el('div', { class: 'col-sm-6 col-xl-3' },
+    el('div', { class: 'card h-100' },
+      el('div', { class: 'card-body' },
+        el('div', { class: 'd-flex align-items-start justify-content-between' },
+          el('div', { class: 'content-left' },
+            el('span', { class: 'text-heading' }, label),
+            el('div', { class: 'd-flex align-items-center my-1' },
+              el('h4', { class: 'mb-0 me-2', dataset: { metric: key } }, value),
+            ),
+            el('small', { class: 'mb-0 text-body-secondary' }, help),
+          ),
+          el('span', { class: `rmvc-stat-icon bg-label-${tone}` }, icon(iconName, 'icon-26px')),
+        ),
+      ),
+    ),
+  );
+}
+
+export function dashboardView({ stats = {}, recent = [] } = {}) {
+  const root = el('section', { dataset: { view: 'rmvc.dashboard' } },
+    el('div', { class: 'd-flex flex-wrap align-items-center justify-content-between gap-3 mb-6' },
+      el('div', {},
+        el('h4', { class: 'mb-1' }, 'Reactive MVC Dashboard'),
+        el('p', { class: 'mb-0 text-body-secondary' }, 'Vuexy presentation, RawNode routing, controllers, models, and store.'),
+      ),
+      el('div', { class: 'd-flex gap-2' },
+        el('button', {
+          type: 'button',
+          class: 'btn btn-outline-primary',
+          dataset: { action: 'refresh-dashboard' },
+        }, icon('refresh', 'me-2'), 'Refresh'),
+        el('a', {
+          href: '/rmvc/projects/create',
+          class: 'btn btn-primary',
+          dataset: { rmvcLink: '1' },
+        }, icon('plus', 'me-2'), 'New project'),
+      ),
+    ),
+
+    el('div', { class: 'row g-6 mb-6' },
+      statCard({ key: 'projects', label: 'Projects', iconName: 'folders', value: stats.projects ?? 0, help: 'Identity-mapped models' }),
+      statCard({ key: 'active', label: 'Active', iconName: 'circle-check', tone: 'success', value: stats.active ?? 0, help: 'Currently in progress' }),
+      statCard({ key: 'averageProgress', label: 'Avg. progress', iconName: 'chart-line', tone: 'info', value: `${stats.averageProgress ?? 0}%`, help: 'Reactive aggregate' }),
+      statCard({ key: 'budget', label: 'Portfolio budget', iconName: 'currency-dollar', tone: 'warning', value: money(stats.budget ?? 0), help: 'Across loaded projects' }),
+    ),
+
+    el('div', { class: 'row g-6' },
+      el('div', { class: 'col-xl-8' },
+        el('div', { class: 'card h-100' },
+          el('div', { class: 'card-header d-flex justify-content-between align-items-center' },
+            el('div', {},
+              el('h5', { class: 'mb-1' }, 'Recent projects'),
+              el('small', { class: 'text-body-secondary' }, 'Rendered by a registered RMVC browser view.'),
+            ),
+            el('a', { href: '/rmvc/projects', class: 'btn btn-sm btn-label-primary', dataset: { rmvcLink: '1' } }, 'View all'),
+          ),
+          el('div', { class: 'table-responsive' },
+            el('table', { class: 'table table-hover rmvc-table mb-0' },
+              el('thead', {},
+                el('tr', {},
+                  el('th', {}, 'Project'),
+                  el('th', {}, 'Status'),
+                  el('th', {}, 'Progress'),
+                  el('th', {}, 'Due'),
+                ),
+              ),
+              el('tbody', { dataset: { recentProjects: '1' } },
+                ...recent.map((project) => el('tr', {},
+                  el('td', {},
+                    el('a', {
+                      href: `/rmvc/projects/${encodeURIComponent(project.slug)}`,
+                      class: 'fw-medium',
+                      dataset: { rmvcLink: '1' },
+                    }, project.name),
+                    el('div', { class: 'small text-body-secondary' }, project.owner || 'Unassigned'),
+                  ),
+                  el('td', {}, el('span', { class: `badge bg-label-${project.status === 'active' ? 'success' : 'secondary'}` }, project.status)),
+                  el('td', {},
+                    el('div', { class: 'd-flex align-items-center gap-2' },
+                      el('div', { class: 'progress flex-grow-1', style: { height: '6px', minWidth: '80px' } },
+                        el('div', {
+                          class: 'progress-bar',
+                          role: 'progressbar',
+                          style: { width: `${Math.max(0, Math.min(100, Number(project.progress) || 0))}%` },
+                          'aria-valuenow': project.progress || 0,
+                          'aria-valuemin': '0',
+                          'aria-valuemax': '100',
+                        }),
+                      ),
+                      el('small', {}, `${project.progress || 0}%`),
+                    ),
+                  ),
+                  el('td', {}, date(project.due_at)),
+                )),
+              ),
+            ),
+          ),
+        ),
+      ),
+
+      el('div', { class: 'col-xl-4' },
+        el('div', { class: 'card h-100' },
+          el('div', { class: 'card-header' },
+            el('h5', { class: 'mb-1' }, 'Runtime posture'),
+            el('small', { class: 'text-body-secondary' }, 'The page owns its effects and listeners.'),
+          ),
+          el('div', { class: 'card-body' },
+            el('ul', { class: 'list-unstyled mb-0 d-grid gap-4' },
+              runtimeItem('Transactional navigation', 'A stale route cannot overwrite a newer route.', 'route'),
+              runtimeItem('Controller scopes', 'AbortSignals and cleanup stacks are isolated per action.', 'shield-check'),
+              runtimeItem('Model identity map', 'The same record keeps one canonical browser model instance.', 'database'),
+              runtimeItem('Persistent store', 'Theme and application state synchronize across tabs.', 'device-floppy'),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  return root;
+}
+
+function runtimeItem(title, description, iconName) {
+  return el('li', { class: 'd-flex gap-3' },
+    el('span', { class: 'avatar avatar-sm bg-label-primary rounded' }, icon(iconName, 'icon-20px')),
+    el('div', {},
+      el('h6', { class: 'mb-1' }, title),
+      el('small', { class: 'text-body-secondary' }, description),
+    ),
+  );
+}
+
+export default dashboardView;
+
+
+================================================
+FILE PATH: ./views/settings.js
+================================================
+
+'use strict';
+
+import { el, icon } from '#rmvc/core/dom.js';
+
+export function settingsView({ settings = {} } = {}) {
+  return el('section', { dataset: { view: 'rmvc.settings' } },
+    el('div', { class: 'mb-6' },
+      el('h4', { class: 'mb-1' }, 'Application settings'),
+      el('p', { class: 'mb-0 text-body-secondary' }, 'These values live in the persistent, cross-tab RawNode Store.'),
+    ),
+
+    el('form', { action: '/rmvc/settings', method: 'post', class: 'card' },
+      el('div', { class: 'card-header' }, el('h5', { class: 'mb-0' }, 'Interface preferences')),
+      el('div', { class: 'card-body' },
+        el('div', { class: 'row g-5' },
+          el('div', { class: 'col-md-4' },
+            el('label', { class: 'form-label', for: 'settings-theme' }, 'Theme'),
+            el('select', { id: 'settings-theme', name: 'theme', class: 'form-select' },
+              option('dark', 'Dark', settings.theme),
+              option('light', 'Light', settings.theme),
+              option('system', 'System', settings.theme),
+            ),
+          ),
+          el('div', { class: 'col-md-4' },
+            el('label', { class: 'form-label', for: 'settings-density' }, 'Density'),
+            el('select', { id: 'settings-density', name: 'density', class: 'form-select' },
+              option('compact', 'Compact', settings.density),
+              option('comfortable', 'Comfortable', settings.density),
+            ),
+          ),
+          el('div', { class: 'col-md-4' },
+            el('label', { class: 'form-label d-block' }, 'Sidebar'),
+            el('div', { class: 'form-check form-switch mt-2' },
+              el('input', {
+                id: 'settings-sidebar',
+                name: 'sidebarCollapsed',
+                type: 'checkbox',
+                class: 'form-check-input',
+                value: 'true',
+                checked: settings.sidebarCollapsed === true,
+              }),
+              el('label', { class: 'form-check-label', for: 'settings-sidebar' }, 'Start collapsed'),
+            ),
+          ),
+        ),
+
+        el('hr', { class: 'my-6' }),
+
+        el('div', { class: 'alert alert-primary d-flex align-items-start gap-3 mb-0' },
+          icon('database-check', 'icon-24px'),
+          el('div', {},
+            el('h6', { class: 'alert-heading mb-1' }, 'Transactional update'),
+            el('p', { class: 'mb-0' }, 'The controller applies all settings inside one Store transaction. A failure rolls the entire snapshot back.'),
+          ),
+        ),
+      ),
+      el('div', { class: 'card-footer text-end' },
+        el('button', { type: 'submit', class: 'btn btn-primary' }, icon('device-floppy', 'me-2'), 'Save settings'),
+      ),
+    ),
+  );
+}
+
+function option(value, label, selected) {
+  return el('option', { value, selected: value === selected }, label);
+}
+
+export default settingsView;
+
+
+================================================
+FILE PATH: ./routes/web.js
+================================================
+
+'use strict';
+
+import { Router, Route } from '#mvc';
+import { ViewRegistryEngine } from '#rmvc/core/ViewRegistryEngine.js';
+import { registerViews } from '#rmvc/views/index.js';
+import { requireUser, requireRole } from '#rmvc/middleware/auth.js';
+import { DashboardController } from '#rmvc/controllers/DashboardController.js';
+import { ProjectController } from '#rmvc/controllers/ProjectController.js';
+import { SettingsController } from '#rmvc/controllers/SettingsController.js';
+import { DiagnosticsController } from '#rmvc/controllers/DiagnosticsController.js';
+
+export function createRmvcRouter({ store, realtime = null, logger = console } = {}) {
+  const engine = registerViews(new ViewRegistryEngine());
+  const router = new Router(engine, '#app', {
+    profile: 'production',
+    mode: 'client',
+    forceClient: true,
+    autoStart: false,
+    captureLinks: true,
+    captureForms: true,
+    preserveFocus: true,
+    navigationTimeoutMs: 30_000,
+    renderTimeoutMs: 15_000,
+    maxRedirects: 8,
+    duplicateRoutes: 'error',
+    duplicateMiddleware: 'error',
+    missingMiddleware: 'error',
+    logger,
+    radix: {
+      maxRoutes: 10_000,
+      maxDepth: 128,
+      maxMatchSteps: 8_192,
+      maxOptionalVariants: 16,
+      cacheSize: 2_048,
+    },
+  });
+
+  router.alias('auth', requireUser(store));
+  router.alias('admin', requireRole(store, 'admin'));
+
+  // Core Router middleware must throw resolver errors rather than calling
+  // next(error), because its next(value) form is a control-flow return value.
+  const bindProject = async (req, _res, next) => {
+    const project = await store.resolveParam('project', req.params.project, {
+      req,
+      signal: req.signal,
+    });
+    req.models ||= Object.create(null);
+    req.models.project = project;
+    return next();
+  };
+
+  const dependencies = { store, router, engine, realtime, logger };
+  const dashboard = new DashboardController(dependencies);
+  const projects = new ProjectController(dependencies);
+  const settings = new SettingsController(dependencies);
+  const diagnostics = new DiagnosticsController(dependencies);
+  const controllers = [dashboard, projects, settings, diagnostics];
+
+  router.group({
+    prefix: '/rmvc',
+    name: 'rmvc.',
+  }, () => {
+    router.get('/', dashboard.index, {
+      name: 'dashboard',
+      title: 'Dashboard',
+      prefetch: async () => {},
+    });
+
+    router.get('/projects', projects.index, {
+      name: 'projects.index',
+      middleware: ['auth'],
+      title: 'Projects',
+    });
+    router.get('/projects/create', projects.create, {
+      name: 'projects.create',
+      middleware: ['auth'],
+      title: 'Create project',
+    });
+    router.post('/projects', projects.store, {
+      name: 'projects.store',
+      middleware: ['auth'],
+      title: 'Create project',
+      timeoutMs: 30_000,
+    });
+
+    router.group({
+      prefix: '/projects/:project',
+      middleware: ['auth', bindProject],
+      where: { project: /^[a-z0-9]+(?:-[a-z0-9]+)*$/i },
+    }, () => {
+      router.get('/', projects.show, {
+        name: 'projects.show',
+        title: 'Project details',
+      });
+      router.get('/edit', projects.edit, {
+        name: 'projects.edit',
+        title: 'Edit project',
+      });
+      router.post('/update', projects.update, {
+        name: 'projects.update',
+        title: 'Update project',
+      });
+      router.post('/delete', projects.destroy, {
+        name: 'projects.destroy',
+        title: 'Delete project',
+      });
+    });
+
+    router.get('/settings', settings.index, {
+      name: 'settings',
+      middleware: ['auth'],
+      title: 'Settings',
+    });
+    router.post('/settings', settings.update, {
+      name: 'settings.update',
+      middleware: ['auth'],
+      title: 'Settings',
+    });
+
+    router.get('/diagnostics', diagnostics.index, {
+      name: 'diagnostics',
+      title: 'Diagnostics',
+      middleware: ['auth', 'admin'],
+    });
+
+    // Explicit text response: Router commits a Text node, never interprets it
+    // as HTML, which keeps response helpers safe by default.
+    router.route(new Route({
+      method: 'GET',
+      path: '/health',
+      name: 'health',
+      handler: Route.text(() => 'RawNode RMVC: healthy'),
+      meta: { title: 'Health' },
+    }));
+  });
+
+  router.notFound(async (req, res) => {
+    const node = await engine.render('rmvc.not-found', { path: req.path });
+    return res.status(404).node(node);
+  });
+
+  router.errorBoundary(async (error, _req, res, context) => {
+    const node = await engine.render('rmvc.error', {
+      error,
+      retry: context.retry,
+    });
+    return res.status(error?.status || 500).node(node);
+  });
+
+  router.freeze();
+
+  return {
+    router,
+    engine,
+    controllers,
+    async close(reason = 'RMVC application closing') {
+      router.unfreeze();
+      await router.close(reason);
+      await Promise.allSettled(controllers.map((controller) => controller.close(reason)));
+    },
+  };
+}
+
+export default createRmvcRouter;
+
+
+================================================
+FILE PATH: ./app.js
+================================================
+
+'use strict';
+
+import { effect } from '#reactivity';
+import { appStore } from '#rmvc/store/appStore.js';
+import { Project } from '#rmvc/models/Project.js';
+import { installProjectTransport } from '#rmvc/core/projectTransport.js';
+import { installVuexyBridge, applyTheme } from '#rmvc/core/vuexy.js';
+import { installToastStack } from '#rmvc/core/toasts.js';
+import { RmvcRealtime } from '#rmvc/realtime/socket.js';
+import { createRmvcRouter } from '#rmvc/routes/web.js';
+
+const html = document.documentElement;
+const apiMode = html.dataset.rmvcApiMode || 'http';
+const realtimeEnabled = html.dataset.rmvcRealtime === 'true';
+
+installProjectTransport(Project, apiMode);
+
+const realtime = new RmvcRealtime({
+  enabled: realtimeEnabled,
+  store: appStore,
+}).start();
+
+const application = createRmvcRouter({
+  store: appStore,
+  realtime,
+  logger: console,
+});
+
+const { router } = application;
+const disposeVuexy = installVuexyBridge(router, appStore);
+const disposeToasts = installToastStack(appStore);
+
+const theme = appStore.select('theme');
+const density = appStore.select('density');
+const sidebarCollapsed = appStore.select('sidebarCollapsed');
+
+const stopShellEffects = effect(() => {
+  applyTheme(theme());
+  html.classList.toggle('layout-compact', density() === 'compact');
+  html.classList.toggle('layout-menu-collapsed', sidebarCollapsed() === true);
+});
+
+router.start();
+
+const initial = await router.resolve(location.href, 'GET', {
+  source: 'initial',
+  history: 'replace',
+  replace: true,
+});
+
+if (!initial?.ok) {
+  console.warn('[RawNode RMVC] Initial route did not commit.', initial);
+}
+
+const runtime = {
+  store: appStore,
+  model: Project,
+  realtime,
+  ...application,
+  async close(reason = 'pagehide') {
+    stopShellEffects?.();
+    disposeToasts?.();
+    disposeVuexy?.();
+    realtime.close();
+    await Project.close(reason);
+    await application.close(reason);
+    await appStore.close(reason);
+  },
+};
+
+globalThis.RawNodeRMVC = runtime;
+
+window.addEventListener('pagehide', () => {
+  void runtime.close('pagehide');
+}, { once: true });
+
+export default runtime;
+
+
+================================================
+FILE PATH: ./store/appStore.js
+================================================
+
+'use strict';
+
+import { createStore } from '#mvc';
+
+export const appStore = createStore({
+  id: 'rawnode-rmvc-vuexy',
+  profile: 'enterprise',
+
+  defaults: {
+    user: {
+      id: 'demo-user',
+      name: 'RawNode Developer',
+      roles: ['admin'],
+    },
+    theme: 'dark',
+    density: 'compact',
+    sidebarCollapsed: false,
+    projectCount: 0,
+  },
+
+  app: {
+    maxItems: 2_000,
+    maxBytes: 16 * 1024 * 1024,
+    ttl: 0,
+    persist: true,
+    persistKey: 'rawnode_rmvc_state',
+    broadcast: true,
+  },
+
+  ui: {
+    maxItems: 500,
+    maxBytes: 4 * 1024 * 1024,
+  },
+
+  models: {
+    maxItems: 10_000,
+    maxBytes: 64 * 1024 * 1024,
+    ttl: 10 * 60 * 1000,
+    persist: true,
+    persistKey: 'rawnode_rmvc_models',
+    broadcast: true,
+  },
+
+  // Vault usage is demonstrated in the enterprise guide. Keep the runnable
+  // example frictionless by not requiring a passphrase at startup.
+  vault: false,
+
+  notifications: {
+    maxItems: 100,
+  },
+});
+
+appStore.registerModule('projects', ({ store, namespace }) => ({
+  selected: namespace.select('selected'),
+
+  select(project) {
+    namespace.set('selected', project?.toJSON?.() || project || null);
+    return project;
+  },
+
+  clearSelection() {
+    namespace.del('selected');
+  },
+
+  setCount(count) {
+    store.set('projectCount', Math.max(0, Number(count) || 0));
+  },
+}));
+
+export default appStore;

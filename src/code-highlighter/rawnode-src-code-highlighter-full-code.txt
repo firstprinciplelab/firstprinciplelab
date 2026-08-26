@@ -1,0 +1,2091 @@
+
+
+================================================
+FILE PATH: ./studio/enterprise/registry.js
+================================================
+
+'use strict';
+
+import path from 'node:path';
+import { importFresh, rootOf, walk } from './support.js';
+import { CodeComponentDefinition, CodePresetDefinition, CodeMarkdownDefinition } from './contracts.js';
+
+class DocsCode extends CodeComponentDefinition { static id='docs-code'; static tagName='docs-code'; }
+class DocsCodeGroup extends CodeComponentDefinition { static id='docs-code-group'; static tagName='docs-code-group'; }
+class CodeDiff extends CodeComponentDefinition { static id='code-diff'; static tagName='code-diff'; static preset='diff'; }
+class CodeFile extends CodeComponentDefinition { static id='code-file'; static tagName='code-file'; }
+class CodePlayground extends CodeComponentDefinition { static id='code-playground'; static tagName='code-playground'; static ssr=false; }
+class CodeTerminal extends CodeComponentDefinition { static id='code-terminal'; static tagName='code-terminal'; static preset='terminal'; }
+class DocumentationPreset extends CodePresetDefinition { static id='documentation'; }
+class EditorPreset extends CodePresetDefinition { static id='editor'; static component='docs-code'; static toolbar=['copy','language']; }
+class DiffPreset extends CodePresetDefinition { static id='diff'; static component='code-diff'; static toolbar=['copy']; }
+class TerminalPreset extends CodePresetDefinition { static id='terminal'; static component='code-terminal'; static lineNumbers=false; }
+class MarkdownCode extends CodeMarkdownDefinition { static id='markdown-code'; }
+
+export const BUILT_INS=Object.freeze([DocsCode,DocsCodeGroup,CodeDiff,CodeFile,CodePlayground,CodeTerminal,DocumentationPreset,EditorPreset,DiffPreset,TerminalPreset,MarkdownCode]);
+
+export class CodeDefinitionRegistry {
+  constructor(options={}){this.app=options.app||null;this.root=path.resolve(options.root||rootOf(this.app));this.paths=(options.paths||['app/CodeHighlighter','resources/code-highlighter/stories']).map((value)=>path.resolve(this.root,value));this.max=Math.max(1,Number(options.max)||10000);this.values=new Map();this.discovered=false;for(const item of BUILT_INS)this.register(item);}
+  register(input,{replace=false}={}){const value=typeof input?.describe==='function'?input.describe():input;if(!value?.kind||!value?.id)throw new TypeError('Code definition requires kind and id.');const key=`${value.kind}:${value.id}`;if(this.values.has(key)&&!replace)throw new Error(`Code definition [${key}] already exists.`);if(!this.values.has(key)&&this.values.size>=this.max)throw new RangeError(`Code definitions exceed ${this.max}.`);this.values.set(key,value);return value;}
+  get(id,kind=null){if(kind)return this.values.get(`${kind}:${id}`)||null;const matches=[...this.values.values()].filter((value)=>value.id===id);return matches.length===1?matches[0]:null;}
+  all(kind=null){return [...this.values.values()].filter((value)=>!kind||value.kind===kind).sort((a,b)=>`${a.kind}:${a.id}`.localeCompare(`${b.kind}:${b.id}`));}
+  async discover(){const issues=[];for(const root of this.paths){for(const file of await walk(root,new Set(['.js','.mjs']),this.max*3)){try{const mod=await importFresh(file);const candidate=[mod.default,...Object.values(mod)].find((value)=>typeof value==='function'&&typeof value.describe==='function');if(candidate)this.register(candidate);}catch(error){issues.push({code:'HIGHLIGHTER_DEFINITION_LOAD_FAILED',severity:'error',file,message:error.message});}}}this.discovered=true;return {definitions:this.values.size,issues};}
+}
+export class CodeComponentRegistry { constructor(registry){this.registry=registry;} all(){return this.registry.all('component');} get(id){return this.registry.get(id,'component');} }
+export class CodePresetRegistry { constructor(registry){this.registry=registry;} all(){return this.registry.all('preset');} get(id){return this.registry.get(id,'preset');} }
+
+
+================================================
+FILE PATH: ./studio/enterprise/preview.js
+================================================
+
+'use strict';
+
+import crypto from 'node:crypto';
+import http from 'node:http';
+import { URL } from 'node:url';
+
+function respond(res,status,payload){const body=Buffer.from(JSON.stringify(payload,null,2));res.writeHead(status,{'content-type':'application/json; charset=utf-8','content-length':body.length,'cache-control':'no-store, max-age=0',pragma:'no-cache','x-content-type-options':'nosniff','x-frame-options':'DENY','referrer-policy':'no-referrer','cross-origin-opener-policy':'same-origin','cross-origin-resource-policy':'same-origin','permissions-policy':'camera=(), microphone=(), geolocation=()'});res.end(body);}
+export class CodeHighlighterStudioServer {
+  constructor(options={}){this.manager=options.manager;this.host=String(options.host||'127.0.0.1');this.port=Number(options.port)||0;this.token=String(options.token||crypto.randomBytes(32).toString('base64url'));this.server=null;}
+  authorized(req){const header=String(req.headers.authorization||'');const token=header.startsWith('Bearer ')?header.slice(7):'';if(!token||token.length!==this.token.length)return false;return crypto.timingSafeEqual(Buffer.from(token),Buffer.from(this.token));}
+  async handle(req,res){if(!this.authorized(req))return respond(res,401,{ok:false,error:'unauthorized'});const url=new URL(req.url||'/',`http://${req.headers.host||'localhost'}`);try{if(url.pathname==='/api/doctor')return respond(res,200,await this.manager.doctor());if(url.pathname==='/api/snapshot')return respond(res,200,await this.manager.snapshot());if(url.pathname==='/api/manifest')return respond(res,200,await this.manager.manifest.verify());if(url.pathname==='/api/components')return respond(res,200,{components:this.manager.registry.all('component')});if(url.pathname==='/api/presets')return respond(res,200,{presets:this.manager.registry.all('preset')});respond(res,404,{ok:false,error:'not-found'});}catch(error){respond(res,500,{ok:false,error:error.message});}}
+  async start(options={}){if(this.server)return this.address();if(!['127.0.0.1','::1','localhost'].includes(this.host)&&options.allowRemote!==true)throw new Error('Remote Highlighter Studio binding is disabled.');options.assertTransportStartAllowed?.();this.server=http.createServer((req,res)=>void this.handle(req,res));await new Promise((resolve,reject)=>{this.server.once('error',reject);this.server.listen(this.port,this.host,resolve);});options.signal?.addEventListener('abort',()=>void this.close(),{once:true});return this.address();}
+  address(){const value=this.server?.address();const host=typeof value==='object'&&value?value.address:this.host;const port=typeof value==='object'&&value?value.port:this.port;return {host,port,token:this.token,url:`http://${host.includes(':')?`[${host}]`:host}:${port}/api/doctor`};}
+  async close(){if(!this.server)return;const server=this.server;this.server=null;await new Promise((resolve)=>server.close(resolve));}
+}
+
+
+================================================
+FILE PATH: ./studio/enterprise/manifest.js
+================================================
+
+'use strict';
+
+import path from 'node:path';
+import fs from 'node:fs/promises';
+import { atomicWrite, sha256, stableStringify, within } from './support.js';
+
+function stripClass(entry){const value={...entry};delete value.class;delete value.source;return value;}
+export class CodeHighlighterManifestCompiler {
+  constructor(options={}){this.manager=options.manager;this.registry=options.registry;this.integrations=options.integrations||{};this.maxBytes=Math.max(1,Number(options.maxBytes)||16*1024*1024);}
+  async compile(context={}){const base=this.manager?.();const languages=base?.languages?.()||[];const themes=base?.themes?.()||[];const integrations=[];for(const [id,adapter] of Object.entries(this.integrations))integrations.push(await adapter.probe());const stable={schemaVersion:1,studioVersion:'1.0.2',environment:String(context.environment||process.env.APP_ENV||process.env.NODE_ENV||'development'),runtime:{version:base?.runtime?.version||base?.snapshot?.()?.runtime?.version||null,profile:base?.config?.profile||null,tokenSchema:base?.runtime?.tokenContract?.version||base?.snapshot?.()?.runtime?.tokenSchemaVersion||null},languages:languages.map((entry)=>({name:entry.name||entry.id,aliases:entry.aliases||[],version:entry.version||entry.grammarVersion||null,extensions:entry.extensions||[],mimeTypes:entry.mimeTypes||[],workerSafe:entry.workerSafe!==false})),themes:themes.map((entry)=>({name:entry.name||entry.id,scheme:entry.scheme||null})),definitions:this.registry.all().map(stripClass),integrations:integrations.map((entry)=>({id:entry.id,available:entry.available,ok:entry.ok,binding:entry.binding||null}))};const buildId=sha256(stableStringify(stable));const manifest={...stable,buildId};const bytes=Buffer.byteLength(stableStringify(manifest));if(bytes>this.maxBytes)throw new RangeError(`Highlighter manifest exceeds ${this.maxBytes} bytes.`);return Object.freeze({...manifest,bytes});}
+}
+export class CodeHighlighterManifestValidator {
+  constructor(options={}){this.maxBytes=Math.max(1,Number(options.maxBytes)||16*1024*1024);}
+  validate(manifest){const issues=[];if(!manifest||typeof manifest!=='object')return {ok:false,issues:[{code:'HIGHLIGHTER_MANIFEST_INVALID',severity:'error'}]};if(manifest.schemaVersion!==1)issues.push({code:'HIGHLIGHTER_MANIFEST_SCHEMA',severity:'error'});const copy={...manifest};delete copy.buildId;delete copy.bytes;if(manifest.buildId!==sha256(stableStringify(copy)))issues.push({code:'HIGHLIGHTER_MANIFEST_HASH',severity:'error'});if(Buffer.byteLength(stableStringify(manifest))>this.maxBytes)issues.push({code:'HIGHLIGHTER_MANIFEST_BYTES',severity:'error'});if(/"source"\s*:/i.test(stableStringify(manifest)))issues.push({code:'HIGHLIGHTER_MANIFEST_SOURCE_LEAK',severity:'error'});return {ok:!issues.some((issue)=>issue.severity==='error'),issues};}
+}
+export class CodeHighlighterManifestManager {
+  constructor(options={}){this.root=path.resolve(options.root||process.cwd());this.path=within(this.root,options.path||'storage/framework/code-highlighter/manifests/code-highlighter-studio.json');this.compiler=options.compiler;this.validator=options.validator||new CodeHighlighterManifestValidator(options);}
+  build(context={}){return this.compiler.compile(context);}
+  async write(manifest){const result=this.validator.validate(manifest);if(!result.ok){const error=new Error('Highlighter manifest validation failed.');error.issues=result.issues;throw error;}await atomicWrite(this.path,`${stableStringify(manifest,2)}\n`,0o600);return {ok:true,path:this.path,buildId:manifest.buildId,bytes:manifest.bytes};}
+  async load(){try{return JSON.parse(await fs.readFile(this.path,'utf8'));}catch(error){if(error?.code==='ENOENT')return null;throw error;}}
+  async verify({required=false,compareCurrent=false}={}){const stored=await this.load();if(!stored)return {ok:!required,missing:true,path:this.path,issues:required?[{code:'HIGHLIGHTER_MANIFEST_MISSING',severity:'error',remediation:'Run: node raw highlighter:manifest:build --write'}]:[]};const result=this.validator.validate(stored);if(compareCurrent){const current=await this.build();if(current.buildId!==stored.buildId){result.ok=false;result.issues.push({code:'HIGHLIGHTER_MANIFEST_DRIFT',severity:'error'});}}return {...result,missing:false,path:this.path,manifest:stored,buildId:stored.buildId};}
+  async diff(){const stored=await this.load();const current=await this.build();return {ok:Boolean(stored)&&stored.buildId===current.buildId,stored:stored?.buildId||null,current:current.buildId,changed:!stored||stored.buildId!==current.buildId};}
+}
+
+
+================================================
+FILE PATH: ./studio/enterprise/index.js
+================================================
+
+'use strict';
+
+import { CodeHighlighterEnterpriseStudioManager } from './manager.js';
+import { createCodeHighlighterEnterpriseCommandClasses } from './commands.js';
+import { bind, resolve, tag } from './support.js';
+
+export * from './support.js';
+export * from './contracts.js';
+export * from './registry.js';
+export * from './markdown.js';
+export * from './analysis.js';
+export * from './generator.js';
+export * from './manifest.js';
+export * from './preview.js';
+export * from './manager.js';
+export * from './commands.js';
+
+export function installCodeHighlighterEnterpriseStudio(app, options={}) {
+  if (!app) throw new TypeError('installCodeHighlighterEnterpriseStudio() requires an application.');
+  const existing=resolve(app,'code-highlighter.studio.enterprise');if(existing)return existing;
+  const studio=new CodeHighlighterEnterpriseStudioManager({app,manager:options.manager||(()=>resolve(app,'code-highlighter')),settings:options.settings||{}});
+  for(const [key,value] of Object.entries({
+    'code-highlighter.studio.enterprise':studio,
+    'codeHighlighter.studio.enterprise':studio,
+    'highlighter.studio.enterprise':studio,
+    'code-highlighter.studio.registry':studio.registry,
+    'code-highlighter.studio.generator':studio.generator,
+    'code-highlighter.studio.manifest':studio.manifest,
+  })) bind(app,key,value);
+  const classes=createCodeHighlighterEnterpriseCommandClasses();
+  for(let index=0;index<classes.length;index+=1){const Command=classes[index];const instance=new Command(app,studio);const name=instance.signature.split(/\s+/)[0];const key=`command.code-highlighter.enterprise.${index}.${name.replace(/:/g,'.')}`;bind(app,key,instance);if(!tag(app,key,'console.command'))throw new Error(`Could not tag Highlighter Studio command [${name}].`);}
+  try{if(typeof app.codeHighlighterStudio!=='function')Object.defineProperty(app,'codeHighlighterStudio',{configurable:true,value:()=>resolve(app,'code-highlighter.studio.enterprise')});}catch{}
+  try{if(typeof app.codeHighlighterManifest!=='function')Object.defineProperty(app,'codeHighlighterManifest',{configurable:true,value:()=>resolve(app,'code-highlighter.studio.manifest')});}catch{}
+  try{app.consoleNamespace?.('highlighter',{label:'Code Highlighter Studio',description:'Languages, themes, components, Markdown, SSR, workers, manifests, and release gates.',order:74});}catch{}
+  if(options.provider)options.provider.enterpriseStudio=studio;
+  return studio;
+}
+
+export function createCodeHighlighterEnterpriseStudio(options={}){return new CodeHighlighterEnterpriseStudioManager(options);}
+export default {installCodeHighlighterEnterpriseStudio,createCodeHighlighterEnterpriseStudio,CodeHighlighterEnterpriseStudioManager};
+
+
+================================================
+FILE PATH: ./studio/enterprise/analysis.js
+================================================
+
+'use strict';
+
+import { stableStringify } from './support.js';
+
+export class SourceConservationAnalyzer {
+  async analyze({manager,source='',language='text'}){if(!manager)return {ok:false,issues:[{code:'HIGHLIGHTER_MANAGER_MISSING',severity:'error'}]};const result=manager.tokenizeDetailed(String(source),language,{cache:false,throwOnError:true});const rebuilt=(result.tokens||[]).map((token)=>token.value??token.text??'').join('');return {ok:rebuilt===String(source),language:result.language,tokens:result.tokens?.length||0,sourceBytes:Buffer.byteLength(String(source)),issues:rebuilt===String(source)?[]:[{code:'HIGHLIGHTER_SOURCE_CONSERVATION',severity:'error'}]};}
+}
+export class ThemeSecurityAnalyzer {
+  analyze(theme){const text=stableStringify(theme);const findings=[];for(const [code,pattern] of [['THEME_IMPORT',/@import/i],['THEME_URL',/url\s*\(/i],['THEME_EXPRESSION',/expression\s*\(/i],['THEME_JAVASCRIPT',/javascript\s*:/i]])if(pattern.test(text))findings.push({code,severity:'error'});return {ok:findings.length===0,findings};}
+}
+export class AccessibilityAnalyzer {
+  analyze(component){const label=component?.accessibility?.label;return {ok:Boolean(label),issues:label?[]:[{code:'HIGHLIGHTER_COMPONENT_LABEL',severity:'error',component:component?.id}]};}
+}
+export class PerformanceBudgetAnalyzer {
+  async analyze({manager,source='const value = true;',language='js',budgetMs=25,iterations=100}){if(!manager)return {ok:false,issues:[{code:'HIGHLIGHTER_MANAGER_MISSING',severity:'error'}]};const started=performance.now();for(let i=0;i<iterations;i+=1)manager.highlight(source,language,{cache:false});const durationMs=performance.now()-started;const perOperationMs=durationMs/iterations;return {ok:perOperationMs<=budgetMs,iterations,durationMs,perOperationMs,budgetMs,issues:perOperationMs<=budgetMs?[]:[{code:'HIGHLIGHTER_PERFORMANCE_BUDGET',severity:'error'}]};}
+}
+export class CodeIntegrationAdapter {
+  constructor(app,id,bindings=[]){this.app=app;this.id=id;this.bindings=bindings;}
+  resolve(){for(const key of this.bindings){try{const value=this.app?.resolve?.(key)??this.app?.container?.resolve?.(key);if(value)return {key,value};}catch{}}return null;}
+  async probe(){const resolved=this.resolve();if(!resolved)return {id:this.id,available:false,ok:true};try{let evidence=null;for(const method of ['securitySnapshot','snapshot','health','status'])if(typeof resolved.value?.[method]==='function'){evidence=await resolved.value[method]();break;}return {id:this.id,available:true,ok:true,binding:resolved.key,evidence:evidence?{available:true}:null};}catch(error){return {id:this.id,available:true,ok:false,error:{name:error.name,message:error.message,code:error.code||null}};}}
+}
+export const INTEGRATIONS=Object.freeze({view:['view'],editor:['editor','editor.manager'],live:['live','live.runtime'],sdspa:['sdspa','sdspa.manager'],events:['events','event.dispatcher'],importmap:['view.importmap','importmap']});
+export function createIntegrationAdapters(app){return Object.fromEntries(Object.entries(INTEGRATIONS).map(([id,bindings])=>[id,new CodeIntegrationAdapter(app,id,bindings)]));}
+
+
+================================================
+FILE PATH: ./studio/enterprise/support.js
+================================================
+
+'use strict';
+
+import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const UNSAFE = new Set(['__proto__', 'prototype', 'constructor']);
+
+export function isPlain(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+export function deepFreeze(value, seen = new WeakSet()) {
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  if (seen.has(value)) throw new TypeError('Circular Studio values are not supported.');
+  seen.add(value);
+  for (const [key, child] of Object.entries(value)) {
+    if (UNSAFE.has(key)) throw new TypeError(`Unsafe key [${key}] is not allowed.`);
+    deepFreeze(child, seen);
+  }
+  return Object.freeze(value);
+}
+
+function stableValue(value, seen = new WeakSet()) {
+  if (value === undefined) return { $undefined: true };
+  if (typeof value === 'bigint') return { $bigint: String(value) };
+  if (typeof value === 'function') return { $function: value.name || 'anonymous' };
+  if (value === null || typeof value !== 'object') return value;
+  if (seen.has(value)) throw new TypeError('Circular values cannot be serialized.');
+  seen.add(value);
+  if (Buffer.isBuffer(value)) return { $buffer: value.toString('base64') };
+  if (value instanceof Date) return { $date: value.toISOString() };
+  if (Array.isArray(value)) return value.map((entry) => stableValue(entry, seen));
+  const out = Object.create(null);
+  for (const key of Object.keys(value).sort()) if (!UNSAFE.has(key)) out[key] = stableValue(value[key], seen);
+  return out;
+}
+
+export function stableStringify(value, space = 0) { return JSON.stringify(stableValue(value), null, space); }
+export function sha256(value) { return crypto.createHash('sha256').update(Buffer.isBuffer(value) ? value : Buffer.from(String(value))).digest('hex'); }
+export function randomToken(bytes = 32) { return crypto.randomBytes(bytes).toString('base64url'); }
+export function parseBoolean(value, fallback = false) {
+  if (typeof value === 'boolean') return value;
+  if (value == null || value === '') return fallback;
+  const text = String(value).trim().toLowerCase();
+  if (['1','true','yes','on','enabled'].includes(text)) return true;
+  if (['0','false','no','off','disabled'].includes(text)) return false;
+  return fallback;
+}
+export function parseInteger(value, fallback, min = 0, max = Number.MAX_SAFE_INTEGER) {
+  const text = String(value ?? '').trim();
+  if (!/^[+-]?\d+$/.test(text)) return fallback;
+  const number = Number(text);
+  return Number.isSafeInteger(number) && number >= min && number <= max ? number : fallback;
+}
+export function parseJson(value, fallback = null) {
+  if (value == null || value === '') return fallback;
+  if (typeof value === 'object') return value;
+  return JSON.parse(String(value));
+}
+export function slug(value) {
+  const result = String(value || '').trim().replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
+  if (!result) throw new TypeError('A valid name is required.');
+  return result;
+}
+export function pascal(value) { return slug(value).split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join(''); }
+export function identifier(value, label = 'Identifier') {
+  const result = String(value || '').trim().toLowerCase();
+  if (!/^[a-z][a-z0-9]*(?:[.:-][a-z0-9]+)*$/.test(result)) throw new TypeError(`${label} [${result}] is invalid.`);
+  return result;
+}
+function applicationPath(app, key) {
+  let value;
+  try { value = app?.[key]; } catch { return null; }
+  if (typeof value === 'function') { try { value = value.call(app); } catch { return null; } }
+  return typeof value === 'string' && value.trim() ? value : null;
+}
+export function rootOf(app = null, fallback = process.cwd()) {
+  for (const value of [applicationPath(app,'rootPath'), applicationPath(app,'basePath'), applicationPath(app,'path'), applicationPath(app,'root'), fallback]) {
+    if (typeof value === 'string' && value.trim()) return path.resolve(value);
+  }
+  return path.resolve(fallback);
+}
+export function within(root, candidate, label = 'Path') {
+  const base = path.resolve(root); const target = path.resolve(base, String(candidate)); const relative = path.relative(base,target);
+  if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error(`${label} escapes the application root.`);
+  return target;
+}
+export async function noSymlink(root, target) {
+  const base=path.resolve(root); const relative=path.relative(base,path.resolve(target));
+  if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('Target escapes application root.');
+  let current=base;
+  for (const segment of relative.split(path.sep).filter(Boolean)) {
+    current=path.join(current,segment);
+    try { if ((await fs.lstat(current)).isSymbolicLink()) throw new Error(`Symlink target is not allowed: ${current}.`); }
+    catch (error) { if (error?.code === 'ENOENT') return; throw error; }
+  }
+}
+export async function atomicWrite(file, value, mode = 0o644) {
+  await fs.mkdir(path.dirname(file),{recursive:true,mode:0o755});
+  const temp=`${file}.${process.pid}.${crypto.randomBytes(5).toString('hex')}.tmp`;
+  const handle=await fs.open(temp,'wx',mode);
+  try { await handle.writeFile(value); await handle.sync(); } finally { await handle.close(); }
+  await fs.rename(temp,file); await fs.chmod(file,mode); return file;
+}
+export async function importFresh(file) {
+  const info=await fs.stat(file); const url=pathToFileURL(file); url.searchParams.set('v',`${info.mtimeMs}-${info.size}`); return import(url.href);
+}
+export async function walk(root, extensions = new Set(['.js','.mjs']), max = 10000) {
+  const out=[];
+  async function visit(dir) {
+    for (const entry of await fs.readdir(dir,{withFileTypes:true})) {
+      if (out.length >= max) throw new RangeError(`Studio file scan exceeds ${max} files.`);
+      const file=path.join(dir,entry.name);
+      if (entry.isDirectory()) await visit(file); else if (entry.isFile() && extensions.has(path.extname(file))) out.push(file);
+    }
+  }
+  try { await visit(root); } catch (error) { if (error?.code !== 'ENOENT') throw error; }
+  return out.sort();
+}
+export function resolve(app,key,fallback=null) {
+  for (const target of [app,app?.container].filter(Boolean)) for (const method of ['resolve','make','get']) {
+    try { if (typeof target?.[method] === 'function') { const value=target[method](key); if (value != null) return value; } } catch {}
+  }
+  return fallback;
+}
+export function bind(app,key,value) {
+  const target=app?.container || app;
+  for (const method of ['has','bound']) { try { if (target?.[method]?.(key)) return true; } catch {} }
+  for (const fn of [() => target?.instance?.(key,value), () => target?.singleton?.(key,() => value), () => target?.bind?.(key,() => value), () => target?.set?.(key,value)]) {
+    try { const result=fn(); if (result !== undefined || resolve(app,key,null) != null) return true; } catch {}
+  }
+  return false;
+}
+export function tag(app,key,tagName='console.command') {
+  for (const target of [app,app?.container].filter(Boolean)) {
+    try { if (typeof target.tag === 'function') { target.tag(key,tagName); return true; } } catch {}
+  }
+  return false;
+}
+export function escapeHtml(value) { return String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
+export function escapeScriptText(value) { return String(value ?? '').replace(/<\/script/gi,'<\\/script'); }
+export function option(input,name,fallback=undefined) {
+  try { const value=input?.option?.(name); if (value !== undefined) return value; } catch {}
+  return input?.options?.[name] ?? input?.[name] ?? fallback;
+}
+export function argument(input,name,fallback=undefined) {
+  try { const value=input?.argument?.(name); if (value !== undefined) return value; } catch {}
+  return input?.arguments?.[name] ?? input?.args?.[name] ?? input?.[name] ?? fallback;
+}
+
+
+================================================
+FILE PATH: ./studio/enterprise/package.json
+================================================
+
+{
+  "dependencies": {},
+  "exports": {
+    ".": {
+      "default": "./index.js",
+      "import": "./index.mjs",
+      "types": "./index.d.ts"
+    },
+    "./*": "./*"
+  },
+  "name": "@rawnode/code-highlighter-studio-enterprise",
+  "private": true,
+  "sideEffects": false,
+  "type": "module",
+  "version": "1.0.2"
+}
+
+
+================================================
+FILE PATH: ./studio/enterprise/manager.js
+================================================
+
+'use strict';
+
+import path from 'node:path';
+import fs from 'node:fs/promises';
+import { argument, option, parseBoolean, parseInteger, parseJson, rootOf, resolve, sha256, stableStringify } from './support.js';
+import { CodeDefinitionRegistry, CodeComponentRegistry, CodePresetRegistry } from './registry.js';
+import { CodeHighlighterGenerator } from './generator.js';
+import { CodeRegionResolver, compileFence, parseCodeMetadata, scanMarkdown } from './markdown.js';
+import { AccessibilityAnalyzer, PerformanceBudgetAnalyzer, SourceConservationAnalyzer, ThemeSecurityAnalyzer, createIntegrationAdapters } from './analysis.js';
+import { CodeHighlighterManifestCompiler, CodeHighlighterManifestManager } from './manifest.js';
+import { CodeHighlighterStudioServer } from './preview.js';
+
+function settings(input={}){return Object.freeze({enabled:input.enabled??parseBoolean(process.env.CODE_HIGHLIGHTER_STUDIO_ENABLED,true),profile:String(input.profile||process.env.CODE_HIGHLIGHTER_STUDIO_PROFILE||'enterprise'),strict:input.strict??parseBoolean(process.env.CODE_HIGHLIGHTER_STUDIO_STRICT,true),manifestRequired:input.manifestRequired??parseBoolean(process.env.CODE_HIGHLIGHTER_STUDIO_MANIFEST_REQUIRED,false),manifestPath:String(input.manifestPath||process.env.CODE_HIGHLIGHTER_STUDIO_MANIFEST_PATH||'storage/framework/code-highlighter/manifests/code-highlighter-studio.json'),maxDefinitions:parseInteger(input.maxDefinitions??process.env.CODE_HIGHLIGHTER_STUDIO_MAX_DEFINITIONS,10000,1),maxSourceBytes:parseInteger(input.maxSourceBytes??process.env.CODE_HIGHLIGHTER_STUDIO_MAX_SOURCE_BYTES,4*1024*1024,1),host:String(input.host||process.env.CODE_HIGHLIGHTER_STUDIO_HOST||'127.0.0.1'),port:parseInteger(input.port??process.env.CODE_HIGHLIGHTER_STUDIO_PORT,0,0,65535)});}
+export class CodeHighlighterEnterpriseStudioManager {
+  constructor(options={}){this.app=options.app||null;this.root=path.resolve(options.root||rootOf(this.app));this.base=options.manager||(()=>resolve(this.app,'code-highlighter'));this.settings=settings(options.settings||{});this.registry=new CodeDefinitionRegistry({app:this.app,root:this.root,max:this.settings.maxDefinitions});this.components=new CodeComponentRegistry(this.registry);this.presets=new CodePresetRegistry(this.registry);this.integrations=createIntegrationAdapters(this.app);this.generator=new CodeHighlighterGenerator({app:this.app,root:this.root});this.regions=new CodeRegionResolver({app:this.app,root:this.root,maxBytes:this.settings.maxSourceBytes});this.sourceAnalyzer=new SourceConservationAnalyzer();this.themeAnalyzer=new ThemeSecurityAnalyzer();this.accessibility=new AccessibilityAnalyzer();this.performance=new PerformanceBudgetAnalyzer();this.manifest=new CodeHighlighterManifestManager({root:this.root,path:this.settings.manifestPath,compiler:new CodeHighlighterManifestCompiler({manager:()=>this.manager(),registry:this.registry,integrations:this.integrations})});this.server=null;this.discovered=false;}
+  manager(){return typeof this.base==='function'?this.base():this.base;}
+  async ensure(){if(!this.discovered){await this.registry.discover();this.discovered=true;}}
+  assertSource(source){const value=String(source??'');if(Buffer.byteLength(value)>this.settings.maxSourceBytes)throw new RangeError(`Source exceeds ${this.settings.maxSourceBytes} bytes.`);return value;}
+  async snapshot(){await this.ensure();const base=this.manager();const integrations=[];for(const adapter of Object.values(this.integrations))integrations.push(await adapter.probe());return {ok:Boolean(base),enabled:this.settings.enabled,profile:this.settings.profile,root:this.root,runtime:base?.snapshot?.()||null,definitions:{total:this.registry.all().length,components:this.components.all().length,presets:this.presets.all().length,stories:this.registry.all('story').length},integrations};}
+  async doctor(){const snapshot=await this.snapshot();const manifest=await this.manifest.verify({required:this.settings.manifestRequired});const issues=[];if(!snapshot.runtime)issues.push({code:'HIGHLIGHTER_RUNTIME_MISSING',severity:'error'});for(const item of snapshot.integrations)if(item.available&&!item.ok)issues.push({code:'HIGHLIGHTER_INTEGRATION_FAILED',severity:'error',integration:item.id});return {ok:this.settings.enabled&&issues.length===0&&manifest.ok,...snapshot,manifest,issues,remediation:manifest.missing?'Run: node raw highlighter:manifest:build --write':null};}
+  async execute(name,input={},context={}){
+    await this.ensure();const base=this.manager();const args=input.arguments||{};const opts=input.options||{};
+    if(name.startsWith('make:highlighter-')){const map={'make:highlighter-component':'component','make:highlighter-preset':'preset','make:highlighter-plugin':'plugin','make:highlighter-renderer':'renderer','make:highlighter-story':'story','make:highlighter-fixture':'fixture','make:highlighter-test':'test','make:highlighter-feature':'feature'};return this.generator.generate(map[name],args.name,{dryRun:parseBoolean(opts['dry-run']),diff:parseBoolean(opts.diff),force:parseBoolean(opts.force)});}
+    if(name==='highlighter:studio:doctor')return this.doctor();if(name==='highlighter:studio:snapshot'||name==='highlighter:studio:export')return this.snapshot();
+    if(name==='highlighter:studio:routes')return {ok:true,listenerOwners:['highlighter:studio:serve'],autoStartOwners:[]};
+    if(name==='highlighter:manifest:build'){const manifest=await this.manifest.build();return parseBoolean(opts.write)?this.manifest.write(manifest):manifest;}
+    if(name==='highlighter:manifest:verify')return this.manifest.verify({required:parseBoolean(opts.required),compareCurrent:parseBoolean(opts['compare-current'])});
+    if(name==='highlighter:manifest:diff')return this.manifest.diff();if(name==='highlighter:manifest:fingerprint'){const manifest=await this.manifest.build();return {buildId:manifest.buildId,bytes:manifest.bytes};}
+    if(name==='highlighter:language:list')return base?.languages?.()||[];if(name==='highlighter:theme:list')return base?.themes?.()||[];
+    if(name==='highlighter:language:show'){const id=args.id;return (base?.languages?.()||[]).find((item)=>(item.name||item.id)===id)||null;}
+    if(name==='highlighter:theme:show'){return base?.theme?.(args.id)||null;}
+    if(name==='highlighter:language:detect'){const source=this.assertSource(opts.source||args.source||'');return base?.detect?.(source,{filename:opts.filename});}
+    if(name==='highlighter:language:inspect'){return base?.studio?.inspect?.(this.assertSource(opts.source||''),args.id||opts.language||'js',{});}
+    if(name==='highlighter:language:validate'){return base?.studio?.validateGrammar?.(args.id||opts.language||'js',{});}
+    if(name==='highlighter:language:fuzz'){return base?.studio?.validateGrammar?.(args.id||opts.language||'js',{cases:parseInteger(opts.cases,1000,1)});}
+    if(name==='highlighter:language:coverage'){return {ok:true,count:base?.languages?.()?.length||0,languages:base?.languages?.()||[]};}
+    if(name==='highlighter:language:benchmark'||name==='highlighter:worker:benchmark'){return base?.benchmark?.({language:args.id||opts.language||'js',iterations:parseInteger(opts.iterations,1000,1)});}
+    if(name==='highlighter:language:aliases'){return (base?.languages?.()||[]).map((item)=>({name:item.name||item.id,aliases:item.aliases||[]}));}
+    if(name==='highlighter:theme:export')return base?.theme?.(args.id||'rawnode-auto');
+    if(name==='highlighter:theme:matrix')return base?.studio?.themeMatrix?.()||base?.themes?.()||[];
+    if(name==='highlighter:theme:diff'){const left=base?.theme?.(args.left||opts.left||'rawnode-auto');const right=base?.theme?.(args.right||opts.right||'rawnode-dark');return {left:args.left||opts.left,right:args.right||opts.right,changed:sha256(stableStringify(left))!==sha256(stableStringify(right))};}
+    if(name==='highlighter:theme:coverage')return {ok:true,count:base?.themes?.()?.length||0,themes:base?.themes?.()||[]};
+    if(name==='highlighter:theme:security')return this.themeAnalyzer.analyze(base?.theme?.(args.id||opts.theme||'rawnode-auto'));
+    if(name==='highlighter:component:list')return this.components.all();if(name==='highlighter:preset:list')return this.presets.all();
+    if(name.startsWith('highlighter:component:')){const component=this.components.get(args.id||opts.id||'docs-code');if(name.endsWith(':accessibility'))return this.accessibility.analyze(component);if(name.endsWith(':render')){const source=this.assertSource(opts.source||'const value = true;');return {component,html:base?.renderCodeBlock?.(source,{language:opts.language||'js',theme:opts.theme||'rawnode-auto'})};}return component;}
+    if(name.startsWith('highlighter:preset:')){const preset=this.presets.get(args.id||opts.id||'documentation');if(name.endsWith(':render')){const source=this.assertSource(opts.source||'const value = true;');return {preset,html:base?.renderCodeBlock?.(source,{...preset,language:opts.language||'js'})};}return preset;}
+    if(name==='highlighter:markdown:scan'||name==='highlighter:markdown:parity'){const file=args.file||opts.file;const text=file?await fs.readFile(path.resolve(this.root,file),'utf8'):String(opts.source||'');return scanMarkdown(text);}
+    if(name==='highlighter:markdown:compile'||name==='highlighter:markdown:preview')return compileFence(this.assertSource(opts.source||''),opts.language||'text',opts.metadata||'');
+    if(name==='highlighter:markdown:fences')return {supported:['docs-code','docs-code-group','code-diff','code-file','code-playground','code-terminal']};
+    if(name==='highlighter:markdown:doctor')return {ok:true,metadata:parseCodeMetadata('title="Example" lineNumbers highlight="2-4"'),components:this.registry.all('markdown')};
+    if(name.startsWith('highlighter:ssr:')){const source=this.assertSource(opts.source||'const value = true;');const language=opts.language||'js';const html=base?.renderCodeBlock?.(source,{language,lineNumbers:true});return {ok:typeof html==='string'&&/data-rn-highlight-source-hash=/.test(html),language,sourceBytes:Buffer.byteLength(source),htmlBytes:Buffer.byteLength(String(html||'')),html:name.endsWith(':security')?undefined:html};}
+    if(name.startsWith('highlighter:worker:')||name.startsWith('highlighter:cache:')){if(name==='highlighter:cache:clear')base?.clearCache?.();return {ok:true,runtime:base?.snapshot?.()?.runtime||null,operation:name};}
+    if(name==='highlighter:performance:budget')return this.performance.analyze({manager:base,source:opts.source||'const value = true;',language:opts.language||'js',iterations:parseInteger(opts.iterations,100,1),budgetMs:Number(opts.budget||25)});
+    if(name==='highlighter:performance:report')return {ok:true,benchmark:base?.benchmark?.({iterations:parseInteger(opts.iterations,1000,1),language:opts.language||'js'}),snapshot:base?.metrics?.()||null};
+    if(name.startsWith('highlighter:release:')){const manifest=await this.manifest.verify({required:true,compareCurrent:true});const source=await this.sourceAnalyzer.analyze({manager:base,source:'const value = true;',language:'js'});return {ok:manifest.ok&&source.ok,manifest,source,report:name.endsWith(':report')?await this.doctor():undefined};}
+    if(name.endsWith(':doctor')){const integration=name.split(':')[1];return this.integrations[integration]?.probe?.()||{ok:false,available:false,integration};}
+    if(name==='highlighter:studio:serve'){if(!this.server)this.server=new CodeHighlighterStudioServer({manager:this,host:opts.host||this.settings.host,port:parseInteger(opts.port,this.settings.port,0,65535),token:opts.token});return this.server.start({allowRemote:parseBoolean(opts['allow-remote']),signal:context.signal,assertTransportStartAllowed:context.assertTransportStartAllowed});}
+    return {ok:true,command:name,snapshot:await this.snapshot()};
+  }
+  async close(){await this.server?.close?.();this.server=null;}
+}
+
+
+================================================
+FILE PATH: ./studio/enterprise/commands.js
+================================================
+
+'use strict';
+
+import { resolve } from './support.js';
+
+export const CODE_HIGHLIGHTER_ENTERPRISE_COMMAND_SPECS = Object.freeze([
+  {
+    "signature": "make:highlighter-component {name} {--dry-run} {--diff} {--force} {--json}",
+    "description": "Generate a transactional code component.",
+    "boot": "none"
+  },
+  {
+    "signature": "make:highlighter-preset {name} {--dry-run} {--diff} {--force} {--json}",
+    "description": "Generate a transactional code preset.",
+    "boot": "none"
+  },
+  {
+    "signature": "make:highlighter-plugin {name} {--dry-run} {--diff} {--force} {--json}",
+    "description": "Generate a transactional highlighter plugin.",
+    "boot": "none"
+  },
+  {
+    "signature": "make:highlighter-renderer {name} {--dry-run} {--diff} {--force} {--json}",
+    "description": "Generate a transactional renderer.",
+    "boot": "none"
+  },
+  {
+    "signature": "make:highlighter-story {name} {--dry-run} {--diff} {--force} {--json}",
+    "description": "Generate a deterministic code story.",
+    "boot": "none"
+  },
+  {
+    "signature": "make:highlighter-fixture {name} {--dry-run} {--diff} {--force} {--json}",
+    "description": "Generate a highlighter fixture.",
+    "boot": "none"
+  },
+  {
+    "signature": "make:highlighter-test {name} {--dry-run} {--diff} {--force} {--json}",
+    "description": "Generate a highlighter regression test.",
+    "boot": "none"
+  },
+  {
+    "signature": "make:highlighter-feature {name} {--dry-run} {--diff} {--force} {--json}",
+    "description": "Generate a complete language/theme/component feature.",
+    "boot": "none"
+  },
+  {
+    "signature": "highlighter:language:list {--json}",
+    "description": "List languages through the Studio contract.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:language:show {id}",
+    "description": "Show one language contract.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:language:detect {--source=} {--filename=}",
+    "description": "Detect a language from bounded source.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:language:inspect {id} {--source=}",
+    "description": "Inspect token output and conservation.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:language:validate {id}",
+    "description": "Validate a language grammar.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:language:fuzz {id} {--cases=1000}",
+    "description": "Fuzz a language with bounded deterministic cases.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:language:coverage",
+    "description": "Report grammar and alias coverage.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:language:benchmark {id} {--iterations=1000}",
+    "description": "Benchmark one language.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:language:aliases",
+    "description": "List canonical language aliases.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:theme:list {--json}",
+    "description": "List themes through the Studio contract.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:theme:show {id}",
+    "description": "Show a normalized theme.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:theme:export {id}",
+    "description": "Export a registered theme contract.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:theme:matrix",
+    "description": "Build the language/theme validation matrix.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:theme:diff {left} {right}",
+    "description": "Compare two normalized themes.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:theme:coverage",
+    "description": "Report theme scheme and token-scope coverage.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:component:list",
+    "description": "List code component definitions.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:component:show {id}",
+    "description": "Show one code component definition.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:component:render {id} {--source=} {--language=} {--theme=}",
+    "description": "Render one component contract.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:component:validate {id}",
+    "description": "Validate one component contract.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:component:accessibility {id}",
+    "description": "Audit one component accessibility contract.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:component:story {id}",
+    "description": "Show stories for one component.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:component:snapshot {id}",
+    "description": "Build a deterministic component snapshot.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:preset:list",
+    "description": "List highlighter presets.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:preset:show {id}",
+    "description": "Show one highlighter preset.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:preset:render {id} {--source=} {--language=}",
+    "description": "Render source through a preset.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:preset:validate {id}",
+    "description": "Validate one highlighter preset.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:markdown:doctor",
+    "description": "Diagnose Markdown code integration.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:markdown:scan {file?} {--source=}",
+    "description": "Scan Markdown code fences.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:markdown:compile {--source=} {--language=} {--metadata=}",
+    "description": "Compile Markdown metadata into a code contract.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:markdown:preview {--source=} {--language=} {--metadata=}",
+    "description": "Preview a Markdown code contract.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:markdown:parity {file?} {--source=}",
+    "description": "Verify Markdown/View code parity.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:markdown:fences",
+    "description": "List supported first-class fence components.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:view:doctor",
+    "description": "Diagnose View integration.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:editor:doctor",
+    "description": "Diagnose Editor integration.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:live:doctor",
+    "description": "Diagnose Live integration.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:sdspa:doctor",
+    "description": "Diagnose SDSPA integration.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:events:doctor",
+    "description": "Diagnose Events integration.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:importmap:doctor",
+    "description": "Diagnose browser import-map integration.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:ssr:inspect {--source=} {--language=}",
+    "description": "Inspect SSR metadata.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:ssr:parity {--source=} {--language=}",
+    "description": "Verify SSR/browser structural parity.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:ssr:metadata {--source=} {--language=}",
+    "description": "Inspect SSR source and option hashes.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:ssr:security {--source=} {--language=}",
+    "description": "Verify SSR HTML security and source escaping.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:worker:status",
+    "description": "Inspect server and browser worker policy.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:worker:benchmark {--language=} {--iterations=1000}",
+    "description": "Benchmark bounded worker-oriented highlighting.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:worker:stress {--iterations=1000}",
+    "description": "Stress bounded highlighting queues.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:cache:status",
+    "description": "Inspect highlighter cache state.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:cache:clear",
+    "description": "Clear highlighter caches.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:cache:warm {--source=} {--language=}",
+    "description": "Warm a deterministic highlighter cache entry.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:performance:budget {--source=} {--language=} {--iterations=100} {--budget=25}",
+    "description": "Enforce a per-operation performance budget.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:performance:report {--language=} {--iterations=1000}",
+    "description": "Build a highlighter performance report.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:manifest:build {--write}",
+    "description": "Compile the deterministic source-free manifest.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:manifest:verify {--required} {--compare-current}",
+    "description": "Verify the stored highlighter manifest.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:manifest:diff",
+    "description": "Compare stored and current manifests.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:manifest:fingerprint",
+    "description": "Print the current manifest fingerprint.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:release:gate",
+    "description": "Evaluate the highlighter release gate.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:release:report",
+    "description": "Build a complete release report.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:studio:doctor",
+    "description": "Diagnose Studio contracts and integrations.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:studio:snapshot",
+    "description": "Build the Studio snapshot.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:studio:export",
+    "description": "Export a source-free Studio snapshot.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:studio:routes",
+    "description": "Inspect listener ownership and route policy.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:studio:serve {--host=} {--port=} {--token=} {--allow-remote}",
+    "description": "Start the read-only loopback Highlighter Studio.",
+    "boot": "application"
+  },
+  {
+    "signature": "highlighter:theme:security {id?}",
+    "description": "Audit theme CSS and behavior-bearing declarations.",
+    "boot": "application"
+  }
+]);
+
+function parameters(signature) {
+  return [...String(signature).matchAll(/\{([^{}]+)\}/g)]
+    .map((match) => match[1])
+    .filter((value) => !value.startsWith('--'))
+    .map((value) => value.replace(/[?=].*$/, ''));
+}
+
+function normalizeInvocation(signature, values) {
+  if (values.length === 1 && values[0] && typeof values[0] === 'object' && (values[0].options || values[0].arguments || values[0].args)) {
+    return { arguments: values[0].arguments || values[0].args || {}, options: values[0].options || values[0] };
+  }
+  const names=parameters(signature); const args=Object.create(null); const options=Object.create(null);
+  let supplied=[...values];
+  if (supplied.length && supplied.at(-1) && typeof supplied.at(-1)==='object' && !Array.isArray(supplied.at(-1))) Object.assign(options,supplied.pop());
+  names.forEach((name,index)=>{if(supplied[index]!==undefined)args[name]=supplied[index];});
+  return {arguments:args,options};
+}
+
+export function createCodeHighlighterEnterpriseCommandClasses() {
+  return CODE_HIGHLIGHTER_ENTERPRISE_COMMAND_SPECS.map((spec,index) => {
+    return class CodeHighlighterEnterpriseCommand {
+      static commandIndex=index;
+      signature=spec.signature;
+      description=spec.description;
+      aliases=[];
+      examples=[];
+      boot=spec.boot;
+      bootProfile=spec.boot;
+      processMode=spec.signature.startsWith('highlighter:studio:serve')?'long-running':'finite';
+      destructive=spec.signature.startsWith('highlighter:cache:clear');
+      remoteAllowed=!spec.signature.startsWith('highlighter:studio:serve');
+      allowTransportStart=spec.signature.startsWith('highlighter:studio:serve');
+      allowTransportAutoStart=false;
+      allowBackgroundStart=spec.signature.startsWith('highlighter:studio:serve');
+      allowBackgroundAutoStart=false;
+      constructor(app,studio=null){this.app=app;this.studio=studio;}
+      async handle(...values){const guard=resolve(this.app,'console.transport-guard')||resolve(this.app,'console.transport.guard');const context={signal:values.find((value)=>value?.signal)?.signal||null,assertTransportStartAllowed:()=>{guard?.assertAllowed?.('highlighter:studio:serve');guard?.assertTransportStartAllowed?.('highlighter:studio:serve');}};return this.studio.execute(this.signature.split(/\s+/)[0],normalizeInvocation(this.signature,values),context);}
+      async execute(...values){return this.handle(...values);}
+    };
+  });
+}
+
+
+================================================
+FILE PATH: ./studio/enterprise/generator.js
+================================================
+
+'use strict';
+
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { atomicWrite, noSymlink, pascal, rootOf, sha256, slug, within } from './support.js';
+
+function language(name){const c=`${pascal(name)}Language`;const id=slug(name);return `'use strict';\n\nimport { CodeLanguageDefinition } from '#code-highlighter/studio/enterprise/contracts.js';\n\nexport default class ${c} extends CodeLanguageDefinition {\n  static id = '${id}';\n  static aliases = Object.freeze([]);\n  static extensions = Object.freeze(['.${id}']);\n  static mimeTypes = Object.freeze(['text/x-${id}']);\n  static grammarVersion = '1';\n\n  static tokenize(source) {\n    const code = String(source ?? '');\n    return code ? [{ type: 'text', value: code }] : [];\n  }\n}\n`;}
+function theme(name){const c=`${pascal(name)}Theme`;const id=slug(name);return `'use strict';\n\nimport { CodeThemeDefinition } from '#code-highlighter/studio/enterprise/contracts.js';\n\nexport default class ${c} extends CodeThemeDefinition {\n  static id = '${id}';\n  static scheme = 'dark';\n  static colors = Object.freeze({ background: '#0b111a', foreground: '#d8dee7', keyword: '#ff7ab2', string: '#a8cc8c', comment: '#758575' });\n}\n`;}
+function component(name){const c=`${pascal(name)}CodeComponent`;const id=slug(name);return `'use strict';\n\nimport { CodeComponentDefinition } from '#code-highlighter/studio/enterprise/contracts.js';\n\nexport default class ${c} extends CodeComponentDefinition {\n  static id = '${id}';\n  static tagName = '${id.includes('-')?id:`${id}-code`}';\n  static preset = 'documentation';\n  static sourceMode = 'inert-text';\n}\n`;}
+function preset(name){const c=`${pascal(name)}CodePreset`;const id=slug(name);return `'use strict';\n\nimport { CodePresetDefinition } from '#code-highlighter/studio/enterprise/contracts.js';\n\nexport default class ${c} extends CodePresetDefinition {\n  static id = '${id}';\n  static component = 'docs-code';\n  static theme = 'rawnode-auto';\n  static lineNumbers = true;\n  static toolbar = Object.freeze(['copy']);\n}\n`;}
+function plugin(name){const c=`${pascal(name)}CodePlugin`;const id=slug(name);return `'use strict';\n\nimport { CodePluginDefinition } from '#code-highlighter/studio/enterprise/contracts.js';\n\nexport default class ${c} extends CodePluginDefinition {\n  static id = '${id}';\n  static hooks = Object.freeze(['before-tokenize', 'after-tokenize']);\n}\n`;}
+function renderer(name){const c=`${pascal(name)}CodeRenderer`;const id=slug(name);return `'use strict';\n\nimport { CodeRendererDefinition } from '#code-highlighter/studio/enterprise/contracts.js';\n\nexport default class ${c} extends CodeRendererDefinition {\n  static id = '${id}';\n  static target = '${id}';\n  static async render(value) { return String(value ?? ''); }\n}\n`;}
+function story(name){const c=`${pascal(name)}CodeStory`;const id=slug(name);return `'use strict';\n\nimport { CodeStoryDefinition } from '#code-highlighter/studio/enterprise/contracts.js';\n\nexport default class ${c} extends CodeStoryDefinition {\n  static id = '${id}:default';\n  static target = '${id}';\n  static language = '${id}';\n  static source = 'const value = true;';\n  static options = Object.freeze({ lineNumbers: true, theme: 'rawnode-auto' });\n}\n`;}
+function fixture(name){return `# ${pascal(name)} fixture\nconst value = true;\n`;}
+function testFile(name){const c=`${pascal(name)}Language`;return `'use strict';\n\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport ${c} from '../../../app/CodeHighlighter/Languages/${c}.js';\n\ntest('${c} conserves source', () => {\n  const source = 'const value = true;';\n  const tokens = ${c}.tokenize(source);\n  assert.equal(tokens.map((token) => token.value).join(''), source);\n});\n`;}
+
+export class CodeHighlighterGenerator {
+  constructor(options={}){this.app=options.app||null;this.root=path.resolve(options.root||rootOf(this.app));this.allowed=new Set(options.allowedRoots||['app','resources','tests','config','src']);}
+  target(relative){const clean=String(relative).replaceAll('\\','/').replace(/^\/+/, '');const first=clean.split('/')[0];if(!this.allowed.has(first))throw new Error(`Generation target root [${first}] is not allowed.`);return within(this.root,clean,'Generation target');}
+  artifact(kind,name){const id=slug(name);const c=pascal(name);const map={language:[`app/CodeHighlighter/Languages/${c}Language.js`,language(name)],theme:[`app/CodeHighlighter/Themes/${c}Theme.js`,theme(name)],component:[`app/CodeHighlighter/Components/${c}CodeComponent.js`,component(name)],preset:[`app/CodeHighlighter/Presets/${c}CodePreset.js`,preset(name)],plugin:[`app/CodeHighlighter/Plugins/${c}CodePlugin.js`,plugin(name)],renderer:[`app/CodeHighlighter/Renderers/${c}CodeRenderer.js`,renderer(name)],story:[`resources/code-highlighter/stories/${id}/default.js`,story(name)],fixture:[`resources/code-highlighter/fixtures/${id}/basic.${id}`,fixture(name)],test:[`tests/CodeHighlighter/Grammars/${c}Language.test.js`,testFile(name)]};if(!map[kind])throw new Error(`Unsupported highlighter artifact [${kind}].`);return {path:map[kind][0],content:map[kind][1]};}
+  async plan(kind,name,options={}){let artifacts=kind==='feature'?['language','theme','component','preset','plugin','renderer','story','fixture','test'].map((item)=>this.artifact(item,name)):[this.artifact(kind,name)];const files=[];for(const artifact of artifacts){const absolute=this.target(artifact.path);await noSymlink(this.root,absolute);let current=null;try{current=await fs.readFile(absolute,'utf8');}catch(error){if(error?.code!=='ENOENT')throw error;}const status=current===null?'create':current===artifact.content?'unchanged':options.force?'replace':'conflict';files.push({path:artifact.path,absolute,content:artifact.content,status,currentHash:current===null?null:sha256(current),nextHash:sha256(artifact.content),current:options.diff?current:undefined,next:options.diff?artifact.content:undefined});}return {schemaVersion:1,kind,name:String(name),dryRun:options.dryRun===true,files,conflicts:files.filter((file)=>file.status==='conflict').map((file)=>file.path)};}
+  async apply(plan){if(plan.conflicts.length)throw new Error(`Generation conflicts: ${plan.conflicts.join(', ')}`);const changed=[];try{for(const file of plan.files){if(file.status==='unchanged')continue;let previous=null;try{previous=await fs.readFile(file.absolute);}catch(error){if(error?.code!=='ENOENT')throw error;}changed.push({file,previous});await atomicWrite(file.absolute,file.content,0o644);}return {...plan,applied:true,written:changed.map((entry)=>entry.file.path)};}catch(error){for(const entry of changed.reverse()){if(entry.previous===null)await fs.rm(entry.file.absolute,{force:true});else await atomicWrite(entry.file.absolute,entry.previous,0o644);}throw error;}}
+  async generate(kind,name,options={}){const plan=await this.plan(kind,name,options);return options.dryRun?plan:this.apply(plan);}
+}
+
+
+================================================
+FILE PATH: ./studio/enterprise/contracts.js
+================================================
+
+'use strict';
+
+import { deepFreeze, identifier, isPlain } from './support.js';
+
+export class CodeVariableContract {
+  constructor(name, rule = {}) {
+    if (typeof rule === 'string') rule={type:rule};
+    if (!isPlain(rule)) throw new TypeError(`Code variable [${name}] must be an object.`);
+    this.name=String(name); this.type=String(rule.type || 'any'); this.required=rule.required===true; this.nullable=rule.nullable===true;
+    this.enum=Object.freeze([...(rule.enum || [])].map(String)); this.maxBytes=Math.max(1,Number(rule.maxBytes)||65536); this.description=String(rule.description||'');
+    deepFreeze(this);
+  }
+  validate(value) {
+    const issues=[];
+    if (value === undefined) { if (this.required) issues.push({code:'CODE_VARIABLE_REQUIRED',severity:'error',variable:this.name}); return issues; }
+    if (value === null) { if (!this.nullable) issues.push({code:'CODE_VARIABLE_NULL',severity:'error',variable:this.name}); return issues; }
+    const type=this.type; let ok=true;
+    if (type==='string' || type==='identifier') ok=typeof value==='string'; else if(type==='boolean') ok=typeof value==='boolean'; else if(type==='integer') ok=Number.isSafeInteger(value);
+    else if(type==='number') ok=typeof value==='number'&&Number.isFinite(value); else if(type==='array') ok=Array.isArray(value); else if(type==='object') ok=isPlain(value); else if(type==='enum') ok=this.enum.includes(String(value));
+    if (!ok) issues.push({code:'CODE_VARIABLE_TYPE',severity:'error',variable:this.name,expected:type});
+    if (Buffer.byteLength(JSON.stringify(value)) > this.maxBytes) issues.push({code:'CODE_VARIABLE_BYTES',severity:'error',variable:this.name,maxBytes:this.maxBytes});
+    return issues;
+  }
+  toJSON(){return {name:this.name,type:this.type,required:this.required,nullable:this.nullable,enum:[...this.enum],maxBytes:this.maxBytes,description:this.description};}
+}
+
+class Definition {
+  static kind='definition'; static id=null; static version='1.0.0'; static metadata=Object.freeze({});
+  static common() { return {kind:this.kind,id:identifier(this.id||this.name,`${this.kind} id`),version:String(this.version||'1.0.0'),metadata:isPlain(this.metadata)?{...this.metadata}:{},class:this}; }
+}
+
+export class CodeLanguageDefinition extends Definition {
+  static kind='language'; static aliases=Object.freeze([]); static extensions=Object.freeze([]); static mimeTypes=Object.freeze([]); static workerSafe=true; static grammarVersion='1';
+  static tokenize(source){const value=String(source??'');return value?[{type:'text',value}]:[];}
+  static describe(){return deepFreeze({...this.common(),aliases:[...new Set(this.aliases||[])],extensions:[...new Set(this.extensions||[])],mimeTypes:[...new Set(this.mimeTypes||[])],workerSafe:this.workerSafe!==false,grammarVersion:String(this.grammarVersion||'1')});}
+}
+export class CodeThemeDefinition extends Definition {
+  static kind='theme'; static scheme='dark'; static colors=Object.freeze({}); static font=Object.freeze({});
+  static describe(){return deepFreeze({...this.common(),scheme:String(this.scheme||'dark'),colors:{...(this.colors||{})},font:{...(this.font||{})}});}
+}
+export class CodeComponentDefinition extends Definition {
+  static kind='component'; static tagName='docs-code'; static sourceMode='inert-text'; static preset='documentation'; static ssr=true; static accessibility=Object.freeze({label:'Code example'});
+  static describe(){const tag=String(this.tagName||'');if(!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$/.test(tag))throw new TypeError(`Invalid custom-element tag [${tag}].`);return deepFreeze({...this.common(),tagName:tag,sourceMode:String(this.sourceMode||'inert-text'),preset:String(this.preset||'documentation'),ssr:this.ssr!==false,accessibility:{...(this.accessibility||{})}});}
+}
+export class CodePresetDefinition extends Definition {
+  static kind='preset'; static component='docs-code'; static theme='rawnode-auto'; static lineNumbers=true; static wrap=false; static toolbar=Object.freeze(['copy']); static ssr=true;
+  static describe(){return deepFreeze({...this.common(),component:String(this.component||'docs-code'),theme:String(this.theme||'rawnode-auto'),lineNumbers:this.lineNumbers!==false,wrap:this.wrap===true,toolbar:[...new Set(this.toolbar||[])],ssr:this.ssr!==false});}
+}
+export class CodePluginDefinition extends Definition { static kind='plugin'; static hooks=Object.freeze([]); static describe(){return deepFreeze({...this.common(),hooks:[...new Set(this.hooks||[])]});} }
+export class CodeRendererDefinition extends Definition { static kind='renderer'; static target='html'; static async render(value){return String(value??'');} static describe(){return deepFreeze({...this.common(),target:String(this.target||'html')});} }
+export class CodeStoryDefinition extends Definition { static kind='story'; static target=null; static source=''; static language='text'; static options=Object.freeze({}); static describe(){return deepFreeze({...this.common(),target:String(this.target||''),source:String(this.source??''),language:String(this.language||'text'),options:{...(this.options||{})}});} }
+export class CodeFixtureDefinition extends Definition { static kind='fixture'; static language='text'; static scenario='basic'; static source=''; static describe(){return deepFreeze({...this.common(),language:String(this.language||'text'),scenario:String(this.scenario||'basic'),source:String(this.source??'')});} }
+export class CodeMarkdownDefinition extends Definition { static kind='markdown'; static component='docs-code'; static defaults=Object.freeze({}); static describe(){return deepFreeze({...this.common(),component:String(this.component||'docs-code'),defaults:{...(this.defaults||{})}});} }
+
+
+================================================
+FILE PATH: ./studio/enterprise/markdown.js
+================================================
+
+'use strict';
+
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { rootOf, within } from './support.js';
+
+function splitMetadata(value) {
+  const out=[]; let token=''; let quote=null; let escape=false;
+  for(const character of String(value||'')){
+    if(escape){token+=character;escape=false;continue;} if(character==='\\'){escape=true;continue;}
+    if(quote){if(character===quote)quote=null;else token+=character;continue;}
+    if(character==='"'||character==="'"){quote=character;continue;}
+    if(/\s/.test(character)){if(token){out.push(token);token='';}}else token+=character;
+  }
+  if(token)out.push(token); return out;
+}
+export function parseCodeMetadata(value='') {
+  const metadata=Object.create(null);
+  for(const token of splitMetadata(value)){
+    const index=token.indexOf('=');
+    if(index===-1){metadata[token]=true;continue;}
+    const key=token.slice(0,index).trim(); const raw=token.slice(index+1).trim();
+    metadata[key]=/^(true|false)$/i.test(raw)?raw.toLowerCase()==='true':/^-?\d+$/.test(raw)?Number(raw):raw;
+  }
+  return metadata;
+}
+export function parseLineRanges(value) {
+  const numbers=new Set();
+  for(const part of String(value??'').split(',').map((v)=>v.trim()).filter(Boolean)){
+    const match=/^(\d+)(?:-(\d+))?$/.exec(part); if(!match)throw new TypeError(`Invalid line range [${part}].`);
+    const start=Number(match[1]);const end=Number(match[2]||match[1]); if(start<1||end<start||end-start>100000)throw new RangeError(`Invalid line range [${part}].`);
+    for(let n=start;n<=end;n+=1)numbers.add(n);
+  }
+  return [...numbers].sort((a,b)=>a-b);
+}
+export function compileFence(source, language='text', metadata={}) {
+  const meta=typeof metadata==='string'?parseCodeMetadata(metadata):{...(metadata||{})};
+  return Object.freeze({
+    component:String(meta.component||'docs-code'), source:String(source??''), language:String(meta.language||language||'text'),
+    title:meta.title==null?null:String(meta.title), file:meta.file==null?null:String(meta.file), theme:String(meta.theme||'rawnode-auto'),
+    lineNumbers:meta.lineNumbers!==false&&meta['line-numbers']!==false, startLine:Number(meta.startLine||meta['start-line']||1),
+    highlightedLines:parseLineRanges(meta.highlight||meta.lines||''), wrap:meta.wrap===true, picker:meta.picker===true, ssr:meta.ssr!==false,
+  });
+}
+export function scanMarkdown(text) {
+  const source=String(text??'');const fences=[];const pattern=/^```([^\n]*)\n([\s\S]*?)^```\s*$/gm;let match;
+  while((match=pattern.exec(source))){const info=match[1].trim();const [language='text',...rest]=splitMetadata(info);fences.push({...compileFence(match[2],language,rest.join(' ')),offset:match.index});}
+  return Object.freeze({fences:Object.freeze(fences),count:fences.length});
+}
+export class CodeRegionResolver {
+  constructor(options={}){this.app=options.app||null;this.root=path.resolve(options.root||rootOf(this.app));this.allowed=(options.allowedRoots||['app','src','resources','config','routes','tests']).map((value)=>within(this.root,value));this.maxBytes=Math.max(1,Number(options.maxBytes)||1024*1024);}
+  async read(file,region=null){const target=within(this.root,file,'Code source file');if(!this.allowed.some((base)=>target===base||target.startsWith(`${base}${path.sep}`)))throw new Error('Code source file is outside allowed roots.');let real=target;try{real=await fs.realpath(target);}catch{}if(!this.allowed.some((base)=>real===base||real.startsWith(`${base}${path.sep}`)))throw new Error('Code source symlink escapes allowed roots.');const stat=await fs.stat(real);if(stat.size>this.maxBytes)throw new RangeError(`Code source exceeds ${this.maxBytes} bytes.`);const source=await fs.readFile(real,'utf8');if(!region)return {file:path.relative(this.root,real).replaceAll('\\','/'),source};const start=new RegExp(`(?:#|//|/\\*)\\s*region\\s+${String(region).replace(/[.*+?^${}()|[\\]\\]/g,'\\$&')}\\b`,'i');const end=/(?:#|\/\/|\/\*)\s*endregion\b/i;const lines=source.split(/\r?\n/);const first=lines.findIndex((line)=>start.test(line));if(first===-1)throw new Error(`Code region [${region}] was not found.`);let last=-1;for(let i=first+1;i<lines.length;i+=1){if(end.test(lines[i])){last=i;break;}}if(last===-1)throw new Error(`Code region [${region}] is not closed.`);return {file:path.relative(this.root,real).replaceAll('\\','/'),region:String(region),source:lines.slice(first+1,last).join('\n')};}
+}
+
+
+================================================
+FILE PATH: ./studio/CodeHighlighterStudioManager.js
+================================================
+
+'use strict';
+
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { byteLength, fnv1a64 } from '../../../resources/assets/js/highlighter/core/safe.js';
+
+export class CodeHighlighterStudioManager {
+  constructor(options = {}) {
+    this.manager = options.manager || null;
+    this.root = path.resolve(options.root || process.cwd());
+    this.historyLimit = Math.max(10, Number(options.historyLimit) || 256);
+    this.history = [];
+  }
+
+  inspect(source, language = 'rawpress', options = {}) {
+    this.assertManager();
+    const result = this.manager.tokenizeDetailed(source, language, { ...options, throwOnError: options.throwOnError !== false });
+    const scopes = Object.create(null);
+    for (const token of result.tokens) scopes[token.type] = (scopes[token.type] || 0) + 1;
+    return this.record('inspect', Object.freeze({ language: result.language, sourceBytes: result.sourceBytes, sourceHash: result.sourceHash, durationMs: result.durationMs, tokens: result.tokens, tokenCounts: Object.freeze(scopes) }));
+  }
+
+  compare(source, language = 'js', options = {}) {
+    this.assertManager();
+    const compatibility = this.manager.highlightDetailed(source, language, { ...options, profile: 'compat', cache: false });
+    const enterprise = this.manager.highlightDetailed(source, options.enterpriseLanguage || language, { ...options, profile: 'enterprise', cache: false });
+    return this.record('compare', Object.freeze({
+      language,
+      identical: compatibility.html === enterprise.html,
+      compatibility: summarize(compatibility),
+      enterprise: summarize(enterprise),
+      compatibilityHtml: options.includeHtml ? compatibility.html : undefined,
+      enterpriseHtml: options.includeHtml ? enterprise.html : undefined,
+    }));
+  }
+
+  themeMatrix(source, language = 'rawpress', options = {}) {
+    this.assertManager();
+    const html = this.manager.highlight(source, language, { ...options, detailed: false });
+    return this.record('theme-matrix', Object.freeze({
+      sourceHash: fnv1a64(source), language, html,
+      themes: Object.freeze(this.manager.themes().map((theme) => Object.freeze({ ...theme, valid: !!this.manager.theme(theme.key) }))),
+    }));
+  }
+
+  validateTheme(theme, options = {}) { this.assertManager(); return this.record('theme-validation', this.manager.validateTheme(theme, options)); }
+  auditTheme(theme, options = {}) { this.assertManager(); return this.record('theme-contrast', this.manager.auditTheme(theme, options)); }
+  importTheme(name, input, options = {}) { this.assertManager(); return this.record('theme-import', this.manager.importTheme(name, input, options)); }
+
+  validateGrammar(name, options = {}) {
+    this.assertManager();
+    const definition = this.manager.runtime.registry.get(name);
+    if (!definition) return this.record('grammar-validation', Object.freeze({ ok: false, language: name, issues: [{ level: 'error', code: 'LANGUAGE_NOT_FOUND' }] }));
+    const fixtures = options.fixtures || ['', 'x', '<a href=/foo>', '"unterminated', '{', '\0', 'é中'];
+    const issues = [];
+    for (const source of fixtures) {
+      try {
+        const result = this.manager.tokenizeDetailed(source, name, { throwOnError: true, cache: false });
+        const reconstructed = result.tokens.map((token) => token.value).join('');
+        if (reconstructed !== source) issues.push({ level: 'error', code: 'SOURCE_CONSERVATION', sourceHash: fnv1a64(source) });
+      } catch (error) { issues.push({ level: 'error', code: error.code || 'TOKENIZER_ERROR', message: error.message, sourceHash: fnv1a64(source) }); }
+    }
+    return this.record('grammar-validation', Object.freeze({ ok: !issues.length, language: name, version: definition.version, fixtures: fixtures.length, issues: Object.freeze(issues) }));
+  }
+
+  async inspectFile(file, options = {}) {
+    const absolute = resolveWithin(this.root, file);
+    const source = await readFile(absolute, 'utf8');
+    const detection = this.manager.detect(source, { filename: absolute });
+    return this.inspect(source, options.language || detection.language, { ...options, file: path.relative(this.root, absolute).replaceAll('\\', '/'), detection });
+  }
+
+  benchmark(options = {}) { this.assertManager(); return this.record('benchmark', this.manager.benchmark(options)); }
+  doctor(options = {}) { this.assertManager(); return this.manager.doctor(options); }
+  snapshot() { return Object.freeze({ root: this.root, historyLimit: this.historyLimit, history: Object.freeze([...this.history]), manager: this.manager?.health?.() || null }); }
+  clear() { this.history.length = 0; }
+
+  record(kind, value) {
+    const entry = Object.freeze({ id: `${Date.now().toString(36)}-${this.history.length.toString(36)}`, kind, at: Date.now(), value });
+    this.history.push(entry); if (this.history.length > this.historyLimit) this.history.splice(0, this.history.length - this.historyLimit); return value;
+  }
+  assertManager() { if (!this.manager) throw new TypeError('CodeHighlighterStudioManager requires a manager.'); }
+}
+function summarize(result) { return Object.freeze({ language: result.language, sourceBytes: result.sourceBytes, durationMs: result.durationMs, cache: result.cache, fallback: result.fallback, outputBytes: byteLength(result.html) }); }
+function resolveWithin(root, file) { const absolute = path.resolve(root, String(file)); const relative = path.relative(root, absolute); if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('Studio file resolves outside the application root.'); return absolute; }
+export default CodeHighlighterStudioManager;
+
+
+================================================
+FILE PATH: ./CodeHighlighterServiceProvider.js
+================================================
+
+'use strict';
+
+import defaultConfig from '../../config/code-highlighter.js';
+import { CodeHighlighterManager } from './CodeHighlighterManager.js';
+import { CodeHighlighterViewBridge } from './view/CodeHighlighterViewBridge.js';
+import { CodeHighlighterFacade } from './CodeHighlighterFacade.js';
+import { CodeHighlighterServerRenderer } from './server/CodeHighlighterServerRenderer.js';
+import { CODE_HIGHLIGHTER_COMMANDS } from './console/commands.js';
+import { installCodeHighlighterEnterpriseStudio } from './studio/enterprise/index.js';
+
+export class CodeHighlighterServiceProvider {
+  static dependencies = ['app'];
+  static priority = 34;
+
+  constructor(app) { this.app = app; this.manager = null; this.viewBridge = null; this.serverRenderer = null; }
+
+  register() {
+    const app = this.app;
+    bind(app, 'singleton', 'code-highlighter', () => {
+      const configured = configGet(resolve(app, 'config'), 'code-highlighter', defaultConfig) || defaultConfig;
+      this.manager = new CodeHighlighterManager({
+        app,
+        config: mergeConfig(defaultConfig, configured),
+        events: resolve(app, 'events'),
+        logger: resolve(app, 'logger'),
+        root: app?.rootPath || app?.basePath,
+      });
+      return this.manager;
+    });
+    for (const alias of ['highlighter', 'code.highlighter', 'docs.highlighter']) bind(app, 'singleton', alias, () => resolve(app, 'code-highlighter'));
+    bind(app, 'singleton', 'code-highlighter.registry', () => resolve(app, 'code-highlighter').runtime.registry);
+    bind(app, 'singleton', 'code-highlighter.metrics', () => resolve(app, 'code-highlighter').runtime.metrics);
+    bind(app, 'singleton', 'code-highlighter.studio', () => resolve(app, 'code-highlighter').studio);
+    bind(app, 'singleton', 'code-highlighter.view', () => {
+      this.viewBridge = new CodeHighlighterViewBridge({ manager: resolve(app, 'code-highlighter') }); return this.viewBridge;
+    });
+    bind(app, 'singleton', 'code-highlighter.server', () => {
+      const manager = resolve(app, 'code-highlighter');
+      this.serverRenderer = new CodeHighlighterServerRenderer({
+        manager,
+        workerCount: manager.config.worker.serverSize || undefined,
+        workerThresholdBytes: manager.config.worker.serverThresholdBytes,
+        maxQueued: manager.config.worker.serverMaxQueued,
+        timeoutMs: manager.config.worker.timeoutMs,
+        workerFailurePolicy: manager.config.worker.serverFailurePolicy,
+      });
+      return this.serverRenderer;
+    });
+    bind(app, 'singleton', 'code-highlighter.renderer', () => resolve(app, 'code-highlighter.server'));
+
+    CODE_HIGHLIGHTER_COMMANDS.forEach((Command, index) => {
+      const key = `command.code-highlighter.${index}.${Command.name}`;
+      bind(app, 'singleton', key, () => new Command(app));
+      try { (app.container || app)?.tag?.(key, 'console.command'); } catch {}
+    });
+
+    CodeHighlighterFacade.setApplication(app);
+    defineHelper(app, 'codeHighlighter', () => resolve(app, 'code-highlighter'));
+    defineHelper(app, 'highlightCode', (source, language, options) => resolve(app, 'code-highlighter').highlight(source, language, options));
+    defineHelper(app, 'renderCodeAsync', (source, options) => resolve(app, 'code-highlighter.server').renderAsync(source, options));
+
+    this.enterpriseStudio = installCodeHighlighterEnterpriseStudio(app, { provider: this });
+  }
+
+  async boot() {
+    const manager = resolve(this.app, 'code-highlighter');
+    if (!manager?.config?.enabled) return;
+    const view = resolve(this.app, 'view');
+    if (view) resolve(this.app, 'code-highlighter.view')?.register?.(view);
+    const environment = String(process.env.APP_ENV || process.env.NODE_ENV || '').toLowerCase();
+    if (manager.config.freezeInProduction && ['production', 'prod'].includes(environment)) manager.freeze();
+  }
+
+  async teardown() { await this.enterpriseStudio?.close?.(); this.enterpriseStudio = null; await this.serverRenderer?.close?.(); this.serverRenderer = null; this.manager?.close?.(); this.manager = null; this.viewBridge = null; }
+}
+
+function bind(app, kind, key, factory) { if (typeof app?.[kind] === 'function') return app[kind](key, factory); if (typeof app?.bind === 'function') return app.bind(key, factory); throw new Error(`Application container cannot bind [${key}].`); }
+function resolve(app, key) { try { return app?.resolve?.(key) ?? app?.container?.resolve?.(key) ?? null; } catch { return null; } }
+function configGet(config, key, fallback) { try { const value = config?.get?.(key); return value === undefined ? fallback : value; } catch { return fallback; } }
+function mergeConfig(base, value) { return { ...base, ...value, limits: { ...base.limits, ...(value?.limits || {}) }, cache: { ...base.cache, ...(value?.cache || {}) }, worker: { ...base.worker, ...(value?.worker || {}) }, ssr: { ...base.ssr, ...(value?.ssr || {}) }, observability: { ...base.observability, ...(value?.observability || {}) }, studio: { ...base.studio, ...(value?.studio || {}) } }; }
+function defineHelper(app, name, value) { try { if (!(name in app)) Object.defineProperty(app, name, { configurable: true, value }); } catch {} }
+
+export default CodeHighlighterServiceProvider;
+
+
+================================================
+FILE PATH: ./index.js
+================================================
+
+'use strict';
+export * from './CodeHighlighterManager.js';
+export * from './CodeHighlighterServiceProvider.js';
+export * from './CodeHighlighterFacade.js';
+export * from './view/CodeHighlighterViewBridge.js';
+export * from './studio/CodeHighlighterStudioManager.js';
+export * from './console/commands.js';
+export * from './testing/index.js';
+export * from './server/index.js';
+export * from '../../resources/assets/js/highlighter/index.js';
+
+
+================================================
+FILE PATH: ./server/CodeHighlighterWorkerPool.js
+================================================
+
+'use strict';
+
+import { Worker } from 'node:worker_threads';
+import { availableParallelism } from 'node:os';
+
+export class CodeHighlighterWorkerError extends Error {
+  constructor(message, options = {}) {
+    super(message, options.cause ? { cause: options.cause } : undefined);
+    this.name = 'CodeHighlighterWorkerError';
+    this.code = options.code || 'CODE_HIGHLIGHTER_WORKER_ERROR';
+    this.status = options.status || 500;
+    this.details = options.details || null;
+  }
+}
+
+export class CodeHighlighterWorkerPool {
+  constructor(options = {}) {
+    const parallelism = typeof availableParallelism === 'function' ? availableParallelism() : 2;
+    this.size = bounded(options.size, Math.max(1, Math.min(4, parallelism - 1)), 1, 64);
+    this.maxQueued = bounded(options.maxQueued, 256, 1, 100_000);
+    this.timeoutMs = bounded(options.timeoutMs, 30_000, 100, 10 * 60_000);
+    this.maxSourceBytes = bounded(options.maxSourceBytes, 8 * 1024 * 1024, 1, 1024 * 1024 * 1024);
+    this.workerUrl = options.workerUrl || new URL('./code-highlighter.worker.js', import.meta.url);
+    this.workerData = Object.freeze({ config: clone(options.config || {}) });
+    this.queue = [];
+    this.tasks = new Map();
+    this.slots = [];
+    this.sequence = 0;
+    this.closed = false;
+    this.stats = {
+      submitted: 0, completed: 0, failed: 0, timedOut: 0, aborted: 0,
+      rejected: 0, spawned: 0, restarted: 0, highWaterQueued: 0, bytes: 0,
+    };
+  }
+
+  highlight(source, options = {}) {
+    if (this.closed) return Promise.reject(new CodeHighlighterWorkerError('Code-highlighter worker pool is closed.', { code: 'CODE_HIGHLIGHTER_POOL_CLOSED' }));
+    const text = String(source ?? '');
+    const bytes = Buffer.byteLength(text, 'utf8');
+    if (bytes > this.maxSourceBytes) {
+      return Promise.reject(new CodeHighlighterWorkerError(`Source exceeds the worker-pool limit of ${this.maxSourceBytes} bytes.`, {
+        code: 'CODE_HIGHLIGHTER_WORKER_SOURCE_LIMIT', status: 413, details: { bytes, maxSourceBytes: this.maxSourceBytes },
+      }));
+    }
+    if (this.tasks.size >= this.maxQueued) {
+      this.stats.rejected++;
+      return Promise.reject(new CodeHighlighterWorkerError('Code-highlighter worker queue is full.', {
+        code: 'CODE_HIGHLIGHTER_WORKER_QUEUE_FULL', status: 503,
+        details: { queued: this.tasks.size, maxQueued: this.maxQueued },
+      }));
+    }
+    if (options.signal?.aborted) return Promise.reject(abortReason(options.signal));
+
+    const id = `rnch-server-${process.pid}-${Date.now().toString(36)}-${(++this.sequence).toString(36)}`;
+    const workerOptions = serializeOptions(options);
+    this.stats.submitted++;
+    this.stats.bytes += bytes;
+
+    return new Promise((resolve, reject) => {
+      const timeoutMs = bounded(options.timeoutMs, this.timeoutMs, 100, 10 * 60_000);
+      const task = {
+        id, source: text, options: workerOptions, resolve, reject, timeoutMs,
+        signal: options.signal || null, timer: null, onAbort: null, slot: null, settled: false,
+      };
+      task.timer = setTimeout(() => this.cancel(task, new CodeHighlighterWorkerError(
+        `Server-side code highlighting exceeded ${timeoutMs}ms.`,
+        { code: 'CODE_HIGHLIGHTER_WORKER_TIMEOUT', status: 504, details: { timeoutMs } },
+      ), 'timeout'), timeoutMs);
+      task.onAbort = () => this.cancel(task, abortReason(task.signal), 'abort');
+      task.signal?.addEventListener?.('abort', task.onAbort, { once: true });
+      this.tasks.set(id, task);
+      this.queue.push(task);
+      this.stats.highWaterQueued = Math.max(this.stats.highWaterQueued, this.tasks.size);
+      this.dispatch();
+    });
+  }
+
+  dispatch() {
+    if (this.closed) return;
+    while (this.queue.length) {
+      let slot = this.slots.find((candidate) => !candidate.busy && !candidate.retired);
+      if (!slot && this.slots.length < this.size) slot = this.spawn();
+      if (!slot) return;
+      const task = this.queue.shift();
+      if (!task || task.settled) continue;
+      slot.busy = true;
+      slot.task = task;
+      task.slot = slot;
+      try {
+        slot.worker.postMessage({ type: 'highlight-code-block', id: task.id, source: task.source, options: task.options });
+      } catch (cause) {
+        this.retire(slot, new CodeHighlighterWorkerError('Unable to submit work to the code-highlighter worker.', {
+          code: 'CODE_HIGHLIGHTER_WORKER_POST_FAILED', cause,
+        }));
+      }
+    }
+  }
+
+  spawn() {
+    const slot = { worker: null, busy: false, task: null, retired: false, listeners: null };
+    const worker = new Worker(this.workerUrl, { workerData: this.workerData });
+    slot.worker = worker;
+    const onMessage = (message) => this.receive(slot, message);
+    const onError = (error) => this.retire(slot, new CodeHighlighterWorkerError('Code-highlighter worker thread failed.', {
+      code: 'CODE_HIGHLIGHTER_WORKER_THREAD_ERROR', cause: error,
+    }));
+    const onExit = (code) => {
+      if (slot.retired || this.closed) return;
+      this.retire(slot, new CodeHighlighterWorkerError(`Code-highlighter worker exited with code ${code}.`, {
+        code: 'CODE_HIGHLIGHTER_WORKER_EXIT', details: { code },
+      }));
+    };
+    worker.on('message', onMessage);
+    worker.on('error', onError);
+    worker.on('exit', onExit);
+    slot.listeners = { onMessage, onError, onExit };
+    this.slots.push(slot);
+    this.stats.spawned++;
+    return slot;
+  }
+
+  receive(slot, message) {
+    if (slot.retired || message?.type !== 'highlight-code-block:result') return;
+    const task = this.tasks.get(message.id);
+    if (!task || task !== slot.task) return;
+    if (message.ok) {
+      this.stats.completed++;
+      this.settle(task, true, message.result);
+    } else {
+      this.stats.failed++;
+      this.settle(task, false, rehydrate(message.error));
+    }
+    this.dispatch();
+  }
+
+  cancel(task, error, kind) {
+    if (!task || task.settled) return;
+    if (kind === 'timeout') this.stats.timedOut++;
+    else if (kind === 'abort') this.stats.aborted++;
+    this.stats.failed++;
+    const slot = task.slot;
+    this.settle(task, false, error, { releaseSlot: !slot });
+    if (slot) this.retire(slot, new CodeHighlighterWorkerError(
+      `Code-highlighter worker was restarted after task ${kind}.`,
+      { code: 'CODE_HIGHLIGHTER_WORKER_RESTARTED', cause: error },
+    ));
+    else this.dispatch();
+  }
+
+  settle(task, ok, value, options = {}) {
+    if (!task || task.settled) return false;
+    task.settled = true;
+    clearTimeout(task.timer);
+    task.signal?.removeEventListener?.('abort', task.onAbort);
+    this.tasks.delete(task.id);
+    const queueIndex = this.queue.indexOf(task);
+    if (queueIndex !== -1) this.queue.splice(queueIndex, 1);
+    if (task.slot && options.releaseSlot !== false) {
+      task.slot.busy = false;
+      task.slot.task = null;
+    }
+    task.slot = null;
+    if (ok) task.resolve(value);
+    else task.reject(value);
+    return true;
+  }
+
+  retire(slot, error) {
+    if (!slot || slot.retired) return;
+    slot.retired = true;
+    const task = slot.task;
+    slot.task = null;
+    slot.busy = false;
+    if (task && !task.settled) {
+      task.slot = null;
+      this.stats.failed++;
+      this.settle(task, false, error, { releaseSlot: false });
+    }
+    const { onMessage, onError, onExit } = slot.listeners || {};
+    if (onMessage) slot.worker.off('message', onMessage);
+    if (onError) slot.worker.off('error', onError);
+    if (onExit) slot.worker.off('exit', onExit);
+    try { void slot.worker.terminate(); } catch {}
+    const index = this.slots.indexOf(slot);
+    if (index !== -1) this.slots.splice(index, 1);
+    if (!this.closed) {
+      this.stats.restarted++;
+      this.dispatch();
+    }
+  }
+
+  snapshot() {
+    return Object.freeze({
+      closed: this.closed,
+      size: this.size,
+      workers: this.slots.length,
+      busy: this.slots.filter((slot) => slot.busy).length,
+      queued: this.queue.length,
+      pending: this.tasks.size,
+      maxQueued: this.maxQueued,
+      timeoutMs: this.timeoutMs,
+      maxSourceBytes: this.maxSourceBytes,
+      stats: Object.freeze({ ...this.stats }),
+    });
+  }
+
+  async close() {
+    if (this.closed) return;
+    this.closed = true;
+    const error = new CodeHighlighterWorkerError('Code-highlighter worker pool closed.', { code: 'CODE_HIGHLIGHTER_POOL_CLOSED' });
+    for (const task of [...this.tasks.values()]) this.settle(task, false, error);
+    const workers = [...this.slots];
+    this.slots.length = 0;
+    await Promise.allSettled(workers.map(async (slot) => {
+      slot.retired = true;
+      try { await slot.worker.terminate(); } catch {}
+    }));
+    this.queue.length = 0;
+  }
+
+  async [Symbol.asyncDispose]() { await this.close(); }
+}
+
+function serializeOptions(options) {
+  const output = { ...options };
+  for (const key of ['signal', 'ssrSignature', 'worker', 'pool']) delete output[key];
+  for (const key of ['highlightLines', 'addedLines', 'removedLines', 'warningLines', 'errorLines', 'focusLines']) {
+    const value = output[key];
+    if (value && typeof value !== 'string') output[key] = value.toString?.() || '';
+  }
+  if (output.lineStates && typeof output.lineStates === 'object') {
+    output.lineStates = Object.fromEntries(Object.entries(output.lineStates).map(([key, value]) => [key, typeof value === 'string' ? value : value?.toString?.() || '']));
+  }
+  if (output.lineAnnotations instanceof Map) output.lineAnnotations = Object.fromEntries(output.lineAnnotations);
+  try { return structuredClone(output); }
+  catch (cause) {
+    throw new CodeHighlighterWorkerError('Server worker options are not structured-clone compatible.', {
+      code: 'CODE_HIGHLIGHTER_WORKER_OPTIONS_INVALID', status: 400, cause,
+    });
+  }
+}
+
+function rehydrate(value) {
+  return new CodeHighlighterWorkerError(value?.message || 'Server code-highlighter worker failed.', {
+    code: value?.code || 'CODE_HIGHLIGHTER_WORKER_REMOTE_ERROR',
+    status: value?.status || 500,
+    details: value?.details || null,
+  });
+}
+function abortReason(signal) {
+  if (signal?.reason instanceof Error) return signal.reason;
+  return new CodeHighlighterWorkerError('Server-side code highlighting was aborted.', {
+    code: 'CODE_HIGHLIGHTER_WORKER_ABORTED', status: 499, details: { reason: signal?.reason ?? null },
+  });
+}
+function bounded(value, fallback, minimum, maximum) {
+  const number = Number(value);
+  return Number.isSafeInteger(number) && number >= minimum && number <= maximum ? number : fallback;
+}
+function clone(value) { try { return structuredClone(value); } catch { return JSON.parse(JSON.stringify(value)); } }
+
+export default CodeHighlighterWorkerPool;
+
+
+================================================
+FILE PATH: ./server/code-highlighter.worker.js
+================================================
+
+'use strict';
+
+import { parentPort, workerData } from 'node:worker_threads';
+import { CodeHighlighterManager } from '../CodeHighlighterManager.js';
+
+if (!parentPort) throw new Error('Code Highlighter worker requires a parent port.');
+const manager = new CodeHighlighterManager({ config: workerData?.config || {} });
+
+parentPort.on('message', (message) => {
+  if (message?.type !== 'highlight-code-block' || !message.id) return;
+  try {
+    const result = manager.highlightCodeBlock(message.source || '', message.options || {});
+    parentPort.postMessage({ type: 'highlight-code-block:result', id: message.id, ok: true, result });
+  } catch (error) {
+    parentPort.postMessage({
+      type: 'highlight-code-block:result',
+      id: message.id,
+      ok: false,
+      error: {
+        name: error?.name || 'Error',
+        code: error?.code || null,
+        status: error?.status || 500,
+        message: error?.message || String(error),
+        details: error?.details || null,
+      },
+    });
+  }
+});
+
+process.once('exit', () => manager.close());
+
+
+================================================
+FILE PATH: ./server/index.js
+================================================
+
+'use strict';
+export * from './CodeHighlighterServerRenderer.js';
+export * from './CodeHighlighterWorkerPool.js';
+
+
+================================================
+FILE PATH: ./server/CodeHighlighterServerRenderer.js
+================================================
+
+'use strict';
+
+import { setImmediate as yieldImmediate } from 'node:timers/promises';
+import { CodeHighlighterWorkerPool } from './CodeHighlighterWorkerPool.js';
+
+export class CodeHighlighterServerRenderer {
+  constructor(options = {}) {
+    this.manager = options.manager;
+    if (!this.manager) throw new TypeError('CodeHighlighterServerRenderer requires a manager.');
+    this.chunkBytes = Math.max(1_024, Number(options.chunkBytes) || 64 * 1024);
+    this.workerThresholdBytes = Math.max(0, Number(options.workerThresholdBytes ?? options.thresholdBytes ?? 32 * 1024));
+    this.workerEnabled = options.workers !== false && this.manager.config?.worker?.enabled !== false;
+    this.workerFailurePolicy = options.workerFailurePolicy || 'text';
+    this.pool = options.pool || null;
+    this.poolOptions = {
+      size: options.workerCount,
+      maxQueued: options.maxQueued || this.manager.config?.worker?.maxQueued,
+      timeoutMs: options.timeoutMs || this.manager.config?.worker?.timeoutMs,
+      maxSourceBytes: this.manager.config?.limits?.maxSourceBytes,
+      config: this.manager.config,
+    };
+    this.closed = false;
+  }
+
+  render(source, options = {}) { return this.manager.renderCodeBlock(source, options); }
+
+  async renderAsync(source, options = {}) {
+    if (this.closed) throw Object.assign(new Error('Code-highlighter server renderer is closed.'), { code: 'CODE_HIGHLIGHTER_SERVER_RENDERER_CLOSED' });
+    const text = String(source ?? '');
+    const useWorker = options.worker !== false
+      && this.workerEnabled
+      && Buffer.byteLength(text, 'utf8') >= (options.workerThresholdBytes ?? this.workerThresholdBytes);
+    if (!useWorker) {
+      await yieldImmediate();
+      return await this.manager.renderCodeBlockAsync(text, options);
+    }
+
+    try {
+      const result = await this.workerPool().highlight(text, { ...options, signal: options.signal });
+      return await this.manager.composeCodeBlockAsync(text, options, result);
+    } catch (error) {
+      if (options.signal?.aborted) throw error;
+      const policy = options.workerFailurePolicy || this.workerFailurePolicy;
+      if (policy === 'throw') throw error;
+      if (policy === 'sync') {
+        await yieldImmediate();
+        return await this.manager.renderCodeBlockAsync(text, options);
+      }
+      return await this.manager.renderCodeBlockAsync(text, {
+        ...options,
+        language: 'text',
+        ssrSignature: options.ssrSignature,
+      });
+    }
+  }
+
+  async *stream(source, options = {}) {
+    const html = await this.renderAsync(source, options);
+    let index = 0;
+    while (index < html.length) {
+      let end = Math.min(html.length, index + this.chunkBytes);
+      if (end < html.length) {
+        const safe = html.lastIndexOf('>', end);
+        if (safe > index) end = safe + 1;
+      }
+      yield html.slice(index, end);
+      index = end;
+      if (index < html.length) await yieldImmediate();
+    }
+  }
+
+  workerPool() {
+    if (!this.pool) this.pool = new CodeHighlighterWorkerPool(this.poolOptions);
+    return this.pool;
+  }
+
+  snapshot() {
+    return Object.freeze({
+      closed: this.closed,
+      workerEnabled: this.workerEnabled,
+      workerThresholdBytes: this.workerThresholdBytes,
+      chunkBytes: this.chunkBytes,
+      workerFailurePolicy: this.workerFailurePolicy,
+      pool: this.pool?.snapshot?.() || null,
+    });
+  }
+
+  async close() {
+    if (this.closed) return;
+    this.closed = true;
+    await this.pool?.close?.();
+    this.pool = null;
+  }
+
+  async [Symbol.asyncDispose]() { await this.close(); }
+}
+export default CodeHighlighterServerRenderer;
+
+
+================================================
+FILE PATH: ./CodeHighlighterFacade.js
+================================================
+
+'use strict';
+
+let application = null;
+export class CodeHighlighterFacade {
+  static setApplication(app) { application = app; return this; }
+  static resolve() {
+    const manager = application?.resolve?.('code-highlighter') || application?.container?.resolve?.('code-highlighter') || globalThis.app?.resolve?.('code-highlighter');
+    if (!manager) throw new Error('CodeHighlighter facade root is not available.');
+    return manager;
+  }
+}
+export const CodeHighlighter = new Proxy(CodeHighlighterFacade, {
+  get(target, property, receiver) {
+    if (Reflect.has(target, property)) return Reflect.get(target, property, receiver);
+    const manager = target.resolve(); const value = Reflect.get(manager, property, manager); return typeof value === 'function' ? value.bind(manager) : value;
+  },
+});
+export const Highlighter = CodeHighlighter;
+export default CodeHighlighter;
+
+
+================================================
+FILE PATH: ./testing/index.js
+================================================
+
+'use strict';
+export * from './DeterministicHighlighterFuzzer.js';
+
+
+================================================
+FILE PATH: ./testing/DeterministicHighlighterFuzzer.js
+================================================
+
+'use strict';
+
+export class DeterministicHighlighterFuzzer {
+  constructor(options = {}) { this.seed = Number(options.seed) || 0x5241574e; this.alphabet = options.alphabet || `<>/='"{}[]()@:$;,.+-_*&|!?\\\n\t abcXYZ019é中`; }
+  random() { this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; return this.seed / 0x100000000; }
+  string(maxLength = 256) { const length = Math.floor(this.random() * Math.max(1, maxLength)); let output = ''; for (let index = 0; index < length; index++) output += this.alphabet[Math.floor(this.random() * this.alphabet.length)]; return output; }
+  cases(count = 1_000, maxLength = 256) { return Array.from({ length: count }, () => this.string(maxLength)); }
+  run(runtime, languages, options = {}) {
+    const issues = []; const list = Array.isArray(languages) ? languages : [languages]; const cases = this.cases(options.count || 1_000, options.maxLength || 256);
+    for (const language of list) for (const source of cases) {
+      try { const result = runtime.tokenizeDetailed(source, language, { throwOnError: true, cache: false }); const reconstructed = result.tokens.map((token) => token.value).join(''); if (reconstructed !== source) issues.push({ language, source, code: 'SOURCE_CONSERVATION' }); }
+      catch (error) { issues.push({ language, source, code: error.code || 'TOKENIZER_ERROR', message: error.message }); }
+      if (issues.length >= (options.maxIssues || 100)) break;
+    }
+    return Object.freeze({ ok: issues.length === 0, seed: this.seed, cases: cases.length, languages: list, issues: Object.freeze(issues) });
+  }
+}
+export default DeterministicHighlighterFuzzer;
+
+
+================================================
+FILE PATH: ./view/CodeHighlighterViewBridge.js
+================================================
+
+'use strict';
+
+export class CodeHighlighterViewBridge {
+  constructor(options = {}) { this.manager = options.manager; if (!this.manager) throw new TypeError('CodeHighlighterViewBridge requires a manager.'); }
+
+  helpers() {
+    return Object.freeze({
+      highlightCode: (source, language, options = {}) => this.manager.highlight(source, language, options),
+      codeBlock: (source, options = {}) => this.manager.renderCodeBlock(source, options),
+      docsCode: (source, options = {}) => this.manager.renderCodeBlock(source, options),
+    });
+  }
+
+  register(view) {
+    if (!view) return false;
+    const helpers = this.helpers();
+    for (const [name, helper] of Object.entries(helpers)) {
+      if (typeof view.helper === 'function') view.helper(name, helper);
+      else if (typeof view.addHelper === 'function') view.addHelper(name, helper);
+      else if (view.helpers && typeof view.helpers === 'object') view.helpers[name] = helper;
+    }
+    return true;
+  }
+
+  attachResponse(response) {
+    if (!response || response.docsCode) return response;
+    Object.defineProperty(response, 'docsCode', { configurable: true, value: (source, options = {}) => this.manager.renderCodeBlock(source, options) });
+    return response;
+  }
+}
+export default CodeHighlighterViewBridge;
+
+
+================================================
+FILE PATH: ./CodeHighlighterManager.js
+================================================
+
+'use strict';
+
+import {
+  createHighlighter,
+  LineRangeSet,
+  parseHighlightLines,
+} from '../../resources/assets/js/highlighter/engine.js';
+import {
+  auditThemeContrast,
+  getTheme,
+  importVsCodeTheme,
+  listThemes,
+  registerTheme,
+  themeSnapshot,
+  validateTheme,
+} from '../../resources/assets/js/highlighter/themes.js';
+import { createSsrMetadata, ssrMetadataAttributes } from '../../resources/assets/js/highlighter/browser/SsrTrust.js';
+import { byteLength, escapeAttribute, escapeHtml, now } from '../../resources/assets/js/highlighter/core/safe.js';
+import { CodeHighlighterStudioManager } from './studio/CodeHighlighterStudioManager.js';
+
+export class CodeHighlighterManager {
+  constructor(options = {}) {
+    this.app = options.app || null;
+    this.config = normalizeConfig(options.config || options);
+    this.events = options.events || safeResolve(this.app, 'events');
+    this.logger = options.logger || safeResolve(this.app, 'logger') || console;
+    this.runtime = options.runtime || createHighlighter({
+      profile: this.config.profile,
+      profileOverrides: {
+        limits: this.config.limits,
+        cache: this.config.cache,
+        metrics: this.config.observability,
+        diagnostics: { historyLimit: this.config.observability.historyLimit },
+        async: this.config.worker,
+      },
+      cacheOptions: this.config.cache,
+      metricsOptions: this.config.observability,
+      diagnosticsOptions: { historyLimit: this.config.observability.historyLimit },
+    });
+    this.studio = options.studio || new CodeHighlighterStudioManager({ manager: this, root: options.root || this.app?.rootPath || process.cwd() });
+    this.closed = false;
+  }
+
+  highlight(source, language = this.config.defaultLanguage, options = {}) {
+    const started = now();
+    const result = this.runtime.highlightDetailed(source, language, this.options(options));
+    this.emit('code-highlighter:highlighted', summary(result, now() - started));
+    return options.detailed === true ? result : result.html;
+  }
+  highlightDetailed(source, language = this.config.defaultLanguage, options = {}) { return this.runtime.highlightDetailed(source, language, this.options(options)); }
+  async highlightAsync(source, language = this.config.defaultLanguage, options = {}) { return this.runtime.highlightAsync(source, language, this.options(options)); }
+  tokenize(source, language = this.config.defaultLanguage, options = {}) { return this.runtime.tokenize(source, language, this.options(options)); }
+  tokenizeDetailed(source, language = this.config.defaultLanguage, options = {}) { return this.runtime.tokenizeDetailed(source, language, this.options(options)); }
+  render(source, language = this.config.defaultLanguage, target = 'html', options = {}) { return this.runtime.render(source, language, target, this.options(options)); }
+  toHtml(source, language = this.config.defaultLanguage, options = {}) { return this.runtime.toHtml(source, language, this.options(options)); }
+  toPlain(source, language = this.config.defaultLanguage, options = {}) { return this.runtime.toPlain(source, language, this.options(options)); }
+  toTokens(source, language = this.config.defaultLanguage, options = {}) { return this.runtime.toTokens(source, language, this.options(options)); }
+  toSemanticTokens(source, language = this.config.defaultLanguage, options = {}) { return this.runtime.toSemanticTokens(source, language, this.options(options)); }
+  toAnsi(source, language = this.config.defaultLanguage, options = {}) { return this.runtime.toAnsi(source, language, this.options(options)); }
+  detect(source, options = {}) { return this.runtime.detect(source, options); }
+
+  codeBlockPlan(options = {}) {
+    const language = options.language || options.lang || this.config.defaultLanguage;
+    const theme = options.theme || this.config.defaultTheme;
+    const requestedStartLine = Number(options.startLine);
+    const startLine = Number.isSafeInteger(requestedStartLine) && requestedStartLine > 0 ? requestedStartLine : 1;
+    const lineNumberMode = options.lineNumberMode === 'absolute' ? 'absolute' : 'relative';
+    const rangeOptions = {
+      maxRanges: this.config.limits.maxHighlightRanges,
+      maxSpan: this.config.limits.maxHighlightSpan,
+    };
+    const parseRange = (value) => normalizeRange(value, rangeOptions);
+    const absolute = (range) => shiftRange(range, lineNumberMode === 'relative' ? startLine - 1 : 0, rangeOptions);
+    const sourceHighlightLines = parseRange(options.highlightLines);
+    const highlightLines = absolute(sourceHighlightLines);
+    const sourceLineStates = Object.freeze({
+      added: parseRange(options.addedLines || options.lineStates?.added),
+      removed: parseRange(options.removedLines || options.lineStates?.removed),
+      warning: parseRange(options.warningLines || options.lineStates?.warning),
+      error: parseRange(options.errorLines || options.lineStates?.error),
+      focused: parseRange(options.focusLines || options.lineStates?.focused || options.lineStates?.focus),
+    });
+    const lineStates = Object.freeze(Object.fromEntries(Object.entries(sourceLineStates).map(([key, range]) => [key, absolute(range)])));
+    const sourceLineAnnotations = normalizeLineAnnotations(options.lineAnnotations, {
+      maxEntries: this.config.limits.maxHighlightRanges,
+    });
+    const lineAnnotations = shiftLineAnnotations(sourceLineAnnotations, lineNumberMode === 'relative' ? startLine - 1 : 0);
+    const hasLineStates = Object.values(lineStates).some((range) => Number(range?.size || 0) > 0);
+    const renderOptions = {
+      ...this.options(options),
+      wrapLines: options.lineNumbers === true || !!highlightLines?.size || hasLineStates || !!lineAnnotations,
+      startLine,
+      highlightLines,
+      lineStates,
+      lineAnnotations,
+      includeTokens: false,
+    };
+    return Object.freeze({
+      language, theme, startLine, lineNumberMode,
+      sourceHighlightLines, highlightLines, sourceLineStates, lineStates,
+      sourceLineAnnotations, lineAnnotations, renderOptions,
+    });
+  }
+
+  highlightCodeBlock(source, options = {}) {
+    const plan = this.codeBlockPlan(options);
+    return this.runtime.highlightDetailed(source, plan.language, plan.renderOptions);
+  }
+
+  renderCodeBlock(source, options = {}) {
+    const plan = this.codeBlockPlan(options);
+    const result = this.runtime.highlightDetailed(source, plan.language, plan.renderOptions);
+    const signature = resolveSyncSignature(options.ssrSignature, source, plan, result);
+    return this.composeCodeBlock(source, options, result, plan, signature);
+  }
+
+  async renderCodeBlockAsync(source, options = {}) {
+    const plan = this.codeBlockPlan(options);
+    const result = await this.runtime.highlightAsync(source, plan.language, plan.renderOptions);
+    const signature = await resolveAsyncSignature(options.ssrSignature, source, plan, result);
+    return this.composeCodeBlock(source, options, result, plan, signature);
+  }
+
+  async composeCodeBlockAsync(source, options, result, plan = this.codeBlockPlan(options)) {
+    const signature = await resolveAsyncSignature(options?.ssrSignature, source, plan, result);
+    return this.composeCodeBlock(source, options, result, plan, signature);
+  }
+
+  composeCodeBlock(source, options = {}, result, plan = this.codeBlockPlan(options), signature = options.ssrSignature) {
+    if (!result || typeof result.html !== 'string') throw new TypeError('composeCodeBlock() requires a highlighted result.');
+    const metadata = createSsrMetadata(source, plan.language, {
+      ...plan.renderOptions,
+      ssrTrusted: options.ssrTrusted ?? this.config.ssr.trusted,
+      ssrSignature: signature,
+    }, result);
+    const metaAttrs = attributes(ssrMetadataAttributes(metadata));
+    const hostAttrs = [
+      `lang="${escapeAttribute(plan.language)}"`, `theme="${escapeAttribute(plan.theme)}"`, 'ssr',
+      options.file ? `file="${escapeAttribute(options.file)}"` : '',
+      options.lineNumbers ? 'line-numbers' : '', options.wrap ? 'wrap' : '', options.picker ? 'picker' : '',
+      options.profile ? `profile="${escapeAttribute(options.profile)}"` : '',
+      rangeHostAttribute('highlight-lines', options.highlightLines),
+      rangeHostAttribute('added-lines', options.addedLines || options.lineStates?.added),
+      rangeHostAttribute('removed-lines', options.removedLines || options.lineStates?.removed),
+      rangeHostAttribute('warning-lines', options.warningLines || options.lineStates?.warning),
+      rangeHostAttribute('error-lines', options.errorLines || options.lineStates?.error),
+      rangeHostAttribute('focus-lines', options.focusLines || options.lineStates?.focused || options.lineStates?.focus),
+      plan.sourceLineAnnotations ? `line-annotations="${escapeAttribute(JSON.stringify(plan.sourceLineAnnotations))}"` : '',
+      plan.startLine !== 1 ? `start-line="${plan.startLine}"` : '',
+      plan.lineNumberMode === 'absolute' ? 'line-number-mode="absolute"' : '',
+    ].filter(Boolean).join(' ');
+    const script = String(source ?? '').replace(/<\/script/gi, '<\\/script');
+    const includeFallback = options.includeFallback ?? this.config.ssr.includeFallback;
+    const fallback = includeFallback ? `<pre><code ${metaAttrs}>${result.html}</code></pre>` : '';
+    return `<docs-code ${hostAttrs}><script type="text/plain">${script}</script>${fallback}</docs-code>`;
+  }
+
+  registerLanguage(name, tokenizer, options = {}) { return this.runtime.registerLanguage(name, tokenizer, options); }
+  registerTheme(name, theme, options = {}) { return registerTheme(name, theme, options); }
+  importTheme(name, input, options = {}) {
+    const imported = importVsCodeTheme(input, {
+      fallbackTheme: this.theme(options.fallbackTheme || this.config.defaultTheme),
+      name: options.name || name,
+      strict: options.strict === true,
+      scopedColors: options.scopedColors,
+    });
+    return options.register === false ? imported : this.registerTheme(name, imported, options);
+  }
+  validateTheme(theme, options = {}) { return validateTheme(theme, options); }
+  auditTheme(theme, options = {}) { return auditThemeContrast(typeof theme === 'string' ? this.theme(theme) : theme, options); }
+  theme(name) { return getTheme(name, this.config.defaultTheme); }
+  languages() { return this.runtime.languages(); }
+  themes() { return listThemes(); }
+  clearCache() { this.runtime.clearCache(); return this; }
+  freeze() { this.runtime.freeze(); return this; }
+
+  async doctor(options = {}) {
+    const checks = [];
+    const probe = (name, fn) => { try { const value = fn(); checks.push({ ok: true, name, value }); } catch (error) { checks.push({ ok: false, name, error: { code: error.code || null, message: error.message } }); } };
+    probe('runtime-health', () => this.runtime.health());
+    probe('source-conservation', () => this.runtime.tokenizeDetailed('<a href=/foo>', 'html', { throwOnError: true }).tokens.map((token) => token.value).join('') === '<a href=/foo>');
+    probe('rawpress', () => this.runtime.highlight('{{ $value }}', 'rawpress').includes('rp-token'));
+    probe('theme', () => !!getTheme(this.config.defaultTheme));
+    probe('line-ranges', () => parseHighlightLines('1,3-5', { maxRanges: 10, maxSpan: 10 }).has(4));
+    const report = Object.freeze({ ok: checks.every((check) => check.ok), checkedAt: new Date().toISOString(), profile: this.config.profile, checks: Object.freeze(checks), health: this.health() });
+    if (options.emit !== false) this.emit('code-highlighter:doctor', report);
+    return report;
+  }
+
+  benchmark(options = {}) {
+    const iterations = Math.max(1, Number(options.iterations) || 1_000);
+    const source = String(options.source || `export class Example { async run(value) { return await Promise.resolve(value ?? 42); } }`);
+    const language = options.language || 'js';
+    for (let index = 0; index < Math.min(100, iterations); index++) this.runtime.highlight(source, language, { cache: false });
+    const started = now();
+    for (let index = 0; index < iterations; index++) this.runtime.highlight(source, language, { cache: false });
+    const durationMs = now() - started;
+    return Object.freeze({ iterations, language, sourceBytes: byteLength(source), durationMs, operationsPerSecond: iterations / (durationMs / 1_000), averageMs: durationMs / iterations });
+  }
+
+  health() { return Object.freeze({ ...this.runtime.health(), enabled: this.config.enabled, themes: listThemes().length, closed: this.closed }); }
+  snapshot() { return Object.freeze({ config: redactConfig(this.config), runtime: this.runtime.snapshot(), themes: themeSnapshot(), studio: this.studio.snapshot() }); }
+  metrics() { return this.runtime.metrics.snapshot(); }
+  prometheus() { return this.runtime.metrics.prometheus(); }
+
+  options(options) {
+    return {
+      profile: options.profile || this.config.profile,
+      limits: { ...this.config.limits, ...(options.limits || {}) },
+      maxOutputBytes: options.maxOutputBytes || this.config.limits.maxOutputBytes,
+      ...options,
+    };
+  }
+  emit(event, payload) { try { return this.events?.dispatch?.(event, payload) ?? this.events?.emit?.(event, payload); } catch { return false; } }
+  close() { if (this.closed) return; this.closed = true; this.runtime.close(); }
+  async [Symbol.asyncDispose]() { this.close(); }
+}
+
+
+
+function normalizeRange(value, options) {
+  if (!value) return null;
+  if (typeof value === 'string') return parseHighlightLines(value, options);
+  if (value instanceof LineRangeSet) return value;
+  if (typeof value[Symbol.iterator] === 'function') {
+    const intervals = [];
+    for (const line of value) {
+      const number = Number(line);
+      if (Number.isSafeInteger(number) && number > 0) intervals.push([number, number]);
+    }
+    return new LineRangeSet(intervals, options);
+  }
+  if (typeof value.has === 'function') return value;
+  return null;
+}
+function shiftRange(range, offset, options) {
+  if (!range || !offset) return range || null;
+  if (typeof range.shift === 'function') return range.shift(offset);
+  if (typeof range[Symbol.iterator] !== 'function') return range;
+  const intervals = [];
+  for (const line of range) {
+    const number = Number(line);
+    if (Number.isSafeInteger(number) && number > 0) intervals.push([number + offset, number + offset]);
+  }
+  return new LineRangeSet(intervals, options);
+}
+function normalizeLineAnnotations(value, options = {}) {
+  if (!value) return null;
+  let source = value;
+  if (typeof value === 'string') {
+    try { source = JSON.parse(value); }
+    catch (cause) { throw new TypeError(`Line annotations must be valid JSON: ${cause.message}`); }
+  }
+  const entries = source instanceof Map ? [...source.entries()] : Object.entries(source || {});
+  const maxEntries = Math.max(1, Number(options.maxEntries) || 2_048);
+  if (entries.length > maxEntries) throw new TypeError(`Line annotations exceed ${maxEntries} entries.`);
+  const output = Object.create(null);
+  for (const [rawLine, rawAnnotation] of entries) {
+    const line = Number(rawLine);
+    if (!Number.isSafeInteger(line) || line < 1) continue;
+    const annotation = typeof rawAnnotation === 'string' ? { label: rawAnnotation } : rawAnnotation;
+    if (!annotation || typeof annotation !== 'object') continue;
+    const label = annotation.label == null ? '' : String(annotation.label).slice(0, 512);
+    const title = annotation.title == null ? '' : String(annotation.title).slice(0, 2_048);
+    const className = /^rp-line--[a-z0-9_-]+$/i.test(String(annotation.className || '')) ? String(annotation.className) : '';
+    if (!label && !title && !className) continue;
+    output[String(line)] = Object.freeze({ ...(label ? { label } : {}), ...(title ? { title } : {}), ...(className ? { className } : {}) });
+  }
+  return Object.keys(output).length ? Object.freeze(output) : null;
+}
+function shiftLineAnnotations(value, offset) {
+  if (!value || !offset) return value || null;
+  return Object.freeze(Object.fromEntries(Object.entries(value).map(([line, annotation]) => [String(Number(line) + offset), annotation])));
+}
+function rangeHostAttribute(name, value) {
+  if (!value) return '';
+  let rendered = typeof value === 'string' ? value : '';
+  if (!rendered && value instanceof LineRangeSet) rendered = value.toString();
+  if (!rendered && typeof value[Symbol.iterator] === 'function') {
+    try { rendered = new LineRangeSet([...value].map((line) => [Number(line), Number(line)])).toString(); } catch {}
+  }
+  if (!rendered && value.toString && value.toString !== Object.prototype.toString) rendered = value.toString();
+  return rendered && rendered !== '[object Set]' && rendered !== '[object Object]' ? `${name}="${escapeAttribute(rendered)}"` : '';
+}
+
+function signatureContext(source, plan, result) {
+  return {
+    source: String(source ?? ''),
+    language: result.language,
+    result,
+    renderOptions: plan.renderOptions,
+  };
+}
+function resolveSyncSignature(signer, source, plan, result) {
+  const value = typeof signer === 'function' ? signer(signatureContext(source, plan, result)) : signer;
+  if (value && typeof value.then === 'function') {
+    throw new TypeError('Asynchronous SSR signature functions require renderCodeBlockAsync() or composeCodeBlockAsync().');
+  }
+  return value;
+}
+async function resolveAsyncSignature(signer, source, plan, result) {
+  return typeof signer === 'function' ? await signer(signatureContext(source, plan, result)) : signer;
+}
+
+function normalizeConfig(input) {
+  return Object.freeze({
+    enabled: input.enabled !== false,
+    profile: input.profile || 'enterprise',
+    defaultLanguage: input.defaultLanguage || 'rawpress',
+    defaultTheme: input.defaultTheme || 'rawnode-auto',
+    freezeInProduction: input.freezeInProduction !== false,
+    limits: Object.freeze({ maxSourceBytes: 8 * 1024 * 1024, maxLines: 250_000, maxTokens: 1_000_000, maxOutputBytes: 32 * 1024 * 1024, maxHighlightRanges: 2_048, maxHighlightSpan: 250_000, deadlineMs: 15_000, ...(input.limits || {}) }),
+    cache: Object.freeze({ enabled: true, maxItems: 2_048, maxBytes: 64 * 1024 * 1024, ...(input.cache || {}) }),
+    worker: Object.freeze({ enabled: true, thresholdBytes: 64 * 1024, timeoutMs: 30_000, maxQueued: 256, ...(input.worker || {}) }),
+    ssr: Object.freeze({ enabled: true, trusted: false, includeFallback: true, ...(input.ssr || {}) }),
+    observability: Object.freeze({ enabled: true, prefix: 'rawnode_code_highlighter', slowMs: 25, historyLimit: 256, ...(input.observability || {}) }),
+    studio: Object.freeze({ enabled: true, ...(input.studio || {}) }),
+  });
+}
+function safeResolve(app, key) { try { return app?.resolve?.(key) ?? app?.container?.resolve?.(key) ?? null; } catch { return null; } }
+function attributes(values) { return Object.entries(values).map(([key, value]) => `${key}="${escapeAttribute(value)}"`).join(' '); }
+function summary(result, totalMs) { return { language: result.language, sourceBytes: result.sourceBytes, durationMs: result.durationMs, totalMs, cache: result.cache, fallback: result.fallback }; }
+function redactConfig(config) { return { ...config }; }
+
+export default CodeHighlighterManager;
+
+
+================================================
+FILE PATH: ./console/commands.js
+================================================
+
+'use strict';
+
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+class BaseCommand {
+  constructor(app) { this.app = app; }
+  manager() { return resolve(this.app, 'code-highlighter'); }
+}
+
+export class CodeHighlighterDoctorCommand extends BaseCommand {
+  signature = 'highlighter:doctor {--strict}';
+  description = 'Inspect RawNode Code Highlighter health, contracts, limits, grammars, themes, and SSR readiness.';
+  async handle(options = {}) { const report = await this.manager().doctor({ emit: true }); if (options.strict && !report.ok) throw Object.assign(new Error('Code-highlighter doctor failed.'), { code: 'HIGHLIGHTER_DOCTOR_FAILED', report }); return report; }
+}
+export class CodeHighlighterLanguagesCommand extends BaseCommand {
+  signature = 'highlighter:languages {--json}'; description = 'List registered code-highlighter languages, aliases, versions, extensions, and worker capabilities.';
+  async handle() { return this.manager().languages(); }
+}
+export class CodeHighlighterThemesCommand extends BaseCommand {
+  signature = 'highlighter:themes {--json}'; description = 'List normalized code-highlighter themes and schemes.';
+  async handle() { return this.manager().themes(); }
+}
+export class CodeHighlighterThemeValidateCommand extends BaseCommand {
+  signature = 'highlighter:theme:validate {file} {--strict}'; description = 'Validate a JSON RawNode or VS Code-style code theme.';
+  async handle(file, options = {}) { const absolute = within(rootOf(this.app), file); const theme = JSON.parse(await readFile(absolute, 'utf8')); return this.manager().validateTheme(theme, { strict: options.strict === true }); }
+}
+export class CodeHighlighterThemeContrastCommand extends BaseCommand {
+  signature = 'highlighter:theme:contrast {theme=rawnode-auto}'; description = 'Audit a registered code theme for resolvable foreground/background contrast.';
+  async handle(theme = 'rawnode-auto', options = {}) { return this.manager().auditTheme(theme || 'rawnode-auto', options); }
+}
+export class CodeHighlighterThemeImportCommand extends BaseCommand {
+  signature = 'highlighter:theme:import {file} {name?} {--strict} {--register}'; description = 'Convert a VS Code theme JSON file into the RawNode theme contract.';
+  async handle(file, name = null, options = {}) {
+    const absolute = within(rootOf(this.app), file); const source = JSON.parse(await readFile(absolute, 'utf8'));
+    const key = safeName(name || source.name || path.basename(absolute, path.extname(absolute)));
+    return this.manager().importTheme(key, source, { strict: options.strict === true, register: options.register === true });
+  }
+}
+export class CodeHighlighterGrammarValidateCommand extends BaseCommand {
+  signature = 'highlighter:grammar:validate {language}'; description = 'Verify tokenizer completion, source conservation, limits, and malformed-input behavior.';
+  async handle(language, options = {}) { return this.manager().studio.validateGrammar(language, options); }
+}
+export class CodeHighlighterBenchCommand extends BaseCommand {
+  signature = 'highlighter:bench {--iterations=1000} {--language=js}'; description = 'Run the zero-dependency code-highlighter microbenchmark.';
+  async handle(options = {}) { return this.manager().benchmark({ iterations: Number(options.iterations) || 1_000, language: options.language || 'js' }); }
+}
+export class CodeHighlighterSnapshotCommand extends BaseCommand {
+  signature = 'highlighter:snapshot'; description = 'Display code-highlighter configuration, cache, metrics, diagnostics, registries, and Studio state.';
+  async handle() { return this.manager().snapshot(); }
+}
+export class CodeHighlighterSsrVerifyCommand extends BaseCommand {
+  signature = 'highlighter:ssr:verify {file} {--language=auto}'; description = 'Render a source file through the SSR contract and verify metadata generation.';
+  async handle(file, options = {}) { const absolute = within(rootOf(this.app), file); const source = await readFile(absolute, 'utf8'); const language = options.language === 'auto' || !options.language ? this.manager().detect(source, { filename: absolute }).language : options.language; const html = this.manager().renderCodeBlock(source, { language, file: path.basename(absolute), lineNumbers: true }); return { ok: /data-rn-highlight-source-hash=/.test(html), language, sourceBytes: Buffer.byteLength(source), htmlBytes: Buffer.byteLength(html) }; }
+}
+export class CodeHighlighterMakeLanguageCommand extends BaseCommand {
+  signature = 'make:highlighter-language {name} {--force}'; description = 'Generate a source-conserving RawNode code-highlighter language pack.';
+  async handle(name, options = {}) {
+    const slug = safeName(name); const root = rootOf(this.app); const file = path.join(root, 'resources/assets/js/highlighter/languages', `${slug}.js`); await mkdir(path.dirname(file), { recursive: true });
+    const source = `'use strict';\n\n/** Generated RawNode language pack. Every source character must appear in exactly one token. */\nexport function tokenize${pascal(slug)}(source) {\n  const code = String(source ?? '');\n  return code ? [{ type: 'text', value: code }] : [];\n}\n\nexport default tokenize${pascal(slug)};\n`;
+    if (!options.force) { try { await readFile(file); throw Object.assign(new Error(`File already exists: ${file}`), { code: 'FILE_EXISTS' }); } catch (error) { if (error.code !== 'ENOENT') throw error; } }
+    await writeFile(file, source, 'utf8'); return { ok: true, file: path.relative(root, file).replaceAll('\\', '/') };
+  }
+}
+export class CodeHighlighterMakeThemeCommand extends BaseCommand {
+  signature = 'make:highlighter-theme {name} {--force}'; description = 'Generate a complete RawNode code-highlighter theme definition.';
+  async handle(name, options = {}) {
+    const slug = safeName(name); const root = rootOf(this.app); const file = path.join(root, 'resources/assets/js/highlighter/themes', `${slug}.json`); await mkdir(path.dirname(file), { recursive: true });
+    const base = this.manager().theme('rawnode-emerald'); const source = `${JSON.stringify({ name: pascal(slug), scheme: base.scheme, font: base.font, colors: base.colors }, null, 2)}\n`;
+    if (!options.force) { try { await readFile(file); throw Object.assign(new Error(`File already exists: ${file}`), { code: 'FILE_EXISTS' }); } catch (error) { if (error.code !== 'ENOENT') throw error; } }
+    await writeFile(file, source, 'utf8'); return { ok: true, file: path.relative(root, file).replaceAll('\\', '/') };
+  }
+}
+
+export const CODE_HIGHLIGHTER_COMMANDS = Object.freeze([
+  CodeHighlighterDoctorCommand, CodeHighlighterLanguagesCommand, CodeHighlighterThemesCommand,
+  CodeHighlighterThemeValidateCommand, CodeHighlighterThemeContrastCommand, CodeHighlighterThemeImportCommand,
+  CodeHighlighterGrammarValidateCommand, CodeHighlighterBenchCommand,
+  CodeHighlighterSnapshotCommand, CodeHighlighterSsrVerifyCommand, CodeHighlighterMakeLanguageCommand,
+  CodeHighlighterMakeThemeCommand,
+]);
+
+function resolve(app, key) { try { return app?.resolve?.(key) ?? app?.container?.resolve?.(key); } catch { return null; } }
+function rootOf(app) { return path.resolve(app?.rootPath || app?.basePath || process.cwd()); }
+function within(root, file) { const absolute = path.resolve(root, String(file)); const relative = path.relative(root, absolute); if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('Path resolves outside application root.'); return absolute; }
+function safeName(value) { const name = String(value || '').trim().replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase(); if (!name) throw new TypeError('A valid name is required.'); return name; }
+function pascal(value) { return String(value).split(/[-_.]+/).filter(Boolean).map((part) => part[0].toUpperCase() + part.slice(1)).join(''); }

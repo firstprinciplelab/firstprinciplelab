@@ -1,0 +1,57 @@
+{
+  "name": "rawnode",
+  "version": "1.0.0-editor-cookbook.1",
+  "private": true,
+  "type": "module",
+  "description": "Complete RawNode Editor handbook, cookbook, examples suite, source snapshot, and validation harness",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "validate": "node tools/validate-examples.mjs",
+    "test": "node tools/validate-examples.mjs --tests-only",
+    "manifest": "node tools/build-manifest.mjs",
+    "package:zip": "node tools/package-cookbook.mjs"
+  },
+  "dependencies": {},
+  "optionalDependencies": {},
+  "peerDependencies": {},
+  "exports": {
+    ".": {
+      "import": "./src/editor/src/editor/index.js"
+    },
+    "./editor": {
+      "import": "./src/editor/src/editor/index.js"
+    },
+    "./editor/client": {
+      "import": "./src/editor/resources/assets/js/editor/index.js"
+    },
+    "./editor/testing": {
+      "import": "./src/editor/src/editor/testing/index.js"
+    },
+    "./editor/config": {
+      "import": "./src/editor/config/editor.js"
+    },
+    "./editor/enterprise": {
+      "import": "./src/editor/enterprise/index.js"
+    },
+    "./editor/transport": {
+      "import": "./src/editor/resources/assets/js/editor/enterprise/index.js"
+    },
+    "./editor/studio": {
+      "import": "./src/editor/resources/assets/js/editor/studio/index.js"
+    },
+    "./editor/*": {
+      "import": "./src/editor/src/editor/*"
+    },
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#editor": "./src/editor/src/editor/index.js",
+    "#editor/client": "./src/editor/resources/assets/js/editor/index.js",
+    "#editor/enterprise": "./src/editor/resources/assets/js/editor/enterprise/index.js",
+    "#editor/studio": "./src/editor/resources/assets/js/editor/studio/index.js",
+    "#editor/*": "./src/editor/src/editor/*"
+  },
+  "license": "ISC"
+}

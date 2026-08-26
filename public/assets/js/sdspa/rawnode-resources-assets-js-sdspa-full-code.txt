@@ -1,0 +1,2892 @@
+
+
+================================================
+FILE PATH: ./studio/SdspaAssetInspector.js
+================================================
+
+'use strict';
+export class SdspaAssetInspector {
+  constructor(runtime = null) { this.runtime = runtime || globalThis.RawNode?.sdspaStudio || null; }
+  snapshot() { const value = this.runtime?.snapshot?.() || {}; return Object.freeze({ area: 'assets', value: value.assets || value.client?.assets || value }); }
+}
+export default SdspaAssetInspector;
+
+
+================================================
+FILE PATH: ./studio/SdspaLifecycleInspector.js
+================================================
+
+'use strict';
+export class SdspaLifecycleInspector {
+  constructor(runtime = null) { this.runtime = runtime || globalThis.RawNode?.sdspaStudio || null; }
+  snapshot() { const value = this.runtime?.snapshot?.() || {}; return Object.freeze({ area: 'client', value: value.client || value.client?.client || value }); }
+}
+export default SdspaLifecycleInspector;
+
+
+================================================
+FILE PATH: ./studio/SdspaStudioRuntime.js
+================================================
+
+'use strict';
+export class SdspaStudioRuntime {
+  constructor(options = {}) { this.client = options.client || globalThis.RawNode?.sdspa || globalThis.rawnode?.sdspa || null; this.historyLimit = Math.max(10, Number(options.historyLimit || 200)); this.events = []; this.listeners = []; this.started = false; }
+  start() { if (this.started || typeof document === 'undefined') return this; this.started = true; for (const name of ['sdspa:navigation:before','sdspa:navigation:started','sdspa:navigation:fetched','sdspa:navigation:validated','sdspa:assets:prepared','sdspa:page:leaving','sdspa:dom:committed','sdspa:page:activating','sdspa:navigation:ready','sdspa:navigation:cancelled','sdspa:navigation:error']) { const handler = (event) => { this.events.push({ name, at: Date.now(), detail: summarize(event.detail) }); if (this.events.length > this.historyLimit) this.events.splice(0, this.events.length - this.historyLimit); }; document.addEventListener(name, handler); this.listeners.push([name, handler]); } return this; }
+  stop() { for (const [name, handler] of this.listeners) document.removeEventListener(name, handler); this.listeners = []; this.started = false; return this; }
+  snapshot() { return Object.freeze({ started: this.started, client: this.client?.snapshot?.() || this.client?.status?.() || null, events: Object.freeze([...this.events]) }); }
+}
+function summarize(value) { if (!value || typeof value !== 'object') return value; return { id: value.navigation?.id || value.id || null, url: value.navigation?.metadata?.url || value.url || null, phase: value.phase || null, status: value.status || null, error: value.error ? { code: value.error.code || null, message: value.error.message || String(value.error) } : null }; }
+export default SdspaStudioRuntime;
+
+
+================================================
+FILE PATH: ./studio/SdspaNavigationInspector.js
+================================================
+
+'use strict';
+export class SdspaNavigationInspector {
+  constructor(runtime = null) { this.runtime = runtime || globalThis.RawNode?.sdspaStudio || null; }
+  snapshot() { const value = this.runtime?.snapshot?.() || {}; return Object.freeze({ area: 'events', value: value.events || value.client?.events || value }); }
+}
+export default SdspaNavigationInspector;
+
+
+================================================
+FILE PATH: ./studio/index.js
+================================================
+
+'use strict';
+export * from './SdspaStudioRuntime.js';
+export * from './SdspaNavigationInspector.js';
+export * from './SdspaLifecycleInspector.js';
+export * from './SdspaAssetInspector.js';
+export * from './SdspaHeadInspector.js';
+export * from './SdspaRegionInspector.js';
+export * from './SdspaApplicationInspector.js';
+import { SdspaStudioRuntime } from './SdspaStudioRuntime.js';
+const runtime = new SdspaStudioRuntime().start();
+globalThis.RawNode = globalThis.RawNode || {};
+globalThis.RawNode.sdspaStudio = runtime;
+export { runtime };
+export default runtime;
+
+
+================================================
+FILE PATH: ./studio/SdspaRegionInspector.js
+================================================
+
+'use strict';
+export class SdspaRegionInspector {
+  constructor(runtime = null) { this.runtime = runtime || globalThis.RawNode?.sdspaStudio || null; }
+  snapshot() { const value = this.runtime?.snapshot?.() || {}; return Object.freeze({ area: 'regions', value: value.regions || value.client?.regions || value }); }
+}
+export default SdspaRegionInspector;
+
+
+================================================
+FILE PATH: ./studio/SdspaApplicationInspector.js
+================================================
+
+'use strict';
+export class SdspaApplicationInspector {
+  constructor(runtime = null) { this.runtime = runtime || globalThis.RawNode?.sdspaStudio || null; }
+  snapshot() { const value = this.runtime?.snapshot?.() || {}; return Object.freeze({ area: 'application', value: value.application || value.client?.application || value }); }
+}
+export default SdspaApplicationInspector;
+
+
+================================================
+FILE PATH: ./studio/SdspaHeadInspector.js
+================================================
+
+'use strict';
+export class SdspaHeadInspector {
+  constructor(runtime = null) { this.runtime = runtime || globalThis.RawNode?.sdspaStudio || null; }
+  snapshot() { const value = this.runtime?.snapshot?.() || {}; return Object.freeze({ area: 'head', value: value.head || value.client?.head || value }); }
+}
+export default SdspaHeadInspector;
+
+
+================================================
+FILE PATH: ./app/register.js
+================================================
+
+'use strict';
+export const SDSPA_APPLICATION_MODULES = Object.freeze({
+  'documentation-index': () => import('#sdspa-app/modules/documentation-index'),
+  'documentation-page': () => import('#sdspa-app/modules/documentation-page'),
+  'documentation-search': () => import('#sdspa-app/modules/documentation-search'),
+  'operations-dashboard': () => import('#sdspa-app/modules/operations-dashboard'),
+  'workspace-project': () => import('#sdspa-app/modules/workspace-project'),
+});
+export default SDSPA_APPLICATION_MODULES;
+
+
+================================================
+FILE PATH: ./app/integrations/editor-sdspa-integration.js
+================================================
+
+'use strict';
+export async function activate(context = {}) {
+  const runtime = globalThis.RawNode?.editor || globalThis.rawnode?.editor || null;
+  const method = runtime?.activatePage || runtime?.mount || runtime?.start;
+  if (typeof method === 'function') await method.call(runtime, { ...context, navigationAuthority: false });
+  return async () => { const cleanup = runtime?.deactivatePage || runtime?.unmount || runtime?.stop; if (typeof cleanup === 'function') await cleanup.call(runtime, context); };
+}
+export async function deactivate(context = {}) { const runtime = globalThis.RawNode?.editor || globalThis.rawnode?.editor || null; const cleanup = runtime?.deactivatePage || runtime?.unmount || runtime?.stop; if (typeof cleanup === 'function') await cleanup.call(runtime, context); }
+
+
+================================================
+FILE PATH: ./app/integrations/reactive-sdspa-integration.js
+================================================
+
+'use strict';
+export async function activate(context = {}) {
+  const runtime = globalThis.RawNode?.reactive || globalThis.rawnode?.reactive || null;
+  const method = runtime?.activatePage || runtime?.mount || runtime?.start;
+  if (typeof method === 'function') await method.call(runtime, { ...context, navigationAuthority: false });
+  return async () => { const cleanup = runtime?.deactivatePage || runtime?.unmount || runtime?.stop; if (typeof cleanup === 'function') await cleanup.call(runtime, context); };
+}
+export async function deactivate(context = {}) { const runtime = globalThis.RawNode?.reactive || globalThis.rawnode?.reactive || null; const cleanup = runtime?.deactivatePage || runtime?.unmount || runtime?.stop; if (typeof cleanup === 'function') await cleanup.call(runtime, context); }
+
+
+================================================
+FILE PATH: ./app/integrations/live-sdspa-integration.js
+================================================
+
+'use strict';
+export async function activate(context = {}) {
+  const runtime = globalThis.RawNode?.live || globalThis.rawnode?.live || null;
+  const method = runtime?.activatePage || runtime?.mount || runtime?.start;
+  if (typeof method === 'function') await method.call(runtime, { ...context, navigationAuthority: false });
+  return async () => { const cleanup = runtime?.deactivatePage || runtime?.unmount || runtime?.stop; if (typeof cleanup === 'function') await cleanup.call(runtime, context); };
+}
+export async function deactivate(context = {}) { const runtime = globalThis.RawNode?.live || globalThis.rawnode?.live || null; const cleanup = runtime?.deactivatePage || runtime?.unmount || runtime?.stop; if (typeof cleanup === 'function') await cleanup.call(runtime, context); }
+
+
+================================================
+FILE PATH: ./app/modules/documentation-page.js
+================================================
+
+'use strict';
+export async function mount(context = {}) {
+  const { root, signal, navigationId, state } = context; if (!root) throw new Error('SDSPA target is unavailable.');
+  const controller = new AbortController(); signal?.addEventListener?.('abort', () => controller.abort(signal.reason), { once: true });
+  root.dataset.sdspaModule = 'documentation-page'; root.dataset.sdspaNavigationId = String(navigationId || ''); 
+  return () => { controller.abort(); delete root.dataset.sdspaModule; delete root.dataset.sdspaNavigationId; };
+}
+export async function unmount(context = {}) { context.root?.setAttribute?.('aria-busy', 'true'); }
+
+
+================================================
+FILE PATH: ./app/modules/documentation-search.js
+================================================
+
+'use strict';
+export async function mount(context = {}) {
+  const { root, signal, navigationId, state } = context; if (!root) throw new Error('SDSPA target is unavailable.');
+  const controller = new AbortController(); signal?.addEventListener?.('abort', () => controller.abort(signal.reason), { once: true });
+  root.dataset.sdspaModule = 'documentation-search'; root.dataset.sdspaNavigationId = String(navigationId || ''); const input = root.querySelector('[data-doc-search]'); input?.focus?.();
+  return () => { controller.abort(); delete root.dataset.sdspaModule; delete root.dataset.sdspaNavigationId; };
+}
+export async function unmount(context = {}) { context.root?.setAttribute?.('aria-busy', 'true'); }
+
+
+================================================
+FILE PATH: ./app/modules/login-page.js
+================================================
+
+'use strict';
+export async function mount(context = {}) {
+  const { root, signal, navigationId, state } = context; if (!root) throw new Error('SDSPA target is unavailable.');
+  const controller = new AbortController(); signal?.addEventListener?.('abort', () => controller.abort(signal.reason), { once: true });
+  root.dataset.sdspaModule = 'login-page'; root.dataset.sdspaNavigationId = String(navigationId || ''); 
+  return () => { controller.abort(); delete root.dataset.sdspaModule; delete root.dataset.sdspaNavigationId; };
+}
+export async function unmount(context = {}) { context.root?.setAttribute?.('aria-busy', 'true'); }
+
+
+================================================
+FILE PATH: ./app/modules/workspace-project.js
+================================================
+
+'use strict';
+export async function mount(context = {}) {
+  const { root, signal, navigationId, state } = context; if (!root) throw new Error('SDSPA target is unavailable.');
+  const controller = new AbortController(); signal?.addEventListener?.('abort', () => controller.abort(signal.reason), { once: true });
+  root.dataset.sdspaModule = 'workspace-project'; root.dataset.sdspaNavigationId = String(navigationId || ''); root.dispatchEvent(new CustomEvent('workspace:project:mounted', { bubbles: true, detail: { state } }));
+  return () => { controller.abort(); delete root.dataset.sdspaModule; delete root.dataset.sdspaNavigationId; };
+}
+export async function unmount(context = {}) { context.root?.setAttribute?.('aria-busy', 'true'); }
+
+
+================================================
+FILE PATH: ./app/modules/documentation-index.js
+================================================
+
+'use strict';
+export async function mount(context = {}) {
+  const { root, signal, navigationId, state } = context; if (!root) throw new Error('SDSPA target is unavailable.');
+  const controller = new AbortController(); signal?.addEventListener?.('abort', () => controller.abort(signal.reason), { once: true });
+  root.dataset.sdspaModule = 'documentation-index'; root.dataset.sdspaNavigationId = String(navigationId || ''); 
+  return () => { controller.abort(); delete root.dataset.sdspaModule; delete root.dataset.sdspaNavigationId; };
+}
+export async function unmount(context = {}) { context.root?.setAttribute?.('aria-busy', 'true'); }
+
+
+================================================
+FILE PATH: ./app/modules/operations-dashboard.js
+================================================
+
+'use strict';
+export async function mount(context = {}) {
+  const { root, signal, navigationId, state } = context; if (!root) throw new Error('SDSPA target is unavailable.');
+  const controller = new AbortController(); signal?.addEventListener?.('abort', () => controller.abort(signal.reason), { once: true });
+  root.dataset.sdspaModule = 'operations-dashboard'; root.dataset.sdspaNavigationId = String(navigationId || ''); root.dispatchEvent(new CustomEvent('operations:dashboard:mounted', { bubbles: true }));
+  return () => { controller.abort(); delete root.dataset.sdspaModule; delete root.dataset.sdspaNavigationId; };
+}
+export async function unmount(context = {}) { context.root?.setAttribute?.('aria-busy', 'true'); }
+
+
+================================================
+FILE PATH: ./index.js
+================================================
+
+'use strict';
+
+import { SdspaClient } from './client/SdspaClient.js';
+
+const KEY = '__RAWNODE_SDSPA__';
+
+export async function bootSdspa(options = {}) {
+  const existing = globalThis[KEY];
+  if (existing?.client?.started && !existing.client.destroyed) return existing.client;
+  if (existing?.promise) return await existing.promise;
+  const record = existing && typeof existing === 'object'
+    ? existing
+    : { version: 3, client: null, promise: null };
+  record.promise = (async () => {
+    const client = record.client && !record.client.destroyed
+      ? record.client
+      : await SdspaClient.create(options);
+    record.client = client;
+    globalThis.RawNode = globalThis.RawNode && typeof globalThis.RawNode === 'object' ? globalThis.RawNode : {};
+    globalThis.RawNode.sdspa = client;
+    globalThis.rawnode = globalThis.rawnode && typeof globalThis.rawnode === 'object' ? globalThis.rawnode : {};
+    globalThis.rawnode.sdspa = client;
+    client.__runtime = true;
+    globalThis.RawNodeSdspa = client;
+    globalThis.rawnodeSdspa = client;
+    globalThis.__RAWNODE_SDSPA_OWNER__ = 'rawnode';
+    await client.start();
+    return client;
+  })().finally(() => { record.promise = null; });
+  globalThis[KEY] = record;
+  return await record.promise;
+}
+
+export const startSdspa = bootSdspa;
+export function getSdspa() { return globalThis[KEY]?.client || null; }
+export async function navigate(url, options = {}) { return await (getSdspa() || await bootSdspa()).navigate(url, options); }
+export async function prefetch(url, options = {}) { return await (getSdspa() || await bootSdspa()).prefetch(url, options); }
+export async function stopSdspa() { return await getSdspa()?.stop?.(); }
+export function status() { return getSdspa()?.snapshot?.() || { started: false, version: 3 }; }
+
+export * from './support/index.js';
+export * from './protocol/index.js';
+export * from './assets/index.js';
+export * from './dom/index.js';
+export * from './integrations/index.js';
+export * from './client/index.js';
+
+if (typeof document !== 'undefined') {
+  const shouldAutoStart = globalThis.__RAWNODE_SDSPA_CONFIG__?.client?.autoStart !== false
+    && (document.documentElement?.hasAttribute?.('data-rn-sdspa')
+      || document.getElementById('__RAWNODE_SDSPA_INITIAL_PAGE__')
+      || document.currentScript?.dataset?.rnSdspaRuntime === '1');
+  if (shouldAutoStart) queueMicrotask(() => bootSdspa().catch((error) => {
+    document.dispatchEvent(new CustomEvent('sdspa:boot:error', { detail: { error } }));
+    if (globalThis.__RAWNODE_SDSPA_CONFIG__?.client?.debug) console.error('[RawNode SDSPA] boot failed', error);
+  }));
+}
+
+export default Object.freeze({ boot: bootSdspa, start: startSdspa, stop: stopSdspa, get: getSdspa, navigate, prefetch, status });
+
+
+================================================
+FILE PATH: ./protocol/index.js
+================================================
+
+export * from './ResponseParser.js';
+
+
+================================================
+FILE PATH: ./protocol/ResponseParser.js
+================================================
+
+import { SdspaProtocolError } from '../support/errors.js';
+import { parseHtmlDocument, sanitizeFragment, sameOriginUrl } from '../support/dom.js';
+
+const VERSION = 3;
+const MINIMUM_VERSION = 2;
+const PAYLOAD_IDS = ['__RAWNODE_SDSPA_INITIAL_PAGE__', '__RAWNODE_SDSPA_PAYLOAD__', '__RAWNODE_SDSPA_MANIFEST__'];
+
+export class ResponseParser {
+  constructor(options = {}) {
+    this.minimumVersion = Number(options.minimumVersion || MINIMUM_VERSION);
+    this.maximumVersion = Number(options.maximumVersion || VERSION);
+    this.sameOrigin = options.sameOrigin !== false;
+    this.allowedModulePrefixes = options.allowedModulePrefixes || ['#', '/', './', '../'];
+  }
+
+  initial(documentNode = document) {
+    for (const id of PAYLOAD_IDS) {
+      const node = documentNode.getElementById(id);
+      if (!node?.textContent) continue;
+      try {
+        const parsed = JSON.parse(node.textContent);
+        return this.normalize(parsed.page || parsed, { source: 'initial-document' });
+      } catch (error) {
+        throw new SdspaProtocolError(`Invalid initial SDSPA descriptor in #${id}.`, { cause: error, code: 'SDSPA_INITIAL_DESCRIPTOR_INVALID' });
+      }
+    }
+    return this.fromDocument(documentNode);
+  }
+
+  async response(response, context = {}) {
+    const contentType = String(response.headers.get('content-type') || '').toLowerCase();
+    const navigationId = response.headers.get('x-rawnode-sdspa-navigation') || context.navigationId || null;
+    if (contentType.includes('application/vnd.rawnode.sdspa+json') || contentType.includes('application/json')) {
+      let parsed;
+      try { parsed = await response.json(); }
+      catch (error) { throw new SdspaProtocolError('SDSPA response is not valid JSON.', { cause: error, code: 'SDSPA_RESPONSE_JSON_INVALID', navigationId }); }
+      return this.normalize(parsed.page || parsed, { source: 'response-json', navigationId, status: response.status, responseUrl: response.url });
+    }
+    const text = await response.text();
+    return this.html(text, { source: 'response-html', navigationId, status: response.status, responseUrl: response.url });
+  }
+
+  html(html, context = {}) {
+    const parsedDocument = parseHtmlDocument(html);
+    for (const id of ['__RAWNODE_SDSPA_PAYLOAD__', '__RAWNODE_SDSPA_MANIFEST__', '__RAWNODE_SDSPA_INITIAL_PAGE__']) {
+      const node = parsedDocument.getElementById(id);
+      if (!node?.textContent) continue;
+      try {
+        const parsed = JSON.parse(node.textContent);
+        const source = { ...(parsed.page || parsed) };
+        source.document = source.document || documentContract(parsedDocument);
+        const target = source.layout?.pageTarget || source.target || '#app';
+        source.html = source.html || this.extractPageHtml(parsedDocument, target);
+        return this.normalize(source, context);
+      } catch (error) {
+        if (error instanceof SdspaProtocolError) throw error;
+        throw new SdspaProtocolError(`Invalid SDSPA HTML envelope descriptor #${id}.`, { cause: error, code: 'SDSPA_HTML_DESCRIPTOR_INVALID', navigationId: context.navigationId });
+      }
+    }
+    return this.normalize({
+      protocol: Number(responseMeta(parsedDocument, 'rawnode-sdspa-protocol') || VERSION),
+      navigationId: context.navigationId || null,
+      url: context.responseUrl || location.href,
+      status: context.status || 200,
+      title: parsedDocument.title,
+      html: this.extractPageHtml(parsedDocument, responseMeta(parsedDocument, 'rawnode-sdspa-target') || '#app'),
+      document: documentContract(parsedDocument),
+      layout: {
+        key: responseMeta(parsedDocument, 'rawnode-sdspa-layout') || 'layouts.app',
+        target: responseMeta(parsedDocument, 'rawnode-sdspa-layout-target') || '#rn-layout',
+        pageTarget: responseMeta(parsedDocument, 'rawnode-sdspa-target') || '#app',
+        build: responseMeta(parsedDocument, 'rawnode-sdspa-layout-build') || null,
+        importMap: responseMeta(parsedDocument, 'rawnode-sdspa-import-map') || null,
+      },
+      assets: parseDeclaredAssets(parsedDocument),
+      modules: parseDeclaredModules(parsedDocument),
+      head: { html: parsedDocument.head.innerHTML },
+    }, context);
+  }
+
+  fromDocument(documentNode = document) {
+    const root = documentNode.documentElement;
+    return this.normalize({
+      protocol: Number(root.dataset.rnSdspaProtocol || responseMeta(documentNode, 'rawnode-sdspa-protocol') || VERSION),
+      id: root.dataset.rnSdspaPage || `initial-${Date.now()}`,
+      url: location.href,
+      title: documentNode.title,
+      html: documentNode.querySelector(root.dataset.rnSdspaTarget || '#app')?.innerHTML || documentNode.body.innerHTML,
+      document: documentContract(documentNode),
+      layout: {
+        key: root.dataset.rnSdspaLayout || responseMeta(documentNode, 'rawnode-sdspa-layout') || 'layouts.app',
+        target: root.dataset.rnSdspaLayoutTarget || '#rn-layout',
+        pageTarget: root.dataset.rnSdspaTarget || '#app',
+        build: root.dataset.rnSdspaLayoutBuild || responseMeta(documentNode, 'rawnode-sdspa-layout-build') || null,
+        importMap: root.dataset.rnSdspaImportMap || responseMeta(documentNode, 'rawnode-sdspa-import-map') || null,
+      },
+      assets: parseDeclaredAssets(documentNode),
+      modules: parseDeclaredModules(documentNode),
+      head: { html: documentNode.head.innerHTML },
+      componentOnly: true,
+      initial: true,
+    }, { source: 'document-fallback' });
+  }
+
+  normalize(input, context = {}) {
+    const source = input && typeof input === 'object' ? structuredCloneSafe(input) : {};
+    const protocol = Number(source.protocol || source.version || VERSION);
+    if (!Number.isFinite(protocol) || protocol < this.minimumVersion || protocol > this.maximumVersion) {
+      throw new SdspaProtocolError(`Unsupported SDSPA protocol version '${source.protocol || source.version}'.`, {
+        code: 'SDSPA_PROTOCOL_VERSION_UNSUPPORTED',
+        navigationId: context.navigationId,
+        details: { minimum: this.minimumVersion, maximum: this.maximumVersion, actual: source.protocol || source.version },
+      });
+    }
+    const layoutSource = typeof source.layout === 'string' || source.layout === false ? { key: source.layout } : (source.layout || {});
+    const layout = {
+      key: layoutSource.key ?? source.layoutName ?? source.layout ?? 'layouts.app',
+      target: layoutSource.target || source.layoutTarget || '#rn-layout',
+      pageTarget: layoutSource.pageTarget || layoutSource.outlet || source.target || '#app',
+      build: layoutSource.build || source.layoutBuild || source.build || null,
+      importMap: layoutSource.importMap || source.importMap || null,
+      version: layoutSource.version || null,
+      profile: layoutSource.profile || null,
+      fingerprint: layoutSource.fingerprint || null,
+      regions: layoutSource.regions || {},
+      metadata: layoutSource.metadata || {},
+    };
+    const modules = normalizeModules(source.modules || source.pageModules || [], source.security || {}, this);
+    const assets = normalizeAssets(source.assets || []);
+    const page = {
+      protocol,
+      id: String(source.id || `page-${Date.now()}-${Math.random().toString(36).slice(2)}`),
+      navigationId: source.navigationId || context.navigationId || null,
+      url: String(source.url || context.responseUrl || location.href),
+      canonicalUrl: source.canonicalUrl || null,
+      status: Number(source.status || context.status || 200),
+      title: source.title == null ? null : String(source.title),
+      titleStrategy: String(source.titleStrategy || 'server'),
+      kind: String(source.kind || source.type || 'view'),
+      component: source.component || null,
+      view: source.view || null,
+      html: String(source.html ?? source.content ?? source.body ?? ''),
+      document: source.document ? normalizeDocument(source.document) : null,
+      layout,
+      componentOnly: source.componentOnly === true || source.response === 'component',
+      morph: source.morph !== false,
+      regions: normalizeRegions(source.regions),
+      assets,
+      modules,
+      pageModules: modules.map((module) => module.specifier),
+      head: normalizeHead(source.head),
+      state: source.state || source.ctx || {},
+      scroll: { preserve: source.scroll?.preserve ?? source.preserveScroll !== false, restore: source.scroll?.restore !== false, topOnNavigate: source.scroll?.topOnNavigate !== false, anchor: source.scroll?.anchor !== false },
+      focus: { restore: source.focus?.restore !== false, target: source.focus?.target || null, autofocus: source.focus?.autofocus !== false, announce: source.focus?.announce !== false },
+      cache: { enabled: source.cache?.enabled !== false, ttlMs: Number(source.cache?.ttlMs || 30_000), key: source.cache?.key || null, private: source.cache?.private !== false, tags: source.cache?.tags || [] },
+      security: { sameOrigin: source.security?.sameOrigin !== false, allowInlineScripts: source.security?.allowInlineScripts === true, nonce: source.security?.nonce || null, allowedModulePrefixes: source.security?.allowedModulePrefixes || this.allowedModulePrefixes },
+      trace: source.trace || {},
+      meta: source.meta || {},
+      build: source.build || layout.build || null,
+      importMap: source.importMap || layout.importMap || null,
+      generatedAt: source.generatedAt || null,
+      fingerprint: source.fingerprint || null,
+      source: context.source || null,
+    };
+    this.validate(page, context);
+    return Object.freeze(page);
+  }
+
+  validate(page, context = {}) {
+    if (!page.layout?.pageTarget) throw new SdspaProtocolError('SDSPA page target is missing.', { code: 'SDSPA_PAGE_TARGET_MISSING', navigationId: page.navigationId });
+    if (context.navigationId && page.navigationId && String(context.navigationId) !== String(page.navigationId)) {
+      throw new SdspaProtocolError('SDSPA navigation identity mismatch.', {
+        code: 'SDSPA_NAVIGATION_ID_MISMATCH',
+        navigationId: context.navigationId,
+        details: { expected: context.navigationId, actual: page.navigationId },
+      });
+    }
+    if (page.security.sameOrigin !== false) {
+      const target = sameOriginUrl(page.url);
+      if (!target) throw new SdspaProtocolError(`Cross-origin SDSPA page URL '${page.url}' was rejected.`, { code: 'SDSPA_PAGE_CROSS_ORIGIN', navigationId: page.navigationId });
+    }
+    const assetIds = new Set(page.assets.map((asset) => asset.id));
+    for (const asset of page.assets) {
+      if (asset.url && page.security.sameOrigin !== false && !sameOriginUrl(asset.url) && asset.crossorigin !== 'anonymous') {
+        throw new SdspaProtocolError(`Cross-origin SDSPA asset '${asset.url}' was rejected.`, { code: 'SDSPA_ASSET_CROSS_ORIGIN', navigationId: page.navigationId });
+      }
+      for (const dependency of asset.dependencies) if (!assetIds.has(dependency)) throw new SdspaProtocolError(`SDSPA asset '${asset.id}' depends on missing '${dependency}'.`, { code: 'SDSPA_ASSET_DEPENDENCY_MISSING' });
+    }
+    return page;
+  }
+
+  extractPageHtml(documentNode, selector) {
+    const target = documentNode.querySelector(selector || '#app');
+    if (target) {
+      const clone = target.cloneNode(true);
+      sanitizeFragment(clone);
+      return clone.innerHTML;
+    }
+    const clone = documentNode.body.cloneNode(true);
+    sanitizeFragment(clone);
+    return clone.innerHTML;
+  }
+}
+
+function normalizeAssets(values) {
+  const source = Array.isArray(values) ? values : [values];
+  return source.filter(Boolean).map((input, index) => {
+    const entry = typeof input === 'string' ? { id: input, url: input } : input;
+    return Object.freeze({
+      id: String(entry.id || entry.name || entry.url || `asset-${index}`),
+      type: String(entry.type || inferType(entry.url)),
+      url: entry.url == null ? null : String(entry.url),
+      content: entry.content == null ? null : String(entry.content),
+      dependencies: [...(entry.dependencies || entry.dependsOn || [])].map(String),
+      scope: String(entry.scope || 'page'),
+      owner: entry.owner || null,
+      phase: String(entry.phase || (entry.type === 'style' || inferType(entry.url) === 'style' ? 'before-commit' : 'after-commit')),
+      required: entry.required !== false,
+      critical: entry.critical !== false,
+      blocking: entry.blocking !== false,
+      preload: entry.preload !== false,
+      unload: entry.unload || (entry.scope === 'application' ? 'never' : 'when-unused'),
+      priority: entry.priority || 'auto',
+      integrity: entry.integrity || null,
+      nonce: entry.nonce || null,
+      crossorigin: entry.crossorigin || entry.crossOrigin || null,
+      referrerpolicy: entry.referrerpolicy || entry.referrerPolicy || null,
+      media: entry.media || null,
+      as: entry.as || null,
+      fetchpriority: entry.fetchpriority || entry.fetchPriority || null,
+      timeoutMs: Number(entry.timeoutMs || 15_000),
+      retries: Number(entry.retries || 0),
+      attributes: entry.attributes || {},
+      metadata: entry.metadata || {},
+      fingerprint: entry.fingerprint || String(entry.id || entry.url || `asset-${index}`),
+    });
+  });
+}
+
+function normalizeModules(values, security, parser) {
+  const source = Array.isArray(values) ? values : [values];
+  return source.filter(Boolean).map((input, index) => {
+    const entry = typeof input === 'string' ? { specifier: input } : input;
+    const specifier = String(entry.specifier || entry.url || entry.module || '');
+    if (!specifier) throw new SdspaProtocolError(`SDSPA page module at index ${index} has no specifier.`, { code: 'SDSPA_MODULE_SPECIFIER_MISSING' });
+    const prefixes = security.allowedModulePrefixes || parser.allowedModulePrefixes;
+    const isAbsoluteUrl = /^[A-Za-z][A-Za-z0-9+.-]*:/.test(specifier);
+    if (isAbsoluteUrl && parser.sameOrigin && !sameOriginUrl(specifier)) throw new SdspaProtocolError(`Cross-origin SDSPA module '${specifier}' was rejected.`, { code: 'SDSPA_MODULE_CROSS_ORIGIN' });
+    if (!isAbsoluteUrl && !prefixes.some((prefix) => specifier.startsWith(prefix))) throw new SdspaProtocolError(`SDSPA module specifier '${specifier}' is outside the allowed prefixes.`, { code: 'SDSPA_MODULE_SPECIFIER_REJECTED' });
+    return Object.freeze({
+      id: String(entry.id || entry.name || specifier),
+      specifier,
+      dependencies: [...(entry.dependencies || entry.dependsOn || [])].map(String),
+      scope: String(entry.scope || 'page'),
+      required: entry.required !== false,
+      mount: entry.mount === false ? null : String(entry.mount || 'mount'),
+      unmount: entry.unmount === false ? null : String(entry.unmount || 'unmount'),
+      activate: entry.activate || null,
+      deactivate: entry.deactivate || null,
+      props: entry.props || {},
+      metadata: entry.metadata || {},
+      timeoutMs: Number(entry.timeoutMs || 15_000),
+      fingerprint: entry.fingerprint || specifier,
+    });
+  });
+}
+
+function normalizeRegions(values) {
+  const source = values == null ? [] : (Array.isArray(values) ? values : [values]);
+  return source.map((entry, index) => typeof entry === 'string'
+    ? { name: entry.replace(/^[#.]/, '') || `region-${index}`, selector: entry, html: null, morph: true, owner: 'sdspa:region' }
+    : { name: String(entry.name || `region-${index}`), selector: String(entry.selector || entry.target || ''), html: entry.html == null ? null : String(entry.html), morph: entry.morph !== false, owner: entry.owner || 'sdspa:region' }).filter((entry) => entry.selector);
+}
+
+function normalizeDocument(value) {
+  return { head: String(value.head || ''), body: String(value.body || ''), htmlAttributes: value.htmlAttributes || {}, bodyAttributes: value.bodyAttributes || {} };
+}
+function normalizeHead(value) {
+  if (typeof value === 'string') return { html: value, title: null, meta: [], links: [], scripts: [] };
+  return { html: String(value?.html || ''), title: value?.title || null, meta: value?.meta || [], links: value?.links || [], scripts: value?.scripts || [], canonical: value?.canonical || null, description: value?.description || null };
+}
+function inferType(url = '') { return String(url).split(/[?#]/)[0].endsWith('.css') ? 'style' : String(url).split(/[?#]/)[0].match(/\.(m?js)$/) ? 'module' : 'fetch'; }
+function responseMeta(documentNode, name) { return documentNode.querySelector(`meta[name="${name}"]`)?.content || null; }
+function parseDeclaredModules(documentNode) {
+  const raw = documentNode.documentElement?.dataset.rnSdspaModules || documentNode.querySelector('meta[name="rawnode-sdspa-modules"]')?.content;
+  if (!raw) return [];
+  try { const value = JSON.parse(raw); return Array.isArray(value) ? value : []; } catch { return raw.split(',').map((entry) => entry.trim()).filter(Boolean); }
+}
+function parseDeclaredAssets(documentNode) {
+  return [...documentNode.querySelectorAll('[data-rn-asset]')].map((node) => ({
+    id: node.dataset.rnAsset,
+    fingerprint: node.dataset.rnAssetFingerprint || node.dataset.rnAsset,
+    scope: node.dataset.rnAssetScope || 'page',
+    type: node.tagName === 'LINK' && node.rel === 'stylesheet' ? 'style' : node.tagName === 'STYLE' ? 'style' : node.tagName === 'SCRIPT' ? 'module' : 'preload',
+    url: node.href || node.src || null,
+    content: node.tagName === 'STYLE' ? node.textContent : null,
+    required: true,
+    critical: true,
+  }));
+}
+function documentContract(documentNode) {
+  return { head: documentNode.head.innerHTML, body: documentNode.body.innerHTML, htmlAttributes: Object.fromEntries([...documentNode.documentElement.attributes].map((a) => [a.name, a.value])), bodyAttributes: Object.fromEntries([...documentNode.body.attributes].map((a) => [a.name, a.value])) };
+}
+function structuredCloneSafe(value) {
+  try { return structuredClone(value); }
+  catch { return JSON.parse(JSON.stringify(value)); }
+}
+
+export default ResponseParser;
+
+
+================================================
+FILE PATH: ./integrations/IntegrationManager.js
+================================================
+
+import { SdspaLifecycleError } from '../support/errors.js';
+import { withTimeout } from '../support/async.js';
+
+export class IntegrationManager {
+  constructor(options = {}) {
+    this.assetRuntime = options.assetRuntime;
+    this.document = options.document || document;
+    this.integrations = new Map();
+    this.active = null;
+    this.sequence = 0;
+    this.metrics = { moduleMounts: 0, moduleUnmounts: 0, integrationActivations: 0, integrationDeactivations: 0, failures: 0 };
+    this._registerBuiltins();
+  }
+
+  register(name, adapter) {
+    if (!name || !adapter) throw new TypeError('SDSPA integration requires a name and adapter.');
+    this.integrations.set(String(name), adapter);
+    return this;
+  }
+
+  async prepare(page, options = {}) {
+    const modules = orderModules(page.modules || []);
+    const namespaces = new Map();
+    for (const descriptor of modules) {
+      try {
+        const namespace = await this.assetRuntime.importModule(descriptor.specifier, { timeoutMs: descriptor.timeoutMs, signal: options.signal });
+        namespaces.set(descriptor.id, namespace);
+      } catch (error) {
+        if (descriptor.required !== false) throw new SdspaLifecycleError(`Required page module '${descriptor.specifier}' failed to import.`, {
+          cause: error,
+          code: 'SDSPA_PAGE_MODULE_IMPORT_FAILED',
+          navigationId: page.navigationId,
+          details: { id: descriptor.id, specifier: descriptor.specifier },
+        });
+      }
+    }
+    return { page, modules, namespaces, preparedAt: performance.now() };
+  }
+
+  async deactivate(active = this.active, context = {}) {
+    if (!active || active.deactivated) return active;
+    active.deactivated = true;
+    const errors = [];
+    for (const record of [...active.modules].reverse()) {
+      if (record.unmounted) continue;
+      record.unmounted = true;
+      try {
+        if (typeof record.cleanup === 'function') await record.cleanup({ ...context, page: active.page });
+        else if (record.cleanup && typeof record.cleanup.dispose === 'function') await record.cleanup.dispose({ ...context, page: active.page });
+        else if (record.unmount) await withTimeout(record.unmount({ ...record.context, ...context, page: active.page }), record.descriptor.timeoutMs, { code: 'SDSPA_PAGE_MODULE_UNMOUNT_TIMEOUT' });
+        this.metrics.moduleUnmounts++;
+      } catch (error) { errors.push(error); }
+    }
+    for (const record of [...active.integrations].reverse()) {
+      if (record.deactivated) continue;
+      record.deactivated = true;
+      try {
+        if (typeof record.cleanup === 'function') await record.cleanup(context);
+        else if (record.adapter?.deactivate) await record.adapter.deactivate({ ...context, page: active.page, state: record.state });
+        this.metrics.integrationDeactivations++;
+      } catch (error) { errors.push(error); }
+    }
+    if (this.active === active) this.active = null;
+    if (errors.length) {
+      const failure = new SdspaLifecycleError('One or more SDSPA page teardown hooks failed.', { code: 'SDSPA_PAGE_UNMOUNT_FAILED', details: { errors: errors.map(serializeError) } });
+      failure.errors = errors;
+      throw failure;
+    }
+    return active;
+  }
+
+  async activate(page, prepared, context = {}) {
+    const active = {
+      id: `activation-${++this.sequence}`,
+      page,
+      modules: [],
+      integrations: [],
+      activatedAt: performance.now(),
+      deactivated: false,
+    };
+    try {
+      for (const descriptor of prepared.modules) {
+        const namespace = prepared.namespaces.get(descriptor.id);
+        if (!namespace) continue;
+        const mount = resolveHook(namespace, descriptor.mount, 'mount');
+        const unmount = resolveHook(namespace, descriptor.unmount, 'unmount');
+        const moduleContext = this._context(page, descriptor, context);
+        let cleanup = null;
+        if (mount) {
+          cleanup = await withTimeout(mount(moduleContext), descriptor.timeoutMs, { code: 'SDSPA_PAGE_MODULE_MOUNT_TIMEOUT' });
+          this.metrics.moduleMounts++;
+        }
+        active.modules.push({ descriptor, namespace, mount, unmount, cleanup, context: moduleContext, unmounted: false });
+      }
+      for (const [name, adapter] of this.integrations) {
+        if (typeof adapter.shouldActivate === 'function' && !await adapter.shouldActivate({ page, ...context })) continue;
+        const state = adapter.activate ? await adapter.activate({ page, ...context }) : null;
+        active.integrations.push({ name, adapter, state, cleanup: typeof state === 'function' ? state : null, deactivated: false });
+        this.metrics.integrationActivations++;
+      }
+      this.active = active;
+      return active;
+    } catch (error) {
+      this.metrics.failures++;
+      try { await this.deactivate(active, context); } catch {}
+      throw error instanceof SdspaLifecycleError ? error : new SdspaLifecycleError('SDSPA page activation failed.', {
+        cause: error,
+        code: 'SDSPA_PAGE_ACTIVATION_FAILED',
+        navigationId: page.navigationId,
+      });
+    }
+  }
+
+  async restore(page, context = {}) {
+    const prepared = await this.prepare(page, context);
+    return await this.activate(page, prepared, { ...context, restoring: true });
+  }
+
+  _context(page, descriptor, context) {
+    return {
+      ...context,
+      page,
+      descriptor,
+      root: this.document.querySelector(page.layout.pageTarget || '#app'),
+      layoutRoot: this.document.querySelector(page.layout.target || '#rn-layout'),
+      state: page.state || {},
+      props: descriptor.props || {},
+      navigationId: page.navigationId,
+    };
+  }
+
+  _registerBuiltins() {
+    this.register('reactive', createOptionalAdapter({
+      globalNames: ['RawNodeReactive', 'rawnodeReactive'],
+      specifiers: ['#reactive'],
+      activateNames: ['activate', 'boot', 'scan', 'hydrate'],
+      deactivateNames: ['deactivate', 'destroy', 'unmount'],
+      owner: 'reactive',
+    }));
+    this.register('live', createOptionalAdapter({
+      globalNames: ['RawNodeLive', 'rawnodeLive'],
+      specifiers: ['#live'],
+      activateNames: ['activatePage', 'activate', 'scan', 'boot'],
+      deactivateNames: ['deactivatePage', 'deactivate'],
+      beforeActivate(api) {
+        try {
+          api.disableSpaNavigation?.('sdspa');
+          api.setNavigationOwner?.('sdspa');
+          globalThis.__RAWNODE_LIVE_SPA_OWNER__ = 'sdspa';
+        } catch {}
+      },
+      owner: 'live',
+    }));
+    this.register('editor', createOptionalAdapter({
+      globalNames: ['RawNodeEditor', 'rawnodeEditor'],
+      specifiers: ['#editor'],
+      activateNames: ['activatePage', 'activate', 'scan'],
+      deactivateNames: ['deactivatePage', 'deactivate'],
+      owner: 'editor',
+    }));
+  }
+
+  snapshot() {
+    return {
+      active: this.active ? { id: this.active.id, pageId: this.active.page.id, modules: this.active.modules.map((record) => record.descriptor.id), integrations: this.active.integrations.map((record) => record.name), deactivated: this.active.deactivated } : null,
+      integrations: [...this.integrations.keys()],
+      metrics: { ...this.metrics },
+    };
+  }
+}
+
+function resolveHook(namespace, requested, fallback) {
+  if (requested === null || requested === false) return null;
+  const name = requested || fallback;
+  if (typeof namespace?.[name] === 'function') return namespace[name].bind(namespace);
+  if (typeof namespace?.default?.[name] === 'function') return namespace.default[name].bind(namespace.default);
+  if (name === 'mount' && typeof namespace?.default === 'function') return namespace.default;
+  return null;
+}
+
+function orderModules(modules) {
+  const byId = new Map(modules.map((module) => [module.id, module]));
+  const output = [];
+  const permanent = new Set();
+  const temporary = new Set();
+  const visit = (module) => {
+    if (permanent.has(module.id)) return;
+    if (temporary.has(module.id)) throw new SdspaLifecycleError(`Circular page-module dependency at '${module.id}'.`, { code: 'SDSPA_PAGE_MODULE_DEPENDENCY_CYCLE' });
+    temporary.add(module.id);
+    for (const dependency of module.dependencies || []) {
+      const candidate = byId.get(dependency);
+      if (!candidate) throw new SdspaLifecycleError(`Missing page-module dependency '${dependency}' for '${module.id}'.`, { code: 'SDSPA_PAGE_MODULE_DEPENDENCY_MISSING' });
+      visit(candidate);
+    }
+    temporary.delete(module.id);
+    permanent.add(module.id);
+    output.push(module);
+  };
+  for (const module of modules) visit(module);
+  return output;
+}
+
+function createOptionalAdapter(definition) {
+  let apiPromise = null;
+  const discover = async () => {
+    if (apiPromise) return apiPromise;
+    apiPromise = (async () => {
+      for (const name of definition.globalNames || []) if (globalThis[name]) return globalThis[name];
+      for (const specifier of definition.specifiers || []) {
+        try { const module = await import(specifier); return module.default || module; } catch {}
+      }
+      return null;
+    })();
+    return apiPromise;
+  };
+  return {
+    async shouldActivate({ page }) {
+      if (page.meta?.integrations?.[definition.owner] === false) return false;
+      return Boolean(await discover());
+    },
+    async activate(context) {
+      const api = await discover();
+      if (!api) return null;
+      definition.beforeActivate?.(api, context);
+      for (const name of definition.activateNames || []) {
+        if (typeof api[name] === 'function') return await api[name](context.root, context);
+      }
+      return null;
+    },
+    async deactivate(context) {
+      const api = await discover();
+      if (!api) return;
+      for (const name of definition.deactivateNames || []) if (typeof api[name] === 'function') return await api[name](context.root, context);
+    },
+  };
+}
+
+function serializeError(error) { return { name: error?.name || 'Error', code: error?.code || null, message: error?.message || String(error) }; }
+
+export default IntegrationManager;
+
+
+================================================
+FILE PATH: ./integrations/index.js
+================================================
+
+export * from './IntegrationManager.js';
+
+
+================================================
+FILE PATH: ./support/index.js
+================================================
+
+export * from './errors.js';
+export * from './EventBus.js';
+export * from './async.js';
+export * from './dom.js';
+
+
+================================================
+FILE PATH: ./support/EventBus.js
+================================================
+
+export class EventBus {
+  constructor(options = {}) {
+    this.namespace = String(options.namespace || 'sdspa');
+    this.target = options.target || new EventTarget();
+    this.document = options.document || globalThis.document || null;
+  }
+
+  on(name, listener, options) {
+    this.target.addEventListener(name, listener, options);
+    return () => this.target.removeEventListener(name, listener, options);
+  }
+  once(name, listener) { return this.on(name, listener, { once: true }); }
+  off(name, listener, options) { this.target.removeEventListener(name, listener, options); }
+  emit(name, detail = {}, options = {}) {
+    const event = new CustomEvent(name, { detail, cancelable: options.cancelable === true });
+    this.target.dispatchEvent(event);
+    if (options.document !== false && this.document) {
+      this.document.dispatchEvent(new CustomEvent(name, { detail, cancelable: false }));
+    }
+    return !event.defaultPrevented;
+  }
+  async emitAsync(name, detail = {}, options = {}) {
+    const tasks = [];
+    const payload = { ...detail, waitUntil(promise) { tasks.push(Promise.resolve(promise)); } };
+    const allowed = this.emit(name, payload, options);
+    if (tasks.length) await Promise.all(tasks);
+    return allowed;
+  }
+}
+export default EventBus;
+
+
+================================================
+FILE PATH: ./support/async.js
+================================================
+
+export function createDeferred() {
+  let resolve;
+  let reject;
+  const promise = new Promise((ok, fail) => { resolve = ok; reject = fail; });
+  return { promise, resolve, reject };
+}
+
+export function withTimeout(promise, timeoutMs, options = {}) {
+  const ms = Math.max(1, Number(timeoutMs) || 15_000);
+  let timer;
+  return Promise.race([
+    Promise.resolve(promise).finally(() => clearTimeout(timer)),
+    new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        const error = new Error(options.message || `Operation timed out after ${ms}ms.`);
+        error.code = options.code || 'SDSPA_TIMEOUT';
+        reject(error);
+      }, ms);
+    }),
+  ]);
+}
+
+export function nextFrame() { return new Promise((resolve) => requestAnimationFrame(() => resolve())); }
+export function idle(callback, timeout = 1_000) {
+  if ('requestIdleCallback' in globalThis) return requestIdleCallback(callback, { timeout });
+  return setTimeout(() => callback({ didTimeout: false, timeRemaining: () => 0 }), 1);
+}
+export function cancelIdle(handle) {
+  if ('cancelIdleCallback' in globalThis) cancelIdleCallback(handle);
+  else clearTimeout(handle);
+}
+export function microtask() { return Promise.resolve(); }
+
+export async function retry(operation, options = {}) {
+  const attempts = Math.max(1, Number(options.attempts || options.retries + 1) || 1);
+  let error;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try { return await operation(attempt); }
+    catch (candidate) {
+      error = candidate;
+      if (attempt >= attempts || options.signal?.aborted) break;
+      const delay = Math.min(Number(options.maxDelayMs || 1_000), Number(options.delayMs || 50) * 2 ** (attempt - 1));
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(resolve, delay);
+        options.signal?.addEventListener('abort', () => { clearTimeout(timer); reject(options.signal.reason || new DOMException('Aborted', 'AbortError')); }, { once: true });
+      });
+    }
+  }
+  throw error;
+}
+
+
+================================================
+FILE PATH: ./support/errors.js
+================================================
+
+export class SdspaClientError extends Error {
+  constructor(message, options = {}) {
+    super(String(message || 'RawNode SDSPA client error'), { cause: options.cause });
+    this.name = this.constructor.name;
+    this.code = options.code || 'SDSPA_CLIENT_ERROR';
+    this.phase = options.phase || null;
+    this.navigationId = options.navigationId || null;
+    this.details = options.details || null;
+    this.recoverable = options.recoverable !== false;
+  }
+}
+export class SdspaProtocolError extends SdspaClientError {
+  constructor(message, options = {}) { super(message, { ...options, code: options.code || 'SDSPA_PROTOCOL_ERROR', phase: options.phase || 'validated' }); }
+}
+export class SdspaAssetError extends SdspaClientError {
+  constructor(message, options = {}) { super(message, { ...options, code: options.code || 'SDSPA_ASSET_ERROR', phase: options.phase || 'preparing' }); }
+}
+export class SdspaLifecycleError extends SdspaClientError {
+  constructor(message, options = {}) { super(message, { ...options, code: options.code || 'SDSPA_LIFECYCLE_ERROR', phase: options.phase || 'activating' }); }
+}
+export class SdspaNavigationCancelled extends SdspaClientError {
+  constructor(message = 'SDSPA navigation was cancelled.', options = {}) { super(message, { ...options, code: options.code || 'SDSPA_NAVIGATION_CANCELLED', recoverable: true }); }
+}
+
+
+================================================
+FILE PATH: ./support/dom.js
+================================================
+
+// export function parseHtmlDocument(html) {
+//   return new DOMParser().parseFromString(String(html || ''), 'text/html');
+// }
+
+// export function parseFragment(html, context = document) {
+//   const template = context.createElement('template');
+//   template.innerHTML = String(html || '');
+//   sanitizeFragment(template.content);
+//   return template.content;
+// }
+
+// export function sanitizeFragment(root) {
+//   const nodes = root.querySelectorAll?.('script, [onload], [onclick], [onerror], [oninput], [onchange], [onsubmit], [onfocus], [onblur]') || [];
+//   for (const node of nodes) {
+//     if (node.tagName === 'SCRIPT') {
+//       node.remove();
+//       continue;
+//     }
+//     for (const attribute of [...node.attributes]) if (/^on/i.test(attribute.name)) node.removeAttribute(attribute.name);
+//   }
+//   return root;
+// }
+
+
+export const DEFAULT_INERT_SCRIPT_TYPES =
+  Object.freeze([
+    'application/json',
+    'application/ld+json',
+    'text/plain',
+  ]);
+
+export function normalizeScriptType(value) {
+  return String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .split(';', 1)[0]
+    .trim();
+}
+
+function allowedInertScriptTypes(options = {}) {
+  const configured =
+    options.allowedInertScriptTypes;
+
+  const source =
+    configured instanceof Set
+      ? [...configured]
+      : Array.isArray(configured)
+        ? configured
+        : DEFAULT_INERT_SCRIPT_TYPES;
+
+  return new Set(
+    source
+      .map(normalizeScriptType)
+      .filter(Boolean),
+  );
+}
+
+export function isInertDataScriptElement(
+  node,
+  options = {},
+) {
+  if (
+    !node
+    || node.tagName !== 'SCRIPT'
+  ) {
+    return false;
+  }
+
+  /*
+   * src-bearing elements belong to the SDSPA asset/module pipeline.
+   * The legacy language attribute is also rejected fail-closed.
+   */
+  if (
+    node.hasAttribute?.('src')
+    || node.hasAttribute?.('language')
+  ) {
+    return false;
+  }
+
+  const type = normalizeScriptType(
+    node.getAttribute?.('type'),
+  );
+
+  return allowedInertScriptTypes(
+    options,
+  ).has(type);
+}
+
+function removeEventHandlerAttributes(node) {
+  for (const attribute of [
+    ...(node?.attributes || []),
+  ]) {
+    if (/^on/i.test(attribute.name)) {
+      node.removeAttribute(attribute.name);
+    }
+  }
+}
+
+export function parseHtmlDocument(html) {
+  return new DOMParser().parseFromString(
+    String(html || ''),
+    'text/html',
+  );
+}
+
+export function parseFragment(
+  html,
+  context = document,
+  options = {},
+) {
+  const template =
+    context.createElement('template');
+
+  template.innerHTML =
+    String(html || '');
+
+  sanitizeFragment(
+    template.content,
+    options,
+  );
+
+  return template.content;
+}
+
+export function sanitizeFragment(
+  root,
+  options = {},
+) {
+  const nodes =
+    root.querySelectorAll?.(
+      [
+        'script',
+        '[onload]',
+        '[onclick]',
+        '[onerror]',
+        '[oninput]',
+        '[onchange]',
+        '[onsubmit]',
+        '[onfocus]',
+        '[onblur]',
+      ].join(', '),
+    )
+    || [];
+
+  for (const node of nodes) {
+    removeEventHandlerAttributes(node);
+
+    if (node.tagName !== 'SCRIPT') {
+      continue;
+    }
+
+    /*
+     * Preserve only approved non-executable data blocks.
+     *
+     * Executable JavaScript, modules, import maps, speculation rules,
+     * unknown script types, legacy-language scripts, and src-bearing scripts
+     * are removed from the page fragment.
+     */
+    if (
+      isInertDataScriptElement(
+        node,
+        options,
+      )
+    ) {
+      continue;
+    }
+
+    node.remove();
+  }
+
+  return root;
+}
+
+export function sameOriginUrl(value, base = location.href) {
+  const url = new URL(String(value), base);
+  return url.origin === location.origin ? url : null;
+}
+
+export function isModifiedClick(event) {
+  return event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+}
+
+export function shouldInterceptAnchor(anchor, event = null) {
+  if (!anchor || anchor.nodeName !== 'A') return false;
+  if (event && isModifiedClick(event)) return false;
+  if (anchor.hasAttribute('download') || anchor.target && anchor.target !== '_self') return false;
+  if (anchor.getAttribute('rel')?.split(/\s+/).includes('external')) return false;
+  if (anchor.dataset.rnSdspa === 'false' || anchor.dataset.sdspa === 'false' || anchor.hasAttribute('data-no-sdspa')) return false;
+  const href = anchor.getAttribute('href');
+  if (!href || href.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(href)) return false;
+  const url = sameOriginUrl(href);
+  return Boolean(url && url.protocol.startsWith('http'));
+}
+
+export function shouldInterceptForm(form) {
+  if (!form || form.nodeName !== 'FORM') return false;
+  if (form.target && form.target !== '_self') return false;
+  if (form.dataset.rnSdspa === 'false' || form.hasAttribute('data-no-sdspa')) return false;
+  const method = String(form.method || 'GET').toUpperCase();
+  if (!['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) return false;
+  return Boolean(sameOriginUrl(form.action || location.href));
+}
+
+export function cssEscape(value) {
+  if (globalThis.CSS?.escape) return CSS.escape(String(value));
+  return String(value).replace(/[^A-Za-z0-9_-]/g, (char) => `\\${char.codePointAt(0).toString(16)} `);
+}
+
+export function elementPath(element, root = document) {
+  if (!element || element === root || element === document.body) return null;
+  if (element.id) return `#${cssEscape(element.id)}`;
+  const key = element.getAttribute?.('data-rn-focus-key') || element.getAttribute?.('name');
+  if (key) return `[data-rn-focus-key="${cssEscape(key)}"],[name="${cssEscape(key)}"]`;
+  const parts = [];
+  let node = element;
+  while (node && node !== root && node.nodeType === 1 && parts.length < 6) {
+    const parent = node.parentElement;
+    const index = parent ? [...parent.children].indexOf(node) + 1 : 1;
+    parts.unshift(`${node.localName}:nth-child(${index})`);
+    node = parent;
+  }
+  return parts.join('>') || null;
+}
+
+export function applyAttributes(target, source, options = {}) {
+  const preserve = new Set(options.preserve || []);
+  for (const attribute of [...target.attributes]) {
+    if (!preserve.has(attribute.name) && !source.hasAttribute(attribute.name)) target.removeAttribute(attribute.name);
+  }
+  for (const attribute of [...source.attributes]) {
+    if (!/^on/i.test(attribute.name)) target.setAttribute(attribute.name, attribute.value);
+  }
+}
+
+
+================================================
+FILE PATH: ./dom/HeadManager.js
+================================================
+
+import { parseHtmlDocument } from '../support/dom.js';
+
+export class HeadManager {
+  constructor(options = {}) {
+    this.document = options.document || document;
+    this.managed = new Map();
+    this.preserveSelectors = options.preserveSelectors || [
+      'script[type="importmap"]',
+      '[data-rn-core]',
+      '[data-rn-sdspa-core]',
+      '[data-rn-persist]',
+      '[data-rn-asset]',
+      'meta[charset]',
+      'meta[name="viewport"]',
+      'base',
+    ];
+    this._seed();
+  }
+
+  snapshot() {
+    return {
+      title: this.document.title,
+      managed: new Map([...this.managed].map(([key, node]) => [key, node.cloneNode(true)])),
+      htmlAttributes: Object.fromEntries([...this.document.documentElement.attributes].map((entry) => [entry.name, entry.value])),
+      bodyAttributes: Object.fromEntries([...this.document.body.attributes].map((entry) => [entry.name, entry.value])),
+    };
+  }
+
+  commit(page) {
+    const previous = this.snapshot();
+    const source = page.document?.head != null
+      ? parseHtmlDocument(`<!doctype html><html><head>${page.document.head}</head><body></body></html>`).head
+      : parseHtmlDocument(`<!doctype html><html><head>${page.head?.html || ''}</head><body></body></html>`).head;
+    const desired = new Map();
+    for (const node of [...source.children]) {
+      if (!safeHeadNode(node)) continue;
+      const key = headKey(node);
+      if (!key || desired.has(key)) continue;
+      desired.set(key, node);
+    }
+    if (page.title != null) this.document.title = page.title;
+    else if (page.head?.title != null) this.document.title = page.head.title;
+
+    for (const [key, node] of [...this.managed]) {
+      if (!desired.has(key)) {
+        node.remove();
+        this.managed.delete(key);
+      }
+    }
+    for (const [key, sourceNode] of desired) {
+      const current = this.managed.get(key) || findEquivalent(this.document.head, sourceNode);
+      if (current) {
+        if (current.outerHTML !== sourceNode.outerHTML && !this._preserved(current)) {
+          const clone = sourceNode.cloneNode(true);
+          clone.dataset.rnSdspaHead = '1';
+          current.replaceWith(clone);
+          this.managed.set(key, clone);
+        } else {
+          if (!this._preserved(current)) current.dataset.rnSdspaHead = '1';
+          this.managed.set(key, current);
+        }
+      } else {
+        const clone = sourceNode.cloneNode(true);
+        clone.dataset.rnSdspaHead = '1';
+        this.document.head.append(clone);
+        this.managed.set(key, clone);
+      }
+    }
+    applyDocumentAttributes(this.document.documentElement, page.document?.htmlAttributes || {}, ['data-rn-sdspa', 'data-rn-sdspa-protocol', 'data-rn-sdspa-layout', 'data-rn-sdspa-layout-build', 'data-rn-sdspa-import-map', 'data-rn-sdspa-page']);
+    applyDocumentAttributes(this.document.body, page.document?.bodyAttributes || {}, ['class', 'data-rn-theme', 'data-theme']);
+    return previous;
+  }
+
+  rollback(snapshot) {
+    if (!snapshot) return;
+    this.document.title = snapshot.title;
+    for (const node of this.managed.values()) node.remove();
+    this.managed.clear();
+    for (const [key, clone] of snapshot.managed) {
+      this.document.head.append(clone);
+      this.managed.set(key, clone);
+    }
+    replaceAttributes(this.document.documentElement, snapshot.htmlAttributes, this.preserveSelectors);
+    replaceAttributes(this.document.body, snapshot.bodyAttributes, []);
+  }
+
+  _seed() {
+    for (const node of this.document.head.querySelectorAll('[data-rn-sdspa-head]')) {
+      const key = headKey(node);
+      if (key) this.managed.set(key, node);
+    }
+  }
+
+  _preserved(node) { return this.preserveSelectors.some((selector) => node.matches?.(selector)); }
+}
+
+function safeHeadNode(node) {
+  const tag = node.tagName;
+  if (tag === 'TITLE' || tag === 'META' || tag === 'BASE') return true;
+  if (tag === 'STYLE') return false;
+  if (tag === 'SCRIPT') return node.type === 'application/ld+json' || node.type === 'application/json';
+  if (tag === 'LINK') return node.rel !== 'stylesheet' && node.rel !== 'modulepreload' && node.rel !== 'preload' && node.rel !== 'preconnect';
+  return false;
+}
+function headKey(node) {
+  if (node.tagName === 'TITLE') return 'title';
+  if (node.tagName === 'META') return `meta:${node.getAttribute('name') || node.getAttribute('property') || node.getAttribute('http-equiv') || node.getAttribute('charset') || node.outerHTML}`;
+  if (node.tagName === 'LINK') return `link:${node.rel}:${node.href}`;
+  if (node.tagName === 'BASE') return `base:${node.href}`;
+  if (node.tagName === 'SCRIPT') return `script:${node.type}:${node.id || node.textContent}`;
+  return null;
+}
+function findEquivalent(head, source) {
+  const key = headKey(source);
+  return [...head.children].find((node) => headKey(node) === key) || null;
+}
+function applyDocumentAttributes(target, values, allowedExtras) {
+  const allowed = new Set(['lang', 'dir', 'class', ...allowedExtras]);
+  for (const [key, value] of Object.entries(values || {})) {
+    if (/^on/i.test(key)) continue;
+    if (allowed.has(key) || key.startsWith('data-') || key.startsWith('aria-')) target.setAttribute(key, value);
+  }
+}
+function replaceAttributes(target, values) {
+  for (const attribute of [...target.attributes]) if (!attribute.name.startsWith('data-rn-sdspa')) target.removeAttribute(attribute.name);
+  for (const [key, value] of Object.entries(values || {})) if (!/^on/i.test(key)) target.setAttribute(key, value);
+}
+
+export default HeadManager;
+
+
+================================================
+FILE PATH: ./dom/index.js
+================================================
+
+export * from './HeadManager.js';
+export * from './DomCommitter.js';
+export * from './FocusScrollManager.js';
+
+
+================================================
+FILE PATH: ./dom/DomCommitter.js
+================================================
+
+import { applyAttributes, parseFragment, parseHtmlDocument } from '../support/dom.js';
+import { SdspaLifecycleError } from '../support/errors.js';
+
+export class DomCommitter {
+  constructor(options = {}) {
+    this.document = options.document || document;
+    this.defaultTarget = options.target || '#app';
+    this.defaultLayoutTarget = options.layoutTarget || '#rn-layout';
+  }
+
+  snapshot(page = null) {
+    const pageTarget = this.document.querySelector(page?.layout?.pageTarget || this.defaultTarget);
+    const layoutTarget = this.document.querySelector(page?.layout?.target || this.defaultLayoutTarget);
+    return {
+      pageTarget,
+      pageHtml: pageTarget?.innerHTML ?? null,
+      layoutTarget,
+      layoutHtml: layoutTarget?.innerHTML ?? null,
+      bodyHtml: this.document.body.innerHTML,
+      bodyAttributes: Object.fromEntries([...this.document.body.attributes].map((entry) => [entry.name, entry.value])),
+      layout: page?.layout || null,
+    };
+  }
+
+  commit(currentPage, nextPage) {
+    const snapshot = this.snapshot(currentPage);
+    const sameLayout = layoutCompatible(currentPage?.layout, nextPage.layout);
+    const componentOnly = nextPage.componentOnly === true && sameLayout;
+    if (componentOnly || sameLayout) this._commitPage(nextPage);
+    else this._commitDocument(nextPage);
+    this.document.documentElement.dataset.rnSdspa = '1';
+    this.document.documentElement.dataset.rnSdspaProtocol = String(nextPage.protocol);
+    this.document.documentElement.dataset.rnSdspaLayout = nextPage.layout.key === false ? 'false' : String(nextPage.layout.key);
+    this.document.documentElement.dataset.rnSdspaLayoutBuild = nextPage.layout.build || '';
+    this.document.documentElement.dataset.rnSdspaImportMap = nextPage.importMap || '';
+    this.document.documentElement.dataset.rnSdspaPage = nextPage.id;
+    const pageTarget = this.document.querySelector(nextPage.layout.pageTarget || this.defaultTarget);
+    if (pageTarget) {
+      pageTarget.dataset.rnOwner = 'sdspa:page';
+      pageTarget.dataset.rnSdspaPage = nextPage.id;
+    }
+    return { snapshot, sameLayout, componentOnly, pageTarget, rollback: () => this.rollback(snapshot, currentPage) };
+  }
+
+  rollback(snapshot, page = null) {
+    if (!snapshot) return;
+    const currentPageTarget = this.document.querySelector(page?.layout?.pageTarget || this.defaultTarget);
+    const currentLayoutTarget = this.document.querySelector(page?.layout?.target || this.defaultLayoutTarget);
+    if (snapshot.layoutTarget && currentLayoutTarget === snapshot.layoutTarget && snapshot.layoutHtml != null) {
+      currentLayoutTarget.innerHTML = snapshot.layoutHtml;
+    } else if (snapshot.pageTarget && currentPageTarget === snapshot.pageTarget && snapshot.pageHtml != null) {
+      currentPageTarget.innerHTML = snapshot.pageHtml;
+    } else {
+      this.document.body.innerHTML = snapshot.bodyHtml;
+      restoreAttributes(this.document.body, snapshot.bodyAttributes);
+    }
+  }
+
+  _commitPage(page) {
+    const selector = page.layout.pageTarget || this.defaultTarget;
+    const target = this.document.querySelector(selector);
+    if (!target) throw new SdspaLifecycleError(`SDSPA page target '${selector}' was not found.`, { code: 'SDSPA_PAGE_TARGET_NOT_FOUND', navigationId: page.navigationId, phase: 'committing' });
+    const fragment = parseFragment(page.html, this.document);
+    preservePersistent(target, fragment);
+    if (page.morph !== false) morphChildren(target, fragment);
+    else target.replaceChildren(fragment);
+    this._commitRegions(page);
+  }
+
+  _commitDocument(page) {
+    if (!page.document?.body) {
+      this._commitPage(page);
+      return;
+    }
+    const parsed = parseHtmlDocument(`<!doctype html><html><head></head><body>${page.document.body}</body></html>`);
+    const nextBody = parsed.body;
+    preservePersistent(this.document.body, nextBody);
+    this.document.body.replaceChildren(...[...nextBody.childNodes].map((node) => this.document.importNode(node, true)));
+    restoreAttributes(this.document.body, page.document.bodyAttributes || {});
+    const selector = page.layout.pageTarget || this.defaultTarget;
+    if (!this.document.querySelector(selector)) {
+      throw new SdspaLifecycleError(`Different-layout SDSPA response does not contain page target '${selector}'.`, { code: 'SDSPA_DOCUMENT_PAGE_TARGET_NOT_FOUND', navigationId: page.navigationId, phase: 'committing' });
+    }
+    this._commitRegions(page);
+  }
+
+  _commitRegions(page) {
+    for (const region of page.regions || []) {
+      if (region.html == null) continue;
+      const target = this.document.querySelector(region.selector);
+      if (!target) continue;
+      const fragment = parseFragment(region.html, this.document);
+      if (region.morph !== false) morphChildren(target, fragment);
+      else target.replaceChildren(fragment);
+      target.dataset.rnOwner = region.owner || 'sdspa:region';
+    }
+  }
+}
+
+function layoutCompatible(left, right) {
+  if (!left || !right) return false;
+  if (String(left.key) !== String(right.key)) return false;
+  if (String(left.target || '') !== String(right.target || '')) return false;
+  if (String(left.pageTarget || '') !== String(right.pageTarget || '')) return false;
+  if (left.build && right.build && String(left.build) !== String(right.build)) return false;
+  if (left.importMap && right.importMap && String(left.importMap) !== String(right.importMap)) return false;
+  return true;
+}
+
+function morphChildren(target, fragment) {
+  const nextChildren = [...fragment.childNodes];
+  const currentChildren = [...target.childNodes];
+  const keyed = new Map(currentChildren.map((node) => [nodeKey(node), node]).filter(([key]) => key));
+  const used = new Set();
+  let cursor = target.firstChild;
+  for (const next of nextChildren) {
+    const key = nodeKey(next);
+    let current = key ? keyed.get(key) : cursor;
+    if (current && used.has(current)) current = null;
+    if (current && compatibleNode(current, next)) {
+      patchNode(current, next);
+      used.add(current);
+      if (current !== cursor) target.insertBefore(current, cursor);
+      cursor = current.nextSibling;
+    } else {
+      const clone = target.ownerDocument.importNode(next, true);
+      target.insertBefore(clone, cursor);
+      used.add(clone);
+      cursor = clone.nextSibling;
+    }
+  }
+  for (const node of [...target.childNodes]) if (!used.has(node) && !node.matches?.('[data-rn-persist]')) node.remove();
+}
+
+function patchNode(current, next) {
+  if (current.nodeType === Node.TEXT_NODE || current.nodeType === Node.COMMENT_NODE) {
+    if (current.nodeValue !== next.nodeValue) current.nodeValue = next.nodeValue;
+    return;
+  }
+  if (current.nodeType !== Node.ELEMENT_NODE) return;
+  if (current.matches('[data-rn-persist]')) return;
+  const formState = captureControl(current);
+  applyAttributes(current, next, { preserve: ['data-rn-owner'] });
+  const fragment = current.ownerDocument.createDocumentFragment();
+  for (const child of [...next.childNodes]) fragment.append(current.ownerDocument.importNode(child, true));
+  morphChildren(current, fragment);
+  restoreControl(current, formState);
+}
+
+function compatibleNode(left, right) {
+  return left.nodeType === right.nodeType && (left.nodeType !== Node.ELEMENT_NODE || left.tagName === right.tagName);
+}
+function nodeKey(node) {
+  if (node.nodeType !== Node.ELEMENT_NODE) return null;
+  return node.getAttribute('data-rn-key') || node.id || node.getAttribute('data-key') || null;
+}
+function captureControl(node) {
+  if (!node.matches?.('input,textarea,select')) return null;
+  return { value: node.value, checked: node.checked, selectedIndex: node.selectedIndex, selectionStart: node.selectionStart, selectionEnd: node.selectionEnd, active: node === document.activeElement };
+}
+function restoreControl(node, state) {
+  if (!state) return;
+  if (state.active || node.dataset.rnPreserveValue === 'true') {
+    node.value = state.value;
+    if ('checked' in node) node.checked = state.checked;
+    if ('selectedIndex' in node) node.selectedIndex = state.selectedIndex;
+    try { if (state.active && state.selectionStart != null) node.setSelectionRange(state.selectionStart, state.selectionEnd); } catch {}
+  }
+}
+function preservePersistent(currentRoot, nextRoot) {
+  const persistent = currentRoot.querySelectorAll?.('[data-rn-persist]') || [];
+  for (const node of persistent) {
+    const key = node.getAttribute('data-rn-persist') || node.id;
+    if (!key) continue;
+    const selector = `[data-rn-persist="${escapeSelector(key)}"]${node.id ? `,#${escapeSelector(node.id)}` : ''}`;
+    const placeholder = nextRoot.querySelector?.(selector);
+    if (placeholder) placeholder.replaceWith(node);
+  }
+}
+function restoreAttributes(target, values) {
+  for (const attribute of [...target.attributes]) if (!attribute.name.startsWith('data-rn-sdspa')) target.removeAttribute(attribute.name);
+  for (const [key, value] of Object.entries(values || {})) if (!/^on/i.test(key)) target.setAttribute(key, value);
+}
+function escapeSelector(value) { return globalThis.CSS?.escape ? CSS.escape(value) : String(value).replace(/[^A-Za-z0-9_-]/g, '\\$&'); }
+
+export { layoutCompatible };
+export default DomCommitter;
+
+
+================================================
+FILE PATH: ./dom/FocusScrollManager.js
+================================================
+
+import { elementPath } from '../support/dom.js';
+
+export class FocusScrollManager {
+  constructor(options = {}) {
+    this.document = options.document || document;
+    this.window = options.window || window;
+    this.announcer = null;
+  }
+
+  capture(page) {
+    const target = this.document.querySelector(page?.layout?.pageTarget || '#app');
+    const active = this.document.activeElement;
+    return {
+      x: this.window.scrollX,
+      y: this.window.scrollY,
+      focus: active && active !== this.document.body ? elementPath(active, target || this.document) : null,
+      focusKey: active?.getAttribute?.('data-rn-focus-key') || active?.id || active?.getAttribute?.('name') || null,
+      form: captureFormState(target),
+    };
+  }
+
+  restoreFormState(state, page) {
+    if (!state?.form) return;
+    const target = this.document.querySelector(page.layout.pageTarget || '#app');
+    for (const entry of state.form) {
+      const node = target?.querySelector(entry.selector);
+      if (!node || node.dataset.rnResetOnNavigate === 'true') continue;
+      if ('value' in entry) node.value = entry.value;
+      if ('checked' in entry) node.checked = entry.checked;
+      if ('selectedIndex' in entry) node.selectedIndex = entry.selectedIndex;
+    }
+  }
+
+  async afterCommit(page, options = {}) {
+    const saved = options.saved || null;
+    const popstate = options.popstate === true;
+    if (page.focus?.restore !== false && saved?.focus) {
+      const target = this.document.querySelector(page.layout.pageTarget || '#app');
+      const candidate = safeQuery(target, saved.focus) || findByKey(target, saved.focusKey);
+      if (candidate) focusWithoutScroll(candidate);
+    }
+    if (page.focus?.target) focusWithoutScroll(this.document.querySelector(page.focus.target));
+    else if (page.focus?.autofocus !== false) focusWithoutScroll(this.document.querySelector(`${page.layout.pageTarget || '#app'} [autofocus]`));
+
+    if (popstate && page.scroll?.restore !== false && saved) this.window.scrollTo(saved.x || 0, saved.y || 0);
+    else if (location.hash && page.scroll?.anchor !== false) this.document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView?.();
+    else if (page.scroll?.preserve !== false && options.preserve?.x != null) this.window.scrollTo(options.preserve.x, options.preserve.y);
+    else if (page.scroll?.topOnNavigate !== false) this.window.scrollTo(0, 0);
+
+    if (page.focus?.announce !== false) this.announce(page.title || this.document.title || 'Page loaded');
+  }
+
+  announce(text) {
+    if (!this.announcer) {
+      const node = this.document.createElement('div');
+      node.id = 'rn-sdspa-announcer';
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+      node.dataset.rnPersist = 'sdspa-announcer';
+      Object.assign(node.style, { position: 'absolute', width: '1px', height: '1px', padding: '0', margin: '-1px', overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: '0' });
+      this.document.body.append(node);
+      this.announcer = node;
+    }
+    this.announcer.textContent = '';
+    requestAnimationFrame(() => { this.announcer.textContent = String(text || 'Page loaded'); });
+  }
+}
+
+function captureFormState(root) {
+  if (!root) return [];
+  const output = [];
+  for (const node of root.querySelectorAll('input[name],textarea[name],select[name],[data-rn-form-key]')) {
+    const key = node.getAttribute('data-rn-form-key') || node.getAttribute('name') || node.id;
+    if (!key || node.type === 'password' || node.dataset.rnPersistValue === 'false') continue;
+    const selector = node.id ? `#${escapeValue(node.id)}` : `[name="${escapeValue(key)}"]`;
+    output.push({ selector, value: node.value, checked: node.checked, selectedIndex: node.selectedIndex });
+  }
+  return output;
+}
+function safeQuery(root, selector) { try { return root?.querySelector(selector) || null; } catch { return null; } }
+function findByKey(root, key) { if (!root || !key) return null; return safeQuery(root, `#${escapeValue(key)},[data-rn-focus-key="${escapeValue(key)}"],[name="${escapeValue(key)}"]`); }
+function focusWithoutScroll(node) { try { node?.focus?.({ preventScroll: true }); } catch { try { node?.focus?.(); } catch {} } }
+function escapeValue(value) { return globalThis.CSS?.escape ? CSS.escape(String(value)) : String(value).replace(/[^A-Za-z0-9_-]/g, '\\$&'); }
+
+export default FocusScrollManager;
+
+
+================================================
+FILE PATH: ./assets/AssetRuntime.js
+================================================
+
+import { SdspaAssetError } from '../support/errors.js';
+import { retry, withTimeout } from '../support/async.js';
+import { sameOriginUrl } from '../support/dom.js';
+import { RawNodeAssetBridge } from './RawNodeAssetBridge.js';
+
+export class AssetRuntime {
+  constructor(options = {}) {
+    this.document = options.document || document;
+    this.bridge = options.bridge || new RawNodeAssetBridge(null);
+    this.records = new Map();
+    this.moduleCache = new Map();
+    this.current = new Set();
+    this.sequence = 0;
+    this.metrics = { created: 0, reused: 0, removed: 0, failures: 0, imports: 0 };
+    this._seed();
+  }
+
+  static async create(options = {}) {
+    const bridge = options.bridge || await RawNodeAssetBridge.discover();
+    return new AssetRuntime({ ...options, bridge });
+  }
+
+  begin(page) {
+    const desired = new Map((page.assets || []).map((asset) => [keyOf(asset), asset]));
+    return {
+      id: `asset-tx-${++this.sequence}`,
+      page,
+      desired,
+      previous: new Set(this.current),
+      staged: new Set(),
+      acquired: new Set(),
+      released: new Set(),
+      modules: new Map(),
+      committed: false,
+      finalized: false,
+      rolledBack: false,
+    };
+  }
+
+  async prepare(transaction, options = {}) {
+    const ordered = topological([...transaction.desired.values()]);
+    for (const asset of ordered) {
+      if (asset.phase !== 'before-commit' && asset.critical !== true) continue;
+      try {
+        const record = await this.ensure(asset, { transaction, signal: options.signal });
+        transaction.staged.add(record.key);
+        if (asset.type === 'module' && record.module) transaction.modules.set(asset.id, record.module);
+      } catch (error) {
+        this.metrics.failures++;
+        if (asset.required !== false) throw new SdspaAssetError(`Required SDSPA asset '${asset.id}' failed to prepare.`, {
+          cause: error,
+          code: 'SDSPA_REQUIRED_ASSET_FAILED',
+          navigationId: transaction.page.navigationId,
+          details: { asset: asset.id, url: asset.url },
+        });
+      }
+    }
+    return transaction;
+  }
+
+  async ensure(asset, context = {}) {
+    const key = keyOf(asset);
+    const current = this.records.get(key);
+    if (current) {
+      this.metrics.reused++;
+      await current.ready;
+      return current;
+    }
+    const record = {
+      key,
+      asset,
+      node: null,
+      module: null,
+      refs: 0,
+      createdByRuntime: true,
+      status: 'preparing',
+      ready: null,
+      error: null,
+      originalMedia: null,
+    };
+    this.records.set(key, record);
+    this.metrics.created++;
+    record.ready = this._load(record, context).then(() => { record.status = 'ready'; return record; }).catch((error) => {
+      record.status = 'failed';
+      record.error = error;
+      this.records.delete(key);
+      record.node?.remove?.();
+      throw error;
+    });
+    return await record.ready;
+  }
+
+  async _load(record, context) {
+    const asset = record.asset;
+    const bridgeResult = await this.bridge.preload(asset, context);
+    if (bridgeResult?.module) record.module = bridgeResult.module;
+    if (asset.type === 'module') {
+      record.module = record.module || await this.importModule(asset.url || asset.specifier, { timeoutMs: asset.timeoutMs, signal: context.signal });
+      return;
+    }
+    if (asset.type === 'style') return await this._style(record, context);
+    if (asset.type === 'script') return await this._script(record, context);
+    if (asset.type === 'image' || asset.type === 'font' || asset.type === 'fetch' || asset.type === 'json' || asset.type === 'media') return await this._fetch(record, context);
+    if (['preload', 'module-preload', 'preconnect'].includes(asset.type)) return await this._link(record, context);
+  }
+
+  async _style(record, context) {
+    const { asset } = record;
+    if (asset.content != null) {
+      const node = this.document.createElement('style');
+      decorate(node, asset);
+      node.media = 'not all';
+      node.textContent = String(asset.content).replace(/<\/style/gi, '<\\/style');
+      this.document.head.append(node);
+      record.node = node;
+      record.originalMedia = asset.media || '';
+      return;
+    }
+    const existing = findExisting(this.document, asset);
+    if (existing) {
+      record.node = existing;
+      record.createdByRuntime = false;
+      record.originalMedia = existing.media || asset.media || '';
+      if (!existing.sheet) await waitNode(existing, asset.timeoutMs, context.signal);
+      return;
+    }
+    const node = this.document.createElement('link');
+    node.rel = 'stylesheet';
+    node.href = normalizeAssetUrl(asset.url);
+    node.media = 'not all';
+    record.originalMedia = asset.media || '';
+    decorate(node, asset);
+    record.node = node;
+    const ready = waitNode(node, asset.timeoutMs, context.signal);
+    this.document.head.append(node);
+    await ready;
+  }
+
+  async _script(record, context) {
+    const { asset } = record;
+    if (asset.content != null) {
+      if (asset.required !== false) throw new SdspaAssetError(`Inline executable asset '${asset.id}' is not allowed.`, { code: 'SDSPA_INLINE_SCRIPT_REJECTED' });
+      return;
+    }
+    const existing = findExisting(this.document, asset);
+    if (existing) { record.node = existing; record.createdByRuntime = false; return; }
+    const node = this.document.createElement('script');
+    node.src = normalizeAssetUrl(asset.url);
+    node.async = false;
+    decorate(node, asset);
+    record.node = node;
+    const ready = waitNode(node, asset.timeoutMs, context.signal);
+    this.document.head.append(node);
+    await ready;
+  }
+
+  async _link(record, context) {
+    const { asset } = record;
+    const node = this.document.createElement('link');
+    node.rel = asset.type === 'module-preload' ? 'modulepreload' : asset.type;
+    node.href = normalizeAssetUrl(asset.url);
+    if (asset.as) node.as = asset.as;
+    decorate(node, asset);
+    record.node = node;
+    this.document.head.append(node);
+    if (asset.type !== 'preconnect') await waitNode(node, asset.timeoutMs, context.signal, true);
+  }
+
+  async _fetch(record, context) {
+    const { asset } = record;
+    if (!asset.url) return;
+    await retry(async () => {
+      const response = await withTimeout(fetch(normalizeAssetUrl(asset.url), {
+        method: 'GET', credentials: 'same-origin', cache: 'force-cache', signal: context.signal,
+      }), asset.timeoutMs, { code: 'SDSPA_ASSET_FETCH_TIMEOUT' });
+      if (!response.ok) throw new Error(`Asset fetch failed with HTTP ${response.status}.`);
+      if (asset.type === 'json') await response.json();
+    }, { retries: asset.retries || 0, signal: context.signal });
+  }
+
+  async importModule(specifier, options = {}) {
+    const key = normalizeModuleSpecifier(specifier);
+    if (this.moduleCache.has(key)) return await this.moduleCache.get(key);
+    const operation = (async () => {
+      const bridged = await this.bridge.importModule(key, options);
+      if (bridged) return bridged;
+      this.metrics.imports++;
+      return await import(key);
+    })();
+    this.moduleCache.set(key, operation);
+    try { return await withTimeout(operation, options.timeoutMs || 15_000, { code: 'SDSPA_MODULE_IMPORT_TIMEOUT' }); }
+    catch (error) { this.moduleCache.delete(key); throw error; }
+  }
+
+  commit(transaction) {
+    if (transaction.committed) return transaction;
+    for (const [key, asset] of transaction.desired) {
+      const record = this.records.get(key);
+      if (!record) continue;
+      record.refs++;
+      transaction.acquired.add(key);
+      if (record.node && asset.type === 'style') record.node.media = record.originalMedia || 'all';
+    }
+    for (const key of transaction.previous) {
+      if (transaction.desired.has(key)) continue;
+      const record = this.records.get(key);
+      if (!record) continue;
+      record.refs = Math.max(0, record.refs - 1);
+      transaction.released.add(key);
+    }
+    this.current = new Set(transaction.desired.keys());
+    transaction.committed = true;
+    return transaction;
+  }
+
+  async prepareDeferred(transaction, options = {}) {
+    for (const asset of transaction.desired.values()) {
+      if (asset.phase === 'before-commit' || asset.critical === true) continue;
+      try { await this.ensure(asset, { transaction, signal: options.signal }); }
+      catch (error) {
+        if (asset.required !== false) throw error;
+      }
+    }
+  }
+
+  finalize(transaction) {
+    if (!transaction.committed || transaction.finalized) return transaction;
+    for (const key of transaction.released) this._collect(key);
+    transaction.finalized = true;
+    return transaction;
+  }
+
+  rollback(transaction) {
+    if (transaction.rolledBack) return;
+    if (transaction.committed) {
+      for (const key of transaction.acquired) {
+        const record = this.records.get(key);
+        if (record) record.refs = Math.max(0, record.refs - 1);
+      }
+      for (const key of transaction.released) {
+        const record = this.records.get(key);
+        if (record) record.refs++;
+      }
+      this.current = new Set(transaction.previous);
+    }
+    for (const key of transaction.staged) {
+      if (transaction.previous.has(key)) continue;
+      const record = this.records.get(key);
+      if (record?.refs === 0 && record.createdByRuntime) {
+        record.node?.remove?.();
+        this.records.delete(key);
+      }
+    }
+    transaction.rolledBack = true;
+  }
+
+  _collect(key) {
+    const record = this.records.get(key);
+    if (!record || record.refs > 0 || record.asset.unload === 'never' || record.asset.scope === 'application') return;
+    if (record.createdByRuntime) record.node?.remove?.();
+    this.records.delete(key);
+    this.metrics.removed++;
+  }
+
+  _seed() {
+    for (const node of this.document.querySelectorAll('[data-rn-asset]')) {
+      const asset = {
+        id: node.dataset.rnAsset,
+        fingerprint: node.dataset.rnAssetFingerprint || node.dataset.rnAsset,
+        scope: node.dataset.rnAssetScope || 'application',
+        type: node.tagName === 'LINK' && node.rel === 'stylesheet' ? 'style' : node.tagName === 'STYLE' ? 'style' : node.tagName === 'SCRIPT' ? 'module' : 'preload',
+        url: node.href || node.src || null,
+        unload: 'never',
+      };
+      const key = keyOf(asset);
+      this.records.set(key, { key, asset, node, module: null, refs: 1, createdByRuntime: false, status: 'ready', ready: Promise.resolve(), error: null, originalMedia: node.media || '' });
+      this.current.add(key);
+    }
+  }
+
+  snapshot() {
+    return {
+      current: [...this.current],
+      records: [...this.records.values()].map((record) => ({ key: record.key, id: record.asset.id, type: record.asset.type, refs: record.refs, status: record.status, createdByRuntime: record.createdByRuntime })),
+      modules: [...this.moduleCache.keys()],
+      bridge: this.bridge.snapshot(),
+      metrics: { ...this.metrics },
+    };
+  }
+}
+
+function keyOf(asset) { return `${asset.id || asset.url}:${asset.fingerprint || asset.url || asset.content || ''}`; }
+function normalizeAssetUrl(value) {
+  if (!value) return value;
+  const same = sameOriginUrl(value);
+  return same ? same.href : String(value);
+}
+function normalizeModuleSpecifier(value) {
+  const specifier = String(value || '');
+  if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(specifier)) {
+    const same = sameOriginUrl(specifier);
+    if (!same) throw new SdspaAssetError(`Cross-origin module '${specifier}' was rejected.`, { code: 'SDSPA_MODULE_CROSS_ORIGIN' });
+    return same.href;
+  }
+  return specifier;
+}
+function decorate(node, asset) {
+  node.dataset.rnAsset = asset.id;
+  node.dataset.rnAssetFingerprint = asset.fingerprint || asset.id;
+  node.dataset.rnAssetScope = asset.scope || 'page';
+  if (asset.integrity) node.integrity = asset.integrity;
+  if (asset.crossorigin) node.crossOrigin = asset.crossorigin;
+  if (asset.referrerpolicy) node.referrerPolicy = asset.referrerpolicy;
+  if (asset.nonce) node.nonce = asset.nonce;
+  if (asset.fetchpriority) node.fetchPriority = asset.fetchpriority;
+  for (const [key, value] of Object.entries(asset.attributes || {})) if (!/^on/i.test(key)) node.setAttribute(key, value);
+}
+function findExisting(documentNode, asset) {
+  const escapedId = globalThis.CSS?.escape ? CSS.escape(asset.id) : String(asset.id).replace(/"/g, '\\"');
+  return documentNode.querySelector(`[data-rn-asset="${escapedId}"]`)
+    || (asset.url ? [...documentNode.querySelectorAll('link[href],script[src]')].find((node) => new URL(node.href || node.src, location.href).href === new URL(asset.url, location.href).href) : null);
+}
+function waitNode(node, timeoutMs, signal, optional = false) {
+  if (node.tagName === 'LINK' && node.rel === 'stylesheet' && node.sheet) return Promise.resolve();
+  return withTimeout(new Promise((resolve, reject) => {
+    const cleanup = () => { node.removeEventListener('load', onLoad); node.removeEventListener('error', onError); signal?.removeEventListener('abort', onAbort); };
+    const onLoad = () => { cleanup(); resolve(); };
+    const onError = () => { cleanup(); optional ? resolve() : reject(new Error(`Unable to load '${node.href || node.src}'.`)); };
+    const onAbort = () => { cleanup(); reject(signal.reason || new DOMException('Aborted', 'AbortError')); };
+    node.addEventListener('load', onLoad, { once: true });
+    node.addEventListener('error', onError, { once: true });
+    signal?.addEventListener('abort', onAbort, { once: true });
+  }), timeoutMs || 15_000, { code: 'SDSPA_ASSET_LOAD_TIMEOUT' });
+}
+function topological(values) {
+  const byId = new Map(values.map((asset) => [asset.id, asset]));
+  const output = [];
+  const permanent = new Set();
+  const temporary = new Set();
+  const visit = (asset) => {
+    if (permanent.has(asset.id)) return;
+    if (temporary.has(asset.id)) throw new SdspaAssetError(`Circular asset dependency at '${asset.id}'.`, { code: 'SDSPA_ASSET_DEPENDENCY_CYCLE' });
+    temporary.add(asset.id);
+    for (const dependency of asset.dependencies || []) {
+      const candidate = byId.get(dependency);
+      if (!candidate) throw new SdspaAssetError(`Missing asset dependency '${dependency}'.`, { code: 'SDSPA_ASSET_DEPENDENCY_MISSING' });
+      visit(candidate);
+    }
+    temporary.delete(asset.id);
+    permanent.add(asset.id);
+    output.push(asset);
+  };
+  for (const asset of values) visit(asset);
+  return output;
+}
+
+export default AssetRuntime;
+
+
+================================================
+FILE PATH: ./assets/RawNodeAssetBridge.js
+================================================
+
+export class RawNodeAssetBridge {
+  constructor(runtime = null) {
+    this.runtime = runtime;
+    this.available = Boolean(runtime);
+  }
+
+  static async discover() {
+    try {
+      const module = await import('#assets');
+      const runtime = module.assets || module.default || module.AssetRuntime?.instance || module;
+      return new RawNodeAssetBridge(runtime);
+    } catch { return new RawNodeAssetBridge(null); }
+  }
+
+  async preload(asset, context = {}) {
+    if (!this.runtime) return null;
+    const fn = this.runtime.preload || this.runtime.load || this.runtime.ensure;
+    if (typeof fn !== 'function') return null;
+    try { return await fn.call(this.runtime, asset, context); }
+    catch { return null; }
+  }
+
+  async importModule(specifier, context = {}) {
+    if (!this.runtime) return null;
+    const fn = this.runtime.importModule || this.runtime.module || this.runtime.import;
+    if (typeof fn !== 'function') return null;
+    try { return await fn.call(this.runtime, specifier, context); }
+    catch { return null; }
+  }
+
+  snapshot() {
+    try { return this.runtime?.snapshot?.() || this.runtime?.status?.() || { available: this.available }; }
+    catch { return { available: this.available }; }
+  }
+}
+export default RawNodeAssetBridge;
+
+
+================================================
+FILE PATH: ./assets/index.js
+================================================
+
+export * from './RawNodeAssetBridge.js';
+export * from './AssetRuntime.js';
+
+
+================================================
+FILE PATH: ./SdspaClient.js
+================================================
+
+'use strict';
+
+// Canonical compatibility entrypoint. The implementation lives in client/ so
+// there can never be two independent navigation engines.
+export { SdspaClient, SdspaClient as default } from './client/SdspaClient.js';
+
+
+================================================
+FILE PATH: ./client/PrefetchManager.js
+================================================
+
+import { cancelIdle, idle } from '../support/async.js';
+
+export class PrefetchManager {
+  constructor(options = {}) {
+    this.enabled = options.enabled !== false;
+    this.delayMs = Math.max(0, Number(options.intentDelayMs || 65));
+    this.maxConcurrent = Math.max(1, Number(options.maxConcurrent || 2));
+    this.respectDataSaver = options.dataSaver !== false;
+    this.prefetch = options.prefetch;
+    this.pending = new Map();
+    this.queue = [];
+    this.active = 0;
+  }
+
+  allowed() {
+    if (!this.enabled || typeof this.prefetch !== 'function') return false;
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (this.respectDataSaver && connection?.saveData) return false;
+    if (connection?.effectiveType && ['slow-2g', '2g'].includes(connection.effectiveType)) return false;
+    return true;
+  }
+
+  schedule(url, options = {}) {
+    if (!this.allowed()) return null;
+    const key = new URL(url, location.href).href;
+    if (this.pending.has(key)) return this.pending.get(key).promise;
+    let timer;
+    let idleHandle;
+    let resolve;
+    let reject;
+    const promise = new Promise((ok, fail) => { resolve = ok; reject = fail; });
+    const record = { key, url: key, options, promise, resolve, reject, cancelled: false, start: () => {
+      if (record.cancelled) return resolve(null);
+      this.queue.push(record);
+      this._drain();
+    } };
+    timer = setTimeout(() => { idleHandle = idle(record.start, 500); }, Number(options.delayMs ?? this.delayMs));
+    record.cancel = () => { record.cancelled = true; clearTimeout(timer); if (idleHandle) cancelIdle(idleHandle); this.pending.delete(key); resolve(null); };
+    this.pending.set(key, record);
+    return promise;
+  }
+
+  cancel(url) { const key = new URL(url, location.href).href; this.pending.get(key)?.cancel?.(); }
+  clear() { for (const record of this.pending.values()) record.cancel?.(); this.pending.clear(); this.queue.length = 0; }
+
+  async _drain() {
+    while (this.active < this.maxConcurrent && this.queue.length) {
+      const record = this.queue.shift();
+      if (record.cancelled) continue;
+      this.active++;
+      Promise.resolve(this.prefetch(record.url, record.options)).then(record.resolve, record.reject).finally(() => {
+        this.active--;
+        this.pending.delete(record.key);
+        this._drain();
+      });
+    }
+  }
+}
+export default PrefetchManager;
+
+
+================================================
+FILE PATH: ./client/PageCache.js
+================================================
+
+export class PageCache {
+  constructor(options = {}) {
+    this.enabled = options.enabled !== false;
+    this.maxEntries = Math.max(1, Number(options.maxEntries || 32));
+    this.maxBytes = Math.max(1_024, Number(options.maxBytes || 8 * 1024 * 1024));
+    this.defaultTtlMs = Math.max(0, Number(options.ttlMs || 30_000));
+    this.entries = new Map();
+    this.bytes = 0;
+    this.metrics = { hits: 0, misses: 0, stale: 0, evictions: 0, writes: 0 };
+  }
+
+  key(url, options = {}) {
+    const normalized = new URL(String(url), location.href);
+    normalized.hash = '';
+    return `${String(options.method || 'GET').toUpperCase()}:${normalized.href}:${options.variant || ''}`;
+  }
+
+  get(url, options = {}) {
+    if (!this.enabled) return null;
+    const key = options.key || this.key(url, options);
+    const entry = this.entries.get(key);
+    if (!entry) { this.metrics.misses++; return null; }
+    if (entry.expiresAt > 0 && entry.expiresAt <= Date.now()) {
+      this.delete(key);
+      this.metrics.stale++;
+      return null;
+    }
+    this.entries.delete(key);
+    entry.lastAccessedAt = Date.now();
+    this.entries.set(key, entry);
+    this.metrics.hits++;
+    return entry.value;
+  }
+
+  set(url, value, options = {}) {
+    if (!this.enabled || options.enabled === false) return false;
+    const key = options.key || this.key(url, options);
+    const bytes = byteLength(value);
+    if (bytes > this.maxBytes) return false;
+    this.delete(key);
+    const ttlMs = Math.max(0, Number(options.ttlMs ?? value?.cache?.ttlMs ?? this.defaultTtlMs));
+    this.entries.set(key, { key, value, bytes, createdAt: Date.now(), lastAccessedAt: Date.now(), expiresAt: ttlMs > 0 ? Date.now() + ttlMs : 0, tags: new Set(options.tags || value?.cache?.tags || []) });
+    this.bytes += bytes;
+    this.metrics.writes++;
+    this._trim();
+    return true;
+  }
+
+  has(url, options = {}) { return Boolean(this.get(url, options)); }
+  delete(urlOrKey, options = {}) {
+    const key = String(urlOrKey).includes(':') && this.entries.has(urlOrKey) ? urlOrKey : this.key(urlOrKey, options);
+    const entry = this.entries.get(key);
+    if (!entry) return false;
+    this.entries.delete(key);
+    this.bytes -= entry.bytes;
+    return true;
+  }
+  invalidateTag(tag) {
+    let count = 0;
+    for (const [key, entry] of this.entries) if (entry.tags.has(tag)) { this.delete(key); count++; }
+    return count;
+  }
+  clear() { const count = this.entries.size; this.entries.clear(); this.bytes = 0; return count; }
+  snapshot() { return { enabled: this.enabled, size: this.entries.size, entries: this.entries.size, bytes: this.bytes, maxEntries: this.maxEntries, maxBytes: this.maxBytes, keys: [...this.entries.keys()], metrics: { ...this.metrics } }; }
+
+  _trim() {
+    while (this.entries.size > this.maxEntries || this.bytes > this.maxBytes) {
+      const oldest = this.entries.keys().next().value;
+      if (!oldest) break;
+      this.delete(oldest);
+      this.metrics.evictions++;
+    }
+  }
+}
+function byteLength(value) { try { return new Blob([JSON.stringify(value)]).size; } catch { return Number.POSITIVE_INFINITY; } }
+export default PageCache;
+
+
+================================================
+FILE PATH: ./client/HistoryState.js
+================================================
+
+export class HistoryState {
+  constructor(options = {}) {
+    this.history = options.history || history;
+    this.namespace = options.namespace || '__rawnodeSdspa';
+  }
+
+  read(state = this.history.state) { return state?.[this.namespace] || null; }
+  replace(page, uiState = {}, extra = {}) {
+    const state = this._state(page, uiState, extra);
+    this.history.replaceState({ ...(this.history.state || {}), [this.namespace]: state }, '', page.url || location.href);
+    return state;
+  }
+  push(page, uiState = {}, extra = {}) {
+    const state = this._state(page, uiState, extra);
+    this.history.pushState({ [this.namespace]: state }, '', page.url || location.href);
+    return state;
+  }
+  saveCurrent(uiState = {}) {
+    const current = this.read();
+    if (!current) return null;
+    const next = { ...current, ui: uiState, savedAt: Date.now() };
+    this.history.replaceState({ ...(this.history.state || {}), [this.namespace]: next }, '', location.href);
+    return next;
+  }
+  _state(page, ui, extra) {
+    return {
+      version: 1,
+      id: page.id,
+      url: page.url || location.href,
+      layout: { key: page.layout.key, build: page.layout.build, importMap: page.layout.importMap, target: page.layout.target, pageTarget: page.layout.pageTarget },
+      title: page.title,
+      fingerprint: page.fingerprint || null,
+      ui,
+      createdAt: Date.now(),
+      ...extra,
+    };
+  }
+}
+export default HistoryState;
+
+
+================================================
+FILE PATH: ./client/index.js
+================================================
+
+export * from './NavigationStateMachine.js';
+export * from './PageCache.js';
+export * from './HistoryState.js';
+export * from './PrefetchManager.js';
+export * from './SdspaClient.js';
+
+
+================================================
+FILE PATH: ./client/NavigationStateMachine.js
+================================================
+
+import { SdspaLifecycleError } from '../support/errors.js';
+
+const TRANSITIONS = Object.freeze({
+  idle: ['intercepted'],
+  intercepted: ['fetching', 'cancelled', 'failed'],
+  fetching: ['validated', 'cancelled', 'failed'],
+  validated: ['preparing', 'cancelled', 'failed'],
+  preparing: ['leaving', 'cancelled', 'failed'],
+  leaving: ['committing', 'cancelled', 'failed'],
+  committing: ['activating', 'failed'],
+  activating: ['ready', 'failed'],
+  ready: ['idle', 'intercepted'],
+  failed: ['idle', 'intercepted'],
+  cancelled: ['idle', 'intercepted'],
+});
+
+export class NavigationStateMachine {
+  constructor(options = {}) {
+    this.state = 'idle';
+    this.current = null;
+    this.sequence = 0;
+    this.history = [];
+    this.limit = Math.max(10, Number(options.historyLimit || 200));
+    this.onTransition = options.onTransition || null;
+  }
+
+  begin(metadata = {}) {
+    if (!['idle', 'ready', 'failed', 'cancelled'].includes(this.state)) this.cancel('superseded');
+    const navigation = {
+      id: metadata.id || `navigation-${Date.now()}-${++this.sequence}`,
+      state: 'intercepted',
+      startedAt: performance.now(),
+      finishedAt: null,
+      metadata: { ...metadata },
+      timeline: [],
+    };
+    this.current = navigation;
+    this.state = 'intercepted';
+    this._record(navigation, 'intercepted');
+    return navigation;
+  }
+
+  transition(next, data = {}) {
+    if (!this.current) throw new SdspaLifecycleError(`Cannot transition SDSPA navigation to '${next}' without an active navigation.`, { code: 'SDSPA_NAVIGATION_NOT_ACTIVE' });
+    if (!TRANSITIONS[this.state]?.includes(next)) {
+      throw new SdspaLifecycleError(`Invalid SDSPA navigation transition '${this.state}' -> '${next}'.`, {
+        code: 'SDSPA_NAVIGATION_TRANSITION_INVALID',
+        navigationId: this.current.id,
+        details: { from: this.state, to: next },
+      });
+    }
+    this.state = next;
+    this.current.state = next;
+    this._record(this.current, next, data);
+    if (['ready', 'failed', 'cancelled'].includes(next)) {
+      this.current.finishedAt = performance.now();
+      this.current.durationMs = this.current.finishedAt - this.current.startedAt;
+    }
+    return this.current;
+  }
+
+  ready(data = {}) { return this.transition('ready', data); }
+  fail(error) { return this.transition('failed', { error: serializeError(error) }); }
+  cancel(reason = 'cancelled') {
+    if (!this.current || ['ready', 'failed', 'cancelled', 'idle'].includes(this.state)) return this.current;
+    return this.transition('cancelled', { reason });
+  }
+  reset() {
+    if (!['ready', 'failed', 'cancelled', 'idle'].includes(this.state)) throw new SdspaLifecycleError('Cannot reset an active SDSPA navigation.', { code: 'SDSPA_NAVIGATION_RESET_INVALID' });
+    this.state = 'idle';
+    this.current = null;
+  }
+  assert(navigation) {
+    if (!navigation || this.current?.id !== navigation.id) {
+      const error = new Error('SDSPA navigation was superseded.');
+      error.name = 'AbortError';
+      error.code = 'SDSPA_NAVIGATION_SUPERSEDED';
+      throw error;
+    }
+  }
+  snapshot() { return { state: this.state, current: this.current ? cloneNavigation(this.current) : null, history: this.history.map(cloneNavigation) }; }
+
+  _record(navigation, state, data = {}) {
+    const item = { state, at: performance.now(), offsetMs: performance.now() - navigation.startedAt, data: { ...data } };
+    navigation.timeline.push(item);
+    this.onTransition?.(state, navigation, data);
+    if (['ready', 'failed', 'cancelled'].includes(state)) {
+      this.history.push(navigation);
+      while (this.history.length > this.limit) this.history.shift();
+    }
+  }
+}
+function serializeError(error) { return { name: error?.name || 'Error', code: error?.code || null, message: error?.message || String(error) }; }
+function cloneNavigation(value) { return { ...value, metadata: { ...value.metadata }, timeline: value.timeline.map((entry) => ({ ...entry, data: { ...entry.data } })) }; }
+export default NavigationStateMachine;
+
+
+================================================
+FILE PATH: ./client/SdspaClient.js
+================================================
+
+import { AssetRuntime } from '../assets/AssetRuntime.js';
+import { DomCommitter } from '../dom/DomCommitter.js';
+import { FocusScrollManager } from '../dom/FocusScrollManager.js';
+import { HeadManager } from '../dom/HeadManager.js';
+import { IntegrationManager } from '../integrations/IntegrationManager.js';
+import { ResponseParser } from '../protocol/ResponseParser.js';
+import { EventBus } from '../support/EventBus.js';
+import { SdspaNavigationCancelled, SdspaProtocolError } from '../support/errors.js';
+import { shouldInterceptAnchor, shouldInterceptForm } from '../support/dom.js';
+import { HistoryState } from './HistoryState.js';
+import { NavigationStateMachine } from './NavigationStateMachine.js';
+import { PageCache } from './PageCache.js';
+import { PrefetchManager } from './PrefetchManager.js';
+
+const VERSION = 3;
+const SINGLETON_KEY = '__RAWNODE_SDSPA__';
+
+export class SdspaClient {
+  constructor(options = {}) {
+    this.config = mergeConfig(defaultConfig(), globalThis.__RAWNODE_SDSPA_CONFIG__ || {}, options);
+    this.document = options.document || document;
+    this.window = options.window || window;
+    this.fetch = options.fetch || globalThis.fetch.bind(globalThis);
+    this.events = options.events || new EventBus({ namespace: 'sdspa', document: this.document });
+    this.parser = options.parser || new ResponseParser(this.config.security);
+    this.cache = options.cache || new PageCache(this.config.cache);
+    this.history = options.historyManager || new HistoryState({ history: this.window.history });
+    this.state = new NavigationStateMachine({ historyLimit: this.config.trace.historyLimit, onTransition: (phase, navigation, data) => this._onTransition(phase, navigation, data) });
+    this.assetRuntime = options.assetRuntime || null;
+    this.dom = options.dom || new DomCommitter({ document: this.document, target: this.config.target, layoutTarget: this.config.layoutTarget });
+    this.head = options.head || new HeadManager({ document: this.document });
+    this.focus = options.focus || new FocusScrollManager({ document: this.document, window: this.window });
+    this.integrations = options.integrations || null;
+    this.prefetchManager = null;
+    this.currentPage = null;
+    this.currentActivation = null;
+    this.started = false;
+    this.destroyed = false;
+    this.listeners = [];
+    this.activeNavigation = null;
+    this.commitLock = Promise.resolve();
+    this.traces = [];
+    this.metrics = {
+      initialActivations: 0, navigations: 0, ready: 0, cancelled: 0, failed: 0,
+      networkRequests: 0, cacheHits: 0, prefetches: 0, hardFallbacks: 0,
+    };
+  }
+
+  static async create(options = {}) {
+    const client = new SdspaClient(options);
+    client.assetRuntime = client.assetRuntime || await AssetRuntime.create({ document: client.document });
+    client.integrations = client.integrations || new IntegrationManager({ assetRuntime: client.assetRuntime, document: client.document });
+    client.prefetchManager = new PrefetchManager({ ...client.config.prefetch, prefetch: (url, prefetchOptions) => client.prefetchUrl(url, prefetchOptions) });
+    return client;
+  }
+
+  static instance() { return globalThis[SINGLETON_KEY]?.client || globalThis[SINGLETON_KEY] || null; }
+
+  async start() {
+    if (this.started) return this;
+    if (this.destroyed) throw new Error('Destroyed SDSPA client cannot be restarted.');
+    this._claimAuthority();
+    this._installListeners();
+    try {
+      await this._activateInitialPage();
+      this.started = true;
+      return this;
+    } catch (error) {
+      for (const remove of this.listeners.splice(0)) {
+        try { remove(); } catch {}
+      }
+      if (globalThis.__RAWNODE_NAVIGATION_OWNER__ === 'sdspa') delete globalThis.__RAWNODE_NAVIGATION_OWNER__;
+      globalThis.__RAWNODE_SDSPA_ACTIVE__ = false;
+      try { delete this.document.documentElement.dataset.rnNavigationOwner; } catch {}
+      throw error;
+    }
+  }
+
+  async destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    this.started = false;
+    this.activeNavigation?.controller?.abort?.('destroyed');
+    this.prefetchManager?.clear?.();
+    for (const remove of this.listeners.splice(0)) remove();
+    try { await this.integrations?.deactivate?.(this.currentActivation, { reason: 'destroyed', client: this }); } catch {}
+    this.currentActivation = null;
+    if (globalThis.__RAWNODE_NAVIGATION_OWNER__ === 'sdspa') delete globalThis.__RAWNODE_NAVIGATION_OWNER__;
+    globalThis.__RAWNODE_SDSPA_ACTIVE__ = false;
+    try { delete this.document.documentElement.dataset.rnNavigationOwner; } catch {}
+    this.events.emit('sdspa:stopped', { client: this });
+  }
+
+  async navigate(url, options = {}) {
+    if (!this.started) await this.start();
+    const target = new URL(String(url), this.window.location.href);
+    if (target.origin !== this.window.location.origin) {
+      this._hardNavigate(target.href);
+      return null;
+    }
+    if (target.href === this.window.location.href && !options.force && !options.form) return this.currentPage;
+    this.activeNavigation?.controller?.abort?.(new SdspaNavigationCancelled('Superseded by a newer navigation.'));
+    const controller = new AbortController();
+    const navigation = this.state.begin({
+      id: options.navigationId,
+      url: target.href,
+      method: String(options.method || 'GET').toUpperCase(),
+      popstate: options.popstate === true,
+      prefetch: false,
+    });
+    const operation = this._performNavigation(target, { ...options, controller, navigation, signal: controller.signal });
+    this.activeNavigation = { controller, navigation, promise: operation };
+    try { return await operation; }
+    finally { if (this.activeNavigation?.navigation.id === navigation.id) this.activeNavigation = null; }
+  }
+
+  async prefetch(url, options = {}) { return await this.prefetchUrl(url, options); }
+
+  async prefetchUrl(url, options = {}) {
+    const target = new URL(String(url), this.window.location.href);
+    if (target.origin !== this.window.location.origin) return null;
+    const cached = this.cache.get(target.href);
+    if (cached) return cached;
+    const controller = new AbortController();
+    try {
+      const page = await this._fetchPage(target, {
+        method: 'GET', signal: controller.signal, navigationId: `prefetch-${Date.now()}-${Math.random().toString(36).slice(2)}`, prefetch: true,
+      });
+      if (page.cache?.enabled !== false) this.cache.set(target.href, page, { ttlMs: page.cache.ttlMs });
+      this.metrics.prefetches++;
+      this.events.emit('sdspa:navigation:prefetched', { page, url: target.href, client: this });
+      return page;
+    } catch { return null; }
+  }
+
+  async prefetchPage(url, options = {}) { return await this.prefetchUrl(url, options); }
+  async prefetchResource(url, options = {}) { return await this.prefetchUrl(url, options); }
+  async reload(options = {}) { return await this.navigate(this.window.location.href, { ...options, force: true, replace: true }); }
+  back() { this.window.history.back(); return this; }
+  forward() { this.window.history.forward(); return this; }
+  async stop() { return await this.destroy(); }
+  clearCache() { return this.cache.clear(); }
+  on(name, listener, options) { return this.events.on(name, listener, options); }
+  snapshot() { return this.status(); }
+  trace() { return this.traces.slice(-this.config.trace.historyLimit).map((entry) => ({ ...entry, timeline: [...(entry.timeline || [])] })); }
+  get currentNavigation() { return this.activeNavigation?.navigation || null; }
+  get currentLayout() { return this.currentPage?.layout || null; }
+  get currentAssets() { return this.currentPage?.assets || []; }
+
+  status() {
+    return {
+      version: VERSION,
+      started: this.started,
+      destroyed: this.destroyed,
+      authority: globalThis.__RAWNODE_NAVIGATION_OWNER__,
+      currentPage: this.currentPage ? summaryPage(this.currentPage) : null,
+      state: this.state.snapshot(),
+      cache: this.cache.snapshot(),
+      assets: this.assetRuntime?.snapshot?.() || null,
+      integrations: this.integrations?.snapshot?.() || null,
+      metrics: { ...this.metrics },
+      listeners: this.listeners.length,
+      traces: this.traces.slice(-this.config.trace.historyLimit),
+    };
+  }
+
+  async _activateInitialPage() {
+    const page = this.parser.initial(this.document);
+    this.currentPage = page;
+    const transaction = this.assetRuntime.begin(page);
+    await this.assetRuntime.prepare(transaction);
+    const prepared = await this.integrations.prepare(page);
+    this.assetRuntime.commit(transaction);
+    try {
+      this.currentActivation = await this.integrations.activate(page, prepared, { client: this, initial: true, navigationId: page.navigationId, events: this.events });
+      await this.assetRuntime.prepareDeferred(transaction);
+      this.assetRuntime.finalize(transaction);
+    } catch (error) {
+      this.assetRuntime.rollback(transaction);
+      throw error;
+    }
+    const ui = this.focus.capture(page);
+    this.history.replace(page, ui, { initial: true });
+    this.metrics.initialActivations++;
+    this._emitReady(page, { initial: true, navigation: null });
+  }
+
+  async _performNavigation(target, options) {
+    const { navigation, signal } = options;
+    const trace = this._trace(navigation);
+    const previousPage = this.currentPage;
+    const previousActivation = this.currentActivation;
+    const previousUi = previousPage ? this.focus.capture(previousPage) : null;
+    let page = null;
+    let assetTransaction = null;
+    let preparedModules = null;
+    let domTransaction = null;
+    let headSnapshot = null;
+    let deactivated = false;
+    let activated = false;
+
+    try {
+      const allowed = await this.events.emitAsync('sdspa:navigation:before', { url: target.href, options, navigation, currentPage: previousPage, client: this }, { cancelable: true });
+      if (!allowed) throw new SdspaNavigationCancelled('SDSPA navigation was cancelled by a before hook.', { navigationId: navigation.id });
+      this.state.assert(navigation);
+      this.state.transition('fetching');
+      this.history.saveCurrent(previousUi || {});
+
+      const method = String(options.method || 'GET').toUpperCase();
+      const cached = method === 'GET' && !options.force ? this.cache.get(target.href) : null;
+      if (cached) { page = cached; this.metrics.cacheHits++; }
+      else {
+        page = await this._fetchPage(target, { ...options, method, signal, navigationId: navigation.id });
+        if (method === 'GET' && page.cache?.enabled !== false) this.cache.set(target.href, page, { ttlMs: page.cache.ttlMs, tags: page.cache.tags });
+      }
+      this.state.assert(navigation);
+      this.state.transition('validated', { pageId: page.id, componentOnly: page.componentOnly });
+      this.events.emit('sdspa:navigation:validated', { page, navigation, client: this });
+
+      this.state.transition('preparing');
+      assetTransaction = this.assetRuntime.begin(page);
+      [preparedModules] = await Promise.all([
+        this.integrations.prepare(page, { signal, client: this, navigationId: navigation.id }),
+        this.assetRuntime.prepare(assetTransaction, { signal }),
+      ]);
+      this.state.assert(navigation);
+      this.events.emit('sdspa:assets:prepared', { page, navigation, transaction: assetTransaction, client: this });
+
+      await this._serializeCommit(async () => {
+        this.state.assert(navigation);
+        this.state.transition('leaving');
+        await this.events.emitAsync('sdspa:page:leaving', { page: previousPage, nextPage: page, navigation, client: this });
+        if (previousActivation) {
+          await this.integrations.deactivate(previousActivation, { client: this, nextPage: page, navigationId: navigation.id, reason: 'navigation' });
+          deactivated = true;
+        }
+        this.currentActivation = null;
+
+        this.state.assert(navigation);
+        this.state.transition('committing');
+        headSnapshot = this.head.commit(page);
+        domTransaction = this.dom.commit(previousPage, page);
+        this.assetRuntime.commit(assetTransaction);
+        this.events.emit('sdspa:dom:committed', { page, previousPage, navigation, transaction: domTransaction, client: this });
+
+        this.state.transition('activating');
+        this.events.emit('sdspa:page:activating', { page, previousPage, navigation, client: this });
+        this.currentActivation = await this.integrations.activate(page, preparedModules, { client: this, previousPage, navigationId: navigation.id, events: this.events });
+        activated = true;
+        this.currentPage = page;
+        this._writeHistory(page, previousUi, options);
+        await this.focus.afterCommit(page, {
+          popstate: options.popstate === true,
+          saved: options.historyState?.ui || null,
+          preserve: page.scroll?.preserve !== false ? previousUi : null,
+        });
+        await this.assetRuntime.prepareDeferred(assetTransaction, { signal });
+        this.assetRuntime.finalize(assetTransaction);
+      });
+
+      this.state.ready({ pageId: page.id });
+      this.metrics.navigations++;
+      this.metrics.ready++;
+      this._emitReady(page, { initial: false, navigation, previousPage });
+      trace.status = 'ready';
+      return page;
+    } catch (error) {
+      const aborted = signal.aborted || error?.name === 'AbortError' || error instanceof SdspaNavigationCancelled;
+      if (activated && this.currentActivation) {
+        try { await this.integrations.deactivate(this.currentActivation, { client: this, reason: 'rollback', navigationId: navigation.id }); } catch {}
+      }
+      if (domTransaction) try { domTransaction.rollback(); } catch {}
+      if (headSnapshot) try { this.head.rollback(headSnapshot); } catch {}
+      if (assetTransaction) try { this.assetRuntime.rollback(assetTransaction); } catch {}
+      this.currentPage = previousPage;
+      this.currentActivation = null;
+      if (deactivated && previousPage) {
+        try { this.currentActivation = await this.integrations.restore(previousPage, { client: this, reason: 'rollback', navigationId: navigation.id, events: this.events }); }
+        catch (restoreError) {
+          this._reportError(restoreError, navigation, previousPage);
+          if (this.config.fallback.hardReload) this._hardNavigate(target.href);
+        }
+      } else this.currentActivation = previousActivation;
+
+      if (aborted) {
+        try { this.state.cancel(error?.message || 'aborted'); } catch {}
+        this.metrics.cancelled++;
+        this.events.emit('sdspa:navigation:cancelled', { error, navigation, page, currentPage: previousPage, client: this });
+        trace.status = 'cancelled';
+        return null;
+      }
+      try { this.state.fail(error); } catch {}
+      this.metrics.failed++;
+      this._reportError(error, navigation, page);
+      trace.status = 'failed';
+      if (this.config.fallback.hardReload && error?.recoverable !== false && !options.popstate) this._hardNavigate(target.href);
+      throw error;
+    } finally {
+      trace.finishedAt = performance.now();
+      trace.durationMs = trace.finishedAt - trace.startedAt;
+      while (this.traces.length > this.config.trace.historyLimit) this.traces.shift();
+    }
+  }
+
+  async _fetchPage(target, options = {}) {
+    const method = String(options.method || 'GET').toUpperCase();
+    const headers = new Headers(options.headers || {});
+    headers.set('Accept', 'application/vnd.rawnode.sdspa+json, text/vnd.rawnode.sdspa+html;q=0.9, text/html;q=0.5');
+    headers.set('X-RawNode-SDSPA', '1');
+    headers.set('X-RawNode-SDSPA-Version', String(VERSION));
+    headers.set('X-RawNode-SDSPA-Navigation', String(options.navigationId || `navigation-${Date.now()}`));
+    headers.set('X-Requested-With', 'RawNodeSDSPA');
+    if (options.prefetch) headers.set('X-RawNode-SDSPA-Prefetch', '1');
+    if (this.currentPage) {
+      headers.set('X-RawNode-SDSPA-Layout', this.currentPage.layout.key === false ? 'false' : String(this.currentPage.layout.key));
+      if (this.currentPage.layout.build) headers.set('X-RawNode-SDSPA-Layout-Build', String(this.currentPage.layout.build));
+      if (this.currentPage.importMap) headers.set('X-RawNode-SDSPA-Import-Map', String(this.currentPage.importMap));
+      if (this.currentPage.build) headers.set('X-RawNode-SDSPA-Build', String(this.currentPage.build));
+    }
+    const csrf = this.document.querySelector('meta[name="csrf-token"]')?.content;
+    if (csrf && method !== 'GET' && method !== 'HEAD') headers.set('X-CSRF-TOKEN', csrf);
+    this.metrics.networkRequests++;
+    const response = await this.fetch(target.href, {
+      method,
+      headers,
+      body: ['GET', 'HEAD'].includes(method) ? undefined : options.body,
+      credentials: this.config.client.fetchCredentials,
+      redirect: 'follow',
+      signal: options.signal,
+    });
+    if (!response.ok) {
+      const error = new SdspaProtocolError(`SDSPA navigation failed with HTTP ${response.status}.`, {
+        code: 'SDSPA_HTTP_ERROR',
+        navigationId: options.navigationId,
+        details: { status: response.status, url: response.url },
+      });
+      error.status = response.status;
+      throw error;
+    }
+    const accepted = response.headers.get('x-rawnode-sdspa-accepted');
+    const contentType = String(response.headers.get('content-type') || '');
+    if (accepted === '0' || (!contentType.includes('rawnode.sdspa') && !contentType.includes('json') && !contentType.includes('html'))) {
+      throw new SdspaProtocolError('Server response did not satisfy the SDSPA protocol contract.', { code: 'SDSPA_RESPONSE_NOT_ACCEPTED', navigationId: options.navigationId });
+    }
+    return await this.parser.response(response, { navigationId: options.navigationId, responseUrl: response.url, status: response.status });
+  }
+
+  _writeHistory(page, previousUi, options) {
+    if (options.popstate) {
+      this.history.replace(page, options.historyState?.ui || {}, { popstate: true });
+      return;
+    }
+    const state = {};
+    if (options.replace) this.history.replace(page, state);
+    else this.history.push(page, state);
+  }
+
+  _installListeners() {
+    const listen = (target, name, listener, options) => {
+      target.addEventListener(name, listener, options);
+      this.listeners.push(() => target.removeEventListener(name, listener, options));
+    };
+    listen(this.document, 'click', (event) => {
+      const anchor = event.target?.closest?.('a');
+      if (!shouldInterceptAnchor(anchor, event)) return;
+      event.preventDefault();
+      this.navigate(anchor.href, { source: 'click' }).catch(() => {});
+    }, true);
+    listen(this.document, 'submit', (event) => {
+      const form = event.target;
+      if (!shouldInterceptForm(form)) return;
+      event.preventDefault();
+      const submitter = event.submitter;
+      const method = String(submitter?.formMethod || form.method || 'GET').toUpperCase();
+      const action = new URL(submitter?.formAction || form.action || this.window.location.href, this.window.location.href);
+      const data = new FormData(form, submitter || undefined);
+      if (method === 'GET') {
+        action.search = new URLSearchParams([...data].map(([key, value]) => [key, String(value)])).toString();
+        this.navigate(action.href, { method, form, source: 'form' }).catch(() => {});
+      } else this.navigate(action.href, { method, body: data, form, source: 'form' }).catch(() => {});
+    }, true);
+    listen(this.window, 'popstate', (event) => {
+      const state = this.history.read(event.state);
+      this.navigate(this.window.location.href, { popstate: true, replace: true, force: true, historyState: state, source: 'popstate' }).catch(() => {});
+    });
+    listen(this.document, 'pointerover', (event) => {
+      const anchor = event.target?.closest?.('a');
+      if (shouldInterceptAnchor(anchor)) this.prefetchManager?.schedule?.(anchor.href, { source: 'pointerover' });
+    }, { passive: true, capture: true });
+    listen(this.document, 'focusin', (event) => {
+      const anchor = event.target?.closest?.('a');
+      if (shouldInterceptAnchor(anchor)) this.prefetchManager?.schedule?.(anchor.href, { source: 'focusin', delayMs: 0 });
+    }, true);
+    listen(this.window, 'beforeunload', () => {
+      if (this.currentPage) this.history.saveCurrent(this.focus.capture(this.currentPage));
+    });
+  }
+
+  _claimAuthority() {
+    globalThis.__RAWNODE_NAVIGATION_OWNER__ = 'sdspa';
+    globalThis.__RAWNODE_SDSPA_ACTIVE__ = true;
+    globalThis.__RAWNODE_LIVE_SPA_OWNER__ = 'sdspa';
+    globalThis.__RAWNODE_REACTIVE_SPA_OWNER__ = 'sdspa';
+    const live = globalThis.RawNodeLive || globalThis.rawnodeLive;
+    try { live?.disableSpaNavigation?.('sdspa'); live?.setNavigationOwner?.('sdspa'); } catch {}
+    this.document.documentElement.dataset.rnNavigationOwner = 'sdspa';
+  }
+
+  _emitReady(page, context) {
+    const detail = { page, ...context, client: this, url: page.url, title: page.title, navigationId: context.navigation?.id || page.navigationId || null };
+    this.events.emit('sdspa:navigation:ready', detail);
+    for (const name of ['rawnode:spa:navigated', 'rawpress:spa:navigated', 'rawnode:sdspa:navigated', 'live:navigated']) {
+      this.document.dispatchEvent(new CustomEvent(name, { detail }));
+    }
+  }
+
+  _reportError(error, navigation, page) {
+    const detail = { error, navigation, page, currentPage: this.currentPage, client: this };
+    this.events.emit('sdspa:navigation:error', detail);
+    if (this.config.client.debug) console.error('[RawNode SDSPA]', error);
+  }
+
+  _hardNavigate(url) {
+    this.metrics.hardFallbacks++;
+    this.window.location.assign(String(url));
+  }
+
+  _serializeCommit(operation) {
+    const next = this.commitLock.catch(() => {}).then(operation);
+    this.commitLock = next.catch(() => {});
+    return next;
+  }
+
+  _trace(navigation) {
+    const record = { id: navigation.id, url: navigation.metadata.url, method: navigation.metadata.method, startedAt: performance.now(), finishedAt: null, durationMs: null, status: 'running', timeline: navigation.timeline };
+    this.traces.push(record);
+    return record;
+  }
+
+  _onTransition(phase, navigation, data) {
+    if (this.config.client.debug) console.debug('[RawNode SDSPA]', navigation.id, phase, data);
+    this.events.emit(`sdspa:navigation:${phase}`, { navigation, phase, data, client: this }, { document: phase !== 'ready' });
+  }
+}
+
+function defaultConfig() {
+  return {
+    target: '#app',
+    layoutTarget: '#rn-layout',
+    client: { debug: false, navigationTimeoutMs: 20_000, fetchCredentials: 'same-origin' },
+    cache: { enabled: true, ttlMs: 30_000, maxEntries: 32, maxBytes: 8 * 1024 * 1024 },
+    prefetch: { enabled: true, intentDelayMs: 65, maxConcurrent: 2, dataSaver: true },
+    security: { sameOrigin: true, allowedModulePrefixes: ['#', '/', './', '../'] },
+    trace: { enabled: false, historyLimit: 100 },
+    fallback: { hardReload: true },
+  };
+}
+function mergeConfig(...values) {
+  const merge = (left, right) => {
+    const output = { ...(left || {}) };
+    for (const [key, value] of Object.entries(right || {})) {
+      if (value && typeof value === 'object' && !Array.isArray(value) && left?.[key] && typeof left[key] === 'object' && !Array.isArray(left[key])) output[key] = merge(left[key], value);
+      else output[key] = value;
+    }
+    return output;
+  };
+  return values.reduce(merge, {});
+}
+function summaryPage(page) { return { id: page.id, url: page.url, title: page.title, layout: page.layout, componentOnly: page.componentOnly, assets: page.assets.length, modules: page.modules.length }; }
+
+export default SdspaClient;

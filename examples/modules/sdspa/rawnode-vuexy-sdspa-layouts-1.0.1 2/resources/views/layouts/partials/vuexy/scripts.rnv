@@ -1,0 +1,42 @@
+<script src="/assets/vendor/libs/jquery/jquery.js" data-rn-core data-rn-asset="vuexy:jquery" data-rn-asset-scope="application"></script>
+<script src="/assets/vendor/libs/popper/popper.js" data-rn-core data-rn-asset="vuexy:popper" data-rn-asset-scope="application"></script>
+<script src="/assets/vendor/js/bootstrap.js" data-rn-core data-rn-asset="vuexy:bootstrap" data-rn-asset-scope="application"></script>
+<script src="/assets/vendor/libs/node-waves/node-waves.js" data-rn-core data-rn-asset="vuexy:node-waves" data-rn-asset-scope="application"></script>
+<script src="/assets/vendor/libs/pickr/pickr.js" data-rn-core data-rn-asset="vuexy:pickr" data-rn-asset-scope="application"></script>
+<script src="/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js" data-rn-core data-rn-asset="vuexy:perfect-scrollbar" data-rn-asset-scope="application"></script>
+<script src="/assets/vendor/libs/hammer/hammer.js" data-rn-core data-rn-asset="vuexy:hammer" data-rn-asset-scope="application"></script>
+<script src="/assets/vendor/libs/i18n/i18n.js" data-rn-core data-rn-asset="vuexy:i18n" data-rn-asset-scope="application"></script>
+<script src="/assets/vendor/js/menu.js" data-rn-core data-rn-asset="vuexy:menu" data-rn-asset-scope="application"></script>
+<script src="/assets/js/main.js" data-rn-core data-rn-asset="vuexy:main" data-rn-asset-scope="application"></script>
+
+<script
+  type="module"
+  src="/assets/js/rawnode-vuexy-shell.js"
+  data-rn-core
+  data-rn-asset="rawnode:vuexy-shell"
+  data-rn-asset-scope="application"
+></script>
+
+@if(live === true || liveEnabled === true)
+<script
+  type="module"
+  src="/assets/js/live.js"
+  data-rn-core
+  data-rn-asset="rawnode:live"
+  data-rn-asset-scope="application"
+></script>
+@endif
+
+@if(sdspa === true || sdspaEnabled === true)
+<script
+  type="module"
+  src="/assets/js/rawnode-sdspa.js"
+  data-rn-sdspa-runtime="1"
+  data-rn-core
+  data-rn-asset="rawnode:sdspa"
+  data-rn-asset-scope="application"
+></script>
+@endif
+
+@stack('scripts')
+@yield('pagescript')

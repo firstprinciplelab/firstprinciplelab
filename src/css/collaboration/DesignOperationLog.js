@@ -1,0 +1,5 @@
+'use strict';
+import { DesignOperation } from './DesignOperation.js';
+import { deepFreeze } from '../intelligence/support.js';
+export class DesignOperationLog { constructor(options = {}) { this.maxOperations = Math.max(1, Number(options.maxOperations || 1_000_000)); this.operations = []; this.byId = new Map(); this.clock = 0; } append(input) { const operation = input instanceof DesignOperation ? input : new DesignOperation({ ...input, clock: input.clock || ++this.clock }); if (this.byId.has(operation.id)) return this.byId.get(operation.id); this.operations.push(operation); this.byId.set(operation.id, operation); if (this.operations.length > this.maxOperations) { const removed = this.operations.shift(); this.byId.delete(removed.id); } this.clock = Math.max(this.clock, operation.clock); return operation; } since(clock = 0, options = {}) { const limit = Math.max(1, Number(options.limit || 10_000)); return deepFreeze(this.operations.filter((operation) => operation.clock > clock).slice(0, limit)); } snapshot() { return deepFreeze({ count: this.operations.length, clock: this.clock, recent: this.operations.slice(-100) }); } }
+export default DesignOperationLog;

@@ -1,0 +1,1 @@
+<section aria-labelledby="activity-title"><h2 id="activity-title">Activity timeline</h2><button type="button" rn-click="refresh">Refresh</button><ol data-rn-live-stream="events">@foreach(events as event)<li data-rn-stream-key="{{ event.id }}">{{ event.type }}</li>@endforeach</ol></section>

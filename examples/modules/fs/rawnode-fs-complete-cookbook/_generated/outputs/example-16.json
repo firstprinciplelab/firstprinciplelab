@@ -1,0 +1,7 @@
+{
+  "example": 16,
+  "source": "examples/fs/03-uri-and-mounts/example-16-capability-inspection.mjs",
+  "exitCode": 0,
+  "stdout": "{\n  \"ok\": true,\n  \"table\": [\n    {\n      \"mount\": \"local\",\n      \"driver\": \"local\",\n      \"readOnly\": false,\n      \"range\": true,\n      \"conditionalWrite\": true,\n      \"multipart\": false,\n      \"atomicMove\": false\n    },\n    {\n      \"mount\": \"cdn\",\n      \"driver\": \"cdn\",\n      \"readOnly\": true,\n      \"range\": true,\n      \"conditionalWrite\": false,\n      \"multipart\": false,\n      \"atomicMove\": false\n    },\n    {\n      \"mount\": \"s3\",\n      \"driver\": \"s3\",\n      \"readOnly\": false,\n      \"range\": true,\n      \"conditionalWrite\": true,\n      \"multipart\": true,\n      \"atomicMove\": false\n    }\n  ]\n}\n",
+  "stderr": ""
+}

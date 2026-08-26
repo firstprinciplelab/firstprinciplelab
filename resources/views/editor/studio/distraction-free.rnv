@@ -1,0 +1,4 @@
+@extends('editor::layouts.studio')
+@section('content')
+<raw-editor-studio class="editor-studio--distraction-free" data-definition="{{ definition.id }}" data-document-id="{{ document.id }}"><raw-editor document-id="{{ document.id }}" readonly="false"></raw-editor></raw-editor-studio>
+@endsection

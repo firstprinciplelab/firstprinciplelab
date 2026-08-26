@@ -1,0 +1,23 @@
+{
+  "exports": [
+    "AuthManager", "createAuth", "authId", "safeUser", "normalizeAuthContext", "AuthCrypto",
+    "Gate", "AuthorizationResponse", "AuthServiceProvider", "AuthDoctorCommand", "Auth", "AuthFacade",
+    "AuthMetrics", "AuthAudit", "RateLimiter", "MemoryRateLimitStore", "TwoFactor", "MfaManager",
+    "MemoryMfaStore", "TokenRepository", "RememberTokenRepository", "Authenticatable", "AuthError",
+    "AuthenticationException", "InvalidCredentialsException", "TooManyAttemptsException", "AuthorizationException",
+    "MfaRequiredException", "AuthConfigurationException", "AuthContextException", "AuthContextClosedException",
+    "AuthResolutionTimeoutException", "AuthGuardLimitException", "Guard", "SessionGuard", "TokenGuard", "JwtGuard",
+    "AUTH_REQUEST_CONTEXT", "AuthRequestContext", "isAuthRequestContext", "AUTH_COMPATIBILITY_PROFILES",
+    "resolveAuthCompatibilityProfile", "UserProvider", "MemoryUserProvider", "MongoUserProvider",
+    "createAuthContextMiddleware", "isAuthContextMiddleware", "createAuthMiddleware", "createGuestMiddleware",
+    "createCanMiddleware", "createAbilitiesMiddleware", "createMfaMiddleware", "handleAuthError"
+  ],
+  "methods": {
+    "AuthManager": ["guard", "user", "id", "check", "guest", "attempt", "login", "logout", "setUser", "actingAs", "createToken", "extend", "provider", "resolve", "getProvider", "forTenant", "health", "diagnose", "close"],
+    "AuthRequestContext": ["guard", "user", "id", "check", "guest", "setUser", "can", "authorize", "snapshot", "inspect", "close"],
+    "SessionGuard": ["user", "attempt", "login", "logout", "validate", "setUser", "forgetUser"],
+    "TokenGuard": ["user", "validate", "setUser", "forgetUser"],
+    "JwtGuard": ["user", "validate", "setUser", "forgetUser"],
+    "Gate": ["define", "policy", "before", "after", "allows", "denies", "authorize"]
+  }
+}

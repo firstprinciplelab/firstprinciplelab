@@ -1,0 +1,3 @@
+'use strict';
+export class DataScenarioRunner { constructor(options = {}) { this.stories = options.stories; this.validator = options.validator; } async run(subject, story = 'default', options = {}) { const record = await this.stories.get(subject, story, options); const data = typeof record.value === 'function' ? await record.value(options) : record.value; const validation = options.definition ? this.validator.validate(options.definition, { ...options, data }) : { ok: true, issues: [] }; return Object.freeze({ ok: validation.ok, subject, story, data, validation }); } }
+export default DataScenarioRunner;

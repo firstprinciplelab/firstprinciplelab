@@ -1,0 +1,4 @@
+import type { BsonRuntime, Document } from './index.js';
+export class BsonFixtureFactory { constructor(seed?: number); random(): number; integer(min?: number, max?: number): number; string(maxLength?: number): string; objectId(): import('./index.js').ObjectId; scalar(): unknown; document(options?: { maxDepth?: number; maxKeys?: number; maxArrayItems?: number }, depth?: number): Document; array(options?: { maxDepth?: number; maxKeys?: number; maxArrayItems?: number }, depth?: number): unknown[]; }
+export class BsonRecorder { constructor(runtime: BsonRuntime); serialize(document: Document, options?: import('./index.js').SerializeOptions): Uint8Array; deserialize<T extends Document = Document>(bytes: Uint8Array, options?: import('./index.js').DeserializeOptions): T; clear(): void; all(): readonly Readonly<Record<string, unknown>>[]; }
+export function createMalformedCorpus(): readonly Readonly<{ name: string; bytes: Uint8Array }>[];

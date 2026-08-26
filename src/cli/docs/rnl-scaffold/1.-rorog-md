@@ -1,0 +1,26 @@
+I’ve drafted a full CLI scaffold tool (`bin/rnl-scaffold.js`) that provides commands:
+
+* **`generate websocket-controller <name>`** → creates `/app/controllers/websocket/<Name>Controller.js`
+* **`generate http-controller <name>`** → creates `/app/controllers/http/<Name>Controller.js`
+* **`generate live-server <name>`** → creates `/app/live/<Name>Controller.js` stub
+* **`generate live-client <name>`** → creates:
+
+  * `/public/assets/js/<Name>Component.js` with client boilerplate
+  * `/views/live/<name>.rnv` with the placeholder `<div data-live-component="...">`
+
+It uses Commander.js for a familiar CLI interface, ensures directories exist, and writes out template files.
+
+**Usage:**
+
+1. Add the script to your project (e.g. `bin/rnl-scaffold.js`) and make it executable (`chmod +x`).
+2. Install dependencies: `npm install commander`.
+3. In `package.json`, add a script:
+
+   ```json
+   "scripts": {
+     "scaffold": "node bin/rnl-scaffold.js"
+   }
+   ```
+4. Run e.g. `npm run scaffold generate live-client Counter` to bootstrap a new component end-to-end.
+
+Let me know if you’d like to add more generators (e.g. for HTTP routes, manifest, or tests), or integrate with your existing RawNode MVC CLI!

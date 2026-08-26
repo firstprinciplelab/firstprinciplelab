@@ -1,0 +1,1010 @@
+
+
+================================================
+FILE PATH: ./build.js
+================================================
+
+"use strict";
+
+
+// src/submodules/router/build.js
+
+import { performance } from "node:perf_hooks";
+import { METHOD_BITS, allowHeaderFromBits } from "./utils.js";
+
+const ALLOW_ORDER = ["GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "CONNECT", "TRACE"];
+
+// Fixed latency bucket edges in milliseconds (tiny, low-overhead)
+// Choose pragmatic ranges to cover sub-ms to ~1s+; final bucket is ">= last edge".
+const LATENCY_BUCKETS_MS = Object.freeze([0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 250, 500, 1000]);
+
+function createMetrics() {
+    const edges = LATENCY_BUCKETS_MS;
+    const buckets = new Uint32Array(edges.length + 1);
+    const counters = { hits: 0, _2xx: 0, _4xx: 0, _5xx: 0 };
+
+    function observe(ms, statusCode) {
+        counters.hits++;
+        const s = statusCode | 0;
+        if (s >= 200 && s < 300) counters._2xx++;
+        else if (s >= 400 && s < 500) counters._4xx++;
+        else if (s >= 500) counters._5xx++;
+
+        let i = 0;
+        while (i < edges.length && ms > edges[i]) i++;
+        buckets[i]++;
+    }
+
+    function percentile(p) {
+        const total = counters.hits;
+        if (total === 0) return 0;
+        const target = Math.ceil(total * p);
+        let cum = 0;
+        for (let i = 0; i < buckets.length; i++) {
+            cum += buckets[i];
+            if (cum >= target) {
+                return i < edges.length ? edges[i] : Infinity;
+            }
+        }
+        return edges[edges.length - 1];
+    }
+
+    function snapshot() {
+        return {
+            hits: counters.hits,
+            status: { "2xx": counters._2xx, "4xx": counters._4xx, "5xx": counters._5xx },
+            p50: percentile(0.5),
+            p95: percentile(0.95),
+            p99: percentile(0.99),
+            buckets: { edges, counts: Array.from(buckets) },
+        };
+    }
+
+    return { edges, buckets, counters, observe, percentile, snapshot };
+}
+
+// Compile a per-route pipeline (no per-request arrays/next)
+function compilePipeline(route, hooks, compat) {
+    const chain = {
+        onRequest: hooks.onRequest || [],
+        preParsing: hooks.preParsing || [],
+        preValidation: hooks.preValidation || [],
+        preHandler: hooks.preHandler || [],
+        onSend: hooks.onSend || [],
+        onResponse: hooks.onResponse || [],
+        onError: hooks.onError || [],
+    };
+    const handlers = route.handlers || [];
+    const metrics = route.metrics; // created in compile(); tiny struct
+
+    // Native mode (no next)
+    if (!compat) {
+        const onErr = chain.onError.length ? chain.onError[0] : null;
+        return async function compiled(req, res) {
+            const t0 = performance.now();
+            let statusHint = 200;
+            try {
+                for (let i = 0; i < chain.onRequest.length; i++) await chain.onRequest[i](req, res);
+                for (let i = 0; i < chain.preParsing.length; i++) await chain.preParsing[i](req, res);
+                for (let i = 0; i < chain.preValidation.length; i++) await chain.preValidation[i](req, res);
+                for (let i = 0; i < chain.preHandler.length; i++) await chain.preHandler[i](req, res);
+                for (let i = 0; i < handlers.length; i++) await handlers[i](req, res);
+                for (let i = 0; i < chain.onSend.length; i++) await chain.onSend[i](req, res);
+                for (let i = 0; i < chain.onResponse.length; i++) await chain.onResponse[i](req, res);
+            } catch (e) {
+                statusHint = 500;
+                if (onErr) return onErr(e, req, res);
+                throw e;
+            } finally {
+                const dur = performance.now() - t0;
+                const sc = res && res.statusCode ? res.statusCode : statusHint;
+                if (metrics && typeof metrics.observe === "function") metrics.observe(dur, sc);
+            }
+        };
+    }
+
+    // Compat mode (Express-like next)
+    return function compiled(req, res) {
+        const t0 = performance.now();
+        let idx = -1;
+        let errSeen = false;
+        const seq = [].concat(chain.onRequest, chain.preParsing, chain.preValidation, chain.preHandler, handlers, chain.onSend, chain.onResponse);
+        function next(err) {
+            if (err) {
+                errSeen = true;
+                if (chain.onError && chain.onError.length) return chain.onError[0](err, req, res, () => {});
+                throw err;
+            }
+            idx++;
+            if (idx >= seq.length) return;
+            return seq[idx](req, res, next);
+        }
+        try {
+            return next();
+        } finally {
+            const dur = performance.now() - t0;
+            const sc = res && res.statusCode ? res.statusCode : errSeen ? 500 : 200;
+            if (metrics && typeof metrics.observe === "function") metrics.observe(dur, sc);
+        }
+    };
+}
+
+function compile(router) {
+    if (router._compiled) return router;
+
+    // Auto-HEAD: if GET exists and HEAD missing for same path, mark allow bit and synthesize handler
+    if (router.settings.autoHEAD) {
+        for (const [path, bits] of router._pathBits.entries()) {
+            const hasGet = !!(bits & METHOD_BITS.GET);
+            const hasHead = !!(bits & METHOD_BITS.HEAD);
+            if (hasGet && !hasHead) {
+                const rec = router._routesByKey.get("GET " + path);
+                if (rec) {
+                    const headRec = { ...rec, method: "HEAD", methodBitset: METHOD_BITS.HEAD, routeId: rec.routeId + "#HEAD", handlers: rec.handlers };
+                    router._routesByKey.set("HEAD " + path, headRec);
+                    router._pathBits.set(path, bits | METHOD_BITS.HEAD);
+                    // register structurally into HEAD tree (points to the same node chain)
+                    router._trees.HEAD.insert(path, headRec);
+                }
+            }
+        }
+    }
+
+    // Ensure per-route metrics exist (tiny fixed-structure)
+    for (const rec of router._routesByKey.values()) {
+        if (!rec.metrics) rec.metrics = createMetrics();
+    }
+
+    // Compile pipelines
+    // Emit compile:start once per compile (gated; not on request path)
+    if (router && typeof router.__emitCompileStart === "function") {
+        router.__emitCompileStart({ routes: router._routesByKey.size });
+    }
+
+    // Compile pipelines
+    for (const rec of router._routesByKey.values()) {
+        if (!rec.compiled) {
+            const chain = router._hooksFor(rec.base || "");
+            const compiled = compilePipeline(rec, chain, router._compat === true);
+            rec.compiled = compiled;
+
+            // Emit per-route compile meta (gated; never runs on request path)
+            if (router && typeof router.__emitCompileRoute === "function") {
+                // Compute the pipeline size deterministically (handlers + all hook stages)
+                const pipelineCount =
+                    (chain.onRequest ? chain.onRequest.length : 0) +
+                    (chain.preParsing ? chain.preParsing.length : 0) +
+                    (chain.preValidation ? chain.preValidation.length : 0) +
+                    (chain.preHandler ? chain.preHandler.length : 0) +
+                    (Array.isArray(rec.handlers) ? rec.handlers.length : 0) +
+                    (chain.onSend ? chain.onSend.length : 0) +
+                    (chain.onResponse ? chain.onResponse.length : 0);
+
+                router.__emitCompileRoute(rec, {
+                    pipelineCount,
+                    handlersCount: Array.isArray(rec.handlers) ? rec.handlers.length : 0,
+                    compiledFnArity: typeof compiled === "function" ? compiled.length : undefined,
+                });
+            }
+        }
+    }
+
+    //router._compiled = true;
+    if (router && typeof router.__emitCompileEnd === "function") {
+        router.__emitCompileEnd({ routes: router._routesByKey.size });
+    }
+    router._compiled = true;
+
+    return router;
+}
+
+// Precompute method bitset from an array like ['GET','POST']
+function toMethodBits(methods) {
+    let bits = 0;
+    for (let i = 0; i < methods.length; i++) {
+        const m = methods[i].toUpperCase();
+        // bit order: GET=1<<0, HEAD=1<<1, POST=1<<2, PUT=1<<3, DELETE=1<<4, PATCH=1<<5, OPTIONS=1<<6, CONNECT=1<<7
+        bits |= m === "GET" ? 1 << 0 : m === "HEAD" ? 1 << 1 : m === "POST" ? 1 << 2 : m === "PUT" ? 1 << 3 : m === "DELETE" ? 1 << 4 : m === "PATCH" ? 1 << 5 : m === "OPTIONS" ? 1 << 6 : m === "CONNECT" ? 1 << 7 : 0;
+    }
+    return bits;
+}
+
+export default { compile, toMethodBits, allowHeaderFromBits };
+export { compile, toMethodBits, allowHeaderFromBits };
+
+
+================================================
+FILE PATH: ./index.js
+================================================
+
+'use strict';
+
+// src/submodules/router/index.js
+
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+import path from 'node:path';
+import { EventEmitter } from "node:events";
+
+// --- 1. JS Fallback ---
+import { Radix } from "./radix.js";
+
+// --- 2. C++ Accelerator (Via Bridge) ---
+// This uses the bridge file we created to safely load the binary
+import { NativeRouter } from "../native/index.js";
+
+if (NativeRouter) {
+    console.log("⚡ Native C++ Router Activated");
+}
+
+const METHOD_OFFSET = {
+    'GET': 0, 'HEAD': 1, 'POST': 2, 'PUT': 3,
+    'DELETE': 4, 'PATCH': 5, 'OPTIONS': 6, 'CONNECT': 7, 'TRACE': 8
+};
+
+function methodToBit(method) {
+    const off = METHOD_OFFSET[method];
+    return off !== undefined ? 1 << off : 0;
+}
+
+const DEFAULTS = {
+    caseSensitive: false,
+    strictRouting: false,
+    ignoreDuplicateSlashes: false,
+    trustProxy: false,
+    autoHEAD: true,
+    autoOPTIONS: true
+};
+
+function default404(req, res) {
+    if (!res.writableEnded) {
+        res.statusCode = 404;
+        res.end("Not Found");
+    }
+}
+
+class Router {
+    constructor(options = {}) {
+        this.settings = { ...DEFAULTS, ...options };
+
+        if (NativeRouter) {
+            this._engine = new NativeRouter();
+            this._isNative = true;
+        } else {
+            this._engine = new Radix({
+                caseSensitive: this.settings.caseSensitive,
+                strictRouting: this.settings.strictRouting,
+                ignoreDuplicateSlashes: this.settings.ignoreDuplicateSlashes
+            });
+            this._isNative = false;
+        }
+
+        this._middlewares = [];
+        this._routesByKey = new Map();
+        this._pathBits = new Map();
+        this._hooks = {
+            preMatch: [],
+            postMatch: [],
+            beforeDispatch: [],
+            afterDispatch: [],
+            finally: []
+        };
+
+        // Host constraints maps (for advanced routing)
+        this._hostExact = new Map();
+        this._hostWild = new Map();
+
+        // Compile dispatch strategy once
+        this._dispatchFn = null;
+        this._updateDispatcher();
+    }
+
+    // ==========================================
+    // Registration API
+    // ==========================================
+
+    use(baseOrFn, ...fns) {
+        let base = "/", handlers = [];
+        if (typeof baseOrFn === "string") { base = baseOrFn; handlers = fns; }
+        else { handlers = [baseOrFn, ...fns]; }
+
+        this._middlewares.push({ base, handlers });
+
+        // Register catch-all routes for middleware to work in Native mode
+        const allMethods = ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"];
+        const compiled = this._composeChain(handlers);
+        const path = base === "/" ? "/*" : (base.endsWith("/") ? base + "*" : base + "/*");
+
+        allMethods.forEach(m => {
+             if (this._isNative) {
+                this._engine.insert(m, path, compiled);
+                if (base !== "/") this._engine.insert(m, base, compiled);
+             } else {
+                this._engine.add(m, path, compiled);
+                if (base !== "/") this._engine.add(m, base, compiled);
+             }
+        });
+
+        // Re-compile dispatcher if needed
+        this._updateDispatcher();
+        return this;
+    }
+
+    group(prefix, optionsOrFn, fn) {
+        let options = {};
+        let callback = fn;
+
+        if (typeof optionsOrFn === 'function') {
+            callback = optionsOrFn;
+            options = {};
+        } else {
+            options = optionsOrFn || {};
+        }
+
+        const parent = this;
+        const cleanPrefix = prefix === "/" ? "" : (prefix.endsWith("/") ? prefix.slice(0, -1) : prefix);
+
+        if (options.use) {
+            const mws = Array.isArray(options.use) ? options.use : [options.use];
+            this.use(prefix, ...mws);
+        }
+
+        const scopedRouter = {
+            group: (subPrefix, subOpts, subFn) => {
+                return parent.group(cleanPrefix + subPrefix, subOpts, subFn);
+            },
+            use: (pathOrFn, ...handlers) => {
+                let p = "/";
+                let h = [];
+                if (typeof pathOrFn === 'string') { p = pathOrFn; h = handlers; }
+                else { h = [pathOrFn, ...handlers]; }
+                const fullPath = cleanPrefix + (p === "/" ? "" : p);
+                return parent.use(fullPath || "/", ...h);
+            },
+            route: (method, path, meta, ...handlers) => {
+                return parent._add(method, cleanPrefix + path, meta || {}, handlers);
+            }
+        };
+
+        ["get", "post", "put", "delete", "patch", "head", "options", "all"].forEach(m => {
+            scopedRouter[m] = (path, ...handlers) => scopedRouter.route(m.toUpperCase(), path, {}, ...handlers);
+        });
+
+        if (callback) callback(scopedRouter);
+        return this;
+    }
+
+    // Shorthands
+    route(method, path, meta, ...handlers) { return this._add(method, path, meta || {}, handlers); }
+    get(p, ...h) { return this._add("GET", p, {}, h); }
+    post(p, ...h) { return this._add("POST", p, {}, h); }
+    put(p, ...h) { return this._add("PUT", p, {}, h); }
+    delete(p, ...h) { return this._add("DELETE", p, {}, h); }
+    patch(p, ...h) { return this._add("PATCH", p, {}, h); }
+    head(p, ...h) { return this._add("HEAD", p, {}, h); }
+    options(p, ...h) { return this._add("OPTIONS", p, {}, h); }
+    all(p, ...h) { ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"].forEach(m => this._add(m, p, {}, h)); return this; }
+
+    _add(method, path, meta, handlers) {
+        if (!handlers.length) throw new Error(`Route ${method} ${path} missing handler`);
+
+        // Resolve Relevant Middlewares
+        const relevantMW = [];
+        for (const mw of this._middlewares) {
+            if (path === mw.base || path.startsWith(mw.base === "/" ? "/" : mw.base + "/")) {
+                relevantMW.push(...mw.handlers);
+            }
+        }
+
+        const fullChain = [...relevantMW, ...handlers];
+        const compiledHandler = this._composeChain(fullChain);
+
+        if (this._isNative) {
+            this._engine.insert(method, path, compiledHandler);
+        } else {
+            this._engine.add(method, path, compiledHandler);
+        }
+
+        // Metadata tracking
+        this._routesByKey.set(`${method} ${path}`, { method, path, meta });
+        this._pathBits.set(path, (this._pathBits.get(path) || 0) | methodToBit(method));
+
+        // Auto HEAD
+        if (method === "GET" && this.settings.autoHEAD) {
+            const headKey = `HEAD ${path}`;
+            if (!this._routesByKey.has(headKey)) {
+                if (this._isNative) this._engine.insert("HEAD", path, compiledHandler);
+                else this._engine.add("HEAD", path, compiledHandler);
+                this._pathBits.set(path, (this._pathBits.get(path) || 0) | methodToBit("HEAD"));
+            }
+        }
+
+        this._updateDispatcher();
+        return this;
+    }
+
+    _composeChain(fns) {
+        return function composedHandler(req, res, done) {
+            let i = 0;
+            function dispatch(err) {
+                if (err) return done(err);
+                const fn = fns[i++];
+                if (!fn) return done();
+                try { return fn(req, res, dispatch); } catch (err) { return dispatch(err); }
+            }
+            return dispatch();
+        };
+    }
+
+    // ==========================================
+    // Dispatch Logic
+    // ==========================================
+
+    _updateDispatcher() {
+        // Switch between Fast and Full dispatch based on hooks usage
+        const hasHooks = Object.values(this._hooks).some(arr => arr.length > 0);
+        this.dispatch = hasHooks ? this._dispatchFull.bind(this) : this._dispatchFast.bind(this);
+    }
+
+    // ⚡ FAST PATH (No Pooling, Direct Access)
+    async _dispatchFast(req, res) {
+        const method = req.method;
+        // Optimization: Native 'req.url' access is faster than creating URL object
+        const fullUrl = req.url || "/";
+        const qIndex = fullUrl.indexOf('?');
+        const url = qIndex !== -1 ? fullUrl.substring(0, qIndex) : fullUrl;
+
+        let match;
+        if (this._isNative) {
+            match = this._engine.lookup(method, url);
+        } else {
+            match = this._engine.lookup(method, url);
+        }
+
+        if (!match) return this._handleNoMatch(method, url, res);
+
+        // Assign params directly to the native object
+        req.params = match.params;
+
+        try {
+            const next = (err) => {
+                if (err) throw err;
+                this._handleNoMatch(method, url, res);
+            };
+
+            // Execute Handler
+            // req/res are ALREADY the native objects with your mixins/subclass
+            const result = match.handler(req, res, next);
+            if (result && typeof result.then === 'function') await result;
+
+        } catch (err) {
+            this._handleError(err, res);
+        }
+    }
+
+    // 🐢 FULL PATH (With Hooks)
+    async _dispatchFull(req, res) {
+        const method = req.method;
+        const fullUrl = req.url || "/";
+        const qIndex = fullUrl.indexOf('?');
+        const url = qIndex !== -1 ? fullUrl.substring(0, qIndex) : fullUrl;
+
+        if (this._hooks.preMatch.length) {
+            await this._runHooks(this._hooks.preMatch, req, res);
+            if (res.writableEnded) return;
+        }
+
+        let match;
+        if (this._isNative) {
+             match = this._engine.lookup(method, url);
+        } else {
+             match = this._engine.lookup(method, url);
+        }
+
+        if (this._hooks.postMatch.length) await this._runHooks(this._hooks.postMatch, req, res, match);
+        if (!match) return this._handleNoMatch(method, url, res);
+
+        req.params = match.params;
+
+        try {
+            if (this._hooks.beforeDispatch.length) await this._runHooks(this._hooks.beforeDispatch, req, res);
+
+            const next = (err) => {
+                if (err) throw err;
+                this._handleNoMatch(method, url, res);
+            };
+            const result = match.handler(req, res, next);
+            if (result && typeof result.then === 'function') await result;
+
+            if (this._hooks.afterDispatch.length) await this._runHooks(this._hooks.afterDispatch, req, res);
+
+        } catch (err) {
+            this._handleError(err, res);
+        } finally {
+            if (this._hooks.finally.length) await this._runHooks(this._hooks.finally, req, res);
+        }
+    }
+
+    _handleNoMatch(method, url, res) {
+        if (this.settings.autoOPTIONS && method === "OPTIONS") {
+             res.statusCode = 204; res.end(); return;
+        }
+        default404(null, res);
+    }
+
+    _handleError(err, res) {
+        console.error(err);
+        if (!res.headersSent) res.statusCode = 500;
+        if (!res.writableEnded) res.end('Internal Server Error');
+    }
+
+    async _runHooks(hooks, ...args) {
+        for (let i = 0; i < hooks.length; i++) await hooks[i](...args);
+    }
+
+    compile() { this._updateDispatcher(); return this; }
+}
+
+export default Router;
+export { Router };
+
+
+================================================
+FILE PATH: ./radix.js
+================================================
+
+"use strict";
+
+// src/submodules/router/radix.js
+
+const KIND_STATIC = 1;
+const KIND_PARAM = 2;
+const KIND_WILDCARD = 3;
+
+class Node {
+  constructor() {
+    this.statics = new Map();
+    this.param = null;
+    this.wild = null;
+    this.handlers = null;
+    this.constraints = null;
+    this.meta = null;
+  }
+}
+
+function parseSeg(seg) {
+  if (seg === "*") return { kind: KIND_WILDCARD };
+  if (seg[0] !== ":") return { kind: KIND_STATIC, value: seg };
+  const m = /^:([A-Za-z_][A-Za-z0-9_]*)(?:\((.+)\))?$/.exec(seg);
+  if (!m) return { kind: KIND_PARAM, name: seg.slice(1) };
+  return { kind: KIND_PARAM, name: m[1], re: m[2] ? new RegExp("^" + m[2] + "$") : null };
+}
+
+function matchConstraint(cHost, cVer, reqHost, reqVer, versionMatcher) {
+  let score = 0;
+  if (cHost !== "*") {
+    if (cHost !== reqHost) return -1;
+    score += 2;
+  } else {
+    score += 1;
+  }
+  if (cVer !== "*") {
+    if (!reqVer || !versionMatcher(cVer, reqVer)) return -1;
+    score += 2;
+  } else {
+    score += 1;
+  }
+  return score;
+}
+
+class Radix {
+  constructor({
+    caseSensitive = false,
+    strictRouting = false,
+    versionMatcher = null,
+    ignoreDuplicateSlashes = false,
+    maxParamLength = 0,
+  } = {}) {
+    this.caseSensitive = !!caseSensitive;
+    this.strictRouting = !!strictRouting;
+    this.versionMatcher = typeof versionMatcher === "function" ? versionMatcher : ((a, b) => a === b);
+    this.ignoreDuplicateSlashes = !!ignoreDuplicateSlashes;
+    this.maxParamLength = Number(maxParamLength) || 0;
+    this.trees = Object.create(null);
+  }
+
+  add(method, path, compiledHandler, opts = {}) {
+    method = method.toUpperCase();
+    if (path === "" || path[0] !== "/") throw new Error('Paths must start with "/"');
+
+    let cleanPath = path;
+    if (this.ignoreDuplicateSlashes) cleanPath = cleanPath.replace(/\/{2,}/g, "/");
+    // Only strip trailing slash if it's NOT the root path "/"
+    if (!this.strictRouting && cleanPath.length > 1 && cleanPath.endsWith("/")) {
+      cleanPath = cleanPath.slice(0, -1);
+    }
+
+    // Proper splitting
+    const segsRaw = cleanPath.split("/").slice(1);
+
+    if (!this.trees[method]) this.trees[method] = new Node();
+    let cur = this.trees[method];
+    const paramNames = [];
+
+    for (let i = 0; i < segsRaw.length; i++) {
+      const raw = segsRaw[i];
+      const seg = parseSeg(raw);
+
+      if (seg.kind === KIND_STATIC) {
+        const key = this.caseSensitive ? seg.value : seg.value.toLowerCase();
+        let nxt = cur.statics.get(key);
+        if (!nxt) {
+          nxt = new Node();
+          cur.statics.set(key, nxt);
+        }
+        cur = nxt;
+        continue;
+      }
+
+      if (seg.kind === KIND_PARAM) {
+        if (!cur.param) cur.param = { name: seg.name, re: seg.re, node: new Node() };
+        cur = cur.param.node;
+        paramNames.push(seg.name);
+        continue;
+      }
+
+      if (!cur.wild) cur.wild = new Node();
+      cur = cur.wild;
+      break;
+    }
+
+    const cons = opts && opts.constraints;
+    if (cons && (cons.host || cons.version)) {
+      if (!cur.constraints) cur.constraints = [];
+      cur.constraints.push({
+        handler: compiledHandler,
+        host: cons.host ? String(cons.host).toLowerCase() : "*",
+        version: cons.version != null ? String(cons.version) : "*"
+      });
+    } else {
+      cur.handlers = compiledHandler;
+    }
+
+    cur.meta = cur.meta || { methods: new Set(), options: opts };
+    cur.meta.methods.add(method);
+    if (!cur.meta.paramNames) cur.meta.paramNames = paramNames.slice();
+  }
+
+  lookup(method, path, constraints) {
+    const t = this.trees[method];
+    if (!t) return null;
+
+    const len = path.length;
+    let i = 0;
+    // FIX: Only skip leading slash if path is longer than 0
+    if (len > 0 && path.charCodeAt(0) === 47) i = 1;
+
+    let cur = t;
+    const params = Object.create(null);
+
+    while (i <= len) {
+      let end = path.indexOf('/', i);
+      if (end === -1) end = len;
+
+      if (end === i) {
+        if (this.ignoreDuplicateSlashes) {
+          if (i >= len) break;
+          i = end + 1;
+          continue;
+        }
+      }
+
+      // FIX: Only break for trailing slash if path is NOT root ('/')
+      // This ensures '/' correctly matches the "" child node.
+      if (!this.strictRouting && i >= len && len > 1) break;
+
+      const rawSeg = path.substring(i, end);
+      const searchSeg = this.caseSensitive ? rawSeg : rawSeg.toLowerCase();
+
+      const nxt = cur.statics.get(searchSeg);
+      if (nxt) {
+        cur = nxt;
+        i = end + 1;
+        continue;
+      }
+
+      if (cur.param) {
+        const { name, re, node } = cur.param;
+        if (this.maxParamLength > 0 && rawSeg.length > this.maxParamLength) return null;
+        if (!re || re.test(rawSeg)) {
+          params[name] = rawSeg;
+          cur = node;
+          i = end + 1;
+          continue;
+        }
+      }
+
+      if (cur.wild) {
+        params["*"] = path.substring(i);
+        cur = cur.wild;
+        break;
+      }
+
+      return null;
+    }
+
+    if (!cur) return null;
+
+    let handler = cur.handlers;
+    if (cur.constraints) {
+      const reqHost = constraints && constraints.host ? constraints.host.toLowerCase() : null;
+      const reqVer = constraints ? constraints.version : null;
+      let best = null, bestScore = -1;
+      for (let j = 0; j < cur.constraints.length; j++) {
+        const c = cur.constraints[j];
+        const score = matchConstraint(c.host, c.version, reqHost, reqVer, this.versionMatcher);
+        if (score > bestScore) { bestScore = score; best = c.handler; }
+      }
+      if (best) handler = best;
+    }
+
+    if (handler) {
+      return { handler, params, paramNames: (cur.meta && cur.meta.paramNames) ? cur.meta.paramNames : [] };
+    }
+    return null;
+  }
+
+  allowedFor(path) {
+    const methods = Object.keys(this.trees);
+    if (methods.length === 0) return null;
+    const allowed = [];
+    const dummyCons = { host: "*", version: "*" };
+    for (let i = 0; i < methods.length; i++) {
+      if (this.lookup(methods[i], path, dummyCons)) allowed.push(methods[i]);
+    }
+    return allowed.length ? allowed.sort() : null;
+  }
+}
+
+export default Radix;
+export { Radix };
+
+
+================================================
+FILE PATH: ./errors.js
+================================================
+
+"use strict";
+
+// src/submodules/router/errors.js
+
+class HTTPError extends Error {
+  constructor(status, code, message, details) {
+    super(message || code || String(status));
+    this.name = this.constructor.name;
+    this.status = status | 0;
+    this.code = code || null;
+    this.details = details || null;
+    if (Error.captureStackTrace) Error.captureStackTrace(this, this.constructor);
+  }
+  toJSON() {
+    return { name: this.name, status: this.status, code: this.code, message: this.message, details: this.details };
+  }
+}
+
+class MethodNotAllowedError extends HTTPError {
+  constructor(message = "Method Not Allowed", details) {
+    super(405, "METHOD_NOT_ALLOWED", message, details);
+  }
+}
+
+class NotFoundError extends HTTPError {
+  constructor(message = "Not Found", details) {
+    super(404, "NOT_FOUND", message, details);
+  }
+}
+
+class InvalidPathError extends HTTPError {
+  constructor(message = "Invalid Path", details) {
+    super(400, "INVALID_PATH", message, details);
+  }
+}
+
+class DecodeError extends HTTPError {
+  constructor(message = "Bad Request (decode error)", details) {
+    super(400, "DECODE_ERROR", message, details);
+  }
+}
+
+export default { HTTPError, MethodNotAllowedError, NotFoundError, InvalidPathError, DecodeError };
+export  { HTTPError, MethodNotAllowedError, NotFoundError, InvalidPathError, DecodeError };
+
+
+================================================
+FILE PATH: ./utils.js
+================================================
+
+"use strict";
+
+// src/submodules/router/utils.js
+
+// Method <-> bit mapping (stable; matches docs)
+const METHOD_BITS = Object.freeze({
+  GET: 1 << 0,
+  HEAD: 1 << 1,
+  POST: 1 << 2,
+  PUT: 1 << 3,
+  DELETE: 1 << 4,
+  PATCH: 1 << 5,
+  OPTIONS: 1 << 6,
+  CONNECT: 1 << 7,
+  TRACE: 1 << 8, // off by default; opt-in only
+});
+
+// Sorted order for Allow header (HEAD follows GET when GET present)
+const ALLOW_ORDER = ["GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "CONNECT", "TRACE"];
+
+function methodToBit(method) {
+  const m = String(method || "").toUpperCase();
+  return METHOD_BITS[m] || 0;
+}
+
+function allowHeaderFromBits(bits) {
+  // If GET exists but HEAD not, include HEAD (RFC 7231, auto-HEAD semantics)
+  const hasGet = !!(bits & METHOD_BITS.GET);
+  const hasHead = !!(bits & METHOD_BITS.HEAD);
+  let b = bits;
+  if (hasGet && !hasHead) b |= METHOD_BITS.HEAD;
+
+  const out = [];
+  for (let i = 0; i < ALLOW_ORDER.length; i++) {
+    const name = ALLOW_ORDER[i];
+    const bit = METHOD_BITS[name];
+    // Default reject TRACE unless explicitly present
+    if (name === "TRACE" && !(b & bit)) continue;
+    if (b & bit) out.push(name);
+  }
+  return out.join(", ");
+}
+
+// Strip absolute-URI to origin-form path (e.g., "http://h/p?q" -> "/p")
+function originForm(input) {
+  const s = String(input || "");
+  const i = s.indexOf("://");
+  if (i === -1) return s;
+  try {
+    const u = new URL(s);
+    return u.pathname + (u.search || "");
+  } catch {
+    return s; // best-effort; fallthrough to next steps
+  }
+}
+
+// Normalize path: NFC, optional case, optional strict trailing slash handling
+function normalizePath(path, { caseSensitive = false, strictRouting = false } = {}) {
+  let s = originForm(path);
+  if (!s || s[0] !== "/") s = "/" + (s || "");
+  // Remove fragments; keep query for upstream but not for router matching
+  const q = s.indexOf("?");
+  if (q !== -1) s = s.slice(0, q);
+
+  s = s.normalize("NFC");
+  if (!strictRouting && s.length > 1 && s.endsWith("/")) s = s.slice(0, -1);
+  if (!caseSensitive) s = s.toLowerCase();
+  return s;
+}
+
+// Tolerant percent-decoder for a single segment.
+// "safe": replace invalid sequences with U+FFFD and continue.
+// "throw": throws DecodeError on invalid.
+function decodeSegment(raw, mode) {
+  if (raw.indexOf("%") === -1) return raw.normalize("NFC");
+  let out = "";
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw.charCodeAt(i);
+    if (c === 37 /* % */) {
+      if (i + 2 >= raw.length) {
+        if (mode === "throw") throw new Error("Invalid percent-encoding");
+        out += "\uFFFD";
+        continue;
+      }
+      const h1 = raw[i + 1];
+      const h2 = raw[i + 2];
+      const cc = parseInt(h1 + h2, 16);
+      if (Number.isNaN(cc)) {
+        if (mode === "throw") throw new Error("Invalid percent-encoding");
+        out += "\uFFFD";
+        i += 2;
+        continue;
+      }
+      out += String.fromCharCode(cc);
+      i += 2;
+    } else {
+      out += raw[i];
+    }
+  }
+  return out.normalize("NFC");
+}
+
+// Segment scanner that respects allowEncodedSlash
+function scanSegments(pathname, { allowEncodedSlash = false } = {}) {
+  const s = pathname;
+  const out = [];
+  let seg = "";
+  for (let i = 0; i < s.length; i++) {
+    const ch = s.charCodeAt(i);
+    if (ch === 47 /* "/" */) {
+      out.push(seg);
+      seg = "";
+      continue;
+    }
+    if (ch === 37 /* "%" */ && allowEncodedSlash && i + 2 < s.length) {
+      const cc = parseInt(s[i + 1] + s[i + 2], 16);
+      if (!Number.isNaN(cc) && cc === 47) {
+        // Treat %2F as delimiter
+        out.push(seg);
+        seg = "";
+        i += 2;
+        continue;
+      }
+    }
+    seg += s[i];
+  }
+  out.push(seg);
+  // remove first empty item if leading slash created it
+  if (out.length && out[0] === "") out.shift();
+  return out;
+}
+
+// Parse a route pattern into tokens: STATIC / PARAM / REGEX / WILDCARD
+function parseRoutePattern(pattern) {
+  if (!pattern || pattern[0] !== "/") throw new Error("Route pattern must start with '/'");
+  const segs = scanSegments(pattern, { allowEncodedSlash: false });
+  const tokens = [];
+  for (let i = 0; i < segs.length; i++) {
+    const seg = segs[i];
+    if (seg === "*") {
+      tokens.push({ kind: "WILDCARD" });
+      continue;
+    }
+    if (seg[0] === ":") {
+      const open = seg.indexOf("(");
+      if (open !== -1 && seg.endsWith(")")) {
+        const name = seg.slice(1, open);
+        const expr = seg.slice(open + 1, -1);
+        const rx = new RegExp("^" + expr + "$");
+        tokens.push({ kind: "REGEX", name, re: rx });
+      } else {
+        const name = seg.slice(1);
+        tokens.push({ kind: "PARAM", name });
+      }
+      continue;
+    }
+    tokens.push({ kind: "STATIC", value: seg });
+  }
+  return tokens;
+}
+
+export default {
+  METHOD_BITS,
+  methodToBit,
+  allowHeaderFromBits,
+  normalizePath,
+  decodeSegment,
+  scanSegments,
+  parseRoutePattern,
+  ALLOW_ORDER,
+};
+
+
+
+export  {
+  METHOD_BITS,
+  methodToBit,
+  allowHeaderFromBits,
+  normalizePath,
+  decodeSegment,
+  scanSegments,
+  parseRoutePattern,
+  ALLOW_ORDER,
+};

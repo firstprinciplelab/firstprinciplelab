@@ -1,0 +1,7 @@
+@extends('layouts.live.app') @section('content')
+<section data-rn-live-component data-rn-owner="live">
+    <h1>{{ title }}</h1>
+    <p>Refreshes: {{ refreshes }}</p>
+    <button rn-click="refresh" rn-loading.attr="aria-busy">Refresh</button>
+</section>
+@endsection

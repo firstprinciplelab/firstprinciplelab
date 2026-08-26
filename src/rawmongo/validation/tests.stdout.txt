@@ -1,0 +1,316 @@
+TAP version 13
+# Subtest: current root module imports through the RawNode alias contract
+ok 1 - current root module imports through the RawNode alias contract
+  ---
+  duration_ms: 148.670661
+  type: 'test'
+  ...
+# Subtest: enterprise upgrade is additive against the uploaded known-good public surface
+ok 2 - enterprise upgrade is additive against the uploaded known-good public surface
+  ---
+  duration_ms: 114.631508
+  type: 'test'
+  ...
+# Subtest: purpose-separated audit chain detects record mutation and continuity breaks
+ok 3 - purpose-separated audit chain detects record mutation and continuity breaks
+  ---
+  duration_ms: 5.057327
+  type: 'test'
+  ...
+# Subtest: transactional audit ledger serializes stream heads and verifies the durable chain
+ok 4 - transactional audit ledger serializes stream heads and verifies the durable chain
+  ---
+  duration_ms: 1.65975
+  type: 'test'
+  ...
+# Subtest: transactional audit ledger rejects non-transactional append by default
+ok 5 - transactional audit ledger rejects non-transactional append by default
+  ---
+  duration_ms: 0.352845
+  type: 'test'
+  ...
+# Subtest: outbox dispatcher enforces maxItems before concurrent workers claim work
+ok 6 - outbox dispatcher enforces maxItems before concurrent workers claim work
+  ---
+  duration_ms: 3.409886
+  type: 'test'
+  ...
+# Subtest: enterprise console commands expose bounded control-plane snapshots
+ok 7 - enterprise console commands expose bounded control-plane snapshots
+  ---
+  duration_ms: 1.811116
+  type: 'test'
+  ...
+# Subtest: health, audit verification, and outbox status expose production control-plane state
+ok 8 - health, audit verification, and outbox status expose production control-plane state
+  ---
+  duration_ms: 0.953029
+  type: 'test'
+  ...
+# Subtest: connection command reads the application-scoped manager instead of process globals
+ok 9 - connection command reads the application-scoped manager instead of process globals
+  ---
+  duration_ms: 0.37664
+  type: 'test'
+  ...
+# Subtest: command factory includes diagnostics, observability, migration, schema, and generation surfaces
+ok 10 - command factory includes diagnostics, observability, migration, schema, and generation surfaces
+  ---
+  duration_ms: 0.659332
+  type: 'test'
+  ...
+# Subtest: hierarchical byte budgets reserve and release every level exactly once
+ok 11 - hierarchical byte budgets reserve and release every level exactly once
+  ---
+  duration_ms: 1.597298
+  type: 'test'
+  ...
+# Subtest: operation ledger prohibits retry after acknowledgement or uncertain delivery
+ok 12 - operation ledger prohibits retry after acknowledgement or uncertain delivery
+  ---
+  duration_ms: 1.019287
+  type: 'test'
+  ...
+# Subtest: strict command descriptors reject unknown commands and classify built-ins consistently
+ok 13 - strict command descriptors reject unknown commands and classify built-ins consistently
+  ---
+  duration_ms: 0.940029
+  type: 'test'
+  ...
+# Subtest: post-ack failures preserve committed outcome and never become retryable database failures
+ok 14 - post-ack failures preserve committed outcome and never become retryable database failures
+  ---
+  duration_ms: 0.791568
+  type: 'test'
+  ...
+# Subtest: destructive intent is scoped, expiring, and auditable
+ok 15 - destructive intent is scoped, expiring, and auditable
+  ---
+  duration_ms: 0.83288
+  type: 'test'
+  ...
+# Subtest: session lifecycle emits exactly once under concurrent endSession calls
+ok 16 - session lifecycle emits exactly once under concurrent endSession calls
+  ---
+  duration_ms: 0.930695
+  type: 'test'
+  ...
+# Subtest: transaction commit becomes authoritative before post-commit callback failure
+ok 17 - transaction commit becomes authoritative before post-commit callback failure
+  ---
+  duration_ms: 1.544039
+  type: 'test'
+  ...
+# Subtest: withTransaction never replays an application callback after a post-commit failure
+ok 18 - withTransaction never replays an application callback after a post-commit failure
+  ---
+  duration_ms: 0.661424
+  type: 'test'
+  ...
+# Subtest: cursor operations serialize initialization and preserve callable isClosed()
+ok 19 - cursor operations serialize initialization and preserve callable isClosed()
+  ---
+  duration_ms: 7.915361
+  type: 'test'
+  ...
+# Subtest: cursor prefetch overlaps consumer work while remaining single-batch bounded
+ok 20 - cursor prefetch overlaps consumer work while remaining single-batch bounded
+  ---
+  duration_ms: 8.742733
+  type: 'test'
+  ...
+# Subtest: cursor idle deadline closes abandoned cursors without holding the event loop open
+ok 21 - cursor idle deadline closes abandoned cursors without holding the event loop open
+  ---
+  duration_ms: 21.104802
+  type: 'test'
+  ...
+# Subtest: schema manifests preserve compound-index order, sign canonically, and produce actionable diffs
+ok 22 - schema manifests preserve compound-index order, sign canonically, and produce actionable diffs
+  ---
+  duration_ms: 2.292442
+  type: 'test'
+  ...
+# Subtest: online migration phases are durable, idempotent, resumable, and fencing-aware
+ok 23 - online migration phases are durable, idempotent, resumable, and fencing-aware
+  ---
+  duration_ms: 4.506468
+  type: 'test'
+  ...
+# Subtest: durable backfill checkpoints every batch, adapts, resumes, and rejects stale fencing tokens
+ok 24 - durable backfill checkpoints every batch, adapts, resumes, and rejects stale fencing tokens
+  ---
+  duration_ms: 5.991808
+  type: 'test'
+  ...
+# Subtest: structural explain analysis understands nested plans without regex scanning
+ok 25 - structural explain analysis understands nested plans without regex scanning
+  ---
+  duration_ms: 1.512851
+  type: 'test'
+  ...
+# Subtest: migration safety classification combines operation type with deployment evidence
+ok 26 - migration safety classification combines operation type with deployment evidence
+  ---
+  duration_ms: 0.979638
+  type: 'test'
+  ...
+# Subtest: metrics cardinality remains hard-bounded while coalescing excess label values
+ok 27 - metrics cardinality remains hard-bounded while coalescing excess label values
+  ---
+  duration_ms: 2.737555
+  type: 'test'
+  ...
+# Subtest: strict metric cardinality reports configuration failures instead of allocating beyond limits
+ok 28 - strict metric cardinality reports configuration failures instead of allocating beyond limits
+  ---
+  duration_ms: 0.716316
+  type: 'test'
+  ...
+# Subtest: flight recorder is byte/item bounded and redacts sensitive values before retention
+ok 29 - flight recorder is byte/item bounded and redacts sensitive values before retention
+  ---
+  duration_ms: 1.285854
+  type: 'test'
+  ...
+# Subtest: tracer retains a bounded span history and isolates asynchronous exporter failures
+ok 30 - tracer retains a bounded span history and isolates asynchronous exporter failures
+  ---
+  duration_ms: 5.105008
+  type: 'test'
+  ...
+# Subtest: health separates liveness, readiness, deep checks, and degraded pool state
+ok 31 - health separates liveness, readiness, deep checks, and degraded pool state
+  ---
+  duration_ms: 1.233636
+  type: 'test'
+  ...
+# Subtest: model identity planner composes primary, tenant, version, discriminator, and deletion state
+ok 32 - model identity planner composes primary, tenant, version, discriminator, and deletion state
+  ---
+  duration_ms: 2.069771
+  type: 'test'
+  ...
+# Subtest: query AST structurally protects security predicates and produces deterministic fingerprints
+ok 33 - query AST structurally protects security predicates and produces deterministic fingerprints
+  ---
+  duration_ms: 1.773349
+  type: 'test'
+  ...
+# Subtest: write plan detects conflicting paths and treats matched-count mismatches as committed post-ack failures
+ok 34 - write plan detects conflicting paths and treats matched-count mismatches as committed post-ack failures
+  ---
+  duration_ms: 2.273855
+  type: 'test'
+  ...
+# Subtest: field protection provides randomized encryption, tenant-separated blind indexes, rotation, and update guards
+ok 35 - field protection provides randomized encryption, tenant-separated blind indexes, rotation, and update guards
+  ---
+  duration_ms: 2.990131
+  type: 'test'
+  ...
+# Subtest: request relation batching coalesces concurrent keys, caches misses, and emits evidence-backed N+1 diagnostics
+ok 36 - request relation batching coalesces concurrent keys, caches misses, and emits evidence-backed N+1 diagnostics
+  ---
+  duration_ms: 4.920935
+  type: 'test'
+  ...
+# Subtest: query cache defers and deduplicates invalidations until commit and discards them on rollback
+ok 37 - query cache defers and deduplicates invalidations until commit and discards them on rollback
+  ---
+  duration_ms: 0.686462
+  type: 'test'
+  ...
+# Subtest: reader-based OP_MSG decode verifies CRC-32C on the live chunk-compatible path
+ok 38 - reader-based OP_MSG decode verifies CRC-32C on the live chunk-compatible path
+  ---
+  duration_ms: 11.158578
+  type: 'test'
+  ...
+# Subtest: strict OP_MSG parsing rejects unknown required flags and unsafe document-sequence paths
+ok 39 - strict OP_MSG parsing rejects unknown required flags and unsafe document-sequence paths
+  ---
+  duration_ms: 0.582557
+  type: 'test'
+  ...
+# Subtest: frame-aware backpressure never pauses an incomplete admitted large response
+ok 40 - frame-aware backpressure never pauses an incomplete admitted large response
+  ---
+  duration_ms: 3.88411
+  type: 'test'
+  ...
+# Subtest: post-ack cache failure never re-enters the database retry loop
+ok 41 - post-ack cache failure never re-enters the database retry loop
+  ---
+  duration_ms: 3.252171
+  type: 'test'
+  ...
+# Subtest: OP_MSG checksum flag remains stable for contiguous messages
+ok 42 - OP_MSG checksum flag remains stable for contiguous messages
+  ---
+  duration_ms: 0.337592
+  type: 'test'
+  ...
+# Subtest: provider maps enterprise configuration and manages named connections without global client leakage
+ok 43 - provider maps enterprise configuration and manages named connections without global client leakage
+  ---
+  duration_ms: 3.742751
+  type: 'test'
+  ...
+# Subtest: provider exposes transaction-safe audit, outbox, unit-of-work, and type-generation services
+ok 44 - provider exposes transaction-safe audit, outbox, unit-of-work, and type-generation services
+  ---
+  duration_ms: 2.29823
+  type: 'test'
+  ...
+# Subtest: provider fails registration when tamper-evident audit is required without a purpose-specific key
+ok 45 - provider fails registration when tamper-evident audit is required without a purpose-specific key
+  ---
+  duration_ms: 0.962683
+  type: 'test'
+  ...
+# Subtest: compiled model fingerprints exclude compilation timestamps and remain deterministic
+ok 46 - compiled model fingerprints exclude compilation timestamps and remain deterministic
+  ---
+  duration_ms: 4.25239
+  type: 'test'
+  ...
+# Subtest: model type generator renders nested fields, create/update inputs, relations, and stable metadata
+ok 47 - model type generator renders nested fields, create/update inputs, relations, and stable metadata
+  ---
+  duration_ms: 8.836392
+  type: 'test'
+  ...
+# Subtest: type generation writes atomically, preserves hand-written files, and stays inside the project root
+ok 48 - type generation writes atomically, preserves hand-written files, and stays inside the project root
+  ---
+  duration_ms: 7.736255
+  type: 'test'
+  ...
+# Subtest: mongo:types command discovers supplied definitions without opening a database connection
+ok 49 - mongo:types command discovers supplied definitions without opening a database connection
+  ---
+  duration_ms: 3.85695
+  type: 'test'
+  ...
+# Subtest: live MongoDB: production profile performs CRUD and receives a frame larger than its inbound water mark
+ok 50 - live MongoDB: production profile performs CRUD and receives a frame larger than its inbound water mark # SKIP Set RAWMONGO_INTEGRATION_URI to run live MongoDB validation.
+  ---
+  duration_ms: 0.721204
+  type: 'test'
+  ...
+# Subtest: live MongoDB: transactions commit once and expose authoritative session state when supported
+ok 51 - live MongoDB: transactions commit once and expose authoritative session state when supported # SKIP Set RAWMONGO_INTEGRATION_URI to run live MongoDB validation.
+  ---
+  duration_ms: 0.092418
+  type: 'test'
+  ...
+1..51
+# tests 51
+# suites 0
+# pass 49
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 774.934881

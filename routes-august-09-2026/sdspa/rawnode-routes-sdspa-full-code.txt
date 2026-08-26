@@ -1,0 +1,70 @@
+
+
+================================================
+FILE PATH: ./documentation.js
+================================================
+
+'use strict';
+import DocumentationIndexPage from '#app/Sdspa/Pages/DocumentationIndexPage.js';
+import DocumentationPage from '#app/Sdspa/Pages/DocumentationPage.js';
+import DocumentationSearchPage from '#app/Sdspa/Pages/DocumentationSearchPage.js';
+export default function documentationSdspaRoutes(router) {
+  router.get('/docs', DocumentationIndexPage, { sdspa: true, name: 'documentation.index' });
+  router.get('/docs/search', DocumentationSearchPage, { sdspa: true, name: 'documentation.search' });
+  router.get('/docs/:slug', DocumentationPage, { sdspa: true, name: 'documentation.show' });
+}
+
+
+================================================
+FILE PATH: ./account-settings.js
+================================================
+
+
+import AccountSettings from "#app/Sdspa/Pages/AccountSettings.js";
+export default function registerAccountSettingsSdspaRoute(router) {
+    router.sdspa("/account-settings", AccountSettings.view, {
+        name: "account-settings",
+        format: AccountSettings.format,
+        layout: AccountSettings.layout,
+        target: AccountSettings.target,
+        layoutTarget: AccountSettings.layoutTarget,
+        assets: AccountSettings.assets,
+        modules: AccountSettings.modules,
+        regions: AccountSettings.regions,
+        props: (req, res) =>
+            AccountSettings.resolveData
+                ? AccountSettings.resolveData({
+                      app: req?.app || res?.app || null,
+                      request: req,
+                      params: req?.params || {},
+                      query: req?.query || {},
+                      signal: req?.signal || null,
+                  })
+                : {},
+    });
+}
+
+
+
+================================================
+FILE PATH: ./account-notifications.js
+================================================
+
+'use strict';
+import AccountNotifications from '#app/Sdspa/Pages/AccountNotifications.js';
+export default function registerAccountNotificationsSdspaRoute(router) {
+  router.sdspa('/account-notifications', AccountNotifications.view, { name: 'account-notifications', format: AccountNotifications.format, layout: AccountNotifications.layout, target: AccountNotifications.target, layoutTarget: AccountNotifications.layoutTarget, assets: AccountNotifications.assets, modules: AccountNotifications.modules, regions: AccountNotifications.regions, props: (req, res) => AccountNotifications.resolveData ? AccountNotifications.resolveData({ app: req?.app || res?.app || null, request: req, params: req?.params || {}, query: req?.query || {}, signal: req?.signal || null }) : {} });
+}
+
+
+================================================
+FILE PATH: ./operations.js
+================================================
+
+'use strict';
+import OperationsDashboardPage from '#app/Sdspa/Pages/OperationsDashboardPage.js';
+import WorkspaceProjectPage from '#app/Sdspa/Pages/WorkspaceProjectPage.js';
+export default function operationsSdspaRoutes(router) {
+  router.get('/operations', OperationsDashboardPage, { sdspa: true, name: 'operations.dashboard', middleware: ['auth'] });
+  router.get('/workspace/:projectId', WorkspaceProjectPage, { sdspa: true, name: 'workspace.project', middleware: ['auth'] });
+}

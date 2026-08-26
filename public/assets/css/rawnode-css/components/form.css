@@ -1,0 +1,98 @@
+/* resources/assets/css/rawnode-css/components/form.css */
+
+/* ---------------------------------------------
+   rn-form
+   Top-level form wrapper that composes:
+   - error summary (optional, can be auto-inserted by rnForm())
+   - scroll-to-first-invalid + focus management via rawnode-css-reactive
+
+   States (set by JS or server):
+   - rn-submitted: set after first submission attempt
+   - rn-invalid: set when there are any issues to show
+--------------------------------------------- */
+
+.rn-form,
+[rn-form] {
+  --rn-form-gap: 1rem;
+  --rn-form-scroll-offset: 1rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--rn-form-gap);
+  min-inline-size: 0;
+}
+
+/* Make scrollIntoView land nicely (sticky headers, etc.) */
+.rn-form .rn-field,
+.rn-form [rn-field],
+[rn-form] .rn-field,
+[rn-form] [rn-field],
+.rn-form .rn-fieldset,
+.rn-form [rn-fieldset],
+[rn-form] .rn-fieldset,
+[rn-form] [rn-fieldset] {
+  scroll-margin-top: var(--rn-form-scroll-offset);
+}
+
+/* Error summary container (auto-created by rnForm() if missing) */
+.rn-form .rn-form-summary,
+[rn-form] .rn-form-summary,
+.rn-form [rn-form-summary],
+[rn-form] [rn-form-summary] {
+  --rn-form-summary-padding: 0.75rem;
+  --rn-form-summary-gap: 0.35rem;
+
+  padding: var(--rn-form-summary-padding);
+  border: 1px solid var(--rn-border);
+  border-radius: var(--rn-radius-md);
+  background: var(--rn-bg);
+}
+
+/* When the form is invalid, make summary “feel” like an error surface */
+.rn-form[rn-invalid] .rn-form-summary,
+[rn-form][rn-invalid] .rn-form-summary,
+.rn-form[rn-invalid] [rn-form-summary],
+[rn-form][rn-invalid] [rn-form-summary] {
+  border-color: var(--rn-error);
+  box-shadow: var(--rn-ring-error);
+}
+
+.rn-form .rn-form-summary-title,
+[rn-form] .rn-form-summary-title {
+  font-weight: 600;
+  color: var(--rn-fg);
+  margin: 0 0 var(--rn-form-summary-gap) 0;
+}
+
+.rn-form .rn-form-summary-list,
+[rn-form] .rn-form-summary-list,
+.rn-form [rn-form-summary-list],
+[rn-form] [rn-form-summary-list] {
+  margin: 0;
+  padding-left: 1.25rem;
+
+  display: grid;
+  gap: 0.25rem;
+}
+
+.rn-form .rn-form-summary-list a,
+[rn-form] .rn-form-summary-list a {
+  color: var(--rn-focus);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.rn-form .rn-form-summary-list a:focus-visible,
+[rn-form] .rn-form-summary-list a:focus-visible {
+  outline: 2px solid var(--rn-focus);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+/* Ensure hidden summary doesn't occupy space (belt + suspenders) */
+.rn-form [rn-form-summary][hidden],
+[rn-form] [rn-form-summary][hidden],
+.rn-form .rn-form-summary[hidden],
+[rn-form] .rn-form-summary[hidden] {
+  display: none;
+}

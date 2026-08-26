@@ -1,0 +1,14 @@
+<section
+  class="rn-alert rn-alert--{{ type || 'info' }}"
+  role="status"
+>
+  @if(title)
+    <h2>
+      {{ title }}
+    </h2>
+  @endif
+
+  <div class="rn-alert__content">
+    {{{ slot || '' }}}
+  </div>
+</section>

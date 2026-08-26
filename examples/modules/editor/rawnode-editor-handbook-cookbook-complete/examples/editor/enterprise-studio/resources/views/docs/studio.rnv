@@ -1,0 +1,15 @@
+@extends('layouts.studio')
+
+@section('content')
+<main
+  id="documentation-studio"
+  data-document-id="{{ document.id }}"
+  data-document-version="{{ document.version }}"
+  data-tenant-id="{{ tenantId }}"
+  data-workspace-id="{{ workspaceId }}"
+  data-user-id="{{ user.id ?? user._id }}"
+  data-api-base="{{ apiBase }}"
+  data-realtime-namespace="{{ realtimeNamespace }}">
+  <noscript>RawNode Editor Studio requires JavaScript for authoring. Published documents remain server-rendered.</noscript>
+</main>
+@endsection

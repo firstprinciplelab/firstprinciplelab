@@ -1,0 +1,12 @@
+import Auth, { AuthManager, AuthPrincipal, AuthenticationResult, AuthConfiguration, createAuthMiddleware } from 'rawnode-auth';
+import { IdentityPlatform, MemoryAtomicStore } from 'rawnode-auth/identity';
+import { createAuthTestRequest } from 'rawnode-auth/testing';
+import config from 'rawnode-auth/config';
+const manager = new AuthManager({ ...config, profile: 'test', providers: { users: { driver: 'memory', users: [] } } });
+const principal = AuthPrincipal.guest();
+const result: AuthenticationResult = AuthenticationResult.guest({ principal });
+const configuration = new AuthConfiguration({ profile: 'enterprise' });
+const middleware = createAuthMiddleware(manager);
+const store = new MemoryAtomicStore();
+const identity: IdentityPlatform = manager.identity();
+void Auth; void result; void configuration; void middleware; void store; void identity; void createAuthTestRequest();

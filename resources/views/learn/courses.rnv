@@ -1,0 +1,483 @@
+@extends('layouts.app')
+
+@section('title')
+RawNode Courses
+@endsection
+
+@section('description')
+Official RawNode courses, guided learning paths, projects, and video lessons.
+@endsection
+
+@section('pagestyle')
+<link
+  rel="stylesheet"
+  href="{{asset('css/rawnode-learn.css')}}?v={{ learnAssetVersion ?? '1' }}"
+  data-rn-head />
+@endsection
+
+@section('content')
+<div
+  class="rn-learn-courses"
+  id="learn-course-catalog"
+  data-catalog-url="/learn/api/courses"
+  data-enroll-url="/learn/api/courses/:id/enroll"
+  data-bookmark-url="/learn/api/courses/:id/bookmark"
+  data-restart-url="/learn/api/courses/:id/restart"
+  data-login-url="/auth-login-cover"
+  data-authenticated="{{ viewer?.authenticated ? 'true' : 'false' }}"
+  data-rn-page-module="learn-courses"
+>
+  <script type="application/json" id="learn-courses-initial">{!! learnInitialJson ?? '{}' !!}</script>
+
+  <div id="learn-course-alert" class="mb-5" aria-live="polite"></div>
+
+  <section class="rn-learn-hero mb-6" aria-labelledby="learn-courses-title">
+    <div class="rn-learn-hero-glow" aria-hidden="true"></div>
+
+    <div class="row align-items-center g-6 position-relative">
+      <div class="col-xl-7">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+          <span class="badge bg-label-primary">
+            <i class="icon-base ti tabler-school me-1"></i>
+            Official RawNode Learn
+          </span>
+
+          <span class="badge bg-label-secondary">
+            RawNode {{ docsVersion ?? '1.x' }}
+          </span>
+        </div>
+
+        <h1 id="learn-courses-title" class="display-5 mb-4">
+          Learn RawNode by building real systems.
+        </h1>
+
+        <p class="lead text-body-secondary mb-5">
+          Follow structured courses, project-based tutorials, written lessons,
+          and video walkthroughs—from your first route to enterprise-grade,
+          full-stack RawNode applications.
+        </p>
+
+        <form
+          id="learn-course-search-form"
+          class="rn-learn-search"
+          role="search"
+          data-no-sdspa
+          data-rn-ajax
+          novalidate>
+          <label class="visually-hidden" for="learn-course-search">
+            Search RawNode courses
+          </label>
+
+          <i class="icon-base ti tabler-search" aria-hidden="true"></i>
+
+          <input
+            id="learn-course-search"
+            class="form-control"
+            type="search"
+            name="q"
+            value="{{ catalog?.filters?.q ?? '' }}"
+            placeholder="Search courses, modules, projects, or skills…"
+            autocomplete="off" />
+
+          <button type="submit" class="btn btn-primary">
+            Search courses
+          </button>
+        </form>
+
+        <div class="rn-learn-hero-links mt-4">
+          <span class="text-body-secondary">Popular:</span>
+          <button type="button" class="btn btn-sm btn-text-secondary" data-quick-search="RawMongo">RawMongo</button>
+          <button type="button" class="btn btn-sm btn-text-secondary" data-quick-search="Reactive">Reactive</button>
+          <button type="button" class="btn btn-sm btn-text-secondary" data-quick-search="WebSocket">WebSocket</button>
+          <button type="button" class="btn btn-sm btn-text-secondary" data-quick-search="Security">Security</button>
+        </div>
+      </div>
+
+      <div class="col-xl-5">
+        <div class="rn-learn-hero-panel">
+          <div class="rn-learn-code-window" aria-hidden="true">
+            <div class="rn-learn-code-header">
+              <span></span><span></span><span></span>
+              <small>learn/rawnode-fundamentals.js</small>
+            </div>
+
+            <pre><code><span class="rn-code-keyword">import</span> { Router } <span class="rn-code-keyword">from</span> <span class="rn-code-string">'#Router'</span>;
+<span class="rn-code-keyword">import</span> { Mongo } <span class="rn-code-keyword">from</span> <span class="rn-code-string">'#rawmongo'</span>;
+
+Router.<span class="rn-code-function">get</span>(<span class="rn-code-string">'/courses'</span>, <span class="rn-code-keyword">async</span> (req, res) =&gt; {
+  <span class="rn-code-keyword">const</span> courses = <span class="rn-code-keyword">await</span> Mongo
+    .<span class="rn-code-function">table</span>(<span class="rn-code-string">'learn_courses'</span>)
+    .<span class="rn-code-function">where</span>(<span class="rn-code-string">'status'</span>, <span class="rn-code-string">'published'</span>)
+    .<span class="rn-code-function">get</span>();
+
+  <span class="rn-code-keyword">return</span> res.<span class="rn-code-function">view</span>(<span class="rn-code-string">'learn.courses'</span>, { courses });
+});</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row g-4 mb-6" aria-label="Learning summary">
+    <div class="col-sm-6 col-xl">
+      <div class="rn-learn-stat-card">
+        <span class="rn-learn-stat-icon"><i class="icon-base ti tabler-books"></i></span>
+        <div>
+          <strong id="learn-stat-total">{{ summary?.total_courses ?? 0 }}</strong>
+          <span>Published courses</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl">
+      <div class="rn-learn-stat-card">
+        <span class="rn-learn-stat-icon"><i class="icon-base ti tabler-player-play"></i></span>
+        <div>
+          <strong id="learn-stat-progress">{{ summary?.in_progress ?? 0 }}</strong>
+          <span>In progress</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl">
+      <div class="rn-learn-stat-card">
+        <span class="rn-learn-stat-icon"><i class="icon-base ti tabler-rosette-discount-check"></i></span>
+        <div>
+          <strong id="learn-stat-completed">{{ summary?.completed ?? 0 }}</strong>
+          <span>Completed</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl">
+      <div class="rn-learn-stat-card">
+        <span class="rn-learn-stat-icon"><i class="icon-base ti tabler-bookmark"></i></span>
+        <div>
+          <strong id="learn-stat-saved">{{ summary?.saved ?? 0 }}</strong>
+          <span>Saved courses</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  @if(continueLearning && continueLearning.length)
+    <section class="mb-6" aria-labelledby="continue-learning-title">
+      <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+        <div>
+          <span class="text-uppercase text-primary fw-semibold small">Your learning</span>
+          <h2 id="continue-learning-title" class="h3 mb-1">Continue where you left off</h2>
+          <p class="text-body-secondary mb-0">Resume your most recently active RawNode courses.</p>
+        </div>
+
+        <button type="button" class="btn btn-label-primary" data-set-mode="enrolled">
+          View all enrolled
+          <i class="icon-base ti tabler-arrow-right ms-1"></i>
+        </button>
+      </div>
+
+      <div class="row g-4" id="learn-continue-grid">
+        @foreach(continueLearning as course)
+          <div class="col-md-6 col-xl-4">
+            <a
+              href="{{ course.details_url }}"
+              class="rn-learn-continue-card"
+              style="--rn-course-accent: {{ course.accent }};">
+              <span class="rn-learn-continue-icon">
+                <i class="icon-base ti {{ course.icon }}"></i>
+              </span>
+
+              <span class="rn-learn-continue-body">
+                <small>{{ course.category_label }}</small>
+                <strong>{{ course.title }}</strong>
+
+                <span class="progress" aria-label="{{ course.progress_percent }} percent complete">
+                  <span
+                    class="progress-bar"
+                    style="width: {{ course.progress_percent }}%;"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="{{ course.progress_percent }}"></span>
+                </span>
+
+                <span>{{ course.progress_percent }}% complete</span>
+              </span>
+
+              <i class="icon-base ti tabler-chevron-right"></i>
+            </a>
+          </div>
+        @endforeach
+      </div>
+    </section>
+  @endif
+
+  <section class="mb-7" aria-labelledby="course-catalog-title">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+      <div>
+        <span class="text-uppercase text-primary fw-semibold small">Course catalog</span>
+        <h2 id="course-catalog-title" class="h3 mb-1">Build your RawNode expertise</h2>
+        <p class="text-body-secondary mb-0" id="learn-course-result-summary">
+          Showing {{ catalog?.meta?.total ?? 0 }} courses.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-label-secondary d-lg-none"
+        data-bs-toggle="offcanvas"
+        data-bs-target="#learnCourseFilters"
+        data-rn-no-sdspa>
+        <i class="icon-base ti tabler-adjustments-horizontal me-1"></i>
+        Filters
+      </button>
+    </div>
+
+    <div class="row g-5">
+      <div class="col-lg-3">
+        <div
+          class="offcanvas-lg offcanvas-start rn-learn-filter-shell"
+          tabindex="-1"
+          id="learnCourseFilters"
+          aria-labelledby="learnCourseFiltersLabel">
+          <div class="offcanvas-header d-lg-none">
+            <h5 id="learnCourseFiltersLabel" class="offcanvas-title">Filter courses</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+          </div>
+
+          <div class="offcanvas-body p-0">
+            <form id="learn-course-filters" class="rn-learn-filters" data-no-sdspa data-rn-ajax>
+              <div class="d-flex align-items-center justify-content-between mb-4">
+                <h3 class="h5 mb-0">Filters</h3>
+                <button type="reset" class="btn btn-sm btn-text-secondary" id="learn-reset-filters">Reset</button>
+              </div>
+
+              <div class="mb-5">
+                <label class="form-label" for="learn-filter-mode">Collection</label>
+                <select class="form-select" id="learn-filter-mode" name="mode">
+                  <option value="all">All courses</option>
+                  <option value="enrolled">My courses</option>
+                  <option value="saved">Saved courses</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+
+              <div class="mb-5">
+                <label class="form-label" for="learn-filter-category">Category</label>
+                <select class="form-select" id="learn-filter-category" name="category">
+                  <option value="">All categories</option>
+                  @foreach(categories as category)
+                    <option value="{{ category.value }}">{{ category.label }}</option>
+                  @endforeach
+                </select>
+              </div>
+
+              <div class="mb-5">
+                <label class="form-label" for="learn-filter-level">Level</label>
+                <select class="form-select" id="learn-filter-level" name="level">
+                  <option value="">All levels</option>
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                  <option value="all-levels">All levels</option>
+                </select>
+              </div>
+
+              <div class="mb-5">
+                <label class="form-label" for="learn-filter-format">Format</label>
+                <select class="form-select" id="learn-filter-format" name="format">
+                  <option value="">All formats</option>
+                  <option value="article">Articles</option>
+                  <option value="video">Video</option>
+                  <option value="hybrid">Article + video</option>
+                  <option value="project">Project</option>
+                  <option value="workshop">Workshop</option>
+                </select>
+              </div>
+
+              <div class="mb-5">
+                <label class="form-label" for="learn-filter-sort">Sort by</label>
+                <select class="form-select" id="learn-filter-sort" name="sort">
+                  <option value="featured">Featured</option>
+                  <option value="newest">Newest</option>
+                  <option value="popular">Most popular</option>
+                  <option value="rating">Highest rated</option>
+                  <option value="duration-asc">Shortest first</option>
+                  <option value="duration-desc">Longest first</option>
+                </select>
+              </div>
+
+              <div class="form-check form-switch mb-4">
+                <input class="form-check-input" type="checkbox" id="learn-hide-completed" name="hide_completed" />
+                <label class="form-check-label" for="learn-hide-completed">Hide completed courses</label>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-9">
+        <div id="learn-course-loading" class="rn-learn-loading d-none" aria-hidden="true">
+          <div class="rn-course-skeleton"><span></span><span></span><span></span><span></span></div>
+          <div class="rn-course-skeleton"><span></span><span></span><span></span><span></span></div>
+          <div class="rn-course-skeleton"><span></span><span></span><span></span><span></span></div>
+          <div class="rn-course-skeleton"><span></span><span></span><span></span><span></span></div>
+          <div class="rn-course-skeleton"><span></span><span></span><span></span><span></span></div>
+          <div class="rn-course-skeleton"><span></span><span></span><span></span><span></span></div>
+        </div>
+
+        <div class="row g-5" id="learn-course-grid">
+          @if(courses && courses.length)
+            @foreach(courses as course)
+              <div class="col-md-6 col-xl-4" data-course-column>
+                <article
+                  class="rn-course-card"
+                  data-course-id="{{ course.id }}"
+                  style="--rn-course-accent: {{ course.accent }};">
+                  <a href="{{ course.details_url }}" class="rn-course-cover" aria-label="Open {{ course.title }}">
+                    @if(course.cover_image)
+                      <img src="{{ course.cover_image }}" alt="{{ course.cover_alt }}" loading="lazy" decoding="async" />
+                    @else
+                      <span class="rn-course-cover-pattern" aria-hidden="true"></span>
+                      <i class="icon-base ti {{ course.icon }}" aria-hidden="true"></i>
+                    @endif
+
+                    <span class="rn-course-format">{{ course.format_label }}</span>
+
+                    @if(course.featured)
+                      <span class="rn-course-featured">
+                        <i class="icon-base ti tabler-sparkles"></i>
+                        Featured
+                      </span>
+                    @endif
+                  </a>
+
+                  <div class="rn-course-card-body">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                      <span class="badge bg-label-primary">{{ course.category_label }}</span>
+
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-icon btn-text-secondary rn-course-bookmark {{ course.is_bookmarked ? 'is-active' : '' }}"
+                        data-course-action="bookmark"
+                        data-course-id="{{ course.id }}"
+                        aria-label="{{ course.is_bookmarked ? 'Remove saved course' : 'Save course' }}"
+                        aria-pressed="{{ course.is_bookmarked ? 'true' : 'false' }}">
+                        <i class="icon-base ti {{ course.is_bookmarked ? 'tabler-bookmark-filled' : 'tabler-bookmark' }}"></i>
+                      </button>
+                    </div>
+
+                    <a href="{{ course.details_url }}" class="rn-course-title">{{ course.title }}</a>
+                    <p class="rn-course-summary">{{ course.summary }}</p>
+
+                    <div class="rn-course-meta">
+                      <span><i class="icon-base ti tabler-chart-bar"></i>{{ course.level_label }}</span>
+                      <span><i class="icon-base ti tabler-clock"></i>{{ course.duration_display }}</span>
+                      <span><i class="icon-base ti tabler-list-details"></i>{{ course.lesson_count }} lessons</span>
+                    </div>
+
+                    @if(course.is_enrolled)
+                      <div class="rn-course-progress mt-4">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                          <span>{{ course.progress_percent }}% complete</span>
+                          <span>{{ course.enrollment.completed_lessons }}/{{ course.enrollment.total_lessons }}</span>
+                        </div>
+                        <div class="progress" style="height: 7px;">
+                          <div class="progress-bar" style="width: {{ course.progress_percent }}%;" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ course.progress_percent }}"></div>
+                        </div>
+                      </div>
+                    @endif
+
+                    <div class="rn-course-card-footer">
+                      <div class="rn-course-rating" title="Course rating">
+                        <i class="icon-base ti tabler-star-filled"></i>
+                        <strong>{{ course.rating_average }}</strong>
+                        <span>({{ course.rating_count }})</span>
+                      </div>
+
+                      @if(course.is_enrolled)
+                        <a href="{{ course.details_url }}" class="btn btn-primary btn-sm flex-grow-1">
+                          {{ course.cta_label }}
+                          <i class="icon-base ti tabler-arrow-right ms-1"></i>
+                        </a>
+                      @else
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-sm flex-grow-1"
+                          data-course-action="enroll"
+                          data-course-id="{{ course.id }}">
+                          Start course
+                          <i class="icon-base ti tabler-player-play ms-1"></i>
+                        </button>
+                      @endif
+                    </div>
+                  </div>
+                </article>
+              </div>
+            @endforeach
+          @endif
+        </div>
+
+        <div id="learn-course-empty" class="rn-learn-empty {{ courses && courses.length ? 'd-none' : '' }}">
+          <span><i class="icon-base ti tabler-books-off"></i></span>
+          <h3>No courses matched those filters</h3>
+          <p>Try a different search, level, category, or learning collection.</p>
+          <button type="button" class="btn btn-label-primary" data-reset-catalog>Reset course filters</button>
+        </div>
+
+        <nav class="mt-6" aria-label="Course catalog pages">
+          <ul class="pagination pagination-rounded justify-content-center mb-0" id="learn-course-pagination"></ul>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-7" aria-labelledby="learning-paths-title">
+    <div class="text-center mx-auto mb-5 rn-learn-section-intro">
+      <span class="text-uppercase text-primary fw-semibold small">Guided pathways</span>
+      <h2 id="learning-paths-title" class="h2 mb-2">Choose a learning path</h2>
+      <p class="text-body-secondary mb-0">
+        Follow a coherent sequence of courses instead of assembling a curriculum by guesswork.
+      </p>
+    </div>
+
+    <div class="row g-5" id="learn-path-grid">
+      @foreach(learningPaths as path)
+        <div class="col-md-6 col-xl-3">
+          <a href="{{ path.url }}" class="rn-learning-path-card" style="--rn-course-accent: {{ path.accent }};">
+            <span class="rn-learning-path-icon"><i class="icon-base ti {{ path.icon }}"></i></span>
+            <span class="rn-learning-path-body">
+              <strong>{{ path.title }}</strong>
+              <span>{{ path.summary }}</span>
+              <small>{{ path.course_count }} courses</small>
+            </span>
+            <i class="icon-base ti tabler-arrow-up-right"></i>
+          </a>
+        </div>
+      @endforeach
+    </div>
+  </section>
+
+  <section class="rn-learn-cta">
+    <div>
+      <span class="badge bg-label-primary mb-3">Project-based learning</span>
+      <h2 class="h2 mb-3">Build software that belongs in production.</h2>
+      <p class="text-body-secondary mb-0">
+        Complete guided projects, operational checklists, and architecture exercises—not isolated toy snippets.
+      </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-3">
+      <a href="/learn/courses?format=project" class="btn btn-primary">
+        Explore projects
+        <i class="icon-base ti tabler-arrow-right ms-1"></i>
+      </a>
+      <a href="/docs/1.x" class="btn btn-label-secondary">Open the documentation</a>
+    </div>
+  </section>
+</div>
+@endsection
+
+@section('pagescript')
+<script
+  src="{{asset('js/learn-courses.js')}}?v={{ learnAssetVersion ?? '1' }}"
+  data-rn-page-script></script>
+@endsection

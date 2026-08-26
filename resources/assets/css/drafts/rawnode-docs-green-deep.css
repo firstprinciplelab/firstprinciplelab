@@ -1,0 +1,494 @@
+/**
+ * RawNode Official Documentation — Deep Forest Green Override
+ *
+ * Load after rawnode-docs-green.css and the existing Node.js green skin.
+ * Preserves the current skin contract while replacing its bright surfaces
+ * with a deeper, richer forest-green palette.
+ */
+
+html[data-rn-docs-skin='rawnode-green'] {
+  --rn-green-50: #dcebdc;
+  --rn-green-100: #b9d7bb;
+  --rn-green-200: #8fbd94;
+  --rn-green-300: #69a671;
+  --rn-green-400: #4c8d54;
+  --rn-green-500: #3d7a45;
+  --rn-green-600: #306638;
+  --rn-green-700: #26542d;
+  --rn-green-800: #1a3f1d;
+  --rn-green-900: #102c14;
+  --rn-green-950: #07180a;
+
+  --rn-lime-300: #87ad6c;
+  --rn-lime-400: #678d50;
+  --rn-mint-400: #4b8c68;
+
+  --rn-brand-primary: #3d7a45;
+  --rn-brand-primary-rgb: 61, 122, 69;
+  --rn-brand-secondary: #1a3f1d;
+
+  --rn-brand-gradient: linear-gradient(
+    135deg,
+    #102c14 0%,
+    #1a3f1d 34%,
+    #26542d 68%,
+    #3d7a45 100%
+  );
+
+  --rn-brand-gradient-soft: linear-gradient(
+    135deg,
+    rgba(61, 122, 69, .14),
+    rgba(16, 44, 20, .035)
+  );
+
+  --rn-brand-glow: 0 16px 46px rgba(2, 18, 7, .46);
+  --rn-brand-focus: 0 0 0 .22rem rgba(76, 141, 84, .24);
+}
+
+/* Deep forest “light” mode: dark-green canvas with slightly raised surfaces. */
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='light'] {
+  --bs-primary: #4c8d54;
+  --bs-primary-rgb: 76, 141, 84;
+  --bs-primary-text-emphasis: #b9d7bb;
+  --bs-primary-bg-subtle: #1d4622;
+  --bs-primary-border-subtle: #346f3c;
+  --bs-primary-contrast: #f2f8f3;
+
+  --bs-link-color: #8fbd94;
+  --bs-link-color-rgb: 143, 189, 148;
+  --bs-link-hover-color: #b9d7bb;
+  --bs-link-hover-color-rgb: 185, 215, 187;
+
+  --bs-body-bg: #102c14;
+  --bs-body-bg-rgb: 16, 44, 20;
+  --bs-body-color: #bdd0bf;
+  --bs-body-color-rgb: 189, 208, 191;
+  --bs-heading-color: #edf5ee;
+  --bs-emphasis-color: #ffffff;
+
+  --bs-paper-bg: #1a3f1d;
+  --bs-paper-bg-rgb: 26, 63, 29;
+  --bs-base-color: #e2eee4;
+  --bs-base-color-rgb: 226, 238, 228;
+
+  --bs-secondary-color: #93aa97;
+  --bs-secondary-color-rgb: 147, 170, 151;
+  --bs-secondary-bg: #163619;
+  --bs-secondary-bg-rgb: 22, 54, 25;
+  --bs-tertiary-bg: #214a25;
+  --bs-tertiary-bg-rgb: 33, 74, 37;
+
+  --bs-border-color: #315d36;
+  --bs-border-color-translucent: rgba(190, 224, 194, .10);
+  --bs-focus-ring-color: rgba(76, 141, 84, .30);
+
+  --bs-menu-bg: #0c2410;
+  --bs-menu-bg-rgb: 12, 36, 16;
+  --bs-menu-color: #afc4b2;
+  --bs-menu-color-rgb: 175, 196, 178;
+  --bs-menu-hover-color: #eff7f0;
+  --bs-menu-hover-bg: rgba(105, 166, 113, .10);
+  --bs-menu-sub-active-bg: rgba(105, 166, 113, .15);
+  --bs-menu-sub-active-color: #dcebdc;
+  --bs-menu-divider-color: rgba(190, 224, 194, .08);
+
+  --rn-docs-code-bg: #030b05;
+  --rn-docs-code-header: #08170b;
+  --rn-docs-code-text: #dcebdc;
+  --rn-docs-code-muted: #7f9582;
+  --rn-docs-border: rgba(143, 189, 148, .14);
+  --rn-docs-border-strong: rgba(143, 189, 148, .25);
+  --rn-docs-muted-surface: rgba(76, 141, 84, .055);
+}
+
+/* Near-black forest dark mode. */
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] {
+  --bs-primary: #3d7a45;
+  --bs-primary-rgb: 61, 122, 69;
+  --bs-primary-text-emphasis: #a7cbaa;
+  --bs-primary-bg-subtle: #102c14;
+  --bs-primary-border-subtle: #26542d;
+  --bs-primary-contrast: #edf5ee;
+
+  --bs-link-color: #79ae7f;
+  --bs-link-color-rgb: 121, 174, 127;
+  --bs-link-hover-color: #a7cbaa;
+  --bs-link-hover-color-rgb: 167, 203, 170;
+
+  --bs-body-bg: #061208;
+  --bs-body-bg-rgb: 6, 18, 8;
+  --bs-body-color: #a6b9a8;
+  --bs-body-color-rgb: 166, 185, 168;
+  --bs-heading-color: #dcebdc;
+  --bs-emphasis-color: #f6faf7;
+
+  --bs-paper-bg: #0b1f0e;
+  --bs-paper-bg-rgb: 11, 31, 14;
+  --bs-base-color: #d2e1d4;
+  --bs-base-color-rgb: 210, 225, 212;
+
+  --bs-secondary-color: #758b78;
+  --bs-secondary-color-rgb: 117, 139, 120;
+  --bs-secondary-bg: #0d2711;
+  --bs-secondary-bg-rgb: 13, 39, 17;
+  --bs-tertiary-bg: #143619;
+  --bs-tertiary-bg-rgb: 20, 54, 25;
+
+  --bs-border-color: #1e4224;
+  --bs-border-color-translucent: rgba(171, 211, 177, .085);
+  --bs-focus-ring-color: rgba(61, 122, 69, .30);
+
+  --bs-box-shadow: 0 .35rem 1.4rem rgba(0, 0, 0, .48);
+  --bs-box-shadow-sm: 0 .18rem .85rem rgba(0, 0, 0, .42);
+  --bs-box-shadow-lg: 0 1rem 3rem rgba(0, 0, 0, .58);
+  --bs-floating-component-shadow: 0 1.2rem 3.5rem rgba(0, 0, 0, .64);
+
+  --bs-menu-bg: #041006;
+  --bs-menu-bg-rgb: 4, 16, 6;
+  --bs-menu-color: #94aa97;
+  --bs-menu-color-rgb: 148, 170, 151;
+  --bs-menu-hover-color: #dcebdc;
+  --bs-menu-hover-bg: rgba(76, 141, 84, .075);
+  --bs-menu-sub-active-bg: rgba(76, 141, 84, .12);
+  --bs-menu-sub-active-color: #c6dbc8;
+  --bs-menu-divider-color: rgba(171, 211, 177, .055);
+
+  --rn-docs-code-bg: #010402;
+  --rn-docs-code-header: #040b05;
+  --rn-docs-code-text: #d6e7d8;
+  --rn-docs-code-muted: #6f8372;
+  --rn-docs-border: rgba(121, 174, 127, .10);
+  --rn-docs-border-strong: rgba(121, 174, 127, .19);
+  --rn-docs-muted-surface: rgba(61, 122, 69, .035);
+}
+
+html[data-rn-docs-skin='rawnode-green'] body.rawnode-docs-body {
+  background-color: var(--bs-body-bg) !important;
+  background-image:
+    radial-gradient(
+      circle at 8% -10%,
+      rgba(var(--bs-primary-rgb), .10),
+      transparent 34rem
+    ),
+    radial-gradient(
+      circle at 94% 10%,
+      rgba(26, 63, 29, .16),
+      transparent 32rem
+    ) !important;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-sidebar {
+  background: linear-gradient(
+    180deg,
+    #153619 0%,
+    #0c2410 34%,
+    #07180a 100%
+  );
+  box-shadow: .85rem 0 3.4rem rgba(0, 0, 0, .44);
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-sidebar {
+  background: linear-gradient(
+    180deg,
+    #0b1f0e 0%,
+    #061608 38%,
+    #030b04 100%
+  );
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-brand {
+  background: linear-gradient(
+    135deg,
+    rgba(38, 84, 45, .72),
+    rgba(6, 24, 10, .24)
+  );
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-navbar.navbar-detached {
+  border-color: rgba(143, 189, 148, .13);
+  background: rgba(9, 29, 12, .94);
+  box-shadow: 0 .9rem 3rem rgba(0, 0, 0, .46);
+  backdrop-filter: saturate(120%) blur(18px);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .dropdown-menu,
+html[data-rn-docs-skin='rawnode-green'] .modal-content,
+html[data-rn-docs-skin='rawnode-green'] .offcanvas,
+html[data-rn-docs-skin='rawnode-green'] .card,
+html[data-rn-docs-skin='rawnode-green'] .docs-page-nav-card {
+  background-color: var(--bs-paper-bg);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-search-trigger {
+  background: rgba(105, 166, 113, .045);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-search-trigger:hover,
+html[data-rn-docs-skin='rawnode-green'] .docs-search-trigger:focus-visible {
+  background: rgba(105, 166, 113, .10);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-sidebar .menu-item.active > .menu-link:not(.menu-toggle) {
+  border-color: rgba(185, 215, 187, .16);
+  background: linear-gradient(
+    135deg,
+    #1a3f1d 0%,
+    #26542d 52%,
+    #36763e 100%
+  );
+  box-shadow: 0 .5rem 1.3rem rgba(1, 18, 5, .48);
+  color: #f1f7f2;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-sidebar .menu-item.open > .menu-link.menu-toggle,
+html[data-rn-docs-skin='rawnode-green'] .docs-sidebar .menu-item.active > .menu-link.menu-toggle {
+  border-color: rgba(var(--bs-primary-rgb), .16);
+  background: rgba(var(--bs-primary-rgb), .13);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-sidebar .menu-item:not(.active) > .menu-link:hover {
+  background: rgba(var(--bs-primary-rgb), .10);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-brand-text,
+html[data-rn-docs-skin='rawnode-green'] .app-brand-text {
+  background: linear-gradient(
+    115deg,
+    #b9d7bb 0%,
+    #69a671 48%,
+    #3d7a45 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-page-header .display-5,
+html[data-rn-docs-skin='rawnode-green'] .docs-page-header h1 {
+  background: linear-gradient(
+    115deg,
+    #f1f7f2 0%,
+    #dcebdc 58%,
+    #8fbd94 84%,
+    #4c8d54 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .btn-primary {
+  border-color: rgba(185, 215, 187, .12);
+  background: linear-gradient(
+    135deg,
+    #1a3f1d 0%,
+    #26542d 48%,
+    #3d7a45 100%
+  );
+  box-shadow: 0 .5rem 1.2rem rgba(1, 18, 5, .44);
+  color: #f2f8f3;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .btn-primary:hover,
+html[data-rn-docs-skin='rawnode-green'] .btn-primary:focus-visible {
+  filter: brightness(1.12) saturate(1.04);
+  box-shadow: 0 .65rem 1.5rem rgba(1, 18, 5, .54);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-page-nav-card:hover {
+  border-color: rgba(var(--bs-primary-rgb), .34);
+  background: linear-gradient(
+    135deg,
+    rgba(38, 84, 45, .58),
+    rgba(11, 31, 14, .96)
+  );
+  box-shadow: 0 .8rem 2rem rgba(0, 0, 0, .32);
+}
+
+html[data-rn-docs-skin='rawnode-green'] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    #3d7a45,
+    #1a3f1d
+  );
+  background-clip: padding-box;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .rn-sdspa-progress > span,
+html[data-rn-docs-skin='rawnode-green'] #rn-sdspa-progress > span {
+  background: #1a3f1d;
+  box-shadow: none;
+}
+
+/**
+ * RawNode Official Documentation — Exact #1a3f1d Skin
+ *
+ * #1a3f1d is the dominant brand and surface color.
+ */
+
+html[data-rn-docs-skin='rawnode-green'] {
+  --rn-green-500: #1a3f1d;
+  --rn-green-600: #163719;
+  --rn-green-700: #122f15;
+  --rn-green-800: #0e2611;
+  --rn-green-900: #0a1d0d;
+  --rn-green-950: #061208;
+
+  --rn-brand-primary: #1a3f1d;
+  --rn-brand-primary-rgb: 26, 63, 29;
+  --rn-brand-secondary: #122f15;
+
+  --rn-brand-gradient: linear-gradient(
+    135deg,
+    #122f15 0%,
+    #1a3f1d 100%
+  );
+
+  --rn-brand-gradient-soft: linear-gradient(
+    135deg,
+    rgba(26, 63, 29, .18),
+    rgba(6, 18, 8, .04)
+  );
+
+  --rn-brand-glow: 0 14px 38px rgba(0, 0, 0, .38);
+  --rn-brand-focus: 0 0 0 .2rem rgba(90, 118, 92, .2);
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='light'],
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] {
+  --bs-primary: #1a3f1d;
+  --bs-primary-rgb: 26, 63, 29;
+  --bs-primary-text-emphasis: #becdbf;
+  --bs-primary-bg-subtle: #122f15;
+  --bs-primary-border-subtle: #28502c;
+  --bs-primary-contrast: #eef4ef;
+
+  --bs-link-color: #91aa93;
+  --bs-link-color-rgb: 145, 170, 147;
+  --bs-link-hover-color: #becdbf;
+  --bs-link-hover-color-rgb: 190, 205, 191;
+
+  --bs-body-bg: #0e2611;
+  --bs-body-bg-rgb: 14, 38, 17;
+  --bs-body-color: #a9bbaa;
+  --bs-body-color-rgb: 169, 187, 170;
+  --bs-heading-color: #dce7dd;
+  --bs-emphasis-color: #f2f6f3;
+
+  --bs-paper-bg: #1a3f1d;
+  --bs-paper-bg-rgb: 26, 63, 29;
+  --bs-base-color: #d4dfd5;
+  --bs-base-color-rgb: 212, 223, 213;
+
+  --bs-secondary-color: #7f9381;
+  --bs-secondary-color-rgb: 127, 147, 129;
+  --bs-secondary-bg: #163719;
+  --bs-secondary-bg-rgb: 22, 55, 25;
+  --bs-tertiary-bg: #1d4621;
+  --bs-tertiary-bg-rgb: 29, 70, 33;
+
+  --bs-border-color: #2b512f;
+  --bs-border-color-translucent: rgba(190, 205, 191, .08);
+  --bs-focus-ring-color: rgba(90, 118, 92, .2);
+
+  --bs-menu-bg: #0a1d0d;
+  --bs-menu-bg-rgb: 10, 29, 13;
+  --bs-menu-color: #9aab9c;
+  --bs-menu-color-rgb: 154, 171, 156;
+  --bs-menu-hover-color: #dce7dd;
+  --bs-menu-hover-bg: rgba(26, 63, 29, .55);
+  --bs-menu-sub-active-bg: rgba(26, 63, 29, .72);
+  --bs-menu-sub-active-color: #c9d7ca;
+
+  --rn-docs-code-bg: #030804;
+  --rn-docs-code-header: #071209;
+  --rn-docs-code-text: #d4dfd5;
+  --rn-docs-code-muted: #708273;
+  --rn-docs-border: rgba(145, 170, 147, .1);
+  --rn-docs-border-strong: rgba(145, 170, 147, .18);
+  --rn-docs-muted-surface: rgba(26, 63, 29, .22);
+}
+
+html[data-rn-docs-skin='rawnode-green'] body.rawnode-docs-body {
+  background-color: #0e2611;
+  background-image:
+    radial-gradient(
+      circle at 10% -8%,
+      rgba(26, 63, 29, .18),
+      transparent 34rem
+    ),
+    radial-gradient(
+      circle at 92% 12%,
+      rgba(6, 18, 8, .14),
+      transparent 30rem
+    );
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-sidebar {
+  background: linear-gradient(
+    180deg,
+    #1a3f1d 0%,
+    #122f15 42%,
+    #0a1d0d 100%
+  );
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-brand {
+  background: #1a3f1d;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-navbar.navbar-detached {
+  border-color: rgba(145, 170, 147, .1);
+  background: rgba(14, 38, 17, .95);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .dropdown-menu,
+html[data-rn-docs-skin='rawnode-green'] .modal-content,
+html[data-rn-docs-skin='rawnode-green'] .offcanvas,
+html[data-rn-docs-skin='rawnode-green'] .card,
+html[data-rn-docs-skin='rawnode-green'] .docs-page-nav-card {
+  background-color: #1a3f1d;
+}
+
+html[data-rn-docs-skin='rawnode-green']
+.docs-sidebar .menu-item.active > .menu-link:not(.menu-toggle),
+html[data-rn-docs-skin='rawnode-green'] .btn-primary {
+  border-color: #28502c;
+  background: #1a3f1d;
+  color: #eef4ef;
+  box-shadow: 0 .4rem 1rem rgba(0, 0, 0, .28);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .btn-primary:hover,
+html[data-rn-docs-skin='rawnode-green'] .btn-primary:focus-visible {
+  background: #214c25;
+  filter: none;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-brand-text,
+html[data-rn-docs-skin='rawnode-green'] .app-brand-text,
+html[data-rn-docs-skin='rawnode-green'] .docs-page-header .display-5,
+html[data-rn-docs-skin='rawnode-green'] .docs-page-header h1 {
+  background: none;
+  color: #dce7dd;
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-page-nav-card:hover {
+  border-color: #315c35;
+  background: #1d4621;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-code-header,
+html[data-rn-docs-skin='rawnode-green'] .docs-code-block-header {
+  background: #071209;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-article-content :not(pre) > code,
+html[data-rn-docs-skin='rawnode-green'] .markdown-body :not(pre) > code,
+html[data-rn-docs-skin='rawnode-green'] .docs-article-content table thead,
+html[data-rn-docs-skin='rawnode-green'] .markdown-body table thead {
+  background: rgba(26, 63, 29, .58);
+}
+
+html[data-rn-docs-skin='rawnode-green'] ::-webkit-scrollbar-thumb {
+  background: #1a3f1d;
+  background-clip: padding-box;
+}

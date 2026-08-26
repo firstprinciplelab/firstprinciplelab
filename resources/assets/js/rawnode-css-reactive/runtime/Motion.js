@@ -1,0 +1,7 @@
+'use strict';
+import { prefersReducedMotion } from './EnvironmentSignals.js';
+const reduced=typeof matchMedia==='function'?prefersReducedMotion():null;
+export function animate(element,keyframes,options={}){if(!element)return null;if((options.respectReducedMotion!==false)&&reduced?.())return {finished:Promise.resolve(),cancel(){},finish(){}};if(typeof element.animate==='function')return element.animate(keyframes,{duration:options.duration??180,easing:options.easing||'ease',fill:options.fill||'both',...options});return fallback(element,keyframes,options);}
+function fallback(element,keyframes,options){const frames=Array.isArray(keyframes)?keyframes:[keyframes];const last=frames.at(-1)||{};const previous=element.getAttribute('style')||'';for(const [key,value] of Object.entries(last))if(key!=='offset'&&key!=='easing'&&key!=='composite')element.style[key]=value;let cancelled=false;const finished=new Promise((resolve)=>setTimeout(resolve,Number(options.duration??180)));return{finished,cancel(){cancelled=true;element.setAttribute('style',previous);},finish(){if(cancelled)return;for(const [key,value] of Object.entries(last))if(key!=='offset')element.style[key]=value;}};}
+export function transition(element,styles,options={}){const from={};for(const key of Object.keys(styles||{}))from[key]=getComputedStyle(element)[key];return animate(element,[from,styles],options);}
+export default {animate,transition};

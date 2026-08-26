@@ -1,0 +1,78 @@
+{
+  "name": "@rawnode/faker",
+  "version": "2.0.0",
+  "description": "RawNode Synthetic Data Engine \u2014 deterministic, locale-aware, schema-driven, streaming and zero-dependency",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    },
+    "./core/*": "./src/core/*.js",
+    "./domains/*": "./src/domains/*.js",
+    "./schema": {
+      "types": "./src/schema/index.d.ts",
+      "import": "./src/schema/index.js"
+    },
+    "./factory": {
+      "types": "./src/factory/index.d.ts",
+      "import": "./src/factory/index.js"
+    },
+    "./scenario": {
+      "types": "./src/scenario/index.d.ts",
+      "import": "./src/scenario/index.js"
+    },
+    "./stream": {
+      "types": "./src/stream/index.d.ts",
+      "import": "./src/stream/index.js"
+    },
+    "./integration": {
+      "types": "./src/integration/index.d.ts",
+      "import": "./src/integration/index.js"
+    },
+    "./testing": {
+      "types": "./src/testing/index.d.ts",
+      "import": "./src/testing/index.js"
+    },
+    "./package.json": "./package.json",
+    "./config": "./config/faker.js"
+  },
+  "bin": {
+    "rawnode-faker": "./bin/rawnode-faker.js",
+    "faker": "./bin/rawnode-faker.js"
+  },
+  "files": [
+    "bin",
+    "config",
+    "src",
+    "docs",
+    "examples",
+    "README.md",
+    "MIGRATION.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage",
+    "bench": "node ./bin/rawnode-faker.js bench --count=100000",
+    "doctor": "node ./bin/rawnode-faker.js doctor"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "keywords": [
+    "rawnode",
+    "faker",
+    "synthetic-data",
+    "factory",
+    "fixtures",
+    "seeded",
+    "zero-dependency",
+    "streaming"
+  ],
+  "license": "MIT",
+  "author": "RawNode",
+  "types": "./src/index.d.ts"
+}

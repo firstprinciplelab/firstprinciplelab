@@ -1,0 +1,257 @@
+{
+  "generatedAt": "2026-07-14T10:34:25.036Z",
+  "node": "v22.16.0",
+  "platform": "linux-x64",
+  "loops": 500000,
+  "warmup": 100000,
+  "rounds": 9,
+  "implementations": {
+    "baseline-v1": {
+      "warm-singleton": {
+        "opsPerSecond": 3843277,
+        "samples": [
+          4170755,
+          3974600,
+          2169446,
+          3473841,
+          3775339,
+          3646539,
+          4018930,
+          3843277,
+          4266436
+        ],
+        "sink": 0
+      },
+      "transient-factory": {
+        "opsPerSecond": 3187560,
+        "samples": [
+          2828326,
+          2892695,
+          3101884,
+          3189342,
+          3187560,
+          3159527,
+          3347437,
+          3403322,
+          3358944
+        ],
+        "sink": 0
+      },
+      "three-dependency-class": {
+        "opsPerSecond": 1092257,
+        "samples": [
+          1092257,
+          1069915,
+          1100418,
+          1106944,
+          1115532,
+          1066603,
+          940555,
+          1115060,
+          1025856
+        ],
+        "sink": 0
+      },
+      "alias-singleton": {
+        "opsPerSecond": 3239931,
+        "samples": [
+          3166081,
+          3239931,
+          3317430,
+          3269316,
+          2862872,
+          3040691,
+          3169443,
+          3375947,
+          3433525
+        ],
+        "sink": 0
+      },
+      "request-scope-hit": {
+        "opsPerSecond": 3065667,
+        "samples": [
+          3022547,
+          3131766,
+          3065667,
+          2836703,
+          3198974,
+          2935539,
+          2603495,
+          3096227,
+          3252379
+        ],
+        "sink": 0
+      }
+    },
+    "upgraded-v1": {
+      "warm-singleton": {
+        "opsPerSecond": 4300304,
+        "samples": [
+          4300304,
+          4232826,
+          4272945,
+          4404987,
+          4494154,
+          4275367,
+          4657722,
+          4235786,
+          4451015
+        ],
+        "sink": 0
+      },
+      "transient-factory": {
+        "opsPerSecond": 4121500,
+        "samples": [
+          4121500,
+          4245351,
+          4294997,
+          3347534,
+          4145612,
+          3979760,
+          4076107,
+          4463915,
+          4006593
+        ],
+        "sink": 0
+      },
+      "three-dependency-class": {
+        "opsPerSecond": 1058413,
+        "samples": [
+          1058413,
+          1098347,
+          1093346,
+          1049462,
+          1018758,
+          1134552,
+          1047616,
+          1138838,
+          991255
+        ],
+        "sink": 0
+      },
+      "alias-singleton": {
+        "opsPerSecond": 3173137,
+        "samples": [
+          3167897,
+          3240337,
+          3112139,
+          3227325,
+          2891437,
+          3230463,
+          3242141,
+          3173137,
+          3172331
+        ],
+        "sink": 0
+      },
+      "request-scope-hit": {
+        "opsPerSecond": 2939517,
+        "samples": [
+          2939517,
+          2794073,
+          2872068,
+          3042723,
+          3237622,
+          3140730,
+          2768352,
+          2729020,
+          2998437
+        ],
+        "sink": 0
+      }
+    },
+    "upgraded-strict": {
+      "warm-singleton": {
+        "opsPerSecond": 3720307,
+        "samples": [
+          3839275,
+          3255440,
+          4086900,
+          3123140,
+          1971913,
+          3720307,
+          3817510,
+          3601014,
+          3821954
+        ],
+        "sink": 0
+      },
+      "transient-factory": {
+        "opsPerSecond": 2842128,
+        "samples": [
+          2801771,
+          2648773,
+          2910613,
+          2982447,
+          2990121,
+          2602666,
+          2855572,
+          2553501,
+          2842128
+        ],
+        "sink": 0
+      },
+      "three-dependency-class": {
+        "opsPerSecond": 1027854,
+        "samples": [
+          1034861,
+          1027854,
+          994961,
+          1019990,
+          1022013,
+          980560,
+          1052398,
+          1082663,
+          1081472
+        ],
+        "sink": 0
+      },
+      "alias-singleton": {
+        "opsPerSecond": 3566452,
+        "samples": [
+          3017901,
+          3632391,
+          3765965,
+          3345615,
+          3699764,
+          3566452,
+          3468490,
+          3554082,
+          3693081
+        ],
+        "sink": 0
+      },
+      "request-scope-hit": {
+        "opsPerSecond": 3041912,
+        "samples": [
+          3041912,
+          3070937,
+          2702876,
+          2849624,
+          2445287,
+          3078736,
+          2855418,
+          3110395,
+          3078161
+        ],
+        "sink": 0
+      }
+    }
+  },
+  "relativeToBaseline": {
+    "upgraded-v1": {
+      "warm-singleton": 11.89,
+      "transient-factory": 29.3,
+      "three-dependency-class": -3.1,
+      "alias-singleton": -2.06,
+      "request-scope-hit": -4.11
+    },
+    "upgraded-strict": {
+      "warm-singleton": -3.2,
+      "transient-factory": -10.84,
+      "three-dependency-class": -5.9,
+      "alias-singleton": 10.08,
+      "request-scope-hit": -0.77
+    }
+  }
+}

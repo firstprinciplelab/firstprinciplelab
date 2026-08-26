@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "baseUrl": ".",
+    "paths": {
+      "#sdspa": ["./payload/types/index.d.ts"],
+      "#sdspa/application": ["./payload/types/application.d.ts"],
+      "#sdspa/router": ["./payload/types/router.d.ts"]
+    }
+  },
+  "include": [
+    "tests/types/**/*.ts",
+    "payload/types/**/*.d.ts"
+  ]
+}

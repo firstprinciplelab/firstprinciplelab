@@ -1,0 +1,20 @@
+declare const config: Readonly<{
+  profile: string;
+  environment: string;
+  defaults: Readonly<{guard: string; provider: string}>;
+  context: Readonly<Record<string, unknown>>;
+  guards: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+  providers: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+  hashing: Readonly<Record<string, unknown>>;
+  tokens: Readonly<Record<string, unknown>>;
+  remember: Readonly<Record<string, unknown>>;
+  limiter: Readonly<Record<string, unknown>>;
+  mfa: Readonly<Record<string, unknown>>;
+  middleware: Readonly<Record<string, unknown>>;
+  views: Readonly<Record<string, unknown>>;
+  metrics: Readonly<Record<string, unknown>>;
+  audit: Readonly<Record<string, unknown>>;
+  tenancy: Readonly<Record<string, unknown>>;
+  diagnostics: Readonly<Record<string, unknown>>;
+}>;
+export default config;

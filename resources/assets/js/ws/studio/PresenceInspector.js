@@ -1,0 +1,1 @@
+'use strict';export class PresenceInspector{constructor(runtime){this.runtime=runtime;}snapshot(){return Object.freeze({presence:this.runtime?.socket?.presence?.snapshot?.()||globalThis.RawNode?.presence?.snapshot?.()||null});}}export default PresenceInspector;

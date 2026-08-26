@@ -1,0 +1,1 @@
+<section aria-labelledby="support-title"><h2 id="support-title">Support room</h2><form rn-submit="send"><textarea name="message" maxlength="1000" required></textarea><button type="submit">Send</button></form><ol>@foreach(messages as item)<li>{{ item.userId }}: {{ item.message }}</li>@endforeach</ol></section>

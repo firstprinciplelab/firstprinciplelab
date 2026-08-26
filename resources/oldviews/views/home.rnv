@@ -1,0 +1,281 @@
+@extends('layouts.front')
+
+@section('title')
+RawNode — Primitive Node.js, Engineered Beyond
+@endsection
+
+@section('description')
+Build high-performance HTTP, realtime, database, and multi-protocol applications directly on Node.js primitives—with zero framework tax.
+@endsection
+
+@section('content')
+<section class="rn-home-hero" id="home">
+  <div class="container-xxl">
+    <div class="rn-home-hero-shell">
+      <div class="rn-home-hero-copy">
+        <div class="rn-home-eyebrow">
+          <span class="rn-home-eyebrow-dot"></span>
+          Zero-dependency framework ecosystem
+        </div>
+
+        <h1>
+          Primitive Node.js.<br />
+          <span>Engineered Beyond.</span>
+        </h1>
+
+        <p class="rn-home-hero-lead">
+          RawNode gives you Laravel-like structure and developer joy while staying native to Node.js primitives—fast, modular, non-blocking, and built for production.
+        </p>
+
+        <div class="rn-home-hero-actions">
+          <a href="{{ quickStartUrl ?? '/docs/1.x/quick-start' }}" class="btn rn-home-btn-primary">
+            Get Started
+            <i class="icon-base ti tabler-arrow-right"></i>
+          </a>
+          <a href="{{ docsUrl ?? '/docs/1.x' }}" class="btn rn-home-btn-secondary">
+            Read the Docs
+          </a>
+        </div>
+
+        <div class="rn-home-version-strip" aria-label="RawNode releases">
+          <a href="{{ stableReleaseUrl ?? releasesUrl ?? '#' }}" class="rn-home-version-pill rn-home-version-pill-stable">
+            <span>{{ stableVersion ?? 'v1.x' }}</span>
+            Stable
+          </a>
+          <a href="{{ nextReleaseUrl ?? '/docs/next' }}" class="rn-home-version-pill rn-home-version-pill-next">
+            <span>{{ nextVersion ?? 'Next' }}</span>
+            Preview
+          </a>
+        </div>
+
+        <div class="rn-home-runtime-points">
+          <span><i class="icon-base ti tabler-package-off"></i> Zero framework dependencies</span>
+          <span><i class="icon-base ti tabler-wave-sine"></i> Async-first</span>
+          <span><i class="icon-base ti tabler-brand-nodejs"></i> Native Node.js</span>
+        </div>
+      </div>
+
+      <div class="rn-home-code-card" data-rn-code-demo>
+        <div class="rn-home-code-tabs" role="tablist" aria-label="RawNode examples">
+          <button type="button" class="active" data-code-tab="http" role="tab" aria-selected="true">HTTP</button>
+          <button type="button" data-code-tab="rawmongo" role="tab" aria-selected="false">RawMongo</button>
+          <button type="button" data-code-tab="live" role="tab" aria-selected="false">Live</button>
+          <button type="button" data-code-tab="realtime" role="tab" aria-selected="false">Realtime</button>
+        </div>
+
+        <div class="rn-home-code-panels">
+          <section class="rn-home-code-panel active" data-code-panel="http" role="tabpanel">
+            <div class="rn-home-code-meta">
+              <span>routes/web.js</span>
+              <button type="button" data-copy-code aria-label="Copy HTTP example">
+                <i class="icon-base ti tabler-copy"></i> Copy
+              </button>
+            </div>
+            <pre><code><span class="tok-comment">// routes/web.js</span>
+<span class="tok-keyword">import</span> { Router } <span class="tok-keyword">from</span> <span class="tok-string">'#Router'</span>;
+
+Router.<span class="tok-method">get</span>(<span class="tok-string">'/health'</span>, <span class="tok-keyword">async</span> (req, res) =&gt; {
+  <span class="tok-keyword">return</span> res.<span class="tok-method">json</span>({
+    ok: <span class="tok-boolean">true</span>,
+    runtime: <span class="tok-string">'RawNode'</span>,
+  });
+}).<span class="tok-method">name</span>(<span class="tok-string">'health'</span>);</code></pre>
+          </section>
+
+          <section class="rn-home-code-panel" data-code-panel="rawmongo" role="tabpanel" hidden>
+            <div class="rn-home-code-meta">
+              <span>app/Models/Product.js</span>
+              <button type="button" data-copy-code aria-label="Copy RawMongo example">
+                <i class="icon-base ti tabler-copy"></i> Copy
+              </button>
+            </div>
+            <pre><code><span class="tok-keyword">import</span> { Model } <span class="tok-keyword">from</span> <span class="tok-string">'#rawmongo'</span>;
+
+<span class="tok-keyword">class</span> <span class="tok-class">Product</span> <span class="tok-keyword">extends</span> Model {
+  <span class="tok-keyword">static</span> <span class="tok-keyword">get</span> collectionName() {
+    <span class="tok-keyword">return</span> <span class="tok-string">'products'</span>;
+  }
+}
+
+<span class="tok-keyword">const</span> products = <span class="tok-keyword">await</span> Product
+  .<span class="tok-method">query</span>()
+  .<span class="tok-method">where</span>(<span class="tok-string">'active'</span>, <span class="tok-boolean">true</span>)
+  .<span class="tok-method">take</span>(<span class="tok-number">20</span>)
+  .<span class="tok-method">get</span>();</code></pre>
+          </section>
+
+          <section class="rn-home-code-panel" data-code-panel="live" role="tabpanel" hidden>
+            <div class="rn-home-code-meta">
+              <span>resources/views/dashboard.rnv</span>
+              <button type="button" data-copy-code aria-label="Copy Live example">
+                <i class="icon-base ti tabler-copy"></i> Copy
+              </button>
+            </div>
+            <pre><code><span class="tok-comment">&lt;!-- Server-backed component state --&gt;</span>
+<span class="tok-tag">&lt;section</span> <span class="tok-attr">class</span>=<span class="tok-string">"dashboard"</span><span class="tok-tag">&gt;</span>
+  &#64;live(<span class="tok-string">'RevenueCounter'</span>, {
+    period: <span class="tok-string">'today'</span>,
+  })
+<span class="tok-tag">&lt;/section&gt;</span></code></pre>
+          </section>
+
+          <section class="rn-home-code-panel" data-code-panel="realtime" role="tabpanel" hidden>
+            <div class="rn-home-code-meta">
+              <span>app/Providers/RealtimeServiceProvider.js</span>
+              <button type="button" data-copy-code aria-label="Copy realtime example">
+                <i class="icon-base ti tabler-copy"></i> Copy
+              </button>
+            </div>
+            <pre><code><span class="tok-keyword">const</span> io = app.<span class="tok-method">resolve</span>(<span class="tok-string">'ws'</span>);
+
+io.<span class="tok-method">of</span>(<span class="tok-string">'/operations'</span>)
+  .<span class="tok-method">on</span>(<span class="tok-string">'connection'</span>, (socket) =&gt; {
+    socket.<span class="tok-method">join</span>(<span class="tok-string">'staff'</span>);
+    socket.<span class="tok-method">emit</span>(<span class="tok-string">'ready'</span>, {
+      connected: <span class="tok-boolean">true</span>,
+    });
+  });</code></pre>
+          </section>
+        </div>
+
+        <div class="rn-home-code-footer">
+          <span><i class="icon-base ti tabler-terminal-2"></i> JavaScript / ESM</span>
+          <a href="{{ quickStartUrl ?? '/docs/1.x/quick-start' }}">Explore the framework <i class="icon-base ti tabler-arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="rn-home-section rn-home-module-section" id="modules">
+  <div class="container-xxl">
+    <div class="rn-home-section-heading">
+      <span class="rn-home-kicker">One coherent ecosystem</span>
+      <h2>Everything serious applications need.</h2>
+      <p>Use the complete framework or select only the primitives your application requires.</p>
+    </div>
+
+    <div class="rn-home-module-grid">
+      <a class="rn-home-module-card" href="{{ foundationUrl ?? '/docs/1.x/foundation' }}">
+        <span class="rn-home-module-icon"><i class="icon-base ti tabler-building-arch"></i></span>
+        <h3>Foundation</h3>
+        <p>Application lifecycle, service container, providers, configuration, events, and the CLI.</p>
+        <span>Explore Foundation <i class="icon-base ti tabler-arrow-right"></i></span>
+      </a>
+
+      <a class="rn-home-module-card" href="{{ httpUrl ?? '/docs/1.x/http' }}">
+        <span class="rn-home-module-icon"><i class="icon-base ti tabler-world-www"></i></span>
+        <h3>HTTP & Protocols</h3>
+        <p>Radix routing, middleware, sessions, uploads, HTTP, WebSocket, TCP, and UDP.</p>
+        <span>Explore HTTP <i class="icon-base ti tabler-arrow-right"></i></span>
+      </a>
+
+      <a class="rn-home-module-card" href="{{ rawmongoUrl ?? '/docs/1.x/rawmongo' }}">
+        <span class="rn-home-module-icon"><i class="icon-base ti tabler-database"></i></span>
+        <h3>RawMongo</h3>
+        <p>MongoDB driver, models, relationships, query builder, migrations, schema, and GridFS.</p>
+        <span>Explore RawMongo <i class="icon-base ti tabler-arrow-right"></i></span>
+      </a>
+
+      <a class="rn-home-module-card" href="{{ securityUrl ?? '/docs/1.x/security' }}">
+        <span class="rn-home-module-icon"><i class="icon-base ti tabler-shield-lock"></i></span>
+        <h3>Security</h3>
+        <p>Authentication, RBAC, policies, hashing, JWT, sessions, validation, and audit trails.</p>
+        <span>Explore Security <i class="icon-base ti tabler-arrow-right"></i></span>
+      </a>
+
+      <a class="rn-home-module-card" href="{{ realtimeUrl ?? '/docs/1.x/realtime' }}">
+        <span class="rn-home-module-icon"><i class="icon-base ti tabler-broadcast"></i></span>
+        <h3>Realtime</h3>
+        <p>Events, WebSocket rooms, Live components, reactive browser state, and Redis bridges.</p>
+        <span>Explore Realtime <i class="icon-base ti tabler-arrow-right"></i></span>
+      </a>
+
+      <a class="rn-home-module-card" href="{{ servicesUrl ?? '/docs/1.x/services' }}">
+        <span class="rn-home-module-icon"><i class="icon-base ti tabler-box-multiple"></i></span>
+        <h3>Application Services</h3>
+        <p>Cache, filesystem, mail, logging, payments, queues, scheduling, testing, and observability.</p>
+        <span>Explore Services <i class="icon-base ti tabler-arrow-right"></i></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="rn-home-section rn-home-why-section" id="why-rawnode">
+  <div class="container-xxl">
+    <div class="rn-home-why-grid">
+      <div class="rn-home-why-copy">
+        <span class="rn-home-kicker">Why RawNode</span>
+        <h2>Structure without surrendering the runtime.</h2>
+        <p>
+          RawNode keeps you close to Node.js while adding the conventions, modularity, lifecycle, and developer experience required by large applications.
+        </p>
+        <a href="{{ philosophyUrl ?? '/docs/1.x/core-philosophy' }}" class="rn-home-text-link">
+          Read the core philosophy <i class="icon-base ti tabler-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="rn-home-principle-grid">
+        <article>
+          <i class="icon-base ti tabler-cpu"></i>
+          <h3>Primitive-first</h3>
+          <p>Built directly on Node.js modules instead of layering a dependency forest over the runtime.</p>
+        </article>
+        <article>
+          <i class="icon-base ti tabler-wave-sine"></i>
+          <h3>Non-blocking by design</h3>
+          <p>Async lifecycle hooks, streams, bounded work, backpressure, and event-loop-aware architecture.</p>
+        </article>
+        <article>
+          <i class="icon-base ti tabler-components"></i>
+          <h3>Modular at every layer</h3>
+          <p>Use providers, services, facades, policies, events, or standalone primitives without framework lock-in.</p>
+        </article>
+        <article>
+          <i class="icon-base ti tabler-heart-handshake"></i>
+          <h3>Developer joyful</h3>
+          <p>Conventions, fluent APIs, generated structure, diagnostics, and documentation that stay out of your way.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="rn-home-section rn-home-protocol-section">
+  <div class="container-xxl">
+    <div class="rn-home-protocol-shell">
+      <div>
+        <span class="rn-home-kicker">One runtime, every protocol</span>
+        <h2>Build the whole system, not just the request handler.</h2>
+        <p>Run HTTP, WebSocket, TCP, and UDP services through one application lifecycle and one dependency container.</p>
+      </div>
+      <div class="rn-home-protocol-list">
+        <span><i class="icon-base ti tabler-world-www"></i> HTTP</span>
+        <span><i class="icon-base ti tabler-plug-connected"></i> WebSocket</span>
+        <span><i class="icon-base ti tabler-arrows-exchange"></i> TCP</span>
+        <span><i class="icon-base ti tabler-broadcast"></i> UDP</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="rn-home-section rn-home-cta-section">
+  <div class="container-xxl">
+    <div class="rn-home-cta-shell">
+      <div>
+        <span class="rn-home-kicker">Ready to build?</span>
+        <h2>Start with RawNode in minutes.</h2>
+        <p>Follow the quick start, understand the lifecycle, and compose the modules your application needs.</p>
+      </div>
+      <div class="rn-home-cta-actions">
+        <a href="{{ quickStartUrl ?? '/docs/1.x/quick-start' }}" class="btn rn-home-btn-primary">
+          Quick Start <i class="icon-base ti tabler-arrow-right"></i>
+        </a>
+        <a href="{{ githubUrl ?? 'https://github.com/rawnode' }}" target="_blank" rel="noopener noreferrer" class="btn rn-home-btn-secondary">
+          <i class="icon-base ti tabler-brand-github"></i> GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+@endsection

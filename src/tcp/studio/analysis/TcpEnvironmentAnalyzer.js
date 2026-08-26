@@ -1,0 +1,3 @@
+'use strict';
+export class TcpEnvironmentAnalyzer { analyze(settings={},providerSettings={}){const issues=[];if(settings.lifecycle?.allowTransportStart||settings.lifecycle?.allowTransportAutoStart)issues.push({code:'TCP_STUDIO_TRANSPORT_OWNERSHIP',severity:'error',message:'TCP Studio cannot own transport startup.'});if(providerSettings.compression?.enabled&&(!providerSettings.compression?.maxInflateBytes||!providerSettings.compression?.maxRatio))issues.push({code:'TCP_COMPRESSION_BOUNDS_MISSING',severity:'error',message:'Compression is enabled without inflate/ratio bounds.'});return{ok:!issues.some((entry)=>entry.severity==='error'),issues};} }
+export default TcpEnvironmentAnalyzer;

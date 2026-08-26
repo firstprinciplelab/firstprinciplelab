@@ -1,0 +1,9 @@
+export class PresenceService{
+ #documents=new Map();#connections=new Map();
+ constructor({events=null,clock=()=>Date.now(),ttl=45_000}={}){this.events=events;this.clock=clock;this.ttl=ttl;}
+ async join({documentId,connectionId,actor,state={}}){const member={connectionId,userId:actor?.id??actor?.userId??null,name:actor?.name??null,state:{...state},joinedAt:this.clock(),updatedAt:this.clock()};const members=this.#documents.get(documentId)??new Map();members.set(connectionId,member);this.#documents.set(documentId,members);this.#connections.set(connectionId,documentId);await this.events?.emit?.('editor.presence.joined',{documentId,member});return member;}
+ async update({documentId,connectionId,actor,state={}}){const members=this.#documents.get(documentId)??new Map();const current=members.get(connectionId)??await this.join({documentId,connectionId,actor,state});const member={...current,state:{...current.state,...state},updatedAt:this.clock()};members.set(connectionId,member);this.#documents.set(documentId,members);return member;}
+ async leave({documentId,connectionId}){const members=this.#documents.get(documentId);const member=members?.get(connectionId)??null;members?.delete(connectionId);if(members?.size===0)this.#documents.delete(documentId);this.#connections.delete(connectionId);if(member)await this.events?.emit?.('editor.presence.left',{documentId,member});return member;}
+ async disconnect({connectionId}){const documentId=this.#connections.get(connectionId);return documentId?this.leave({documentId,connectionId}):null;}
+ list(documentId){const cutoff=this.clock()-this.ttl;const members=this.#documents.get(documentId);if(!members)return[];for(const[id,member]of members)if(member.updatedAt<cutoff){members.delete(id);this.#connections.delete(id);}return[...members.values()].map((x)=>({...x,state:{...x.state}}));}
+}

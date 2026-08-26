@@ -1,0 +1,2 @@
+'use strict';
+export default { data: { to: '+12025550198', appName: 'RawNode', device: 'an unrecognized desktop browser with an unusual user-agent string', location: 'a location we could not confidently identify', occurredAt: 'July 30, 2026 at 05:30 UTC', secureUrl: 'https://rawnode.dev/security/review-and-secure-your-account-immediately', expiresAt: new Date(Date.now()+900000).toISOString(), idempotencyKey: 'new-login:segments:v1' } };

@@ -1,0 +1,97 @@
+{
+  "name": "payment",
+  "version": "2.0.0",
+  "description": "Zero-dependency, compatibility-preserving, enterprise payment orchestration for RawNode",
+  "keywords": [
+    "rawnode",
+    "payment",
+    "payments",
+    "stripe",
+    "zero-dependency",
+    "idempotency",
+    "webhooks",
+    "ledger"
+  ],
+  "homepage": "https://rawnode.org",
+  "license": "MIT",
+  "author": "RawNode",
+  "type": "commonjs",
+  "main": "./index.cjs",
+  "module": "./index.mjs",
+  "types": "./types/index.d.ts",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "payment": "./bin/payment.mjs",
+    "rawnode-payment": "./bin/payment.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.cjs"
+    },
+    "./enterprise": {
+      "types": "./types/index.d.ts",
+      "import": "./src/enterprise/index.mjs"
+    },
+    "./legacy": {
+      "types": "./types/legacy.d.ts",
+      "require": "./src/compat/v1/public-api.cjs"
+    },
+    "./testing": {
+      "types": "./types/testing.d.ts",
+      "import": "./src/enterprise/testing/index.mjs"
+    },
+    "./config": {
+      "types": "./types/config.d.ts",
+      "import": "./config/payment.mjs",
+      "require": "./config/payment.cjs"
+    },
+    "./service-provider": {
+      "types": "./types/index.d.ts",
+      "import": "./src/enterprise/PaymentServiceProvider.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "config",
+    "database",
+    "docs",
+    "src",
+    "types",
+    "tools",
+    "index.js",
+    "index.cjs",
+    "index.mjs",
+    "README.md",
+    "CHANGELOG.md",
+    "COMPATIBILITY.md",
+    "UPGRADE.md",
+    "SECURITY.md",
+    "LICENSE",
+    "benchmarks",
+    "MANIFEST.json"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "test:compat": "node --test tests/compatibility/*.test.cjs",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:webhooks": "node --test tests/webhooks/*.test.mjs",
+    "check": "node tools/check-source.mjs && node tools/check-exports.mjs && node tools/check-types.mjs && npm run check:types && npm run verify:manifest",
+    "doctor": "node ./bin/payment.mjs doctor --json",
+    "bench": "node ./bin/payment.mjs bench --json",
+    "prepack": "npm run manifest && npm run check && npm test && npm run ci:zero-deps",
+    "ci:zero-deps": "node -e \"const p=require('./package.json');const bad=['dependencies','optionalDependencies','peerDependencies'].filter(k=>p[k]&&Object.keys(p[k]).length);if(bad.length){console.error('Zero-dependency violation:',bad);process.exit(2)}console.log('Zero-dependency contract: OK')\"",
+    "check:types": "tsc -p tsconfig.types.json",
+    "bench:core": "node benchmarks/run.mjs",
+    "manifest": "node tools/build-manifest.mjs",
+    "verify:manifest": "node tools/verify-manifest.mjs"
+  },
+  "dependencies": {},
+  "optionalDependencies": {},
+  "peerDependencies": {}
+}

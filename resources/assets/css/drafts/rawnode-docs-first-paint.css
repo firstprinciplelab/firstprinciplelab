@@ -1,0 +1,68 @@
+/**
+ * RawNode Docs — first-paint Markdown fallbacks
+ *
+ * The documentation runtime upgrades these nodes with richer wrappers. These
+ * rules ensure raw Markdown remains production-readable before/without JS.
+ */
+
+.docs-article-content.markdown-body > table:not(.docs-table),
+.docs-article-content.markdown-body .docs-callout-body > table:not(.docs-table) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--bs-border-color, rgba(255, 255, 255, .12));
+  border-radius: .875rem;
+  background: var(--bs-body-bg, #0c121c);
+  -webkit-overflow-scrolling: touch;
+}
+
+.docs-article-content.markdown-body table:not(.docs-table) thead,
+.docs-article-content.markdown-body table:not(.docs-table) tbody {
+  width: 100%;
+}
+
+.docs-article-content.markdown-body table:not(.docs-table) th,
+.docs-article-content.markdown-body table:not(.docs-table) td {
+  min-width: 8rem;
+  padding: .8rem 1rem;
+  border-bottom: 1px solid var(--bs-border-color, rgba(255, 255, 255, .1));
+  text-align: start;
+  vertical-align: top;
+  white-space: normal;
+}
+
+.docs-article-content.markdown-body table:not(.docs-table) th {
+  color: var(--bs-heading-color, #f1f4f7);
+  font-weight: 600;
+  background: rgba(var(--bs-primary-rgb, 105, 185, 87), .08);
+}
+
+.docs-article-content.markdown-body table:not(.docs-table) tr:last-child td {
+  border-bottom: 0;
+}
+
+.docs-article-content.markdown-body > pre:not(.docs-code-block pre),
+.docs-article-content.markdown-body docs-code:not(.docs-code-block docs-code) {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--bs-border-color, rgba(255, 255, 255, .12));
+  border-radius: .875rem;
+  background: var(--rn-docs-code-bg, #0b111a);
+  color: var(--rn-docs-code-text, #d7dee7);
+  font-family: var(--rn-docs-code-font, ui-monospace, SFMono-Regular, Menlo, monospace);
+  line-height: 1.65;
+  tab-size: 2;
+  -webkit-overflow-scrolling: touch;
+}
+
+.docs-article-content.markdown-body > pre:not(.docs-code-block pre) code {
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  border: 0;
+}

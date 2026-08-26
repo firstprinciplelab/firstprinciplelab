@@ -1,0 +1,64 @@
+{
+  "app": {
+    "name": "rawnode-app",
+    "env": "development",
+    "version": "1.0.0"
+  },
+  "http": {
+    "host": "0.0.0.0",
+    "port": 3000,
+    "trustProxy": false,
+    "compression": true
+  },
+  "paths": {
+    "root": ".",
+    "public": "./public",
+    "storage": "./storage",
+    "temp": "./storage/tmp",
+    "uploads": "./storage/uploads",
+    "logs": "./storage/logs"
+  },
+  "database": {
+    "driver": "rawmongo",
+    "uri": "mongodb://127.0.0.1:27017/rawmongo",
+    "options": {
+      "maxPoolSize": 10,
+      "minPoolSize": 1,
+      "serverSelectionTimeoutMS": 5000
+    }
+  },
+  "cache": {
+    "driver": "memory",
+    "ttlSeconds": 300,
+    "maxItems": 10000
+  },
+  "hash": {
+    "policy": {
+      "default": "scrypt",
+      "scrypt": { "ln": 15, "r": 8, "p": 1, "dkLen": 32, "saltLen": 16 },
+      "pbkdf2": { "iter": 310000, "dkLen": 32, "digest": "sha256", "saltLen": 16 }
+    },
+    "pepperEnv": "PEPPER"
+  },
+  "security": {
+    "cors": {
+      "enabled": true,
+      "origins": ["http://localhost:3000"],
+      "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+      "headers": ["Content-Type", "Authorization"]
+    },
+    "csrf": { "enabled": false }
+  },
+  "logging": {
+    "level": "info",
+    "dir": "./storage/logs",
+    "stdout": true
+  },
+  "tokens": {
+    "hmac": {
+      "algo": "sha256",
+      "secretEnv": "TOKEN_SECRET",
+      "ttlSeconds": 900
+    }
+  }
+}

@@ -1,0 +1,46 @@
+
+<!-- resources/views/chat/partials/sidebar.rnv -->
+
+<aside class="rn-chat-sidebar" aria-label="Chat rooms">
+  <div class="rn-chat-brand">
+    <span class="rn-chat-brand-mark" aria-hidden="true">RN</span>
+    <div>
+      <strong>RawNode Chat</strong>
+      <small>Unified real-time workspace</small>
+    </div>
+  </div>
+
+  <div class="rn-chat-room-tools">
+    <label class="visually-hidden" for="rn-chat-room-search">Search rooms</label>
+    <div class="input-group input-group-sm">
+      <span class="input-group-text" aria-hidden="true">⌕</span>
+      <input
+        id="rn-chat-room-search"
+        class="form-control"
+        type="search"
+        placeholder="Search rooms"
+        autocomplete="off"
+      >
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        data-chat-action="open-room-modal"
+        aria-label="Create a room"
+      >
+        +
+      </button>
+    </div>
+  </div>
+
+  <nav id="rn-chat-room-list" class="rn-chat-room-list" aria-label="Available rooms"></nav>
+
+  <div class="rn-chat-sidebar-footer">
+    <button class="rn-chat-profile-button" type="button" data-chat-action="open-profile-modal">
+      <span class="rn-chat-avatar" data-chat-current-avatar aria-hidden="true">G</span>
+      <span>
+        <strong data-chat-current-name>Guest</strong>
+        <small data-chat-current-role>Guest profile</small>
+      </span>
+    </button>
+  </div>
+</aside>

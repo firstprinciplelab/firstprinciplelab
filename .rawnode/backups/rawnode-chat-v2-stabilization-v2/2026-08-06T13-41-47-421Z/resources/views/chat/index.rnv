@@ -1,0 +1,23 @@
+
+<!-- resources/views/chat/index.rnv -->
+@extends('layouts.chat')
+
+@section('title')
+{{ title }}
+@endsection
+
+@section('content')
+<div class="rn-chat-app" data-chat-app>
+  <div class="rn-chat-sidebar-backdrop" data-chat-sidebar-backdrop hidden></div>
+  @include('chat.partials.sidebar')
+
+  <section class="rn-chat-workspace">
+    @include('chat.partials.header')
+    @include('chat.partials.messages')
+    @include('chat.partials.composer')
+  </section>
+
+  @include('chat.partials.diagnostics')
+  @include('chat.partials.modals')
+</div>
+@endsection

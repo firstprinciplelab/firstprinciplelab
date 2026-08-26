@@ -1,0 +1,51 @@
+{
+  "name": "rawnode-rawmongo-complete-cookbook",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Source-audited RawNode RawMongo handbook, cookbook, examples, tests, and deployment runbooks.",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "imports": {
+    "#rawmongo": "./vendor/rawmongo/index.js",
+    "#rawmongo/core": "./vendor/rawmongo/public/core.js",
+    "#rawmongo/driver": "./vendor/rawmongo/public/driver.js",
+    "#rawmongo/orm": "./vendor/rawmongo/public/orm.js",
+    "#rawmongo/enterprise": "./vendor/rawmongo/public/enterprise.js",
+    "#rawmongo/migrations": "./vendor/rawmongo/public/migrations.js",
+    "#rawmongo/gridfs": "./vendor/rawmongo/public/gridfs.js",
+    "#rawmongo/observability": "./vendor/rawmongo/public/observability.js",
+    "#rawmongo/extensions": "./vendor/rawmongo/public/extensions.js",
+    "#rawmongo/integrations": "./vendor/rawmongo/public/integrations.js",
+    "#rawmongo/testing": "./vendor/rawmongo/public/testing.js",
+    "#rawmongo/config": "./vendor/rawmongo/public/config.js",
+    "#rawmongo/console": "./vendor/rawmongo/public/console.js",
+    "#rawmongo/compat": "./vendor/rawmongo/public/compat.js",
+    "#rawmongo/studio": "./vendor/rawmongo/studio/index.js",
+    "#rawmongo/studio/*": "./vendor/rawmongo/studio/*",
+    "#bson": "./vendor/adapters/bson-root.mjs",
+    "#bson/ejson": "./vendor/adapters/bson-ejson.mjs",
+    "#bson/document": "./vendor/adapters/bson-document.mjs",
+    "#bson/stream": "./vendor/adapters/bson-stream.mjs",
+    "#bson/rawmongo": "./vendor/adapters/bson-rawmongo.mjs",
+    "#bson/security": "./vendor/adapters/bson-security.mjs",
+    "#bson/memory": "./vendor/adapters/bson-memory.mjs",
+    "#bson/workers": "./vendor/adapters/bson-workers.mjs",
+    "#bson/testing": "./vendor/adapters/bson-testing.mjs",
+    "#cache": "./vendor/stubs/cache.mjs",
+    "#redis": "./vendor/stubs/redis.mjs",
+    "#jwt": "./vendor/stubs/jwt.mjs",
+    "#session": "./vendor/stubs/session.mjs"
+  },
+  "scripts": {
+    "check": "node tools/check-source.mjs && node tools/check-imports.mjs && node tools/check-package-surface.mjs && node tools/check-zero-deps.mjs",
+    "test": "node --test tests/offline/*.test.mjs",
+    "test:integration": "node --test tests/integration/*.test.mjs",
+    "validate": "node tools/validate.mjs",
+    "manifest": "node tools/build-manifest.mjs",
+    "examples": "node tools/run-examples.mjs",
+    "bench": "node benchmarks/run.mjs",
+    "check:types": "node tools/check-types.mjs"
+  }
+}

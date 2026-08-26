@@ -1,0 +1,15 @@
+<!-- resources/views/components/partials/footer.rnv -->
+@props({
+  docsSection: null,
+  docsNode: null,
+  docsShell: null,
+  docsChrome: null
+})
+
+@component('components/docs/partials/footer', {
+  docsSection: docsSection,
+  docsNode: docsNode,
+  docsShell: docsShell,
+  docsChrome: docsChrome
+})
+@endcomponent

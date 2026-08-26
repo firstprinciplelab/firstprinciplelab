@@ -1,0 +1,18 @@
+"use strict";
+export const bindings = {};
+const __rv_esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const __rv_raw = (ctx, value, context = "html") => (ctx && ctx.$security && typeof ctx.$security.raw === "function") ? ctx.$security.raw(value, { context }) : (value ?? "");
+bindings.textExprs = Object.create(null);
+bindings.htmlExprs = Object.create(null);
+bindings.eventFns = Object.create(null);
+bindings.bindFns = Object.create(null);
+bindings.modelFns = Object.create(null);
+bindings.textExprs[0] = (ctx) => (ctx.title);
+bindings.textExprs[1] = (ctx) => (ctx.title);
+bindings.textExprs[2] = (ctx) => (ctx.wsDemo?.path);
+bindings.textExprs[3] = (ctx) => (ctx.wsDemo?.namespace);
+bindings.textExprs[4] = (ctx) => (ctx.wsDemo?.path);
+bindings.textExprs[5] = (ctx) => (ctx.wsDemo?.namespace);
+bindings.textExprs[6] = (ctx) => (ctx.wsDemo?.userId);
+bindings.bindFns["__rv_p7"] = (ctx) => (__rv_esc(ctx.wsDemo?.room));
+bindings.bindFns["__rv_p8"] = (ctx) => (__rv_esc(ctx.asset('js/browser-client.js')));

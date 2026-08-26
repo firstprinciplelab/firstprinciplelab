@@ -1,0 +1,7 @@
+export declare class TcpAsyncContext { run<T>(context: unknown, fn: (...args: any[]) => T, ...args: any[]): T; enter(context: unknown): void; get(): any; connection(): any; message(): any; }
+export declare const tcpAsyncContext: TcpAsyncContext;
+export declare class MiddlewarePipeline { constructor(options?: Record<string, unknown>); alias(name: string, middleware: any): this; resolve(middleware: any, context?: Record<string, unknown>): any; run(stack: any[], context: any, destination: Function): Promise<any>; }
+export declare class RequestScope { constructor(container?: any, values?: Record<string, unknown>); bind(key: unknown, value: unknown): this; resolve<T = unknown>(key: unknown): T; child(values?: Record<string, unknown>): RequestScope; disposeWith<T>(value: T): T; close(): Promise<void>; }
+export declare class HookBus { constructor(options?: Record<string, unknown>); on(name: string, handler: Function, options?: { priority?: number }): () => void; off(name: string, handler: Function): boolean; emit(name: string, ...args: any[]): Promise<any[]>; clear(): void; }
+export declare class PluginManager { constructor(app?: any); register(plugin: any, options?: { replace?: boolean; name?: string }): this; boot(context?: Record<string, unknown>): Promise<void>; close(context?: Record<string, unknown>): Promise<void>; names(): string[]; }
+export declare class MessageDispatcher { constructor(options?: Record<string, unknown>); dispatch(options?: Record<string, unknown>): Promise<any>; }

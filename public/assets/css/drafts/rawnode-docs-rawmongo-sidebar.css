@@ -1,0 +1,47 @@
+/* RawMongo long-sidebar visibility and scrolling hardening. */
+
+#layout-menu.docs-sidebar {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+
+#layout-menu.docs-sidebar > .docs-brand,
+#layout-menu.docs-sidebar > .menu-inner-shadow,
+#layout-menu.docs-sidebar > .docs-sidebar-tools,
+#layout-menu.docs-sidebar > .docs-sidebar-section,
+#layout-menu.docs-sidebar > .docs-sidebar-section-wrap,
+#layout-menu.docs-sidebar > .docs-sidebar-footer {
+  flex: 0 0 auto;
+}
+
+#layout-menu.docs-sidebar > .docs-sidebar-nav {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
+}
+
+#layout-menu.docs-sidebar > .docs-sidebar-nav > .menu-inner {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding-bottom: 2.75rem !important;
+}
+
+#layout-menu.docs-sidebar .docs-sidebar-nav .menu-header {
+  margin-top: .65rem;
+}
+
+#layout-menu.docs-sidebar .docs-sidebar-nav .menu-link {
+  min-height: 2.5rem;
+}

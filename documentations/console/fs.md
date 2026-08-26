@@ -1,0 +1,3 @@
+
+Improve this prompt for the best possible outcome for the implementation
+I have also been thinking: We have a powerful fs (rawnode-fs) rawnode-src-fs-full-code.txt together with our rawnode-view (rawnode-src-view-full-code.txt) and others (rawnode-src-events-full-code.txt). Is possible to implement production grade and enterprise phone commands: so that we create fs/storages/drivers, fs/files/videos/images (specific fs, with variables, etc), etc. I also think our view module also has markdown as well. Please be as creative as your wish. Is it possible? If yes: it is even worth it/needed?

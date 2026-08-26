@@ -1,0 +1,1204 @@
+[
+  {
+    "name": "make:data-model",
+    "signature": "make:data-model {name} {--preset=default} {--collection=} {--tenant} {--cache} {--schema} {--migration} {--factory} {--seed} {--repository} {--observer} {--validator} {--event} {--story} {--test} {--all} {--dry-run} {--diff} {--force}",
+    "description": "Generate a complete RawMongo model feature.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "make:data-schema",
+    "signature": "make:data-schema {name} {--collection=} {--tenant} {--dry-run} {--diff} {--force}",
+    "description": "Generate a desired-state RawMongo schema.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "make:data-migration",
+    "signature": "make:data-migration {name} {--collection=} {--tenant} {--dry-run} {--diff} {--force}",
+    "description": "Generate a context-injected RawMongo migration.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "make:data-definition",
+    "signature": "make:data-definition {name} {--collection=} {--tenant} {--cache} {--dry-run} {--diff} {--force}",
+    "description": "Generate a Data Studio model definition.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "make:data-factory",
+    "signature": "make:data-factory {name} {--tenant} {--dry-run} {--diff} {--force}",
+    "description": "Generate a RawNode Faker/RawMongo factory.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "make:data-seed",
+    "signature": "make:data-seed {name} {--dry-run} {--diff} {--force}",
+    "description": "Generate a bounded idempotent data seed.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "make:data-repository",
+    "signature": "make:data-repository {name} {--dry-run} {--diff} {--force}",
+    "description": "Generate a RawMongo repository.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "make:data-observer",
+    "signature": "make:data-observer {name} {--dry-run} {--diff} {--force}",
+    "description": "Generate a model observer.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "make:data-validator",
+    "signature": "make:data-validator {name} {--tenant} {--dry-run} {--diff} {--force}",
+    "description": "Generate a data validator contract.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "make:data-event",
+    "signature": "make:data-event {name} {--dry-run} {--diff} {--force}",
+    "description": "Generate a model domain event.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "make:data-query",
+    "signature": "make:data-query {name} {--dry-run} {--diff} {--force}",
+    "description": "Generate a reusable query definition.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "make:data-projection",
+    "signature": "make:data-projection {name} {--dry-run} {--diff} {--force}",
+    "description": "Generate an event projection definition.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "make:data-scope",
+    "signature": "make:data-scope {name} {--dry-run} {--diff} {--force}",
+    "description": "Generate a reusable model query scope.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "make:data-cast",
+    "signature": "make:data-cast {name} {--dry-run} {--diff} {--force}",
+    "description": "Generate a custom RawMongo cast.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "make:data-backfill",
+    "signature": "make:data-backfill {name} {--collection=} {--dry-run} {--diff} {--force}",
+    "description": "Generate a resumable backfill definition.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "make:data-story",
+    "signature": "make:data-story {subject} {story=default} {--tenant} {--dry-run} {--diff} {--force}",
+    "description": "Generate a deterministic data story.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "make:data-test",
+    "signature": "make:data-test {name} {--collection=} {--dry-run} {--diff} {--force}",
+    "description": "Generate a Data Studio contract test.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:studio:doctor",
+    "signature": "db:studio:doctor {--require-manifest} {--refresh}",
+    "description": "Diagnose Data Studio definitions, manifests, schema parity, indexes, relations, and runtime.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:studio:health",
+    "signature": "db:studio:health",
+    "description": "Inspect Data Studio readiness.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:studio:metrics",
+    "signature": "db:studio:metrics",
+    "description": "Inspect bounded Data Studio metrics.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:validate",
+    "signature": "db:validate {name?} {--all} {--strict} {--refresh}",
+    "description": "Validate one or all Data Studio definitions.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:lint",
+    "signature": "db:lint {--refresh}",
+    "description": "Run model/schema/index/relation/seed safety linting.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:models",
+    "signature": "db:models {--refresh}",
+    "description": "List compiled Data Studio models.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:model:show",
+    "signature": "db:model:show {name}",
+    "description": "Show one compiled model contract.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:model:validate",
+    "signature": "db:model:validate {name}",
+    "description": "Validate one model contract.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:model:contract",
+    "signature": "db:model:contract {name}",
+    "description": "Inspect model, schema, index, factory, validator, cache, and event contracts.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:relations",
+    "signature": "db:relations {model?}",
+    "description": "List model relationships.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:relation:graph",
+    "signature": "db:relation:graph",
+    "description": "Build the model relation graph.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:relation:validate",
+    "signature": "db:relation:validate {model?}",
+    "description": "Validate model relation targets and tenancy boundaries.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:relation:indexes",
+    "signature": "db:relation:indexes {model}",
+    "description": "Inspect relation and tenancy index coverage.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:schemas",
+    "signature": "db:schemas",
+    "description": "List desired-state schema definitions.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:schema:show",
+    "signature": "db:schema:show {name}",
+    "description": "Show one desired-state schema definition.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:schema:inspect",
+    "signature": "db:schema:inspect {collection} {--connection=} {--database=}",
+    "description": "Inspect an actual MongoDB collection.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:schema:diff",
+    "signature": "db:schema:diff {name} {--connection=} {--database=}",
+    "description": "Compare a desired model/schema contract with MongoDB.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:schema:plan",
+    "signature": "db:schema:plan {name} {--connection=} {--database=}",
+    "description": "Build a safe schema migration plan.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:schema:apply",
+    "signature": "db:schema:apply {name} {--connection=} {--database=} {--destructive} {--reason=} {--apply}",
+    "description": "Apply a reviewed schema plan.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": true,
+    "lock": {
+      "enabled": true,
+      "key": "db:schema:apply",
+      "ttlMs": 60000
+    }
+  },
+  {
+    "name": "db:indexes",
+    "signature": "db:indexes {collection}",
+    "description": "List collection indexes.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:index:coverage",
+    "signature": "db:index:coverage {model}",
+    "description": "Inspect model index coverage.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:index:plan",
+    "signature": "db:index:plan {model}",
+    "description": "Build an index coverage plan.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:index:apply",
+    "signature": "db:index:apply {model} {--reason=} {--apply}",
+    "description": "Apply reviewed missing indexes.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": true,
+    "lock": {
+      "enabled": true,
+      "key": "db:index:apply",
+      "ttlMs": 60000
+    }
+  },
+  {
+    "name": "db:migrations",
+    "signature": "db:migrations",
+    "description": "Inspect migration status.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:migration:show",
+    "signature": "db:migration:show {name}",
+    "description": "Show one migration status record.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:migrate:plan",
+    "signature": "db:migrate:plan",
+    "description": "Build a migration execution plan.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:migrate:verify",
+    "signature": "db:migrate:verify",
+    "description": "Verify migration state and lease readiness.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:migrate:repair",
+    "signature": "db:migrate:repair {--reason=} {--apply}",
+    "description": "Repair migration metadata after explicit review.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": true,
+    "lock": {
+      "enabled": true,
+      "key": "db:migrate:repair",
+      "ttlMs": 60000
+    }
+  },
+  {
+    "name": "db:migrate:lock",
+    "signature": "db:migrate:lock",
+    "description": "Inspect the migration lease.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:migrate:unlock",
+    "signature": "db:migrate:unlock {--reason=} {--apply}",
+    "description": "Release a stale migration lease.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": true,
+    "lock": {
+      "enabled": true,
+      "key": "db:migrate:unlock",
+      "ttlMs": 60000
+    }
+  },
+  {
+    "name": "db:factories",
+    "signature": "db:factories",
+    "description": "List Data Studio factories.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:factory:show",
+    "signature": "db:factory:show {name}",
+    "description": "Show a factory contract.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:factory:preview",
+    "signature": "db:factory:preview {name} {--count=1}",
+    "description": "Preview bounded synthetic records.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:factory:validate",
+    "signature": "db:factory:validate {name}",
+    "description": "Validate factory availability and synthetic policy.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:seeds",
+    "signature": "db:seeds",
+    "description": "List seed definitions.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:seed:plan",
+    "signature": "db:seed:plan {name} {--count=10} {--tenant=}",
+    "description": "Build a non-mutating seed plan.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:seed:run",
+    "signature": "db:seed:run {name} {--count=10} {--tenant=} {--reason=} {--apply}",
+    "description": "Run a guarded seed.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": true,
+    "lock": {
+      "enabled": true,
+      "key": "db:seed:run",
+      "ttlMs": 60000
+    }
+  },
+  {
+    "name": "db:seed:journal",
+    "signature": "db:seed:journal {id}",
+    "description": "Inspect one seed journal.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:seed:verify",
+    "signature": "db:seed:verify {name}",
+    "description": "Validate seed environment and safety.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:queries",
+    "signature": "db:queries",
+    "description": "List reusable query definitions.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:query:show",
+    "signature": "db:query:show {name}",
+    "description": "Show one query definition.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:query:explain",
+    "signature": "db:query:explain {name}",
+    "description": "Explain and analyze a query definition.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:query:lint",
+    "signature": "db:query:lint {name}",
+    "description": "Lint a query plan.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:query:benchmark",
+    "signature": "db:query:benchmark {name} {--iterations=10}",
+    "description": "Benchmark a query definition with bounded iterations.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:slow-queries",
+    "signature": "db:slow-queries",
+    "description": "Inspect slow RawMongo command telemetry.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:cache:status",
+    "signature": "db:cache:status",
+    "description": "Inspect RawMongo query-cache and L2 status.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:cache:model",
+    "signature": "db:cache:model {model}",
+    "description": "Inspect one model cache policy.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:cache:invalidate",
+    "signature": "db:cache:invalidate {model} {--reason=} {--apply}",
+    "description": "Invalidate model query-cache generations.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": true,
+    "lock": {
+      "enabled": true,
+      "key": "db:cache:invalidate",
+      "ttlMs": 60000
+    }
+  },
+  {
+    "name": "db:cache:generations",
+    "signature": "db:cache:generations",
+    "description": "Inspect query-cache generations.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:observers",
+    "signature": "db:observers",
+    "description": "List model observers.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:events",
+    "signature": "db:events {model?}",
+    "description": "List model event contracts.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:uow:doctor",
+    "signature": "db:uow:doctor",
+    "description": "Diagnose RawMongo Unit of Work services.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:outbox:status",
+    "signature": "db:outbox:status",
+    "description": "Inspect RawMongo/Events outbox status.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:outbox:failed",
+    "signature": "db:outbox:failed",
+    "description": "List failed outbox entries.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:outbox:replay",
+    "signature": "db:outbox:replay {id} {--reason=} {--apply}",
+    "description": "Replay one failed outbox entry.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": true,
+    "lock": {
+      "enabled": true,
+      "key": "db:outbox:replay",
+      "ttlMs": 60000
+    }
+  },
+  {
+    "name": "db:outbox:work",
+    "signature": "db:outbox:work {--once}",
+    "description": "Run the explicit Data outbox worker.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "long-running",
+    "allowTransportStart": false,
+    "allowBackgroundStart": true,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:manifest:build",
+    "signature": "db:manifest:build {--write} {--refresh}",
+    "description": "Compile the deterministic Data Studio manifest.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:manifest:verify",
+    "signature": "db:manifest:verify {--required}",
+    "description": "Verify the stored Data Studio manifest.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:manifest:diff",
+    "signature": "db:manifest:diff",
+    "description": "Compare stored and current Data Studio manifests.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:manifest:fingerprint",
+    "signature": "db:manifest:fingerprint",
+    "description": "Print the current Data Studio build fingerprint.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:optimize",
+    "signature": "db:optimize",
+    "description": "Validate and persist the production Data Studio manifest.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:stories",
+    "signature": "db:stories {subject?}",
+    "description": "List deterministic data stories.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:story:show",
+    "signature": "db:story:show {subject} {story=default}",
+    "description": "Show one deterministic data story.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:scenario",
+    "signature": "db:scenario {subject} {story=default}",
+    "description": "Run a deterministic data scenario.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:snapshots",
+    "signature": "db:snapshots {subject} {story=default} {--update}",
+    "description": "Compare or update a data snapshot.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:config",
+    "signature": "db:config",
+    "description": "Print redacted Data Studio configuration.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:connections",
+    "signature": "db:connections",
+    "description": "Inspect RawMongo connections.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:topology",
+    "signature": "db:topology",
+    "description": "Inspect RawMongo topology.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:pool",
+    "signature": "db:pool",
+    "description": "Inspect RawMongo connection-pool state.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": false,
+    "lock": null
+  },
+  {
+    "name": "db:clear",
+    "signature": "db:clear {--reason=} {--apply}",
+    "description": "Clear Data Studio preview and snapshot caches.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "finite",
+    "allowTransportStart": false,
+    "allowBackgroundStart": false,
+    "destructive": true,
+    "lock": {
+      "enabled": true,
+      "key": "db:clear",
+      "ttlMs": 60000
+    }
+  },
+  {
+    "name": "db:studio",
+    "signature": "db:studio {--host=127.0.0.1} {--port=0} {--token=}",
+    "description": "Start the explicit token-protected local Data Studio.",
+    "boot": "application",
+    "requires": [
+      "mongo",
+      "bson"
+    ],
+    "processMode": "long-running",
+    "allowTransportStart": true,
+    "allowBackgroundStart": true,
+    "destructive": false,
+    "lock": null
+  }
+]

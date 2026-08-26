@@ -1,0 +1,224 @@
+@extends('layouts.app')
+
+@section('title')
+Calendar
+@endsection
+
+@section('vendorstyle')
+<link rel="stylesheet" href="{{asset('vendor/libs/perfect-scrollbar/perfect-scrollbar.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/fullcalendar/fullcalendar.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/flatpickr/flatpickr.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/select2/select2.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/quill/editor.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/@form-validation/form-validation.css')}}" data-rn-head />
+@endsection
+
+@section('pagestyle')
+<link rel="stylesheet" href="{{asset('vendor/css/pages/app-calendar.css')}}" data-rn-head />
+<style>
+  .mav-calendar-alert:empty { display: none; }
+  .app-calendar-wrapper .fc-event { cursor: pointer; }
+  .calendar-event-meta { font-size: .8125rem; color: var(--bs-secondary-color); }
+</style>
+@endsection
+
+@section('content')
+<div
+  class="card app-calendar-wrapper"
+  id="calendar-page"
+  data-events-url="/admin/calendar/events"
+  data-store-url="/admin/calendar/events"
+  data-show-url="/admin/calendar/events/:id"
+  data-update-url="/admin/calendar/events/:id"
+  data-delete-url="/admin/calendar/events/:id"
+>
+  <div id="calendar-alert" class="mav-calendar-alert p-4 pb-0"></div>
+
+  <div class="row g-0">
+    <!-- Calendar Sidebar -->
+    <div class="col app-calendar-sidebar border-end" id="app-calendar-sidebar">
+      <div class="border-bottom p-6 my-sm-0 mb-4">
+        <button
+          type="button"
+          class="btn btn-primary btn-toggle-sidebar w-100"
+          data-calendar-add
+          data-bs-toggle="offcanvas"
+          data-bs-target="#addEventSidebar"
+          aria-controls="addEventSidebar"
+        >
+          <i class="icon-base ti tabler-plus icon-16px me-2"></i>
+          <span class="align-middle">Add Event</span>
+        </button>
+      </div>
+
+      <div class="px-3 pt-2">
+        <div class="inline-calendar"></div>
+      </div>
+
+      <hr class="mb-6 mx-n4 mt-3" />
+
+      <div class="px-6 pb-2">
+        <div>
+          <h5>Event Filters</h5>
+          <p class="small text-body-secondary mb-4">Filter shifts, bookings, meetings, and reminders.</p>
+        </div>
+
+        <div class="form-check form-check-secondary mb-5 ms-2">
+          <input class="form-check-input select-all" type="checkbox" id="selectAll" data-value="all" checked />
+          <label class="form-check-label" for="selectAll">View All</label>
+        </div>
+
+        <div class="app-calendar-events-filter text-heading">
+          <div class="form-check mb-5 ms-2">
+            <input class="form-check-input input-filter" type="checkbox" id="select-business" data-value="business" checked />
+            <label class="form-check-label" for="select-business">Business</label>
+          </div>
+          <div class="form-check form-check-danger mb-5 ms-2">
+            <input class="form-check-input input-filter" type="checkbox" id="select-personal" data-value="personal" checked />
+            <label class="form-check-label" for="select-personal">Personal</label>
+          </div>
+          <div class="form-check form-check-warning mb-5 ms-2">
+            <input class="form-check-input input-filter" type="checkbox" id="select-family" data-value="family" checked />
+            <label class="form-check-label" for="select-family">Family</label>
+          </div>
+          <div class="form-check form-check-success mb-5 ms-2">
+            <input class="form-check-input input-filter" type="checkbox" id="select-holiday" data-value="holiday" checked />
+            <label class="form-check-label" for="select-holiday">Holiday</label>
+          </div>
+          <div class="form-check form-check-info ms-2">
+            <input class="form-check-input input-filter" type="checkbox" id="select-etc" data-value="etc" checked />
+            <label class="form-check-label" for="select-etc">ETC</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /Calendar Sidebar -->
+
+    <!-- Calendar & Modal -->
+    <div class="col app-calendar-content">
+      <div class="card shadow-none border-0">
+        <div class="card-body pb-0">
+          <div id="calendar"></div>
+        </div>
+      </div>
+
+      <div class="app-overlay"></div>
+
+      <div
+        class="offcanvas offcanvas-end event-sidebar"
+        tabindex="-1"
+        id="addEventSidebar"
+        aria-labelledby="addEventSidebarLabel"
+      >
+        <div class="offcanvas-header border-bottom">
+          <div>
+            <h5 class="offcanvas-title" id="addEventSidebarLabel">Add Event</h5>
+            <div class="calendar-event-meta" id="calendar-event-mode-text">Create a schedule item.</div>
+          </div>
+          <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+
+        <div class="offcanvas-body">
+          <div id="calendar-form-alert" class="mav-calendar-alert mb-4"></div>
+
+          <form
+            class="event-form pt-0"
+            id="eventForm"
+            action="/admin/calendar/events"
+            method="POST"
+            novalidate
+            onsubmit="return false;"
+            data-no-sdspa
+            data-rn-ajax
+          >
+            <input type="hidden" id="eventId" name="id" value="" />
+
+            <div class="mb-5 form-control-validation">
+              <label class="form-label" for="eventTitle">Title</label>
+              <input type="text" class="form-control" id="eventTitle" name="eventTitle" placeholder="Event Title" />
+            </div>
+
+            <div class="mb-5">
+              <label class="form-label" for="eventLabel">Label</label>
+              <select class="select2 select-event-label form-select" id="eventLabel" name="eventLabel">
+                <option data-label="primary" value="Business" selected>Business</option>
+                <option data-label="danger" value="Personal">Personal</option>
+                <option data-label="warning" value="Family">Family</option>
+                <option data-label="success" value="Holiday">Holiday</option>
+                <option data-label="info" value="ETC">ETC</option>
+              </select>
+            </div>
+
+            <div class="mb-5 form-control-validation">
+              <label class="form-label" for="eventStartDate">Start Date</label>
+              <input type="text" class="form-control" id="eventStartDate" name="eventStartDate" placeholder="Start Date" />
+            </div>
+
+            <div class="mb-5 form-control-validation">
+              <label class="form-label" for="eventEndDate">End Date</label>
+              <input type="text" class="form-control" id="eventEndDate" name="eventEndDate" placeholder="End Date" />
+            </div>
+
+            <div class="mb-5">
+              <div class="form-check form-switch">
+                <input type="checkbox" class="form-check-input allDay-switch" id="allDaySwitch" name="allDay" value="1" />
+                <label class="form-check-label" for="allDaySwitch">All Day</label>
+              </div>
+            </div>
+
+            <div class="mb-5">
+              <label class="form-label" for="eventURL">Event URL</label>
+              <input type="url" class="form-control" id="eventURL" name="eventURL" placeholder="https://example.com" />
+            </div>
+
+            <div class="mb-4 select2-primary">
+              <label class="form-label" for="eventGuests">Add Guests</label>
+              <select class="select2 select-event-guests form-select" id="eventGuests" name="eventGuests" multiple>
+                <option data-avatar="1.png" value="Jane Foster">Jane Foster</option>
+                <option data-avatar="3.png" value="Donna Frank">Donna Frank</option>
+                <option data-avatar="5.png" value="Gabrielle Robertson">Gabrielle Robertson</option>
+                <option data-avatar="7.png" value="Lori Spears">Lori Spears</option>
+                <option data-avatar="9.png" value="Sandy Vega">Sandy Vega</option>
+                <option data-avatar="11.png" value="Cheryl May">Cheryl May</option>
+              </select>
+            </div>
+
+            <div class="mb-5">
+              <label class="form-label" for="eventLocation">Location</label>
+              <input type="text" class="form-control" id="eventLocation" name="eventLocation" placeholder="Mama Africa VIP / Table / Bar / Kitchen" />
+            </div>
+
+            <div class="mb-5">
+              <label class="form-label" for="eventDescription">Description</label>
+              <textarea class="form-control" name="eventDescription" id="eventDescription" rows="3"></textarea>
+            </div>
+
+            <div class="d-flex justify-content-sm-between justify-content-start mt-6 gap-2">
+              <div class="d-flex">
+                <button type="button" id="addEventBtn" class="btn btn-primary btn-add-event me-4">Add</button>
+                <button type="button" class="btn btn-label-secondary btn-cancel me-sm-0 me-1" data-bs-dismiss="offcanvas">Cancel</button>
+              </div>
+              <button type="button" class="btn btn-label-danger btn-delete-event d-none">Delete</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <!-- /Calendar & Modal -->
+  </div>
+</div>
+@endsection
+
+@section('vendorscript')
+<script src="{{asset('vendor/libs/fullcalendar/fullcalendar.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/@form-validation/popular.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/@form-validation/bootstrap5.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/@form-validation/auto-focus.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/select2/select2.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/moment/moment.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/flatpickr/flatpickr.js')}}" data-rn-page-script></script>
+@endsection
+
+@section('pagescript')
+<script src="{{asset('js/app-calendar.js')}}?v=rawnode-calendar-1" data-rn-page-script></script>
+@endsection

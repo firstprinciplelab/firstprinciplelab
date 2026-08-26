@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';
+import { createRNFS } from '#fs';
+import { withTemporaryDirectory } from '#cookbook/temp.mjs';
+import { runMain } from '#cookbook/main.mjs';
+export async function run(){return withTemporaryDirectory(async(root)=>{const fs=createRNFS({audit:{enabled:false},mounts:{local:{driver:'local',root,fsync:false}}});try{await fs.write('local://local/a.txt','local');assert.equal(await fs.getText('local://local/a.txt',{maxBytes:32}),'local');assert.equal((await fs.stat('local://local/a.txt')).size,5);assert.equal((await fs.list('local://local/',{limit:10})).items.length,1);await fs.copy('local://local/a.txt','local://local/b.txt');await fs.move('local://local/b.txt','local://local/c.txt');await fs.remove('local://local/c.txt');await assert.rejects(fs.read('local://local/../escape'),/traversal|invalid/i);const controller=new AbortController();controller.abort(new Error('test cancellation'));await assert.rejects(fs.read('local://local/a.txt',{signal:controller.signal}),/cancel|abort/i);return{ok:true,write:true,read:true,stat:true,list:true,copy:true,move:true,remove:true,traversal:true,cancellation:true,cleanup:'mkdtemp directory removed in finally'};}finally{await fs.close();}},'rnfs-local-test-');}
+await runMain(import.meta.url,run);

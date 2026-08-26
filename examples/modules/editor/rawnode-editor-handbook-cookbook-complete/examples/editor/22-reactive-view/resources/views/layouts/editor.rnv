@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>@yield('title', 'RawNode Editor Studio')</title>
+  @importmapPreload(['#editor/client', '#editor-shell', '#reactivity', '#domx'])
+  @importmap
+  @stack('head')
+</head>
+<body>
+  <a href="#editor-main">Skip to editor</a>
+  <main id="editor-main">
+    @yield('content')
+  </main>
+  @stack('scripts')
+</body>
+</html>

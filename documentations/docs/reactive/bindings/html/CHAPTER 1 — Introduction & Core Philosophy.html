@@ -1,0 +1,418 @@
+<div class="category-info helper pt0" id="chapter-1-introduction-core-philosophy">
+  <h3 class="category-title">
+    <strong>CHAPTER 1 — Introduction &amp; Core Philosophy</strong>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-1-introduction-core-philosophy">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+  <h4 class="category-description"><em>(Production-Grade, Enterprise-Level Documentation)</em></h4>
+</div>
+
+<hr>
+
+<div class="category-info" id="table-of-contents">
+  <h3 class="category-title">
+    0. Table of Contents
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#table-of-contents">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <ul class="category-content">
+    <li><strong>CHAPTER 1 — Introduction &amp; Core Philosophy</strong> <em>(this chapter)</em></li>
+    <li><strong>CHAPTER 2 — When to Use It vs Not Use It</strong></li>
+    <li><strong>CHAPTER 3 — Mental Model (How It Works Internally)</strong></li>
+    <li><strong>CHAPTER 4 — Quick Start (Minimal Example)</strong></li>
+    <li><strong>CHAPTER 5 — API Reference (bind + scheduler + plugins)</strong></li>
+    <li><strong>CHAPTER 6 — API Reference (attr/prop/text + default resolution rules)</strong></li>
+    <li><strong>CHAPTER 7 — API Reference (classMap/styleMap/dataset/aria + binder registry)</strong></li>
+    <li><strong>CHAPTER 8 — Configuration &amp; Options Deep Dive</strong></li>
+    <li><strong>CHAPTER 9 — Recipes (1–4)</strong></li>
+    <li><strong>CHAPTER 10 — Recipes (5–8)</strong></li>
+    <li><strong>CHAPTER 11 — Performance Characteristics &amp; Optimizations</strong></li>
+    <li><strong>CHAPTER 12 — Debugging &amp; Troubleshooting</strong></li>
+    <li><strong>CHAPTER 13 — Security &amp; Safety Notes</strong></li>
+    <li><strong>CHAPTER 14 — Compatibility</strong></li>
+    <li><strong>CHAPTER 15 — FAQ</strong></li>
+    <li><strong>CHAPTER 16 — Reference Appendix</strong></li>
+  </ul>
+</div>
+
+<div class="note js-note">
+  <h4 class="note-title">Note</h4>
+  <p class="note-description">Each chapter is delivered <strong>one at a time</strong> (hard requirement). This page is intentionally “chaptered” for docs-site readability.</p>
+</div>
+
+<div class="category-info" id="introduction">
+  <h3 class="category-title">
+    1. Introduction
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#introduction">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content"><code>bindings.js</code> is RawNode Reactive’s <strong>unified, non-blocking DOM binding layer</strong>—a <strong>zero-dependency</strong>, <strong>build-free</strong>, <strong>ESM-first</strong> module designed to connect reactive state (signals/getters) to DOM updates <strong>without long tasks</strong> or UI jank. ✅ Confirmed</p>
+
+  <p class="category-content">It exists for one job:</p>
+
+  <h4 class="category-description"><strong>Turn “reactive values” into DOM updates—safely, predictably, and cooperatively.</strong></h4>
+
+  <p class="category-content">Instead of each feature (text binding, class binding, style binding, attribute binding…) having its own scheduling semantics, <code>bindings.js</code> provides:</p>
+
+  <ul class="category-content">
+    <li>A single <strong>unified binder</strong>: <code>bind(el, key, source, opts?)</code></li>
+    <li>A set of specialized binders with “correct DOM semantics” (text/value/caret/boolean attrs)</li>
+    <li>A cooperative scheduler with <strong>lanes (high/normal/low)</strong> + <strong>time slicing</strong></li>
+    <li>A lightweight plugin bus for instrumentation (devtools/telemetry overlays)</li>
+    <li>A local binder registry for extension without forking the file ✅ Confirmed</li>
+  </ul>
+
+  <h4 class="category-description">Exports (public surface)</h4>
+
+  <ul class="category-content">
+    <li><code>bind</code></li>
+    <li><code>text</code>, <code>attr</code>, <code>prop</code></li>
+    <li><code>classMap</code>, <code>styleMap</code></li>
+    <li><code>dataset</code>, <code>aria</code></li>
+    <li><code>registerBinder</code></li>
+    <li><code>setBindingScheduler</code></li>
+    <li><code>useBindingsPlugin</code></li>
+    <li><code>postMeasure</code> ✅ Confirmed</li>
+  </ul>
+</div>
+
+<div class="category-info" id="problem-solved">
+  <h3 class="category-title">
+    2. What Problem Does bindings.js Solve?
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#problem-solved">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">Modern DOM binding looks simple… until production requirements show up.</p>
+
+  <h4 class="category-description">✔ Challenge 1 — DOM updates can block the UI</h4>
+  <p class="category-content"><strong><code>bindings.js</code> solves this by scheduling DOM writes into short slices</strong> and spreading heavy work across frames/idle time (depending on policy). ✅ Confirmed</p>
+
+  <h4 class="category-description">✔ Challenge 2 — “Property vs attribute” is full of edge cases</h4>
+  <p class="category-content">Should <code>disabled</code> be a boolean property? Should it also add/remove the attribute? What about SVG namespaced attributes? What about ARIA?</p>
+
+  <p class="category-content"><code>bindings.js</code> implements consistent rules:</p>
+
+  <ul class="category-content">
+    <li>Prefer setting a <strong>property</strong> when it exists.</li>
+    <li>Otherwise set/remove an <strong>attribute</strong>.</li>
+    <li>Handle boolean-ish semantics (<code>true</code> → <code>""</code>, <code>false/null</code> → remove), with <strong>special handling for ARIA values</strong>. ✅ Confirmed</li>
+  </ul>
+
+  <h4 class="category-description">✔ Challenge 3 — “Value-like” bindings must preserve the caret</h4>
+  <p class="category-content">If a user is typing in an <code>&lt;input&gt;</code> / <code>&lt;textarea&gt;</code>, naive updates can “jump the cursor” or reset selection.</p>
+
+  <p class="category-content"><code>bindings.js</code> includes a “caret-safe” write path for text-like inputs when binding <code>prop:value</code>. ✅ Confirmed</p>
+
+  <h4 class="category-description">✔ Challenge 4 — You need observability</h4>
+  <p class="category-content">In production, you often need to answer:</p>
+
+  <ul class="category-content">
+    <li>“What’s updating this node?”</li>
+    <li>“How often are bindings firing?”</li>
+    <li>“Are we janking because of DOM churn?”</li>
+  </ul>
+
+  <p class="category-content">This module ships a <strong>bindings-local plugin bus</strong> (<code>useBindingsPlugin</code>) so tooling can observe bind creation, updates, errors, and idle periods—without mutating internals. ✅ Confirmed</p>
+</div>
+
+<div class="category-info" id="why-non-blocking">
+  <h3 class="category-title">
+    3. Why Non-Blocking + Cooperative Scheduling?
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#why-non-blocking">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">RawNode Reactive treats <strong>responsiveness</strong> as a first-class feature.</p>
+
+  <p class="category-content"><code>bindings.js</code> uses a cooperative scheduler with:</p>
+
+  <ul class="category-content">
+    <li><strong>Modes:</strong> <code>"microtask"</code>, <code>"raf"</code>, <code>"idle"</code> (idle only if <code>requestIdleCallback</code> exists)</li>
+    <li><strong>Time slicing:</strong> a per-slice budget (<code>sliceMs</code>, default derived from directives policy, fallback <code>7</code>)</li>
+    <li><strong>Lanes:</strong> high → normal → low priority queues ✅ Confirmed</li>
+  </ul>
+
+  <h4 class="category-description">What “cooperative” means here (practically)</h4>
+
+  <ul class="category-content">
+    <li>Bindings <strong>do not write to the DOM immediately</strong> inside the reactive effect.</li>
+    <li>Instead, they enqueue a DOM write “unit of work” into a lane.</li>
+    <li>The scheduler drains a limited amount of work per tick (microtask / rAF / idle).</li>
+    <li>When work remains, it schedules another slice. ✅ Confirmed</li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description">This is “cooperative”, not “hard real-time”. ✅ Confirmed<br>
+    The scheduler limits how long it spends <strong>draining the queue</strong>, but it cannot preempt a single slow DOM write function. If your <code>apply()</code> does heavy synchronous work, that one task can still be slow. (The slicing happens <em>between</em> tasks.)</p>
+  </div>
+</div>
+
+<div class="category-info" id="zero-dependencies">
+  <h3 class="category-title">
+    4. Why Zero Dependencies + Build-Free?
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#zero-dependencies">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description"><strong>“The browser <em>is</em> the framework.”</strong> <em>(RawNode-wide principle, applied here.)</em></h4>
+
+  <p class="category-content"><code>bindings.js</code> stays dependency-free by leaning on:</p>
+
+  <ul class="category-content">
+    <li>DOM APIs (<code>textContent</code>, <code>classList</code>, <code>style</code>, <code>setAttribute</code>, <code>dataset</code>)</li>
+    <li>Scheduling primitives:
+      <ul>
+        <li><code>queueMicrotask</code> (with Promise fallback)</li>
+        <li><code>requestAnimationFrame</code> (with <code>setTimeout</code> fallback)</li>
+        <li><code>requestIdleCallback</code> (if available) ✅ Confirmed</li>
+      </ul>
+    </li>
+  </ul>
+
+  <p class="category-content">This means:</p>
+
+  <ul class="category-content">
+    <li>No runtime package installs</li>
+    <li>No bundler assumptions</li>
+    <li>No framework lock-in</li>
+    <li>The “real behavior” is auditable directly from the source ✅ Confirmed</li>
+  </ul>
+</div>
+
+<div class="category-info" id="relationship-stack">
+  <h3 class="category-title">
+    5. Relationship to the RawNode Reactive Stack
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#relationship-stack">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content"><code>bindings.js</code> is standalone, but it is <em>designed to cooperate</em> with two key internal layers:</p>
+
+  <h4 class="category-description">5.1 effect-shim.js integration</h4>
+
+  <p class="category-content">Bindings are powered by <code>effect()</code> from <code>effect-shim.js</code>, imported as <code>rxEffect</code>. ✅ Confirmed</p>
+
+  <p class="category-content">This gives bindings:</p>
+
+  <ul class="category-content">
+    <li>fine-grained dependency tracking (whatever your getter reads)</li>
+    <li>stable disposal (each bind returns a disposer that stops the effect)</li>
+    <li>cooperative flush behavior (through <code>deferEffects</code>) ✅ Confirmed</li>
+  </ul>
+
+  <h4 class="category-description">The key bridge: <code>deferEffects()</code></h4>
+
+  <p class="category-content">When <code>bindings.js</code> drains its DOM queue, it wraps that drain in <code>deferEffects(() =&gt; { ... })</code>. ✅ Confirmed</p>
+
+  <p class="category-content"><code>effect-shim.js</code> defines <code>deferEffects(fn)</code> as:</p>
+
+  <ul class="category-content">
+    <li>“Suppress effect scheduling during <code>fn</code> by batching writes; then flush once.” ✅ Confirmed</li>
+  </ul>
+
+  <p class="category-content">This is the “anti-thrash” mechanism: DOM writes get grouped, then reactive flushing is nudged after the wave.</p>
+
+  <h4 class="category-description">5.2 directives.js integration</h4>
+
+  <p class="category-content">Bindings also read the directives scheduler policy via:</p>
+
+  <ul class="category-content">
+    <li><code>getDirectiveSchedulerPolicy()</code> ✅ Confirmed</li>
+  </ul>
+
+  <p class="category-content">Meaning:</p>
+
+  <ul class="category-content">
+    <li>bindings default to the same scheduler <strong>mode</strong> and <strong>budget</strong> as directives</li>
+    <li>one application can keep consistent performance behavior across:
+      <ul>
+        <li>declarative template directives (<code>r-bind</code>, <code>r-on</code>, etc.)</li>
+        <li>imperative bindings (<code>bind()</code>, <code>classMap()</code>, etc.) ✅ Confirmed</li>
+      </ul>
+    </li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Tip</h4>
+    <p class="note-description">If your app standardizes on <code>"raf"</code> or <code>"idle"</code> mode in directives, <code>bindings.js</code> will mirror that policy automatically at initialization—so you don’t end up with “two schedulers fighting each other.” ✅ Confirmed</p>
+  </div>
+</div>
+
+
+<div class="category-info" id="philosophical-goals">
+  <h3 class="category-title">
+    6. Philosophical Goals of bindings.js
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#philosophical-goals">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">These are the design principles that show up directly in the code:</p>
+
+  <h4 class="category-description">1) One unified binding entry point</h4>
+  <p class="category-content"><code>bind(el, key, source, opts?)</code> routes to the correct binding implementation using:</p>
+
+  <ul class="category-content">
+    <li>local binder registry overrides</li>
+    <li>built-in shorthands (<code>text</code>, <code>class</code>, <code>style</code>)</li>
+    <li>prefix routing (<code>attr:*</code>, <code>prop:*</code>, <code>dataset.*</code>, <code>aria.*</code>) ✅ Confirmed</li>
+  </ul>
+
+  <h4 class="category-description">2) “Safe DOM semantics” by default</h4>
+
+  <ul class="category-content">
+    <li>Nullish values remove attributes/dataset keys.</li>
+    <li>Boolean false removes; boolean true sets <code>""</code> (except ARIA, which prefers <code>"true"</code> / <code>"false"</code> strings). ✅ Confirmed</li>
+  </ul>
+
+  <h4 class="category-description">3) Don’t break typing</h4>
+  <p class="category-content"><code>prop:value</code> includes caret/selection preservation for text-like inputs. ✅ Confirmed</p>
+
+  <h4 class="category-description">4) Never let instrumentation break runtime</h4>
+  <p class="category-content">Plugin hooks are guarded: plugin exceptions are swallowed. ✅ Confirmed</p>
+
+  <h4 class="category-description">5) Heavy churn is intentionally “low priority”</h4>
+  <p class="category-content"><code>text()</code> defaults to <strong>high priority</strong>, while <code>classMap()</code> and <code>styleMap()</code> default to <strong>low priority</strong>—because class/style churn is often cosmetic and can yield to more urgent updates. ✅ Confirmed</p>
+</div>
+
+<div class="category-info" id="who-should-use">
+  <h3 class="category-title">
+    7. Who Should Use bindings.js?
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#who-should-use">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content"><code>bindings.js</code> is ideal when you want <strong>fine-grained reactivity without a virtual DOM</strong>, especially when:</p>
+
+  <ul class="category-content">
+    <li>You’re building widgets or partial UI islands inside a server-rendered page.</li>
+    <li>You need <strong>DOM-first</strong> bindings that integrate with RawNode’s reactive graph.</li>
+    <li>You want to avoid UI stalls during bursts of updates.</li>
+    <li>You need a stable place to attach <strong>binding instrumentation</strong> (devtools, performance overlay). ✅ Confirmed</li>
+  </ul>
+
+  <p class="category-content">It’s also useful in the “unopinionated mode” of RawNode Reactive: you can use signals/effects + bindings without adopting the full MVC/router stack.</p>
+</div>
+
+<div class="category-info" id="guarantees">
+  <h3 class="category-title">
+    8. Guarantees vs Best-Effort Behavior
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#guarantees">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">This module is intentionally small and predictable. Here’s what the code clearly guarantees—and what it doesn’t.</p>
+
+  <h4 class="category-description">✅ Confirmed guarantees (from code)</h4>
+
+  <ul class="category-content">
+    <li><strong>Bindings are scheduled cooperatively</strong> (microtask/rAF/idle) with a slice budget. ✅ Confirmed</li>
+    <li><strong>Priority lanes exist</strong> (high → normal → low). ✅ Confirmed</li>
+    <li><strong>Class updates are diffed and chunked</strong> to reduce long loops. ✅ Confirmed</li>
+    <li><strong>Plugin hooks never throw into userland</strong> (they are guarded). ✅ Confirmed</li>
+    <li><strong>A default policy is derived from <code>directives.js</code></strong>. ✅ Confirmed</li>
+  </ul>
+
+  <h4 class="category-description">⚠️ Best-effort / non-guarantees (still important)</h4>
+
+  <ul class="category-content">
+    <li><strong>“No long tasks” is not absolute.</strong><br>
+      The scheduler time-slices <em>between</em> queued units of work, but it cannot interrupt one slow DOM write. If you do heavy work inside a binding getter or apply, it can still be slow. ✅ Confirmed (by structure of drain loop)
+    </li>
+
+    <li><strong><code>onBindError</code> hook context is limited.</strong><br>
+      The implementation calls <code>_plugCall("onBindError", err, { el, key })</code>, but <code>_plugCall</code> only accepts <code>(hook, payload)</code>—so plugins receive only the error payload (no extra context object). ✅ Confirmed
+    </li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description">“Confirmed vs best-effort” markers are used throughout this documentation for production clarity.</p>
+  </div>
+</div>
+
+<div class="category-info" id="tiny-taste">
+  <h3 class="category-title">
+    9. Tiny Taste (One-Minute Example)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#tiny-taste">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">This is <em>not</em> the full Quick Start (that’s Chapter 4), but here’s the core feel:</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+    <pre><code class="language-js js-code">import { signal } from "./effect-shim.js";
+import { bind } from "./bindings.js";
+
+const count = signal(0);
+
+const el = document.querySelector("#count");
+
+// Bind text to a reactive getter (non-blocking scheduled updates)
+const dispose = bind(el, "text", () =&gt; `Count: ${count()}`);
+
+// Update state
+count.set(1);
+
+// Later: stop listening + stop scheduling DOM updates
+dispose();</code></pre>
+  </div>
+
+  <p class="category-content">What to notice:</p>
+
+  <ul class="category-content">
+    <li>The “source” is just a getter function.</li>
+    <li>The binding returns a disposer.</li>
+    <li>Updates are scheduled cooperatively rather than applied inline. ✅ Confirmed</li>
+  </ul>
+</div>
+
+<div class="category-info" id="summary">
+  <h3 class="category-title">
+    10. Summary
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#summary">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content"><code>bindings.js</code> is RawNode Reactive’s <strong>DOM binding workhorse</strong>:</p>
+
+  <ul class="category-content">
+    <li>one unified binding API (<code>bind</code>)</li>
+    <li>specialized binders with correct DOM semantics (<code>text</code>, <code>attr</code>, <code>prop</code>, <code>classMap</code>, <code>styleMap</code>, <code>dataset</code>, <code>aria</code>)</li>
+    <li>a cooperative scheduler with lanes + time slicing</li>
+    <li>plugin hooks for observability</li>
+    <li>zero dependencies, ESM-first, build-free ✅ Confirmed</li>
+  </ul>
+</div>
+
+<div class="category-info" id="source-files">
+  <h3 class="category-title">
+    Source files (for auditors)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#source-files">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <ul class="category-content">
+    <li><code>resources/assets/js/reactive/libs/bindings.js</code></li>
+    <li><code>resources/assets/js/reactive/libs/effect-shim.js</code></li>
+    <li><code>resources/assets/js/reactive/libs/directives.js</code></li>
+    <li>Formatting baseline reference: <code>official-documentation-example.md</code></li>
+  </ul>
+</div>

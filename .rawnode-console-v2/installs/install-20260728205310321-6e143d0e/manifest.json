@@ -1,0 +1,2639 @@
+{
+  "schemaVersion": 1,
+  "kind": "rawnode-console-v2-install",
+  "id": "install-20260728205310321-6e143d0e",
+  "package": {
+    "name": "@rawnode/console-v2-upgrade",
+    "version": "2.0.0"
+  },
+  "compatibility": {
+    "baseline": "rawnode-console-legacy-public-surface-2026-07",
+    "sha256": "9f763cec4ffa959bd016382ef17a3c94134fb8e002b8d847c6c3a26b214de053"
+  },
+  "targetRoot": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org",
+  "createdAt": "2026-07-28T20:53:10.321Z",
+  "updatedAt": "2026-07-28T20:53:20.951Z",
+  "completedAt": "2026-07-28T20:53:20.951Z",
+  "status": "installed",
+  "baseline": {
+    "name": "rawnode-console-snapshot-2026-07",
+    "strict": false,
+    "warnings": [
+      {
+        "path": "config/console.js",
+        "status": "divergent",
+        "message": "config/console.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/Command.js",
+        "status": "divergent",
+        "message": "src/console/Command.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/CommandRegistry.js",
+        "status": "divergent",
+        "message": "src/console/CommandRegistry.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/_UdpCommandSupport.js",
+        "status": "divergent",
+        "message": "src/console/commands/_UdpCommandSupport.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/AssetsPublishCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/AssetsPublishCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/AssetsWatchCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/AssetsWatchCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/CacheClearCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/CacheClearCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/ClearCacheCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/ClearCacheCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/CommandListCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/CommandListCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/DbSeedCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/DbSeedCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/DoctorCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/DoctorCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/EnvAuditCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/EnvAuditCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/EnvCleanCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/EnvCleanCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/EnvCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/EnvCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/EnvCommandSupport.js",
+        "status": "divergent",
+        "message": "src/console/commands/EnvCommandSupport.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/EnvDoctorCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/EnvDoctorCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/EnvExampleCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/EnvExampleCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/EnvGetCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/EnvGetCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/EnvInstallCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/EnvInstallCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/EnvModularizeCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/EnvModularizeCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/EnvReloadCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/EnvReloadCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/EnvRollbackCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/EnvRollbackCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/EnvSetCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/EnvSetCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/EnvUnsetCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/EnvUnsetCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/EnvVerifyCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/EnvVerifyCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/EventsListCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/EventsListCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/EventsTailCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/EventsTailCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/LiveActionCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/LiveActionCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/LiveBenchCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/LiveBenchCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/LiveCommandSupport.js",
+        "status": "divergent",
+        "message": "src/console/commands/LiveCommandSupport.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/LiveDoctorCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/LiveDoctorCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/LiveFlushCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/LiveFlushCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/LiveHealthCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/LiveHealthCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/LiveInspectCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/LiveInspectCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/LiveInstallCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/LiveInstallCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/LiveListCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/LiveListCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/LiveManifestCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/LiveManifestCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/LiveMetricsCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/LiveMetricsCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/LivePublishAssetsCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/LivePublishAssetsCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/LiveRoomsCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/LiveRoomsCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/LiveStateCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/LiveStateCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/LiveTestCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/LiveTestCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeCommandCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeCommandCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeComponentCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeComponentCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeControllerCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeControllerCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeEventCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeEventCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeEventListenerCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeEventListenerCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeFactoryCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeFactoryCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeGuardCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeGuardCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeJobCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeJobCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeLayoutCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeLayoutCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeListenerCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeListenerCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeLiveCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeLiveCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeMiddlewareCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeMiddlewareCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeModelCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeModelCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeObserverCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeObserverCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeObserverEventCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeObserverEventCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakePolicyCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakePolicyCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeProviderCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeProviderCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeRepositoryCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeRepositoryCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeResourceCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeResourceCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeSeedCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeSeedCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeServiceCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeServiceCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeSubscriberCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeSubscriberCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeValidatorCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeValidatorCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/MakeViewCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/MakeViewCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/ServeCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/ServeCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/StorageDoctorCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/StorageDoctorCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/StorageLinkCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/StorageLinkCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/StorageLinksCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/StorageLinksCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/StorageUnlinkCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/StorageUnlinkCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/UdpDoctorCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/UdpDoctorCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/UdpSecretsGenerateCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/UdpSecretsGenerateCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/UdpStatsCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/UdpStatsCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/ViewClearCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/ViewClearCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/commands/ViewWarmCommand.js",
+        "status": "divergent",
+        "message": "src/console/commands/ViewWarmCommand.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/ConsoleServiceProvider.js",
+        "status": "divergent",
+        "message": "src/console/ConsoleServiceProvider.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/env/EnvFileManager.js",
+        "status": "divergent",
+        "message": "src/console/env/EnvFileManager.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/env/EnvMigrationManager.js",
+        "status": "divergent",
+        "message": "src/console/env/EnvMigrationManager.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/index.js",
+        "status": "divergent",
+        "message": "src/console/index.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/Kernel.js",
+        "status": "divergent",
+        "message": "src/console/Kernel.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/testing/command-registry.test.js",
+        "status": "divergent",
+        "message": "src/console/testing/command-registry.test.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/utils/AssetsUtils.js",
+        "status": "divergent",
+        "message": "src/console/utils/AssetsUtils.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/utils/GeneratorUtils.js",
+        "status": "divergent",
+        "message": "src/console/utils/GeneratorUtils.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/console/utils/StorageLinkUtils.js",
+        "status": "divergent",
+        "message": "src/console/utils/StorageLinkUtils.js is missing from a baseline that expects it to exist."
+      },
+      {
+        "path": "src/foundation/providers/ConsoleServiceProvider.js",
+        "status": "divergent",
+        "message": "src/foundation/providers/ConsoleServiceProvider.js is missing from a baseline that expects it to exist."
+      }
+    ]
+  },
+  "previousActiveManifest": null,
+  "files": [
+    {
+      "path": "config/console.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "01eceee0ab84f64c6a113558a41253237637f47a065d7654a7949f1e6bdb15d6",
+        "size": 3264,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "config/console.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "raw",
+      "action": "replace",
+      "before": {
+        "exists": true,
+        "sha256": "6dd8c6ac70395b203c9f15b9005ab3d3444152a50ea01f92d542c6bda6a5e744",
+        "size": 344,
+        "mode": 420
+      },
+      "after": {
+        "exists": true,
+        "sha256": "4256d522f3d6a5f7799b4ded8e923624ea2fada664275e3690b5b225a3606c41",
+        "size": 303,
+        "mode": 493
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Target matches the supported baseline."
+      },
+      "applied": true,
+      "backup": "backups/raw"
+    },
+    {
+      "path": "src/console/catalog/CommandCatalog.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "cd4222ff168bf90a35a3fc7ce1a23b5589126991bd1ea9238699b9f5af3d1bef",
+        "size": 10370,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/catalog/CommandCatalogManifest.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "eeaa5e0fa0a463ca0a6684087ac31b1f7ba37c73173c43b4bbd562398f392ef8",
+        "size": 19038,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/catalog/CommandDescriptor.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c565d3165230d6344a095dd38840a1fff5b11fe8add09460f1077fe6e77b9554",
+        "size": 6102,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/catalog/CoreCommandCatalog.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "1276ade034c9979e618adc89a818c594a760613f573f8f3a0b98a5147921b0e6",
+        "size": 58690,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/catalog/ProviderCommandCatalog.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e58f6b3b305496efae9206c16b640aefaccb9a7d28a58edf1b7783a6f84d0b0f",
+        "size": 63067,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/Command.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a61d91d228e0600e3e9186960403ea3c2fca60517d382b92fc3358b8717de796",
+        "size": 6213,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/Command.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/CommandRegistry.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "cef9e5d8bc0282a57596304d5e29a52f8109cea6f142520623bb3609c0d2cd17",
+        "size": 17198,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/CommandRegistry.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/_UdpCommandSupport.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3320ba7e5d92e76ff0caea09512f03d9194dae38e0f37133c573df08efe7e0d3",
+        "size": 2065,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/_UdpCommandSupport.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/AssetsPublishCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "fc7d8da631b595f6e44a14315ba6596b58b095afc8b15cb3be7584a3cf35c205",
+        "size": 1491,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/AssetsPublishCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/AssetsWatchCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f63c1f8f0bed1a630f87a315d7c505cfae4ce35c23905b4ceca3551724e66530",
+        "size": 1477,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/AssetsWatchCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/CacheClearCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "275681c2f4c43deb847ebb6a1e916a35dcaea2f15ea1057ae0a89381c6bb33fd",
+        "size": 1648,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/CacheClearCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/ClearCacheCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d592ab3ecd70918d785c0bc8a270bfb68bd3501daff99d9514533a2912e0c603",
+        "size": 582,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/ClearCacheCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/CommandConflictsCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c00b495168158d2b5cad7f4c60d8fc34b7ccded10525e17d38a29005da98901c",
+        "size": 1438,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/CommandInspectCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6e1aa939e7c65486abd3084dba3ff7c1b1e7b04c120dadbfb7fb02877bb4ca94",
+        "size": 1849,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/CommandLintCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "2f4552d05e17a23e3d9571373f60c22d7f77862b197108facb9b9378767f5de5",
+        "size": 1184,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/CommandListCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c970b79ca89e50b2950b85f61ebeb532ce22b16164d69f2cec88f098d1df7182",
+        "size": 1548,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/CommandListCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/CommandWhereCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8c120188a80aab3a8641dc6c5ece5fcfaac4c387ab714dd0e4c1266a2dbfcc6b",
+        "size": 1141,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/CompletionCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "9432da4ed5072e64c10ef4327de2284909f0fec11107b4f64d4b12cc1595ab9c",
+        "size": 2936,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/ConsoleDoctorCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8d3c2986375a86152f88edb9871c29904a6d4a6f3f261697dc42faa5a2b529b5",
+        "size": 1549,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/ConsoleManifestCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "0ae951c84a37405419b80cd47e32afb3a532b1eeec1a172d026c3b50a042aebb",
+        "size": 3550,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/ConsoleValidateCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "24d18ef03d7d04ded18a683ce4875c16d19cd81a0dee290ecc828b1c43ee061f",
+        "size": 1243,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/DbSeedCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "5c565adad704676fb799f285b385b50602b69121368d55f67d4c6d8e1934abce",
+        "size": 4018,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/DbSeedCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/DiagnosticCommandSupport.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d6f0f9060dbd2a8d326490f4462a960a9e9b42c4fe54b68fd508cf2bdb3b7cc6",
+        "size": 1424,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/DoctorCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "bcc66a6c580bfffb1f0470349bbe1866f314832f7a2050f7ff10db88e2312ad1",
+        "size": 3834,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/DoctorCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/EnvAuditCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "fb98392b644d7f5c176d46601fa666ecbb4b64fa59230319bdd33d64c8d7a966",
+        "size": 894,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/EnvAuditCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/EnvCleanCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "ea730c2464dc400a9e93af6d7b881046f75e750d67651e2175ebfc8a4db29cbc",
+        "size": 2069,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/EnvCleanCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/EnvCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "039b580f4bc950a0b88b01a60ef15ad2660c051e60c83309d5ea16ae4f258afa",
+        "size": 2393,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/EnvCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/EnvCommandSupport.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a2a223b2a0115ecf5554b2f6e19031e87a253708e2413b14089a6af2136fcf26",
+        "size": 5395,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/EnvCommandSupport.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/EnvDoctorCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "9612b534869238d6d64c9e5b192d26fbe7e61fce0250ba4d1f06b6d18839b461",
+        "size": 1696,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/EnvDoctorCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/EnvExampleCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "55b0a6e8e471e5aac59e7173e21aae89eaa182d54dbfcef32d1edd7a7795db00",
+        "size": 1489,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/EnvExampleCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/EnvGetCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "339d0c8f09a2dc708bdcf00efeb229ebdabad1d65130b34ec85f50dbe5945e17",
+        "size": 1023,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/EnvGetCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/EnvInstallCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f2639463dbae5d5cc03956630e4a774de015cc8d35327364575e57269c009051",
+        "size": 1410,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/EnvInstallCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/EnvModularizeCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a74084b2fbf38df6104c5b2af84e6e261911eb1df779f50a2808d9e6bc8e1878",
+        "size": 3300,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/EnvModularizeCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/EnvReloadCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d04bb92fbc908ade17d2a0774f62d703a60b6060cf697e1837ecda4ffdb8d616",
+        "size": 1027,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/EnvReloadCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/EnvRollbackCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "ae91315957f3d69cbc27d90daa426c51e3211e1ee715141ca691355246370f69",
+        "size": 2336,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/EnvRollbackCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/EnvSetCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "5f4fec2ab5727150abecb4974ef5341fa95ef719bf820fc594394bb69b7d46b3",
+        "size": 1938,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/EnvSetCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/EnvUnsetCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e3e9f9798cd80296e034845718e273b271d6602307736777f99c018c1c326bf7",
+        "size": 1494,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/EnvUnsetCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/EnvVerifyCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8e32c97408d3317532da619b2f63c8c12dc487f49aacf7bf563b2dba1b64731c",
+        "size": 2763,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/EnvVerifyCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/EventsListCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "4291f6a68a75f9a9616e52cd963b8c45ca5adf0e4755f2c9ae3a15e1d6cd55ad",
+        "size": 4960,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/EventsListCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/EventsTailCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c8bbc00cb611b8bd001a0a440a8bdc4b4f95493ec010ceb56b2cbdd402f01e1a",
+        "size": 3895,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/EventsTailCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/LiveActionCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "902c65b5eddda173ed490f4ba19a27ce6649f949d0c6d5e8299709a7ee239cef",
+        "size": 2354,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/LiveActionCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/LiveBenchCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "9f33762acb35c3625e8c2b76e5931c89daa0af65524b4d4c10cfcf4bbf85d8db",
+        "size": 4414,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/LiveBenchCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/LiveCommandSupport.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "71c52f889f5f472b717d13844a57dc07cec67bec3a87c66f18b85ac13a9387af",
+        "size": 7171,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/LiveCommandSupport.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/LiveDoctorCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "5e7d7f49cf36f6902d06b73e1dd6f05d89f504a0fce5926803481ff51f8f7dd5",
+        "size": 4297,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/LiveDoctorCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/LiveFlushCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3e136e41a19a5010ef71c5e1bb9b7b93dc0b297114c8b08f6153b33147fce46f",
+        "size": 1531,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/LiveFlushCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/LiveHealthCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "271bdf39d16891ed632ac5af954d6c7ec43717534ff313a0ff9847af62cc1673",
+        "size": 1152,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/LiveHealthCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/LiveInspectCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "1e0ce7c22cf58fc8276266a53616ebf405ddf252776a09c26598b0dfaf2017a9",
+        "size": 2674,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/LiveInspectCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/LiveInstallCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e2684bb63a5ae2c0bacb56cb65765640ca33b6ebd6199a43baf28d8abf3b3e1f",
+        "size": 4706,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/LiveInstallCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/LiveListCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "22b1cbcf5410569417507f9708b8fc66c2144af966648bf33b913b6f9d182f3d",
+        "size": 2083,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/LiveListCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/LiveManifestCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "57a5d309bcdde04d6113f41e42b516dc67858f8b8db5e6958383d42713553736",
+        "size": 685,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/LiveManifestCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/LiveMetricsCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "930b03c5b91db15d6d65db2fb3bdd4cdecc5e71aa1c3e179e40cfe6e73552ec6",
+        "size": 1193,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/LiveMetricsCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/LivePublishAssetsCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "4a80bb8a699c88d4feb07909a03f10c1086502146bfc472bca6b795a3c703416",
+        "size": 3438,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/LivePublishAssetsCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/LiveRoomsCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "64a3c6114dcfa92d4274a9f3907e2dee3cbacdc5caaf58cbe13f174bb87a844a",
+        "size": 1203,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/LiveRoomsCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/LiveStateCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "1fb97a68e708fdeee49e5427c0657e60063fa4c1082dcc4eaa0d590da1bf8380",
+        "size": 1118,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/LiveStateCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/LiveTestCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "fecc3e7dbfb6ff910615c390ac89eb315f44c3c62a745bb6d5c8ac5ea90d00a6",
+        "size": 2252,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/LiveTestCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeCommandCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "ecb58b61b95308056cb6ff0fdcd5b847d523bca47d34b1a1ad665a17c7833c4b",
+        "size": 2531,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeCommandCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeComponentCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "0f08d9c5eccd697900aaae3cb004a722d455f34e8b0fcbd3c54072b0ae5352a2",
+        "size": 1343,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeComponentCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeControllerCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "146b01b845e43534e5dd6e8587262f2c9a8d3482fb9e1ca7830f1c567bb73764",
+        "size": 30046,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeControllerCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeEventCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d55463a6f751d4bb044d4e3256c6a00c85bec9389bd80a5036d108b10b5c36dc",
+        "size": 3953,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeEventCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeEventListenerCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "602c14cc1f51adfe903fab37082985ed456d37386cfebcad2c98cfff023d10e1",
+        "size": 2901,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeEventListenerCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeFactoryCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "29a3fc32769de1662953ae5cf2075f824cad098948ec7ba4c021d53a090f0095",
+        "size": 2910,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeFactoryCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeGuardCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f28bc17bdbc5cf8cbfcafb2e6cdda3b949ac0757b77ea029d6c08f747de67744",
+        "size": 2395,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeGuardCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeJobCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "b8f8de3935f6c6b6ded67c628cb81eb8519dcd0510eb22f6819cbb4164f0e865",
+        "size": 1712,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeJobCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeLayoutCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "73e76a4a2bb785f293ea1fe8911a4d625b216acd86b30090c49ceac169ba641c",
+        "size": 1861,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeLayoutCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeListenerCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "14051f5ed9854a936bd5ceb400f79905ae0bb845ef72aec93e43d92e2d045091",
+        "size": 4007,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeListenerCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeLiveCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f5c04b0a38ff411e5c7e1dfd32c3b2ced0d1185ab3da31b658d01c6a6384f98c",
+        "size": 71865,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeLiveCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeMiddlewareCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8a69cd607be12a964c075fd78dd6253b1919a79b6340e3594633d0728a981dae",
+        "size": 2150,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeMiddlewareCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeModelCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "89f73ca5bc7f9c0b4560e897808a1e0bf4148eb919fdc1f359c47d2ba06e49df",
+        "size": 4914,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeModelCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeObserverCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6f0ca98409069f7d7b25e557ed17af6ed827b458e42ad958d27f80c5f8cac831",
+        "size": 2704,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeObserverCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeObserverEventCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "52f3bc96c076cca058f7c4363bd32688121f18d217a3e344602ac84580bdcab1",
+        "size": 3383,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeObserverEventCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakePolicyCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "cdcfb872d79a110ec722c8f9d1e6e8d4938b63fc804a98928364ec810c1ac850",
+        "size": 2452,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakePolicyCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeProviderCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "9030b6cbf88862b0ae20dcae315376becc83da559a722d6f9c92e7fa57243620",
+        "size": 2468,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeProviderCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeRepositoryCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6544f6f1d41dedbe37148781e29253ae5528d10cc7ce6362abc6ec8bab1c3615",
+        "size": 2522,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeRepositoryCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeResourceCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3c08af4eeb2bec4041d7873a691993a00ec5dbebc5c4c2f31868d48b5238f02f",
+        "size": 7349,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeResourceCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeSeedCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c66a27d3b24003fc601e615974540e0dc4923a2916abce8a24d33395ff8b439a",
+        "size": 2569,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeSeedCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeServiceCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f8d1917a6090902464c2e72734d795527ccca3f24ff39c785b6e7d210a91e1d7",
+        "size": 2222,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeServiceCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeSubscriberCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "634b60f29ff18e506c1d9c3123cbc8c28141bf5a8f0a83c52fab86f41e1ca4a5",
+        "size": 2708,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeSubscriberCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeValidatorCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f157f857020b00dd723db3e55abdff187715aa8d7c3af27db446e2a87b3bbf9d",
+        "size": 2295,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeValidatorCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/MakeViewCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "40c343b8b3dc9523aecf7f1d5a6e415cfb8afb1efd14829e9888c9847c55baa4",
+        "size": 3131,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/MakeViewCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/ServeCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8b0f4ea13f7967bcd5e3e30cfb6fce36476d7823636367ef3b2f7b64d2935314",
+        "size": 2921,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/ServeCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/StorageDoctorCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6f250bb54b2ed1216dbf63a71c9ebf58ea79aa346059703ef5edec2967e44468",
+        "size": 2372,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/StorageDoctorCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/StorageLinkCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3112af2902b38fdff86d998a2a66b89c4d0a0f409dda9500aa9e81c90e9433b5",
+        "size": 3065,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/StorageLinkCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/StorageLinksCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "5fe8445af599c1446d11e9456975a2b6feaad2b95e4a73dd1b60042ccb4af43c",
+        "size": 1546,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/StorageLinksCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/StorageUnlinkCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c4899452a317b00f4e9de1d2dcee3cadf8698147e9bf8209556cfb9fd0259bb6",
+        "size": 1962,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/StorageUnlinkCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/UdpDoctorCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f0dbc3176fcae682f743680922d0a930293e6e41ed6bb03c3a2295061fbff84d",
+        "size": 1560,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/UdpDoctorCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/UdpSecretsGenerateCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "7480a97f10a6a8ba9bd4362061b44f20f37c3341a5982d95522ccb22ace80e09",
+        "size": 16887,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/UdpSecretsGenerateCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/UdpStatsCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "df7e887429406ebc756759903bb290a305f9cf48d40c015bcef97a814e05b362",
+        "size": 1701,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/UdpStatsCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/ViewClearCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "779a8061bfe159cb4585d0a31026a16ecaccc48fa75e623f5ee10df89f2d4e2f",
+        "size": 1070,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/ViewClearCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/commands/ViewWarmCommand.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "64df148579a5d5f23aed43764acf45d3d2deef0ba905cf0f7dc7f6b8b08f6c1c",
+        "size": 1490,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/commands/ViewWarmCommand.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/ConsoleServiceProvider.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "9ab0462f46b668f4b4411e8113764af5445f3139766d1a4afca8a1f70136e3b4",
+        "size": 312,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/ConsoleServiceProvider.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/diagnostics/ConsoleDiagnostics.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3599de46aa9da41c3140318a59c6b42d9f4034820a46dbed1e072b362f3157ec",
+        "size": 18819,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/env/EnvFileManager.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "1e9ea819e746b4b8a05cd2a56b9963dbba10b3396a4e12d3e7060970b92ba3cd",
+        "size": 50356,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/env/EnvFileManager.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/env/EnvMigrationManager.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "4f9899dcb312f205bb5380dadd002bda8cf72d1fd76c06954a2a7f248ec0e6f5",
+        "size": 52277,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/env/EnvMigrationManager.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/errors/ConsoleErrors.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a0ebcf1627c8154e0e055dd3f3d3115c7b3128ef9a9e60d364cbb8cc5bfff3ee",
+        "size": 4051,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/execution/CommandAdapters.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "ffdd0de56aa50f161431f311b6452557cfa690221b2873f3319d0cfdef0ea0c6",
+        "size": 5040,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/execution/CommandContext.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "919ba217ed71f2b637cb971ff43ff8a393295f0808f736069e3fa579d614a18a",
+        "size": 3944,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/execution/ConsoleRunner.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "deaeb1ccfcf5e20e8656e7075ad867cabf5c59c60b30c56d7a5865906d1421bb",
+        "size": 25133,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/execution/ExecutionResult.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a8b84a67eeed3dd37dfae57f28312b4ecd24ae7fbebbb2dd9e05e70d86e94a3c",
+        "size": 2430,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/fluent/CommandDefinition.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "51739c98f048b9809b058c32b0db0baf40c67f2a236bd6881de093bf41f750b6",
+        "size": 5642,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/index.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "42542d8ba154002047c844602f11131f43d0aeb73dfed424a8e354a7d97e85c8",
+        "size": 8400,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/index.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/input/ArgvParser.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8549158f2c96658ae0be0fb0a182cc853097b39e767365050ac9d7c9e8cb6035",
+        "size": 13968,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/io/ConsoleCapture.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "711681b2fe7262fe075caabdaf84e5b6b3479e8247b02556a720f4ce774e0bae",
+        "size": 1132,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/io/ConsoleIO.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "407a6b059b1195e0570f3c43e10b5e3b3f2b9630ef627d456e9af937d3952d8f",
+        "size": 9701,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/Kernel.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "736f9a9c71eea2090964126e4ba35ab2db5ad83668dc339782e7df4b135b92bc",
+        "size": 1918,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/Kernel.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/lifecycle/ProviderActivator.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "48201846496da8a1092c098ff9476d53e9eb24a6613bf005f09937f580d7df77",
+        "size": 11887,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/lifecycle/SignalCoordinator.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6d8808fc0b377b7376f5cbf6a1b27b3a0dd32c0e5282cdb253407139cfcd8510",
+        "size": 2503,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/locks/ResourceLockManager.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "39585f53e966696382d0bab33684814e62cb6e9311f6784b56e018f25da71f42",
+        "size": 6956,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/runConsole.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d89192749a3e0d01783a478774a1154ef7dd7dfa7065f6027b8219e0e4ff2690",
+        "size": 2122,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/runtime/ConsoleRuntime.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c4d8c2eb068bf8c4af602ece66f23d436d42e9f97ce10e16dbfaebad044d83e7",
+        "size": 19687,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/security/CommandPolicy.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "32987cfcc5c88bf036c0d2095763eab65096608eba041e03de3e39c408092762",
+        "size": 2362,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/security/Redactor.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "ba7968c904d2f641b0985e5e0540d771aeaa4fe19f810db755672d9117d4f7d9",
+        "size": 5244,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/signature/SignatureCompiler.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "efb64d4ec7ceb0b2805326dbf8895a3fb8a5c0403e6f4140b118a7436a0409b4",
+        "size": 6677,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/telemetry/ConsoleTelemetry.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "49f6f88cbecdf3751eefd84a25a59be3e47ce0204fdf14b39188132b1095b8a2",
+        "size": 4323,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/testing/command-registry.test.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f89743ab64d808eb7a008f80742852892b34d3a01b89864a7f858f2e8106908f",
+        "size": 1141,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/testing/command-registry.test.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/transactions/WorkspaceTransaction.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d6506428b60b3d1a274715dd11ef03372b1695befe5545fcd7c8f6ab65aedf9c",
+        "size": 29183,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "matched",
+        "message": "Expected new file."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/utils/AssetsUtils.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "39ae7d30f295d3609ad7169cd9e457fd62725f636d4ea790ac38b4deab44131b",
+        "size": 12575,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/utils/AssetsUtils.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/utils/GeneratorUtils.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6b741597aeba7ca71bc76804572a12cd81b0f7b0e91aa0f7d4284a4f9334c5ba",
+        "size": 9225,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/utils/GeneratorUtils.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/console/utils/StorageLinkUtils.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d4a58ab996d968c88f47d0b50ee9e104d3a7ccd152d7c0137efd8ab397009207",
+        "size": 16482,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/console/utils/StorageLinkUtils.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    },
+    {
+      "path": "src/foundation/providers/ConsoleServiceProvider.js",
+      "action": "create",
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6f1273cf7f29842caa6def0d641d1656ceb57c8ad837d091b6ab9eaa75f07d0f",
+        "size": 16139,
+        "mode": 420
+      },
+      "baseline": {
+        "status": "divergent",
+        "message": "src/foundation/providers/ConsoleServiceProvider.js is missing from a baseline that expects it to exist."
+      },
+      "applied": true
+    }
+  ]
+}

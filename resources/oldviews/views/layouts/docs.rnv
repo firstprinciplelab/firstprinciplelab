@@ -1,0 +1,1491 @@
+<!doctype html>
+<html
+  lang="{{ lang ?? 'en' }}"
+  class="layout-navbar-fixed layout-menu-fixed layout-compact rawnode-docs-layout {{ htmlClass ?? '' }}"
+  dir="{{ dir ?? 'ltr' }}"
+  data-skin="{{ skin ?? 'default' }}"
+  data-rn-docs-skin="{{ docsSkin ?? 'node-emerald' }}"
+  data-bs-theme="{{ theme ?? 'dark' }}"
+  data-assets-path="{{ assetsPath ?? '/assets/' }}"
+  data-template="vertical-menu-template-dark"
+  data-rn-layout-key="rawnode.docs.vuexy.vertical"
+  data-rn-docs-shell-build="{{ docsShellBuild ?? '20260721.12' }}"
+  data-rn-sdspa="{{ sdspaEnabled ?? 'enabled' }}"
+  data-rn-sdspa-target="#app"
+  data-rn-sdspa-layout-target="#rn-docs-layout">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, viewport-fit=cover" />
+
+    <title>@yield('title', title ?? 'Documentation') | {{ appName ?? 'RawNode' }}</title>
+
+    <meta
+      name="description"
+      content="@yield('description', description ?? 'Official RawNode framework documentation.')"
+      data-rn-head
+      data-rn-spa-head />
+    <meta name="robots" content="{{ robots ?? meta?.robots ?? 'index, follow' }}" data-rn-head data-rn-spa-head />
+    <meta name="application-name" content="{{ appName ?? 'RawNode' }} Documentation" />
+    <meta
+      name="theme-color"
+      content="{{ themeColor ?? meta?.themeColor ?? '#0c121c' }}"
+      data-theme-color-dark="{{ themeColorDark ?? '#0c121c' }}"
+      data-theme-color-light="{{ themeColorLight ?? '#f4f7f5' }}"
+      data-rn-head
+      data-rn-spa-head />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="generator" content="RawNode" />
+    <meta name="docs-version" content="{{ docsVersion ?? '1.x' }}" />
+    <meta
+      name="rawnode-docs-skin"
+      content="{{ docsSkin ?? 'node-emerald' }}"
+      data-rn-head
+      data-rn-spa-head />
+    <meta
+      name="rawnode-layout-key"
+      content="rawnode.docs.vuexy.vertical"
+      data-rn-head
+      data-rn-spa-head />
+    <meta
+      name="rawnode-docs-shell-build"
+      content="{{ docsShellBuild ?? '20260721.12' }}"
+      data-rn-head
+      data-rn-spa-head />
+    <meta
+      name="rawnode-docs-runtime-src"
+      content="{{asset('js/rawnode-docs.js')}}?v={{ docsShellBuild ?? '20260721.12' }}"
+      data-rn-head
+      data-rn-spa-head />
+    <meta
+      name="rawnode-docs-runtime-version"
+      content="10"
+      data-rn-head
+      data-rn-spa-head />
+    <meta name="csrf-token" content="{{ csrfToken ?? csrf ?? '' }}" data-rn-head />
+
+    <link rel="canonical" href="{{ canonicalUrl ?? meta?.canonical ?? currentUrl ?? '' }}" data-rn-head data-rn-spa-head />
+
+    <meta property="og:type" content="article" data-rn-head data-rn-spa-head />
+    <meta property="og:site_name" content="{{ appName ?? 'RawNode' }} Documentation" data-rn-head data-rn-spa-head />
+    <meta property="og:title" content="@yield('title', title ?? 'Documentation')" data-rn-head data-rn-spa-head />
+    <meta
+      property="og:description"
+      content="@yield('description', description ?? 'Official RawNode framework documentation.')"
+      data-rn-head
+      data-rn-spa-head />
+    <meta property="og:url" content="{{ canonicalUrl ?? meta?.canonical ?? currentUrl ?? '' }}" data-rn-head data-rn-spa-head />
+
+    <meta name="twitter:card" content="summary_large_image" data-rn-head data-rn-spa-head />
+    <meta name="twitter:title" content="@yield('title', title ?? 'Documentation')" data-rn-head data-rn-spa-head />
+    <meta
+      name="twitter:description"
+      content="@yield('description', description ?? 'Official RawNode framework documentation.')"
+      data-rn-head
+      data-rn-spa-head />
+
+    @yield('meta')
+    @stack('meta')
+
+    <!-- Favicon / app identity -->
+    <link rel="icon" type="image/x-icon" href="{{asset('img/favicon/favicon.ico')}}" />
+    <link rel="apple-touch-icon" href="{{asset('img/favicon/apple-touch-icon.png')}}" />
+
+    <!-- Apply the stored light/dark/system preference before CSS paints. -->
+    <script
+      src="{{asset('js/rawnode-docs-theme-init.js')}}?v={{ docsShellBuild ?? '20260721.12' }}"
+      data-rn-core></script>
+
+    <!-- Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&amp;display=swap"
+      rel="stylesheet" />
+
+    <link rel="stylesheet" href="{{asset('vendor/fonts/iconify-icons.css')}}" data-rn-core />
+
+    <!-- Vuexy core CSS: intentionally minimal for documentation pages -->
+    <link rel="stylesheet" href="{{asset('vendor/libs/node-waves/node-waves.css')}}" data-rn-core />
+    <link rel="stylesheet" href="{{asset('vendor/css/core.css')}}" data-rn-core />
+    <link rel="stylesheet" href="{{asset('css/demo.css')}}" data-rn-core />
+    <link rel="stylesheet" href="{{asset('vendor/libs/perfect-scrollbar/perfect-scrollbar.css')}}" data-rn-core />
+
+    <!-- RawNode documentation foundation. Required for Markdown tables, code,
+         article width, TOC, callouts, and responsive documentation chrome. -->
+    <link
+      rel="stylesheet"
+      href="{{asset('css/rawnode-docs.css')}}?v={{ docsShellBuild ?? '20260721.12' }}"
+      data-rn-docs-foundation-stylesheet
+      data-rn-core />
+
+    <!-- Optional Node-inspired RawNode skin. This is a managed SDSPA style,
+         not a core asset, so it can be added/changed across layout boundaries. -->
+    <link
+      rel="stylesheet"
+      href="{{asset('css/rawnode-docs-node-emerald.css')}}?v={{ docsShellBuild ?? '20260721.12' }}"
+      data-rn-docs-skin-stylesheet
+      data-rn-core />
+
+    <!-- First-paint fallback for raw Markdown tables/code. JavaScript upgrades
+         these elements after every navigation, but they remain readable even
+         if an optional docs controller fails. -->
+    <link
+      rel="stylesheet"
+      href="{{asset('css/rawnode-docs-first-paint.css')}}?v={{ docsShellBuild ?? '20260721.12' }}"
+      data-rn-docs-first-paint-stylesheet
+      data-rn-core />
+
+
+    @yield('vendorstyle')
+    @stack('vendorstyle')
+    @yield('pagestyle')
+    @stack('pagestyle')
+
+    <!-- Optional destination preloads. These are discovered and reconciled
+         by SDSPA before DOM commit. -->
+    @if(meta && is_array(meta.preloads))
+      @foreach(meta.preloads as preloadHref)
+        <link
+          rel="preload"
+          as="style"
+          href="{{ preloadHref }}"
+          data-rn-asset-scope="page" />
+      @endforeach
+    @endif
+
+    @if(meta && is_array(meta.modulePreloads))
+      @foreach(meta.modulePreloads as modulePreloadHref)
+        <link
+          rel="modulepreload"
+          href="{{ modulePreloadHref }}"
+          data-rn-asset-scope="page" />
+      @endforeach
+    @endif
+
+    <!-- Optional Markdown front-matter page styles:
+         styles: [/assets/css/diagram.css, /assets/css/api-explorer.css] -->
+    @if(meta && is_array(meta.styles))
+      @foreach(meta.styles as styleHref)
+        <link
+          rel="stylesheet"
+          href="{{ styleHref }}"
+          data-rn-page-style
+          data-rn-asset-scope="page" />
+      @endforeach
+    @endif
+
+    @stack('head')
+    {!! head ?? '' !!}
+
+    <!-- Vuexy helpers and theme configuration -->
+    <script src="{{asset('vendor/js/helpers.js')}}" data-rn-core></script>
+    <script src="{{asset('js/config.js')}}" data-rn-core></script>
+  </head>
+
+  @props({
+    docsSection: null,
+    docsNode: null,
+    docsNodeKey: null,
+    docsRootSection: null,
+    docsParent: null,
+    docsAncestors: [],
+    docsTrail: [],
+    docsChildren: [],
+    docsSiblings: [],
+    docsDepth: 0,
+    docsBreadcrumbs: [],
+    docsShell: null,
+    docsChrome: null,
+    docsSidebar: null,
+    docsSlots: null,
+    docsNavTree: [],
+    docsBasePath: null,
+    docsCurrentPath: null,
+    docsCurrentDocKey: null,
+    docsVersion: '1.x'
+  })
+
+  <script data-rn-core>
+    (() => {
+      try {
+        const root = document.documentElement;
+        root.dataset.docsSidebarState = localStorage.getItem('rawnode:docs:sidebar') || 'open';
+        root.dataset.docsHeaderState = localStorage.getItem('rawnode:docs:header') || 'open';
+        root.dataset.docsTocState = localStorage.getItem('rawnode:docs:toc') || 'open';
+        root.dataset.docsReadingMode = localStorage.getItem('rawnode:docs:reading-mode') || 'normal';
+      } catch {}
+    })();
+  </script>
+
+  <body
+    class="rawnode-docs-body {{ bodyClass ?? '' }} {{ meta?.bodyClass ?? '' }} {{ docsSection?.bodyClass ?? '' }}"
+    data-rn-docs-skin="{{ docsSkin ?? 'node-emerald' }}"
+    data-rn-docs-shell-build="{{ docsShellBuild ?? '20260721.12' }}"
+    data-rn-sdspa-body
+    data-rn-vuexy-shell="rawnode-docs-vertical"
+    data-current-doc="{{ docPath ?? docsCurrentPath ?? '' }}"
+    data-current-section="{{ docsNodeKey ?? docsSection?.fullKey ?? docsSection?.key ?? '' }}"
+    data-docs-depth="{{ docsDepth ?? 0 }}"
+    data-docs-reading-mode="{{ readingMode ?? 'normal' }}"
+    data-docs-current-path="{{ docsCurrentPath ?? currentUrl ?? '' }}"
+    data-docs-current-key="{{ docsCurrentDocKey ?? docPath ?? '' }}">
+    <a class="docs-skip-link" href="#docs-article">Skip to documentation content</a>
+
+    <div id="rn-sdspa-progress" class="rn-sdspa-progress" aria-hidden="true"><span></span></div>
+    <div id="rn-sdspa-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <div
+      id="rn-docs-layout"
+      class="layout-wrapper layout-content-navbar"
+      data-rn-layout="rawnode.docs.vuexy.vertical"
+      data-rn-docs-shell-build="{{ docsShellBuild ?? '20260721.12' }}"
+      data-rn-docs-skin="{{ docsSkin ?? 'node-emerald' }}"
+      data-rn-sdspa-shell
+      data-rn-sdspa-region="layout">
+      <div class="layout-container">
+        <!-- Documentation sidebar -->
+        <aside
+          id="layout-menu"
+          class="layout-menu menu-vertical menu docs-sidebar"
+          data-docs-sidebar
+          data-rn-sdspa-region="sidebar"
+          aria-label="RawNode documentation navigation">
+          <div class="app-brand docs-brand">
+            @if(docsSlots?.sidebarBeforeLogo)
+              @component(docsSlots.sidebarBeforeLogo, {
+                docsSection: docsSection,
+                docsNode: docsNode,
+                docsNodeKey: docsNodeKey,
+                docsRootSection: docsRootSection,
+                docsParent: docsParent,
+                docsAncestors: docsAncestors,
+                docsTrail: docsTrail,
+                docsChildren: docsChildren,
+                docsSiblings: docsSiblings,
+                docsDepth: docsDepth,
+                docsBreadcrumbs: docsBreadcrumbs,
+                docsShell: docsShell,
+                docsChrome: docsChrome,
+                docsSidebar: docsSidebar,
+                docsSlots: docsSlots,
+                docsNavTree: docsNavTree,
+                docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                docsCurrentPath: docsCurrentPath,
+                docsCurrentDocKey: docsCurrentDocKey,
+                docsVersion: docsVersion,
+                meta: meta,
+                title: title,
+                description: description,
+                docPath: docPath,
+                doc: doc
+              })
+              @endcomponent
+            @endif
+
+            @if(docsSidebar?.logo)
+              @component(docsSidebar.logo, {
+                docsSection: docsSection,
+                docsNode: docsNode,
+                docsNodeKey: docsNodeKey,
+                docsRootSection: docsRootSection,
+                docsParent: docsParent,
+                docsAncestors: docsAncestors,
+                docsTrail: docsTrail,
+                docsChildren: docsChildren,
+                docsSiblings: docsSiblings,
+                docsDepth: docsDepth,
+                docsBreadcrumbs: docsBreadcrumbs,
+                docsShell: docsShell,
+                docsChrome: docsChrome,
+                docsSidebar: docsSidebar,
+                docsSlots: docsSlots,
+                docsNavTree: docsNavTree,
+                docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                docsCurrentPath: docsCurrentPath,
+                docsCurrentDocKey: docsCurrentDocKey,
+                docsVersion: docsVersion,
+                meta: meta,
+                title: title,
+                description: description,
+                docPath: docPath,
+                doc: doc
+              })
+              @endcomponent
+            @endif
+
+            @if(docsSlots?.sidebarAfterLogo)
+              @component(docsSlots.sidebarAfterLogo, {
+                docsSection: docsSection,
+                docsNode: docsNode,
+                docsNodeKey: docsNodeKey,
+                docsRootSection: docsRootSection,
+                docsParent: docsParent,
+                docsAncestors: docsAncestors,
+                docsTrail: docsTrail,
+                docsChildren: docsChildren,
+                docsSiblings: docsSiblings,
+                docsDepth: docsDepth,
+                docsBreadcrumbs: docsBreadcrumbs,
+                docsShell: docsShell,
+                docsChrome: docsChrome,
+                docsSidebar: docsSidebar,
+                docsSlots: docsSlots,
+                docsNavTree: docsNavTree,
+                docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                docsCurrentPath: docsCurrentPath,
+                docsCurrentDocKey: docsCurrentDocKey,
+                docsVersion: docsVersion,
+                meta: meta,
+                title: title,
+                description: description,
+                docPath: docPath,
+                doc: doc
+              })
+              @endcomponent
+            @endif
+
+            <a
+              href="javascript:void(0);"
+              class="layout-menu-toggle menu-link text-large ms-auto"
+              data-rn-no-sdspa
+              aria-label="Toggle documentation navigation">
+              <i class="icon-base ti menu-toggle-icon d-none d-xl-block"></i>
+              <i class="icon-base ti tabler-x d-block d-xl-none"></i>
+            </a>
+          </div>
+
+          <div class="menu-inner-shadow"></div>
+
+          <div class="docs-sidebar-tools px-4 pb-3">
+            @if(docsSlots?.sidebarBeforeMeta)
+              @component(docsSlots.sidebarBeforeMeta, {
+                docsSection: docsSection,
+                docsNode: docsNode,
+                docsNodeKey: docsNodeKey,
+                docsRootSection: docsRootSection,
+                docsParent: docsParent,
+                docsAncestors: docsAncestors,
+                docsTrail: docsTrail,
+                docsChildren: docsChildren,
+                docsSiblings: docsSiblings,
+                docsDepth: docsDepth,
+                docsBreadcrumbs: docsBreadcrumbs,
+                docsShell: docsShell,
+                docsChrome: docsChrome,
+                docsSidebar: docsSidebar,
+                docsSlots: docsSlots,
+                docsNavTree: docsNavTree,
+                docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                docsCurrentPath: docsCurrentPath,
+                docsCurrentDocKey: docsCurrentDocKey,
+                docsVersion: docsVersion,
+                meta: meta,
+                title: title,
+                description: description,
+                docPath: docPath,
+                doc: doc
+              })
+              @endcomponent
+            @endif
+
+            @if(docsSidebar?.meta)
+              @component(docsSidebar.meta, {
+                docsSection: docsSection,
+                docsNode: docsNode,
+                docsNodeKey: docsNodeKey,
+                docsRootSection: docsRootSection,
+                docsParent: docsParent,
+                docsAncestors: docsAncestors,
+                docsTrail: docsTrail,
+                docsChildren: docsChildren,
+                docsSiblings: docsSiblings,
+                docsDepth: docsDepth,
+                docsBreadcrumbs: docsBreadcrumbs,
+                docsShell: docsShell,
+                docsChrome: docsChrome,
+                docsSidebar: docsSidebar,
+                docsSlots: docsSlots,
+                docsNavTree: docsNavTree,
+                docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                docsCurrentPath: docsCurrentPath,
+                docsCurrentDocKey: docsCurrentDocKey,
+                docsVersion: docsVersion,
+                meta: meta,
+                title: title,
+                description: description,
+                docPath: docPath,
+                doc: doc
+              })
+              @endcomponent
+            @endif
+
+            @if(docsSlots?.sidebarAfterMeta)
+              @component(docsSlots.sidebarAfterMeta, {
+                docsSection: docsSection,
+                docsNode: docsNode,
+                docsNodeKey: docsNodeKey,
+                docsRootSection: docsRootSection,
+                docsParent: docsParent,
+                docsAncestors: docsAncestors,
+                docsTrail: docsTrail,
+                docsChildren: docsChildren,
+                docsSiblings: docsSiblings,
+                docsDepth: docsDepth,
+                docsBreadcrumbs: docsBreadcrumbs,
+                docsShell: docsShell,
+                docsChrome: docsChrome,
+                docsSidebar: docsSidebar,
+                docsSlots: docsSlots,
+                docsNavTree: docsNavTree,
+                docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                docsCurrentPath: docsCurrentPath,
+                docsCurrentDocKey: docsCurrentDocKey,
+                docsVersion: docsVersion,
+                meta: meta,
+                title: title,
+                description: description,
+                docPath: docPath,
+                doc: doc
+              })
+              @endcomponent
+            @endif
+          </div>
+
+          @if(docsSidebar?.summary)
+            <div class="docs-sidebar-section-wrap px-4 pb-3">
+              @component(docsSidebar.summary, {
+                docsSection: docsSection,
+                docsNode: docsNode,
+                docsNodeKey: docsNodeKey,
+                docsRootSection: docsRootSection,
+                docsParent: docsParent,
+                docsAncestors: docsAncestors,
+                docsTrail: docsTrail,
+                docsChildren: docsChildren,
+                docsSiblings: docsSiblings,
+                docsDepth: docsDepth,
+                docsBreadcrumbs: docsBreadcrumbs,
+                docsShell: docsShell,
+                docsChrome: docsChrome,
+                docsSidebar: docsSidebar,
+                docsSlots: docsSlots,
+                docsNavTree: docsNavTree,
+                docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                docsCurrentPath: docsCurrentPath,
+                docsCurrentDocKey: docsCurrentDocKey,
+                docsVersion: docsVersion,
+                meta: meta,
+                title: title,
+                description: description,
+                docPath: docPath,
+                doc: doc
+              })
+              @endcomponent
+            </div>
+          @endif
+
+          @if(docsSlots?.sidebarBeforeNav)
+            @component(docsSlots.sidebarBeforeNav, {
+                docsSection: docsSection,
+                docsNode: docsNode,
+                docsNodeKey: docsNodeKey,
+                docsRootSection: docsRootSection,
+                docsParent: docsParent,
+                docsAncestors: docsAncestors,
+                docsTrail: docsTrail,
+                docsChildren: docsChildren,
+                docsSiblings: docsSiblings,
+                docsDepth: docsDepth,
+                docsBreadcrumbs: docsBreadcrumbs,
+                docsShell: docsShell,
+                docsChrome: docsChrome,
+                docsSidebar: docsSidebar,
+                docsSlots: docsSlots,
+                docsNavTree: docsNavTree,
+                docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                docsCurrentPath: docsCurrentPath,
+                docsCurrentDocKey: docsCurrentDocKey,
+                docsVersion: docsVersion,
+                meta: meta,
+                title: title,
+                description: description,
+                docPath: docPath,
+                doc: doc
+              })
+            @endcomponent
+          @endif
+
+          <nav
+            class="docs-sidebar-nav"
+            data-docs-sidebar-nav
+            aria-label="Documentation sections">
+            @if(docsSidebar?.nav)
+              @component(docsSidebar.nav, {
+                docsSection: docsSection,
+                docsNode: docsNode,
+                docsNodeKey: docsNodeKey,
+                docsRootSection: docsRootSection,
+                docsParent: docsParent,
+                docsAncestors: docsAncestors,
+                docsTrail: docsTrail,
+                docsChildren: docsChildren,
+                docsSiblings: docsSiblings,
+                docsDepth: docsDepth,
+                docsBreadcrumbs: docsBreadcrumbs,
+                docsShell: docsShell,
+                docsChrome: docsChrome,
+                docsSidebar: docsSidebar,
+                docsSlots: docsSlots,
+                docsNavTree: docsNavTree,
+                docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                docsCurrentPath: docsCurrentPath,
+                docsCurrentDocKey: docsCurrentDocKey,
+                docsVersion: docsVersion,
+                meta: meta,
+                title: title,
+                description: description,
+                docPath: docPath,
+                doc: doc
+              })
+              @endcomponent
+            @elseif(docsNavTree && docsNavTree.length)
+              @component('docs.partials.nav-tree', {
+                items: docsNavTree,
+                level: 0,
+                maxDepth: 24,
+                docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                docsCurrentPath: docsCurrentPath,
+                docsSection: docsSection,
+                docsNode: docsNode
+              })
+              @endcomponent
+            @else
+              @include('docs.partials.sidebar')
+            @endif
+          </nav>
+
+          @if(docsSlots?.sidebarAfterNav)
+            @component(docsSlots.sidebarAfterNav, {
+                docsSection: docsSection,
+                docsNode: docsNode,
+                docsNodeKey: docsNodeKey,
+                docsRootSection: docsRootSection,
+                docsParent: docsParent,
+                docsAncestors: docsAncestors,
+                docsTrail: docsTrail,
+                docsChildren: docsChildren,
+                docsSiblings: docsSiblings,
+                docsDepth: docsDepth,
+                docsBreadcrumbs: docsBreadcrumbs,
+                docsShell: docsShell,
+                docsChrome: docsChrome,
+                docsSidebar: docsSidebar,
+                docsSlots: docsSlots,
+                docsNavTree: docsNavTree,
+                docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                docsCurrentPath: docsCurrentPath,
+                docsCurrentDocKey: docsCurrentDocKey,
+                docsVersion: docsVersion,
+                meta: meta,
+                title: title,
+                description: description,
+                docPath: docPath,
+                doc: doc
+              })
+            @endcomponent
+          @endif
+
+          <div class="docs-sidebar-footer px-4 py-3">
+            @if(docsSlots?.sidebarBeforeFooter)
+              @component(docsSlots.sidebarBeforeFooter, {
+                docsSection: docsSection,
+                docsNode: docsNode,
+                docsNodeKey: docsNodeKey,
+                docsRootSection: docsRootSection,
+                docsParent: docsParent,
+                docsAncestors: docsAncestors,
+                docsTrail: docsTrail,
+                docsChildren: docsChildren,
+                docsSiblings: docsSiblings,
+                docsDepth: docsDepth,
+                docsBreadcrumbs: docsBreadcrumbs,
+                docsShell: docsShell,
+                docsChrome: docsChrome,
+                docsSidebar: docsSidebar,
+                docsSlots: docsSlots,
+                docsNavTree: docsNavTree,
+                docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                docsCurrentPath: docsCurrentPath,
+                docsCurrentDocKey: docsCurrentDocKey,
+                docsVersion: docsVersion,
+                meta: meta,
+                title: title,
+                description: description,
+                docPath: docPath,
+                doc: doc
+              })
+              @endcomponent
+            @endif
+
+            @if(docsSidebar?.footer)
+              @component(docsSidebar.footer, {
+                docsSection: docsSection,
+                docsNode: docsNode,
+                docsNodeKey: docsNodeKey,
+                docsRootSection: docsRootSection,
+                docsParent: docsParent,
+                docsAncestors: docsAncestors,
+                docsTrail: docsTrail,
+                docsChildren: docsChildren,
+                docsSiblings: docsSiblings,
+                docsDepth: docsDepth,
+                docsBreadcrumbs: docsBreadcrumbs,
+                docsShell: docsShell,
+                docsChrome: docsChrome,
+                docsSidebar: docsSidebar,
+                docsSlots: docsSlots,
+                docsNavTree: docsNavTree,
+                docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                docsCurrentPath: docsCurrentPath,
+                docsCurrentDocKey: docsCurrentDocKey,
+                docsVersion: docsVersion,
+                meta: meta,
+                title: title,
+                description: description,
+                docPath: docPath,
+                doc: doc
+              })
+              @endcomponent
+            @endif
+
+            @if(docsSlots?.sidebarAfterFooter)
+              @component(docsSlots.sidebarAfterFooter, {
+                docsSection: docsSection,
+                docsNode: docsNode,
+                docsNodeKey: docsNodeKey,
+                docsRootSection: docsRootSection,
+                docsParent: docsParent,
+                docsAncestors: docsAncestors,
+                docsTrail: docsTrail,
+                docsChildren: docsChildren,
+                docsSiblings: docsSiblings,
+                docsDepth: docsDepth,
+                docsBreadcrumbs: docsBreadcrumbs,
+                docsShell: docsShell,
+                docsChrome: docsChrome,
+                docsSidebar: docsSidebar,
+                docsSlots: docsSlots,
+                docsNavTree: docsNavTree,
+                docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                docsCurrentPath: docsCurrentPath,
+                docsCurrentDocKey: docsCurrentDocKey,
+                docsVersion: docsVersion,
+                meta: meta,
+                title: title,
+                description: description,
+                docPath: docPath,
+                doc: doc
+              })
+              @endcomponent
+            @endif
+          </div>
+        </aside>
+        <!-- / Documentation sidebar -->
+
+        <!-- Mobile menu toggler -->
+        <div class="menu-mobile-toggler d-xl-none rounded-1">
+          <a
+            href="javascript:void(0);"
+            class="layout-menu-toggle menu-link text-large text-bg-secondary p-2 rounded-1"
+            data-rn-no-sdspa
+            aria-label="Open documentation navigation">
+            <i class="ti tabler-menu icon-base"></i>
+            <i class="ti tabler-chevron-right icon-base"></i>
+          </a>
+        </div>
+
+        <div class="layout-page">
+          <!-- Documentation navbar -->
+          <nav
+            class="layout-navbar container-fluid navbar-detached navbar navbar-expand-xl align-items-center bg-navbar-theme docs-navbar"
+            id="layout-navbar"
+            data-rn-sdspa-region="navbar"
+            aria-label="Documentation toolbar">
+            <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
+              <a class="nav-item nav-link px-0 me-xl-6" href="javascript:void(0)" data-rn-no-sdspa aria-label="Open menu">
+                <i class="icon-base ti tabler-menu-2 icon-md"></i>
+              </a>
+            </div>
+
+            <div class="navbar-nav-right d-flex align-items-center justify-content-between w-100" id="navbar-collapse">
+              <div class="navbar-nav align-items-center flex-grow-1 docs-search-area">
+                <div class="nav-item navbar-search-wrapper px-md-0 px-2 mb-0 w-100">
+                  <button
+                    type="button"
+                    class="nav-item nav-link docs-search-trigger d-flex align-items-center px-0 w-100 text-start"
+                    data-docs-search-trigger
+                    data-rn-no-sdspa
+                    aria-label="Search RawNode documentation">
+                    <i class="icon-base ti tabler-search icon-md me-2"></i>
+                    <span
+                      class="d-inline-block text-body-secondary fw-normal flex-grow-1"
+                      id="docs-autocomplete"
+                      data-search-url="{{ docsSearchUrl ?? '/docs/search' }}"
+                      data-placeholder="Search RawNode documentation…">
+                      Search RawNode documentation…
+                    </span>
+                    <kbd class="docs-kbd d-none d-md-inline-flex">⌘ K</kbd>
+                  </button>
+                </div>
+              </div>
+
+              <ul class="navbar-nav flex-row align-items-center ms-md-auto docs-navbar-actions">
+                <li class="nav-item d-none d-md-flex">
+                  <a
+                    class="nav-link btn btn-text-secondary rounded-pill"
+                    href="{{ apiReferenceUrl ?? '/docs/1.x/api' }}"
+                    title="API Reference">
+                    <i class="icon-base ti tabler-braces icon-22px me-lg-2"></i>
+                    <span class="d-none d-lg-inline">API</span>
+                  </a>
+                </li>
+
+                <li class="nav-item d-none d-md-flex">
+                  <a
+                    class="nav-link btn btn-text-secondary rounded-pill"
+                    href="{{ githubUrl ?? 'https://github.com/rawnode' }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="RawNode on GitHub">
+                    <i class="icon-base ti tabler-brand-github icon-22px me-lg-2"></i>
+                    <span class="d-none d-lg-inline">GitHub</span>
+                  </a>
+                </li>
+
+                <!-- Theme switcher -->
+                <li class="nav-item dropdown">
+                  <a
+                    class="nav-link dropdown-toggle hide-arrow btn btn-icon btn-text-secondary rounded-pill"
+                    id="nav-theme"
+                    href="javascript:void(0);"
+                    data-bs-toggle="dropdown"
+                    data-rn-no-sdspa
+                    aria-label="Change color theme">
+                    <i
+                      class="icon-base ti tabler-moon-stars icon-22px theme-icon-active text-heading"
+                      data-icon="moon-stars"></i>
+                    <span class="d-none ms-2" id="nav-theme-text">Toggle theme</span>
+                  </a>
+
+                  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-theme-text">
+                    <li>
+                      <button
+                        type="button"
+                        class="dropdown-item align-items-center"
+                        data-bs-theme-value="light"
+                        aria-pressed="false">
+                        <span>
+                          <i class="icon-base ti tabler-sun icon-22px me-3" data-icon="sun"></i>
+                          Light
+                        </span>
+                      </button>
+                    </li>
+
+                    <li>
+                      <button
+                        type="button"
+                        class="dropdown-item align-items-center"
+                        data-bs-theme-value="dark"
+                        aria-pressed="true">
+                        <span>
+                          <i
+                            class="icon-base ti tabler-moon-stars icon-22px me-3"
+                            data-icon="moon-stars"></i>
+                          Dark
+                        </span>
+                      </button>
+                    </li>
+
+                    <li>
+                      <button
+                        type="button"
+                        class="dropdown-item align-items-center"
+                        data-bs-theme-value="system"
+                        aria-pressed="false">
+                        <span>
+                          <i
+                            class="icon-base ti tabler-device-desktop-analytics icon-22px me-3"
+                            data-icon="device-desktop-analytics"></i>
+                          System
+                        </span>
+                      </button>
+                    </li>
+                  </ul>
+                </li>
+
+                <li class="nav-item dropdown">
+                  <button
+                    type="button"
+                    class="nav-link dropdown-toggle hide-arrow btn btn-icon btn-text-secondary rounded-pill"
+                    data-bs-toggle="dropdown"
+                    data-rn-no-sdspa
+                    aria-label="Documentation reading mode">
+                    <i class="icon-base ti tabler-layout-sidebar-right-collapse icon-22px"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end docs-reading-mode-menu" data-docs-reading-mode-menu>
+                    <li><h6 class="dropdown-header">Reading mode</h6></li>
+                    <li><button type="button" class="dropdown-item" data-docs-reading-mode-value="normal"><i class="icon-base ti tabler-layout-columns me-3"></i>Normal</button></li>
+                    <li><button type="button" class="dropdown-item" data-docs-reading-mode-value="focus"><i class="icon-base ti tabler-focus-2 me-3"></i>Focus</button></li>
+                    <li><button type="button" class="dropdown-item" data-docs-reading-mode-value="reference"><i class="icon-base ti tabler-list-details me-3"></i>Reference</button></li>
+                    <li><button type="button" class="dropdown-item" data-docs-reading-mode-value="navigation"><i class="icon-base ti tabler-layout-sidebar me-3"></i>Navigation</button></li>
+                    <li><hr class="dropdown-divider" /></li>
+                    <li><button type="button" class="dropdown-item" data-docs-action="toggle-sidebar"><i class="icon-base ti tabler-layout-sidebar-left-collapse me-3"></i>Toggle navigation</button></li>
+                    <li><button type="button" class="dropdown-item" data-docs-action="toggle-header"><i class="icon-base ti tabler-layout-navbar-collapse me-3"></i>Toggle page header</button></li>
+                    <li><button type="button" class="dropdown-item" data-docs-action="toggle-toc"><i class="icon-base ti tabler-list-tree me-3"></i>Toggle page tools</button></li>
+                  </ul>
+                </li>
+
+                <li class="nav-item d-xl-none">
+                  <button
+                    type="button"
+                    class="nav-link btn btn-icon btn-text-secondary rounded-pill"
+                    data-docs-mobile-tools-open
+                    data-rn-no-sdspa
+                    aria-label="Open page tools">
+                    <i class="icon-base ti tabler-list-details icon-22px"></i>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </nav>
+          <!-- / Documentation navbar -->
+
+          <div class="content-wrapper">
+            @yield('announcement')
+
+            <main
+              id="app"
+              class="container-fluid flex-grow-1 docs-main"
+              data-docs-main
+              data-rn-docs-skin="{{ docsSkin ?? 'node-emerald' }}"
+              data-rn-docs-shell-build="{{ docsShellBuild ?? '20260721.12' }}"
+              data-rn-page-modules="docs{{ meta?.pageModules ? "," + meta.pageModules : '' }}"
+              data-rn-sdspa-target
+              data-rn-sdspa-region="content"
+              role="main"
+              tabindex="-1"
+              aria-live="polite"
+              aria-busy="false">
+              <div class="docs-content-shell" data-docs-content-shell>
+                <article
+                  id="docs-article"
+                  class="docs-article"
+                  data-docs-article
+                  data-docs-reading-mode
+                  data-docs-toc-depth="{{ tocDepth ?? meta?.tocDepth ?? 3 }}">
+                  <div class="docs-page-chrome" data-docs-header>
+                    <div class="docs-breadcrumbs" aria-label="Breadcrumb">
+                    @hasSection('breadcrumbs')
+                      @yield('breadcrumbs')
+                    @else
+                      <ol class="breadcrumb breadcrumb-style2 mb-4">
+                        <li class="breadcrumb-item">
+                          <a href="{{ docsBasePath ?? docsBase ?? '/docs/1.x' }}">Docs</a>
+                        </li>
+
+                        @if(Array.isArray(docsBreadcrumbs) && docsBreadcrumbs.length)
+                          @foreach(docsBreadcrumbs as crumb)
+                            @if(!(crumb.current ?? false))
+                              <li class="breadcrumb-item">
+                                <a href="{{ crumb.href ?? '#' }}">{{ crumb.label ?? 'Documentation' }}</a>
+                              </li>
+                            @else
+                              <li class="breadcrumb-item active" aria-current="page">
+                                {{ crumb.label ?? title ?? meta?.title ?? doc?.title ?? 'Documentation' }}
+                              </li>
+                            @endif
+                          @endforeach
+                        @else
+                          @if(docsSection && docsSection.title)
+                            <li class="breadcrumb-item">
+                              <a href="{{ docsSection.home ?? docsBasePath ?? docsBase ?? '/docs/1.x' }}">
+                                {{ docsSection.title }}
+                              </a>
+                            </li>
+                          @endif
+
+                          <li class="breadcrumb-item active" aria-current="page">
+                            {{ title ?? meta?.title ?? doc?.title ?? 'Documentation' }}
+                          </li>
+                        @endif
+                      </ol>
+                    @endhasSection
+                    </div>
+
+                    <div class="docs-page-header-wrap">
+                    @hasSection('pageheader')
+                      @yield('pageheader')
+                    @else
+                    <header class="docs-page-header mb-6" data-docs-markdown-header>
+                      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <span class="badge bg-label-primary">
+                          {{ docsVersion ?? meta?.version ?? '1.x' }}
+                        </span>
+
+                        @if(meta && meta.category)
+                          <span class="badge bg-label-secondary">{{ meta.category }}</span>
+                        @endif
+
+                        @if(meta && meta.chapter)
+                          <span class="badge bg-label-info">Chapter {{ meta.chapter }}</span>
+                        @endif
+                      </div>
+
+                      @if(!(toc && toc.length && toc[0] && toc[0].level === 1 && toc[0].text === (title ?? meta?.title ?? doc?.title ?? 'Documentation')))
+                        <h1 class="display-5 mb-3">
+                          {{ title ?? meta?.title ?? doc?.title ?? 'Documentation' }}
+                        </h1>
+                      @endif
+
+                      @if((description ?? meta?.description ?? '') !== '')
+                        <p class="lead text-body-secondary mb-0">
+                          {{ description ?? meta?.description }}
+                        </p>
+                      @endif
+
+                      <div class="docs-document-meta mt-4">
+                        @if(docsSection && docsSection.title)
+                          <span class="docs-document-meta-item">
+                            <i class="icon-base ti tabler-folders"></i>
+                            {{ docsSection.title }}
+                          </span>
+                        @endif
+
+                        @if((lastUpdated ?? meta?.lastUpdated ?? meta?.updatedAt ?? '') !== '')
+                          <span class="docs-document-meta-item">
+                            <i class="icon-base ti tabler-clock"></i>
+                            Updated {{ lastUpdated ?? meta?.lastUpdated ?? meta?.updatedAt }}
+                          </span>
+                        @endif
+
+                        @if(meta && meta.sourceFile)
+                          <span class="docs-document-meta-item">
+                            <i class="icon-base ti tabler-file-code"></i>
+                            <code>{{ meta.sourceFile }}</code>
+                          </span>
+                        @endif
+
+                        @if(meta && meta.tags && meta.tags.length)
+                          @foreach(meta.tags as tag)
+                            <span class="badge bg-label-secondary">{{ tag }}</span>
+                          @endforeach
+                        @endif
+                      </div>
+                    </header>
+                    @endhasSection
+                    </div>
+                  </div>
+
+                  <div class="docs-article-toolbar mb-5" data-docs-article-toolbar>
+                    <div class="docs-article-toolbar-primary">
+                      <button type="button" class="btn btn-sm btn-label-secondary" data-docs-action="copy-link">
+                        <i class="icon-base ti tabler-link me-1"></i> Copy link
+                      </button>
+
+                      @if((markdownUrl ?? meta?.markdownUrl ?? '') !== '')
+                        <a class="btn btn-sm btn-text-secondary" href="{{ markdownUrl ?? meta?.markdownUrl }}" target="_blank" rel="noopener noreferrer">
+                          <i class="icon-base ti tabler-markdown me-1"></i> View Markdown
+                        </a>
+                      @elseif(docPath)
+                        <a class="btn btn-sm btn-text-secondary" href="{{ docsBasePath ?? docsBase ?? '/docs/1.x' }}/{{ docPath }}?format=md" target="_blank" rel="noopener noreferrer">
+                          <i class="icon-base ti tabler-markdown me-1"></i> View Markdown
+                        </a>
+                      @endif
+
+                      @if((editPageUrl ?? githubEditUrl ?? meta?.editUrl ?? '') !== '')
+                        <a class="btn btn-sm btn-text-secondary" href="{{ editPageUrl ?? githubEditUrl ?? meta?.editUrl }}" target="_blank" rel="noopener noreferrer">
+                          <i class="icon-base ti tabler-pencil me-1"></i> Edit
+                        </a>
+                      @endif
+
+                      @if((sourceUrl ?? meta?.github ?? '') !== '')
+                        <a class="btn btn-sm btn-text-secondary" href="{{ sourceUrl ?? meta?.github }}" target="_blank" rel="noopener noreferrer">
+                          <i class="icon-base ti tabler-code me-1"></i> Source
+                        </a>
+                      @endif
+
+                      <button type="button" class="btn btn-sm btn-text-secondary" data-docs-action="print">
+                        <i class="icon-base ti tabler-printer me-1"></i> Print
+                      </button>
+                    </div>
+
+                    <div class="docs-article-toolbar-layout">
+                      <button type="button" class="btn btn-sm btn-icon btn-text-secondary" data-docs-action="toggle-sidebar" title="Toggle navigation" aria-label="Toggle documentation navigation">
+                        <i class="icon-base ti tabler-layout-sidebar-left-collapse"></i>
+                      </button>
+                      <button type="button" class="btn btn-sm btn-icon btn-text-secondary" data-docs-action="toggle-header" title="Toggle page header" aria-label="Toggle page header">
+                        <i class="icon-base ti tabler-layout-navbar-collapse"></i>
+                      </button>
+                      <button type="button" class="btn btn-sm btn-icon btn-text-secondary" data-docs-action="toggle-toc" title="Toggle page tools" aria-label="Toggle page tools">
+                        <i class="icon-base ti tabler-list-tree"></i>
+                      </button>
+                      <button type="button" class="btn btn-sm btn-icon btn-text-secondary" data-docs-reading-mode-value="focus" title="Focus mode" aria-label="Enable focus mode">
+                        <i class="icon-base ti tabler-focus-2"></i>
+                      </button>
+                    </div>
+
+                    @if(docsShell && docsShell.pageActions)
+                      <div class="docs-article-toolbar-extension">
+                        @component(docsShell.pageActions, {
+                          docsSection: docsSection,
+                          docsShell: docsShell,
+                          docsSidebar: docsSidebar,
+                          docsNavTree: docsNavTree,
+                          docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                          docsCurrentPath: docsCurrentPath,
+                          meta: meta,
+                          title: title,
+                          description: description,
+                          docPath: docPath,
+                          doc: doc
+                        })
+                        @endcomponent
+                      </div>
+                    @endif
+                  </div>
+
+                  <details class="docs-mobile-toc d-xl-none mb-5">
+                    <summary class="d-flex align-items-center gap-2">
+                      <i class="icon-base ti tabler-list-details"></i>
+                      On this page
+                    </summary>
+                    <nav id="docs-mobile-toc-nav" class="docs-toc-nav mt-3" aria-label="On this page"></nav>
+                  </details>
+
+                  <div
+                    class="docs-article-content markdown-body js-doc-content"
+                    data-docs-markdown-content
+                    data-docs-prose
+                    data-docs-source="{{ doc?.filePath ?? meta?.sourceFile ?? '' }}">
+                    @hasSection('content')
+                      @yield('content')
+                    @else
+                      {!! trusted(
+                        content ?? doc?.html ?? '',
+                        {
+                          source: 'rawnode-markdown',
+                          file: doc?.filePath ?? null
+                        }
+                      ) !!}
+                    @endhasSection
+
+                    {!! $slot ?? slot ?? '' !!}
+                  </div>
+
+                  <nav class="docs-page-navigation" aria-label="Documentation pagination">
+                    @hasSection('pagination')
+                      @yield('pagination')
+                    @else
+                      @if(previousUrl || nextUrl)
+                        <div class="row g-4">
+                          <div class="col-md-6">
+                            @if(previousUrl)
+                              <a class="docs-page-nav-card docs-page-nav-prev" href="{{ previousUrl }}">
+                                <span class="docs-page-nav-label">Previous</span>
+                                <span class="docs-page-nav-title">
+                                  <i class="icon-base ti tabler-arrow-left me-2"></i>
+                                  {{ previousTitle ?? 'Previous page' }}
+                                </span>
+                              </a>
+                            @endif
+                          </div>
+
+                          <div class="col-md-6">
+                            @if(nextUrl)
+                              <a class="docs-page-nav-card docs-page-nav-next text-md-end" href="{{ nextUrl }}">
+                                <span class="docs-page-nav-label">Next</span>
+                                <span class="docs-page-nav-title">
+                                  {{ nextTitle ?? 'Next page' }}
+                                  <i class="icon-base ti tabler-arrow-right ms-2"></i>
+                                </span>
+                              </a>
+                            @endif
+                          </div>
+                        </div>
+                      @endif
+                    @endhasSection
+                  </nav>
+                </article>
+
+                <aside class="docs-toc-column d-none d-xl-block" data-docs-toc aria-label="On this page">
+                  <div class="docs-toc-sticky">
+                    <div class="docs-toc-heading">On this page</div>
+                    <nav id="docs-toc-nav" class="docs-toc-nav js-doc-toc">
+                      @hasSection('toc')
+                        @yield('toc')
+                      @else
+                        @if(toc && toc.length)
+                          @component('docs.partials.toc', { items: toc })
+                          @endcomponent
+                        @endif
+                      @endhasSection
+                    </nav>
+
+                    <div class="docs-page-meta mt-5">
+                      @if((editPageUrl ?? githubEditUrl ?? '') !== '')
+                        <a
+                          href="{{ editPageUrl ?? githubEditUrl }}"
+                          class="docs-meta-link"
+                          target="_blank"
+                          rel="noopener noreferrer">
+                          <i class="icon-base ti tabler-pencil"></i>
+                          Edit this page
+                        </a>
+                      @endif
+
+                      @if((lastUpdated ?? meta?.lastUpdated ?? meta?.updatedAt ?? '') !== '')
+                        <span class="docs-meta-text">
+                          <i class="icon-base ti tabler-clock"></i>
+                          Updated {{ lastUpdated ?? meta?.lastUpdated ?? meta?.updatedAt }}
+                        </span>
+                      @endif
+
+                      @if(meta && meta.sourceFile)
+                        <span class="docs-meta-text" title="Documentation source">
+                          <i class="icon-base ti tabler-file-code"></i>
+                          {{ meta.sourceFile }}
+                        </span>
+                      @endif
+                    </div>
+
+                    @if(docsSection && docsSection.metaLinks && docsSection.metaLinks.length)
+                      <div class="docs-related-links mt-5">
+                        <div class="docs-toc-heading">Related</div>
+                        <div class="d-grid gap-1">
+                          @foreach(docsSection.metaLinks as link)
+                            <a
+                              class="docs-meta-link docs-related-link"
+                              href="{{ link.href ?? '#' }}"
+                              @if(link.target) target="{{ link.target }}" @endif
+                              @if(link.target === '_blank') rel="noopener noreferrer" @endif
+                            >
+                              <i class="icon-base ti tabler-arrow-up-right"></i>
+                              {{ link.label ?? link.title ?? 'Related page' }}
+                            </a>
+                          @endforeach
+                        </div>
+                      </div>
+                    @endif
+
+                    @if(meta && meta.tags && meta.tags.length)
+                      <div class="docs-tags mt-5">
+                        <div class="docs-toc-heading">Tags</div>
+                        <div class="d-flex flex-wrap gap-2">
+                          @foreach(meta.tags as tag)
+                            <span class="badge bg-label-secondary">{{ tag }}</span>
+                          @endforeach
+                        </div>
+                      </div>
+                    @endif
+
+                    @if(docsShell && docsShell.rightRail)
+                      <div class="docs-right-rail-extension mt-5">
+                        @component(docsShell.rightRail, {
+                          docsSection: docsSection,
+                          docsShell: docsShell,
+                          docsSidebar: docsSidebar,
+                          docsNavTree: docsNavTree,
+                          docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                          docsCurrentPath: docsCurrentPath,
+                          meta: meta,
+                          title: title,
+                          description: description,
+                          docPath: docPath,
+                          doc: doc,
+                          toc: toc
+                        })
+                        @endcomponent
+                      </div>
+                    @endif
+                  </div>
+                </aside>
+              </div>
+            </main>
+
+            <footer class="content-footer footer bg-footer-theme docs-footer" data-rn-sdspa-region="footer">
+              <div class="container-fluid">
+                <div class="footer-container d-flex align-items-center justify-content-between py-4 flex-md-row flex-column gap-3">
+                  <div class="text-body">
+                    &#169; {{ new Date().getFullYear() }} {{ organizationName ?? 'RawNode' }}.
+                    Documentation for the RawNode framework.
+                  </div>
+                  <div class="d-flex flex-wrap gap-4">
+                    @if((docsUseSectionFooterComponent ?? docsSection?.useFooterComponent ?? false) && docsShell && docsShell.footer)
+                      @component(docsShell.footer, {
+                        docsSection: docsSection,
+                        docsShell: docsShell,
+                        docsSidebar: docsSidebar,
+                        docsNavTree: docsNavTree,
+                        docsBasePath: docsBasePath ?? docsBase ?? '/docs/1.x',
+                        docsCurrentPath: docsCurrentPath,
+                        meta: meta,
+                        title: title,
+                        description: description,
+                        docPath: docPath,
+                        doc: doc
+                      })
+                      @endcomponent
+                    @else
+                      <a href="{{ githubUrl ?? 'https://github.com/rawnode' }}" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>
+                      <a href="{{ changelogUrl ?? '/docs/changelog' }}" class="footer-link">Changelog</a>
+                      <a href="{{ supportUrl ?? '/docs/support' }}" class="footer-link">Support</a>
+                    @endif
+                    @yield('footerlinks')
+                    @stack('footerlinks')
+                  </div>
+                </div>
+              </div>
+            </footer>
+
+            <div class="content-backdrop fade"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layout-overlay layout-menu-toggle"></div>
+      <div class="drag-target"></div>
+    </div>
+
+    <!-- Mobile documentation page tools -->
+    <div
+      class="offcanvas offcanvas-end docs-mobile-tools"
+      tabindex="-1"
+      id="docsPageToolsOffcanvas"
+      aria-labelledby="docsPageToolsOffcanvasLabel">
+      <div class="offcanvas-header border-bottom">
+        <div>
+          <h5 class="offcanvas-title" id="docsPageToolsOffcanvasLabel">Page tools</h5>
+          <small class="text-body-secondary">Navigate and inspect this document.</small>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body">
+        <div class="docs-toc-heading mb-3">On this page</div>
+        <nav id="docs-offcanvas-toc-nav" class="docs-toc-nav js-doc-toc" aria-label="On this page"></nav>
+
+        <hr class="my-5" />
+
+        <div class="d-grid gap-2">
+          <button type="button" class="btn btn-label-secondary" data-docs-action="copy-link">
+            <i class="icon-base ti tabler-link me-1"></i> Copy page link
+          </button>
+          <button type="button" class="btn btn-label-secondary" data-docs-action="toggle-sidebar">
+            <i class="icon-base ti tabler-layout-sidebar-left-collapse me-1"></i> Toggle navigation
+          </button>
+          <button type="button" class="btn btn-label-secondary" data-docs-action="toggle-header">
+            <i class="icon-base ti tabler-layout-navbar-collapse me-1"></i> Toggle page header
+          </button>
+          <button type="button" class="btn btn-label-secondary" data-docs-reading-mode-value="focus">
+            <i class="icon-base ti tabler-focus-2 me-1"></i> Focus mode
+          </button>
+          <button type="button" class="btn btn-text-secondary" data-docs-action="print">
+            <i class="icon-base ti tabler-printer me-1"></i> Print
+          </button>
+        </div>
+
+        <div id="docs-offcanvas-meta" class="docs-offcanvas-meta mt-5">
+          <div class="docs-page-meta">
+            @if((lastUpdated ?? meta?.lastUpdated ?? meta?.updatedAt ?? '') !== '')
+              <span class="docs-meta-text"><i class="icon-base ti tabler-clock"></i> Updated {{ lastUpdated ?? meta?.lastUpdated ?? meta?.updatedAt }}</span>
+            @endif
+            @if(meta && meta.sourceFile)
+              <span class="docs-meta-text"><i class="icon-base ti tabler-file-code"></i> {{ meta.sourceFile }}</span>
+            @endif
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documentation search dialog -->
+    <div class="modal fade" id="docsSearchModal" tabindex="-1" aria-labelledby="docsSearchModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable docs-search-dialog">
+        <div class="modal-content">
+          <div class="modal-header border-bottom">
+            <div class="input-group input-group-merge w-100">
+              <span class="input-group-text"><i class="icon-base ti tabler-search"></i></span>
+              <input
+                id="docs-search-input"
+                class="form-control form-control-lg"
+                type="search"
+                placeholder="Search guides, API methods, CLI commands, configuration…"
+                autocomplete="off"
+                data-search-url="{{ docsSearchUrl ?? '/docs/search' }}" />
+              <button type="button" class="btn btn-text-secondary" data-bs-dismiss="modal" aria-label="Close search">
+                <span class="d-none d-sm-inline">Esc</span>
+                <i class="icon-base ti tabler-x d-sm-none"></i>
+              </button>
+            </div>
+          </div>
+          <div class="modal-body p-0">
+            <div id="docs-search-results" class="docs-search-results" aria-live="polite">
+              <div class="docs-search-empty p-5 text-center text-body-secondary">
+                <i class="icon-base ti tabler-command icon-xl mb-3"></i>
+                <p class="mb-1 fw-medium text-heading">Search the RawNode documentation</p>
+                <small>Try “routing”, “Model.query”, “make:controller”, or “ACCESS_GUARD”.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vuexy core JavaScript -->
+    <script src="{{asset('vendor/libs/jquery/jquery.js')}}" data-rn-core></script>
+    <script src="{{asset('vendor/libs/popper/popper.js')}}" data-rn-core></script>
+    <script src="{{asset('vendor/js/bootstrap.js')}}" data-rn-core></script>
+    <script src="{{asset('vendor/libs/node-waves/node-waves.js')}}" data-rn-core></script>
+    <script src="{{asset('vendor/libs/perfect-scrollbar/perfect-scrollbar.js')}}" data-rn-core></script>
+    <script src="{{asset('vendor/libs/hammer/hammer.js')}}" data-rn-core></script>
+    <script src="{{asset('vendor/js/menu.js')}}" data-rn-core></script>
+
+    @yield('vendorscript')
+    @stack('vendorscript')
+
+    <script src="{{asset('js/main.js')}}" data-rn-core></script>
+
+    <script type="application/json" id="rn-runtime-config">
+      {
+        "app": {
+          "name": "{{ appName ?? 'RawNode Documentation' }}",
+          "shell": "rawnode.docs.vuexy.vertical",
+          "env": "{{ appEnv ?? 'production' }}"
+        },
+        "docs": {
+          "version": "{{ docsVersion ?? '1.x' }}",
+          "base": "{{ docsBase ?? '/docs/1.x' }}",
+          "search": "{{ docsSearchUrl ?? '/docs/search' }}",
+          "shellBuild": "{{ docsShellBuild ?? '20260721.12' }}"
+        },
+        "sdspa": {
+          "enabled": {{ sdspaEnabled === false ? 'false' : 'true' }},
+          "target": "#app",
+          "layoutTarget": "#rn-docs-layout",
+          "morph": false,
+          "preserveScroll": true,
+          "titleStrategy": "server",
+          "fallbackReload": true,
+          "debug": false,
+          "trace": {
+            "enabled": {{ sdspaTraceEnabled === true ? 'true' : 'false' }},
+            "console": {{ sdspaTraceConsole === true ? 'true' : 'false' }},
+            "historyLimit": 50
+          },
+          "head": {
+            "enabled": true,
+            "attr": "data-rn-head",
+            "manageAttr": "data-rn-spa-head",
+            "allowInlineScripts": false
+          },
+          "navigation": {
+            "sameOrigin": true,
+            "interceptLinks": true,
+            "interceptForms": false,
+            "timeoutMs": 30000,
+            "allowedPrefixes": ["/docs", "/api"],
+            "deny": ["/logout"]
+          },
+          "history": {
+            "enabled": true,
+            "restoreOnPop": true
+          },
+          "scroll": {
+            "restore": true,
+            "topOnNavigate": true
+          },
+          "assets": {
+            "enabled": true,
+            "waitForStyles": true,
+            "waitForCriticalImages": true,
+            "styleTimeoutMs": 10000,
+            "scriptTimeoutMs": 15000,
+            "imageTimeoutMs": 10000,
+            "failFast": true,
+            "allowInlineScripts": false
+          },
+          "lifecycle": {
+            "modulesRequired": true,
+            "legacyEvents": ["rawnode:page:load", "rawnode:sdspa:page:load", "raw:updated"]
+          },
+          "client": {
+            "autoStart": true
+          }
+        }
+      }
+    </script>
+
+    <!-- Persistent shell runtimes. -->
+    <script type="module" src="{{asset('js/rawnode-vuexy-sdspa.js')}}?v={{ docsShellBuild ?? '20260721.12' }}" data-rn-core></script>
+    <script type="module" src="{{asset('js/rawnode-sdspa.js')}}?v={{ docsShellBuild ?? '20260721.12' }}" data-rn-core></script>
+
+    <script type="module" src="{{ asset('js/app.js') }}"   
+      data-rn-docs-runtime
+      data-rn-page-module="docs"
+      data-rn-core></script>
+    <script type="module" src="{{ asset('js/rawnode-reactive.js') }}"
+     
+     data-rn-docs-runtime
+    data-rn-page-module="docs"
+     data-rn-core></script>
+    <script type="module" src="{{ asset('js/live.js') }}" 
+      data-rn-docs-runtime
+      data-rn-page-module="docs"
+     data-rn-core></script>
+
+    <!-- Documentation behavior is a versioned persistent shell runtime.
+         The shared build ID prevents stale SDSPA code, CSS, and skin assets
+         from surviving a deployment or a controller-level version mismatch. -->
+    <script
+      type="module"
+      src="{{asset('js/rawnode-docs.js')}}?v={{ docsShellBuild ?? '20260721.12' }}"
+      data-rn-docs-runtime
+      data-rn-page-module="docs"
+      data-rn-core></script>
+
+
+
+
+
+    <!-- Optional Markdown front-matter classic scripts:
+         scripts: [/assets/js/example-classic.js] -->
+    @if(meta && is_array(meta.scripts))
+      @foreach(meta.scripts as scriptSrc)
+        <script
+          src="{{ scriptSrc }}"
+          data-rn-page-script
+          data-rn-asset-scope="page"></script>
+      @endforeach
+    @endif
+
+    <!-- Optional Markdown front-matter ESM modules. Modules can either
+         register themselves with RawNode.sdspa.registerPageModule(), or export
+         mount()/unmount() and use data-rn-import-module in a custom component. -->
+    @if(meta && is_array(meta.modules))
+      @foreach(meta.modules as moduleSrc)
+        <script
+          type="module"
+          src="{{ moduleSrc }}"
+          data-rn-page-script
+          data-rn-asset-scope="page"></script>
+      @endforeach
+    @endif
+
+    <!-- Optional per-page modules such as Reactive, Live, charts, playgrounds, or API explorers. -->
+    @stack('docscoremodules')
+    @stack('coremodules')
+    @yield('pagescript')
+    @stack('pagescript')
+    @stack('scripts')
+  </body>
+</html>

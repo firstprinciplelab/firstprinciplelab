@@ -1,0 +1,571 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-08-05T02:25:35.863Z",
+  "environment": {
+    "node": "22.16.0",
+    "v8": "12.4.254.21-node.26",
+    "platform": "linux",
+    "architecture": "x64",
+    "cpus": 5
+  },
+  "methodology": {
+    "warmupIterations": 25,
+    "requestedIterations": 200,
+    "scenarios": 22,
+    "externalMongoDB": false,
+    "comparativeClaims": false,
+    "note": "Results measure this machine and this isolated process only. They do not establish superiority over another driver or framework."
+  },
+  "results": [
+    {
+      "name": "01-bson-serialize-small",
+      "iterations": 200,
+      "durationMs": 2.192212000000012,
+      "operationsPerSecond": 91232.05237449612,
+      "latencyMs": {
+        "min": 0.004696999999993068,
+        "mean": 0.010334279999999155,
+        "p50": 0.011627000000004273,
+        "p95": 0.01428100000001109,
+        "p99": 0.03406099999997991,
+        "max": 0.04771099999999251
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 393216,
+        "heapUsed": 349416,
+        "external": 24616
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "02-bson-deserialize-small",
+      "iterations": 200,
+      "durationMs": 1.522038000000009,
+      "operationsPerSecond": 131402.76392573563,
+      "latencyMs": {
+        "min": 0.0054879999999855045,
+        "mean": 0.007405420000000333,
+        "p50": 0.0067509999999799675,
+        "p95": 0.008051999999992177,
+        "p99": 0.04215300000001321,
+        "max": 0.06568699999999694
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 655360,
+        "heapUsed": 558608,
+        "external": 0
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "03-bson-ejson-roundtrip",
+      "iterations": 200,
+      "durationMs": 2.5885990000000163,
+      "operationsPerSecond": 77261.87022400872,
+      "latencyMs": {
+        "min": 0.010174999999975398,
+        "mean": 0.012767045000000792,
+        "p50": 0.01165800000001127,
+        "p95": 0.013831000000010363,
+        "p99": 0.02944299999998634,
+        "max": 0.07585299999999506
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 1048576,
+        "heapUsed": 1034152,
+        "external": 0
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "04-bson-size-calculation",
+      "iterations": 200,
+      "durationMs": 0.7084609999999998,
+      "operationsPerSecond": 282302.06038158777,
+      "latencyMs": {
+        "min": 0.002724000000000615,
+        "mean": 0.003374799999999567,
+        "p50": 0.0028140000000007603,
+        "p95": 0.004336000000023432,
+        "p99": 0.006739999999979318,
+        "max": 0.03647399999999834
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 131072,
+        "heapUsed": 231032,
+        "external": 0
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "05-wire-opmsg-encode",
+      "iterations": 200,
+      "durationMs": 1.9078189999999893,
+      "operationsPerSecond": 104831.7476657907,
+      "latencyMs": {
+        "min": 0.005928999999980533,
+        "mean": 0.009364814999999567,
+        "p50": 0.007330999999993537,
+        "p95": 0.018308000000018865,
+        "p99": 0.0342899999999986,
+        "max": 0.04930300000000898
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 524288,
+        "heapUsed": 481008,
+        "external": 16384
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "06-wire-opmsg-decode",
+      "iterations": 200,
+      "durationMs": 2.6894479999999987,
+      "operationsPerSecond": 74364.70234784241,
+      "latencyMs": {
+        "min": 0.005427999999994881,
+        "mean": 0.013264774999999247,
+        "p50": 0.007180999999974347,
+        "p95": 0.012788999999997941,
+        "p99": 0.044225000000011505,
+        "max": 0.9077759999999842
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 262144,
+        "heapUsed": -5698288,
+        "external": 0
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "07-bson-segmented-opmsg",
+      "iterations": 200,
+      "durationMs": 5.325368999999995,
+      "operationsPerSecond": 37556.082968147406,
+      "latencyMs": {
+        "min": 0.01880800000000704,
+        "mean": 0.026485934999999045,
+        "p50": 0.022153000000002976,
+        "p95": 0.044695999999987635,
+        "p99": 0.07736500000001456,
+        "max": 0.09370899999998983
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 1310720,
+        "heapUsed": 2129840,
+        "external": 16384
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "08-memory-insert-one",
+      "iterations": 200,
+      "durationMs": 6.020158000000009,
+      "operationsPerSecond": 33221.71942995511,
+      "latencyMs": {
+        "min": 0.010316000000017311,
+        "mean": 0.029943329999999407,
+        "p50": 0.024045000000000982,
+        "p95": 0.038447000000019216,
+        "p99": 0.05763599999997382,
+        "max": 1.0376190000000065
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 5898240,
+        "heapUsed": -2338328,
+        "external": 0
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "09-memory-find-one",
+      "iterations": 200,
+      "durationMs": 20.41388600000002,
+      "operationsPerSecond": 9797.252713177677,
+      "latencyMs": {
+        "min": 0.09017399999999043,
+        "mean": 0.10194787999999974,
+        "p50": 0.09166600000000358,
+        "p95": 0.14904100000001108,
+        "p99": 0.28517299999998613,
+        "max": 0.3535750000000064
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 0,
+        "heapUsed": 1945464,
+        "external": 0
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "10-memory-update-one",
+      "iterations": 200,
+      "durationMs": 0.9012370000000374,
+      "operationsPerSecond": 221917.20934669982,
+      "latencyMs": {
+        "min": 0.0040859999999725005,
+        "mean": 0.00444507999999928,
+        "p50": 0.004276000000004387,
+        "p95": 0.004686999999989894,
+        "p99": 0.00521800000001349,
+        "max": 0.024516000000005533
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 0,
+        "heapUsed": 1507888,
+        "external": 0
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "11-query-ast-compile",
+      "iterations": 200,
+      "durationMs": 5.276776999999981,
+      "operationsPerSecond": 37901.92384480161,
+      "latencyMs": {
+        "min": 0.01716500000003407,
+        "mean": 0.026303294999998172,
+        "p50": 0.019317999999998392,
+        "p95": 0.04723999999998796,
+        "p99": 0.07871699999998327,
+        "max": 0.329729000000043
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 0,
+        "heapUsed": -4741192,
+        "external": 0
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "12-query-builder-compile",
+      "iterations": 200,
+      "durationMs": 5.0760589999999866,
+      "operationsPerSecond": 39400.645264367595,
+      "latencyMs": {
+        "min": 0.01833699999997407,
+        "mean": 0.025311084999999026,
+        "p50": 0.023385000000018863,
+        "p95": 0.02947399999999334,
+        "p99": 0.06327399999997851,
+        "max": 0.11273700000003828
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 614400,
+        "heapUsed": 4864752,
+        "external": 0
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "13-model-hydration",
+      "iterations": 200,
+      "durationMs": 0.22761800000000676,
+      "operationsPerSecond": 878665.1319315435,
+      "latencyMs": {
+        "min": 0.00098099999996748,
+        "mean": 0.001081555000001515,
+        "p50": 0.0010419999999840002,
+        "p95": 0.0012419999999906395,
+        "p99": 0.0014020000000414257,
+        "max": 0.003314999999986412
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 131072,
+        "heapUsed": 219976,
+        "external": 0
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "14-model-validation-and-make",
+      "iterations": 200,
+      "durationMs": 0.29312500000003183,
+      "operationsPerSecond": 682302.7718549365,
+      "latencyMs": {
+        "min": 0.00098099999996748,
+        "mean": 0.0014057999999991465,
+        "p50": 0.001040999999986525,
+        "p95": 0.0013519999999971333,
+        "p99": 0.005438000000026477,
+        "max": 0.05460099999999102
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 0,
+        "heapUsed": 235408,
+        "external": 0
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "15-repository-query",
+      "iterations": 200,
+      "durationMs": 3.6077210000000264,
+      "operationsPerSecond": 55436.659320384955,
+      "latencyMs": {
+        "min": 0.01313900000002377,
+        "mean": 0.017968119999997895,
+        "p50": 0.014731999999980872,
+        "p95": 0.018376999999986765,
+        "p99": 0.07665399999996225,
+        "max": 0.3776399999999853
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": -139264,
+        "heapUsed": -4426512,
+        "external": 0
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "16-tenant-context",
+      "iterations": 200,
+      "durationMs": 0.4865609999999947,
+      "operationsPerSecond": 411048.15223579813,
+      "latencyMs": {
+        "min": 0.0022329999999897154,
+        "mean": 0.002375174999999388,
+        "p50": 0.0023130000000151085,
+        "p95": 0.0025840000000130203,
+        "p99": 0.0029139999999756583,
+        "max": 0.007381000000009408
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 0,
+        "heapUsed": 257984,
+        "external": 0
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "17-unit-of-work-plan",
+      "iterations": 200,
+      "durationMs": 1.085378999999989,
+      "operationsPerSecond": 184267.43100797237,
+      "latencyMs": {
+        "min": 0.00495699999999033,
+        "mean": 0.00536832999999973,
+        "p50": 0.005158000000051288,
+        "p95": 0.005808999999999287,
+        "p99": 0.006338999999968564,
+        "max": 0.024395999999967444
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 0,
+        "heapUsed": 806752,
+        "external": 0
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "18-field-protection",
+      "iterations": 200,
+      "durationMs": 13.299575000000004,
+      "operationsPerSecond": 15038.074524937821,
+      "latencyMs": {
+        "min": 0.055011999999976524,
+        "mean": 0.06634537000000024,
+        "p50": 0.06038899999998648,
+        "p95": 0.10751899999996795,
+        "p99": 0.14701800000000276,
+        "max": 0.1809889999999541
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 1048576,
+        "heapUsed": 2004544,
+        "external": 81344
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "19-audit-seal-verify",
+      "iterations": 200,
+      "durationMs": 5.831519000000014,
+      "operationsPerSecond": 34296.38144023873,
+      "latencyMs": {
+        "min": 0.015172000000006847,
+        "mean": 0.029052455000001202,
+        "p50": 0.025588000000027478,
+        "p95": 0.03451100000000906,
+        "p99": 0.07595200000002933,
+        "max": 1.0272939999999835
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 393216,
+        "heapUsed": -5241016,
+        "external": -76152
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "20-metrics-record",
+      "iterations": 200,
+      "durationMs": 1.2001000000000204,
+      "operationsPerSecond": 166652.77893508592,
+      "latencyMs": {
+        "min": 0.005639000000030592,
+        "mean": 0.005942989999999782,
+        "p50": 0.005858999999986736,
+        "p95": 0.006318999999962216,
+        "p99": 0.007129999999961001,
+        "max": 0.013450000000034379
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 0,
+        "heapUsed": 989360,
+        "external": 0
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "21-trace-and-flight",
+      "iterations": 200,
+      "durationMs": 2.8718999999999824,
+      "operationsPerSecond": 69640.30781016094,
+      "latencyMs": {
+        "min": 0.011818000000005213,
+        "mean": 0.01429424500000124,
+        "p50": 0.012427999999999884,
+        "p95": 0.02032000000002654,
+        "p99": 0.05834599999997181,
+        "max": 0.09817600000002358
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 0,
+        "heapUsed": 1072712,
+        "external": 4800
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    },
+    {
+      "name": "22-schema-and-plan-analysis",
+      "iterations": 200,
+      "durationMs": 7.595275000000015,
+      "operationsPerSecond": 26332.16045501968,
+      "latencyMs": {
+        "min": 0.03104600000000346,
+        "mean": 0.0378869900000015,
+        "p50": 0.03262799999998833,
+        "p95": 0.05264799999997649,
+        "p99": 0.1246150000000057,
+        "max": 0.4734320000000025
+      },
+      "eventLoopDelayMs": {
+        "mean": 0,
+        "p99": 0.000511
+      },
+      "memoryDeltaBytes": {
+        "rss": 655360,
+        "heapUsed": 11400,
+        "external": 0
+      },
+      "topology": "offline",
+      "claim": "This is a local microbenchmark, not a comparative framework claim."
+    }
+  ]
+}

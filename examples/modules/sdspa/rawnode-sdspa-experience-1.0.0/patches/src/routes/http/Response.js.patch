@@ -1,0 +1,345 @@
+--- a/src/routes/http/Response.js	2026-08-07 13:08:27.025498179 +0000
++++ b/src/routes/http/Response.js	2026-08-07 13:41:35.447103539 +0000
+@@ -60,39 +60,58 @@
+ function sdspaRenderOptions(req, res, sharedData, explicit = {}, viewName = null) {
+     const route = routeRecordOf(req, res);
+     const meta = route?.meta && typeof route.meta === 'object' ? route.meta : {};
++    const routeOptions = route?._sdspaOptions && typeof route._sdspaOptions === 'object'
++        ? route._sdspaOptions
++        : {};
+     const embedded = sharedData?.__rnSdspaOptions && typeof sharedData.__rnSdspaOptions === 'object'
+         ? sharedData.__rnSdspaOptions
+         : (sharedData?.sdspaOptions && typeof sharedData.sdspaOptions === 'object' ? sharedData.sdspaOptions : {});
+     const supplied = explicit && typeof explicit === 'object' ? explicit : {};
+     const first = (...values) => values.find((value) => value !== undefined && value !== null);
+     return {
++        ...routeOptions,
+         ...embedded,
+         ...supplied,
+-        name: first(supplied.name, embedded.name, route?.name),
+-        view: first(supplied.view, embedded.view, viewName),
+-        target: first(supplied.target, supplied.sdspaTarget, embedded.target, meta.sdspaTarget),
+-        layoutTarget: first(supplied.layoutTarget, supplied.sdspaLayoutTarget, embedded.layoutTarget, meta.sdspaLayoutTarget),
+-        layout: first(supplied.layout, supplied.sdspaLayout, embedded.layout, meta.sdspaLayout),
+-        layoutVersion: first(supplied.layoutVersion, supplied.sdspaLayoutVersion, embedded.layoutVersion, meta.sdspaLayoutVersion),
+-        layoutKey: first(supplied.layoutKey, supplied.layoutCompatibilityKey, supplied.sdspaLayoutKey, embedded.layoutKey, meta.sdspaLayoutKey),
+-        assets: first(supplied.assets, supplied.pageAssets, embedded.assets, meta.sdspaAssets),
+-        modules: first(supplied.modules, supplied.pageModules, embedded.modules, meta.sdspaModules),
+-        regions: first(supplied.regions, supplied.sdspaRegions, embedded.regions, meta.sdspaRegions),
+-        buildId: first(supplied.buildId, supplied.build, supplied.sdspaBuild, embedded.buildId, meta.sdspaBuild),
+-        importMapBuildId: first(supplied.importMapBuildId, supplied.sdspaImportMapBuild, embedded.importMapBuildId, meta.sdspaImportMapBuild),
+-        importMapHash: first(supplied.importMapHash, supplied.sdspaImportMapHash, embedded.importMapHash, meta.sdspaImportMapHash),
+-        title: first(supplied.title, embedded.title),
+-        head: first(supplied.head, embedded.head),
+-        state: first(supplied.state, embedded.state),
+-        cache: first(supplied.cache, embedded.cache),
+-        prefetch: first(supplied.prefetch, embedded.prefetch),
+-        hydration: first(supplied.hydration, embedded.hydration),
+-        transition: first(supplied.transition, embedded.transition),
+-        morph: first(supplied.morph, embedded.morph),
+-        preserveScroll: first(supplied.preserveScroll, embedded.preserveScroll),
+-        titleStrategy: first(supplied.titleStrategy, embedded.titleStrategy),
+-        status: first(supplied.status, embedded.status, res?.statusCode),
+-        metadata: { ...(meta || {}), ...(embedded.metadata || embedded.meta || {}), ...(supplied.metadata || supplied.meta || {}) },
++        name: first(supplied.name, embedded.name, routeOptions.name, route?.name),
++        view: first(supplied.view, embedded.view, routeOptions.view, viewName),
++        pageId: first(supplied.pageId, embedded.pageId, routeOptions.pageId, meta.sdspaPage),
++        application: first(supplied.application, supplied.appId, embedded.application, routeOptions.application, meta.sdspaApplication),
++        shell: first(supplied.shell, embedded.shell, routeOptions.shell, meta.sdspaShell),
++        description: first(supplied.description, embedded.description, routeOptions.description),
++        authorize: first(supplied.authorize, embedded.authorize, routeOptions.authorize),
++        props: first(supplied.props, embedded.props, routeOptions.props),
++        layoutData: first(supplied.layoutData, embedded.layoutData, routeOptions.layoutData),
++        menu: first(supplied.menu, embedded.menu, routeOptions.menu),
++        pageDefinition: first(supplied.pageDefinition, embedded.pageDefinition, routeOptions.pageDefinition),
++        requestOverrides: first(supplied.requestOverrides, embedded.requestOverrides, routeOptions.requestOverrides),
++        target: first(supplied.target, supplied.sdspaTarget, embedded.target, routeOptions.target, meta.sdspaTarget),
++        layoutTarget: first(supplied.layoutTarget, supplied.sdspaLayoutTarget, embedded.layoutTarget, routeOptions.layoutTarget, meta.sdspaLayoutTarget),
++        layout: first(supplied.layout, supplied.sdspaLayout, embedded.layout, routeOptions.layout, meta.sdspaLayout),
++        layoutVersion: first(supplied.layoutVersion, supplied.sdspaLayoutVersion, embedded.layoutVersion, routeOptions.layoutVersion, meta.sdspaLayoutVersion),
++        layoutKey: first(supplied.layoutKey, supplied.layoutCompatibilityKey, supplied.sdspaLayoutKey, embedded.layoutKey, routeOptions.layoutKey, meta.sdspaLayoutKey),
++        assets: first(supplied.assets, supplied.pageAssets, embedded.assets, routeOptions.assets, meta.sdspaAssets),
++        modules: first(supplied.modules, supplied.pageModules, embedded.modules, routeOptions.modules, meta.sdspaModules),
++        regions: first(supplied.regions, supplied.sdspaRegions, embedded.regions, routeOptions.regions, meta.sdspaRegions),
++        buildId: first(supplied.buildId, supplied.build, supplied.sdspaBuild, embedded.buildId, routeOptions.buildId, meta.sdspaBuild),
++        importMapBuildId: first(supplied.importMapBuildId, supplied.sdspaImportMapBuild, embedded.importMapBuildId, routeOptions.importMapBuildId, meta.sdspaImportMapBuild),
++        importMapHash: first(supplied.importMapHash, supplied.sdspaImportMapHash, embedded.importMapHash, routeOptions.importMapHash, meta.sdspaImportMapHash),
++        title: first(supplied.title, embedded.title, routeOptions.title),
++        head: first(supplied.head, embedded.head, routeOptions.head),
++        state: first(supplied.state, embedded.state, routeOptions.state),
++        cache: first(supplied.cache, embedded.cache, routeOptions.cache),
++        prefetch: first(supplied.prefetch, embedded.prefetch, routeOptions.prefetch),
++        hydration: first(supplied.hydration, embedded.hydration, routeOptions.hydration),
++        transition: first(supplied.transition, embedded.transition, routeOptions.transition),
++        morph: first(supplied.morph, embedded.morph, routeOptions.morph),
++        preserveScroll: first(supplied.preserveScroll, embedded.preserveScroll, routeOptions.preserveScroll),
++        titleStrategy: first(supplied.titleStrategy, embedded.titleStrategy, routeOptions.titleStrategy),
++        status: first(supplied.status, embedded.status, routeOptions.status, res?.statusCode),
++        metadata: {
++            ...(meta || {}),
++            ...(routeOptions.metadata || routeOptions.meta || {}),
++            ...(embedded.metadata || embedded.meta || {}),
++            ...(supplied.metadata || supplied.meta || {}),
++        },
+     };
+ }
+ 
+@@ -104,6 +123,96 @@
+     return detectSdspaRequest(req).enabled;
+ }
+ 
++async function prepareCanonicalSdspaView(app, req, res, sharedData, explicit, viewName, integration) {
++    const manager = resolveCanonicalSdspa(app);
++    const options = sdspaRenderOptions(req, res, sharedData, explicit, viewName);
++
++    if (!manager || !shouldUseCanonicalSdspa(req, res, options)) {
++        return {
++            manager,
++            options,
++            data: sharedData,
++            effective: null,
++            context: null,
++        };
++    }
++
++    const route = routeRecordOf(req, res);
++    const prepared = await manager.experience?.prepareView?.({
++        req,
++        res,
++        route,
++        routePath: route?.path || req?.url || '/',
++        source: viewName,
++        view: viewName,
++        data: sharedData,
++        options,
++        integration,
++    });
++
++    if (!prepared) {
++        return {
++            manager,
++            options,
++            data: sharedData,
++            effective: null,
++            context: null,
++        };
++    }
++
++    return {
++        manager,
++        options: prepared.options || options,
++        data: prepared.data || sharedData,
++        effective: prepared.effective || null,
++        context: prepared.context || null,
++    };
++}
++
++function looksLikeFullHtmlDocument(value) {
++    return /(?:<!doctype\s+html\b|<html(?:\s|>))/i.test(String(value || ''));
++}
++
++async function renderViewWithSdspaShell(view, viewName, data, renderOptions, sdspaOptions, req) {
++    let html = await view.render(viewName, data, renderOptions);
++    const layout = sdspaOptions?.layout;
++
++    if (
++        !layout
++        || layout === false
++        || String(layout) === String(viewName)
++        || looksLikeFullHtmlDocument(html)
++    ) {
++        return html;
++    }
++
++    const page = {
++        id: sdspaOptions.pageId || sdspaOptions.name || String(viewName),
++        title: sdspaOptions.title || data?.title || null,
++        description: sdspaOptions.description || data?.description || null,
++        url: req?.url || null,
++        target: sdspaOptions.target || '#app',
++        layoutTarget: sdspaOptions.layoutTarget || '#rn-layout',
++        layout: String(layout),
++    };
++
++    return await view.render(
++        String(layout),
++        {
++            ...(data && typeof data === 'object' && !Array.isArray(data) ? data : {}),
++            slot: html,
++            $slot: html,
++            page,
++            $page: page,
++            sdspa: sdspaOptions,
++            $sdspa: sdspaOptions,
++            __rnSdspaOptions: sdspaOptions,
++            request: req,
++        },
++        renderOptions,
++    );
++}
++
+ 
+ const HTTP_HEADER_NAME = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
+ const UNIVERSAL_VIEW_BODY_MANAGED_HEADERS = new Set([
+@@ -1925,22 +2034,35 @@
+ 
+     async docs(viewName, data = {}, options = {}) {
+         const view = this.app.resolve('view');
+-        const sharedData = await this._buildViewDataAsync(data);
++        let sharedData = await this._buildViewDataAsync(data);
+         const requestInfo = detectSdspaRequest(this.req);
+-        let html = await view.renderDocs(viewName, sharedData, options);
++        const explicitOptions = options.sdspa === false
++            ? options
++            : { ...options, sdspa: true };
++        const prepared = await prepareCanonicalSdspaView(
++            this.app,
++            this.req,
++            this,
++            sharedData,
++            explicitOptions,
++            viewName,
++            'docs',
++        );
++        sharedData = prepared.data;
++        const effectiveOptions = prepared.options;
++        let html = await view.renderDocs(viewName, sharedData, effectiveOptions);
+ 
+         if (!this.isWritable()) return this;
+ 
+-        const manager = resolveCanonicalSdspa(this.app);
+-        if (manager && options.sdspa !== false) {
+-            html = await manager.transformRenderedDocument(html, {
++        if (prepared.manager && options.sdspa !== false) {
++            html = await prepared.manager.transformRenderedDocument(html, {
+                 req: this.req,
+                 res: this,
+                 data: sharedData,
+                 view: viewName,
+                 routePath: routeRecordOf(this.req, this)?.path || this.req?.url || '/',
+                 integration: 'docs',
+-                options: sdspaRenderOptions(this.req, this, sharedData, { ...options, sdspa: true }, viewName),
++                options: effectiveOptions,
+             });
+         } else if (requestInfo.enabled) {
+             const source = String(html || '');
+@@ -1949,26 +2071,31 @@
+                 return result?.[1] ? String(result[1]).trim() : fallback;
+             };
+             const meta = {
+-                target: options.sdspaTarget || '#app',
+-                layoutTarget: options.sdspaLayoutTarget || '#rn-docs-layout',
++                target: effectiveOptions.sdspaTarget || effectiveOptions.target || '#app',
++                layoutTarget: effectiveOptions.sdspaLayoutTarget || effectiveOptions.layoutTarget || '#rn-docs-layout',
+                 layout: match(/data-rn-layout-key=["']([^"']+)["']/i)
+                     || match(/data-rn-layout=["']([^"']+)["']/i)
+-                    || String(options.sdspaLayoutKey || 'rawnode.docs.vuexy.vertical'),
+-                morph: options.morph === true,
+-                preserveScroll: options.preserveScroll !== false,
+-                titleStrategy: options.titleStrategy || 'server',
++                    || String(effectiveOptions.sdspaLayoutKey || effectiveOptions.layoutKey || 'rawnode.docs.vuexy.vertical'),
++                morph: effectiveOptions.morph === true,
++                preserveScroll: effectiveOptions.preserveScroll !== false,
++                titleStrategy: effectiveOptions.titleStrategy || 'server',
+                 title: match(/<title[^>]*>([\s\S]*?)<\/title>/i),
+-                regions: Array.isArray(options.sdspaRegions) ? options.sdspaRegions : ['#layout-menu'],
+-
+-                // pageModules: Array.isArray(options.pageModules)
+-                //     ? options.pageModules
+-                //     : match(/data-rn-page-modules=["']([^"']+)["']/i, 'docs').split(',').map((entry) => entry.trim()).filter(Boolean),
+-                    pageModules: Array.isArray(options.pageModules)
+-                    ? options.pageModules
+-                    : match(/data-rn-page-modules=["']([^"']+)["']/i, '').split(',').map((entry) => entry.trim()).filter(Boolean),
+-
+-
+-                build: String(options.sdspaBuild || sharedData?.docsShellBuild || match(/data-rn-docs-shell-build=["']([^"']+)["']/i) || process.env.DOCS_SHELL_BUILD || '').trim(),
++                regions: Array.isArray(effectiveOptions.sdspaRegions)
++                    ? effectiveOptions.sdspaRegions
++                    : (Array.isArray(effectiveOptions.regions) ? effectiveOptions.regions : ['#layout-menu']),
++                pageModules: Array.isArray(effectiveOptions.pageModules)
++                    ? effectiveOptions.pageModules
++                    : (Array.isArray(effectiveOptions.modules)
++                        ? effectiveOptions.modules
++                        : match(/data-rn-page-modules=["']([^"']+)["']/i, '').split(',').map((entry) => entry.trim()).filter(Boolean)),
++                build: String(
++                    effectiveOptions.sdspaBuild
++                    || effectiveOptions.buildId
++                    || sharedData?.docsShellBuild
++                    || match(/data-rn-docs-shell-build=["']([^"']+)["']/i)
++                    || process.env.DOCS_SHELL_BUILD
++                    || ''
++                ).trim(),
+                 trace: String(this.req?.id || this.req?.requestId || this.req?.context?.requestId || '').trim(),
+                 url: this.req?.url || null,
+                 accepted: true,
+@@ -2239,7 +2366,18 @@
+ 
+         async render(viewName, data = {}, renderOptions = {}) {
+         const view = this.app.resolve("view");
+-        const sharedData = await this._buildViewDataAsync(data);
++        let sharedData = await this._buildViewDataAsync(data);
++        const preparedSdspa = await prepareCanonicalSdspaView(
++            this.app,
++            this.req,
++            this,
++            sharedData,
++            renderOptions,
++            viewName,
++            'view',
++        );
++        sharedData = preparedSdspa.data;
++        const effectiveRenderOptions = preparedSdspa.options;
+ 
+         // Detect serverSpa navigation request:
+         // createRouter() sends ?__raw_spa_mode=1 and header X-RawPress-SPA: 1
+@@ -2359,7 +2497,14 @@
+             };
+ 
+             sharedData.__rn = rnMeta;
+-            html = await view.render(viewName, sharedData, { compiler, hydrate: true });
++            html = await renderViewWithSdspaShell(
++                view,
++                viewName,
++                sharedData,
++                { compiler, hydrate: true },
++                preparedSdspa.manager ? effectiveRenderOptions : null,
++                this.req,
++            );
+             if (!this.isWritable()) return this;
+ 
+             const payloadCtx =
+@@ -2399,15 +2544,22 @@
+             }
+ 
+         } else {
+-            html = await view.render(viewName, sharedData);
++            html = await renderViewWithSdspaShell(
++                view,
++                viewName,
++                sharedData,
++                null,
++                preparedSdspa.manager ? effectiveRenderOptions : null,
++                this.req,
++            );
+             if (!this.isWritable()) return this;
+ 
+         }
+ 
+         if (!this.isWritable()) return this;
+ 
+-        const manager = resolveCanonicalSdspa(this.app);
+-        if (manager && shouldUseCanonicalSdspa(this.req, this, renderOptions)) {
++        const manager = preparedSdspa.manager || resolveCanonicalSdspa(this.app);
++        if (manager && shouldUseCanonicalSdspa(this.req, this, effectiveRenderOptions)) {
+             html = await manager.transformRenderedDocument(html, {
+                 req: this.req,
+                 res: this,
+@@ -2415,7 +2567,7 @@
+                 view: viewName,
+                 routePath: routeRecordOf(this.req, this)?.path || this.req?.url || '/',
+                 integration: 'view',
+-                options: sdspaRenderOptions(this.req, this, sharedData, renderOptions, viewName),
++                options: effectiveRenderOptions,
+             });
+         } else if (spaMode) {
+             html = _toSpaPayload(html);

@@ -1,0 +1,16 @@
+@props({
+  docsSection: null,
+  docsNode: null,
+  docsShell: null,
+  docsChrome: null,
+  docsBasePath: '/docs/1.x'
+})
+
+@component('components/docs/partials/logo', {
+  docsSection: docsSection,
+  docsNode: docsNode,
+  docsShell: docsShell,
+  docsChrome: docsChrome,
+  docsBasePath: docsBasePath
+})
+@endcomponent

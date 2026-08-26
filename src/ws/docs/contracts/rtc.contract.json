@@ -1,0 +1,268 @@
+{
+  "name": "RawNode RTC Signaling Contract",
+  "version": "2.0.0",
+  "transport": "RawNode WebSocket event protocol",
+  "wireFormat": "[event, data, ackId?]",
+  "topologies": ["mesh", "relay", "sfu", "mcu"],
+  "compatibility": {
+    "canonicalEvents": "rtc:*",
+    "legacyAliases": "__rtc:* aliases are accepted server-side for common events"
+  },
+  "client_to_server": {
+    "rtc:join": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "peerId?": "string",
+        "meta?": "object",
+        "capabilities?": "object",
+        "topology?": "mesh|relay|sfu|mcu",
+        "roles?": ["publisher", "subscriber"]
+      },
+      "response": {
+        "ok": true,
+        "room": "string",
+        "rtcRoom": "string",
+        "peerId": "string",
+        "sessionId": "string",
+        "topology": "string",
+        "topologyInfo": "object",
+        "iceServers": "array",
+        "peers": "array",
+        "limits": "object",
+        "server": "object"
+      }
+    },
+    "rtc:leave": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "reason?": "string"
+      }
+    },
+    "rtc:offer": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "to": "peerId",
+        "description|sdp": "RTCSessionDescription|string|object",
+        "traceId?": "string",
+        "meta?": "object"
+      }
+    },
+    "rtc:answer": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "to": "peerId",
+        "description|sdp": "RTCSessionDescription|string|object",
+        "traceId?": "string",
+        "meta?": "object"
+      }
+    },
+    "rtc:ice": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "to": "peerId",
+        "candidate": "RTCIceCandidate|object",
+        "traceId?": "string",
+        "meta?": "object"
+      }
+    },
+    "rtc:bye": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "to?": "peerId",
+        "reason?": "string",
+        "leave?": "boolean"
+      }
+    },
+    "rtc:renegotiate": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "to": "peerId",
+        "reason?": "string"
+      }
+    },
+    "rtc:heartbeat": {
+      "ack": true,
+      "payload": {
+        "stats?": "object"
+      }
+    },
+    "rtc:stats": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "stats": "object"
+      }
+    },
+    "rtc:room-state": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "includePeers?": "boolean"
+      }
+    },
+    "rtc:screen:start": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "to?": "peerId",
+        "data": "object"
+      }
+    },
+    "rtc:screen:stop": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "to?": "peerId",
+        "data?": "object"
+      }
+    },
+    "rtc:file:offer": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "to?": "peerId",
+        "data": {
+          "name": "string",
+          "size": "number",
+          "type?": "string",
+          "hash?": "string"
+        }
+      }
+    },
+    "rtc:file:accept": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "to": "peerId",
+        "data": "object"
+      }
+    },
+    "rtc:file:reject": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "to": "peerId",
+        "reason?": "string"
+      }
+    },
+    "rtc:file:complete": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "to?": "peerId",
+        "data": "object"
+      }
+    },
+    "rtc:transport:hint": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "to?": "peerId",
+        "data": {
+          "preferred": "webrtc|ws|relay|turn|sfu",
+          "reason?": "string"
+        }
+      }
+    },
+    "rtc:quality": {
+      "ack": true,
+      "payload": {
+        "room": "string",
+        "to?": "peerId",
+        "data": {
+          "rtt?": "number",
+          "jitter?": "number",
+          "packetLoss?": "number",
+          "score?": "number"
+        }
+      }
+    }
+  },
+  "server_to_client": {
+    "rtc:joined": {
+      "payload": {
+        "ok": true,
+        "room": "string",
+        "peerId": "string",
+        "sessionId": "string",
+        "topology": "string",
+        "iceServers": "array",
+        "peers": "array",
+        "limits": "object",
+        "server": "object"
+      }
+    },
+    "rtc:peers": {
+      "payload": {
+        "room": "string",
+        "peers": "array",
+        "topology": "string"
+      }
+    },
+    "rtc:peer-joined": {
+      "payload": {
+        "room": "string",
+        "sessionId": "string",
+        "peerId": "string",
+        "meta?": "object",
+        "capabilities?": "object",
+        "topology": "string",
+        "at": "number"
+      }
+    },
+    "rtc:peer-left": {
+      "payload": {
+        "room": "string",
+        "peerId": "string",
+        "reason?": "string",
+        "sessionId": "string",
+        "at": "number"
+      }
+    },
+    "rtc:offer": {
+      "payload": {
+        "room": "string",
+        "from": "peerId",
+        "to": "peerId",
+        "description|sdp": "object|string",
+        "seq": "number",
+        "traceId": "string"
+      }
+    },
+    "rtc:answer": {
+      "payload": {
+        "room": "string",
+        "from": "peerId",
+        "to": "peerId",
+        "description|sdp": "object|string",
+        "seq": "number",
+        "traceId": "string"
+      }
+    },
+    "rtc:ice": {
+      "payload": {
+        "room": "string",
+        "from": "peerId",
+        "to": "peerId",
+        "candidate": "object",
+        "seq": "number",
+        "traceId": "string"
+      }
+    },
+    "rtc:error": {
+      "payload": {
+        "code": "string",
+        "message": "string",
+        "details?": "object",
+        "at": "number"
+      }
+    }
+  }
+}

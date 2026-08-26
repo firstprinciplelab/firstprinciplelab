@@ -1,0 +1,202 @@
+@extends('layouts.app')
+
+@section('title')
+Access Roles
+@endsection
+
+@section('vendorstyle')
+<link rel="stylesheet" href="{{asset('vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/@form-validation/form-validation.css')}}" data-rn-head />
+@endsection
+
+@section('content')
+<div
+  class="container-xxl flex-grow-1 container-p-y"
+  id="access-roles-page"
+  data-roles-url="/admin/access/roles/datatable"
+  data-users-url="/admin/access/roles/users"
+  data-permissions-url="/admin/access/roles/permissions"
+  data-store-url="/admin/access/roles"
+  data-show-url="/admin/access/roles/:id"
+  data-update-url="/admin/access/roles/:id"
+  data-delete-url="/admin/access/roles/:id"
+>
+  <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-6 gap-3">
+    <div>
+      <h4 class="mb-1">Roles List</h4>
+      <p class="mb-0 text-body-secondary">
+        Manage Mama Africa VIP access roles, assigned permissions, and employee/admin boundaries.
+      </p>
+    </div>
+    <button type="button" class="btn btn-primary add-new-role" data-role-add>
+      <i class="icon-base ti tabler-plus me-1"></i> Add Role
+    </button>
+  </div>
+
+  <div id="access-role-alert" class="mb-4"></div>
+
+  <div class="row g-6 mb-6">
+    <div class="col-sm-6 col-xl-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between">
+            <div>
+              <p class="mb-1 text-body-secondary">Total Roles</p>
+              <h4 class="mb-0" id="access-role-total">0</h4>
+            </div>
+            <span class="avatar avatar-lg"><span class="avatar-initial rounded bg-label-primary"><i class="icon-base ti tabler-users-group icon-28px"></i></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between">
+            <div>
+              <p class="mb-1 text-body-secondary">System Roles</p>
+              <h4 class="mb-0" id="access-role-system">0</h4>
+            </div>
+            <span class="avatar avatar-lg"><span class="avatar-initial rounded bg-label-danger"><i class="icon-base ti tabler-shield-lock icon-28px"></i></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between">
+            <div>
+              <p class="mb-1 text-body-secondary">Assigned Users</p>
+              <h4 class="mb-0" id="access-role-assigned-users">0</h4>
+            </div>
+            <span class="avatar avatar-lg"><span class="avatar-initial rounded bg-label-success"><i class="icon-base ti tabler-user-check icon-28px"></i></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between">
+            <div>
+              <p class="mb-1 text-body-secondary">Permissions</p>
+              <h4 class="mb-0" id="access-role-permissions">0</h4>
+            </div>
+            <span class="avatar avatar-lg"><span class="avatar-initial rounded bg-label-info"><i class="icon-base ti tabler-key icon-28px"></i></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-6" id="access-role-cards">
+    <div class="col-12">
+      <div class="card"><div class="card-body text-center text-body-secondary py-5">Loading roles…</div></div>
+    </div>
+  </div>
+
+  <div class="card mt-6">
+    <div class="card-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
+      <div>
+        <h5 class="card-title mb-1">Users with roles</h5>
+        <p class="mb-0 text-body-secondary">Review employee/admin role assignments.</p>
+      </div>
+      <a href="/app-user-list" class="btn btn-label-primary btn-sm">
+        <i class="icon-base ti tabler-users me-1"></i> Manage Users
+      </a>
+    </div>
+    <div class="card-datatable table-responsive">
+      <table class="datatables-users table border-top">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Roles</th>
+            <th>Phone</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="4" class="text-center py-5 text-body-secondary">Loading users…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal fade" id="accessRoleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-simple modal-dialog-centered modal-add-new-role">
+      <div class="modal-content">
+        <div class="modal-body">
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="text-center mb-6">
+            <h4 class="role-title mb-2" id="accessRoleModalTitle">Add New Role</h4>
+            <p class="text-body-secondary mb-0">Set role details and assign Access permissions.</p>
+          </div>
+
+          <div id="access-role-form-alert" class="mb-4"></div>
+
+          <form id="accessRoleForm" class="row g-4" action="/admin/access/roles" method="POST" data-no-sdspa data-rn-ajax onsubmit="return false;" novalidate>
+            <input type="hidden" id="access-role-id" name="id" value="" />
+
+            <div class="col-md-6 form-control-validation">
+              <label class="form-label" for="access-role-name">Role Name</label>
+              <input type="text" id="access-role-name" name="name" class="form-control" placeholder="staff, admin, manager" />
+              <small class="text-body-secondary">Role names are lowercase and hyphenated automatically.</small>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label" for="access-role-guard">Guard</label>
+              <input type="text" id="access-role-guard" name="guard" class="form-control" value="web" />
+            </div>
+
+            <div class="col-md-3 d-flex align-items-end">
+              <label class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="access-role-system" name="system" value="1" />
+                <span class="form-check-label">System role</span>
+              </label>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label" for="access-role-description">Description</label>
+              <textarea id="access-role-description" name="description" rows="2" class="form-control" placeholder="What should this role do?"></textarea>
+            </div>
+
+            <div class="col-12">
+              <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2 mb-3">
+                <div>
+                  <h5 class="mb-1">Role Permissions</h5>
+                  <p class="text-body-secondary mb-0">Select the permissions this role should receive.</p>
+                </div>
+                <label class="form-check m-0">
+                  <input class="form-check-input" type="checkbox" id="access-role-select-all" />
+                  <span class="form-check-label">Select all</span>
+                </label>
+              </div>
+              <div id="access-role-permission-list" class="border rounded p-4" style="max-height: 420px; overflow:auto;">
+                <div class="text-center py-5 text-body-secondary">Loading permissions…</div>
+              </div>
+            </div>
+
+            <div class="col-12 text-center mt-4">
+              <button type="button" id="btn-save-role" class="btn btn-primary me-sm-4 me-1">Save Role</button>
+              <button type="reset" class="btn btn-label-secondary" data-bs-dismiss="modal" aria-label="Close">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
+
+@section('vendorscript')
+<script src="{{asset('vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/@form-validation/popular.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/@form-validation/bootstrap5.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/@form-validation/auto-focus.js')}}" data-rn-page-script></script>
+@endsection
+
+@section('pagescript')
+<script src="{{asset('js/app-access-roles.js')}}?v=rawnode-access-roles-1" data-rn-page-script></script>
+@endsection

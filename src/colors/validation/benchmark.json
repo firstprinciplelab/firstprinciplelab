@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 2,
+  "package": "rawnode-colors",
+  "packageVersion": "1.1.0",
+  "environment": {
+    "timestamp": "2026-07-10T10:46:51.269Z",
+    "node": "v22.16.0",
+    "v8": "12.4.254.21-node.26",
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "unknown",
+    "logicalCpus": 56,
+    "totalMemoryBytes": 4294967296
+  },
+  "methodology": {
+    "iterations": 50000,
+    "rounds": 5,
+    "warmupIterations": 10000,
+    "statistic": "median wall-clock duration across rounds",
+    "sink": 324220000,
+    "note": "Directional local microbenchmark. Compare results only on the same machine, Node version, power profile, and workload."
+  },
+  "memory": {
+    "rss": 180047872,
+    "heapTotal": 29081600,
+    "heapUsed": 18284856,
+    "external": 3918319,
+    "arrayBuffers": 434861
+  },
+  "results": [
+    {
+      "label": "raw-string-loop-baseline",
+      "iterations": 50000,
+      "rounds": 5,
+      "warmupIterations": 10000,
+      "samplesMs": [
+        1.764,
+        0.816,
+        0.727,
+        0.765,
+        0.784
+      ],
+      "minMs": 0.727,
+      "medianMs": 0.784,
+      "p95Ms": 1.764,
+      "maxMs": 1.764,
+      "operationsPerSecond": 63815395,
+      "nanosecondsPerOperation": 16,
+      "relativeToRawLoop": 1
+    },
+    {
+      "label": "cached-style-level-0",
+      "iterations": 50000,
+      "rounds": 5,
+      "warmupIterations": 10000,
+      "samplesMs": [
+        23.38,
+        16,
+        16.928,
+        14.179,
+        14.203
+      ],
+      "minMs": 14.179,
+      "medianMs": 16,
+      "p95Ms": 23.38,
+      "maxMs": 23.38,
+      "operationsPerSecond": 3124959,
+      "nanosecondsPerOperation": 320,
+      "relativeToRawLoop": 0.049
+    },
+    {
+      "label": "cached-style-level-1",
+      "iterations": 50000,
+      "rounds": 5,
+      "warmupIterations": 10000,
+      "samplesMs": [
+        182.723,
+        178.151,
+        180.859,
+        179.651,
+        201.351
+      ],
+      "minMs": 178.151,
+      "medianMs": 180.859,
+      "p95Ms": 201.351,
+      "maxMs": 201.351,
+      "operationsPerSecond": 276459,
+      "nanosecondsPerOperation": 3617,
+      "relativeToRawLoop": 0.0043
+    },
+    {
+      "label": "cached-style-level-3",
+      "iterations": 50000,
+      "rounds": 5,
+      "warmupIterations": 10000,
+      "samplesMs": [
+        101.722,
+        104.763,
+        108.611,
+        102.944,
+        93.756
+      ],
+      "minMs": 93.756,
+      "medianMs": 102.944,
+      "p95Ms": 108.611,
+      "maxMs": 108.611,
+      "operationsPerSecond": 485703,
+      "nanosecondsPerOperation": 2059,
+      "relativeToRawLoop": 0.0076
+    },
+    {
+      "label": "compiled-style-level-1",
+      "iterations": 50000,
+      "rounds": 5,
+      "warmupIterations": 10000,
+      "samplesMs": [
+        5.831,
+        4.982,
+        4.835,
+        4.742,
+        4.662
+      ],
+      "minMs": 4.662,
+      "medianMs": 4.835,
+      "p95Ms": 5.831,
+      "maxMs": 5.831,
+      "operationsPerSecond": 10341056,
+      "nanosecondsPerOperation": 97,
+      "relativeToRawLoop": 0.162
+    },
+    {
+      "label": "compiled-style-level-3",
+      "iterations": 50000,
+      "rounds": 5,
+      "warmupIterations": 10000,
+      "samplesMs": [
+        4.931,
+        4.679,
+        4.716,
+        4.604,
+        4.733
+      ],
+      "minMs": 4.604,
+      "medianMs": 4.716,
+      "p95Ms": 4.931,
+      "maxMs": 4.931,
+      "operationsPerSecond": 10603181,
+      "nanosecondsPerOperation": 94,
+      "relativeToRawLoop": 0.1662
+    },
+    {
+      "label": "interned-chain-resolution-level-1",
+      "iterations": 50000,
+      "rounds": 5,
+      "warmupIterations": 10000,
+      "samplesMs": [
+        161.78,
+        158.264,
+        156.267,
+        164.539,
+        159.033
+      ],
+      "minMs": 156.267,
+      "medianMs": 159.033,
+      "p95Ms": 164.539,
+      "maxMs": 164.539,
+      "operationsPerSecond": 314400,
+      "nanosecondsPerOperation": 3181,
+      "relativeToRawLoop": 0.0049
+    },
+    {
+      "label": "formatter-nested-level-1",
+      "iterations": 50000,
+      "rounds": 5,
+      "warmupIterations": 10000,
+      "samplesMs": [
+        5068.167,
+        4013.538,
+        3640.482,
+        3716.178,
+        3690.73
+      ],
+      "minMs": 3640.482,
+      "medianMs": 3716.178,
+      "p95Ms": 5068.167,
+      "maxMs": 5068.167,
+      "operationsPerSecond": 13455,
+      "nanosecondsPerOperation": 74324,
+      "relativeToRawLoop": 0.0002
+    },
+    {
+      "label": "structured-ansi-render-level-1",
+      "iterations": 50000,
+      "rounds": 5,
+      "warmupIterations": 10000,
+      "samplesMs": [
+        51.673,
+        50.558,
+        51.587,
+        49.33,
+        50.682
+      ],
+      "minMs": 49.33,
+      "medianMs": 50.682,
+      "p95Ms": 51.673,
+      "maxMs": 51.673,
+      "operationsPerSecond": 986540,
+      "nanosecondsPerOperation": 1014,
+      "relativeToRawLoop": 0.0155
+    },
+    {
+      "label": "parse-hex-color",
+      "iterations": 50000,
+      "rounds": 5,
+      "warmupIterations": 10000,
+      "samplesMs": [
+        3.056,
+        2.514,
+        2.511,
+        2.604,
+        2.513
+      ],
+      "minMs": 2.511,
+      "medianMs": 2.514,
+      "p95Ms": 3.056,
+      "maxMs": 3.056,
+      "operationsPerSecond": 19891488,
+      "nanosecondsPerOperation": 50,
+      "relativeToRawLoop": 0.3117
+    },
+    {
+      "label": "visible-length-ascii",
+      "iterations": 50000,
+      "rounds": 5,
+      "warmupIterations": 10000,
+      "samplesMs": [
+        7.31,
+        6.683,
+        7.045,
+        7.188,
+        6.679
+      ],
+      "minMs": 6.679,
+      "medianMs": 7.045,
+      "p95Ms": 7.31,
+      "maxMs": 7.31,
+      "operationsPerSecond": 7096827,
+      "nanosecondsPerOperation": 141,
+      "relativeToRawLoop": 0.1112
+    },
+    {
+      "label": "visible-length-unicode",
+      "iterations": 50000,
+      "rounds": 5,
+      "warmupIterations": 10000,
+      "samplesMs": [
+        545.109,
+        529.862,
+        530.953,
+        514.514,
+        588.512
+      ],
+      "minMs": 514.514,
+      "medianMs": 530.953,
+      "p95Ms": 588.512,
+      "maxMs": 588.512,
+      "operationsPerSecond": 94170,
+      "nanosecondsPerOperation": 10619,
+      "relativeToRawLoop": 0.0015
+    }
+  ]
+}

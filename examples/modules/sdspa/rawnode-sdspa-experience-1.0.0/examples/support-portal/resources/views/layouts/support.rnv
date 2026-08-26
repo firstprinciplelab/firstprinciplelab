@@ -1,0 +1,43 @@
+<!doctype html>
+<html
+  lang="{{ locale || 'en' }}"
+  data-rn-sdspa="enabled"
+  data-rn-sdspa-target="#app"
+  data-rn-sdspa-layout-target="#rn-support-layout">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ title || appName || 'Support' }}</title>
+  @importmap
+  @yield('head')
+</head>
+<body>
+  <div
+    id="rn-sdspa-progress"
+    data-rn-sdspa-progress
+    role="progressbar"
+    aria-hidden="true"></div>
+
+  <div
+    id="rn-support-layout"
+    data-rn-layout="layouts.support"
+    data-rn-layout-version="{{ appLayoutVersion || '1' }}"
+    data-rn-layout-key="rawnode.support:v1"
+    data-rn-build="{{ appBuildId || 'support-development' }}"
+    data-rn-sdspa-shell>
+    <header>
+      <strong>{{ appName || 'RawNode Support' }}</strong>
+      <nav aria-label="Support navigation">
+        @foreach((appMenu || menu || navigation || []) as item)
+          <a href="{{ item.href }}">{{ item.label }}</a>
+        @endforeach
+      </nav>
+    </header>
+
+    <main id="app" data-rn-sdspa-target tabindex="-1">
+      @yield('content')
+      {!! slot || $slot || '' !!}
+    </main>
+  </div>
+</body>
+</html>

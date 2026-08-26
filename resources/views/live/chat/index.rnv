@@ -1,0 +1,105 @@
+@extends('layouts.live.app')
+
+@section('pagestyle')
+  <link rel="stylesheet" href="{{ asset('css/live-chat.css') }}" data-rn-head />
+@endsection
+
+@section('content')
+  <div
+    class="rn-live-chat-shell"
+    data-live-chat-app
+    data-room="{{ chatRoom }}"
+    data-max-message-length="{{ maxMessageLength }}"
+    data-default-name="{{ defaultName || '' }}"
+  >
+    <div class="rn-live-chat-shell__topbar">
+      <div>
+        <span class="rn-live-chat-shell__kicker">Example application</span>
+        <h1>{{ title || 'RawNode Live Chat' }}</h1>
+        <p>
+          Server-authoritative Live components, room broadcasts, typing signals,
+          cross-tab synchronization, and durable RawMongo history.
+        </p>
+      </div>
+
+      <div class="rn-chat-presence-card" aria-live="polite">
+        <span class="rn-chat-status" data-chat-connection data-state="connecting">
+          <span class="rn-chat-status__dot" aria-hidden="true"></span>
+          Connecting
+        </span>
+        <span class="rn-chat-online"><strong data-chat-online-count>1</strong> online</span>
+      </div>
+    </div>
+
+    <div class="rn-live-chat-grid">
+      <div class="rn-live-chat-grid__room">
+        @live('chat.room', {
+          room: chatRoom,
+          title: title || 'RawNode Live Chat',
+          limit: pageSize
+        }, {
+          room: chatRoom
+        })
+      </div>
+
+      <aside class="rn-chat-composer-card" aria-labelledby="rn-chat-compose-title">
+        <div class="rn-chat-composer-card__header">
+          <div>
+            <span class="rn-chat-composer-card__eyebrow">Compose</span>
+            <h2 id="rn-chat-compose-title">Send a message</h2>
+          </div>
+          <span class="rn-chat-room-label">{{ chatRoom }}</span>
+        </div>
+
+        <form data-chat-form novalidate>
+          <div class="rn-chat-field">
+            <label for="rn-chat-name">Display name</label>
+            <input
+              id="rn-chat-name"
+              type="text"
+              data-chat-name
+              value="{{ defaultName || '' }}"
+              minlength="2"
+              maxlength="{{ maxDisplayNameLength }}"
+              autocomplete="nickname"
+              placeholder="Your name"
+              required
+            />
+          </div>
+
+          <div class="rn-chat-field">
+            <label for="rn-chat-draft">Message</label>
+            <textarea
+              id="rn-chat-draft"
+              data-chat-draft
+              rows="6"
+              maxlength="{{ maxMessageLength }}"
+              placeholder="Write something thoughtful…"
+              required
+            ></textarea>
+            <div class="rn-chat-field__meta">
+              <span data-chat-typing aria-live="polite"></span>
+              <span><strong data-chat-character-count>0</strong>/{{ maxMessageLength }}</span>
+            </div>
+          </div>
+
+          <div class="rn-chat-form-error" data-chat-form-error role="alert" hidden></div>
+
+          <button type="submit" class="rn-chat-send" data-chat-send>
+            <span data-chat-send-label>Send message</span>
+            <span class="rn-chat-send__spinner" data-chat-send-spinner hidden aria-hidden="true"></span>
+          </button>
+
+          <p class="rn-chat-composer-card__hint">
+            Press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> to send.
+            Your display name is stored only in this browser.
+          </p>
+        </form>
+      </aside>
+    </div>
+  </div>
+@endsection
+
+@section('pagescript')
+  <script type="module" src="{{ asset('js/live-chat.js') }}"></script>
+@endsection

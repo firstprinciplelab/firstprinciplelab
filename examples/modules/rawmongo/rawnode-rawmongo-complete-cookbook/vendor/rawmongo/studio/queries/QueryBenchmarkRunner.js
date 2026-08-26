@@ -1,0 +1,4 @@
+'use strict';
+import { performance } from 'node:perf_hooks';
+export class QueryBenchmarkRunner { async run(query, options = {}) { if (typeof query !== 'function') throw new TypeError('Query benchmark requires a function.'); const iterations = Math.max(1, Math.min(Number(options.iterations || 10), 100000)); const samples = []; for (let i = 0; i < iterations; i++) { const start = performance.now(); await query(i); samples.push(performance.now() - start); await new Promise((resolve) => setImmediate(resolve)); } samples.sort((a,b) => a-b); const percentile = (p) => samples[Math.min(samples.length - 1, Math.floor((samples.length - 1) * p))]; return Object.freeze({ ok: true, iterations, min: samples[0], max: samples.at(-1), mean: samples.reduce((a,b)=>a+b,0)/samples.length, p50: percentile(.5), p95: percentile(.95), p99: percentile(.99) }); } }
+export default QueryBenchmarkRunner;

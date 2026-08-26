@@ -1,0 +1,129 @@
+{
+  "name": "rawnode-fs",
+  "version": "3.0.1",
+  "description": "RawNode FS \u2014 zero-dependency, stream-first, multi-cloud storage execution platform",
+  "keywords": [
+    "rawnode",
+    "filesystem",
+    "storage",
+    "object-storage",
+    "streaming",
+    "zero-dependency",
+    "s3",
+    "gcs",
+    "azure",
+    "webdav"
+  ],
+  "homepage": "https://rawnode.org",
+  "license": "MIT",
+  "author": "RawNode",
+  "type": "module",
+  "main": "./src/fs/index.js",
+  "module": "./src/fs/index.js",
+  "types": "./types/index.d.ts",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "bin": {
+    "rnfs": "./bin/rnfs.js",
+    "rawnode-fs": "./bin/rnfs.js"
+  },
+  "imports": {
+    "#fs": "./src/fs/index.js",
+    "#fs/*": "./src/fs/*",
+    "#providers/*": "./src/foundation/providers/*",
+    "#support/*": "./src/support/*",
+    "#fs/drivers/HttpReadOnlyDriver.js": "./src/fs/drivers/HttpReadonlyDriver.js",
+    "#fs/drivers/HttpReadonlyDriver.js": "./src/fs/drivers/HttpReadonlyDriver.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./src/fs/index.js"
+    },
+    "./provider": {
+      "types": "./types/provider.d.ts",
+      "import": "./src/fs/RNFSServiceProvider.js"
+    },
+    "./drivers": {
+      "types": "./types/drivers.d.ts",
+      "import": "./src/fs/drivers/index.js"
+    },
+    "./contracts": {
+      "types": "./types/contracts.d.ts",
+      "import": "./src/fs/contracts/index.js"
+    },
+    "./operation": {
+      "types": "./types/operation.d.ts",
+      "import": "./src/fs/operation/index.js"
+    },
+    "./metadata": {
+      "types": "./types/metadata.d.ts",
+      "import": "./src/fs/metadata/index.js"
+    },
+    "./security": {
+      "types": "./types/security.d.ts",
+      "import": "./src/fs/security/index.js"
+    },
+    "./observability": {
+      "types": "./types/observability.d.ts",
+      "import": "./src/fs/observability/index.js"
+    },
+    "./consistency": {
+      "types": "./types/metadata.d.ts",
+      "import": "./src/fs/consistency/index.js"
+    },
+    "./http": {
+      "import": "./src/fs/http/index.js"
+    },
+    "./testing": {
+      "types": "./types/testing.d.ts",
+      "import": "./src/fs/testing/index.js"
+    },
+    "./config": {
+      "types": "./types/config.d.ts",
+      "import": "./config/filesystem.js"
+    },
+    "./drivers/HttpReadOnlyDriver.js": {
+      "types": "./types/drivers.d.ts",
+      "import": "./src/fs/drivers/HttpReadonlyDriver.js"
+    },
+    "./drivers/HttpReadonlyDriver.js": {
+      "types": "./types/drivers.d.ts",
+      "import": "./src/fs/drivers/HttpReadonlyDriver.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "config",
+    "contracts",
+    "database/migrations",
+    "docs",
+    "src/fs",
+    "src/foundation/providers/RNFSServiceProvider.js",
+    "src/foundation/providers/FileSystemServiceProvider.js",
+    "types",
+    "README.md",
+    "CHANGELOG.md",
+    "UPGRADE.md",
+    "COMPATIBILITY.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node tools/run-tests.mjs",
+    "test:compat": "node tools/check-compatibility.mjs",
+    "test:security": "node --test tests/security-hardening.test.js tests/http-client.test.js tests/fuzz.test.js",
+    "test:conformance": "node --test tests/driver-conformance.test.js",
+    "check": "node tools/check-portable-paths.mjs && node tools/check-source.mjs && node tools/check-exports.mjs && node tools/check-zero-deps.mjs && node tools/check-compatibility.mjs",
+    "check:types": "node tools/check-types.mjs",
+    "doctor": "node ./bin/rnfs.js doctor --json --compact",
+    "bench": "node benchmarks/run.mjs",
+    "manifest": "node tools/build-manifest.mjs",
+    "prepack": "npm run check && npm test && npm run check:types && npm run manifest"
+  },
+  "dependencies": {},
+  "optionalDependencies": {},
+  "peerDependencies": {}
+}

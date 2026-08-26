@@ -1,0 +1,571 @@
+@extends('layouts.app')
+
+@section('title')
+{{ course.title }}
+@endsection
+
+@section('description')
+{{ course.summary }}
+@endsection
+
+@section('vendorstyle')
+@if(course.preview_video_url)
+<link
+  rel="stylesheet"
+  href="{{asset('vendor/libs/plyr/plyr.css')}}"
+  data-rn-head
+  data-rn-page-style />
+@endif
+@endsection
+
+@section('pagestyle')
+<link
+  rel="stylesheet"
+  href="{{asset('css/learn-course-details.css')}}?v={{ learnAssetVersion ?? '3' }}"
+  data-rn-head
+  data-rn-page-style />
+@endsection
+
+@section('content')
+<div
+  id="learn-course-detail-page"
+  class="learn-course-detail app-academy"
+  data-course-id="{{ course.id }}"
+  data-course-slug="{{ course.slug }}"
+  data-authenticated="{{ permissions?.authenticated ? 'true' : 'false' }}"
+  data-enrolled="{{ course.enrolled ? 'true' : 'false' }}"
+  data-bookmarked="{{ course.bookmarked ? 'true' : 'false' }}"
+  data-course-url="{{ learnCourseApiUrl ?? '/learn/api/courses/:slug' }}"
+  data-enroll-url="{{ learnEnrollUrl ?? '/learn/api/courses/:id/enroll' }}"
+  data-bookmark-url="{{ learnBookmarkUrl ?? '/learn/api/courses/:id/bookmark' }}"
+  data-restart-url="{{ learnRestartUrl ?? '/learn/api/courses/:id/restart' }}"
+  data-lesson-progress-url="{{ learnLessonProgressUrl ?? '/learn/api/courses/:id/lessons/:lessonId/progress' }}"
+  data-login-url="{{ learnLoginUrl ?? '/auth-login-cover' }}"
+  data-rn-page-module="learn-course-detail"
+>
+  <div id="learn-course-detail-alert" class="mb-5" aria-live="polite"></div>
+
+  <nav aria-label="Breadcrumb" class="mb-5">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="/learn/courses">Courses</a></li>
+      <li class="breadcrumb-item">
+        <a href="/learn/courses?category={{ course.category }}">{{ course.category_label }}</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">{{ course.title }}</li>
+    </ol>
+  </nav>
+
+  <section class="card border-0 learn-course-hero overflow-hidden mb-6" aria-labelledby="learn-course-title">
+    <div class="learn-course-hero-glow" aria-hidden="true"></div>
+    <div class="card-body position-relative p-6 p-lg-8">
+      <div class="row align-items-center g-6">
+        <div class="col-xl-8">
+          <div class="d-flex flex-wrap gap-2 mb-4">
+            <span class="badge bg-label-{{ course.tone }}">{{ course.category_label }}</span>
+            <span class="badge bg-label-secondary">{{ course.level_label }}</span>
+            <span class="badge bg-label-info">{{ course.format_label }}</span>
+            <span class="badge bg-dark-subtle text-heading">RawNode {{ course.rawnode_version }}</span>
+            @if(course.featured)
+              <span class="badge bg-success">
+                <i class="icon-base ti tabler-sparkles me-1"></i>Featured
+              </span>
+            @endif
+          </div>
+
+          <h1 id="learn-course-title" class="display-5 mb-4">{{ course.title }}</h1>
+          <p class="lead text-body-secondary mb-5">{{ course.summary }}</p>
+
+          <div class="d-flex flex-wrap gap-4 text-body-secondary mb-5">
+            <span><i class="icon-base ti tabler-clock me-1"></i>{{ courseSummary?.duration_display ?? course.duration_display }}</span>
+            <span><i class="icon-base ti tabler-list-check me-1"></i>{{ courseSummary?.lessons ?? course.lesson_count }} lessons</span>
+            <span><i class="icon-base ti tabler-folders me-1"></i>{{ courseSummary?.sections ?? course.module_count }} modules</span>
+            <span><i class="icon-base ti tabler-users me-1"></i>{{ course.enrollment_count_display }} learners</span>
+            <span>
+              <i class="icon-base ti tabler-star-filled text-warning me-1"></i>
+              {{ course.rating_average }}
+              <span>({{ course.rating_count_display }})</span>
+            </span>
+          </div>
+
+          <div class="d-flex align-items-center gap-3">
+            <div class="avatar avatar-lg">
+              @if(course.instructor?.avatar_url)
+                <img
+                  src="{{ course.instructor.avatar_url }}"
+                  alt="{{ course.instructor.name }}"
+                  class="rounded-circle"
+                  loading="lazy"
+                  decoding="async" />
+              @else
+                <span class="avatar-initial rounded-circle bg-label-success">
+                  <i class="icon-base ti tabler-brand-nodejs"></i>
+                </span>
+              @endif
+            </div>
+            <div>
+              <div class="fw-semibold text-heading">{{ course.instructor?.name ?? 'RawNode Core Team' }}</div>
+              <small class="text-body-secondary">{{ course.instructor?.title ?? 'Framework Maintainers' }}</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-4">
+          <div class="learn-course-hero-mark bg-label-{{ course.tone }}">
+            <i class="icon-base ti {{ course.icon }}"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="row g-6">
+    <div class="col-xl-8">
+      <section class="card mb-6 overflow-hidden">
+        <div class="learn-course-media p-2">
+          @if(course.preview_video_url)
+            <video
+              id="learn-course-preview-player"
+              class="w-100"
+              poster="{{ course.preview_poster_url }}"
+              playsinline
+              controls
+              preload="metadata"
+            >
+              <source src="{{ course.preview_video_url }}" type="video/mp4" />
+              Your browser does not support HTML video.
+            </video>
+          @elseif(course.preview_poster_url)
+            <img
+              src="{{ course.preview_poster_url }}"
+              alt="Preview for {{ course.title }}"
+              class="learn-course-preview-image w-100"
+              loading="eager"
+              decoding="async" />
+          @else
+            <div class="learn-course-preview-placeholder">
+              <span class="learn-course-preview-icon bg-label-{{ course.tone }}">
+                <i class="icon-base ti {{ course.icon }}"></i>
+              </span>
+              <span class="badge bg-label-success mb-3">RawNode Learn</span>
+              <h2 class="h3 mb-3">{{ course.short_title }}</h2>
+              <p class="text-body-secondary mb-0">{{ course.summary }}</p>
+            </div>
+          @endif
+        </div>
+      </section>
+
+      @if(course.enrolled)
+        <section class="card mb-6 learn-course-progress-card" aria-labelledby="course-progress-heading">
+          <div class="card-body">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+              <div>
+                <h2 id="course-progress-heading" class="h5 mb-1">
+                  {{ course.enrollment_status === 'completed' ? 'Course completed' : 'Your course progress' }}
+                </h2>
+                <p class="text-body-secondary mb-0">
+                  <span data-course-completed-lessons>{{ course.completed_lessons }}</span>
+                  of
+                  <span data-course-total-lessons>{{ course.total_lessons }}</span>
+                  lessons completed
+                </p>
+              </div>
+              <strong class="h4 mb-0 text-success" data-course-progress-label>{{ course.progress_percent }}%</strong>
+            </div>
+            <div class="progress" style="height: .7rem">
+              <div
+                class="progress-bar"
+                data-course-progress-bar
+                role="progressbar"
+                style="width: {{ course.progress_percent }}%"
+                aria-valuenow="{{ course.progress_percent }}"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              ></div>
+            </div>
+          </div>
+        </section>
+      @endif
+
+      <section class="card mb-6">
+        <div class="card-body p-6">
+          <h2 class="h4 mb-4">About this course</h2>
+
+          @if(course.description_paragraphs && course.description_paragraphs.length)
+            @foreach(course.description_paragraphs as paragraph)
+              <p class="text-body-secondary">{{ paragraph }}</p>
+            @endforeach
+          @else
+            <p class="text-body-secondary">{{ course.summary }}</p>
+          @endif
+
+          <hr class="my-6" />
+
+          <h2 class="h5 mb-4">By the numbers</h2>
+          <div class="row g-4">
+            <div class="col-sm-6">
+              <ul class="list-unstyled d-grid gap-3 mb-0">
+                <li><i class="icon-base ti tabler-signal-3g me-2 text-success"></i>Level: {{ course.level_label }}</li>
+                <li><i class="icon-base ti tabler-users me-2 text-success"></i>Learners: {{ course.enrollment_count_display }}</li>
+                <li><i class="icon-base ti tabler-world me-2 text-success"></i>Language: {{ course.language }}</li>
+                <li><i class="icon-base ti tabler-subtitles me-2 text-success"></i>Captions: {{ course.captions ? 'Available' : 'Not currently available' }}</li>
+              </ul>
+            </div>
+            <div class="col-sm-6">
+              <ul class="list-unstyled d-grid gap-3 mb-0">
+                <li><i class="icon-base ti tabler-list-details me-2 text-success"></i>Lessons: {{ courseSummary?.lessons ?? course.lesson_count }}</li>
+                <li><i class="icon-base ti tabler-folders me-2 text-success"></i>Modules: {{ courseSummary?.sections ?? course.module_count }}</li>
+                <li><i class="icon-base ti tabler-clock-hour-4 me-2 text-success"></i>Duration: {{ courseSummary?.duration_display ?? course.duration_display }}</li>
+                <li><i class="icon-base ti tabler-certificate me-2 text-success"></i>Certificate: {{ course.certificate ? 'Included' : 'Not included' }}</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card mb-6" aria-labelledby="learn-outcomes-heading">
+        <div class="card-header">
+          <h2 id="learn-outcomes-heading" class="h5 mb-0">What you will learn</h2>
+        </div>
+        <div class="card-body">
+          @if(course.outcomes && course.outcomes.length)
+            <div class="row g-4">
+              @foreach(course.outcomes as outcome)
+                <div class="col-md-6">
+                  <div class="d-flex align-items-start gap-3">
+                    <i class="icon-base ti tabler-circle-check-filled text-success mt-1"></i>
+                    <span>{{ outcome }}</span>
+                  </div>
+                </div>
+              @endforeach
+            </div>
+          @else
+            <p class="text-body-secondary mb-0">Learning outcomes will be published with the complete curriculum.</p>
+          @endif
+        </div>
+      </section>
+
+      <section class="row g-6 mb-6">
+        <div class="col-md-6">
+          <div class="card h-100">
+            <div class="card-header"><h2 class="h5 mb-0">Who this course is for</h2></div>
+            <div class="card-body">
+              @if(course.audience && course.audience.length)
+                <ul class="list-unstyled d-grid gap-3 mb-0">
+                  @foreach(course.audience as audience)
+                    <li class="d-flex align-items-start gap-2">
+                      <i class="icon-base ti tabler-user-check text-success mt-1"></i>
+                      <span>{{ audience }}</span>
+                    </li>
+                  @endforeach
+                </ul>
+              @else
+                <p class="text-body-secondary mb-0">RawNode developers working at the {{ course.level_label }} level.</p>
+              @endif
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card h-100">
+            <div class="card-header"><h2 class="h5 mb-0">Prerequisites</h2></div>
+            <div class="card-body">
+              @if(course.prerequisites && course.prerequisites.length)
+                <ul class="list-unstyled d-grid gap-3 mb-0">
+                  @foreach(course.prerequisites as prerequisite)
+                    <li class="d-flex align-items-start gap-2">
+                      <i class="icon-base ti tabler-point-filled text-success mt-1"></i>
+                      <span>{{ prerequisite }}</span>
+                    </li>
+                  @endforeach
+                </ul>
+              @else
+                <p class="text-body-secondary mb-0">No special prerequisites.</p>
+              @endif
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card mb-6">
+        <div class="card-header"><h2 class="h5 mb-0">Instructor</h2></div>
+        <div class="card-body">
+          <div class="d-flex align-items-start gap-4">
+            <div class="avatar avatar-xl">
+              @if(course.instructor?.avatar_url)
+                <img
+                  src="{{ course.instructor.avatar_url }}"
+                  alt="{{ course.instructor.name }}"
+                  class="rounded-circle"
+                  loading="lazy"
+                  decoding="async" />
+              @else
+                <span class="avatar-initial rounded-circle bg-label-success">
+                  <i class="icon-base ti tabler-brand-nodejs icon-lg"></i>
+                </span>
+              @endif
+            </div>
+            <div>
+              <h3 class="h5 mb-1">{{ course.instructor?.name ?? 'RawNode Core Team' }}</h3>
+              <p class="text-body-secondary mb-2">{{ course.instructor?.title ?? 'Framework Maintainers' }}</p>
+              @if(course.instructor?.bio)
+                <p class="mb-0">{{ course.instructor.bio }}</p>
+              @else
+                <p class="mb-0">Official RawNode maintainers and subject-matter experts responsible for the framework architecture and course material.</p>
+              @endif
+            </div>
+          </div>
+        </div>
+      </section>
+
+      @if(relatedCourses && relatedCourses.length)
+        <section aria-labelledby="related-courses-heading">
+          <div class="d-flex align-items-center justify-content-between gap-3 mb-4">
+            <div>
+              <h2 id="related-courses-heading" class="h4 mb-1">Continue your learning path</h2>
+              <p class="text-body-secondary mb-0">Related courses from the same RawNode domain.</p>
+            </div>
+            <a href="/learn/courses?category={{ course.category }}" class="btn btn-sm btn-label-secondary">View all</a>
+          </div>
+
+          <div class="row g-4">
+            @foreach(relatedCourses as related)
+              <div class="col-md-6 col-lg-4">
+                <a href="{{ related.detail_url }}" class="card h-100 text-decoration-none learn-related-course">
+                  <div class="card-body">
+                    <span class="learn-related-icon bg-label-{{ related.tone }} mb-4">
+                      <i class="icon-base ti {{ related.icon }}"></i>
+                    </span>
+                    <span class="badge bg-label-{{ related.tone }} mb-3">{{ related.category_label }}</span>
+                    <h3 class="h5 text-heading">{{ related.title }}</h3>
+                    <p class="text-body-secondary">{{ related.summary }}</p>
+                    <div class="d-flex flex-wrap gap-3 small text-body-secondary">
+                      <span><i class="icon-base ti tabler-clock me-1"></i>{{ related.duration_display }}</span>
+                      <span><i class="icon-base ti tabler-list-check me-1"></i>{{ related.lesson_count }} lessons</span>
+                    </div>
+                  </div>
+                </a>
+              </div>
+            @endforeach
+          </div>
+        </section>
+      @endif
+    </div>
+
+    <aside class="col-xl-4">
+      <div class="learn-course-sticky">
+        <section class="card mb-6 learn-course-action-card">
+          <div class="card-body p-5">
+            <div class="d-flex align-items-center justify-content-between gap-3 mb-4">
+              <div>
+                <small class="text-body-secondary d-block">Course access</small>
+                <strong class="h4 mb-0 {{ course.free ? 'text-success' : '' }}">
+                  {{ course.free ? 'Free' : 'Premium' }}
+                </strong>
+              </div>
+              @if(course.certificate)
+                <span class="badge bg-label-success">
+                  <i class="icon-base ti tabler-certificate me-1"></i>Certificate
+                </span>
+              @endif
+            </div>
+
+            @if(course.enrolled)
+              <div class="mb-4">
+                <div class="d-flex align-items-center justify-content-between small mb-2">
+                  <span>{{ course.enrollment_status === 'completed' ? 'Completed' : 'Your progress' }}</span>
+                  <strong data-course-progress-label>{{ course.progress_percent }}%</strong>
+                </div>
+                <div class="progress" style="height: .6rem">
+                  <div
+                    class="progress-bar"
+                    data-course-progress-bar
+                    role="progressbar"
+                    style="width: {{ course.progress_percent }}%"
+                    aria-valuenow="{{ course.progress_percent }}"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                  ></div>
+                </div>
+              </div>
+            @endif
+
+            @if(!permissions?.authenticated)
+              <a
+                href="{{ learnLoginUrl ?? '/auth-login-cover' }}?intended=/learn/courses/{{ course.slug }}"
+                class="btn btn-primary btn-lg w-100 mb-3"
+              >
+                Sign in to start
+                <i class="icon-base ti tabler-login ms-2"></i>
+              </a>
+            @elseif(!course.enrolled)
+              <button
+                type="button"
+                class="btn btn-primary btn-lg w-100 mb-3"
+                data-course-action="enroll"
+              >
+                Start course
+                <i class="icon-base ti tabler-player-play ms-2"></i>
+              </button>
+            @elseif(course.enrollment_status === 'completed')
+              <a href="#course-curriculum" class="btn btn-primary btn-lg w-100 mb-3">
+                Review curriculum
+                <i class="icon-base ti tabler-book ms-2"></i>
+              </a>
+              <button
+                type="button"
+                class="btn btn-label-warning w-100 mb-3"
+                data-course-action="restart"
+              >
+                Restart course
+                <i class="icon-base ti tabler-refresh ms-2"></i>
+              </button>
+            @else
+              <a href="#course-curriculum" class="btn btn-primary btn-lg w-100 mb-3">
+                Continue course
+                <i class="icon-base ti tabler-arrow-down ms-2"></i>
+              </a>
+            @endif
+
+            <div class="d-grid grid-template-columns-2 gap-3">
+              <button
+                type="button"
+                class="btn btn-label-secondary"
+                data-course-action="bookmark"
+                aria-pressed="{{ course.bookmarked ? 'true' : 'false' }}"
+              >
+                <i class="icon-base ti {{ course.bookmarked ? 'tabler-bookmark-filled' : 'tabler-bookmark' }} me-1" data-bookmark-icon></i>
+                <span data-bookmark-label>{{ course.bookmarked ? 'Saved' : 'Save' }}</span>
+              </button>
+              <button type="button" class="btn btn-label-secondary" data-course-action="share">
+                <i class="icon-base ti tabler-share me-1"></i>Share
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="course-curriculum" class="card" aria-labelledby="course-curriculum-heading">
+          <div class="card-header">
+            <div class="d-flex align-items-start justify-content-between gap-3">
+              <div>
+                <h2 id="course-curriculum-heading" class="h5 mb-1">Course curriculum</h2>
+                <p class="text-body-secondary mb-0">
+                  <span data-course-completed-lessons>{{ course.completed_lessons }}</span>
+                  / <span data-course-total-lessons>{{ course.total_lessons }}</span>
+                  lessons · {{ courseSummary?.duration_display ?? course.duration_display }}
+                </p>
+              </div>
+              <span class="badge bg-label-success">v{{ course.curriculum_version }}</span>
+            </div>
+          </div>
+
+          <div class="card-body p-0">
+            @if(sections && sections.length)
+              <div class="accordion accordion-flush learn-course-curriculum" id="learn-course-curriculum-accordion">
+                @foreach(sections as section)
+                  <div class="accordion-item" data-course-section="{{ section.id }}">
+                    <h3 class="accordion-header" id="course-section-heading-{{ section.id }}">
+                      <button
+                        type="button"
+                        class="accordion-button collapsed"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#course-section-{{ section.id }}"
+                        aria-expanded="false"
+                        aria-controls="course-section-{{ section.id }}"
+                      >
+                        <span class="d-flex flex-column min-w-0">
+                          <span class="h6 mb-1 text-truncate">{{ section.title }}</span>
+                          <small class="text-body-secondary">
+                            <span data-section-completed>{{ section.completed_lessons }}</span>
+                            / {{ section.lesson_count }} lessons · {{ section.duration_display }}
+                          </small>
+                        </span>
+                      </button>
+                    </h3>
+
+                    <div
+                      id="course-section-{{ section.id }}"
+                      class="accordion-collapse collapse"
+                      aria-labelledby="course-section-heading-{{ section.id }}"
+                    >
+                      <div class="accordion-body p-0">
+                        @if(section.lessons && section.lessons.length)
+                          <ul class="list-unstyled mb-0 learn-lesson-list">
+                            @foreach(section.lessons as lesson)
+                              <li
+                                class="learn-lesson-item {{ lesson.completed ? 'is-complete' : '' }} {{ lesson.locked ? 'is-locked' : '' }}"
+                                data-lesson-id="{{ lesson.id }}"
+                                data-section-id="{{ section.id }}"
+                              >
+                                <div class="d-flex align-items-start gap-3">
+                                  @if(lesson.can_complete)
+                                    <input
+                                      class="form-check-input learn-lesson-check mt-1"
+                                      type="checkbox"
+                                      data-lesson-progress
+                                      data-lesson-id="{{ lesson.id }}"
+                                      {{ lesson.completed ? 'checked' : '' }}
+                                      aria-label="Mark {{ lesson.title }} complete" />
+                                  @else
+                                    <span class="learn-lesson-state mt-1">
+                                      <i class="icon-base ti {{ lesson.locked ? 'tabler-lock' : lesson.icon }}"></i>
+                                    </span>
+                                  @endif
+
+                                  <div class="min-w-0 flex-grow-1">
+                                    <div class="d-flex align-items-start justify-content-between gap-2">
+                                      <span class="fw-medium text-heading learn-lesson-title">{{ lesson.title }}</span>
+                                      @if(lesson.preview)
+                                        <span class="badge bg-label-success">Preview</span>
+                                      @elseif(lesson.locked)
+                                        <span class="badge bg-label-secondary">Enroll</span>
+                                      @endif
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-3 small text-body-secondary mt-1">
+                                      <span><i class="icon-base ti {{ lesson.icon }} me-1"></i>{{ lesson.type_label }}</span>
+                                      <span><i class="icon-base ti tabler-clock me-1"></i>{{ lesson.duration_display }}</span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </li>
+                            @endforeach
+                          </ul>
+                        @else
+                          <div class="p-5 text-body-secondary">Lessons for this module are being prepared.</div>
+                        @endif
+                      </div>
+                    </div>
+                  </div>
+                @endforeach
+              </div>
+            @else
+              <div class="learn-curriculum-empty p-6 text-center">
+                <span class="learn-curriculum-empty-icon">
+                  <i class="icon-base ti tabler-list-details"></i>
+                </span>
+                <h3 class="h6 mt-4">Curriculum publishing is in progress</h3>
+                <p class="text-body-secondary mb-0">The course is available in the catalogue. Structured modules and lessons will appear here as they are published.</p>
+              </div>
+            @endif
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+</div>
+@endsection
+
+@section('vendorscript')
+@if(course.preview_video_url)
+<script
+  src="{{asset('vendor/libs/plyr/plyr.js')}}"
+  data-rn-page-script>
+</script>
+@endif
+@endsection
+
+@section('pagescript')
+<script
+  src="{{asset('js/learn-course-details.js')}}?v={{ learnAssetVersion ?? '3' }}"
+  data-rn-page-script>
+</script>
+@endsection

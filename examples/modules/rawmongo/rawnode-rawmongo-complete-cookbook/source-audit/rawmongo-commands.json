@@ -1,0 +1,225 @@
+[
+  {
+    "name": "mongo:doctor",
+    "signature": "mongo:doctor",
+    "description": "Inspect RawMongo topology, pools, capabilities, sessions, cursors, TLS, metrics, migrations and health.",
+    "boot": "application",
+    "requires": [],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:health",
+    "signature": "mongo:health {--deep} {--timeout-ms=2000}",
+    "description": "Inspect RawMongo liveness, readiness, deep connectivity, topology, and pool saturation.",
+    "boot": "application",
+    "requires": [],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:audit:verify",
+    "signature": "mongo:audit:verify {--stream=} {--limit=} {--strict}",
+    "description": "Verify the cryptographic continuity of a configured tamper-evident RawMongo audit stream.",
+    "boot": "application",
+    "requires": [],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:outbox:status",
+    "signature": "mongo:outbox:status {--database=} {--collection=rawmongo_outbox}",
+    "description": "Inspect bounded transactional-outbox backlog, processing leases, retries, deliveries, and dead letters.",
+    "boot": "application",
+    "requires": [],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:connections",
+    "signature": "mongo:connections",
+    "description": "Inspect application-scoped named RawMongo connections and factories.",
+    "boot": "application",
+    "requires": [],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:metrics",
+    "signature": "mongo:metrics {--prometheus}",
+    "description": "Inspect bounded RawMongo metrics or render Prometheus exposition text.",
+    "boot": "application",
+    "requires": [],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:flight",
+    "signature": "mongo:flight {--limit=100} {--kind=}",
+    "description": "Inspect the bounded, redacted RawMongo operation flight recorder.",
+    "boot": "application",
+    "requires": [],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:traces",
+    "signature": "mongo:traces {--limit=100}",
+    "description": "Inspect bounded RawMongo tracing state and recently completed spans.",
+    "boot": "application",
+    "requires": [],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:resources",
+    "signature": "mongo:resources",
+    "description": "Inspect hierarchical RawMongo byte budgets and unreleased reservations.",
+    "boot": "application",
+    "requires": [],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:descriptors",
+    "signature": "mongo:descriptors",
+    "description": "Inspect the frozen command semantics registry used for routing, retries, sessions, caching and redaction.",
+    "boot": "application",
+    "requires": [],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:types",
+    "signature": "mongo:types {--output=types/rawmongo-models.d.ts} {--models=} {--dry-run} {--force}",
+    "description": "Generate deterministic model-aware TypeScript declarations from compiled RawMongo definitions.",
+    "boot": "application",
+    "requires": [],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "make:migration",
+    "signature": "make:migration {name} {--create=} {--table=} {--collection=} {--schema=} {--retarget-schema} {--path=} {--schemas-path=} {--filename=} {--database=} {--connection=} {--lock-timeout-ms=} {--dry-run} {--diff} {--force}",
+    "description": "Create an immutable, self-contained RawMongo migration.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "make:schema",
+    "signature": "make:schema {name} {--collection=} {--path=} {--connection=} {--database=} {--empty} {--no-timestamps} {--dry-run} {--diff} {--force}",
+    "description": "Create a MongoDB-native desired-state schema definition.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:migrate",
+    "signature": "mongo:migrate {--path=} {--database=} {--connection=} {--dry-run} {--force}",
+    "description": "Run pending RawMongo migrations under a renewable fenced lease.",
+    "boot": "application",
+    "requires": [
+      "mongo"
+    ],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:rollback",
+    "signature": "mongo:rollback {--step=1} {--path=} {--database=} {--connection=} {--force}",
+    "description": "Rollback one or more RawMongo migration batches under a fenced lease.",
+    "boot": "application",
+    "requires": [
+      "mongo"
+    ],
+    "processMode": "finite",
+    "destructive": true
+  },
+  {
+    "name": "mongo:refresh",
+    "signature": "mongo:refresh {--path=} {--database=} {--connection=} {--force}",
+    "description": "Rollback all migrations and run them again.",
+    "boot": "application",
+    "requires": [
+      "mongo"
+    ],
+    "processMode": "finite",
+    "destructive": true
+  },
+  {
+    "name": "mongo:migrate:status",
+    "signature": "mongo:migrate:status {--path=} {--database=} {--connection=}",
+    "description": "Show applied, pending, failed, and checksum-diverged migrations.",
+    "boot": "application",
+    "requires": [
+      "mongo"
+    ],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:migrate:validate",
+    "signature": "mongo:migrate:validate {--path=} {--database=} {--connection=} {--strict}",
+    "description": "Validate applied migration checksums against the current source files.",
+    "boot": "application",
+    "requires": [
+      "mongo"
+    ],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:schema:list",
+    "signature": "mongo:schema:list {--path=} {--recursive} {--no-recursive}",
+    "description": "List trusted application RawMongo schema definitions without connecting to MongoDB.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:schema:validate",
+    "signature": "mongo:schema:validate {schema?} {--path=} {--strict}",
+    "description": "Validate schema modules, collection targets, options, and index identities without connecting to MongoDB.",
+    "boot": "none",
+    "requires": [],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:schema:inspect",
+    "signature": "mongo:schema:inspect {collection?} {--schema=} {--path=} {--database=} {--connection=}",
+    "description": "Inspect a live MongoDB collection, options, validators, and indexes.",
+    "boot": "application",
+    "requires": [
+      "mongo"
+    ],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:schema:plan",
+    "signature": "mongo:schema:plan {collection?} {--schema=} {--path=} {--database=} {--connection=} {--strict}",
+    "description": "Compare a desired-state schema with MongoDB without mutating the database.",
+    "boot": "application",
+    "requires": [
+      "mongo"
+    ],
+    "processMode": "finite",
+    "destructive": false
+  },
+  {
+    "name": "mongo:schema:sync",
+    "signature": "mongo:schema:sync {collection?} {--schema=} {--path=} {--database=} {--connection=} {--apply} {--dry-run} {--destructive} {--drop-unknown} {--rebuild-changed} {--force} {--no-lock}",
+    "description": "Apply safe desired-state changes under a fenced lease; destructive index actions remain explicit.",
+    "boot": "application",
+    "requires": [
+      "mongo"
+    ],
+    "processMode": "finite",
+    "destructive": false
+  }
+]

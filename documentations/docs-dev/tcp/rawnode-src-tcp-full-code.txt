@@ -1,0 +1,1421 @@
+
+
+================================================
+FILE PATH: ./core/SecureServer.js
+================================================
+
+import tls from 'node:tls';
+import { EventEmitter } from 'node:events';
+
+export default class SecureRawNodeServer extends EventEmitter {
+    /**
+     * @param {Object} skin - The Protocol Skin (Express/Socket)
+     * @param {Object} options - TLS Options { key, cert, passphrase, etc. }
+     */
+    constructor(skin, options = {}) {
+        super();
+        this.skin = skin;
+
+        // Initialize TLS Server instead of Net Server
+        this.server = tls.createServer(options, this._onConnection.bind(this));
+
+        this.server.on('error', (err) => this.emit('error', err));
+
+        // TLS specific events
+        this.server.on('tlsClientError', (err, socket) => {
+            console.error('TLS Handshake Error:', err.message);
+            socket.destroy();
+        });
+    }
+
+    _onConnection(socket) {
+        // Optimization: Nagle's algorithm is even more important to disable in TLS
+        socket.setNoDelay(true);
+
+        this.skin.onConnection(socket, this);
+
+        socket.on('data', (chunk) => {
+            this.skin.onData(socket, chunk);
+        });
+
+        socket.on('end', () => {
+            this.skin.onDisconnect(socket);
+        });
+
+        socket.on('error', (err) => {
+            if (['ECONNRESET', 'EPIPE'].includes(err.code)) return;
+            console.error('Secure Socket Error:', err.message);
+        });
+    }
+
+    listen(port, host, cb) {
+        if (typeof host === 'function') {
+            cb = host;
+            host = '0.0.0.0';
+        }
+        this.server.listen(port, host, cb);
+    }
+}
+
+
+================================================
+FILE PATH: ./core/Server.js
+================================================
+
+import net from 'node:net';
+import { EventEmitter } from 'node:events';
+
+export default class RawNodeServer extends EventEmitter {
+    constructor(skin) {
+        super();
+        this.skin = skin;
+        this.server = net.createServer(this._onConnection.bind(this));
+
+        // Error propagation
+        this.server.on('error', (err) => this.emit('error', err));
+    }
+
+    _onConnection(socket) {
+        socket.setNoDelay(true);
+        this.skin.onConnection(socket, this);
+
+        socket.on('data', (chunk) => {
+            this.skin.onData(socket, chunk);
+        });
+
+        socket.on('end', () => {
+            this.skin.onDisconnect(socket);
+        });
+
+        socket.on('error', (err) => {
+            // Ignore common disconnect noises
+            if (['ECONNRESET', 'EPIPE'].includes(err.code)) return;
+            console.error('Socket Error:', err.message);
+        });
+    }
+
+    listen(port, host, cb) {
+        // --- CRITICAL FIX ---
+        // Handle: server.listen(3000, callback)
+        if (typeof host === 'function') {
+            cb = host;
+            host = '0.0.0.0';
+        }
+        // --------------------
+
+        this.server.listen(port, host, cb);
+    }
+}
+
+
+================================================
+FILE PATH: ./core/HybridServer.js
+================================================
+
+import net from 'node:net';
+import http from 'node:http';
+import { EventEmitter } from 'node:events';
+
+// ASCII Byte Codes for performance
+// 'G'ET, 'P'OST, 'P'UT, 'D'ELETE, 'O'PTIONS, 'H'EAD, 'C'ONNECT, 'T'RACE, 'P'ATCH
+const HTTP_VERBS = new Set([71, 80, 68, 79, 72, 67, 84]);
+
+export default class HybridServer extends EventEmitter {
+    /**
+     * @param {Object} tcpSkin - The RawNode TCP Skin (Socket.io style)
+     * @param {Function|null} httpRequestHandler - The Express/App handler (can be null if attaching later)
+     * @param {Object} [udpApp] - (Optional) The RawNode UDP App
+     */
+    constructor(tcpSkin, httpRequestHandler, udpApp = null) {
+        super();
+        this.tcpSkin = tcpSkin;
+
+        // 1. The Native HTTP Server
+        // We accept 'null' so the App can attach its own router later to avoid double-execution
+        this.httpServer = http.createServer(httpRequestHandler);
+
+        // 2. The Gateway TCP Server
+        this.server = net.createServer(this._onConnection.bind(this));
+
+        // 3. UDP Server (Optional)
+        this.udpApp = udpApp;
+
+        // Configurable disambiguation time
+        // If a client sends nothing for 300ms, we assume it is a passive RawNode client.
+        this.DISAMBIGUATION_TIMEOUT = 300;
+
+        // Error propagation
+        this.server.on('error', (err) => this.emit('error', err));
+        this.httpServer.on('error', (err) => this.emit('error', err));
+
+        if (this.udpApp) {
+            // Ensure the UDP server exposes the underlying socket for error listening
+            // If udpApp.server is the RawNodeServer instance, it emits 'error' directly.
+            this.udpApp.server.on('error', (err) => this.emit('error', err));
+        }
+    }
+
+    _onConnection(socket) {
+        let identified = false;
+
+        // 1. The "Impatience Timer" (For Passive Clients)
+        // If the client says nothing, we assume it's NOT HTTP and hand it to RawNode.
+        const timer = setTimeout(() => {
+            if (identified) return; // Race condition check
+            identified = true;
+
+            // Remove the sniffer listener so we don't trigger twice
+            socket.removeListener('data', sniffer);
+
+            // Handover to Raw (Passive Mode)
+            // We pass null because the client hasn't sent any data yet.
+            this._toRaw(socket, null);
+
+        }, this.DISAMBIGUATION_TIMEOUT);
+
+        // 2. The Sniffer (For Aggressive Clients)
+        const sniffer = (chunk) => {
+            if (identified) return;
+            identified = true;
+            clearTimeout(timer); // Stop the timer
+
+            // Check signature (0-byte packets are rare but ignored)
+            if (chunk.length > 0 && this._looksLikeHttp(chunk)) {
+                this._toHttp(socket, chunk);
+            } else {
+                this._toRaw(socket, chunk);
+            }
+        };
+
+        socket.once('data', sniffer);
+
+        // Handle early errors before data arrives
+        socket.on('error', (err) => {
+            // Silence standard ECONNRESETs during handshake
+            if (['ECONNRESET', 'EPIPE'].includes(err.code)) return;
+            console.error('Gateway Socket Error', err.message);
+        });
+    }
+
+    _toHttp(socket, firstChunk) {
+        // Put data back for Node's HTTP parser
+        socket.unshift(firstChunk);
+        // Handover to Node's HTTP Module
+        this.httpServer.emit('connection', socket);
+    }
+
+    _toRaw(socket, firstChunk) {
+        // 1. Initialize the Skin (might send a Welcome Banner)
+        this.tcpSkin.onConnection(socket, this);
+
+        // 2. If we have data (Aggressive Client), feed it
+        if (firstChunk) {
+            this.tcpSkin.onData(socket, firstChunk);
+        }
+
+        // 3. Hook up standard data pumping
+        socket.on('data', (chunk) => {
+            this.tcpSkin.onData(socket, chunk);
+        });
+
+        socket.on('end', () => this.tcpSkin.onDisconnect(socket));
+    }
+
+    /**
+     * O(1) Check: Does this look like an HTTP Method?
+     */
+    _looksLikeHttp(buffer) {
+        return HTTP_VERBS.has(buffer[0]);
+    }
+
+    /**
+     * Starts ALL servers (TCP, HTTP, and UDP) on the same port number.
+     */
+    listen(port, cb) {
+        let started = 0;
+        // Count how many servers we need to wait for (TCP is mandatory, UDP is optional)
+        const total = this.udpApp ? 2 : 1;
+
+        const check = () => {
+            if (++started === total && cb) cb();
+        };
+
+        // 1. Start TCP (Handles HTTP + RawTCP)
+        this.server.listen(port, () => {
+            // 2. Start UDP (If provided)
+            if (this.udpApp) {
+                this.udpApp.listen(port).then(() => {
+                    check();
+                });
+            } else {
+                check();
+            }
+        });
+    }
+}
+
+
+================================================
+FILE PATH: ./core/Cluster.js
+================================================
+
+// src/core/Cluster.js
+import cluster from 'node:cluster';
+import os from 'node:os';
+
+export function startCluster(entryPointCallback) {
+    if (cluster.isPrimary) {
+        const numCPUs = os.cpus().length;
+        console.log(`[Master] Forking ${numCPUs} workers...`);
+
+        for (let i = 0; i < numCPUs; i++) {
+            const worker = cluster.fork();
+
+            // RELAY LOGIC: Receive from Worker A, send to B, C, D
+            worker.on('message', (msg) => {
+                if (msg.cmd === 'BROADCAST') {
+                    for (const id in cluster.workers) {
+                        const w = cluster.workers[id];
+                        // Don't echo back to sender (optional, depends on logic)
+                        if (w.id !== worker.id) {
+                            w.send(msg);
+                        }
+                    }
+                }
+            });
+        }
+    } else {
+        // I am a Worker
+        entryPointCallback();
+
+        // Listen for messages from Master (relayed from other workers)
+        process.on('message', (msg) => {
+            if (msg.cmd === 'BROADCAST' && global.io) {
+                // Inject into local IO instance
+                // We bypass the 'emit' trigger to avoid infinite loops
+                global.io.localTo(msg.room, msg.event, msg.data);
+            }
+        });
+    }
+}
+
+
+================================================
+FILE PATH: ./skins/express/index.js
+================================================
+
+'use strict';
+
+// src/submodules/tcp/skins/express/index.js
+
+
+import { EventEmitter } from 'node:events';
+import fs from 'node:fs';
+import { Buffer } from 'node:buffer';
+import { frameMessage, unframe } from '../../utils/Framer.js';
+import RadixRouter from './Router.js';
+
+// --- REQUEST OBJECT ---
+class Request {
+    constructor(socket, data, params) {
+        this.socket = socket;
+        this.body = data.body || {};
+        this.path = data.path || '/';
+        this.method = (data.method || 'GET').toUpperCase();
+        this.headers = data.headers || {};
+        this.params = params || {};
+    }
+}
+
+// --- RESPONSE OBJECT (FIXED) ---
+class Response {
+    constructor(socket) {
+        this.socket = socket;
+        this.headersSent = false;
+        this.statusCode = 200; // Default to 200 OK
+    }
+
+	sendFile(filepath) {
+        if (this.headersSent) return;
+        this.headersSent = true;
+
+        // 1. Send Metadata (JSON) so client knows what's coming
+        const stats = fs.statSync(filepath);
+        this.json({
+            type: 'file-start',
+            name: filepath,
+            size: stats.size
+        });
+
+        // 2. Create Stream
+        const stream = fs.createReadStream(filepath, { highWaterMark: 16 * 1024 }); // 16KB chunks
+
+        stream.on('data', (chunk) => {
+            // Frame as BINARY (Type 2)
+            // Note: You must update frameMessage usage to support Buffer passing
+            const [header, body] = frameMessage(chunk);
+            this.socket.write(Buffer.concat([header, body]));
+        });
+
+        stream.on('end', () => {
+            // Optional: Send "File End" JSON signal
+        });
+    }
+
+    /**
+     * Set the status code (Chainable)
+     * e.g., res.status(404).json(...)
+     */
+    status(code) {
+        this.statusCode = code;
+        return this;
+    }
+
+    json(data) {
+        if (this.headersSent) return;
+        this.headersSent = true;
+
+        // FIX: Use this.statusCode instead of hardcoded 200
+        const [header, body] = frameMessage({
+            status: this.statusCode,
+            body: data
+        });
+
+        this.socket.write(Buffer.concat([header, body]));
+    }
+}
+
+// --- THE EXPRESS SKIN APP ---
+export default class ExpressSkin extends EventEmitter {
+    constructor() {
+        super();
+        this.buffers = new WeakMap();
+        this.globalMiddleware = [];
+        this.router = new RadixRouter();
+
+        ['get', 'post', 'put', 'delete', 'patch'].forEach(verb => {
+            this[verb] = (path, fn) => {
+                this.router.insert(verb.toUpperCase(), path, fn);
+            };
+        });
+    }
+
+    use(fn) {
+        this.globalMiddleware.push(fn);
+    }
+
+    onConnection(socket) {
+        this.buffers.set(socket, Buffer.alloc(0));
+    }
+
+    onDisconnect(socket) {
+        this.buffers.delete(socket);
+    }
+
+    onData(socket, chunk) {
+        let prev = this.buffers.get(socket) || Buffer.alloc(0);
+        let buffer = prev.length > 0 ? Buffer.concat([prev, chunk]) : chunk;
+        let offset = 0;
+
+        while (true) {
+            const frame = unframe(buffer, offset);
+            if (!frame) break;
+            this._handlePacket(socket, frame.payload);
+            offset += frame.length;
+        }
+
+        if (offset < buffer.length) {
+            this.buffers.set(socket, buffer.subarray(offset));
+        } else {
+            this.buffers.set(socket, Buffer.alloc(0));
+        }
+    }
+
+    _handlePacket(socket, payload) {
+        try {
+            const json = JSON.parse(payload.toString());
+            const method = (json.method || 'GET').toUpperCase();
+            const path = json.path || '/';
+
+            const match = this.router.lookup(method, path);
+
+            const req = new Request(socket, json, match ? match.params : {});
+            const res = new Response(socket);
+
+            const stack = [...this.globalMiddleware];
+            if (match) {
+                stack.push(match.handler);
+            }
+
+            this._runStack(req, res, stack, 0);
+
+        } catch (e) {
+            console.error('Request Error', e);
+        }
+    }
+
+    _runStack(req, res, stack, index) {
+        if (index >= stack.length) {
+            // End of stack reached with no response sent
+            if (!res.headersSent) {
+                // FIX: Use .status(404) here
+                res.status(404).json({ error: 'Not Found' });
+            }
+            return;
+        }
+
+        const fn = stack[index];
+        try {
+            fn(req, res, () => this._runStack(req, res, stack, index + 1));
+        } catch (err) {
+            console.error('Middleware Error:', err);
+            // Optional: Send 500 if middleware crashes
+            if (!res.headersSent) res.status(500).json({ error: 'Internal Server Error' });
+        }
+    }
+}
+
+
+================================================
+FILE PATH: ./skins/express/Router.js
+================================================
+
+// src/submodules/tcp/skins/express/Router.js
+
+class Node {
+    constructor() {
+        this.children = new Map(); // Static segments (e.g., "users")
+        this.paramChild = null;    // Dynamic segment (e.g., ":id")
+        this.wildcardChild = null; // Wildcard "*"
+        this.handlers = {};        // Map<Method, Function>
+        this.paramName = null;     // Stores "id" for ":id"
+    }
+}
+
+export default class RadixRouter {
+    constructor() {
+        this.root = new Node();
+    }
+
+    /**
+     * Register a route
+     * @param {string} method - 'GET', 'POST', etc.
+     * @param {string} path - '/users/:id'
+     * @param {Function} handler
+     */
+    insert(method, path, handler) {
+        let node = this.root;
+        // Split path, filtering empty strings (handles leading/trailing slash)
+        const segments = path.split('/').filter(s => s.length > 0);
+
+        for (const segment of segments) {
+            if (segment.startsWith(':')) {
+                // Handle Parameter
+                if (!node.paramChild) {
+                    node.paramChild = new Node();
+                    node.paramChild.paramName = segment.slice(1); // remove ':'
+                }
+                node = node.paramChild;
+            } else if (segment === '*') {
+                // Handle Wildcard
+                if (!node.wildcardChild) {
+                    node.wildcardChild = new Node();
+                }
+                node = node.wildcardChild;
+                // Wildcards usually capture the rest, so we might stop here
+                // depending on specific implementation requirements.
+            } else {
+                // Handle Static
+                if (!node.children.has(segment)) {
+                    node.children.set(segment, new Node());
+                }
+                node = node.children.get(segment);
+            }
+        }
+
+        node.handlers[method] = handler;
+    }
+
+    /**
+     * Find a match
+     * @returns {Object|null} { handler, params }
+     */
+    lookup(method, path) {
+        let node = this.root;
+        const segments = path.split('/').filter(s => s.length > 0);
+        const params = {};
+
+        for (const segment of segments) {
+            // 1. Try exact match
+            if (node.children.has(segment)) {
+                node = node.children.get(segment);
+            }
+            // 2. Try parameter match
+            else if (node.paramChild) {
+                node = node.paramChild;
+                params[node.paramName] = segment;
+            }
+            // 3. Try wildcard (if we implemented it fully)
+            else if (node.wildcardChild) {
+                node = node.wildcardChild;
+            }
+            else {
+                return null; // No match found
+            }
+        }
+
+        const handler = node.handlers[method];
+        if (!handler) return null;
+
+        return { handler, params };
+    }
+}
+
+
+================================================
+FILE PATH: ./skins/socket/Protocol.js
+================================================
+
+import { EventEmitter } from 'node:events';
+import { Buffer } from 'node:buffer';
+import RoomManager from './RoomManager.js';
+
+// ==========================================================
+// 1. THE SHARED FRAMING LOGIC (The "4-Byte Rule")
+// ==========================================================
+class MessageParser {
+    constructor(onMessage) {
+        this.onMessage = onMessage;
+        this.buffer = Buffer.alloc(0);
+        this.needed = 0;
+        this.state = 'HEADER'; 
+    }
+
+    parse(chunk) {
+        // 1. Add new data to the pile
+        this.buffer = Buffer.concat([this.buffer, chunk]);
+
+        // 2. Loop until we run out of data
+        while (true) {
+            // STEP A: Read the Header
+            if (this.state === 'HEADER') {
+                if (this.buffer.length < 4) return; // Wait for more data
+
+                // Read the first 4 bytes as a Big Endian Integer (The Length)
+                this.needed = this.buffer.readUInt32BE(0);
+                
+                // Remove the 4 header bytes and switch mode
+                this.buffer = this.buffer.subarray(4);
+                this.state = 'BODY';
+            }
+
+            // STEP B: Read the Body
+            if (this.state === 'BODY') {
+                if (this.buffer.length < this.needed) return; // Wait for full body
+
+                // Extract exactly 'needed' bytes
+                const payload = this.buffer.subarray(0, this.needed);
+                
+                // Success! We have a full message.
+                this.onMessage(payload);
+
+                // Remove the body and reset to wait for next header
+                this.buffer = this.buffer.subarray(this.needed);
+                this.state = 'HEADER';
+                this.needed = 0;
+            }
+        }
+    }
+
+    static pack(data) {
+        // Prepare the payload
+        const payload = typeof data === 'string' ? Buffer.from(data) : 
+                        Buffer.isBuffer(data) ? data : 
+                        Buffer.from(JSON.stringify(data));
+
+        // Create the 4-byte header
+        const header = Buffer.alloc(4);
+        header.writeUInt32BE(payload.length, 0);
+        
+        // Glue them together: [HEADER][PAYLOAD]
+        return Buffer.concat([header, payload]);
+    }
+}
+
+// ==========================================================
+// 2. THE SOCKET SKIN (Protocol Handler)
+// ==========================================================
+export default class SocketSkin extends EventEmitter {
+    constructor() {
+        super();
+        this.rooms = new RoomManager();
+        this.callbacks = new WeakMap(); 
+        
+        // We store a parser for each connected socket
+        this.parsers = new WeakMap(); 
+        
+        global.io = this;
+    }
+
+    // --- LIFECYCLE ---
+
+    onConnection(socket) {
+        // Create a dedicated parser for this specific socket connection
+        const parser = new MessageParser((payload) => {
+            // This runs whenever the parser finds a full message
+            this._handlePacket(socket, payload);
+        });
+        
+        this.parsers.set(socket, parser);
+
+        socket.join = (room) => this.rooms.join(socket, room);
+        socket.leave = (room) => this.rooms.leave(socket, room);
+        
+        this.emit('connection', socket);
+    }
+
+    onData(socket, chunk) {
+        // Simply feed raw data into the parser
+        const parser = this.parsers.get(socket);
+        if (parser) {
+            parser.parse(chunk);
+        }
+    }
+
+    onDisconnect(socket) {
+        this.rooms.leaveAll(socket);
+        this.callbacks.delete(socket);
+        this.parsers.delete(socket);
+        this.emit('disconnect', socket);
+    }
+
+    // --- PACKET ROUTING ---
+
+    _handlePacket(socket, payload) {
+        try {
+            const packet = JSON.parse(payload.toString());
+
+            // 1. Handle Response (ACK) from Client
+            if (packet.ack) {
+                const socketCallbacks = this.callbacks.get(socket);
+                if (socketCallbacks && socketCallbacks.has(packet.ack)) {
+                    const fn = socketCallbacks.get(packet.ack);
+                    fn(packet.data);
+                    socketCallbacks.delete(packet.ack);
+                }
+                return;
+            }
+
+            // 2. Handle Event from Client
+            // Supports { e: 'chat', d: 'msg' } OR { event: 'chat', data: 'msg' }
+            const eventName = packet.e || packet.event;
+            const eventData = packet.d || packet.data;
+
+            if (eventName) {
+                // Check if Client wants an answer (RPC)
+                let ackFn = null;
+                if (packet.id) {
+                    ackFn = (responseData) => {
+                        const response = { ack: packet.id, d: responseData };
+                        socket.write(MessageParser.pack(response));
+                    };
+                }
+
+                this.emit(eventName, socket, eventData, ackFn);
+            }
+        } catch (e) {
+            console.error('Protocol Error (Invalid JSON)', e.message);
+        }
+    }
+
+    // --- PUBLIC API ---
+
+    send(socket, event, data, callback) {
+        const packet = { e: event, d: data };
+
+        if (callback) {
+            if (!this.callbacks.has(socket)) this.callbacks.set(socket, new Map());
+            const id = Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+            packet.id = id;
+            this.callbacks.get(socket).set(id, callback);
+        }
+
+        // Send using the 4-byte header format
+        socket.write(MessageParser.pack(packet));
+    }
+
+    to(roomName) {
+        return {
+            emit: (event, data) => {
+                const sockets = this.rooms.getSockets(roomName);
+                if (sockets.length > 0) {
+                    const packet = MessageParser.pack({ e: event, d: data });
+                    for (const s of sockets) {
+                        if (!s.destroyed) s.write(packet);
+                    }
+                }
+                
+                // Cluster support
+                if (process.send) {
+                    process.send({ cmd: 'BROADCAST', room: roomName, event, data });
+                }
+            }
+        };
+    }
+
+    localTo(roomName, event, data) {
+        const sockets = this.rooms.getSockets(roomName);
+        if (!sockets.length) return;
+        const packet = MessageParser.pack({ e: event, d: data });
+        for (const s of sockets) {
+            if (!s.destroyed) s.write(packet);
+        }
+    }
+}
+
+================================================
+FILE PATH: ./skins/socket/SocketSkin.js
+================================================
+
+// src/submodules/tcp/skins/socket/Protocol.js
+import { EventEmitter } from 'node:events';
+import { Buffer } from 'node:buffer';
+import RoomManager from './RoomManager.js';
+import { frameMessage, unframe } from '../../utils/Framer.js';
+
+
+
+export default class SocketSkin extends EventEmitter {
+    constructor() {
+        super();
+        this.buffers = new WeakMap();
+        this.rooms = new RoomManager();
+        this.callbacks = new WeakMap(); // Map<Socket, Map<ID, Function>>
+		global.io = this;
+    }
+
+
+	// ... New method ...
+    _handlePacket(socket, payload, type) {
+        if (type === 2) {
+            // BINARY MODE: Emit as 'stream-chunk'
+            // We assume the user has set up a listener for raw data
+            this.emit('stream-chunk', socket, payload);
+            return;
+        }
+
+        // JSON MODE (Standard)
+        try {
+            const packet = JSON.parse(payload.toString());
+            // ... existing JSON logic (acks, events) ...
+             if (packet.event) {
+                this.emit(packet.event, socket, packet.data);
+            }
+        } catch (e) {
+            console.error('JSON Error', e);
+        }
+    }
+
+
+	/**
+     * LOCAL ONLY broadcast (used by Cluster Relay)
+     */
+    localTo(roomName, event, data) {
+        const sockets = this.rooms.getSockets(roomName);
+        if (!sockets.length) return;
+        const [header, body] = frameMessage({ event, data });
+        const packet = Buffer.concat([header, body]);
+        for (const s of sockets) s.write(packet);
+    }
+
+    /**
+     * CLUSTER AWARE broadcast
+     */
+    to(roomName) {
+        return {
+            emit: (event, data) => {
+                // 1. Send to Local Sockets
+                this.localTo(roomName, event, data);
+
+                // 2. Send to Cluster (IPC)
+                if (process.send) {
+                    process.send({
+                        cmd: 'BROADCAST',
+                        room: roomName,
+                        event,
+                        data
+                    });
+                }
+            }
+        };
+    }
+
+    // --- PUBLIC API ---
+
+    /**
+     * Send with Acknowledgement
+     * io.send(socket, 'update', data, (response) => { ... })
+     */
+    send(socket, event, data, callback) {
+        const packet = { event, data };
+
+        // If callback provided, attach an ID
+        if (callback) {
+            // Initialize callback map for this socket if missing
+            if (!this.callbacks.has(socket)) {
+                this.callbacks.set(socket, new Map());
+            }
+
+            // Generate simple ID (Timestamp + Random suffix for speed)
+            const id = Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+            packet.id = id;
+
+            // Store the callback
+            this.callbacks.get(socket).set(id, callback);
+        }
+
+        const [header, body] = frameMessage(packet);
+        socket.write(Buffer.concat([header, body]));
+    }
+
+    to(roomName) {
+        return {
+            emit: (event, data) => {
+                const sockets = this.rooms.getSockets(roomName);
+                if (!sockets.length) return;
+
+                // Broadcasts usually don't support acks in standard Socket.io
+                // because you'd get N callbacks. We skip 'id' generation here.
+                const [header, body] = frameMessage({ event, data });
+                const packet = Buffer.concat([header, body]);
+
+                for (const socket of sockets) {
+                    if (!socket.destroyed) socket.write(packet);
+                }
+            }
+        };
+    }
+
+    // --- INTERNALS ---
+
+    onConnection(socket) {
+        this.buffers.set(socket, Buffer.alloc(0));
+        socket.join = (room) => this.rooms.join(socket, room);
+        socket.leave = (room) => this.rooms.leave(socket, room);
+        this.emit('connection', socket);
+    }
+
+    onDisconnect(socket) {
+        this.rooms.leaveAll(socket);
+        this.buffers.delete(socket);
+        this.callbacks.delete(socket); // Cleanup pending callbacks
+        this.emit('disconnect', socket);
+    }
+
+  onData(socket, chunk) {
+        let prev = this.buffers.get(socket) || Buffer.alloc(0);
+        let buffer = prev.length > 0 ? Buffer.concat([prev, chunk]) : chunk;
+        let offset = 0;
+
+        while (true) {
+            // 1. unframe() now returns 'type' (1=JSON, 2=Binary)
+            const frame = unframe(buffer, offset);
+            if (!frame) break;
+
+            // 2. PASS THE TYPE HERE
+            // We pass frame.type as the 3rd argument
+            this._handleMessage(socket, frame.payload, frame.type);
+
+            offset += frame.length;
+        }
+
+        if (offset < buffer.length) {
+            this.buffers.set(socket, buffer.subarray(offset));
+        } else {
+            this.buffers.set(socket, Buffer.alloc(0));
+        }
+    }
+
+
+	// 3. UPDATE THE HANDLER SIGNATURE
+    _handleMessage(socket, payload, type) {
+        // CASE A: Binary Data (File Stream)
+        if (type === 2) {
+            // Do NOT try to JSON.parse this. It is raw bytes.
+            // Emit it immediately for file writing.
+            this.emit('stream-chunk', socket, payload);
+            return;
+        }
+
+        // CASE B: JSON Command (Standard)
+        // type === 1 (or undefined if old client)
+        try {
+            const packet = JSON.parse(payload.toString());
+
+            // ... existing Ack logic ...
+            if (packet.ack) {
+                const socketCallbacks = this.callbacks.get(socket);
+                if (socketCallbacks && socketCallbacks.has(packet.ack)) {
+                    const fn = socketCallbacks.get(packet.ack);
+                    fn(packet.data);
+                    socketCallbacks.delete(packet.ack);
+                }
+                return;
+            }
+
+            // ... existing Event logic ...
+            if (packet.event) {
+                let ackFn = null;
+                if (packet.id) {
+                    ackFn = (responseData) => {
+                        const responsePacket = { ack: packet.id, data: responseData };
+                        const [h, b] = frameMessage(responsePacket);
+                        socket.write(Buffer.concat([h, b]));
+                    };
+                }
+                this.emit(packet.event, socket, packet.data, ackFn);
+            }
+        } catch (e) {
+            console.error("Protocol Error", e);
+        }
+    }
+
+    _handleMessages(socket, payload) {
+        try {
+            const packet = JSON.parse(payload.toString());
+
+            // CASE 1: Incoming Acknowledgement Response
+            if (packet.ack) {
+                const socketCallbacks = this.callbacks.get(socket);
+                if (socketCallbacks && socketCallbacks.has(packet.ack)) {
+                    const fn = socketCallbacks.get(packet.ack);
+                    fn(packet.data);
+                    socketCallbacks.delete(packet.ack); // Clear memory
+                }
+                return;
+            }
+
+            // CASE 2: Standard Event
+            if (packet.event) {
+                // Prepare the "ack" function used by the handler
+                // socket.on('event', (data, ack) => { ack('response'); })
+                let ackFn = null;
+                if (packet.id) {
+                    ackFn = (responseData) => {
+                        const responsePacket = { ack: packet.id, data: responseData };
+                        const [h, b] = frameMessage(responsePacket);
+                        socket.write(Buffer.concat([h, b]));
+                    };
+                }
+
+                this.emit(packet.event, socket, packet.data, ackFn);
+            }
+        } catch (e) {
+            console.error("Protocol Error", e);
+        }
+    }
+}
+
+
+
+
+
+================================================
+FILE PATH: ./skins/socket/RoomManager.js
+================================================
+
+// src/submodules/tcp/skins/socket/RoomManager.js
+export default class RoomManager {
+    constructor() {
+        // Map<RoomName, Set<Socket>>
+        this.rooms = new Map();
+        // WeakMap<Socket, Set<RoomName>> (Auto-cleans when socket dies)
+        this.socketRooms = new WeakMap();
+    }
+
+    join(socket, room) {
+        // 1. Add Socket to Room Set
+        if (!this.rooms.has(room)) {
+            this.rooms.set(room, new Set());
+        }
+        this.rooms.get(room).add(socket);
+
+        // 2. Track which rooms this socket is in (for quick disconnect)
+        if (!this.socketRooms.has(socket)) {
+            this.socketRooms.set(socket, new Set());
+        }
+        this.socketRooms.get(socket).add(room);
+    }
+
+    leave(socket, room) {
+        // Remove from Room Map
+        if (this.rooms.has(room)) {
+            const roomSet = this.rooms.get(room);
+            roomSet.delete(socket);
+            if (roomSet.size === 0) {
+                this.rooms.delete(room); // Cleanup empty rooms
+            }
+        }
+
+        // Remove from Socket Tracker
+        if (this.socketRooms.has(socket)) {
+            this.socketRooms.get(socket).delete(room);
+        }
+    }
+
+    leaveAll(socket) {
+        if (this.socketRooms.has(socket)) {
+            const rooms = this.socketRooms.get(socket);
+            for (const room of rooms) {
+                this.leave(socket, room);
+            }
+        }
+    }
+
+    /**
+     * @param {string} room
+     * @returns {Array<Socket>}
+     */
+    getSockets(room) {
+        if (!this.rooms.has(room)) return [];
+        return Array.from(this.rooms.get(room));
+    }
+}
+
+
+================================================
+FILE PATH: ./index.js
+================================================
+
+'use strict';
+
+// src/submodules/tcp/index.js
+import RawNodeServer from './core/Server.js';
+import SecureRawNodeServer from './core/SecureServer.js'; // NEW
+import SocketSkin from './skins/socket/Protocol.js';
+import ExpressSkin from './skins/express/index.js';
+import { startCluster } from './core/Cluster.js';
+
+export {
+	RawNodeServer,
+	SecureRawNodeServer, // NEW
+	SocketSkin,
+	ExpressSkin,
+	startCluster
+};
+
+export default RawNodeServer;
+
+
+
+
+
+
+================================================
+FILE PATH: ./utils/Framer copy.js
+================================================
+
+
+'use strict';
+
+// src/submodules/tcp/utils/Framer.js
+import { Buffer } from 'node:buffer';
+
+const HEADER_SIZE = 4;
+
+export function frameMessage(payload) {
+    const payloadBuf = Buffer.isBuffer(payload)
+        ? payload
+        : Buffer.from(JSON.stringify(payload), 'utf-8');
+
+    const header = Buffer.alloc(HEADER_SIZE);
+    header.writeUInt32BE(payloadBuf.length, 0);
+
+    // Returns [Header, Body] to be written
+    return [header, payloadBuf];
+}
+
+export function unframe(buffer, offset = 0) {
+    if (buffer.length < offset + HEADER_SIZE) return null;
+
+    const msgLength = buffer.readUInt32BE(offset);
+    const totalSize = HEADER_SIZE + msgLength;
+
+    if (buffer.length >= offset + totalSize) {
+        return {
+            payload: buffer.subarray(offset + HEADER_SIZE, offset + totalSize),
+            length: totalSize
+        };
+    }
+    return null;
+}
+
+
+================================================
+FILE PATH: ./utils/Framer.js
+================================================
+
+import { Buffer } from 'node:buffer';
+
+// Header: 4 bytes (Length) + 1 byte (Type) = 5 bytes
+const HEADER_SIZE = 5; 
+
+export const FRAME_TYPE = {
+    JSON: 1,
+    BINARY: 2
+};
+
+export function frameMessage(payload, type = FRAME_TYPE.JSON) {
+    const payloadBuf = Buffer.isBuffer(payload)
+        ? payload
+        : Buffer.from(JSON.stringify(payload), 'utf-8');
+
+    // If buffer passed but no type specified, assume BINARY, else JSON
+    const actualType = (type === FRAME_TYPE.JSON && Buffer.isBuffer(payload)) 
+        ? FRAME_TYPE.BINARY 
+        : type;
+
+    const header = Buffer.alloc(HEADER_SIZE);
+    
+    // 1. Write Length (4 bytes)
+    header.writeUInt32BE(payloadBuf.length, 0);
+    
+    // 2. Write Type (1 byte)
+    header.writeUInt8(actualType, 4); 
+
+    return [header, payloadBuf];
+}
+
+export function unframe(buffer, offset = 0) {
+    if (buffer.length < offset + HEADER_SIZE) return null;
+
+    // 1. Read Length
+    const msgLength = buffer.readUInt32BE(offset);
+    
+    // 2. Read Type
+    const msgType = buffer.readUInt8(offset + 4);
+
+    const totalSize = HEADER_SIZE + msgLength;
+
+    if (buffer.length >= offset + totalSize) {
+        return {
+            payload: buffer.subarray(offset + HEADER_SIZE, offset + totalSize),
+            type: msgType, // 👈 Now SocketSkin can see this!
+            length: totalSize
+        };
+    }
+    return null;
+}
+
+================================================
+FILE PATH: ./client/index.js
+================================================
+
+'use strict';
+
+import net from 'node:net';
+import { EventEmitter } from 'node:events';
+import { MessageParser } from './framer.js';
+
+export class TcpClient extends EventEmitter {
+    constructor(options = {}) {
+        super();
+        this.port = options.port || 3000;
+        this.host = options.host || '127.0.0.1';
+        this.autoReconnect = options.autoReconnect !== false;
+        this.reconnectInterval = 1000;
+        this.maxRetries = options.maxRetries || 10;
+        
+        this.socket = null;
+        this.parser = new MessageParser(this._onPacket.bind(this));
+        
+        this._connected = false;
+        this._retries = 0;
+        this._queue = []; // Offline packet queue
+        
+        // RPC State
+        this._rpcMap = new Map(); // Map<id, {resolve, reject, timer}>
+        this._rpcId = 0;
+    }
+
+
+    connect() {
+        if (this._connected) return;
+
+        this.socket = new net.Socket();
+
+        this.socket.connect(this.port, this.host, () => {
+            console.log('✅ Connected to Server');
+            this._connected = true;
+            this._retries = 0;
+            this.emit('connect');
+            this._flushQueue();
+        });
+
+        // Pipe data into our smart parser
+        this.socket.on('data', (chunk) => this.parser.parse(chunk));
+
+        this.socket.on('close', () => this._handleClose());
+        this.socket.on('error', (err) => {
+            if (err.code !== 'ECONNREFUSED') console.error('Socket Error:', err.message);
+        });
+
+        return this;
+    }
+
+    /**
+     * Send a fire-and-forget message.
+     */
+    emit(event, data) {
+        const packet = { e: event, d: data };
+        this._send(packet);
+    }
+
+    /**
+     * RPC: Send a request and wait for a response.
+     * @returns {Promise}
+     */
+    request(event, data, timeout = 5000) {
+        return new Promise((resolve, reject) => {
+            const id = ++this._rpcId;
+            const packet = { e: event, d: data, id };
+
+            // 1. Set Timeout Guard
+            const timer = setTimeout(() => {
+                this._rpcMap.delete(id);
+                reject(new Error('RPC_TIMEOUT'));
+            }, timeout);
+
+            // 2. Store Promise
+            this._rpcMap.set(id, { resolve, reject, timer });
+
+            // 3. Send
+            this._send(packet);
+        });
+    }
+
+    _send(packet) {
+        // Pack data using our Framing protocol
+        const buffer = MessageParser.pack(packet);
+
+        if (this._connected && this.socket) {
+            this.socket.write(buffer);
+        } else {
+            // Enterprise Feature: Offline Queueing
+            if (this._queue.length < 1000) { // Limit queue size
+                this._queue.push(buffer);
+            }
+        }
+    }
+
+    _onPacket(buffer) {
+        try {
+            const json = JSON.parse(buffer.toString());
+            
+            // Is this an RPC Response?
+            if (json.ack && this._rpcMap.has(json.ack)) {
+                const { resolve, timer } = this._rpcMap.get(json.ack);
+                clearTimeout(timer);
+                this._rpcMap.delete(json.ack);
+                resolve(json.d); // Resolve Promise
+                return;
+            }
+
+            // Standard Event
+            // Server sends: { e: 'chat', d: 'hello' }
+            if (json.e) {
+                super.emit(json.e, json.d);
+            }
+        } catch (err) {
+            console.error('Packet Parse Error', err);
+        }
+    }
+
+    _flushQueue() {
+        while (this._queue.length > 0) {
+            const buffer = this._queue.shift();
+            this.socket.write(buffer);
+        }
+    }
+
+    _handleClose() {
+        this._connected = false;
+        this.emit('disconnect');
+
+        if (this.autoReconnect) {
+            const delay = Math.min(this.reconnectInterval * (2 ** this._retries), 10000); // Exponential Backoff
+            console.log(`⚠️ Connection lost. Retrying in ${delay}ms...`);
+            
+            setTimeout(() => {
+                this._retries++;
+                this.connect();
+            }, delay);
+        }
+    }
+}
+
+================================================
+FILE PATH: ./client/framer.js
+================================================
+
+'use strict';
+
+// src/client/framer.js
+export class MessageParser {
+    constructor(onMessage) {
+        this.onMessage = onMessage;
+        this.buffer = Buffer.alloc(0); // Internal buffer
+        this.needed = 0;               // Bytes needed for current packet
+        this.state = 'HEADER';         // 'HEADER' or 'BODY'
+    }
+
+    /**
+     * Feeds raw TCP chunks into the parser.
+     * Handles sticky packets and split packets automatically.
+     */
+    parse(chunk) {
+        // 1. Append new data
+        this.buffer = Buffer.concat([this.buffer, chunk]);
+
+        // 2. Loop until we run out of complete messages
+        while (true) {
+            if (this.state === 'HEADER') {
+                // We need 4 bytes for the length header
+                if (this.buffer.length < 4) return; // Wait for more data
+
+                // Read length (UInt32 Big Endian)
+                this.needed = this.buffer.readUInt32BE(0);
+                
+                // Cut off the header
+                this.buffer = this.buffer.subarray(4);
+                this.state = 'BODY';
+            }
+
+            if (this.state === 'BODY') {
+                // Do we have the full body yet?
+                if (this.buffer.length < this.needed) return; // Wait for more data
+
+                // Extract Payload
+                const payload = this.buffer.subarray(0, this.needed);
+                
+                // Emit
+                this.onMessage(payload);
+
+                // Advance Buffer
+                this.buffer = this.buffer.subarray(this.needed);
+                this.state = 'HEADER';
+                this.needed = 0;
+            }
+        }
+    }
+
+    /**
+     * Packs data for sending: [Length(4)][Payload]
+     */
+    static pack(data) {
+        const payload = Buffer.from(JSON.stringify(data));
+        const header = Buffer.alloc(4);
+        header.writeUInt32BE(payload.length, 0);
+        return Buffer.concat([header, payload]);
+    }
+}

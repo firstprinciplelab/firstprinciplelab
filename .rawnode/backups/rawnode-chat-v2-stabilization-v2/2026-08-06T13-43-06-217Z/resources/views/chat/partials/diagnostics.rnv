@@ -1,0 +1,30 @@
+<!-- resources/views/chat/partials/diagnostics.rnv -->
+<aside id="rn-chat-diagnostics" class="rn-chat-diagnostics" hidden aria-label="RawNode diagnostics">
+  <div class="rn-chat-diagnostics-header">
+    <strong>RawNode Integration</strong>
+    <button type="button" class="btn-close" data-chat-action="toggle-diagnostics" aria-label="Close diagnostics"></button>
+  </div>
+  <dl>
+    <dt>Unified endpoint</dt><dd data-chat-diagnostic="endpoint">—</dd>
+    <dt>WebSocket path</dt><dd data-chat-diagnostic="path">—</dd>
+    <dt>Namespace</dt><dd data-chat-diagnostic="namespace">—</dd>
+    <dt>Transport state</dt><dd data-chat-diagnostic="transportState">idle</dd>
+    <dt>Socket ID</dt><dd data-chat-diagnostic="socketId">—</dd>
+    <dt>Protocol version</dt><dd data-chat-diagnostic="protocolVersion">—</dd>
+    <dt>Server state</dt><dd data-chat-diagnostic="serverState">—</dd>
+    <dt>Server ready</dt><dd data-chat-diagnostic="serverReady">no</dd>
+    <dt>Storage ready</dt><dd data-chat-diagnostic="storageReady">no</dd>
+    <dt>Preferred room</dt><dd data-chat-diagnostic="preferredRoom">—</dd>
+    <dt>Active room</dt><dd data-chat-diagnostic="activeRoom">—</dd>
+    <dt>Reconnect attempt</dt><dd data-chat-diagnostic="reconnectAttempt">0</dd>
+    <dt>Recovered outbox</dt><dd data-chat-diagnostic="recoveredOutbox">0</dd>
+    <dt>Messages sent</dt><dd data-chat-diagnostic="messagesSent">0</dd>
+    <dt>Messages received</dt><dd data-chat-diagnostic="messagesReceived">0</dd>
+    <dt>Acknowledgements</dt><dd data-chat-diagnostic="acknowledgements">0</dd>
+    <dt>Last round trip</dt><dd data-chat-diagnostic="lastRoundTripMs">—</dd>
+    <dt>Close code</dt><dd data-chat-diagnostic="closeCode">—</dd>
+    <dt>Close reason</dt><dd data-chat-diagnostic="closeReason">—</dd>
+    <dt>Last error code</dt><dd data-chat-diagnostic="lastErrorCode">—</dd>
+    <dt>Last error</dt><dd data-chat-diagnostic="lastError">—</dd>
+  </dl>
+</aside>

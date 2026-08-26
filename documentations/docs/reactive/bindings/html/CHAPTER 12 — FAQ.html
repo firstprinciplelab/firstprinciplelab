@@ -1,0 +1,565 @@
+<div class="category-info helper pt0" id="chapter-12-faq">
+  <h3 class="category-title">
+    <strong>CHAPTER 12 — FAQ</strong>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-12-faq">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+  <h4 class="category-description"><em>(Production-Grade, Enterprise-Level Documentation)</em></h4>
+</div>
+
+<hr>
+
+<div class="category-info" id="faq-intro">
+  <h3 class="category-title">
+    1. FAQ — Frequently Asked Questions
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#faq-intro">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">
+    This chapter answers the questions that come up most often when adopting <strong>RawNode Reactive Bindings</strong>
+    (<code>resources/assets/js/reactive/libs/bindings.js</code>) in real apps—especially alongside
+    <strong><code>directives.js</code></strong> and <strong><code>effect-shim.js</code></strong>.
+  </p>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description">
+      Answers below are <strong>code-truth</strong>: they describe what the module actually does today, including edge cases and a couple of
+      “looks intended but currently unreachable” branches.
+    </p>
+  </div>
+</div>
+
+<div class="category-info" id="binding-basics">
+  <h3 class="category-title">
+    2. Binding Basics
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#binding-basics">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="category-subsection" id="faq-q1">
+    <h4 class="category-description">
+      Q1 — What’s the difference between <code>bind()</code> and the shorthands (<code>text</code>, <code>attr</code>,
+      <code>prop</code>, <code>classMap</code>, <code>styleMap</code>, <code>dataset</code>, <code>aria</code>)?
+    </h4>
+
+    <p class="category-content"><code>bind()</code> is the <strong>router</strong>. It chooses the correct binder based on <code>key</code>:</p>
+
+    <ul class="category-content">
+      <li><code>"text"</code> / <code>"textContent"</code> → <code>text()</code></li>
+      <li><code>"class"</code> / <code>"className"</code> → <code>classMap()</code></li>
+      <li><code>"style"</code> → <code>styleMap()</code></li>
+      <li><code>attr:* </code> → <code>attr()</code></li>
+      <li><code>prop:* </code> → <code>prop()</code></li>
+      <li><code>dataset.*</code> → direct dataset write</li>
+      <li><code>aria.*</code> / <code>aria-*</code> → ARIA via <code>attr()</code></li>
+      <li>otherwise → <strong>property if it exists</strong>, else attribute</li>
+    </ul>
+
+    <p class="category-content">Use the shorthands when you want:</p>
+
+    <ul class="category-content">
+      <li>clear intent</li>
+      <li>a stable key name for plugin hooks</li>
+      <li>default priorities (<code>text()</code> = high priority, class/style = low priority)</li>
+    </ul>
+
+    <div class="code-highlight">
+      <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { bind, text } from "./bindings.js";
+
+const stop1 = bind(el, "text", () =&gt; "Hello");
+const stop2 = text(el, () =&gt; "Hello");</code></pre>
+    </div>
+  </div>
+
+  <div class="category-subsection" id="faq-q2">
+    <h4 class="category-description">
+      Q2 — What can I pass as <code>source</code>? Do I have to pass a signal?
+    </h4>
+
+    <p class="category-content">You can pass either:</p>
+
+    <ul class="category-content">
+      <li>a <strong>function</strong> (getter) → used as-is</li>
+      <li>a <strong>value</strong> → wrapped as <code>() =&gt; value</code></li>
+    </ul>
+
+    <p class="category-content">
+      RawNode signals are callable, so they work perfectly as sources.
+    </p>
+
+    <div class="code-highlight">
+      <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { signal } from "./effect-shim.js";
+import { bind } from "./bindings.js";
+
+const name = signal("Ada");
+bind(document.querySelector("#name"), "text", name);</code></pre>
+    </div>
+
+    <p class="category-content">
+      If you pass a plain object or array, it becomes a constant getter — the binding only re-runs if other tracked dependencies trigger it.
+    </p>
+
+    <div class="note js-note">
+      <h4 class="note-title">Tip</h4>
+      <p class="note-description">
+        For <code>classMap</code>/<code>styleMap</code>/<code>dataset</code>/<code>aria</code>, prefer returning a <strong>new object</strong> or using
+        signals so changes are tracked.
+      </p>
+    </div>
+  </div>
+
+  <div class="category-subsection" id="faq-q3">
+    <h4 class="category-description">
+      Q3 — How do I stop a binding? Do bindings auto-clean when the node is removed?
+    </h4>
+
+    <p class="category-content">
+      Every modern binding returns a <strong>disposer</strong>:
+    </p>
+
+    <div class="code-highlight">
+      <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">const stop = bind(el, "text", () =&gt; state.title());
+stop(); // stops the reactive effect</code></pre>
+    </div>
+
+    <p class="category-content">
+      ✓ Confirmed: bindings <strong>do not auto-dispose</strong> when an element is removed.
+    </p>
+
+    <ul class="category-content">
+      <li><code>mountReactive()</code> checks <code>nodeType === 1</code>, so removed nodes still receive updates.</li>
+      <li>Use your app’s cleanup lifecycle to call the disposer.</li>
+    </ul>
+
+    <div class="note js-note">
+      <h4 class="note-title">Warning</h4>
+      <p class="note-description">
+        If you create bindings for transient nodes (lists, transitions, morphing), always dispose them to prevent zombie effects.
+      </p>
+    </div>
+  </div>
+
+  <div class="category-subsection" id="faq-q4">
+    <h4 class="category-description">
+      Q4 — What is the “legacy” <code>bind(fn)</code> overload and when should I use it?
+    </h4>
+
+    <p class="category-content">Calling <code>bind()</code> with exactly one argument that is a function returns a <strong>Text node</strong>:</p>
+
+    <div class="code-highlight">
+      <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">const node = bind(() =&gt; count());
+someParent.appendChild(node);</code></pre>
+    </div>
+
+    <p class="category-content">✓ Confirmed:</p>
+
+    <ul class="category-content">
+      <li>This overload is <strong>browser-only</strong> (uses <code>document.createTextNode</code>).</li>
+      <li>It does <strong>not</strong> go through the scheduler; updates apply immediately.</li>
+    </ul>
+
+    <p class="category-content">
+      Use it for minimal templating patterns or when you explicitly want a text node.
+    </p>
+  </div>
+</div>
+<div class="category-info" id="scheduling-responsiveness">
+  <h3 class="category-title">
+    3. Scheduling &amp; Responsiveness
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#scheduling-responsiveness">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="category-subsection" id="faq-q5">
+    <h4 class="category-description">
+      Q5 — When do updates actually hit the DOM? Immediately or later?
+    </h4>
+
+    <p class="category-content">
+      Most bindings schedule DOM writes through a <strong>cooperative scheduler</strong>:
+    </p>
+
+    <ul class="category-content">
+      <li>Work is queued into priority lanes: <strong>high → normal → low</strong></li>
+      <li>Each tick drains work under a configurable <code>sliceMs</code> budget (default ~7ms)</li>
+      <li>Scheduler modes:
+        <ul>
+          <li><code>"microtask"</code> (default)</li>
+          <li><code>"raf"</code></li>
+          <li><code>"idle"</code> (only if <code>requestIdleCallback</code> exists)</li>
+        </ul>
+      </li>
+    </ul>
+
+    <p class="category-content">
+      ✓ Confirmed: <code>text()</code> defaults to <code>priority: "high"</code>,  
+      so text updates are processed earlier than class/style churn.
+    </p>
+  </div>
+
+  <div class="category-subsection" id="faq-q6">
+    <h4 class="category-description">
+      Q6 — How do I change scheduler mode or budget?
+    </h4>
+
+    <p class="category-content">Use <code>setBindingScheduler()</code>:</p>
+
+    <div class="code-highlight">
+      <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { setBindingScheduler } from "./bindings.js";
+
+setBindingScheduler({
+  mode: "raf",          // "microtask" | "raf" | "idle" (idle requires requestIdleCallback)
+  sliceMs: 10,          // must be &gt; 0
+  defaultPriority: "normal" // "high" | "normal" | "low"
+});</code></pre>
+    </div>
+
+    <p class="category-content">✓ Confirmed:</p>
+
+    <ul class="category-content">
+      <li><code>"idle"</code> mode activates only if <code>requestIdleCallback</code> exists.</li>
+      <li><code>sliceMs</code> is coerced to an integer with bitwise <code>| 0</code>.</li>
+    </ul>
+  </div>
+
+  <div class="category-subsection" id="faq-q7">
+    <h4 class="category-description">
+      Q7 — Why does bindings.js “mirror” the directives scheduler policy?
+    </h4>
+
+    <p class="category-content">
+      On module initialization, <code>bindings.js</code> calls <code>getDirectiveSchedulerPolicy()</code> and seeds:
+    </p>
+
+    <ul class="category-content">
+      <li><code>mode</code> ← directive policy <code>mode</code></li>
+      <li><code>sliceMs</code> ← directive policy <code>budgetMs</code></li>
+      <li><code>defaultPriority = "normal"</code></li>
+    </ul>
+
+    <p class="category-content">
+      ✓ Confirmed: Mirroring only happens once on initialization.  
+      Later, <code>setBindingScheduler()</code> controls binding scheduling independently.
+    </p>
+  </div>
+
+  <div class="category-subsection" id="faq-q8">
+    <h4 class="category-description">Q8 — What is <code>postMeasure(fn)</code> and how is it different from scheduler ticks?</h4>
+
+    <p class="category-content">
+      <code>postMeasure(fn)</code> runs <code>fn</code> on the <strong>next animation frame</strong>, not in the binding scheduler queue.
+    </p>
+
+    <div class="code-highlight">
+      <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { postMeasure } from "./bindings.js";
+
+postMeasure(() =&gt; {
+  const rect = el.getBoundingClientRect();
+  console.log(rect.width);
+});</code></pre>
+    </div>
+
+    <p class="category-content">Use <code>postMeasure</code> for “measure layout after write” workflows.</p>
+  </div>
+</div>
+
+<div class="category-info" id="dom-semantics-edge-cases">
+  <h3 class="category-title">
+    4. DOM Semantics &amp; Edge Cases
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#dom-semantics-edge-cases">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="category-subsection" id="faq-q9">
+    <h4 class="category-description">
+      Q9 — How does <code>bind()</code> decide between setting a property vs an attribute?
+    </h4>
+
+    <p class="category-content">Default behavior:</p>
+
+    <ol class="category-content">
+      <li>If <code>key in el</code>, try <code>el[key] = value</code>.  
+        If it throws, fall back to attribute semantics.</li>
+      <li>Otherwise, use attribute semantics.</li>
+    </ol>
+
+    <p class="category-content">Attribute semantics:</p>
+
+    <ul class="category-content">
+      <li><code>null</code> / <code>undefined</code> / <code>false</code> → remove attribute</li>
+      <li><code>true</code> → attribute = <code>""</code> (except ARIA)</li>
+      <li>otherwise → <code>String(value)</code></li>
+    </ul>
+  </div>
+
+  <div class="category-subsection" id="faq-q10">
+    <h4 class="category-description">
+      Q10 — What are the boolean rules for <code>attr()</code> and <code>prop()</code>?
+    </h4>
+
+    <p class="category-content"><strong><code>attr()</code></strong>:</p>
+    <ul class="category-content">
+      <li><code>null</code> / <code>undefined</code> / <code>false</code> → remove</li>
+      <li><code>true</code> → <code>""</code> (unless ARIA requires a string)</li>
+    </ul>
+
+    <p class="category-content"><strong><code>prop()</code> for <code>checked</code>/<code>disabled</code></strong>:</p>
+    <ul class="category-content">
+      <li>sets boolean property</li>
+      <li>syncs attribute (empty string when true, removed when false)</li>
+    </ul>
+  </div>
+
+  <div class="category-subsection" id="faq-q11">
+    <h4 class="category-description">
+      Q11 — Does <code>prop("value")</code> preserve caret in text inputs?
+    </h4>
+
+    <p class="category-content">Yes — for text-like inputs and textareas.</p>
+
+    <p class="category-content">
+      ✓ Confirmed: The setter captures <code>selectionStart</code>/<code>selectionEnd</code>, updates <code>.value</code>, and restores selection.
+    </p>
+
+    <div class="note js-note">
+      <h4 class="note-title">Note</h4>
+      <p class="note-description">
+        Selection APIs may throw in edge engines; all errors are swallowed intentionally.
+      </p>
+    </div>
+  </div>
+
+  <div class="category-subsection" id="faq-q12">
+    <h4 class="category-description">
+      Q12 — Does <code>prop("value")</code> support <code>&lt;select multiple&gt;</code>?
+    </h4>
+
+    <p class="category-content">
+      ⚠️ Needs verification: The code appears intended to support arrays, but the multi-select branch is unreachable because of an earlier <code>return</code>.
+    </p>
+
+    <p class="category-content">Today’s behavior:</p>
+
+    <ul class="category-content">
+      <li><code>name === "value"</code> branch executes and returns early.</li>
+      <li>Arrays get coerced to strings (e.g., <code>"a,b"</code>).</li>
+    </ul>
+
+    <p class="category-content">
+      Use a custom binder via <code>registerBinder("prop:value", ...)</code> to implement proper multi-select arrays.
+    </p>
+  </div>
+
+  <div class="category-subsection" id="faq-q13">
+    <h4 class="category-description">
+      Q13 — How do I bind <code>dataset</code> values?
+    </h4>
+
+    <p class="category-content">Two options:</p>
+
+    <ol class="category-content">
+      <li>
+        <strong>Map binding:</strong>
+        <div class="code-highlight"><span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { dataset } from "./bindings.js";
+
+dataset(el, () =&gt; ({
+  userId: user.id(),
+  role: user.role(),
+}));</code></pre>
+        </div>
+      </li>
+
+      <li>
+        <strong>Single-key binding:</strong>
+        <div class="code-highlight"><span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">bind(el, "dataset.userId", () =&gt; user.id());</code></pre>
+        </div>
+      </li>
+    </ol>
+
+    <p class="category-content">
+      Semantics: <code>null</code>/<code>undefined</code> deletes the key; otherwise stores <code>String(value)</code>.
+    </p>
+  </div>
+
+  <div class="category-subsection" id="faq-q14">
+    <h4 class="category-description">
+      Q14 — What’s the best way to bind ARIA attributes?
+    </h4>
+
+    <p class="category-content">Use <code>aria()</code> for bulk ARIA binding:</p>
+
+    <div class="code-highlight"><span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { aria } from "./bindings.js";
+
+aria(button, () =&gt; ({
+  expanded: isOpen(),     // boolean → "true"/"false"
+  controls: "menu-panel",
+  label: title(),
+}));</code></pre>
+    </div>
+
+    <p class="category-content">Single-key ARIA via <code>bind()</code> also works:</p>
+
+    <ul class="category-content">
+      <li><code>bind(el, "aria.expanded", src)</code></li>
+      <li><code>bind(el, "aria-expanded", src)</code></li>
+    </ul>
+  </div>
+</div>
+
+<div class="category-info" id="extensibility-instrumentation">
+  <h3 class="category-title">
+    5. Extensibility &amp; Instrumentation
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#extensibility-instrumentation">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="category-subsection" id="faq-q15">
+    <h4 class="category-description">
+      Q15 — How do I add my own binding keys (custom binders)?
+    </h4>
+
+    <p class="category-content">Use <code>registerBinder(matcher, binderFn)</code>.</p>
+
+    <ul class="category-content">
+      <li><strong>matcher</strong>: string, RegExp, or <code>(key) =&gt; boolean</code></li>
+      <li><strong>binderFn</strong>: <code>(el, key, get, opts) =&gt; disposer</code></li>
+    </ul>
+
+    <p class="category-content">✓ Confirmed: registry is scanned in reverse; last registered wins.</p>
+
+    <div class="code-highlight"><span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { registerBinder, attr } from "./bindings.js";
+
+registerBinder("html", (el, key, get, opts) =&gt; {
+  return attr(el, "data-html", () =&gt; "bound", opts);
+});</code></pre>
+    </div>
+  </div>
+
+  <div class="category-subsection" id="faq-q16">
+    <h4 class="category-description">
+      Q16 — Can I instrument bindings (profiling, devtools overlays, logging)?
+    </h4>
+
+    <p class="category-content">
+      Yes — use <code>useBindingsPlugin()</code>.
+    </p>
+
+    <ul class="category-content">
+      <li><code>onBindCreate({el,key})</code></li>
+      <li><code>onBindUpdate({el,key,next,prev,durationMs})</code></li>
+      <li><code>onIdle({ts})</code></li>
+    </ul>
+
+    <p class="category-content">
+      ✓ Confirmed: plugin hooks are wrapped in try/catch; they never throw into runtime.
+    </p>
+
+    <div class="note js-note">
+      <h4 class="note-title">Warning</h4>
+      <p class="note-description">
+        <code>onBindError</code> receives <strong>only</strong> the error object — never <code>{el,key}</code>.  
+        If richer context is required, wrap binding logic in a custom binder.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="category-info" id="practical-integration-questions">
+  <h3 class="category-title">
+    6. Practical Integration Questions
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#practical-integration-questions">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="category-subsection" id="faq-q17">
+    <h4 class="category-description">
+      Q17 — Is <code>bindings.js</code> SSR-safe?
+    </h4>
+
+    <p class="category-content">Mixed:</p>
+
+    <p class="category-content"><strong>SSR-safe pieces:</strong></p>
+
+    <ul class="category-content">
+      <li>scheduler shims (<code>globalThis</code> checks, microtask/RAF/idle fallbacks)</li>
+      <li>helpers that do not touch DOM until the binder is invoked</li>
+    </ul>
+
+    <p class="category-content"><strong>Not SSR-safe:</strong></p>
+
+    <ul class="category-content">
+      <li>legacy overload <code>bind(()=&gt;...)</code> (uses <code>document.createTextNode</code>)</li>
+      <li>any actual binding operation requires DOM APIs</li>
+    </ul>
+
+    <p class="category-content"><strong>Recommendation:</strong></p>
+
+    <ul class="category-content">
+      <li>Only run bindings client-side.</li>
+      <li>Render HTML on the server; attach bindings after DOM is available.</li>
+    </ul>
+  </div>
+
+  <div class="category-subsection" id="faq-q18">
+    <h4 class="category-description">
+      Q18 — How does this relate to <code>directives.js</code> (<code>r-bind</code> / <code>r-on</code> / <code>r-model</code>)?
+    </h4>
+
+    <p class="category-content">They are complementary:</p>
+
+    <ul class="category-content">
+      <li><code>directives.js</code> → attribute/template-driven (parsing, lifecycle, <code>r-on</code>, <code>x-model</code>, etc.)</li>
+      <li><code>bindings.js</code> → programmatic DOM bind layer</li>
+    </ul>
+
+    <p class="category-content">They share scheduler philosophy:</p>
+
+    <ul class="category-content">
+      <li>directives scheduler policy seeds binding scheduler defaults at init</li>
+    </ul>
+
+    <p class="category-content"><strong>In combined apps:</strong></p>
+
+    <ul class="category-content">
+      <li>templates drive structure via directives</li>
+      <li>bindings add targeted, performant, programmatic updates</li>
+    </ul>
+  </div>
+</div>
+
+<div class="category-info" id="faq-summary">
+  <h3 class="category-title">
+    7. Summary
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#faq-summary">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">
+    * Bindings are <strong>non-blocking</strong> by default (lane-based scheduler).<br>
+    * <code>bind()</code> is a router; shorthands provide clearer semantics and defaults.<br>
+    * Cleanup is <strong>explicit</strong>: always call disposers or integrate with lifecycle cleanup.<br>
+    * Extensibility is first-class (<code>registerBinder</code>, plugins).<br>
+    * Input value binding preserves caret for text-like elements.<br>
+    * Scheduler defaults mirror <code>directives.js</code> at startup but can be overridden.
+  </p>
+</div>

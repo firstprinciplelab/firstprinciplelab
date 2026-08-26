@@ -1,0 +1,22 @@
+:root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #172033; background: #f4f6fa; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #175cd3; }
+button { font: inherit; }
+.skip-link { position: fixed; left: 1rem; top: -5rem; z-index: 100; background: #fff; padding: .75rem 1rem; }
+.skip-link:focus { top: 1rem; }
+.article-shell { width: min(1120px, calc(100% - 2rem)); margin: 2rem auto; }
+.article-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.article-header nav { display: flex; align-items: center; gap: .75rem; }
+.article-header button { border: 0; border-radius: .6rem; background: #175cd3; color: #fff; padding: .7rem 1rem; }
+.eyebrow { margin: 0; color: #667085; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+[data-article-status] { min-height: 1.5rem; color: #475467; }
+[data-article-status][data-kind="error"] { color: #b42318; }
+[data-article-status][data-kind="success"] { color: #067647; }
+.article-callout { border-inline-start: .35rem solid #175cd3; border-radius: .5rem; background: #eff4ff; padding: 1rem 1.2rem; }
+.article-callout--success { border-color: #079455; background: #ecfdf3; }
+.article-callout--warning { border-color: #dc6803; background: #fffaeb; }
+.article-callout--danger { border-color: #d92d20; background: #fef3f2; }
+.published-article { max-width: 760px; margin-inline: auto; background: #fff; border-radius: 1rem; padding: clamp(1.2rem, 4vw, 3rem); box-shadow: 0 1rem 3rem rgb(16 24 40 / .08); }
+@media (max-width: 720px) { .article-header { align-items: flex-start; flex-direction: column; } }
+@media (prefers-color-scheme: dark) { :root { color: #e4e7ec; background: #101828; } .published-article { background: #1d2939; } }

@@ -1,0 +1,15 @@
+<section class="rn-live-markdown-controls" data-rn-key="markdown-counter-controls">
+  <div class="rn-live-markdown-value" aria-live="polite">{{ count }}</div>
+  <div class="rn-live-markdown-actions">
+    <button type="button" rn-click="decrement" rn-loading.attr="disabled">−</button>
+    <button type="button" rn-click="increment" rn-loading.attr="disabled">+</button>
+    <button type="button" rn-click="reset" rn-loading.attr="disabled">Reset</button>
+  </div>
+  <label>
+    Step
+    <input type="number" min="1" max="100" rn-model.defer="step" value="{{ step }}" />
+  </label>
+  @if ($errors?.step)
+    <p role="alert">{{ $errors.step }}</p>
+  @endif
+</section>

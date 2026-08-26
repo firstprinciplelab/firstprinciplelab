@@ -1,0 +1,10 @@
+'use strict';
+import { CascadeProvenanceInspector } from './CascadeProvenanceInspector.js';
+import { LayoutConstraintInspector } from './LayoutConstraintInspector.js';
+import { TokenCanvasManager } from './TokenCanvasManager.js';
+import { ResponsiveMatrixManager } from './ResponsiveMatrixManager.js';
+import { FederationInspector } from './FederationInspector.js';
+import { DeliveryInspector } from './DeliveryInspector.js';
+import { ReleaseInspector } from './ReleaseInspector.js';
+import { CollaborationInspector } from './CollaborationInspector.js';
+export class CssIntelligenceStudioManager { constructor(options={}){const manager=options.manager;this.manager=manager;this.cascade=new CascadeProvenanceInspector({manager});this.layout=new LayoutConstraintInspector();this.tokens=new TokenCanvasManager({manager});this.matrix=new ResponsiveMatrixManager({matrix:manager.visualMatrix,runner:manager.visualContracts});this.federation=new FederationInspector({federation:manager.federation});this.delivery=new DeliveryInspector({delivery:manager.delivery});this.releases=new ReleaseInspector({designOps:manager.designOps});this.collaboration=new CollaborationInspector({collaboration:manager.collaboration});} snapshot(){return Object.freeze({intelligence:this.manager.intelligence.snapshot(),patches:{journal:this.manager.patchJournal.snapshot()},designOps:this.manager.designOps.snapshot(),federation:this.federation.snapshot(),delivery:this.delivery.snapshot(),continuity:this.manager.continuity.snapshot(),adaptive:this.manager.adaptive.snapshot(),quality:{contracts:this.manager.visualContractRegistry.snapshot()},collaboration:this.collaboration.snapshot(),optimization:this.manager.continuousOptimizer.snapshot()});} } export default CssIntelligenceStudioManager;

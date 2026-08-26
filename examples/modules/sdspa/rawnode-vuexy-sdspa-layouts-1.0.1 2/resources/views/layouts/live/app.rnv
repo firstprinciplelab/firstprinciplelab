@@ -1,0 +1,44 @@
+@php(live = true)
+<!doctype html>
+<html
+  lang="{{ lang || 'en' }}"
+  class="layout-navbar-fixed layout-menu-fixed layout-compact rn-live-html {{ htmlClass || '' }}"
+  dir="{{ direction || 'ltr' }}"
+  data-skin="{{ skin || 'default' }}"
+  data-bs-theme="{{ theme || 'dark' }}"
+  data-assets-path="/assets/"
+  data-template="vertical-menu-template"
+>
+<head>
+  @include('layouts.partials.vuexy.head')
+</head>
+<body class="rn-live-body {{ bodyClass || '' }}" data-rn-live-layout="normal">
+  <div class="layout-wrapper layout-content-navbar">
+    <div
+      id="rn-layout"
+      class="layout-container"
+      data-rn-layout="layouts.live.app"
+      data-rn-layout-version="{{ layoutVersion || 'rawnode-live-vuexy-1' }}"
+    >
+      @include('layouts.partials.vuexy.sidebar')
+
+      <div class="layout-page">
+        @include('layouts.partials.vuexy.navbar')
+
+        <div class="content-wrapper">
+          <main id="app" class="container-xxl flex-grow-1 container-p-y" tabindex="-1">
+            @yield('content')
+          </main>
+          @include('layouts.partials.vuexy.footer')
+          <div class="content-backdrop fade"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="layout-overlay layout-menu-toggle"></div>
+    <div class="drag-target"></div>
+  </div>
+
+  @include('layouts.partials.vuexy.scripts')
+</body>
+</html>

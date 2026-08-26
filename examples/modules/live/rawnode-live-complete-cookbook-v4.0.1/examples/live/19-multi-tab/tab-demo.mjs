@@ -1,0 +1,2 @@
+'use strict'; import { LiveTabCoordinator } from '#rawnode-live/browser'; const coordinator=new LiveTabCoordinator({tabId:'tab-a',heartbeatMs:1000,leaseMs:2500,claimTtlMs:5000}); coordinator.peers.set('tab-b',Date.now()+2500); const claim=coordinator.claim('operation-1'); process.stdout.write(`${JSON.stringify({leader:coordinator.leaderId(),claim,snapshot:coordinator.snapshot()},null,2)}
+`); coordinator.close();

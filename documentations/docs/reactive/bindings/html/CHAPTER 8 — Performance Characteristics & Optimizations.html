@@ -1,0 +1,583 @@
+<div class="category-info helper pt0" id="chapter-8-performance-characteristics-optimizations">
+  <h3 class="category-title">
+    <strong>CHAPTER 8 — Performance Characteristics &amp; Optimizations</strong>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-8-performance-characteristics-optimizations">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+  <h4 class="category-description"><em>(Production-Grade, Enterprise-Level Documentation)</em></h4>
+</div>
+
+<hr>
+
+<div class="category-info" id="performance-philosophy">
+  <h3 class="category-title">
+    1. Performance Philosophy: “Never Block the UI”
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#performance-philosophy">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content"><code>bindings.js</code> is explicitly designed around <strong>cooperative, non-blocking DOM work</strong>:</p>
+
+  <ul class="category-content">
+    <li>Updates are <strong>queued</strong> into <strong>priority lanes</strong> (<code>high → normal → low</code>) and drained in <strong>time-sliced</strong> batches. ✅ Confirmed</li>
+    <li>Draining happens using a selectable scheduling mode:
+      <ul>
+        <li><strong>microtask</strong> (default)</li>
+        <li><strong>requestAnimationFrame</strong></li>
+        <li><strong>requestIdleCallback</strong> (when available) ✅ Confirmed</li>
+      </ul>
+    </li>
+    <li>While draining, it wraps DOM work in <code>deferEffects(...)</code> so effect flushes are <strong>coalesced</strong> until after the DOM wave finishes. ✅ Confirmed</li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description">The module’s own header calls out the intention clearly: ~7ms default slices, lane-aware draining, chunking for heavy class/style churn, and avoiding long tasks. ✅ Confirmed</p>
+  </div>
+</div>
+
+<div class="category-info" id="the-real-hot-path">
+  <h3 class="category-title">
+    2. The Real Hot Path (What Actually Runs Per Update)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#the-real-hot-path">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">Every binding created via <code>bind(...)</code>, <code>text(...)</code>, <code>attr(...)</code>, etc. ultimately uses the shared internal helper <code>mountReactive(...)</code>. ✅ Confirmed</p>
+
+  <h4 class="category-description">2.1 “Signal changed → DOM changed” pipeline</h4>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-text js-code">rxEffect(() =&gt; {
+  const next = get();                // compute new value
+  schedule(() =&gt; apply(el,next,prev), lane);
+})</code></pre>
+  </div>
+
+  <p class="category-content">✅ Confirmed</p>
+
+  <h4 class="category-description">2.2 What is measured as <code>durationMs</code> (important!)</h4>
+
+  <p class="category-content"><code>mountReactive</code> measures <code>t0</code> <strong>before</strong> <code>get()</code> and reports:</p>
+
+  <ul class="category-content">
+    <li><code>durationMs = now() - t0</code></li>
+    <li>computed at the end of the scheduled DOM apply</li>
+  </ul>
+
+  <p class="category-content">This means <code>durationMs</code> is best interpreted as:</p>
+
+  <ul class="category-content">
+    <li><strong>end-to-end update latency</strong> (“reactive read + queue delay + apply”)</li>
+    <li>not a pure “DOM apply cost”</li>
+  </ul>
+
+  <p class="category-content">✅ Confirmed</p>
+</div>
+
+<div class="category-info" id="scheduler-costs-scaling">
+  <h3 class="category-title">
+    3. Scheduler Costs &amp; Scaling Behavior
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#scheduler-costs-scaling">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">3.1 Lane queues &amp; time slicing</h4>
+
+  <p class="category-content">Bindings queue functions into <code>Q = [[], [], []]</code> (FIFO per lane). ✅ Confirmed</p>
+
+  <p class="category-content">A drain slice:</p>
+
+  <ol class="category-content">
+    <li>picks a <strong>budget</strong>:
+      <ul>
+        <li><code>deadline.timeRemaining()</code> when in idle callback</li>
+        <li>otherwise <code>SCHED.sliceMs</code> ✅ Confirmed</li>
+      </ul>
+    </li>
+    <li>drains <code>high</code>, then <code>normal</code>, then <code>low</code>, stopping when budget is exhausted ✅ Confirmed</li>
+  </ol>
+
+  <h4 class="category-description">3.2 Queue operations are not “free”</h4>
+
+  <p class="category-content">The drain loop uses:</p>
+
+  <ul class="category-content">
+    <li><code>push()</code> to enqueue — O(1) typically, fast. ✅ Confirmed</li>
+    <li><code>shift()</code> to dequeue — potentially O(n) in JS engines. ✅ Confirmed</li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description">Because <code>Array#shift()</code> may be O(n), extremely large queues (thousands of micro-tasks) can matter in pathological cases.</p>
+  </div>
+</div>
+
+<div class="category-info" id="complexity-table">
+  <h3 class="category-title">
+    4. Complexity Table: What’s O(1) vs O(n) in Practice
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#complexity-table">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">This is the “real-world” cost model you can use when deciding which binder to use.</p>
+
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Binding API</th>
+          <th style="text-align:right;">Typical Update Cost</th>
+          <th>What “n” means</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>text()</code></td>
+          <td style="text-align:right;">~O(1)</td>
+          <td>—</td>
+          <td>Just sets <code>textContent</code>. ✅ Confirmed</td>
+        </tr>
+        <tr>
+          <td><code>attr()</code></td>
+          <td style="text-align:right;">~O(1)</td>
+          <td>—</td>
+          <td>Boolean/nullish rules, minimal namespace logic. ✅ Confirmed</td>
+        </tr>
+        <tr>
+          <td><code>prop()</code></td>
+          <td style="text-align:right;">~O(1)</td>
+          <td>—</td>
+          <td>Special cases <code>value</code>/caret + boolean semantics. ✅ Confirmed</td>
+        </tr>
+        <tr>
+          <td><code>dataset()</code></td>
+          <td style="text-align:right;">O(n)</td>
+          <td>dataset keys</td>
+          <td>Diffs keys + clones <code>prev</code>. ✅ Confirmed</td>
+        </tr>
+        <tr>
+          <td><code>aria()</code></td>
+          <td style="text-align:right;">O(n)</td>
+          <td>ARIA keys</td>
+          <td>Diff + kebab + boolean-normalization. ✅ Confirmed</td>
+        </tr>
+        <tr>
+          <td><code>styleMap()</code></td>
+          <td style="text-align:right;">O(n)</td>
+          <td>style keys</td>
+          <td>Diffs per property + clones <code>prev</code>. ✅ Confirmed</td>
+        </tr>
+        <tr>
+          <td><code>classMap()</code></td>
+          <td style="text-align:right;">O(n) but chunked</td>
+          <td>class names</td>
+          <td>Set diff + chunked remove/add. ✅ Confirmed</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="category-info" id="scheduler-tuning">
+  <h3 class="category-title">
+    5. Scheduler Tuning: How to Pick <code>mode</code>, <code>sliceMs</code>, and Priorities
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#scheduler-tuning">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">5.1 Defaults come from directives (at module init)</h4>
+
+  <p class="category-content">At module initialization, <code>bindings.js</code> reads <code>getDirectiveSchedulerPolicy()</code> and uses:</p>
+
+  <ul class="category-content">
+    <li><code>mode: pol.mode || "microtask"</code></li>
+    <li><code>sliceMs: (pol.budgetMs)|0 || 7</code></li>
+    <li><code>defaultPriority: "normal"</code></li>
+  </ul>
+
+  <p class="category-content">Directives’ default policy is:</p>
+
+  <ul class="category-content">
+    <li><code>{ mode: "microtask", budgetMs: 7 }</code> ✅ Confirmed</li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description">✅ Confirmed: <code>bindings.js</code> reads the directive policy <strong>once</strong> during initialization (it stores it into <code>SCHED</code>).  
+    If you later change the directive scheduler policy, bindings will <strong>not</strong> automatically follow it unless you call <code>setBindingScheduler(...)</code>.  
+    This is guaranteed by the one-time <code>initSchedDefaults()</code> IIFE.</p>
+  </div>
+
+  <h4 class="category-description">5.2 <code>setBindingScheduler(...)</code> in performance terms</h4>
+
+  <p class="category-content"><code>setBindingScheduler({ mode, sliceMs, defaultPriority })</code> lets you tune:</p>
+
+  <ul class="category-content">
+    <li><strong>mode</strong>
+      <ul>
+        <li><code>"raf"</code> always allowed</li>
+        <li><code>"idle"</code> only if <code>requestIdleCallback</code> exists</li>
+        <li><code>"microtask"</code> always allowed</li>
+      </ul>
+    </li>
+    <li><strong>sliceMs</strong>
+      <ul>
+        <li>must be <code>&gt; 0</code> and becomes an int via <code>|0</code></li>
+      </ul>
+    </li>
+    <li><strong>defaultPriority</strong>
+      <ul>
+        <li><code>"high" | "normal" | "low"</code></li>
+      </ul>
+    </li>
+  </ul>
+
+  <h4 class="category-description">Recommended presets (🧪 usage guidance)</h4>
+
+  <p class="category-content">These are practical defaults based on browser scheduling behavior.</p>
+
+  <h5 class="category-description">Preset A — UI-first (most apps)</h5>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { setBindingScheduler } from "./bindings.js";
+
+setBindingScheduler({
+  mode: "raf",
+  sliceMs: 7,
+  defaultPriority: "normal",
+});</code></pre>
+  </div>
+
+  <ul class="category-content">
+    <li>Flush slices align with frames.</li>
+  </ul>
+
+  <h5 class="category-description">Preset B — Background/low-urgency dashboards</h5>
+
+  <div class="code-highlight" data-label=""><span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">setBindingScheduler({
+  mode: "idle",       // only if supported
+  sliceMs: 8,
+  defaultPriority: "low",
+});</code></pre>
+  </div>
+
+  <ul class="category-content">
+    <li>Lets input and scrolling remain smooth.</li>
+  </ul>
+
+  <h5 class="category-description">Preset C — “Immediate feel” micro-updates</h5>
+
+  <div class="code-highlight" data-label=""><span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">setBindingScheduler({
+  mode: "microtask",
+  sliceMs: 4,
+  defaultPriority: "high",
+});</code></pre>
+  </div>
+
+  <ul class="category-content">
+    <li>Best for tiny, frequent updates.</li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description">Microtask mode can delay paint if you continuously refill the queue.  
+    This is a browser scheduling constraint, not a <code>bindings.js</code> bug.</p>
+  </div>
+</div>
+
+<div class="category-info" id="binding-priorities">
+  <h3 class="category-title">
+    6. Binding Priorities: The Easiest Performance Win
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#binding-priorities">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">Each binding can set <code>{ priority: "high" | "normal" | "low" }</code>, mapping to scheduler lanes.  
+  Built-ins already make smart choices:</p>
+
+  <ul class="category-content">
+    <li><code>text()</code> → <code>"high"</code> by default ✅ Confirmed</li>
+    <li><code>classMap()</code> → <code>"low"</code> by default ✅ Confirmed</li>
+    <li><code>styleMap()</code> → <code>"low"</code> by default ✅ Confirmed</li>
+  </ul>
+
+  <h4 class="category-description">Practical rule</h4>
+
+  <ul class="category-content">
+    <li><strong>High priority:</strong> user-visible text/value changes, typing feedback, counters</li>
+    <li><strong>Low priority:</strong> cosmetic changes (class/style churn)</li>
+  </ul>
+
+  <h4 class="category-description">Example: enforce typing responsiveness</h4>
+
+  <div class="code-highlight" data-label=""><span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { prop } from "./bindings.js";
+
+const off = prop(inputEl, "value", () =&gt; searchQuery(), { priority: "high" });</code></pre>
+  </div>
+
+  <p class="category-content">✅ Confirmed: <code>prop(..., opts)</code> forwards priority into <code>mountReactive()</code>.</p>
+</div>
+
+<div class="category-info" id="chunking-behavior">
+  <h3 class="category-title">
+    7. Chunking Behavior: Why <code>classMap()</code> Survives Stress Tests
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chunking-behavior">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content"><code>classMap()</code> doesn’t just diff; it <strong>chunks</strong> work and re-schedules itself.  
+  This is crucial under high churn.</p>
+
+  <h4 class="category-description">Key behaviors</h4>
+
+  <ul class="category-content">
+    <li>Normalizes input into a <code>Set</code> (supports string/array/Set/object) ✅ Confirmed</li>
+    <li>Builds <code>rem[]</code> and <code>add[]</code> arrays via diffing <code>prev</code> vs <code>next</code> ✅ Confirmed</li>
+    <li>Computes chunk size:
+      <div class="code-highlight" data-label=""><span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">const slice = Math.max(32, SCHED.sliceMs * 4);</code></pre>
+      </div>
+      <p class="category-content">✓ Confirmed</p>
+    </li>
+    <li>Schedules chunked removals and additions into the <strong>low lane</strong>:
+      <ul>
+        <li><code>schedule(stepRem, L_LOW)</code></li>
+        <li><code>schedule(stepAdd, L_LOW)</code></li>
+      </ul>
+      ✓ Confirmed
+    </li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Tip</h4>
+    <p class="note-description">If you’re toggling lots of classes (animations, transitions, grid filters),  
+    <code>classMap()</code> is much safer than assigning <code>el.className = ...</code> because it guarantees no large synchronous loops.</p>
+  </div>
+</div>
+
+<div class="category-info" id="memory-cleanup">
+  <h3 class="category-title">
+    8. Memory &amp; Cleanup: The “Silent Perf Killer”
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#memory-cleanup">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">8.1 Every binding allocates an effect + closures</h4>
+
+  <p class="category-content"><code>mountReactive(...)</code> allocates:</p>
+
+  <ul class="category-content">
+    <li>a <code>rxEffect(...)</code> instance</li>
+    <li>a <code>prev</code> value slot</li>
+    <li>getter + apply closures capturing <code>el</code>, <code>key</code>, etc.</li>
+  </ul>
+
+  <p class="category-content">Each binding returns a <strong>disposer</strong> that invokes <code>stop()</code> from the reactive effect.  
+  ✓ Confirmed</p>
+
+  <h4 class="category-description">8.2 Bindings do NOT auto-dispose on DOM removal</h4>
+
+  <p class="category-content">Before each apply, bindings only check:</p>
+
+  <div class="code-highlight" data-label=""><span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">function isElement(n) {
+  return !!(n &amp;&amp; n.nodeType === 1);
+}</code></pre>
+  </div>
+
+  <p class="category-content">This returns true even for detached elements.  
+  Therefore the binding <strong>continues running</strong> unless you explicitly dispose.  
+  ✓ Confirmed</p>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description">If you do not call disposers, you can create “zombie bindings” that continue scheduling work and keep DOM nodes retained in memory.  
+    This is the most common real-world performance leak.</p>
+  </div>
+
+  <h4 class="category-description">8.3 Practical cleanup patterns</h4>
+
+  <h5 class="category-description">Pattern A — Manual, component-style cleanup</h5>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { bind } from "./bindings.js";
+
+export function mountWidget(root) {
+  const disposers = [];
+
+  disposers.push(bind(root.querySelector("#title"), "text", () =&gt; title()));
+  disposers.push(bind(root.querySelector("#box"), "class", () =&gt; ({ active: isActive() }));
+
+  return () =&gt; {
+    for (const off of disposers) {
+      try { off(); } catch {}
+    }
+  };
+}</code></pre>
+  </div>
+
+  <h5 class="category-description">Pattern B — MutationObserver auto-dispose (🧪 optional)</h5>
+
+  <p class="category-content">Useful if you lack a framework-level unmount lifecycle.</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { bind } from "./bindings.js";
+
+export function bindWithAutoDispose(el, key, src, opts) {
+  const off = bind(el, key, src, opts);
+
+  const mo = new MutationObserver(() =&gt; {
+    if (!el.isConnected) {
+      try { off(); } finally { mo.disconnect(); }
+    }
+  });
+
+  mo.observe(document, { childList: true, subtree: true });
+
+  return () =&gt; { off(); mo.disconnect(); };
+}</code></pre>
+  </div>
+
+  <p class="category-content">🧪 Optional because it trades CPU for safety.</p>
+</div>
+
+<div class="category-info" id="profiling-bindings">
+  <h3 class="category-title">
+    9. Measuring &amp; Profiling: Using <code>useBindingsPlugin(...)</code> Correctly
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#profiling-bindings">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">9.1 Plugin hooks add overhead (by design)</h4>
+
+  <p class="category-content">Plugins live in a local <code>Set</code> and are invoked via the internal <code>_plugCall(...)</code>.  
+  Plugins are <strong>never allowed to throw</strong>; call sites wrap them in try/catch.  
+  This ensures instrumentation <strong>cannot break runtime</strong>.  
+  ✓ Confirmed</p>
+
+  <p class="category-content">Hook call sites:</p>
+
+  <ul class="category-content">
+    <li><code>onBindCreate({ el, key })</code> ✓ Confirmed</li>
+    <li><code>onBindUpdate({ el, key, next, prev, durationMs })</code> ✓ Confirmed</li>
+    <li><code>onIdle({ ts })</code> ✓ Confirmed when all queues drain</li>
+    <li><code>onBindError(err)</code> ✓ Confirmed (but receives only the error)</li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description"><code>onBindError</code> is invoked as <code>_plugCall("onBindError", err, {el,key})</code>,  
+    but <code>_plugCall</code> only forwards the first payload argument.  
+    Therefore your plugin receives <strong>only the thrown error object</strong>, not <code>{el, key}</code>.  
+    This is a confirmed limitation of the current dispatcher.</p>
+  </div>
+
+  <h4 class="category-description">9.2 Lightweight “top slow keys” profiler (copy/paste)</h4>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { useBindingsPlugin } from "./bindings.js";
+
+const stats = new Map();
+
+useBindingsPlugin({
+  onBindUpdate({ key, durationMs }) {
+    const s = stats.get(key) || { count: 0, total: 0, max: 0 };
+    s.count++;
+    s.total += durationMs;
+    if (durationMs &gt; s.max) s.max = durationMs;
+    stats.set(key, s);
+  },
+
+  onIdle() {
+    const rows = [];
+    for (const [key, s] of stats) {
+      rows.push({
+        key,
+        count: s.count,
+        avgMs: +(s.total / s.count).toFixed(2),
+        maxMs: +s.max.toFixed(2),
+      });
+    }
+    rows.sort((a, b) =&gt; b.maxMs - a.maxMs);
+    console.table(rows.slice(0, 10));
+  },
+});</code></pre>
+  </div>
+
+  <p class="category-content">✓ Confirmed `onBindUpdate` and `onIdle` payload shapes.  
+  This profiler shows which bindings are slowest end-to-end across frames/slices.</p>
+</div>
+
+<div class="category-info" id="optimization-checklist">
+  <h3 class="category-title">
+    10. High-Leverage Optimization Checklist
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#optimization-checklist">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">✓ Confirmed optimizations directly supported by <code>bindings.js</code></h4>
+
+  <ul class="category-content">
+    <li>Use <strong>priorities</strong>:
+      <ul>
+        <li>keep user-visible updates high priority (<code>text</code>, <code>prop:value</code>)</li>
+        <li>keep cosmetics low priority (<code>classMap</code>, <code>styleMap</code>)</li>
+      </ul>
+    </li>
+    <li>Use <code>classMap()</code> for massive class churn → diff + chunking. ✓ Confirmed</li>
+    <li>Tune <code>sliceMs</code> and <code>mode</code> via <code>setBindingScheduler(...)</code>. ✓ Confirmed</li>
+  </ul>
+
+  <h4 class="category-description">🧪 Recommended usage patterns (app-level best practices)</h4>
+
+  <ul class="category-content">
+    <li>Wrap multiple signal updates in <code>batch(...)</code> (<code>effect-shim.js</code>) → fewer effect runs ✓ Confirmed</li>
+    <li>Prefer <code>dataset({...})</code> or <code>aria({...})</code> maps over many individual binds</li>
+  </ul>
+
+  <h4 class="category-description">Avoid this</h4>
+
+  <ul class="category-content">
+    <li>Thousands of bindings without disposal (zombie effects + retained DOM). ✓ Confirmed</li>
+    <li>Heavy logic inside <code>onBindUpdate</code> plugins (runs every update). ✓ Confirmed</li>
+  </ul>
+</div>
+
+<div class="category-info" id="chapter-summary-performance">
+  <h3 class="category-title">
+    11. Chapter Summary
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-summary-performance">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">Key performance truths of <code>bindings.js</code>:</p>
+
+  <ul class="category-content">
+    <li>Bindings run on a <strong>lane-aware, time-sliced scheduler</strong> with <code>microtask</code> / <code>raf</code> / <code>idle</code> modes. ✓ Confirmed</li>
+    <li><code>classMap()</code> is the high-churn workhorse → <strong>diff + chunk + schedule-low</strong>. ✓ Confirmed</li>
+    <li>Most real perf issues come from <strong>missing cleanup</strong> (bindings do not auto-dispose). ✓ Confirmed</li>
+    <li>Plugins are safe + non-throwing but add overhead — use selectively. ✓ Confirmed</li>
+  </ul>
+</div>
+

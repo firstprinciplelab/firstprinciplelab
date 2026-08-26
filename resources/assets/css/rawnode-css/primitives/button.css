@@ -1,0 +1,85 @@
+
+/* resources/assets/css/rawnode-css/primitives/button.css */
+
+.rn-btn {
+  /* Variant-driven variables */
+  --rn-btn-bg: var(--rn-border);
+  --rn-btn-fg: var(--rn-fg);
+  --rn-btn-border: transparent;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+
+  min-height: var(--rn-control-h, 2.5rem);
+  padding: 0.6rem 0.9rem;
+
+  border-radius: var(--rn-radius-md);
+  border: 1px solid var(--rn-btn-border);
+
+  background: var(--rn-btn-bg);
+  color: var(--rn-btn-fg);
+
+  font: inherit;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  /* Work as <a class="rn-btn"> too */
+  text-decoration: none;
+  white-space: nowrap;
+
+  /* Prevent text selection across all major engines */
+  -webkit-user-select: none;
+  user-select: none;
+
+  transition:
+    transform var(--rn-motion-fast),
+    box-shadow var(--rn-motion-fast),
+    opacity var(--rn-motion-fast),
+    filter var(--rn-motion-fast),
+    background var(--rn-motion-fast);
+}
+
+.rn-btn:hover {
+  filter: brightness(0.98);
+}
+
+.rn-btn:active {
+  transform: translateY(1px);
+}
+
+.rn-btn:focus {
+  outline: none;
+  box-shadow: var(--rn-ring);
+}
+
+@supports selector(:focus-visible) {
+  .rn-btn:focus { box-shadow: none; }
+  .rn-btn:focus-visible { box-shadow: var(--rn-ring); }
+}
+
+.rn-btn[disabled],
+.rn-btn[rn-disabled],
+.rn-btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Optional: loading state (no JS required) */
+.rn-btn[rn-loading] {
+  position: relative;
+  pointer-events: none;
+}
+
+.rn-btn[rn-loading]::after {
+  content: "";
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 999px;
+  animation: rn-spin 0.6s linear infinite;
+}

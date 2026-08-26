@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-08-04T22:30:43.658Z",
+  "node": "22.16.0",
+  "platform": "linux-x64",
+  "iterations": 20000,
+  "results": [
+    {
+      "name": "current.op_msg.contiguous.encode_decode",
+      "iterations": 140000,
+      "iterationsPerRound": 20000,
+      "rounds": 7,
+      "durationMS": 69.84820199999996,
+      "operationsPerSecond": 286335.2159014775,
+      "nanosecondsPerOperation": 3492.410099999998,
+      "sampleLatencyMS": {
+        "p50": 0.003492410099999998,
+        "p95": 0.0035765523,
+        "p99": 0.0035765523,
+        "max": 0.0037302736500000005
+      },
+      "memoryDelta": {
+        "rss": 90112,
+        "heapTotal": 0,
+        "heapUsed": -1148192,
+        "external": -65496,
+        "arrayBuffers": -65536
+      },
+      "samples": [
+        {
+          "round": 1,
+          "durationMS": 74.60547300000002,
+          "operationsPerSecond": 268076.84739161155,
+          "nanosecondsPerOperation": 3730.2736500000005
+        },
+        {
+          "round": 2,
+          "durationMS": 71.531046,
+          "operationsPerSecond": 279598.8751513574,
+          "nanosecondsPerOperation": 3576.5523
+        },
+        {
+          "round": 3,
+          "durationMS": 69.38660499999997,
+          "operationsPerSecond": 288240.0716968355,
+          "nanosecondsPerOperation": 3469.3302499999986
+        },
+        {
+          "round": 4,
+          "durationMS": 69.84820199999996,
+          "operationsPerSecond": 286335.2159014775,
+          "nanosecondsPerOperation": 3492.410099999998
+        },
+        {
+          "round": 5,
+          "durationMS": 69.27196499999997,
+          "operationsPerSecond": 288717.0877858021,
+          "nanosecondsPerOperation": 3463.5982499999986
+        },
+        {
+          "round": 6,
+          "durationMS": 70.19581900000003,
+          "operationsPerSecond": 284917.25411737117,
+          "nanosecondsPerOperation": 3509.7909500000014
+        },
+        {
+          "round": 7,
+          "durationMS": 67.86296799999991,
+          "operationsPerSecond": 294711.5428255367,
+          "nanosecondsPerOperation": 3393.1483999999955
+        }
+      ]
+    },
+    {
+      "name": "baseline.op_msg.contiguous.encode_decode",
+      "iterations": 140000,
+      "iterationsPerRound": 20000,
+      "rounds": 7,
+      "durationMS": 72.357888,
+      "operationsPerSecond": 276403.86629305704,
+      "nanosecondsPerOperation": 3617.8944,
+      "sampleLatencyMS": {
+        "p50": 0.0036178944,
+        "p95": 0.00368366575,
+        "p99": 0.00368366575,
+        "max": 0.0037280402999999994
+      },
+      "memoryDelta": {
+        "rss": -266240,
+        "heapTotal": 0,
+        "heapUsed": 406432,
+        "external": 32808,
+        "arrayBuffers": 32768
+      },
+      "samples": [
+        {
+          "round": 1,
+          "durationMS": 73.673315,
+          "operationsPerSecond": 271468.712925433,
+          "nanosecondsPerOperation": 3683.66575
+        },
+        {
+          "round": 2,
+          "durationMS": 74.56080599999999,
+          "operationsPerSecond": 268237.4436778487,
+          "nanosecondsPerOperation": 3728.040299999999
+        },
+        {
+          "round": 3,
+          "durationMS": 72.357888,
+          "operationsPerSecond": 276403.86629305704,
+          "nanosecondsPerOperation": 3617.8944
+        },
+        {
+          "round": 4,
+          "durationMS": 69.31724200000002,
+          "operationsPerSecond": 288528.502042825,
+          "nanosecondsPerOperation": 3465.8621000000007
+        },
+        {
+          "round": 5,
+          "durationMS": 71.810202,
+          "operationsPerSecond": 278511.9585097393,
+          "nanosecondsPerOperation": 3590.5101
+        },
+        {
+          "round": 6,
+          "durationMS": 72.61268699999994,
+          "operationsPerSecond": 275433.9610101471,
+          "nanosecondsPerOperation": 3630.634349999997
+        },
+        {
+          "round": 7,
+          "durationMS": 70.16060700000003,
+          "operationsPerSecond": 285060.2475545856,
+          "nanosecondsPerOperation": 3508.0303500000014
+        }
+      ]
+    },
+    {
+      "name": "current.op_msg.segmented.batch_encode",
+      "iterations": 2000,
+      "durationMS": 444.25433299999986,
+      "operationsPerSecond": 4501.925702095517,
+      "nanosecondsPerOperation": 222127.16649999993,
+      "sampleLatencyMS": {
+        "p50": 0.1699580000000651,
+        "p95": 0.36964499999999134,
+        "p99": 0.5009205000000065,
+        "max": 2.1642060000000356
+      },
+      "memoryDelta": {
+        "rss": 1359872,
+        "heapUsed": -9608,
+        "external": 150358,
+        "arrayBuffers": 155648
+      }
+    },
+    {
+      "name": "current.operation_ledger.acknowledged_lifecycle",
+      "iterations": 20000,
+      "durationMS": 68.05133700000033,
+      "operationsPerSecond": 293895.7687194287,
+      "nanosecondsPerOperation": 3402.5668500000165,
+      "sampleLatencyMS": {
+        "p50": 0.0027626000000054774,
+        "p95": 0.006452149999995526,
+        "p99": 0.011925250000012965,
+        "max": 0.026793849999990016
+      },
+      "memoryDelta": {
+        "rss": 15548416,
+        "heapUsed": 5109808,
+        "external": -19988480,
+        "arrayBuffers": -19988480
+      }
+    },
+    {
+      "name": "current.query_ast.compile_and_fingerprint",
+      "iterations": 20000,
+      "durationMS": 273.23106700000017,
+      "operationsPerSecond": 73198.11842626223,
+      "nanosecondsPerOperation": 13661.55335000001,
+      "sampleLatencyMS": {
+        "p50": 0.01272595000000365,
+        "p95": 0.015693850000002386,
+        "p99": 0.032483350000006794,
+        "max": 0.04695689999998649
+      },
+      "memoryDelta": {
+        "rss": -40960,
+        "heapUsed": 11372728,
+        "external": 0,
+        "arrayBuffers": 0
+      }
+    },
+    {
+      "name": "current.resource_budget.reserve_release",
+      "iterations": 40000,
+      "durationMS": 9.818834000000152,
+      "operationsPerSecond": 4073803.467906615,
+      "nanosecondsPerOperation": 245.47085000000376,
+      "sampleLatencyMS": {
+        "p50": 0.00016472500000190847,
+        "p95": 0.0006867749999969419,
+        "p99": 0.000778424999998606,
+        "max": 0.005909774999997808
+      },
+      "memoryDelta": {
+        "rss": 131072,
+        "heapUsed": 4793056,
+        "external": 0,
+        "arrayBuffers": 0
+      }
+    }
+  ],
+  "comparisons": {
+    "contiguousWireThroughputRatio": 1.0359305741327465,
+    "contiguousWirePercentChange": 3.5930574132746558
+  },
+  "eventLoopDelayMS": {
+    "mean": 10.21562380487805,
+    "p95": 10.215423,
+    "p99": 12.845055,
+    "max": 19.906559
+  },
+  "finalMemory": {
+    "rss": 133664768,
+    "heapUsed": 15528256,
+    "external": 48475461,
+    "arrayBuffers": 46254335
+  }
+}

@@ -1,0 +1,380 @@
+{
+  "ok": true,
+  "version": "2.0.0",
+  "node": "v22.16.0",
+  "profile": "production",
+  "checks": [
+    {
+      "name": "roundtrip",
+      "ok": true,
+      "durationMs": 2.8120190000000065,
+      "detail": {
+        "bytes": 61
+      }
+    },
+    {
+      "name": "reentrant-serialization",
+      "ok": true,
+      "durationMs": 1.7435210000000012,
+      "detail": {
+        "activePolicy": "allowlist",
+        "policyEnforced": true,
+        "reentrantProfile": "compat"
+      }
+    },
+    {
+      "name": "iterative-depth",
+      "ok": true,
+      "durationMs": 2.8029060000000072,
+      "detail": {
+        "depth": 200,
+        "bytes": 4605
+      }
+    },
+    {
+      "name": "direct-target",
+      "ok": true,
+      "durationMs": 0.2436090000000064,
+      "detail": {
+        "bytesWritten": 14,
+        "nextIndex": 31,
+        "lastIndex": 30,
+        "offset": 17
+      }
+    },
+    {
+      "name": "secure-random",
+      "ok": true,
+      "durationMs": 0.7647779999999926,
+      "detail": {
+        "distinct": true
+      }
+    },
+    {
+      "name": "health",
+      "ok": true,
+      "durationMs": 0.2034179999999992,
+      "detail": {
+        "ok": true,
+        "status": "healthy",
+        "profile": "production",
+        "issues": [],
+        "arena": {
+          "closed": false,
+          "minBytes": 65536,
+          "maxLeaseBytes": 268435456,
+          "retainedBytes": 65536,
+          "leasedBytes": 0,
+          "highWaterBytes": 65536,
+          "allocations": 1,
+          "reuses": 2,
+          "drops": 0,
+          "grows": 0,
+          "bins": [
+            {
+              "size": 65536,
+              "buffers": 1
+            }
+          ]
+        },
+        "metrics": {
+          "enabled": true,
+          "uptimeMs": 9,
+          "counters": {
+            "encodeDocuments": 3,
+            "decodeDocuments": 3,
+            "encodeBytes": 4680,
+            "decodeBytes": 4680,
+            "ownedCopies": 2,
+            "copiedBytes": 4666,
+            "zeroCopyBytes": 4680,
+            "directWrites": 1,
+            "arenaAllocations": 1,
+            "arenaReuses": 2,
+            "arenaGrows": 0,
+            "shapeCacheHits": 0,
+            "shapeCacheMisses": 0,
+            "shapeDeoptimizations": 0,
+            "lazyViews": 0,
+            "lazyMaterializations": 0,
+            "workerOffloads": 0,
+            "limitRejections": 0,
+            "utf8Failures": 0,
+            "errors": 1
+          },
+          "timings": {
+            "encode": {
+              "count": 4,
+              "totalMs": 2.3540059999999983,
+              "maxMs": 1.258426,
+              "slow": 0,
+              "averageMs": 0.5885014999999996
+            },
+            "decode": {
+              "count": 3,
+              "totalMs": 2.6047960000000074,
+              "maxMs": 1.417237,
+              "slow": 0,
+              "averageMs": 0.8682653333333358
+            }
+          }
+        },
+        "shapeCache": {
+          "entries": 0,
+          "bytes": 0,
+          "encodedKeys": 0,
+          "keyLists": 0,
+          "maxEntries": 512,
+          "maxBytes": 2097152,
+          "stats": {
+            "hits": 0,
+            "misses": 0,
+            "sets": 0,
+            "evictions": 0,
+            "deoptimizations": 0,
+            "encodedKeyHits": 0,
+            "encodedKeyMisses": 0,
+            "keyListHits": 0,
+            "keyListMisses": 0
+          }
+        }
+      }
+    }
+  ],
+  "diagnostics": {
+    "profile": {
+      "name": "production",
+      "serialize": {
+        "checkKeys": false,
+        "serializeFunctions": false,
+        "ignoreUndefined": true,
+        "iterative": true,
+        "shapeCache": false
+      },
+      "deserialize": {
+        "promoteValues": true,
+        "promoteLongs": true,
+        "promoteBuffers": false,
+        "useBigInt64": false,
+        "bsonRegExp": false,
+        "validation": {
+          "utf8": true
+        },
+        "iterative": true
+      },
+      "limits": {
+        "enabled": true,
+        "maxDocumentBytes": 67108864,
+        "maxMessageBytes": 134217728,
+        "maxDepth": 256,
+        "maxKeys": 100000,
+        "maxArrayItems": 1000000,
+        "maxStringBytes": 33554432,
+        "maxBinaryBytes": 67108864,
+        "maxWorkUnits": 2000000
+      },
+      "security": {
+        "accessorPolicy": "reject",
+        "toBSONPolicy": "allowlist",
+        "duplicateKeyPolicy": "reject",
+        "objectPrototype": "default",
+        "canonicalArrays": true,
+        "randomFallback": "error"
+      },
+      "memory": {
+        "initialBytes": 65536,
+        "legacyMinimumBytes": 17825792,
+        "maxLeaseBytes": 268435456,
+        "maxRetainedBytes": 71303168,
+        "maxBuffersPerBin": 4,
+        "zeroOnRelease": false
+      },
+      "workers": {
+        "enabled": false,
+        "thresholdBytes": 8388608,
+        "size": 0,
+        "maxQueued": 32,
+        "timeoutMs": 30000
+      },
+      "observability": {
+        "enabled": true,
+        "sampleRate": 0.01,
+        "slowMs": 25
+      },
+      "cache": {
+        "shapeEntries": 512,
+        "shapeBytes": 2097152,
+        "projectionEntries": 512
+      }
+    },
+    "arena": {
+      "closed": false,
+      "minBytes": 65536,
+      "maxLeaseBytes": 268435456,
+      "retainedBytes": 65536,
+      "leasedBytes": 0,
+      "highWaterBytes": 65536,
+      "allocations": 1,
+      "reuses": 2,
+      "drops": 0,
+      "grows": 0,
+      "bins": [
+        {
+          "size": 65536,
+          "buffers": 1
+        }
+      ]
+    },
+    "primaryBufferBytes": 0,
+    "activePrimarySerializations": 0,
+    "metrics": {
+      "enabled": true,
+      "uptimeMs": 10,
+      "counters": {
+        "encodeDocuments": 3,
+        "decodeDocuments": 3,
+        "encodeBytes": 4680,
+        "decodeBytes": 4680,
+        "ownedCopies": 2,
+        "copiedBytes": 4666,
+        "zeroCopyBytes": 4680,
+        "directWrites": 1,
+        "arenaAllocations": 1,
+        "arenaReuses": 2,
+        "arenaGrows": 0,
+        "shapeCacheHits": 0,
+        "shapeCacheMisses": 0,
+        "shapeDeoptimizations": 0,
+        "lazyViews": 0,
+        "lazyMaterializations": 0,
+        "workerOffloads": 0,
+        "limitRejections": 0,
+        "utf8Failures": 0,
+        "errors": 1
+      },
+      "timings": {
+        "encode": {
+          "count": 4,
+          "totalMs": 2.3540059999999983,
+          "maxMs": 1.258426,
+          "slow": 0,
+          "averageMs": 0.5885014999999996
+        },
+        "decode": {
+          "count": 3,
+          "totalMs": 2.6047960000000074,
+          "maxMs": 1.417237,
+          "slow": 0,
+          "averageMs": 0.8682653333333358
+        }
+      }
+    },
+    "shapeCache": {
+      "entries": 0,
+      "bytes": 0,
+      "encodedKeys": 0,
+      "keyLists": 0,
+      "maxEntries": 512,
+      "maxBytes": 2097152,
+      "stats": {
+        "hits": 0,
+        "misses": 0,
+        "sets": 0,
+        "evictions": 0,
+        "deoptimizations": 0,
+        "encodedKeyHits": 0,
+        "encodedKeyMisses": 0,
+        "keyListHits": 0,
+        "keyListMisses": 0
+      }
+    },
+    "health": {
+      "ok": true,
+      "status": "healthy",
+      "profile": "production",
+      "issues": [],
+      "arena": {
+        "closed": false,
+        "minBytes": 65536,
+        "maxLeaseBytes": 268435456,
+        "retainedBytes": 65536,
+        "leasedBytes": 0,
+        "highWaterBytes": 65536,
+        "allocations": 1,
+        "reuses": 2,
+        "drops": 0,
+        "grows": 0,
+        "bins": [
+          {
+            "size": 65536,
+            "buffers": 1
+          }
+        ]
+      },
+      "metrics": {
+        "enabled": true,
+        "uptimeMs": 10,
+        "counters": {
+          "encodeDocuments": 3,
+          "decodeDocuments": 3,
+          "encodeBytes": 4680,
+          "decodeBytes": 4680,
+          "ownedCopies": 2,
+          "copiedBytes": 4666,
+          "zeroCopyBytes": 4680,
+          "directWrites": 1,
+          "arenaAllocations": 1,
+          "arenaReuses": 2,
+          "arenaGrows": 0,
+          "shapeCacheHits": 0,
+          "shapeCacheMisses": 0,
+          "shapeDeoptimizations": 0,
+          "lazyViews": 0,
+          "lazyMaterializations": 0,
+          "workerOffloads": 0,
+          "limitRejections": 0,
+          "utf8Failures": 0,
+          "errors": 1
+        },
+        "timings": {
+          "encode": {
+            "count": 4,
+            "totalMs": 2.3540059999999983,
+            "maxMs": 1.258426,
+            "slow": 0,
+            "averageMs": 0.5885014999999996
+          },
+          "decode": {
+            "count": 3,
+            "totalMs": 2.6047960000000074,
+            "maxMs": 1.417237,
+            "slow": 0,
+            "averageMs": 0.8682653333333358
+          }
+        }
+      },
+      "shapeCache": {
+        "entries": 0,
+        "bytes": 0,
+        "encodedKeys": 0,
+        "keyLists": 0,
+        "maxEntries": 512,
+        "maxBytes": 2097152,
+        "stats": {
+          "hits": 0,
+          "misses": 0,
+          "sets": 0,
+          "evictions": 0,
+          "deoptimizations": 0,
+          "encodedKeyHits": 0,
+          "encodedKeyMisses": 0,
+          "keyListHits": 0,
+          "keyListMisses": 0
+        }
+      }
+    },
+    "workers": null,
+    "closed": false,
+    "frozen": false
+  }
+}

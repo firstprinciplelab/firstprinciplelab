@@ -1,0 +1,149 @@
+<main
+  id="nested-rnv-communication-demo"
+  class="rn-nested-demo"
+  data-rn-key="nested-rnv-dashboard"
+>
+  <header class="rn-nested-demo__header">
+    <p>Project: {{ $props.projectId }}</p>
+    <h1>{{ $props.title }}</h1>
+
+    <p>
+      Descendant events received by the root:
+      {{ descendantEvents }}.
+      Shared sibling pulse: {{ sharedPulse }}.
+    </p>
+
+    @if(lastDescendantEvent)
+      <p role="status">
+        Last descendant:
+        {{ lastDescendantEvent.label }}
+        ({{ lastDescendantEvent.localClicks }} local click(s)).
+      </p>
+    @endif
+  </header>
+
+  <nav
+    class="rn-nested-demo__actions"
+    aria-label="Parent actions"
+  >
+    <button
+      type="button"
+      rn-click="renamePanel"
+      rn-loading.attr="disabled"
+    >
+      Update child props
+    </button>
+
+    <button
+      type="button"
+      rn-click="increaseScale"
+      rn-loading.attr="disabled"
+    >
+      Increase metric scale ({{ scale }}×)
+    </button>
+
+    <button
+      type="button"
+      rn-click="addMetric"
+      rn-loading.attr="disabled"
+    >
+      Add keyed grandchild
+    </button>
+
+    <button
+      type="button"
+      rn-click="toggleStats"
+      rn-loading.attr="disabled"
+    >
+      {{
+        showStats
+          ? 'Unmount stats subtree'
+          : 'Mount stats subtree'
+      }}
+    </button>
+  </nav>
+
+  <div class="rn-nested-demo__remove-actions">
+    @foreach(metrics as metric)
+      <button
+        type="button"
+        rn-click="removeMetric('{{ metric.id }}')"
+        rn-loading.attr="disabled"
+      >
+        Remove {{ metric.label }}
+      </button>
+    @endforeach
+  </div>
+
+  @if(showStats)
+    @liveChild(
+      $component,
+      'nested-rnv-stats-panel',
+      {
+        projectId: $props.projectId,
+        heading: heading,
+        metrics: metrics,
+        scale: scale,
+        sharedPulse: sharedPulse,
+        lastDescendantEvent: lastDescendantEvent || {}
+      },
+      {
+        key: 'stats:' + $props.projectId
+      }
+    )
+  @else
+    <p role="status">
+      The nested stats subtree is unmounted.
+    </p>
+  @endif
+
+  <section
+    class="rn-nested-demo__signals"
+    aria-labelledby="nested-signal-heading"
+  >
+    <h2 id="nested-signal-heading">
+      Unrelated component communication
+    </h2>
+
+    <p>
+      The publisher requests one room signal. Both independently keyed
+      subscribers receive it through their declared Live listener.
+    </p>
+
+    <div class="rn-nested-demo__signal-grid">
+      @liveChild(
+        $component,
+        'nested-rnv-publisher',
+        {
+          room: 'public.examples.nested-rnv',
+          eventName: 'nested-rnv:announcement'
+        },
+        {
+          key: 'publisher:main'
+        }
+      )
+
+      @liveChild(
+        $component,
+        'nested-rnv-subscriber',
+        {
+          label: 'Subscriber A'
+        },
+        {
+          key: 'subscriber:a'
+        }
+      )
+
+      @liveChild(
+        $component,
+        'nested-rnv-subscriber',
+        {
+          label: 'Subscriber B'
+        },
+        {
+          key: 'subscriber:b'
+        }
+      )
+    </div>
+  </section>
+</main>

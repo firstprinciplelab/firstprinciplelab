@@ -1,0 +1,4 @@
+'use strict';
+import { redact, resolveService } from '../support/index.js';
+export class OutboxDiagnostics { constructor(options = {}) { this.app = options.app || null; } resolve() { return resolveService(this.app, ['mongo.outbox','rawmongo.outbox','events.outbox'], null); } async status() { const outbox = this.resolve(); return Object.freeze({ ok: Boolean(outbox), status: redact(await (outbox?.status?.() ?? outbox?.snapshot?.() ?? null)) }); } async failed(options = {}) { const outbox = this.resolve(); return Object.freeze({ ok: Boolean(outbox), failed: redact(await (outbox?.failed?.(options) ?? [])) }); } async replay(id, options = {}) { const outbox = this.resolve(); if (!outbox?.replay) throw new Error('Outbox replay is unavailable.'); return await outbox.replay(id, options); } }
+export default OutboxDiagnostics;

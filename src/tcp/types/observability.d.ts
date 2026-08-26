@@ -1,0 +1,6 @@
+export declare class Histogram { constructor(buckets?: number[]); observe(value: number): void; cumulativeCounts(): number[]; snapshot(): Record<string, unknown>; }
+export declare class MetricsRegistry { constructor(options?: Record<string, unknown>); inc(name: string, value?: number): number; setGauge(name: string, value: number): number; addGauge(name: string, value: number): number; countBy(name: string, label: unknown, value?: number): number; setBy(name: string, label: unknown, value: number): number; delBy(name: string, label: unknown): boolean; histogram(name: string, buckets?: number[]): Histogram; observe(name: string, value: number, buckets?: number[]): void; reset(): void; snapshot(): Record<string, unknown>; toPrometheus(options?: Record<string, unknown>): string; }
+export declare class TcpHealth { constructor(target: any, options?: Record<string, unknown>); snapshot(): Record<string, unknown>; }
+export declare class TcpDiagnostics { constructor(target: any, options?: Record<string, unknown>); snapshot(): Record<string, unknown>; }
+export declare class TcpFlightRecorder { constructor(options?: Record<string, unknown>); record(event: string, metadata?: unknown): void; snapshot(): any[]; clear(): void; }
+export declare function formatPrometheus(metrics: unknown, options?: Record<string, unknown>): string;

@@ -1,0 +1,7 @@
+{
+  "example": 48,
+  "source": "examples/fs/20-cloud-drivers/example-48-network-policy.mjs",
+  "exitCode": 0,
+  "stdout": "{\n  \"ok\": true,\n  \"cases\": {\n    \"disallowedHttp\": \"RNFS_NETWORK_PROTOCOL_DENIED\",\n    \"privateIp\": \"RNFS_NETWORK_PRIVATE_ADDRESS_DENIED or allowlist denial\",\n    \"loopback\": \"denied in production\",\n    \"developmentMinio\": \"explicitly allowed\",\n    \"privateRedirect\": \"HttpClient re-authorizes every redirect and defaults maxRedirects to zero\",\n    \"hostnameAllowlist\": true,\n    \"invalidTls\": \"Node TLS verification remains enabled unless explicitly disabled\",\n    \"urlCredentials\": \"RNFS_NETWORK_URL_CREDENTIALS_DENIED\"\n  }\n}\n",
+  "stderr": ""
+}

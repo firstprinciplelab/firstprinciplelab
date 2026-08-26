@@ -1,0 +1,10 @@
+'use strict';
+export * from './CodeHighlighterManager.js';
+export * from './CodeHighlighterServiceProvider.js';
+export * from './CodeHighlighterFacade.js';
+export * from './view/CodeHighlighterViewBridge.js';
+export * from './studio/CodeHighlighterStudioManager.js';
+export * from './console/commands.js';
+export * from './testing/index.js';
+export * from './server/index.js';
+export * from '../../resources/assets/js/highlighter/index.js';

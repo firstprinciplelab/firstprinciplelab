@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RawNode Live vNext Browser Harness</title>
+  <meta name="csrf-token" content="harness-token">
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; }
+    .pass { color: green; }
+    .fail { color: crimson; }
+    pre { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>RawNode Live vNext Browser Harness</h1>
+  <p>This page expects the RawNode application to serve its normal import map and Live assets.</p>
+  <div id="app">
+    <section raw-component="harness-counter" data-rn-cid="harness-counter-1" raw-data="{&quot;count&quot;:0}" raw-checksum="harness" raw-snapshot="{&quot;v&quot;:2,&quot;name&quot;:&quot;harness-counter&quot;,&quot;cid&quot;:&quot;harness-counter-1&quot;,&quot;data&quot;:{&quot;count&quot;:0},&quot;allowedActions&quot;:[&quot;increment&quot;],&quot;rev&quot;:0}" raw-signature="harness">
+      <button type="button" raw-click="increment">Increment</button>
+    </section>
+  </div>
+  <pre id="results">Booting…</pre>
+  <script type="module" src="/assets/js/live.js"></script>
+  <script type="module" src="./live-vnext-harness.js"></script>
+</body>
+</html>

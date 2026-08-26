@@ -1,0 +1,4 @@
+'use strict';
+import { DataMutationDeniedError } from '../errors/DataStudioError.js';
+export class SchemaApplyGuard { constructor(options = {}) { this.allowDestructive = options.allowDestructive === true; this.requireReason = options.requireReason !== false; } assert(plan, options = {}) { const destructive = (plan?.changes || []).filter((entry) => ['destructive','unsupported'].includes(entry.safety)); const issues = []; if (destructive.length && !(this.allowDestructive || options.destructive === true)) issues.push({ code: 'DATA_SCHEMA_DESTRUCTIVE_DENIED', changes: destructive }); if (this.requireReason && !options.reason) issues.push({ code: 'DATA_SCHEMA_REASON_REQUIRED' }); if (!options.apply) issues.push({ code: 'DATA_SCHEMA_APPLY_FLAG_REQUIRED' }); if (issues.length) throw new DataMutationDeniedError('schema:apply', { issues }); return true; } }
+export default SchemaApplyGuard;

@@ -1,0 +1,56 @@
+/* RawMongo official documentation — scoped SDSPA enhancements. */
+.docs-section-rawmongo {
+  --rn-rawmongo-accent: currentColor;
+}
+.docs-section-rawmongo #app[data-rawmongo-docs="ready"] {
+  min-width: 0;
+}
+.docs-section-rawmongo .rn-rawmongo-sidebar-summary,
+.docs-section-rawmongo .rn-rawmongo-context-meta,
+.docs-section-rawmongo .rn-rawmongo-admin-footer,
+.docs-section-rawmongo .rn-rawmongo-admin-links {
+  display: grid;
+  gap: .5rem;
+}
+.docs-section-rawmongo .rn-rawmongo-sidebar-summary span,
+.docs-section-rawmongo .rn-rawmongo-admin-footer {
+  opacity: .76;
+  font-size: .8125rem;
+  line-height: 1.45;
+}
+.docs-section-rawmongo .rn-rawmongo-context-meta,
+.docs-section-rawmongo .rn-rawmongo-admin-links {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.docs-section-rawmongo .rn-rawmongo-code-wrap {
+  position: relative;
+}
+.docs-section-rawmongo .rn-rawmongo-copy-code {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: .55rem;
+  inset-inline-end: .55rem;
+  border: 0;
+  border-radius: .4rem;
+  padding: .32rem .55rem;
+  font: inherit;
+  font-size: .75rem;
+  cursor: pointer;
+  opacity: .8;
+}
+.docs-section-rawmongo .rn-rawmongo-copy-code:hover,
+.docs-section-rawmongo .rn-rawmongo-copy-code:focus-visible {
+  opacity: 1;
+}
+.docs-section-rawmongo table {
+  width: 100%;
+}
+.docs-section-rawmongo article :where(h2,h3,h4) {
+  scroll-margin-top: 6rem;
+}
+@media (max-width: 720px) {
+  .docs-section-rawmongo .rn-rawmongo-context-meta,
+  .docs-section-rawmongo .rn-rawmongo-admin-links {
+    grid-template-columns: 1fr;
+  }
+}

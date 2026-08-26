@@ -1,0 +1,159 @@
+--- a/src/sdspa/studio/generation/SdspaTemplates.js	2026-08-07 13:08:25.879829447 +0000
++++ b/src/sdspa/studio/generation/SdspaTemplates.js	2026-08-07 13:47:29.454067947 +0000
+@@ -2,84 +2,62 @@
+ import { kebab, pascal } from '../support/index.js';
+ 
+ export function applicationTemplate(name, options = {}) {
+-  const ClassName = pascal(name); const key = kebab(name); const preset = options.preset || 'blank'; const basePath = options.basePath || `/${key}`;
++  const ClassName = pascal(name);
++  const key = kebab(name);
++  const preset = options.preset || 'blank';
++  const basePath = options.basePath || `/${key}`;
++  const shell = options.shell || key;
+   return `'use strict';
+ 
+-import { SdspaApplicationDefinition } from '#sdspa/studio/index.js';
++import { SdspaApplicationDefinition } from '#sdspa';
+ 
+ export default class ${ClassName}Application extends SdspaApplicationDefinition {
+   static id = '${key}';
+-  static version = '1.0.0';
+   static basePath = '${basePath}';
++  static shell = '${shell}';
+   static preset = '${preset}';
+-  static pages = ['${key}.home'];
+-  static layouts = ['${key}'];
+-  static regions = [];
+-  static modules = ['${key}-home'];
+-  static integrations = ${JSON.stringify(options.integrations || [])};
+-  static middleware = ['web'];
+-  static security = { sameOrigin: true };
+ }
+ `;
+ }
+ 
+ export function pageTemplate(name, options = {}) {
+-  const ClassName = pascal(name); const key = kebab(name); const route = options.path || `/${key}`; const view = options.view || `sdspa.pages.${key}`; const layout = options.layout || 'layouts.sdspa.app';
++  const ClassName = pascal(name);
++  const key = kebab(name.replace(/Page$/i, '')) || kebab(name);
++  const route = options.path || `/${key}`;
++  const view = options.view || `sdspa.pages.${key}`;
++  const application = options.application ? `\n  static application = '${options.application}';` : '';
++  const moduleId = options.moduleId || key;
++  const modules = options.module === true || options.client === true
++    ? `\n  static modules = ['${moduleId}'];`
++    : '';
++  const title = String(options.title || ClassName.replace(/Page$/, '')).replaceAll("'", "\\'");
++  const dataMethod = options.data === false ? '' : `\n\n  static async data(context) {\n    context.throwIfAborted();\n    const { request, params, query, user, tenant } = context;\n    return { request, params, query, user, tenant };\n  }`;
+   return `'use strict';
+ 
+-import { SdspaPageDefinition } from '#sdspa/studio/index.js';
++import { SdspaPageDefinition } from '#sdspa';
+ 
+-export default class ${ClassName} extends SdspaPageDefinition {
+-  static id = '${options.id || key}';
+-  static version = '1.0.0';
++export default class ${ClassName} extends SdspaPageDefinition {${application}
+   static path = '${route}';
+-  static methods = ['GET'];
+   static view = '${view}';
+-  static layout = '${layout}';
+-  static target = '#app';
+-  static layoutTarget = '#rn-layout';
+-  static middleware = ['web'];
+-  static assets = [];
+-  static modules = ['${key}'];
+-  static regions = [];
+-  static morph = ${options.morph !== false};
+-  static preserveScroll = ${options.preserveScroll !== false};
+-  static titleStrategy = 'server';
+-  static cache = { enabled: true, private: false, ttlMs: 30000 };
+-  static prefetch = { enabled: true, mode: 'intent' };
+-  static security = { sameOrigin: true, allowInlineScripts: false, allowedModulePrefixes: ['#', '/assets/js/'] };
+-  static variables = {
+-    title: { type: 'string', required: false, maxBytes: 256, default: '${ClassName}' },
+-    content: { type: 'string', required: false, maxBytes: 1048576, default: '' },
+-  };
+-
+-  static async data({ app, request, params, signal }) {
+-    signal?.throwIfAborted?.();
+-    return { title: '${ClassName}', content: '', params, requestId: request?.id || null };
+-  }
+-
+-  static title({ data }) { return data?.title || '${ClassName}'; }
++  static title = '${title}';${modules}${dataMethod}
+ }
+ `;
+ }
+ 
+ export function layoutDefinitionTemplate(name, options = {}) {
+-  const ClassName = pascal(name); const key = kebab(name);
++  const ClassName = pascal(name);
++  const key = kebab(name);
++  const view = options.view || `layouts.sdspa.${key}`;
+   return `'use strict';
+ 
+-import { SdspaLayoutDefinition } from '#sdspa/studio/index.js';
++import { SdspaShellDefinition } from '#sdspa';
+ 
+-export default class ${ClassName}Layout extends SdspaLayoutDefinition {
++export default class ${ClassName}Shell extends SdspaShellDefinition {
+   static id = '${key}';
+-  static version = '1.0.0';
+-  static view = 'layouts.sdspa.${key}';
++  static view = '${view}';
+   static target = '#rn-layout';
+   static pageTarget = '#app';
+   static compatibilityKey = '${key}:v1';
+-  static assets = [];
+-  static modules = [];
+-  static regions = [];
+-  static security = { sameOrigin: true, allowInlineScripts: false };
+ }
+ `;
+ }
+@@ -241,21 +219,28 @@
+ 
+ export function viewTemplate(name, options = {}) {
+   const key = kebab(name); const ClassName = pascal(name);
+-  if (options.markdown) return `---\ntitle: ${ClassName}\nlayout: layouts.sdspa.${options.layout || 'app'}\nmodules:\n  - ${key}\n---\n\n# ${ClassName}\n\nThis page is rendered by RawNode View and navigated by RawNode SDSPA.\n`;
++  if (options.markdown) return `---\ntitle: ${ClassName}\n---\n\n# ${ClassName}\n\nThis page is rendered by RawNode View and navigated by RawNode SDSPA.\n`;
+   return `<article class="rn-sdspa-page" data-sdspa-page="${key}">\n  <header class="rn-sdspa-page__header">\n    <h1>{{ title || '${ClassName}' }}</h1>\n  </header>\n  <section class="rn-sdspa-page__content">{{{ content || '' }}}</section>\n</article>\n`;
+ }
+ 
+ export function layoutViewTemplate(name, options = {}) {
+-  const key = kebab(name); const ClassName = pascal(name);
+-  return `<!doctype html>\n<html lang="{{ locale || 'en' }}">\n<head>\n  <meta charset="utf-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1" />\n  <meta name="rn-sdspa-layout" content="${key}" />\n  <title>{{ title || '${ClassName}' }}</title>\n  @importmap\n  <link rel="stylesheet" href="/assets/css/sdspa/application.css" />\n  <template id="__RAWNODE_SDSPA_HEAD__" data-rn-head>{{{ head || '' }}}</template>\n</head>\n<body>\n  <div id="rn-layout" data-rn-spa-persist data-sdspa-layout="${key}">\n    <nav id="sdspa-navigation" data-rn-spa-persist></nav>\n    <main id="app" data-rn-spa-target>{{{ slot || content || '' }}}</main>\n  </div>\n  <script id="__RAWNODE_SDSPA_CONFIG__" type="application/json">{{{ sdspaConfigJson || '{}' }}}</script>\n  <script type="module" src="/assets/js/rawnode-sdspa.js"></script>\n</body>\n</html>\n`;
++  const key = kebab(name);
++  const ClassName = pascal(name);
++  return `<!doctype html>\n<html\n  lang="{{ locale || 'en' }}"\n  data-rn-sdspa="enabled"\n  data-rn-sdspa-target="#app"\n  data-rn-sdspa-layout-target="#rn-layout">\n<head>\n  <meta charset="utf-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1" />\n  <title>{{ title || '${ClassName}' }}</title>\n  @importmap\n  @yield('head')\n</head>\n<body>\n  <div\n    id="rn-layout"\n    data-rn-layout="layouts.sdspa.${key}"\n    data-rn-layout-version="1"\n    data-rn-layout-key="${key}:v1"\n    data-rn-sdspa-shell>\n    <nav id="sdspa-navigation" data-rn-sdspa-region="navigation">\n      @yield('navigation')\n    </nav>\n\n    <main\n      id="app"\n      data-rn-sdspa-target\n      data-rn-sdspa-region="content"\n      tabindex="-1">\n      @yield('content')\n      {!! slot || $slot || '' !!}\n    </main>\n  </div>\n</body>\n</html>\n`;
+ }
+ 
+ export function routeTemplate(name, options = {}) {
+-  const ClassName = pascal(name); const key = kebab(name); const route = options.path || `/${key}`;
++  const ClassName = pascal(name);
++  const key = kebab(name.replace(/Page$/i, '')) || kebab(name);
++  const route = options.path || `/${key}`;
+   return `'use strict';
++
+ import ${ClassName} from '#app/Sdspa/Pages/${ClassName}.js';
++
+ export default function register${ClassName}SdspaRoute(router) {
+-  router.get('${route}', ${ClassName}, { sdspa: true, name: '${key}', view: ${ClassName}.view, layout: ${ClassName}.layout, target: ${ClassName}.target, layoutTarget: ${ClassName}.layoutTarget, assets: ${ClassName}.assets, modules: ${ClassName}.modules, regions: ${ClassName}.regions });
++  return router
++    .sdspa('${route}', ${ClassName})
++    .name('${options.routeName || key}');
+ }
+ `;
+ }
+@@ -273,6 +258,8 @@
+   return `'use strict';\nexport default class ${ClassName} {\n  async handle(event, context = {}) { context.logger?.debug?.('[SDSPA] ${ClassName}', { event: event?.name || null }); }\n}\n`;
+ }
+ export function testTemplate(name) {
+-  const ClassName = pascal(name); const key = kebab(name);
+-  return `'use strict';\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport ${ClassName} from '../../../app/Sdspa/Pages/${ClassName}.js';\n\ntest('${key} SDSPA definition is deterministic', () => {\n  const page = new ${ClassName}();\n  assert.equal(page.id, '${key}');\n  assert.ok(page.view);\n  assert.ok(page.layout);\n});\n`;
++  const ClassName = pascal(name);
++  const key = kebab(name.replace(/Page$/i, '')) || kebab(name);
++  return `'use strict';\n\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { SdspaPageDefinition } from '#sdspa';\nimport ${ClassName} from '../../../app/Sdspa/Pages/${ClassName}.js';\n\ntest('${key} SDSPA page declares only page-specific differences', () => {\n  const page = SdspaPageDefinition.from(${ClassName});\n  assert.equal(page.path, ${ClassName}.path);\n  assert.equal(page.view, ${ClassName}.view);\n  assert.equal(Object.hasOwn(page.declared, 'layout'), false);\n  assert.equal(Object.hasOwn(page.declared, 'target'), false);\n  assert.equal(Object.hasOwn(page.declared, 'layoutTarget'), false);\n});\n`;
+ }
++

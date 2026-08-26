@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "description": "RawNode foundation V1 compatibility baseline captured before the enterprise upgrade.",
+  "classes": {
+    "ServiceContainer": [
+      "_applyDecorators", "_applyInjections", "_createFromEntry", "_emitAllFailed",
+      "_emitAllResolved", "_emitAllResolving", "_emitAsync", "_getAutowireDefinition",
+      "_instantiateWithDeps", "_resolveCore", "alias", "bind", "bootProviders",
+      "constant", "decorate", "emit", "getRequestStore", "has",
+      "hasRequestScopeBindings", "initProviders", "instance", "intercept", "keysTagged",
+      "on", "onAllFailed", "onAllResolved", "onAllResolving", "onFailed", "onResolved",
+      "onResolving", "registerProvider", "requestScope", "resolve", "resolveAsync",
+      "runInRequestScope", "setScoped", "singleton", "tag", "tagged",
+      "teardownProviders", "transient", "usePlugin", "when"
+    ],
+    "ServiceProviderManager": [
+      "_installMetricsHooks", "_loadDeferredProvider", "_log", "_looksLikeProviderClass",
+      "_registerDeferred", "autoDiscoverProviders", "getDeferredMap", "getProviders",
+      "register", "registerMany"
+    ],
+    "Bootstrapper": ["boot", "shutdown"],
+    "Container": [
+      "bind", "build", "getDependencies", "has", "instance", "resolve", "runScoped",
+      "scoped", "singleton"
+    ],
+    "Application": [
+      "instance", "bind", "singleton", "resolve", "register", "mongo", "storage",
+      "disk", "fs", "boot", "shutdown"
+    ],
+    "Config": ["load", "boot", "_detectConfigDirs"]
+  },
+  "namedExports": {
+    "ServiceContainer.js": [
+      "CircularDependencyError", "Inject", "InjectMethod", "MissingServiceError", "default"
+    ],
+    "foundation/index.js": ["Application", "Container"]
+  },
+  "behavioralContracts": [
+    "V1 remains the default compatibility profile.",
+    "bind, singleton, transient, requestScope, instance, constant, alias, tags, decorators and interceptors retain their current signatures.",
+    "resolveAsync in V1 awaits only the final resolve() result.",
+    "request-scoped resolution retains the non-strict fallback map in V1.",
+    "provider ordering retains priority then registration-order semantics when no dependency edges are declared.",
+    "provider teardown remains reverse ordered."
+  ]
+}

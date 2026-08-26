@@ -1,0 +1,896 @@
+<!-- ========================================================= -->
+<!-- CHAPTER 14 — Troubleshooting, Pitfalls, Anti-Patterns & Debugging Techniques (PART 1) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Sections 14.1 and 14.2                           -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="chapter-14">
+    <h3 class="category-title">
+        CHAPTER 14 — Troubleshooting, Pitfalls, Anti-Patterns &amp; Debugging Techniques
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-14">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+    <p class="category-description">
+        <em>(Production-Grade, Enterprise-Level Documentation)</em>
+    </p>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 14.1 Fast Triage Checklist    -->
+<!-- ============================= -->
+
+<div class="category-info" id="triage-checklist">
+    <h3 class="category-title">
+        14.1 Fast Triage Checklist (60 seconds)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#triage-checklist">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        When something “does nothing” in DomX, it’s usually one of these:
+    </p>
+
+    <ol>
+        <li>
+            <strong>Your selection is empty</strong>
+            <ul>
+                <li>Check <code>$(...).length</code> and <code>$(...).el</code>.</li>
+                <li>DomX quietly <strong>no-ops</strong> on empty collections. <strong>✅ Confirmed</strong></li>
+            </ul>
+        </li>
+
+        <li>
+            <strong>You called DomX too early</strong>
+            <ul>
+                <li><code>$(fn)</code> schedules a “DOM ready callback”.</li>
+                <li>It <strong>returns an empty collection</strong> → it is <strong>not chainable</strong>. <strong>✅ Confirmed</strong></li>
+            </ul>
+        </li>
+
+        <li>
+            <strong>You expected sync behavior from async tools</strong>
+            <ul>
+                <li><code>domx.measure()</code> / <code>domx.mutate()</code> return <strong>Promises</strong>.</li>
+                <li>You likely need <code>await</code>. <strong>✅ Confirmed</strong></li>
+            </ul>
+        </li>
+
+        <li>
+            <strong>Cleanup didn’t run because removal happened outside DomX</strong>
+            <ul>
+                <li>If nodes are removed by something else, either:</li>
+                <li>
+                    <ul>
+                        <li>call <code>.dispose()</code> / <code>.remove()</code> manually, <strong>or</strong></li>
+                        <li>enable auto-dispose via <code>configureDomxAutoDispose({ enabled:true })</code>. <strong>✅ Confirmed</strong></li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+
+        <li>
+            <strong>You used safe HTML (text) but expected real HTML</strong>
+            <ul>
+                <li><code>.html("&lt;b&gt;x&lt;/b&gt;")</code> uses safe mode → <strong>textContent</strong>, not HTML.</li>
+                <li>Use <code>.htmlUnsafe(...)</code> or <code>.html(...,{ unsafe:true })</code> for actual HTML. <strong>✅ Confirmed</strong></li>
+            </ul>
+        </li>
+    </ol>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 14.2 Why DomX Bugs Feel Silent -->
+<!-- ============================= -->
+
+<div class="category-info" id="silent-bugs">
+    <h3 class="category-title">
+        14.2 Why DomX Bugs Can Feel “Silent”
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#silent-bugs">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX intentionally prefers a <strong>“never-throw”</strong> philosophy for runtime stability.  
+        This is great for production UX but can hide mistakes during development.
+    </p>
+
+    <!-- 14.2.1 -->
+    <h4 class="category-description" id="event-bus-never-throw">
+        14.2.1 Event bus handlers never throw
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#event-bus-never-throw">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">
+        If a bus listener throws, DomX swallows the exception so UI updates aren’t disrupted. <strong>✅ Confirmed</strong>
+    </p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { on } from "./domx.js";
+
+on("mutate:start", () => {
+  throw new Error("This will NOT crash DomX (it is swallowed).");
+});
+</code></pre>
+    </div>
+
+    <div class="note js-note">
+        <h4 class="note-title">Tip</h4>
+        <p class="note-description">
+            If debugging a plugin or event handler, wrap your logic explicitly:
+            <br /><br />
+            <code>
+                on("mutate:start", (ctx) =&gt; { try { … } catch(e) { console.error(e, ctx); } });
+            </code>
+        </p>
+    </div>
+
+    <!-- 14.2.2 -->
+    <h4 class="category-description" id="safe-noops">
+        14.2.2 Many APIs are “safe no-ops”
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#safe-noops">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <ul>
+        <li><code>$(...)</code> returns <code>[]</code> when <code>document</code> is missing (SSR, tests). <strong>✅ Confirmed</strong></li>
+        <li><code>$(fn)</code> returns an empty collection (non-chainable). <strong>✅ Confirmed</strong></li>
+        <li><code>measure(fn)</code> / <code>mutate(fn)</code> resolve <code>undefined</code> if <code>fn</code> is not callable. <strong>✅ Confirmed</strong></li>
+        <li><code>model(sig)</code> returns <code>this</code> when <code>sig</code> is not a function with <code>.set</code>. <strong>✅ Confirmed</strong></li>
+    </ul>
+
+    <p class="category-content">
+        These behaviors prevent runtime crashes but mean debugging starts with <strong>verifying your inputs</strong>.
+    </p>
+</div>
+
+<hr />
+
+<!-- END PART 1 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 14 — Troubleshooting, Pitfalls, Anti-Patterns & Debugging Techniques (PART 2) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Section 14.3 — Troubleshooting Matrix            -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="troubleshooting-matrix">
+    <h3 class="category-title">
+        14.3 Troubleshooting Matrix (Symptom → Cause → Fix)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#troubleshooting-matrix">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        This matrix maps common real-world symptoms to the underlying DomX mechanics
+        that cause them — and the correct fixes.  
+        All entries are <strong>grounded directly in the actual DomX source behavior</strong>.
+    </p>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Symptom</th>
+                    <th>Likely Cause</th>
+                    <th>Fix</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                <tr>
+                    <td><code>$(".x").addClass("y")</code> does nothing</td>
+                    <td>Selection is empty (<code>.length === 0</code>)</td>
+                    <td>Verify selector and scope; log <code>$(".x").length</code></td>
+                </tr>
+
+                <tr>
+                    <td>Code works in browser but not in SSR/tests</td>
+                    <td><code>document</code> is missing → selector helpers return <code>[]</code></td>
+                    <td>Guard browser-only logic, or use JSDOM</td>
+                </tr>
+
+                <tr>
+                    <td><code>$(fn).addClass(...)</code> does nothing</td>
+                    <td><code>$(fn)</code> returns an empty collection</td>
+                    <td>Call <code>$(fn)</code> for DOM-ready, then chain separately</td>
+                </tr>
+
+                <tr>
+                    <td><code>.html("&lt;b&gt;x&lt;/b&gt;")</code> shows literal tags</td>
+                    <td>Safe-by-default behavior (<code>textContent</code>)</td>
+                    <td>Use <code>.htmlUnsafe(...)</code> or <code>.html(..., { unsafe:true })</code></td>
+                </tr>
+
+                <tr>
+                    <td>Memory leak after DOM replacement</td>
+                    <td>Nodes removed outside DomX (cleanups not triggered)</td>
+                    <td>Call <code>.dispose()</code>/<code>.remove()</code> or enable auto-dispose</td>
+                </tr>
+
+                <tr>
+                    <td>Memory leak after <code>.replaceWith(...)</code></td>
+                    <td><code>.replaceWith()</code> does <strong>not</strong> run root cleanups</td>
+                    <td>Call <code>.dispose()</code> first or enable auto-dispose</td>
+                </tr>
+
+                <tr>
+                    <td>Transitions/plugins don’t receive <code>insert</code> events when appending strings</td>
+                    <td>Strings → Text nodes or DocumentFragments; insert-phase emits only for Elements</td>
+                    <td>Append real Elements or implement a fragment-aware plugin</td>
+                </tr>
+
+                <tr>
+                    <td><code>domx.measure()</code> doesn’t run immediately</td>
+                    <td>Pipeline is scheduled (raf/microtask/idle)</td>
+                    <td><code>await domx.measure(...)</code> or <code>await domx.flushPipeline()</code></td>
+                </tr>
+
+                <tr>
+                    <td>Layout thrash / jank even using pipeline</td>
+                    <td>Reads/writes still interleaved outside measure/mutate</td>
+                    <td>Move all DOM reads to <code>measure()</code> and writes to <code>mutate()</code></td>
+                </tr>
+
+                <tr>
+                    <td><code>bindText(sig)</code> throws or doesn’t update</td>
+                    <td><code>sig</code> is not callable / not reactive</td>
+                    <td>Ensure <code>sig</code> is a function (signal, getter)</td>
+                </tr>
+
+                <tr>
+                    <td><code>model(sig)</code> does nothing</td>
+                    <td><code>sig</code> is not a signal-like function with the required <code>.set</code></td>
+                    <td>Provide a real signal with shape <code>fn + .set</code></td>
+                </tr>
+
+                <tr>
+                    <td><code>bindList()</code> reorders incorrectly</td>
+                    <td>Unstable keys (default key is index)</td>
+                    <td>Provide <code>keyOf(item)</code> returning stable IDs</td>
+                </tr>
+
+                <tr>
+                    <td><code>onIntersect()</code> fails in non-browser env</td>
+                    <td>References <code>window</code> and <code>IntersectionObserver</code></td>
+                    <td>Guard with <code>typeof window !== "undefined"</code></td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<hr />
+
+<!-- END PART 2 -->
+
+
+<!-- ========================================================= -->
+<!-- CHAPTER 14 — Troubleshooting, Pitfalls, Anti-Patterns & Debugging Techniques (PART 3) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Section 14.4 — Instrumentation (Event Bus + Plugin Hooks) -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="instrumentation">
+    <h3 class="category-title">
+        14.4 Instrumentation: Your Debugging “Superpowers”
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#instrumentation">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX exposes two powerful debugging surfaces:
+    </p>
+
+    <ol>
+        <li><strong>The DomX event bus</strong> (<code>on/off/emit</code>)</li>
+        <li><strong>The plugin hook surface</strong> (<code>use(plugin)</code> → invoked via <code>plug("hookName", ...)</code>)</li>
+    </ol>
+</div>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 14.4.1 Debugging with the bus    -->
+<!-- =============================== -->
+
+<div class="category-info" id="debug-event-bus">
+    <h3 class="category-title">
+        14.4.1 Debugging with the Event Bus (<code>on</code>)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#debug-event-bus">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <h4 class="category-description">Common high-signal events</h4>
+
+    <p class="category-content">
+        DomX emits “phase” events around major DOM operations only when listeners exist.  
+        These provide extremely high-value debugging detail.
+    </p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { on } from "./domx.js";
+
+const off1 = on("mutate:start", (ctx) => console.debug("[DomX] mutate:start", ctx));
+const off2 = on("mutate:end",   (ctx) => console.debug("[DomX] mutate:end", ctx));
+
+const off3 = on("remove:start", (ctx) => console.debug("[DomX] remove:start", ctx));
+const off4 = on("remove:end",   (ctx) => console.debug("[DomX] remove:end", ctx));
+
+const off5 = on("htmlUnsafe:start", (ctx) => console.warn("[DomX] htmlUnsafe:start", ctx));
+const off6 = on("htmlUnsafe:end",   (ctx) => console.warn("[DomX] htmlUnsafe:end", ctx));
+
+// later:
+// off1(); off2(); off3(); off4(); off5(); off6();
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        The <code>ctx</code> object usually contains at least:
+    </p>
+
+    <ul>
+        <li><strong><code>op</code></strong> — operation label (e.g. "attr", "css", "remove")</li>
+        <li><strong><code>count</code></strong> — number of DomX elements affected</li>
+    </ul>
+
+    <h4 class="category-description">Pipeline events</h4>
+
+    <p class="category-content">
+        DomX emits measure/mutate events during pipeline flushes:
+    </p>
+
+    <ul>
+        <li><code>pipeline:measure:start</code>, <code>pipeline:measure:end</code></li>
+        <li><code>pipeline:mutate:start</code>, <code>pipeline:mutate:end</code></li>
+    </ul>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { on, domx } from "./domx.js";
+
+on("pipeline:measure:start", (ctx) => 
+  console.debug("[pipeline] measure:start", ctx)
+);
+on("pipeline:measure:end", (ctx) => 
+  console.debug("[pipeline] measure:end", ctx)
+);
+
+on("pipeline:mutate:start", (ctx) => 
+  console.debug("[pipeline] mutate:start", ctx)
+);
+on("pipeline:mutate:end", (ctx) => 
+  console.debug("[pipeline] mutate:end", ctx)
+);
+
+await domx.measure(() => document.body.getBoundingClientRect());
+await domx.mutate(() => document.body.classList.add("active"));
+</code></pre>
+    </div>
+
+    <h4 class="category-description">Insert events</h4>
+
+    <p class="category-content">
+        DomX emits:
+    </p>
+
+    <ul>
+        <li><code>insert:start</code></li>
+        <li><code>insert:end</code></li>
+    </ul>
+
+    <p class="category-content">
+        …but <strong>only for Element nodes</strong> (<code>nodeType === 1</code>).  
+        Strings and arrays become DocumentFragments, which <strong>do not emit insert events</strong>.
+    </p>
+
+    <div class="note js-note">
+        <h4 class="note-title">Warning</h4>
+        <p class="note-description">Append real Elements if you rely on insert instrumentation.</p>
+    </div>
+
+    <h4 class="category-description">Auto-dispose events</h4>
+
+    <p class="category-content">
+        When auto-dispose is enabled and a removed node remains disconnected, DomX emits:
+    </p>
+
+    <ul>
+        <li><code>dispose:auto</code></li>
+    </ul>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+import { configureDomxAutoDispose, on } from "./domx.js";
+
+configureDomxAutoDispose({ enabled: true });
+
+on("dispose:auto", ({ el }) => 
+  console.debug("[DomX] auto-disposed node:", el)
+);
+</code></pre>
+    </div>
+</div>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 14.4.2 Debugging with Plugins    -->
+<!-- =============================== -->
+
+<div class="category-info" id="debugging-with-plugins">
+    <h3 class="category-title">
+        14.4.2 Debugging with Plugin Hooks (<code>use(plugin)</code>)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#debugging-with-plugins">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Plugin hooks allow step-level instrumentation internal to DomX.  
+        DomX calls these via the <code>plug(name,...)</code> dispatcher.  
+        Errors inside plugin hooks are swallowed, so add explicit logging while debugging.
+    </p>
+
+    <p class="category-content"><strong>Confirmed plugin hook names:</strong></p>
+
+    <ul>
+        <li><code>onUpdate(el)</code> — after many mutations or bind-driven updates</li>
+        <li><code>beforeHtml(el, html)</code> — before unsafe HTML injection</li>
+        <li><code>afterHtml(el)</code> — after unsafe HTML injection</li>
+        <li><code>onEventBind(el, type)</code> — after event listener binding</li>
+        <li><code>onDelegateBind(root, selector, type)</code> — after delegated binding</li>
+    </ul>
+
+    <h4 class="category-description">Diagnostic plugin example</h4>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { use } from "./domx.js";
+
+const uninstall = use({
+  onUpdate(el) {
+    console.debug("[DomX] update:", el);
+  },
+  beforeHtml(el, html) {
+    console.warn("[DomX] beforeHtml:", el, html);
+  },
+  afterHtml(el) {
+    console.warn("[DomX] afterHtml:", el);
+  },
+  onEventBind(el, type) {
+    console.debug("[DomX] on():", type, el);
+  },
+  onDelegateBind(root, selector, type) {
+    console.debug("[DomX] delegate():", type, selector, root);
+  },
+});
+
+// Later: uninstall();
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        Because plugin hooks are swallowed on error, add a try/catch inside the hook itself if you need visibility.
+    </p>
+</div>
+
+<hr />
+
+<!-- END PART 3 -->
+
+
+<!-- ========================================================= -->
+<!-- CHAPTER 14 — Troubleshooting, Pitfalls, Anti-Patterns & Debugging Techniques (PART 4) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Sections 14.5 and 14.6                           -->
+<!-- ========================================================= -->
+
+<!-- =============================== -->
+<!-- 14.5 Cleanup & Leak Hunting     -->
+<!-- =============================== -->
+
+<div class="category-info" id="cleanup-and-leak-hunting">
+    <h3 class="category-title">
+        14.5 Cleanup &amp; Leak Hunting
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#cleanup-and-leak-hunting">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX’s cleanup system is one of the largest sources of “mystery bugs” —  
+        primarily because it is <strong>automatic</strong> and <strong>distributed across multiple operations</strong>.  
+        This section explains exactly how to think about cleanup debugging.
+    </p>
+
+    <h4 class="category-description" id="what-is-cleanup">
+        14.5.1 What is a “cleanup” in DomX?
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#what-is-cleanup">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">
+        A cleanup is a disposer function associated with an element — typically:
+    </p>
+
+    <ul>
+        <li>an effect “stop” function,</li>
+        <li>an event listener unbinder,</li>
+        <li>an observer unsubscriber.</li>
+    </ul>
+
+    <p class="category-content">
+        These are stored in a <strong>WeakMap(Element → Set&lt;fn&gt;)</strong>.  
+        DomX runs them during element teardown. <strong>✅ Confirmed</strong>
+    </p>
+
+    <h4 class="category-description" id="when-cleanups-run">
+        14.5.2 When cleanups run automatically
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#when-cleanups-run">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">DomX runs cleanup functions automatically when you:</p>
+
+    <ul>
+        <li><strong>call <code>.dispose()</code></strong> → root + descendants</li>
+        <li><strong>call <code>.remove()</code></strong> → deep-dispose, then detach</li>
+        <li><strong>call <code>.empty()</code></strong> → descendants + root</li>
+        <li><strong>overwrite content</strong> in:
+            <ul>
+                <li><code>.text()</code></li>
+                <li><code>.html()</code></li>
+                <li><code>.htmlUnsafe()</code></li>
+                <li><code>.bindHtml()</code></li>
+            </ul>
+            (descendants are cleaned first)
+        </li>
+    </ul>
+
+    <h4 class="category-description" id="replacewith-gotcha">
+        14.5.3 The big gotcha: <code>.replaceWith()</code>
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#replacewith-gotcha">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">
+        <code>.replaceWith()</code> <strong>does NOT</strong> perform a deep cleanup on the element itself —  
+        it only performs <strong>descendant cleanup</strong> (if descendants exist).  
+        This is a common leak source when replacing reactive widgets.  
+        <strong>✅ Confirmed</strong>
+    </p>
+
+    <h4 class="category-description">Fix patterns</h4>
+
+    <h5 class="category-description">Pattern A — Dispose before replacing</h5>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+
+const $card = $("#card");
+$card.dispose();
+$card.replaceWith("&lt;div id='card'&gt;New&lt;/div&gt;", { unsafe: true });
+</code></pre>
+    </div>
+
+    <h5 class="category-description">Pattern B — Remove, then insert</h5>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+const $card = $("#card");
+$card.remove(); // disposes + detaches
+
+$("#list").append("&lt;div id='card'&gt;New&lt;/div&gt;", { unsafe: true });
+</code></pre>
+    </div>
+
+    <h5 class="category-description">Pattern C — Enable auto-dispose (recommended)</h5>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+import { configureDomxAutoDispose } from "./domx.js";
+
+configureDomxAutoDispose({ enabled: true });
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        Auto-dispose ensures cleanup even when nodes are removed by <strong>external systems</strong> like 
+        a client-side morphing engine or SSR hydration replacement.
+    </p>
+</div>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 14.6 Scheduling & Pipeline Debugging -->
+<!-- =============================== -->
+
+<div class="category-info" id="scheduling-and-pipeline-debugging">
+    <h3 class="category-title">
+        14.6 Scheduling &amp; Pipeline Debugging
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#scheduling-and-pipeline-debugging">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <h4 class="category-description" id="pipeline-async">
+        14.6.1 Pipeline tasks are not synchronous
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#pipeline-async">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">
+        <code>measure(fn)</code> and <code>mutate(fn)</code> always return Promises.  
+        If you do not <code>await</code> them, you may read stale layout or miss writes — especially in tests.  
+        <strong>✅ Confirmed</strong>
+    </p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { domx } from "./domx.js";
+
+const rect = await domx.measure(() =>
+  document.body.getBoundingClientRect()
+);
+
+await domx.mutate(() =>
+  document.body.classList.add("hydrated")
+);
+
+await domx.flushPipeline(); // ensure full drain
+</code></pre>
+    </div>
+
+    <h4 class="category-description" id="scheduler-changes">
+        14.6.2 “My scheduler settings keep changing”
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#scheduler-changes">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">
+        DomX includes an <strong>auto-configuration path</strong> that dynamically imports 
+        <code>directives.js</code>, reads <code>getDirectiveSchedulerPolicy()</code>, and applies those values to DomX + helpers.  
+        <strong>✅ Confirmed</strong>
+    </p>
+
+    <p class="category-content">
+        This can override values you set earlier via <code>configureDomxScheduler()</code>.
+    </p>
+
+    <h4 class="category-description">Correct fix:</h4>
+
+    <p class="category-content">
+        Apply your final policy <strong>after</strong> directives load,  
+        or configure the directive policy to match your DomX preferences.
+    </p>
+
+    <h4 class="category-description" id="large-list-slicing">
+        14.6.3 Large lists &amp; batches yield over time
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#large-list-slicing">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <ul>
+        <li><code>.bindList()</code> time-slices reordering for huge lists (≥ 400). <strong>✅ Confirmed</strong></li>
+        <li><code>.batch(fn)</code> yields between element operations using <code>timeSlice()</code>. <strong>✅ Confirmed</strong></li>
+    </ul>
+
+    <p class="category-content">
+        If tests expect immediate final DOM, you may need to wait for the next microtask / RAF tick.
+    </p>
+</div>
+
+<hr />
+
+<!-- END PART 4 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 14 — Troubleshooting, Pitfalls, Anti-Patterns & Debugging Techniques (PART 5) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Sections 14.7, 14.8, 14.9                         -->
+<!-- ========================================================= -->
+
+<!-- =============================== -->
+<!-- 14.7 Reactive Binding Pitfalls  -->
+<!-- =============================== -->
+
+<div class="category-info" id="reactive-binding-pitfalls">
+    <h3 class="category-title">
+        14.7 Reactive Binding Pitfalls (and how to debug them)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#reactive-binding-pitfalls">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <h4 class="category-description" id="bindtext-expects-getter">
+        14.7.1 <code>bindText()</code> / <code>bindHtml()</code> expect a getter
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#bindtext-expects-getter">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">
+        These methods wrap your function inside an <code>effect(...)</code>.  
+        You <strong>must</strong> pass a callable getter.  
+        Passing a non-function results in runtime errors from the underlying reactive engine  
+        (DomX does not catch errors inside effect execution). <strong>✅ Confirmed</strong>
+    </p>
+
+    <div class="note js-note">
+        <h4 class="note-title">Debug Tip</h4>
+        <p class="note-description">
+            Install a global reactive error handler (supported by the reactivity core) to surface binding exceptions.
+        </p>
+    </div>
+
+    <h4 class="category-description" id="model-requires-signal">
+        14.7.2 <code>model(sig)</code> does nothing unless <code>sig.set</code> exists
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#model-requires-signal">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">
+        DomX checks “signal-likeness” by verifying:
+    </p>
+
+    <pre><code>typeof sig === "function" && typeof sig.set === "function"</code></pre>
+
+    <p class="category-content">
+        If this check fails, <code>model()</code> silently returns <code>this</code>.  
+        <strong>Debug pattern:</strong>
+    </p>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+console.log(typeof sig, typeof sig?.set);
+</code></pre>
+    </div>
+
+    <h4 class="category-description" id="bindattr-boolean-semantics">
+        14.7.3 <code>bindAttr()</code> has boolean semantics
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#bindattr-boolean-semantics">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">
+        When binding boolean attributes (like <code>disabled</code>, <code>checked</code>, etc.),  
+        DomX syncs both the property and the attribute for correctness.  
+        If attribute toggling seems unexpected, ensure you intended boolean semantics.
+    </p>
+</div>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 14.8 Common Anti-Patterns       -->
+<!-- =============================== -->
+
+<div class="category-info" id="common-anti-patterns">
+    <h3 class="category-title">
+        14.8 Common Anti-Patterns (Avoid These)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#common-anti-patterns">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <h4 class="category-description" id="ap-html-safe-default">
+        Anti-pattern A — Treating <code>.html()</code> as “unsafe innerHTML”
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#ap-html-safe-default">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <ul>
+        <li><code>.html()</code> is <strong>safe by default</strong> → uses <code>textContent</code>. <strong>✅ Confirmed</strong></li>
+        <li>Use <code>.htmlUnsafe(...)</code> or <code>.html(...,{ unsafe:true })</code> intentionally.</li>
+    </ul>
+
+    <h4 class="category-description" id="ap-remove-outside-domx">
+        Anti-pattern B — Relying on DOM removal outside DomX without auto-dispose
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#ap-remove-outside-domx">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">
+        If a third-party renderer removes nodes, reactive effects and listeners may continue running.
+    </p>
+
+    <ul>
+        <li>Enable auto-dispose early in app bootstrap, and/or</li>
+        <li>Wrap external removal logic with <code>.dispose()</code>.</li>
+    </ul>
+
+    <h4 class="category-description" id="ap-index-keys">
+        Anti-pattern C — Using array index as key in <code>bindList()</code> for reorderable data
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#ap-index-keys">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">Using index keys breaks stable mapping when the data reorders.</p>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+$list.bindList(() => items(), {
+  keyOf: (item) => item.id, // stable
+  render: (item) => {
+    const el = document.createElement("div");
+    el.textContent = item.title;
+    return el;
+  },
+});
+</code></pre>
+    </div>
+
+    <h4 class="category-description" id="ap-insert-events-strings">
+        Anti-pattern D — Expecting <code>insert:* </code> events for string/array insertions
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#ap-insert-events-strings">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">
+        Insert-phase events fire <strong>only</strong> for Element nodes (<code>nodeType === 1</code>).  
+        Strings and arrays typically become DocumentFragments → no <code>insert</code> events.
+    </p>
+</div>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 14.9 Summary                   -->
+<!-- =============================== -->
+
+<div class="category-info" id="chapter-14-summary">
+    <h3 class="category-title">
+        14.9 Summary (What to remember)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-14-summary">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <ul>
+        <li>DomX prefers <strong>safe no-ops</strong> and <strong>never-throw</strong> behavior → validate inputs first.</li>
+        <li>Use the <strong>event bus</strong> for tracing phases (<code>mutate:* </code>, <code>pipeline:* </code>, <code>insert:*</code>, <code>dispose:auto</code>).</li>
+        <li>Use <strong>plugin hooks</strong> (<code>onUpdate</code>, <code>beforeHtml</code>, <code>afterHtml</code>) for deeper instrumentation.</li>
+        <li>Cleanup bugs often stem from <strong>removal outside DomX</strong> or <strong>.replaceWith()</strong> not cleaning root → fix via <code>.dispose()</code>/<code>.remove()</code> or enable auto-dispose.</li>
+        <li>The pipeline is async — always <strong>await measure/mutate</strong> for correctness.</li>
+    </ul>
+</div>
+
+<hr />
+
+<!-- END CHAPTER 14 — PART 5 -->

@@ -1,0 +1,276 @@
+@extends('layouts.app')
+
+@section('title', '| Mama Africa VIP')
+ CRM
+@endsection
+
+@section('vendorstyle')
+<link rel="stylesheet" href="{{asset('vendor/libs/perfect-scrollbar/perfect-scrollbar.css')}}" />
+<link rel="stylesheet" href="{{asset('vendor/libs/apex-charts/apex-charts.css')}}" />
+@endsection
+
+@section('pagestyle')
+@endsection
+
+@section('content')
+<div
+  class="container-xxl flex-grow-1 container-p-y"
+  id="mama-africa-crm-dashboard"
+  data-crm-url="/admin/crm/summary"
+  data-sell-url="/app-sales-create"
+  data-orders-url="/app-ecommerce-order-list"
+  data-users-url="/app-user-list"
+  data-products-url="/app-ecommerce-product-list"
+>
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-6 row-gap-4">
+    <div>
+      <h4 class="mb-1">CRM Dashboard</h4>
+      <p class="mb-0 text-body-secondary">Customer activity, employee performance, balances due, and sales relationship insights.</p>
+      <small class="text-body-secondary" data-crm-updated>Loading live CRM data...</small>
+    </div>
+    <div class="d-flex gap-3 flex-wrap">
+      <a href="/app-sales-create" class="btn btn-success">
+        <i class="icon-base ti tabler-cash-register me-1"></i> Sell / Place Order
+      </a>
+      <a href="/app-ecommerce-order-list" class="btn btn-label-primary">
+        <i class="icon-base ti tabler-list-details me-1"></i> Orders
+      </a>
+      <button type="button" class="btn btn-label-secondary" id="btn-refresh-crm">
+        <i class="icon-base ti tabler-refresh me-1"></i> Refresh
+      </button>
+    </div>
+  </div>
+
+  <div id="crm-dashboard-alert"></div>
+
+  <div class="row g-6 mb-6">
+    <div class="col-xl-3 col-sm-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="mb-1 text-body-secondary">Today Revenue</p>
+              <h4 class="mb-1" data-crm-stat="todayRevenue">RWF 0</h4>
+              <small data-crm-change="todayRevenue" class="badge bg-label-secondary">0%</small>
+            </div>
+            <span class="avatar-initial rounded bg-label-success p-3">
+              <i class="icon-base ti tabler-currency-franc icon-28px"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="mb-1 text-body-secondary">Known Customers</p>
+              <h4 class="mb-1" data-crm-stat="customers">0</h4>
+              <small data-crm-change="customers" class="badge bg-label-secondary">0%</small>
+            </div>
+            <span class="avatar-initial rounded bg-label-primary p-3">
+              <i class="icon-base ti tabler-users icon-28px"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="mb-1 text-body-secondary">Repeat Rate</p>
+              <h4 class="mb-1" data-crm-stat="repeatRate">0%</h4>
+              <small class="text-body-secondary"><span data-crm-stat="repeatCustomers">0</span> repeat customers</small>
+            </div>
+            <span class="avatar-initial rounded bg-label-info p-3">
+              <i class="icon-base ti tabler-repeat icon-28px"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="mb-1 text-body-secondary">Balance Due</p>
+              <h4 class="mb-1" data-crm-stat="balanceDue">RWF 0</h4>
+              <small class="text-body-secondary"><span data-crm-stat="balanceDueCustomers">0</span> customers</small>
+            </div>
+            <span class="avatar-initial rounded bg-label-warning p-3">
+              <i class="icon-base ti tabler-receipt-refund icon-28px"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-6 mb-6">
+    <div class="col-xl-8">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-1">Revenue & Customer Growth</h5>
+            <p class="mb-0 text-body-secondary">Last 12 months from real orders</p>
+          </div>
+          <span class="badge bg-label-primary" data-crm-stat="monthRevenue">RWF 0</span>
+        </div>
+        <div class="card-body">
+          <div id="crmRevenueTrend"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="mb-1">Customer Segments</h5>
+          <p class="mb-0 text-body-secondary">Repeat, one-time, balances, and walk-ins</p>
+        </div>
+        <div class="card-body">
+          <div id="crmCustomerSegments"></div>
+          <div class="mt-4" id="crm-segment-legend"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-6 mb-6">
+    <div class="col-xl-4 col-md-6">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="mb-1">Orders Last 7 Days</h5>
+          <p class="mb-0 text-body-secondary">Daily order activity</p>
+        </div>
+        <div class="card-body">
+          <div id="crmOrdersLastWeek"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="mb-1">Today by Hour</h5>
+          <p class="mb-0 text-body-secondary">When sales happen today</p>
+        </div>
+        <div class="card-body">
+          <div id="crmHourlyOrders"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="mb-1">Payment Methods</h5>
+          <p class="mb-0 text-body-secondary">This month</p>
+        </div>
+        <div class="card-body">
+          <div id="crmPaymentMethods"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-6">
+    <div class="col-xl-4 col-lg-6">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between">
+          <div>
+            <h5 class="mb-1">Top Customers</h5>
+            <p class="mb-0 text-body-secondary">Highest revenue relationships</p>
+          </div>
+          <a href="/app-ecommerce-order-list" class="btn btn-sm btn-label-primary">Orders</a>
+        </div>
+        <div class="card-body">
+          <ul class="list-unstyled mb-0" id="crm-top-customers"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 col-lg-6">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between">
+          <div>
+            <h5 class="mb-1">Employee Performance</h5>
+            <p class="mb-0 text-body-secondary">Revenue by staff this month</p>
+          </div>
+          <a href="/app-user-list" class="btn btn-sm btn-label-secondary">Users</a>
+        </div>
+        <div class="card-body">
+          <ul class="list-unstyled mb-0" id="crm-staff-performance"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 col-lg-6">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between">
+          <div>
+            <h5 class="mb-1">Balances Due</h5>
+            <p class="mb-0 text-body-secondary">Follow-up opportunities</p>
+          </div>
+          <span class="badge bg-label-warning" data-crm-stat="balanceDue">RWF 0</span>
+        </div>
+        <div class="card-body">
+          <ul class="list-unstyled mb-0" id="crm-unpaid-orders"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-1">Recent CRM Activity</h5>
+            <p class="mb-0 text-body-secondary">Latest orders and customer interactions</p>
+          </div>
+          <a href="/app-ecommerce-order-list" class="btn btn-sm btn-primary">View All Orders</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Employee</th>
+                <th>Payment</th>
+                <th>Total</th>
+                <th>Date</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="crm-recent-orders-body">
+              <tr>
+                <td colspan="7" class="text-center text-body-secondary py-5">Loading CRM activity...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
+
+@section('vendorscript')
+<!-- Vendors JS -->
+<script src="{{asset('vendor/libs/apex-charts/apexcharts.js')}}"></script>
+@endsection
+
+@section('pagescript')
+  <!-- Page JS -->
+  <script src="{{asset('js/dashboards-crm.js')}}?v=rawnode-crm-1"></script>
+@endsection
+
+@section('buildscript')
+@endsection

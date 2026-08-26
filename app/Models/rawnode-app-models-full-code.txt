@@ -1,0 +1,3312 @@
+
+
+================================================
+FILE PATH: ./Order.js
+================================================
+
+// app/Models/Order.js
+
+import { Model, ObjectId } from '#rawmongo';
+
+const OrderSchema = Object.freeze({
+  order_number: {
+    type: String,
+    required: true,
+    trim: true,
+    uppercase: true,
+    minlength: 6,
+    maxlength: 64,
+  },
+
+  source: {
+    type: String,
+    enum: ['pos', 'web', 'manual'],
+    default: 'pos',
+  },
+
+  order_type: {
+    type: String,
+    enum: ['sale', 'takeaway', 'table', 'delivery'],
+    default: 'sale',
+  },
+
+  status: {
+    type: String,
+    enum: ['completed', 'open', 'cancelled', 'voided', 'refunded'],
+    default: 'completed',
+  },
+
+  employee_id: {
+    type: String,
+    default: '',
+  },
+
+  employee_name: {
+    type: String,
+    trim: true,
+    default: '',
+  },
+
+  customer_name: {
+    type: String,
+    trim: true,
+    default: '',
+  },
+
+  customer_phone: {
+    type: String,
+    trim: true,
+    default: '',
+  },
+
+  table_number: {
+    type: String,
+    trim: true,
+    default: '',
+  },
+
+  currency: {
+    type: String,
+    enum: ['RWF', 'USD', 'EUR', 'GBP'],
+    default: 'RWF',
+    uppercase: true,
+  },
+
+  line_items: {
+    type: Array,
+    of: {
+      product_id: {
+        type: ObjectId,
+        required: true,
+      },
+      product_name: {
+        type: String,
+        required: true,
+        trim: true,
+      },
+      sku: {
+        type: String,
+        trim: true,
+        default: '',
+      },
+      quantity: {
+        type: Number,
+        required: true,
+        min: 1,
+      },
+      unit_price: {
+        type: Number,
+        required: true,
+        min: 0,
+      },
+      line_total: {
+        type: Number,
+        required: true,
+        min: 0,
+      },
+      currency: {
+        type: String,
+        default: 'RWF',
+        uppercase: true,
+      },
+      product_snapshot: {
+        type: Object,
+        default: () => ({}),
+      },
+    },
+    default: () => [],
+  },
+
+  subtotal: {
+    type: Number,
+    required: true,
+    min: 0,
+    default: 0,
+  },
+
+  discount_amount: {
+    type: Number,
+    min: 0,
+    default: 0,
+  },
+
+  tax_amount: {
+    type: Number,
+    min: 0,
+    default: 0,
+  },
+
+  total: {
+    type: Number,
+    required: true,
+    min: 0,
+    default: 0,
+  },
+
+  payment_type: {
+    type: String,
+    enum: ['paid_in_full', 'partial', 'unpaid'],
+    default: 'paid_in_full',
+  },
+
+  payment_status: {
+    type: String,
+    enum: ['paid', 'partial', 'unpaid'],
+    default: 'paid',
+  },
+
+  payment_method: {
+    type: String,
+    enum: ['cash', 'momo', 'card', 'bank', 'other'],
+    default: 'cash',
+  },
+
+  amount_paid: {
+    type: Number,
+    min: 0,
+    default: 0,
+  },
+
+  balance_due: {
+    type: Number,
+    min: 0,
+    default: 0,
+  },
+
+  payments: {
+    type: Array,
+    of: {
+      method: { type: String, default: 'cash' },
+      amount: { type: Number, default: 0 },
+      paid_at: { type: Date, default: () => new Date() },
+      reference: { type: String, default: '' },
+    },
+    default: () => [],
+  },
+
+  notes: {
+    type: String,
+    trim: true,
+    default: '',
+  },
+
+  metadata: {
+    type: Object,
+    default: () => ({}),
+  },
+});
+
+export class Order extends Model {
+  static schema = OrderSchema;
+
+  static timestamps = true;
+  static strict = true;
+  static serializeVirtuals = true;
+
+  static hidden = [];
+  static appends = ['displayTotal', 'isPaid'];
+
+  static get collectionName() {
+    return 'orders';
+  }
+
+  static nextNumber(prefix = 'MAV') {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mi = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+
+    return `${prefix}-${yyyy}${mm}${dd}-${hh}${mi}${ss}-${rand}`;
+  }
+
+  static byNumber(orderNumber) {
+    return this.query().where('order_number', String(orderNumber || '').trim().toUpperCase()).first();
+  }
+
+  static completed() {
+    return this.query().where('status', 'completed');
+  }
+
+  static today() {
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+
+    const end = new Date(start);
+    end.setDate(end.getDate() + 1);
+
+    return this.query().where('createdAt', '>=', start).where('createdAt', '<', end);
+  }
+
+  getDisplayTotalAttribute() {
+    const currency = this.get('currency') || 'RWF';
+    const total = Number(this.get('total') || 0);
+
+    try {
+      return new Intl.NumberFormat('en-RW', {
+        style: 'currency',
+        currency,
+        maximumFractionDigits: currency === 'RWF' ? 0 : 2,
+      }).format(total);
+    } catch {
+      return `${currency} ${total.toLocaleString()}`;
+    }
+  }
+
+  getIsPaidAttribute() {
+    return String(this.get('payment_status') || '').toLowerCase() === 'paid';
+  }
+
+  markPaid(method = 'cash', amount = null) {
+    const total = Number(this.get('total') || 0);
+    const paid = amount === null ? total : Number(amount || 0);
+
+    this
+      .set('payment_type', paid >= total ? 'paid_in_full' : 'partial')
+      .set('payment_status', paid >= total ? 'paid' : (paid > 0 ? 'partial' : 'unpaid'))
+      .set('payment_method', method)
+      .set('amount_paid', paid)
+      .set('balance_due', Math.max(0, total - paid))
+      .set('payments', [
+        ...(this.get('payments') || []),
+        {
+          method,
+          amount: paid,
+          paid_at: new Date(),
+        },
+      ]);
+
+    return this;
+  }
+
+  void(reason = '') {
+    this
+      .set('status', 'voided')
+      .set('metadata', {
+        ...(this.get('metadata') || {}),
+        voidedAt: new Date(),
+        voidReason: String(reason || '').trim(),
+      });
+
+    return this;
+  }
+}
+
+Order.pre('validate', function () {
+  if (!this.get('order_number')) this.set('order_number', Order.nextNumber());
+  if (!this.get('source')) this.set('source', 'pos');
+  if (!this.get('order_type')) this.set('order_type', 'sale');
+
+  const currency = String(this.get('currency') || 'RWF').trim().toUpperCase();
+  this.set('currency', currency);
+
+  const lineItems = Array.isArray(this.get('line_items')) ? this.get('line_items') : [];
+  const normalized = lineItems.map((item) => {
+    const quantity = Math.max(1, Number(item.quantity || 1));
+    const unitPrice = Math.max(0, Number(item.unit_price || 0));
+    const lineTotal = Math.max(0, Number(item.line_total ?? quantity * unitPrice));
+
+    return {
+      ...item,
+      quantity,
+      unit_price: unitPrice,
+      line_total: lineTotal,
+      currency: String(item.currency || currency).trim().toUpperCase(),
+    };
+  });
+
+  const subtotal = normalized.reduce((sum, item) => sum + Number(item.line_total || 0), 0);
+  const discount = Math.min(subtotal, Math.max(0, Number(this.get('discount_amount') || 0)));
+  const tax = Math.max(0, Number(this.get('tax_amount') || 0));
+  const total = Math.max(0, subtotal - discount + tax);
+
+  const paymentType = String(this.get('payment_type') || 'paid_in_full').trim().toLowerCase();
+  const amountPaid = paymentType === 'paid_in_full'
+    ? total
+    : Math.max(0, Number(this.get('amount_paid') || 0));
+  const balanceDue = Math.max(0, total - amountPaid);
+
+  this
+    .set('line_items', normalized)
+    .set('subtotal', subtotal)
+    .set('discount_amount', discount)
+    .set('tax_amount', tax)
+    .set('total', total)
+    .set('amount_paid', amountPaid)
+    .set('balance_due', balanceDue)
+    .set('payment_status', balanceDue <= 0 ? 'paid' : (amountPaid > 0 ? 'partial' : 'unpaid'));
+
+  if (!this.get('payments')?.length && amountPaid > 0) {
+    this.set('payments', [
+      {
+        method: this.get('payment_method') || 'cash',
+        amount: amountPaid,
+        paid_at: new Date(),
+      },
+    ]);
+  }
+});
+
+Model.register(Order);
+
+================================================
+FILE PATH: ./KanbanTaskAttachment.js
+================================================
+
+// app/Models/KanbanTaskAttachment.js
+'use strict';
+
+import { Model, ObjectId } from '#rawmongo';
+import KanbanTask from './KanbanTask.js';
+import KanbanBoard from './KanbanBoard.js';
+
+const Schema = Object.freeze({
+  task_id: { type: ObjectId, ref: KanbanTask, required: true },
+  board_id: { type: ObjectId, ref: KanbanBoard, required: true },
+  disk: { type: String, default: 'private', trim: true },
+  path: { type: String, required: true, trim: true },
+  url: { type: String, default: '', trim: true },
+  original_name: { type: String, required: true, trim: true, maxlength: 255 },
+  stored_name: { type: String, required: true, trim: true, maxlength: 255 },
+  size: { type: Number, default: 0 },
+  mime_type: { type: String, default: 'application/octet-stream', trim: true },
+  sha256: { type: String, default: '', trim: true, maxlength: 128 },
+  kind: { type: String, enum: ['image', 'document', 'spreadsheet', 'file'], default: 'file' },
+  uploaded_by: { type: String, required: true, trim: true },
+  deleted_by: { type: String, default: '' },
+  deleted_at: { type: Date, default: null },
+  active: { type: Boolean, default: true },
+  metadata: { type: Object, default: () => ({}) },
+});
+
+export class KanbanTaskAttachment extends Model {
+  static schema = Schema;
+  static timestamps = true;
+  static strict = true;
+  static get collectionName() { return 'kanban_task_attachments'; }
+  static active() { return this.query().where('active', true).where('deleted_at', null).latest('createdAt'); }
+  static forTask(taskOrId) { return this.active().where('task_id', idOf(taskOrId)); }
+  archive(userId = '') { return this.set('active', false).set('deleted_by', String(userId || '')).set('deleted_at', new Date()); }
+}
+function idOf(value) { return value?.get?.('_id') ?? value?._id ?? value?.id ?? value; }
+Model.register(KanbanTaskAttachment);
+export default KanbanTaskAttachment;
+
+
+================================================
+FILE PATH: ./KanbanTaskAssignment.js
+================================================
+
+// app/Models/KanbanTaskAssignment.js
+'use strict';
+
+import { Model, ObjectId } from '#rawmongo';
+import KanbanTask from './KanbanTask.js';
+import KanbanBoard from './KanbanBoard.js';
+
+const ROLES = ['assignee', 'collaborator', 'watcher'];
+const STATUSES = ['pending', 'accepted', 'declined', 'revoked'];
+
+const KanbanTaskAssignmentSchema = Object.freeze({
+  task_id: { type: ObjectId, ref: KanbanTask, required: true },
+  board_id: { type: ObjectId, ref: KanbanBoard, required: true },
+  user_id: { type: String, required: true, trim: true },
+  role: { type: String, enum: ROLES, default: 'assignee' },
+  status: { type: String, enum: STATUSES, default: 'pending' },
+  permissions: { type: Object, default: () => ({}) },
+  assigned_by: { type: String, default: '' },
+  invited_by: { type: String, default: '' },
+  invited_at: { type: Date, default: () => new Date() },
+  responded_at: { type: Date, default: null },
+  accepted_at: { type: Date, default: null },
+  revoked_at: { type: Date, default: null },
+  active: { type: Boolean, default: true },
+  metadata: { type: Object, default: () => ({}) },
+});
+
+export class KanbanTaskAssignment extends Model {
+  static schema = KanbanTaskAssignmentSchema;
+  static timestamps = true;
+  static strict = true;
+  static get collectionName() { return 'kanban_task_assignments'; }
+
+  static active() { return this.query().where('active', true); }
+  static accepted() { return this.active().where('status', 'accepted'); }
+  static pending() { return this.active().where('status', 'pending'); }
+  static forTask(taskOrId) { return this.active().where('task_id', idOf(taskOrId)); }
+  static forUser(userId) { return this.active().where('user_id', String(userId || '')); }
+
+  static async assignment(taskOrId, userId, { includePending = true } = {}) {
+    let query = this.forTask(taskOrId).where('user_id', String(userId || ''));
+    if (!includePending) query = query.where('status', 'accepted');
+    return query.first();
+  }
+
+  accept() {
+    const now = new Date();
+    return this.set('status', 'accepted').set('responded_at', now).set('accepted_at', now).set('revoked_at', null).set('active', true);
+  }
+
+  decline() { return this.set('status', 'declined').set('responded_at', new Date()).set('accepted_at', null); }
+  revoke() { return this.set('status', 'revoked').set('revoked_at', new Date()).set('active', false); }
+}
+
+function idOf(value) { return value?.get?.('_id') ?? value?._id ?? value?.id ?? value; }
+
+Model.register(KanbanTaskAssignment);
+export default KanbanTaskAssignment;
+
+
+================================================
+FILE PATH: ./KanbanTaskChecklistItem.js
+================================================
+
+// app/Models/KanbanTaskChecklistItem.js
+'use strict';
+
+import { Model, ObjectId } from '#rawmongo';
+import KanbanTask from './KanbanTask.js';
+import KanbanBoard from './KanbanBoard.js';
+
+const Schema = Object.freeze({
+  task_id: { type: ObjectId, ref: KanbanTask, required: true },
+  board_id: { type: ObjectId, ref: KanbanBoard, required: true },
+  title: { type: String, required: true, trim: true, maxlength: 300 },
+  done: { type: Boolean, default: false },
+  position: { type: Number, default: 0 },
+  assigned_to: { type: String, default: '', trim: true },
+  due_date: { type: Date, default: null },
+  created_by: { type: String, default: '' },
+  completed_by: { type: String, default: '' },
+  completed_at: { type: Date, default: null },
+  active: { type: Boolean, default: true },
+});
+
+export class KanbanTaskChecklistItem extends Model {
+  static schema = Schema;
+  static timestamps = true;
+  static strict = true;
+  static get collectionName() { return 'kanban_task_checklists'; }
+  static active() { return this.query().where('active', true).orderBy('position', 'asc'); }
+  static forTask(taskOrId) { return this.active().where('task_id', idOf(taskOrId)); }
+  markDone(userId = '') { return this.set('done', true).set('completed_by', String(userId || '')).set('completed_at', new Date()); }
+  markOpen() { return this.set('done', false).set('completed_by', '').set('completed_at', null); }
+  archive() { return this.set('active', false); }
+}
+function idOf(value) { return value?.get?.('_id') ?? value?._id ?? value?.id ?? value; }
+Model.register(KanbanTaskChecklistItem);
+export default KanbanTaskChecklistItem;
+
+
+================================================
+FILE PATH: ./CalendarEventReminder.js
+================================================
+
+// app/Models/CalendarEventReminder.js
+
+import { Model } from '#rawmongo';
+
+const CalendarEventReminderSchema = Object.freeze({
+  event_id: { type: String, required: true, trim: true },
+  calendar_id: { type: String, required: true, trim: true },
+  user_id: { type: String, required: true, trim: true },
+  channel: {
+    type: String,
+    enum: ['in_app', 'ws', 'email'],
+    default: 'in_app',
+  },
+  minutes_before: { type: Number, required: true, default: 15 },
+  remind_at: { type: Date, required: true },
+  status: {
+    type: String,
+    enum: ['pending', 'processing', 'sent', 'failed', 'cancelled'],
+    default: 'pending',
+  },
+  attempts: { type: Number, default: 0 },
+  available_at: { type: Date, default: null },
+  lease_until: { type: Date, default: null },
+  sent_at: { type: Date, default: null },
+  last_error: { type: String, default: '', maxlength: 2000 },
+  metadata: { type: Object, default: () => ({}) },
+  deletedAt: { type: Date, default: null },
+});
+
+export class CalendarEventReminder extends Model {
+  static schema = CalendarEventReminderSchema;
+  static timestamps = true;
+  static softDeletes = true;
+  static strict = true;
+
+  static get collectionName() {
+    return 'calendar_event_reminders';
+  }
+
+  static pending() {
+    return this.query().where('status', 'pending');
+  }
+
+  static forEvent(eventOrId) {
+    const id = typeof eventOrId === 'string'
+      ? eventOrId
+      : String(eventOrId?.get?.('_id') ?? eventOrId?._id ?? eventOrId?.id ?? '');
+    return this.query().where('event_id', id);
+  }
+}
+
+Model.register(CalendarEventReminder);
+export default CalendarEventReminder;
+
+
+================================================
+FILE PATH: ./updateProfile.js
+================================================
+
+// app/Models/User.js (Example usage)
+async function updateProfile(userId, data) {
+    const user = await User.find(userId);
+    // ... update logic
+    
+    // Dispatch global event [cite: 1201]
+    // The RedisEventBridge will automatically broadcast this across nodes 
+    app.resolve('events').dispatch('model:user:updated', { userId, data }); 
+}
+
+================================================
+FILE PATH: ./MailAlias.js
+================================================
+
+// app/Models/MailAlias.js
+
+import { Model } from '#rawmongo';
+
+const MailAliasSchema = Object.freeze({
+  user_id: { type: String, required: true, trim: true },
+  address: { type: String, required: true, trim: true, lowercase: true, maxlength: 320 },
+  display_name: { type: String, trim: true, default: '', maxlength: 180 },
+  primary: { type: Boolean, default: false },
+  active: { type: Boolean, default: true },
+  verified_at: { type: Date, default: null },
+  metadata: { type: Object, default: () => ({}) },
+});
+
+export class MailAlias extends Model {
+  static schema = MailAliasSchema;
+  static timestamps = true;
+  static strict = true;
+
+  static get collectionName() { return 'mail_aliases'; }
+  static byAddress(address) { return this.query().where('address', String(address || '').trim().toLowerCase()).where('active', true).first(); }
+  static forUser(userId) { return this.query().where('user_id', String(userId || '')).where('active', true); }
+}
+
+MailAlias.pre('validate', function () {
+  this.set('address', String(this.get('address') || '').trim().toLowerCase());
+});
+
+Model.register(MailAlias);
+export default MailAlias;
+
+
+================================================
+FILE PATH: ./User.js
+================================================
+
+// app/Models/User.js
+
+import { Model } from '#rawmongo';
+import { Authorizable } from '#access';
+
+const UserSchema = Object.freeze({
+  first_name: {
+    type: String,
+    required: true,
+    trim: true,
+    minlength: 2,
+    maxlength: 80,
+  },
+
+  last_name: {
+    type: String,
+    required: true,
+    trim: true,
+    minlength: 2,
+    maxlength: 80,
+  },
+
+  name: {
+    type: String,
+    trim: true,
+    maxlength: 180,
+    default: '',
+  },
+
+  username: {
+    type: String,
+    required: true,
+    trim: true,
+    lowercase: true,
+    minlength: 3,
+    maxlength: 40,
+    match: /^[a-z0-9_][a-z0-9_.-]*$/,
+  },
+
+  email: {
+    type: String,
+    required: true,
+    trim: true,
+    lowercase: true,
+    maxlength: 190,
+    match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+  },
+
+  phone: {
+    type: String,
+    trim: true,
+    default: '',
+    maxlength: 32,
+  },
+
+   company: {
+    type: String,
+    trim: true,
+    default: '',
+    maxlength: 120,
+  },
+
+  country: {
+    type: String,
+    trim: true,
+    default: '',
+    maxlength: 80,
+  },
+
+  avatar: {
+    type: String,
+    trim: true,
+    default: '',
+    maxlength: 300,
+  },
+
+  last_login_ip: {
+    type: String,
+    default: '',
+    maxlength: 64,
+  },
+
+  last_login_user_agent: {
+    type: String,
+    default: '',
+    maxlength: 300,
+  },
+
+  password_hash: {
+    type: String,
+    required: true,
+  },
+
+  role: {
+    type: String,
+    enum: ['customer', 'admin', 'staff'],
+    default: 'customer',
+  },
+
+  status: {
+    type: String,
+    enum: ['pending', 'active', 'disabled'],
+    default: 'pending',
+  },
+
+  email_verified_at: {
+    type: Date,
+    default: null,
+  },
+
+  email_verification_token_hash: {
+    type: String,
+    default: null,
+  },
+
+  email_verification_sent_at: {
+    type: Date,
+    default: null,
+  },
+
+   password_reset_token_hash: {
+    type: String,
+    default: null,
+  },
+
+  password_reset_sent_at: {
+    type: Date,
+    default: null,
+  },
+
+  password_reset_expires_at: {
+    type: Date,
+    default: null,
+  },
+
+  password_reset_used_at: {
+    type: Date,
+    default: null,
+  },
+
+  remember_token: {
+    type: String,
+    default: null,
+  },
+
+  last_login_at: {
+    type: Date,
+    default: null,
+  },
+});
+
+//export class User extends Model {
+export class User extends Authorizable(Model) {
+  static schema = UserSchema;
+
+  static timestamps = true;
+  static strict = true;
+  static serializeVirtuals = true;
+
+  static hidden = [
+    'password_hash',
+    'email_verification_token_hash',
+    'password_reset_token_hash',
+    'remember_token',
+  ];
+
+  static appends = [
+    'fullName',
+    'isEmailVerified',
+  ];
+
+  static get collectionName() {
+    return 'users';
+  }
+
+  static normalizeEmail(value) {
+    return String(value || '').trim().toLowerCase();
+  }
+
+  static normalizeUsername(value) {
+    return String(value || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '-')
+      .replace(/[^a-z0-9_.-]+/g, '')
+      .replace(/^[^a-z0-9_]+/, '')
+      .slice(0, 40);
+  }
+
+  static normalizePhone(value) {
+    return String(value || '')
+      .trim()
+      .replace(/[^+0-9().\-\s]/g, '')
+      .replace(/\s+/g, ' ')
+      .slice(0, 32);
+  }
+
+  static byEmail(email) {
+    return this.query().where('email', this.normalizeEmail(email)).first();
+  }
+
+  static byUsername(username) {
+    return this.query().where('username', this.normalizeUsername(username)).first();
+  }
+
+  static pendingVerification() {
+    return this.query().where('email_verified_at', null).where('status', 'pending');
+  }
+
+  setEmailAttribute(value) {
+    this._doc.email = User.normalizeEmail(value);
+  }
+
+  setUsernameAttribute(value) {
+    this._doc.username = User.normalizeUsername(value);
+  }
+
+  setPhoneAttribute(value) {
+    this._doc.phone = User.normalizePhone(value);
+  }
+
+  getFullNameAttribute() {
+    return [this.get('first_name'), this.get('last_name')]
+      .map((part) => String(part || '').trim())
+      .filter(Boolean)
+      .join(' ');
+  }
+
+  getIsEmailVerifiedAttribute() {
+    return !!this.get('email_verified_at');
+  }
+
+  markEmailVerified() {
+    const now = new Date();
+
+    this
+      .set('email_verified_at', now)
+      .set('status', 'active')
+      .set('email_verification_token_hash', null)
+      .set('email_verification_sent_at', null);
+
+    return this;
+  }
+
+    clearPasswordResetToken() {
+    this
+      .set('password_reset_token_hash', null)
+      .set('password_reset_sent_at', null)
+      .set('password_reset_expires_at', null)
+      .set('password_reset_used_at', new Date());
+
+    return this;
+  }
+}
+
+User.pre('validate', function () {
+  this.set('email', this.get('email'));
+  this.set('username', this.get('username'));
+  this.set('phone', this.get('phone'));
+
+  const fullName = [this.get('first_name'), this.get('last_name')]
+    .map((part) => String(part || '').trim())
+    .filter(Boolean)
+    .join(' ');
+
+  if (fullName) this.set('name', fullName);
+});
+
+Model.register(User);
+
+================================================
+FILE PATH: ./KanbanBoard.js
+================================================
+
+// app/Models/KanbanBoard.js
+'use strict';
+
+import { Model } from '#rawmongo';
+
+const VISIBILITIES = ['private', 'shared', 'staff', 'public', 'admin'];
+const KINDS = ['personal', 'team', 'project', 'public'];
+const TASK_VISIBILITIES = ['private', 'participants', 'board', 'public'];
+
+const KanbanBoardSchema = Object.freeze({
+  title: { type: String, required: true, trim: true, minlength: 1, maxlength: 140 },
+  slug: { type: String, required: true, trim: true, lowercase: true, maxlength: 180 },
+  description: { type: String, trim: true, default: '', maxlength: 4000 },
+  owner_id: { type: String, required: true, trim: true },
+  system_key: { type: String, default: null, trim: true },
+  kind: { type: String, enum: KINDS, default: 'project' },
+  visibility: { type: String, enum: VISIBILITIES, default: 'private' },
+  default_task_visibility: { type: String, enum: TASK_VISIBILITIES, default: 'board' },
+  color: { type: String, default: 'primary', trim: true, maxlength: 32 },
+  icon: { type: String, default: 'tabler-layout-kanban', trim: true, maxlength: 80 },
+  version: { type: Number, default: 1 },
+  client_request_id: { type: String, default: null, trim: true, maxlength: 200 },
+  settings: { type: Object, default: () => ({}) },
+  metadata: { type: Object, default: () => ({}) },
+  active: { type: Boolean, default: true },
+  archived_at: { type: Date, default: null },
+  archived_by: { type: String, default: '' },
+  created_by: { type: String, default: '' },
+  updated_by: { type: String, default: '' },
+});
+
+export class KanbanBoard extends Model {
+  static schema = KanbanBoardSchema;
+  static timestamps = true;
+  static strict = true;
+
+  // We intentionally use a new collection because the previous kanban_boards
+  // collection represented columns rather than true boards/workspaces.
+  static get collectionName() { return 'kanban_workspaces'; }
+
+  static active() {
+    return this.query().where('active', true).where('archived_at', null).latest('updatedAt');
+  }
+
+  static ownedBy(userId) {
+    return this.active().where('owner_id', String(userId || ''));
+  }
+
+  static systemFor(userId, systemKey) {
+    return this.query()
+      .where('owner_id', String(userId || ''))
+      .where('system_key', String(systemKey || ''))
+      .first();
+  }
+
+  static bySlug(slug) {
+    return this.query().where('slug', this.slugify(slug)).where('active', true).first();
+  }
+
+  columns() {
+    const Column = Model.resolve('KanbanColumn');
+    if (!Column) throw new Error('KanbanColumn model is not registered.');
+    return this.hasMany(Column, 'board_id');
+  }
+
+  members() {
+    const Member = Model.resolve('KanbanBoardMember');
+    if (!Member) throw new Error('KanbanBoardMember model is not registered.');
+    return this.hasMany(Member, 'board_id');
+  }
+
+  tasks() {
+    const Task = Model.resolve('KanbanTask');
+    if (!Task) throw new Error('KanbanTask model is not registered.');
+    return this.hasMany(Task, 'board_id');
+  }
+
+  bumpVersion() {
+    return this.set('version', Number(this.get('version') || 0) + 1);
+  }
+
+  archive(userId = '') {
+    return this
+      .set('active', false)
+      .set('archived_at', new Date())
+      .set('archived_by', String(userId || ''))
+      .bumpVersion();
+  }
+
+  restore() {
+    return this
+      .set('active', true)
+      .set('archived_at', null)
+      .set('archived_by', '')
+      .bumpVersion();
+  }
+
+  static slugify(value) {
+    return String(value || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'board';
+  }
+}
+
+KanbanBoard.pre('validate', function () {
+  if (!this.get('slug') && this.get('title')) this.set('slug', KanbanBoard.slugify(this.get('title')));
+  if (!this.get('created_by') && this.get('owner_id')) this.set('created_by', this.get('owner_id'));
+  if (!this.get('updated_by') && this.get('owner_id')) this.set('updated_by', this.get('owner_id'));
+});
+
+Model.register(KanbanBoard);
+export default KanbanBoard;
+
+
+================================================
+FILE PATH: ./Post.js
+================================================
+
+'use strict';
+
+// app/Models/Post.js
+
+import { Model } from '#rawmongo';
+
+
+/**
+ * RawMongo Model: Post
+ *
+ * Design principles:
+ * - No side effects in models
+ * - Validation at input boundaries
+ * - Side effects via observers
+ * - Domain signaling via events
+ */
+export default class Post extends Model {
+  /**
+   * MongoDB collection name
+   */
+  static collection = 'posts';
+
+  /**
+   * Schema definition (RawMongo)
+   */
+  static schema = {
+    // Define fields here
+  };
+
+
+
+
+}
+
+
+================================================
+FILE PATH: ./MailAttachment.js
+================================================
+
+// app/Models/MailAttachment.js
+
+import { Model, ObjectId } from '#rawmongo';
+
+const MailAttachmentSchema = Object.freeze({
+  message_id: { type: ObjectId, default: null },
+  draft_token: { type: String, trim: true, default: '', maxlength: 200 },
+  disk: { type: String, trim: true, default: 'private', maxlength: 64 },
+  path: { type: String, required: true, trim: true, maxlength: 1000 },
+  filename: { type: String, required: true, trim: true, maxlength: 255 },
+  mime_type: { type: String, trim: true, default: 'application/octet-stream', maxlength: 255 },
+  size: { type: Number, default: 0, min: 0 },
+  sha256: { type: String, trim: true, default: '', maxlength: 128 },
+  uploaded_by: { type: String, trim: true, default: '' },
+  inline: { type: Boolean, default: false },
+  content_id: { type: String, trim: true, default: '', maxlength: 500 },
+  source: { type: String, enum: ['compose', 'inbound'], default: 'compose' },
+  metadata: { type: Object, default: () => ({}) },
+  deletedAt: { type: Date, default: null },
+});
+
+export class MailAttachment extends Model {
+  static schema = MailAttachmentSchema;
+  static timestamps = true;
+  static strict = true;
+  static softDeletes = true;
+  static deletedAt = 'deletedAt';
+
+  static get collectionName() { return 'mail_attachments'; }
+  static forMessage(messageId) { return this.query().where('message_id', messageId); }
+  static forDraft(token, userId = null) {
+    const query = this.query().where('draft_token', String(token || ''));
+    return userId ? query.where('uploaded_by', String(userId)) : query;
+  }
+}
+
+Model.register(MailAttachment);
+export default MailAttachment;
+
+
+================================================
+FILE PATH: ./KanbanTaskComment.js
+================================================
+
+// app/Models/KanbanTaskComment.js
+'use strict';
+
+import { Model, ObjectId } from '#rawmongo';
+import KanbanTask from './KanbanTask.js';
+import KanbanBoard from './KanbanBoard.js';
+
+const Schema = Object.freeze({
+  task_id: { type: ObjectId, ref: KanbanTask, required: true },
+  board_id: { type: ObjectId, ref: KanbanBoard, required: true },
+  body: { type: String, required: true, trim: true, maxlength: 8000 },
+  mentioned_user_ids: { type: Array, of: String, default: () => [] },
+  version: { type: Number, default: 1 },
+  created_by: { type: String, required: true, trim: true },
+  updated_by: { type: String, default: '' },
+  edited_at: { type: Date, default: null },
+  deleted_by: { type: String, default: '' },
+  deleted_at: { type: Date, default: null },
+  active: { type: Boolean, default: true },
+  metadata: { type: Object, default: () => ({}) },
+});
+
+export class KanbanTaskComment extends Model {
+  static schema = Schema;
+  static timestamps = true;
+  static strict = true;
+  static get collectionName() { return 'kanban_task_comments'; }
+  static active() { return this.query().where('active', true).where('deleted_at', null).latest('createdAt'); }
+  static forTask(taskOrId) { return this.active().where('task_id', idOf(taskOrId)); }
+  archive(userId = '') { return this.set('active', false).set('deleted_by', String(userId || '')).set('deleted_at', new Date()); }
+}
+function idOf(value) { return value?.get?.('_id') ?? value?._id ?? value?.id ?? value; }
+Model.register(KanbanTaskComment);
+export default KanbanTaskComment;
+
+
+================================================
+FILE PATH: ./KanbanTaskActivityLog.js
+================================================
+
+// app/Models/KanbanTaskActivityLog.js
+'use strict';
+
+import { Model, ObjectId } from '#rawmongo';
+import KanbanTask from './KanbanTask.js';
+import KanbanBoard from './KanbanBoard.js';
+
+const Schema = Object.freeze({
+  task_id: { type: ObjectId, ref: KanbanTask, default: null },
+  board_id: { type: ObjectId, ref: KanbanBoard, default: null },
+  action: { type: String, required: true, trim: true, maxlength: 160 },
+  actor_id: { type: String, required: true, trim: true },
+  actor_name: { type: String, default: '', trim: true, maxlength: 180 },
+  before: { type: Object, default: () => ({}) },
+  after: { type: Object, default: () => ({}) },
+  changes: { type: Object, default: () => ({}) },
+  message: { type: String, default: '', trim: true, maxlength: 1500 },
+  request_id: { type: String, default: '', trim: true, maxlength: 160 },
+  ip: { type: String, default: '', maxlength: 96 },
+  user_agent: { type: String, default: '', maxlength: 500 },
+  metadata: { type: Object, default: () => ({}) },
+});
+
+export class KanbanTaskActivityLog extends Model {
+  static schema = Schema;
+  static timestamps = true;
+  static strict = true;
+  static get collectionName() { return 'kanban_task_activity_logs'; }
+  static forTask(taskOrId) { return this.query().where('task_id', idOf(taskOrId)).latest('createdAt'); }
+  static forBoard(boardOrId) { return this.query().where('board_id', idOf(boardOrId)).latest('createdAt'); }
+}
+function idOf(value) { return value?.get?.('_id') ?? value?._id ?? value?.id ?? value; }
+Model.register(KanbanTaskActivityLog);
+export default KanbanTaskActivityLog;
+
+
+================================================
+FILE PATH: ./KanbanColumn.js
+================================================
+
+// app/Models/KanbanColumn.js
+'use strict';
+
+import { Model, ObjectId } from '#rawmongo';
+import KanbanBoard from './KanbanBoard.js';
+
+const KanbanColumnSchema = Object.freeze({
+  board_id: { type: ObjectId, ref: KanbanBoard, required: true },
+  title: { type: String, required: true, trim: true, maxlength: 120 },
+  key: { type: String, required: true, trim: true, lowercase: true, maxlength: 140 },
+  color: { type: String, default: 'secondary', trim: true, maxlength: 32 },
+  position: { type: Number, default: 0 },
+  wip_limit: { type: Number, default: 0, min: 0 },
+  is_done: { type: Boolean, default: false },
+  version: { type: Number, default: 1 },
+  active: { type: Boolean, default: true },
+  archived_at: { type: Date, default: null },
+  archived_by: { type: String, default: '' },
+  created_by: { type: String, default: '' },
+  updated_by: { type: String, default: '' },
+  metadata: { type: Object, default: () => ({}) },
+});
+
+export class KanbanColumn extends Model {
+  static schema = KanbanColumnSchema;
+  static timestamps = true;
+  static strict = true;
+  static get collectionName() { return 'kanban_columns'; }
+
+  static active() {
+    return this.query().where('active', true).where('archived_at', null).orderBy('position', 'asc');
+  }
+
+  static forBoard(boardOrId) {
+    return this.active().where('board_id', idOf(boardOrId));
+  }
+
+  board() { return this.belongsTo(KanbanBoard, 'board_id'); }
+
+  tasks() {
+    const Task = Model.resolve('KanbanTask');
+    if (!Task) throw new Error('KanbanTask model is not registered.');
+    return this.hasMany(Task, 'column_id');
+  }
+
+  bumpVersion() { return this.set('version', Number(this.get('version') || 0) + 1); }
+
+  archive(userId = '') {
+    return this
+      .set('active', false)
+      .set('archived_at', new Date())
+      .set('archived_by', String(userId || ''))
+      .bumpVersion();
+  }
+
+  static slugify(value) {
+    return String(value || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'column';
+  }
+}
+
+function idOf(value) { return value?.get?.('_id') ?? value?._id ?? value?.id ?? value; }
+
+KanbanColumn.pre('validate', function () {
+  if (!this.get('key') && this.get('title')) this.set('key', KanbanColumn.slugify(this.get('title')));
+});
+
+Model.register(KanbanColumn);
+export default KanbanColumn;
+
+
+================================================
+FILE PATH: ./CalendarEventAttendee.js
+================================================
+
+// app/Models/CalendarEventAttendee.js
+
+import { Model } from '#rawmongo';
+
+const CalendarEventAttendeeSchema = Object.freeze({
+  event_id: { type: String, required: true, trim: true },
+  calendar_id: { type: String, required: true, trim: true },
+  user_id: { type: String, required: true, trim: true },
+  role: {
+    type: String,
+    enum: ['organizer', 'required', 'optional'],
+    default: 'required',
+  },
+  status: {
+    type: String,
+    enum: ['pending', 'accepted', 'declined', 'tentative', 'revoked'],
+    default: 'pending',
+  },
+  invited_by: { type: String, default: '' },
+  invited_at: { type: Date, default: null },
+  responded_at: { type: Date, default: null },
+  comment: { type: String, default: '', trim: true, maxlength: 1000 },
+  active: { type: Boolean, default: true },
+  metadata: { type: Object, default: () => ({}) },
+  deletedAt: { type: Date, default: null },
+});
+
+export class CalendarEventAttendee extends Model {
+  static schema = CalendarEventAttendeeSchema;
+  static timestamps = true;
+  static softDeletes = true;
+  static strict = true;
+
+  static get collectionName() {
+    return 'calendar_event_attendees';
+  }
+
+  static forEvent(eventOrId) {
+    const id = typeof eventOrId === 'string'
+      ? eventOrId
+      : String(eventOrId?.get?.('_id') ?? eventOrId?._id ?? eventOrId?.id ?? '');
+    return this.query().where('event_id', id).where('active', true);
+  }
+
+  static forUser(userOrId) {
+    const id = typeof userOrId === 'string'
+      ? userOrId
+      : String(userOrId?.get?.('_id') ?? userOrId?._id ?? userOrId?.id ?? '');
+    return this.query().where('user_id', id).where('active', true);
+  }
+
+  respond(status, comment = '') {
+    const allowed = new Set(['accepted', 'declined', 'tentative']);
+    if (!allowed.has(status)) throw new Error('Invalid calendar invitation response.');
+    return this
+      .set('status', status)
+      .set('comment', String(comment || '').trim().slice(0, 1000))
+      .set('responded_at', new Date());
+  }
+
+  revoke() {
+    return this.set('active', false).set('status', 'revoked').set('responded_at', new Date());
+  }
+}
+
+Model.register(CalendarEventAttendee);
+export default CalendarEventAttendee;
+
+
+================================================
+FILE PATH: ./MailMessage.js
+================================================
+
+// app/Models/MailMessage.js
+
+import { Model, ObjectId } from '#rawmongo';
+
+const addressObject = {
+  address: { type: String, required: true, trim: true, lowercase: true, maxlength: 320 },
+  name: { type: String, trim: true, default: '', maxlength: 180 },
+  user_id: { type: String, trim: true, default: '' },
+};
+
+const MailMessageSchema = Object.freeze({
+  thread_id: { type: ObjectId, default: null },
+  direction: { type: String, enum: ['inbound', 'outbound', 'internal'], default: 'outbound' },
+  status: {
+    type: String,
+    enum: ['draft', 'queued', 'scheduled', 'sending', 'sent', 'delivered', 'received', 'failed', 'bounced', 'cancelled'],
+    default: 'draft',
+  },
+  provider: { type: String, trim: true, default: '' },
+  provider_message_id: { type: String, trim: true, default: '', maxlength: 500 },
+  idempotency_key: { type: String, trim: true, default: '', maxlength: 200 },
+  message_id_header: { type: String, trim: true, default: '', maxlength: 1000 },
+  in_reply_to: { type: String, trim: true, default: '', maxlength: 1000 },
+  references: { type: Array, of: String, default: () => [] },
+
+  from: { type: Object, of: addressObject, required: true },
+  to: { type: Array, of: addressObject, default: () => [] },
+  cc: { type: Array, of: addressObject, default: () => [] },
+  bcc: { type: Array, of: addressObject, default: () => [] },
+  reply_to: { type: Object, default: null },
+
+  subject: { type: String, trim: true, default: '', maxlength: 500 },
+  text: { type: String, default: '', maxlength: 2_000_000 },
+  html: { type: String, default: '', maxlength: 4_000_000 },
+  snippet: { type: String, trim: true, default: '', maxlength: 500 },
+  headers: { type: Object, default: () => ({}) },
+  metadata: { type: Object, default: () => ({}) },
+
+  attachment_count: { type: Number, default: 0, min: 0 },
+  has_attachments: { type: Boolean, default: false },
+  size_bytes: { type: Number, default: 0, min: 0 },
+
+  scheduled_at: { type: Date, default: null },
+  sent_at: { type: Date, default: null },
+  received_at: { type: Date, default: null },
+  delivered_at: { type: Date, default: null },
+  failed_at: { type: Date, default: null },
+  failure_reason: { type: String, trim: true, default: '', maxlength: 2000 },
+
+  created_by: { type: String, trim: true, default: '' },
+  updated_by: { type: String, trim: true, default: '' },
+  deletedAt: { type: Date, default: null },
+});
+
+export class MailMessage extends Model {
+  static schema = MailMessageSchema;
+  static timestamps = true;
+  static strict = true;
+  static softDeletes = true;
+  static deletedAt = 'deletedAt';
+
+  static get collectionName() { return 'mail_messages'; }
+
+  static drafts() { return this.query().where('status', 'draft'); }
+  static scheduled() { return this.query().where('status', 'scheduled'); }
+  static byProviderId(id) { return this.query().where('provider_message_id', String(id || '')).first(); }
+  static byMessageIdHeader(id) { return this.query().where('message_id_header', String(id || '')).first(); }
+
+  thread() {
+    const Thread = Model.resolve('MailThread');
+    if (!Thread) throw new Error('MailThread model is not registered.');
+    return this.belongsTo(Thread, 'thread_id');
+  }
+
+  attachments() {
+    const Attachment = Model.resolve('MailAttachment');
+    if (!Attachment) throw new Error('MailAttachment model is not registered.');
+    return this.hasMany(Attachment, 'message_id');
+  }
+}
+
+MailMessage.pre('validate', function () {
+  const normalizeAddress = (entry) => ({
+    address: String(entry?.address || entry?.email || '').trim().toLowerCase(),
+    name: String(entry?.name || '').trim(),
+    user_id: String(entry?.user_id || entry?.userId || '').trim(),
+  });
+
+  const from = normalizeAddress(this.get('from') || {});
+  this.set('from', from);
+
+  for (const field of ['to', 'cc', 'bcc']) {
+    const list = Array.isArray(this.get(field)) ? this.get(field) : [];
+    const seen = new Set();
+    const normalized = [];
+    for (const raw of list) {
+      const item = normalizeAddress(raw);
+      if (!item.address || seen.has(item.address)) continue;
+      seen.add(item.address);
+      normalized.push(item);
+    }
+    this.set(field, normalized);
+  }
+
+  const references = Array.isArray(this.get('references')) ? this.get('references') : [];
+  this.set('references', [...new Set(references.map((value) => String(value || '').trim()).filter(Boolean))]);
+  this.set('has_attachments', Number(this.get('attachment_count') || 0) > 0);
+});
+
+Model.register(MailMessage);
+export default MailMessage;
+
+
+================================================
+FILE PATH: ./MailThread.js
+================================================
+
+// app/Models/MailThread.js
+
+import { Model, ObjectId } from '#rawmongo';
+
+const MailThreadSchema = Object.freeze({
+  subject: { type: String, trim: true, default: '', maxlength: 500 },
+  normalized_subject: { type: String, trim: true, lowercase: true, default: '', maxlength: 500 },
+  participant_addresses: { type: Array, of: String, default: () => [] },
+  participant_user_ids: { type: Array, of: String, default: () => [] },
+  last_message_id: { type: ObjectId, default: null },
+  last_message_at: { type: Date, default: null },
+  message_count: { type: Number, default: 0, min: 0 },
+  snippet: { type: String, trim: true, default: '', maxlength: 500 },
+  created_by: { type: String, trim: true, default: '' },
+  active: { type: Boolean, default: true },
+  metadata: { type: Object, default: () => ({}) },
+});
+
+export class MailThread extends Model {
+  static schema = MailThreadSchema;
+  static timestamps = true;
+  static strict = true;
+
+  static get collectionName() { return 'mail_threads'; }
+
+  static active() { return this.query().where('active', true); }
+
+  static normalizeSubject(value) {
+    return String(value || '')
+      .replace(/^\s*((re|fw|fwd)\s*:\s*)+/i, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase()
+      .slice(0, 500);
+  }
+
+  messages() {
+    const Message = Model.resolve('MailMessage');
+    if (!Message) throw new Error('MailMessage model is not registered.');
+    return this.hasMany(Message, 'thread_id');
+  }
+}
+
+MailThread.pre('validate', function () {
+  this.set('normalized_subject', MailThread.normalizeSubject(this.get('subject')));
+  const addresses = Array.isArray(this.get('participant_addresses')) ? this.get('participant_addresses') : [];
+  this.set('participant_addresses', [...new Set(addresses.map((value) => String(value || '').trim().toLowerCase()).filter(Boolean))]);
+  const users = Array.isArray(this.get('participant_user_ids')) ? this.get('participant_user_ids') : [];
+  this.set('participant_user_ids', [...new Set(users.map((value) => String(value || '').trim()).filter(Boolean))]);
+});
+
+Model.register(MailThread);
+export default MailThread;
+
+
+================================================
+FILE PATH: ./Faq.js
+================================================
+
+// app/Models/Faq.js
+
+import { Model } from '#rawmongo';
+
+const FaqSchema = Object.freeze({
+  category_key: {
+    type: String,
+    required: true,
+    trim: true,
+    lowercase: true,
+    match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+  },
+
+  category_label: {
+    type: String,
+    required: true,
+    trim: true,
+    maxlength: 120,
+  },
+
+  category_description: {
+    type: String,
+    trim: true,
+    default: '',
+    maxlength: 240,
+  },
+
+  category_icon: {
+    type: String,
+    trim: true,
+    default: 'tabler-help-circle',
+    maxlength: 80,
+  },
+
+  category_sort: {
+    type: Number,
+    default: 100,
+    min: 0,
+  },
+
+  question: {
+    type: String,
+    required: true,
+    trim: true,
+    minlength: 4,
+    maxlength: 240,
+  },
+
+  answer: {
+    type: String,
+    required: true,
+    trim: true,
+    minlength: 4,
+    maxlength: 4000,
+  },
+
+  tags: {
+    type: Array,
+    of: String,
+    default: () => [],
+  },
+
+  audience: {
+    type: String,
+    enum: ['employee', 'admin', 'customer', 'all'],
+    default: 'employee',
+  },
+
+  sort_order: {
+    type: Number,
+    default: 100,
+    min: 0,
+  },
+
+  active: {
+    type: Boolean,
+    default: true,
+  },
+
+  metadata: {
+    type: Object,
+    default: () => ({}),
+  },
+});
+
+export class Faq extends Model {
+  static schema = FaqSchema;
+
+  static timestamps = true;
+  static strict = true;
+  static serializeVirtuals = true;
+
+  static get collectionName() {
+    return 'faqs';
+  }
+
+  static active() {
+    return this.query().where('active', true);
+  }
+
+  static inactive() {
+    return this.query().where('active', false);
+  }
+
+  static forCategory(categoryKey) {
+    return this
+      .active()
+      .where('category_key', this.slugify(categoryKey))
+      .orderBy('sort_order', 'asc');
+  }
+
+  static slugify(value) {
+    return String(value || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
+  static normalizeTag(value) {
+    return String(value || '').trim().toLowerCase();
+  }
+
+  publish() {
+    return this.set('active', true);
+  }
+
+  disable() {
+    return this.set('active', false);
+  }
+}
+
+Faq.pre('validate', function () {
+  if (!this.get('category_key') && this.get('category_label')) {
+    this.set('category_key', Faq.slugify(this.get('category_label')));
+  }
+
+  if (this.get('category_key')) {
+    this.set('category_key', Faq.slugify(this.get('category_key')));
+  }
+
+  const tags = this.get('tags');
+
+  if (Array.isArray(tags)) {
+    const normalized = [];
+    const seen = new Set();
+
+    for (const tag of tags) {
+      const value = Faq.normalizeTag(tag);
+      if (!value || seen.has(value)) continue;
+      seen.add(value);
+      normalized.push(value);
+    }
+
+    this.set('tags', normalized);
+  }
+});
+
+Model.register(Faq);
+
+================================================
+FILE PATH: ./CalendarEvent.js
+================================================
+
+// app/Models/CalendarEvent.js
+
+import { Model } from '#rawmongo';
+
+const EVENT_TYPES = Object.freeze([
+  'meeting',
+  'shift',
+  'reservation',
+  'maintenance',
+  'inventory',
+  'holiday',
+  'personal',
+  'promotion',
+  'other',
+]);
+
+const EVENT_STATUSES = Object.freeze(['draft', 'tentative', 'confirmed', 'cancelled', 'completed']);
+const EVENT_VISIBILITIES = Object.freeze(['private', 'attendees', 'calendar', 'public']);
+const RECURRENCE_FREQUENCIES = Object.freeze(['none', 'daily', 'weekly', 'monthly', 'yearly']);
+
+const CalendarEventSchema = Object.freeze({
+  calendar_id: { type: String, required: true, trim: true },
+  organizer_id: { type: String, required: true, trim: true },
+  owner_id: { type: String, default: '', trim: true },
+
+  title: {
+    type: String,
+    required: true,
+    trim: true,
+    minlength: 2,
+    maxlength: 180,
+  },
+
+  type: {
+    type: String,
+    enum: EVENT_TYPES,
+    default: 'meeting',
+  },
+
+  // Backward-compatible label consumed by the original FullCalendar UI.
+  calendar: {
+    type: String,
+    default: 'Business',
+    trim: true,
+    maxlength: 120,
+  },
+
+  visibility: {
+    type: String,
+    enum: EVENT_VISIBILITIES,
+    default: 'calendar',
+  },
+
+  status: {
+    type: String,
+    enum: EVENT_STATUSES,
+    default: 'confirmed',
+  },
+
+  start: { type: Date, required: true },
+  end: { type: Date, default: null },
+  allDay: { type: Boolean, default: false },
+
+  timezone: {
+    type: String,
+    default: 'Africa/Kigali',
+    trim: true,
+    maxlength: 100,
+  },
+
+  url: {
+    type: String,
+    trim: true,
+    default: '',
+    maxlength: 500,
+  },
+
+  location: {
+    type: String,
+    trim: true,
+    default: '',
+    maxlength: 220,
+  },
+
+  description: {
+    type: String,
+    trim: true,
+    default: '',
+    maxlength: 8000,
+  },
+
+  color: {
+    type: String,
+    default: '',
+    trim: true,
+    maxlength: 32,
+  },
+
+  attendee_ids: {
+    type: Array,
+    of: String,
+    default: () => [],
+  },
+
+  attendee_count: { type: Number, default: 0 },
+
+  recurrence: {
+    type: Object,
+    default: () => ({
+      frequency: 'none',
+      interval: 1,
+      by_weekday: [],
+      until: null,
+      count: null,
+    }),
+  },
+
+  recurrence_exceptions: {
+    type: Array,
+    of: String,
+    default: () => [],
+  },
+
+  reminders: {
+    type: Array,
+    of: Number,
+    default: () => [15],
+  },
+
+  version: { type: Number, default: 1 },
+  sequence: { type: Number, default: 0 },
+
+  created_by: { type: String, default: '' },
+  updated_by: { type: String, default: '' },
+  cancelled_by: { type: String, default: '' },
+  cancelled_at: { type: Date, default: null },
+  completed_by: { type: String, default: '' },
+  completed_at: { type: Date, default: null },
+
+  metadata: { type: Object, default: () => ({}) },
+  deletedAt: { type: Date, default: null },
+});
+
+function normalizeStringArray(value) {
+  const input = Array.isArray(value)
+    ? value
+    : String(value || '').split(',');
+
+  return [...new Set(input.map((entry) => String(entry || '').trim()).filter(Boolean))];
+}
+
+function normalizeRecurrence(value) {
+  const raw = value && typeof value === 'object' ? value : {};
+  const frequency = RECURRENCE_FREQUENCIES.includes(String(raw.frequency || '').toLowerCase())
+    ? String(raw.frequency).toLowerCase()
+    : 'none';
+
+  const interval = Math.max(1, Math.min(365, Number(raw.interval || 1) || 1));
+  const byWeekday = normalizeStringArray(raw.by_weekday || raw.byWeekday)
+    .map((item) => item.slice(0, 2).toUpperCase())
+    .filter((item) => ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'].includes(item));
+
+  const until = raw.until ? new Date(raw.until) : null;
+  const validUntil = until && !Number.isNaN(until.getTime()) ? until : null;
+  const count = raw.count == null || raw.count === ''
+    ? null
+    : Math.max(1, Math.min(10_000, Number(raw.count) || 1));
+
+  return {
+    frequency,
+    interval,
+    by_weekday: byWeekday,
+    until: validUntil,
+    count,
+  };
+}
+
+export class CalendarEvent extends Model {
+  static schema = CalendarEventSchema;
+  static timestamps = true;
+  static softDeletes = true;
+  static strict = true;
+  static serializeVirtuals = true;
+
+  static eventTypes = EVENT_TYPES;
+  static statuses = EVENT_STATUSES;
+  static visibilities = EVENT_VISIBILITIES;
+  static recurrenceFrequencies = RECURRENCE_FREQUENCIES;
+
+  static get collectionName() {
+    return 'calendar_events';
+  }
+
+  static active() {
+    return this.query().whereIn('status', ['draft', 'tentative', 'confirmed', 'completed']);
+  }
+
+  static forCalendar(calendarOrId) {
+    const id = typeof calendarOrId === 'string'
+      ? calendarOrId
+      : String(calendarOrId?.get?.('_id') ?? calendarOrId?._id ?? calendarOrId?.id ?? '');
+    return this.query().where('calendar_id', id);
+  }
+
+  static forOrganizer(userOrId) {
+    const id = typeof userOrId === 'string'
+      ? userOrId
+      : String(userOrId?.get?.('_id') ?? userOrId?._id ?? userOrId?.id ?? '');
+    return this.query().where('organizer_id', id);
+  }
+
+  static normalizeAttendeeIds(value) {
+    return normalizeStringArray(value);
+  }
+
+  static normalizeRecurrence(value) {
+    return normalizeRecurrence(value);
+  }
+
+  cancel(actorId = '') {
+    const now = new Date();
+    return this
+      .set('status', 'cancelled')
+      .set('cancelled_at', now)
+      .set('cancelled_by', String(actorId || ''));
+  }
+
+  complete(actorId = '') {
+    const now = new Date();
+    return this
+      .set('status', 'completed')
+      .set('completed_at', now)
+      .set('completed_by', String(actorId || ''));
+  }
+}
+
+CalendarEvent.pre('validate', function () {
+  const title = String(this.get('title') || '').trim();
+  if (title) this.set('title', title);
+
+  const start = this.get('start') ? new Date(this.get('start')) : null;
+  const end = this.get('end') ? new Date(this.get('end')) : null;
+
+  if (start && !Number.isNaN(start.getTime())) this.set('start', start);
+  if (end && !Number.isNaN(end.getTime())) this.set('end', end);
+  if (start && end && end.getTime() < start.getTime()) this.set('end', start);
+
+  const attendeeIds = CalendarEvent.normalizeAttendeeIds(this.get('attendee_ids'));
+  this.set('attendee_ids', attendeeIds);
+  this.set('attendee_count', attendeeIds.length);
+  this.set('recurrence', CalendarEvent.normalizeRecurrence(this.get('recurrence')));
+
+  const reminders = [...new Set((Array.isArray(this.get('reminders')) ? this.get('reminders') : [this.get('reminders')])
+    .map((value) => Number(value))
+    .filter((value) => Number.isFinite(value) && value >= 0 && value <= 60 * 24 * 30))]
+    .sort((a, b) => a - b);
+  this.set('reminders', reminders);
+});
+
+Model.register(CalendarEvent);
+
+export {
+  EVENT_TYPES,
+  EVENT_STATUSES,
+  EVENT_VISIBILITIES,
+  RECURRENCE_FREQUENCIES,
+};
+export default CalendarEvent;
+
+
+================================================
+FILE PATH: ./KanbanNotification.js
+================================================
+
+// app/Models/KanbanNotification.js
+'use strict';
+
+import { Model, ObjectId } from '#rawmongo';
+
+const Schema = Object.freeze({
+  user_id: { type: String, required: true, trim: true },
+  board_id: { type: ObjectId, default: null },
+  task_id: { type: ObjectId, default: null },
+  type: { type: String, required: true, trim: true, maxlength: 120 },
+  title: { type: String, required: true, trim: true, maxlength: 220 },
+  body: { type: String, default: '', trim: true, maxlength: 1500 },
+  action_url: { type: String, default: '', trim: true, maxlength: 1000 },
+  dedupe_key: { type: String, default: null, trim: true, maxlength: 300 },
+  payload: { type: Object, default: () => ({}) },
+  read_at: { type: Date, default: null },
+  expires_at: { type: Date, default: null },
+  metadata: { type: Object, default: () => ({}) },
+});
+
+export class KanbanNotification extends Model {
+  static schema = Schema;
+  static timestamps = true;
+  static strict = true;
+  static get collectionName() { return 'kanban_notifications'; }
+  static forUser(userId) { return this.query().where('user_id', String(userId || '')).latest('createdAt'); }
+  static unreadFor(userId) { return this.forUser(userId).where('read_at', null); }
+  markRead() { return this.set('read_at', new Date()); }
+}
+
+Model.register(KanbanNotification);
+export default KanbanNotification;
+
+
+================================================
+FILE PATH: ./Category.js
+================================================
+
+// app/Models/Category.js
+
+import { Model, ObjectId } from '#rawmongo';
+
+const CategorySchema = Object.freeze({
+  name: {
+    type: String,
+    required: true,
+    trim: true,
+    minlength: 2,
+    maxlength: 120,
+  },
+
+  slug: {
+    type: String,
+    required: true,
+    trim: true,
+    lowercase: true,
+    match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+  },
+
+  description: {
+    type: String,
+    trim: true,
+    default: '',
+  },
+
+  active: {
+    type: Boolean,
+    default: true,
+  },
+
+  parent_category_id: {
+    type: ObjectId,
+    default: null,
+  },
+
+  image: {
+    type: String,
+    trim: true,
+    default: '',
+  },
+
+  sort_order: {
+    type: Number,
+    default: 0,
+  },
+
+  metadata: {
+    type: Object,
+    default: () => ({}),
+  },
+});
+
+export class Category extends Model {
+  static schema = CategorySchema;
+
+  static timestamps = true;
+  static strict = true;
+  static serializeVirtuals = true;
+
+  static get collectionName() {
+    return 'categories';
+  }
+
+  static active() {
+    return this.query().where('active', true);
+  }
+
+  static inactive() {
+    return this.query().where('active', false);
+  }
+
+  static bySlug(slug) {
+    return this.query().where('slug', this.slugify(slug)).first();
+  }
+
+  static productModel() {
+    const Product = Model.resolve('Product');
+
+    if (!Product) {
+      throw new Error(
+        'Category.products(): Product model is not registered. Import Product before calling Category relationship methods.'
+      );
+    }
+
+    return Product;
+  }
+
+  products() {
+    return this.hasMany(Category.productModel(), 'category_id');
+  }
+
+  activeProducts() {
+    return this.products().where('status', 'active');
+  }
+
+  parent() {
+    return this.belongsTo(Category, 'parent_category_id');
+  }
+
+  children() {
+    return this.hasMany(Category, 'parent_category_id');
+  }
+
+  publish() {
+    return this.set('active', true).set('metadata', {
+      ...(this.get('metadata') || {}),
+      status: 'active',
+    });
+  }
+
+  disable() {
+    return this.set('active', false).set('metadata', {
+      ...(this.get('metadata') || {}),
+      status: 'inactive',
+    });
+  }
+
+  setSlugAttribute(value) {
+    this._doc.slug = Category.slugify(value);
+  }
+
+  setImageAttribute(value) {
+    this._doc.image = String(value || '').trim();
+  }
+
+  static slugify(value) {
+    return String(value || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+}
+
+Category.pre('validate', function () {
+  if (!this.get('slug') && this.get('name')) {
+    this.set('slug', Category.slugify(this.get('name')));
+  }
+
+  if (this.get('slug')) {
+    this.set('slug', Category.slugify(this.get('slug')));
+  }
+
+  if (this.get('image')) {
+    this.set('image', this.get('image'));
+  }
+
+  if (!this.get('metadata')) {
+    this.set('metadata', {});
+  }
+});
+
+Category.virtual('urlPath').get(function () {
+  return `/categories/${this.get('slug')}`;
+});
+
+Model.register(Category);
+
+================================================
+FILE PATH: ./CalendarActivityLog.js
+================================================
+
+// app/Models/CalendarActivityLog.js
+
+import { Model } from '#rawmongo';
+
+const CalendarActivityLogSchema = Object.freeze({
+  calendar_id: { type: String, required: true, trim: true },
+  event_id: { type: String, default: '', trim: true },
+  actor_id: { type: String, required: true, trim: true },
+  action: { type: String, required: true, trim: true, maxlength: 120 },
+  summary: { type: String, default: '', trim: true, maxlength: 500 },
+  before: { type: Object, default: () => ({}) },
+  after: { type: Object, default: () => ({}) },
+  changes: { type: Object, default: () => ({}) },
+  request_id: { type: String, default: '', maxlength: 160 },
+  ip: { type: String, default: '', maxlength: 80 },
+  user_agent: { type: String, default: '', maxlength: 500 },
+  metadata: { type: Object, default: () => ({}) },
+});
+
+export class CalendarActivityLog extends Model {
+  static schema = CalendarActivityLogSchema;
+  static timestamps = true;
+  static strict = true;
+
+  static get collectionName() {
+    return 'calendar_activity_logs';
+  }
+
+  static forEvent(eventOrId) {
+    const id = typeof eventOrId === 'string'
+      ? eventOrId
+      : String(eventOrId?.get?.('_id') ?? eventOrId?._id ?? eventOrId?.id ?? '');
+    return this.query().where('event_id', id).latest('createdAt');
+  }
+
+  static forCalendar(calendarOrId) {
+    const id = typeof calendarOrId === 'string'
+      ? calendarOrId
+      : String(calendarOrId?.get?.('_id') ?? calendarOrId?._id ?? calendarOrId?.id ?? '');
+    return this.query().where('calendar_id', id).latest('createdAt');
+  }
+}
+
+Model.register(CalendarActivityLog);
+export default CalendarActivityLog;
+
+
+================================================
+FILE PATH: ./CalendarNotification.js
+================================================
+
+// app/Models/CalendarNotification.js
+
+import { Model } from '#rawmongo';
+
+const CalendarNotificationSchema = Object.freeze({
+  user_id: { type: String, required: true, trim: true },
+  type: {
+    type: String,
+    enum: ['calendar_invitation', 'event_invitation', 'event_updated', 'event_cancelled', 'event_reminder'],
+    default: 'event_updated',
+  },
+  title: { type: String, required: true, trim: true, maxlength: 200 },
+  message: { type: String, default: '', trim: true, maxlength: 2000 },
+  calendar_id: { type: String, default: '', trim: true },
+  event_id: { type: String, default: '', trim: true },
+  actor_id: { type: String, default: '', trim: true },
+  read_at: { type: Date, default: null },
+  metadata: { type: Object, default: () => ({}) },
+  expires_at: { type: Date, default: null },
+});
+
+export class CalendarNotification extends Model {
+  static schema = CalendarNotificationSchema;
+  static timestamps = true;
+  static strict = true;
+
+  static get collectionName() {
+    return 'calendar_notifications';
+  }
+
+  static unreadFor(userOrId) {
+    const id = typeof userOrId === 'string'
+      ? userOrId
+      : String(userOrId?.get?.('_id') ?? userOrId?._id ?? userOrId?.id ?? '');
+    return this.query().where('user_id', id).where('read_at', null).latest('createdAt');
+  }
+
+  markRead() {
+    return this.set('read_at', this.get('read_at') || new Date());
+  }
+}
+
+Model.register(CalendarNotification);
+export default CalendarNotification;
+
+
+================================================
+FILE PATH: ./MailLabel.js
+================================================
+
+// app/Models/MailLabel.js
+
+import { Model } from '#rawmongo';
+
+const MailLabelSchema = Object.freeze({
+  user_id: { type: String, required: true, trim: true },
+  name: { type: String, required: true, trim: true, maxlength: 80 },
+  slug: { type: String, required: true, trim: true, lowercase: true, maxlength: 80 },
+  color: { type: String, trim: true, default: 'primary', maxlength: 40 },
+  order: { type: Number, default: 0 },
+  system: { type: Boolean, default: false },
+  active: { type: Boolean, default: true },
+});
+
+export class MailLabel extends Model {
+  static schema = MailLabelSchema;
+  static timestamps = true;
+  static strict = true;
+
+  static get collectionName() { return 'mail_labels'; }
+  static forUser(userId) { return this.query().where('user_id', String(userId || '')).where('active', true); }
+  static slugify(value) {
+    return String(value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+  }
+}
+
+MailLabel.pre('validate', function () {
+  this.set('slug', MailLabel.slugify(this.get('slug') || this.get('name')));
+});
+
+Model.register(MailLabel);
+export default MailLabel;
+
+
+================================================
+FILE PATH: ./MailActivityLog.js
+================================================
+
+// app/Models/MailActivityLog.js
+
+import { Model, ObjectId } from '#rawmongo';
+
+const MailActivityLogSchema = Object.freeze({
+  actor_id: { type: String, trim: true, default: '' },
+  action: { type: String, required: true, trim: true, maxlength: 120 },
+  message_id: { type: ObjectId, default: null },
+  thread_id: { type: ObjectId, default: null },
+  mailbox_item_id: { type: ObjectId, default: null },
+  before: { type: Object, default: null },
+  after: { type: Object, default: null },
+  details: { type: Object, default: () => ({}) },
+  request_id: { type: String, trim: true, default: '', maxlength: 200 },
+  ip: { type: String, trim: true, default: '', maxlength: 100 },
+  user_agent: { type: String, trim: true, default: '', maxlength: 500 },
+});
+
+export class MailActivityLog extends Model {
+  static schema = MailActivityLogSchema;
+  static timestamps = true;
+  static strict = true;
+
+  static get collectionName() { return 'mail_activity_logs'; }
+  static forMessage(messageId) { return this.query().where('message_id', messageId).latest('createdAt'); }
+}
+
+Model.register(MailActivityLog);
+export default MailActivityLog;
+
+
+================================================
+FILE PATH: ./KanbanTask.js
+================================================
+
+// app/Models/KanbanTask.js
+'use strict';
+
+import { Model, ObjectId } from '#rawmongo';
+import KanbanBoard from './KanbanBoard.js';
+import KanbanColumn from './KanbanColumn.js';
+
+const STATUSES = ['todo', 'in_progress', 'review', 'blocked', 'done', 'archived'];
+const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
+const VISIBILITIES = ['private', 'participants', 'board', 'public'];
+
+const KanbanTaskSchema = Object.freeze({
+  board_id: { type: ObjectId, ref: KanbanBoard, required: true },
+  column_id: { type: ObjectId, ref: KanbanColumn, required: true },
+  legacy_board_id: { type: ObjectId, default: null },
+  title: { type: String, required: true, trim: true, minlength: 1, maxlength: 220 },
+  slug: { type: String, default: '', trim: true, lowercase: true, maxlength: 260 },
+  description: { type: String, trim: true, default: '', maxlength: 20_000 },
+  owner_id: { type: String, required: true, trim: true },
+  visibility: { type: String, enum: VISIBILITIES, default: 'board' },
+  position: { type: Number, default: 0 },
+  status: { type: String, enum: STATUSES, default: 'todo' },
+  priority: { type: String, enum: PRIORITIES, default: 'normal' },
+  start_date: { type: Date, default: null },
+  due_date: { type: Date, default: null },
+  completed_at: { type: Date, default: null },
+  completed_by: { type: String, default: '' },
+  label_ids: { type: Array, of: String, default: () => [] },
+  assignee_ids: { type: Array, of: String, default: () => [] },
+  participant_ids: { type: Array, of: String, default: () => [] },
+  watcher_ids: { type: Array, of: String, default: () => [] },
+  // Backward compatibility with the existing UI/API.
+  assigned_to: { type: Array, of: String, default: () => [] },
+  attachment_count: { type: Number, default: 0 },
+  comment_count: { type: Number, default: 0 },
+  checklist_total: { type: Number, default: 0 },
+  checklist_done: { type: Number, default: 0 },
+  version: { type: Number, default: 1 },
+  client_request_id: { type: String, default: null, trim: true },
+  public_slug: { type: String, default: null, trim: true, lowercase: true },
+  published_at: { type: Date, default: null },
+  active: { type: Boolean, default: true },
+  archived_at: { type: Date, default: null },
+  archived_by: { type: String, default: '' },
+  created_by: { type: String, default: '' },
+  updated_by: { type: String, default: '' },
+  metadata: { type: Object, default: () => ({}) },
+});
+
+export class KanbanTask extends Model {
+  static schema = KanbanTaskSchema;
+  static timestamps = true;
+  static strict = true;
+  static get collectionName() { return 'kanban_tasks'; }
+
+  static active() {
+    return this.query().where('active', true).where('archived_at', null).orderBy('position', 'asc');
+  }
+
+  static forBoard(boardOrId) { return this.active().where('board_id', idOf(boardOrId)); }
+  static forColumn(columnOrId) { return this.active().where('column_id', idOf(columnOrId)); }
+  static ownedBy(userId) { return this.active().where('owner_id', String(userId || '')); }
+  static assignedTo(userId) { return this.active().whereIn('assignee_ids', [String(userId || '')]); }
+  static dueBefore(date) { return this.active().where('due_date', '<=', date); }
+
+  board() { return this.belongsTo(KanbanBoard, 'board_id'); }
+  column() { return this.belongsTo(KanbanColumn, 'column_id'); }
+  comments() { return this.hasMany(Model.resolve('KanbanTaskComment'), 'task_id'); }
+  attachments() { return this.hasMany(Model.resolve('KanbanTaskAttachment'), 'task_id'); }
+  checklist() { return this.hasMany(Model.resolve('KanbanTaskChecklistItem'), 'task_id'); }
+  activity() { return this.hasMany(Model.resolve('KanbanTaskActivityLog'), 'task_id'); }
+  assignments() { return this.hasMany(Model.resolve('KanbanTaskAssignment'), 'task_id'); }
+
+  bumpVersion() { return this.set('version', Number(this.get('version') || 0) + 1); }
+
+  complete(userId = '') {
+    return this
+      .set('status', 'done')
+      .set('completed_at', new Date())
+      .set('completed_by', String(userId || ''))
+      .bumpVersion();
+  }
+
+  reopen() {
+    return this
+      .set('status', 'todo')
+      .set('completed_at', null)
+      .set('completed_by', '')
+      .bumpVersion();
+  }
+
+  archive(userId = '') {
+    return this
+      .set('active', false)
+      .set('status', 'archived')
+      .set('archived_at', new Date())
+      .set('archived_by', String(userId || ''))
+      .bumpVersion();
+  }
+
+  static slugify(value) {
+    return String(value || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'task';
+  }
+}
+
+function idOf(value) { return value?.get?.('_id') ?? value?._id ?? value?.id ?? value; }
+function uniqueStrings(value) {
+  return [...new Set((Array.isArray(value) ? value : []).map((item) => String(item || '').trim()).filter(Boolean))];
+}
+
+KanbanTask.pre('validate', function () {
+  if (!this.get('slug') && this.get('title')) this.set('slug', KanbanTask.slugify(this.get('title')));
+  const assignees = uniqueStrings(this.get('assignee_ids')?.length ? this.get('assignee_ids') : this.get('assigned_to'));
+  const participants = uniqueStrings([...(this.get('participant_ids') || []), ...assignees]);
+  this.set('assignee_ids', assignees);
+  this.set('assigned_to', assignees);
+  this.set('participant_ids', participants);
+  this.set('watcher_ids', uniqueStrings(this.get('watcher_ids')));
+  this.set('label_ids', uniqueStrings(this.get('label_ids')));
+  if (!this.get('created_by') && this.get('owner_id')) this.set('created_by', this.get('owner_id'));
+});
+
+Model.register(KanbanTask);
+export default KanbanTask;
+
+
+================================================
+FILE PATH: ./Calendar.js
+================================================
+
+// app/Models/Calendar.js
+
+import { Model } from '#rawmongo';
+
+const CALENDAR_KINDS = Object.freeze(['personal', 'public', 'team', 'resource']);
+const CALENDAR_VISIBILITIES = Object.freeze(['private', 'shared', 'team', 'public']);
+const MEMBER_ROLES = Object.freeze(['owner', 'manager', 'editor', 'viewer']);
+
+const CalendarSchema = Object.freeze({
+  name: {
+    type: String,
+    required: true,
+    trim: true,
+    minlength: 2,
+    maxlength: 120,
+  },
+
+  slug: {
+    type: String,
+    required: true,
+    trim: true,
+    lowercase: true,
+    minlength: 3,
+    maxlength: 160,
+    match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+  },
+
+  description: {
+    type: String,
+    trim: true,
+    default: '',
+    maxlength: 2000,
+  },
+
+  owner_id: {
+    type: String,
+    required: true,
+    trim: true,
+  },
+
+  system_key: {
+    type: String,
+    enum: ['', 'private', 'public'],
+    default: '',
+  },
+
+  kind: {
+    type: String,
+    enum: CALENDAR_KINDS,
+    default: 'personal',
+  },
+
+  visibility: {
+    type: String,
+    enum: CALENDAR_VISIBILITIES,
+    default: 'private',
+  },
+
+  color: {
+    type: String,
+    default: 'primary',
+    trim: true,
+    maxlength: 32,
+  },
+
+  timezone: {
+    type: String,
+    default: 'Africa/Kigali',
+    trim: true,
+    maxlength: 100,
+  },
+
+  default_event_visibility: {
+    type: String,
+    enum: ['private', 'attendees', 'calendar', 'public'],
+    default: 'calendar',
+  },
+
+  default_member_role: {
+    type: String,
+    enum: MEMBER_ROLES,
+    default: 'viewer',
+  },
+
+  active: {
+    type: Boolean,
+    default: true,
+  },
+
+  settings: {
+    type: Object,
+    default: () => ({
+      allow_member_invites: false,
+      allow_member_event_creation: true,
+      show_declined_events: false,
+      week_start: 1,
+    }),
+  },
+
+  created_by: {
+    type: String,
+    default: '',
+  },
+
+  updated_by: {
+    type: String,
+    default: '',
+  },
+
+  archived_by: {
+    type: String,
+    default: '',
+  },
+
+  archived_at: {
+    type: Date,
+    default: null,
+  },
+
+  deletedAt: {
+    type: Date,
+    default: null,
+  },
+});
+
+function normalizeSlug(value) {
+  return String(value || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 160);
+}
+
+export class Calendar extends Model {
+  static schema = CalendarSchema;
+  static timestamps = true;
+  static softDeletes = true;
+  static strict = true;
+  static serializeVirtuals = true;
+
+  static get collectionName() {
+    return 'calendars';
+  }
+
+  static active() {
+    return this.query().where('active', true).where('archived_at', null);
+  }
+
+  static ownedBy(userOrId) {
+    const id = typeof userOrId === 'string'
+      ? userOrId
+      : String(userOrId?.get?.('_id') ?? userOrId?._id ?? userOrId?.id ?? '');
+    return this.active().where('owner_id', id);
+  }
+
+  static bySlug(slug) {
+    return this.active().where('slug', normalizeSlug(slug)).first();
+  }
+
+  static normalizeSlug(value) {
+    return normalizeSlug(value);
+  }
+
+  isOwner(userOrId) {
+    const id = typeof userOrId === 'string'
+      ? userOrId
+      : String(userOrId?.get?.('_id') ?? userOrId?._id ?? userOrId?.id ?? '');
+    return !!id && String(this.get('owner_id') || '') === id;
+  }
+
+  archive(actorId = '') {
+    return this
+      .set('active', false)
+      .set('archived_at', new Date())
+      .set('archived_by', String(actorId || ''));
+  }
+}
+
+Calendar.pre('validate', function () {
+  const name = String(this.get('name') || '').trim();
+  if (name) this.set('name', name);
+
+  const slug = normalizeSlug(this.get('slug') || name);
+  if (slug) this.set('slug', slug);
+
+  const timezone = String(this.get('timezone') || 'Africa/Kigali').trim();
+  this.set('timezone', timezone || 'Africa/Kigali');
+});
+
+Model.register(Calendar);
+
+export { CALENDAR_KINDS, CALENDAR_VISIBILITIES, MEMBER_ROLES };
+export default Calendar;
+
+
+================================================
+FILE PATH: ./MailDeliveryEvent.js
+================================================
+
+// app/Models/MailDeliveryEvent.js
+
+import { Model, ObjectId } from '#rawmongo';
+
+const MailDeliveryEventSchema = Object.freeze({
+  event_key: { type: String, trim: true, default: '', maxlength: 200 },
+  message_id: { type: ObjectId, default: null },
+  provider: { type: String, trim: true, default: '' },
+  provider_message_id: { type: String, trim: true, default: '', maxlength: 500 },
+  event_type: { type: String, trim: true, required: true, maxlength: 80 },
+  recipient: { type: String, trim: true, lowercase: true, default: '', maxlength: 320 },
+  severity: { type: String, enum: ['info', 'warning', 'error'], default: 'info' },
+  occurred_at: { type: Date, default: () => new Date() },
+  payload: { type: Object, default: () => ({}) },
+});
+
+export class MailDeliveryEvent extends Model {
+  static schema = MailDeliveryEventSchema;
+  static timestamps = true;
+  static strict = true;
+
+  static get collectionName() { return 'mail_delivery_events'; }
+  static forMessage(messageId) { return this.query().where('message_id', messageId).latest('occurred_at'); }
+}
+
+Model.register(MailDeliveryEvent);
+export default MailDeliveryEvent;
+
+
+================================================
+FILE PATH: ./KanbanBoardMember.js
+================================================
+
+// app/Models/KanbanBoardMember.js
+'use strict';
+
+import { Model, ObjectId } from '#rawmongo';
+import KanbanBoard from './KanbanBoard.js';
+
+const ROLES = ['owner', 'manager', 'editor', 'member', 'viewer'];
+const STATUSES = ['pending', 'accepted', 'declined', 'revoked'];
+
+const KanbanBoardMemberSchema = Object.freeze({
+  board_id: { type: ObjectId, ref: KanbanBoard, required: true },
+  user_id: { type: String, required: true, trim: true },
+  role: { type: String, enum: ROLES, default: 'member' },
+  status: { type: String, enum: STATUSES, default: 'pending' },
+  invited_by: { type: String, default: '' },
+  invited_at: { type: Date, default: () => new Date() },
+  responded_at: { type: Date, default: null },
+  accepted_at: { type: Date, default: null },
+  revoked_at: { type: Date, default: null },
+  permissions: { type: Object, default: () => ({}) },
+  active: { type: Boolean, default: true },
+  metadata: { type: Object, default: () => ({}) },
+});
+
+export class KanbanBoardMember extends Model {
+  static schema = KanbanBoardMemberSchema;
+  static timestamps = true;
+  static strict = true;
+  static get collectionName() { return 'kanban_workspace_members'; }
+
+  static active() { return this.query().where('active', true); }
+  static accepted() { return this.active().where('status', 'accepted'); }
+  static pending() { return this.active().where('status', 'pending'); }
+  static forBoard(boardOrId) { return this.active().where('board_id', idOf(boardOrId)); }
+  static forUser(userId) { return this.active().where('user_id', String(userId || '')); }
+
+  static async membership(boardOrId, userId, { includePending = false } = {}) {
+    let query = this.forBoard(boardOrId).where('user_id', String(userId || ''));
+    if (!includePending) query = query.where('status', 'accepted');
+    return query.first();
+  }
+
+  static async isMember(boardOrId, userId) {
+    return !!(await this.membership(boardOrId, userId));
+  }
+
+  board() { return this.belongsTo(KanbanBoard, 'board_id'); }
+
+  accept() {
+    const now = new Date();
+    return this.set('status', 'accepted').set('responded_at', now).set('accepted_at', now).set('revoked_at', null).set('active', true);
+  }
+
+  decline() { return this.set('status', 'declined').set('responded_at', new Date()).set('accepted_at', null); }
+  revoke() { return this.set('status', 'revoked').set('revoked_at', new Date()).set('active', false); }
+}
+
+function idOf(value) { return value?.get?.('_id') ?? value?._id ?? value?.id ?? value; }
+
+Model.register(KanbanBoardMember);
+export default KanbanBoardMember;
+
+
+================================================
+FILE PATH: ./Product.js
+================================================
+
+// app/Models/Product.js
+
+import { Model, ObjectId } from '#rawmongo';
+import { Category } from './Category.js';
+
+const CURENCIES = [
+  'USD', 'EUR', 'GBP', 'AUD', 'CAD', 'JPY', 'CHF', 'CNY', 'HKD', 'NZD',
+  'SEK', 'NOK', 'DKK', 'SGD', 'KRW', 'INR', 'BRL', 'MXN', 'ZAR', 'TRY',
+  'AED', 'AFN', 'ALL', 'AMD', 'AOA', 'ARS', 'AWG', 'AZN', 'BAM', 'BBD',
+  'BDT', 'BHD', 'BIF', 'BMD', 'BND', 'BOB', 'BSD', 'BTN', 'BWP', 'BYN',
+  'BZD', 'CDF', 'CLP', 'COP', 'CRC', 'CUP', 'CVE', 'CZK', 'DJF', 'DOP',
+  'DZD', 'EGP', 'ERN', 'ETB', 'FJD', 'FKP', 'GEL', 'GHS', 'GIP', 'GMD',
+  'GNF', 'GTQ', 'GYD', 'HNL', 'HTG', 'HUF', 'IDR', 'ILS', 'IQD', 'IRR',
+  'ISK', 'JMD', 'JOD', 'KES', 'KGS', 'KHR', 'KMF', 'KPW', 'KWD', 'KYD',
+  'KZT', 'LAK', 'LBP', 'LKR', 'LRD', 'LSL', 'LYD', 'MAD', 'MDL', 'MGA',
+  'MKD', 'MMK', 'MNT', 'MOP', 'MRU', 'MUR', 'MVR', 'MWK', 'MYR', 'MZN',
+  'NAD', 'NGN', 'NIO', 'NPR', 'OMR', 'PAB', 'PEN', 'PGK', 'PHP', 'PKR',
+  'PLN', 'PYG', 'QAR', 'RON', 'RSD', 'RUB', 'RWF', 'SAR', 'SBD', 'SCR',
+  'SDG', 'SHP', 'SLE', 'SOS', 'SRD', 'SSP', 'STN', 'SVC', 'SYP', 'SZL',
+  'THB', 'TJS', 'TMT', 'TND', 'TOP', 'TTD', 'TWD', 'TZS', 'UAH', 'UGX',
+  'UYU', 'UZS', 'VED', 'VES', 'VND', 'VUV', 'WST', 'XAF', 'XCD', 'XCG',
+  'XOF', 'XPF', 'YER', 'ZAR', 'ZMW', 'ZWG',
+
+  'BTC', 'ETH', 'USDT', 'USDC', 'BNB', 'XRP', 'SOL', 'TRX', 'DOGE', 'ADA',
+  'LTC', 'BCH', 'XLM', 'LINK', 'DOT', 'AVAX', 'TON', 'SHIB', 'MATIC', 'POL',
+  'UNI', 'AAVE', 'DAI', 'WBTC'
+]
+
+const ProductSchema = Object.freeze({
+  name: {
+    type: String,
+    required: true,
+    trim: true,
+    minlength: 2,
+    maxlength: 160,
+  },
+
+  slug: {
+    type: String,
+    required: true,
+    trim: true,
+    lowercase: true,
+    match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+  },
+
+  sku: {
+    type: String,
+    required: true,
+    trim: true,
+    uppercase: true,
+    minlength: 3,
+    maxlength: 64,
+  },
+
+  description: {
+    type: String,
+    trim: true,
+    default: '',
+  },
+
+  price: {
+    type: Number,
+    required: true,
+    min: 0,
+  },
+
+  compareAtPrice: {
+    type: Number,
+    min: 0,
+    default: null,
+  },
+
+  // currency: {
+  //   type: String,
+  //   enum: CURENCIES, //|| ['USD', 'EUR', 'GBP' ],
+  //   default: 'USD',
+  //   uppercase: true,
+  // },
+
+    currency: {
+    type: String,
+    enum: CURENCIES, //|| ['USD', 'EUR', 'GBP' ]
+    // enum: ['RWF', 'USD', 'EUR', 'GBP'],
+    default: 'RWF',
+    uppercase: true,
+  },
+
+  stock: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
+
+  status: {
+    type: String,
+    enum: ['draft', 'active', 'archived'],
+    default: 'draft',
+  },
+
+  featured: {
+    type: Boolean,
+    default: false,
+  },
+
+  tags: {
+    type: Array,
+    of: String,
+    default: () => [],
+  },
+
+  images: {
+    type: Array,
+    of: {
+      url: {
+        type: String,
+        required: true,
+        trim: true,
+      },
+      alt: {
+        type: String,
+        trim: true,
+        default: '',
+      },
+      filename: {
+        type: String,
+        trim: true,
+        default: '',
+      },
+      path: {
+        type: String,
+        trim: true,
+        default: '',
+      },
+      disk: {
+        type: String,
+        trim: true,
+        default: '',
+      },
+      contentType: {
+        type: String,
+        trim: true,
+        default: '',
+      },
+      size: {
+        type: Number,
+        default: 0,
+      },
+    },
+    default: () => [],
+  },
+
+  category_id: {
+    type: ObjectId,
+    ref: Category,
+    default: null,
+  },
+
+  metadata: {
+    type: Object,
+    default: () => ({}),
+  },
+
+  deletedAt: {
+    type: Date,
+    default: null,
+  },
+});
+
+export class Product extends Model {
+  static schema = ProductSchema;
+
+  static timestamps = true;
+  static softDeletes = true;
+  static strict = true;
+
+  static createdAt = 'createdAt';
+  static updatedAt = 'updatedAt';
+  static deletedAt = 'deletedAt';
+
+  static serializeVirtuals = true;
+
+  static hidden = ['internalCost'];
+  static appends = ['isInStock', 'isOnSale'];
+
+  static get collectionName() {
+    return 'products';
+  }
+
+  category() {
+    return this.belongsTo(Category, 'category_id');
+  }
+
+  static active() {
+    return this.query().where('status', 'active');
+  }
+
+  static drafts() {
+    return this.query().where('status', 'draft');
+  }
+
+  static archived() {
+    return this.query().where('status', 'archived');
+  }
+
+  static featured() {
+    return this.active().where('featured', true);
+  }
+
+  static inStock() {
+    return this.active().where('stock', '>', 0);
+  }
+
+  static forCategory(categoryOrId) {
+    const id = categoryOrId?.get?.('_id') ?? categoryOrId?._id ?? categoryOrId;
+    return this.query().where('category_id', id);
+  }
+
+  static bySku(sku) {
+    return this.query().where('sku', this.normalizeSku(sku)).first();
+  }
+
+  static search(term) {
+    const q = String(term || '').trim();
+    const builder = this.active();
+
+    if (!q) return builder;
+
+    return builder.where('name', 'like', `%${q}%`);
+  }
+
+  getIsInStockAttribute() {
+    return Number(this.get('stock') || 0) > 0;
+  }
+
+  getIsOnSaleAttribute() {
+    const price = Number(this.get('price') || 0);
+    const compareAtPrice = Number(this.get('compareAtPrice') || 0);
+
+    return compareAtPrice > price;
+  }
+
+  setSlugAttribute(value) {
+    this._doc.slug = Product.slugify(value);
+  }
+
+  setSkuAttribute(value) {
+    this._doc.sku = Product.normalizeSku(value);
+  }
+
+  setCurrencyAttribute(value) {
+    this._doc.currency = String(value || 'USD').trim().toUpperCase();
+  }
+
+  publish() {
+    return this.set('status', 'active');
+  }
+
+  archive() {
+    return this.set('status', 'archived');
+  }
+
+  markFeatured() {
+    return this.set('featured', true);
+  }
+
+  unmarkFeatured() {
+    return this.set('featured', false);
+  }
+
+  adjustStock(amount) {
+    const delta = Number(amount);
+
+    if (!Number.isFinite(delta)) {
+      throw new Error('Product.adjustStock(amount): amount must be numeric.');
+    }
+
+    return this.increment('stock', delta);
+  }
+
+  addTag(tag) {
+    const value = Product.normalizeTag(tag);
+    if (!value) return this;
+    return this.addToSet('tags', value);
+  }
+
+  removeTag(tag) {
+    const value = Product.normalizeTag(tag);
+    if (!value) return this;
+    return this.pull('tags', value);
+  }
+
+  static slugify(value) {
+    return String(value || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
+  static normalizeSku(value) {
+    return String(value || '').trim().toUpperCase();
+  }
+
+  static normalizeTag(value) {
+    return String(value || '').trim().toLowerCase();
+  }
+}
+
+Product.pre('validate', function () {
+  if (!this.get('slug') && this.get('name')) {
+    this.set('slug', Product.slugify(this.get('name')));
+  }
+
+  if (this.get('slug')) {
+    this.set('slug', Product.slugify(this.get('slug')));
+  }
+
+  if (this.get('sku')) {
+    this.set('sku', Product.normalizeSku(this.get('sku')));
+  }
+
+  if (this.get('currency')) {
+    this.set('currency', this.get('currency'));
+  }
+
+  const tags = this.get('tags');
+  if (Array.isArray(tags)) {
+    const normalized = [];
+    const seen = new Set();
+
+    for (const tag of tags) {
+      const value = Product.normalizeTag(tag);
+      if (!value || seen.has(value)) continue;
+      seen.add(value);
+      normalized.push(value);
+    }
+
+    this.set('tags', normalized);
+  }
+
+  const images = this.get('images');
+  if (Array.isArray(images)) {
+    this.set(
+      'images',
+      images
+        .filter((image) => image && image.url)
+        .map((image) => ({
+          url: String(image.url).trim(),
+          alt: String(image.alt || this.get('name') || '').trim(),
+          filename: String(image.filename || image.name || '').trim(),
+          path: String(image.path || '').trim(),
+          disk: String(image.disk || '').trim(),
+          contentType: String(image.contentType || image.mime || '').trim(),
+          size: Number(image.size || 0) || 0,
+        }))
+    );
+  }
+});
+
+Product.virtual('displayPrice').get(function () {
+  const currency = this.get('currency') || 'USD';
+  const price = Number(this.get('price') || 0);
+
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency,
+  }).format(price);
+});
+
+Product.virtual('savingsAmount').get(function () {
+  const price = Number(this.get('price') || 0);
+  const compareAtPrice = Number(this.get('compareAtPrice') || 0);
+
+  return compareAtPrice > price ? compareAtPrice - price : 0;
+});
+
+Product.post('save', function () {
+  // Lightweight hook placeholder: dispatch domain events/queues here later.
+  // Keep heavy work out of synchronous EventEmitter/listener paths.
+});
+
+Model.register(Product);
+
+================================================
+FILE PATH: ./KanbanTaskLabel.js
+================================================
+
+// app/Models/KanbanTaskLabel.js
+'use strict';
+
+import { Model, ObjectId } from '#rawmongo';
+import KanbanBoard from './KanbanBoard.js';
+
+const Schema = Object.freeze({
+  board_id: { type: ObjectId, ref: KanbanBoard, required: true },
+  name: { type: String, required: true, trim: true, maxlength: 60 },
+  color: { type: String, default: 'primary', trim: true, maxlength: 32 },
+  description: { type: String, default: '', trim: true, maxlength: 500 },
+  created_by: { type: String, default: '' },
+  active: { type: Boolean, default: true },
+});
+
+export class KanbanTaskLabel extends Model {
+  static schema = Schema;
+  static timestamps = true;
+  static strict = true;
+  static get collectionName() { return 'kanban_task_labels'; }
+  static active() { return this.query().where('active', true).orderBy('name', 'asc'); }
+  static forBoard(boardOrId) { return this.active().where('board_id', idOf(boardOrId)); }
+  archive() { return this.set('active', false); }
+}
+function idOf(value) { return value?.get?.('_id') ?? value?._id ?? value?.id ?? value; }
+Model.register(KanbanTaskLabel);
+export default KanbanTaskLabel;
+
+
+================================================
+FILE PATH: ./CalendarMember.js
+================================================
+
+// app/Models/CalendarMember.js
+
+import { Model } from '#rawmongo';
+
+const CalendarMemberSchema = Object.freeze({
+  calendar_id: { type: String, required: true, trim: true },
+  user_id: { type: String, required: true, trim: true },
+  role: {
+    type: String,
+    enum: ['owner', 'manager', 'editor', 'viewer'],
+    default: 'viewer',
+  },
+  status: {
+    type: String,
+    enum: ['invited', 'accepted', 'declined', 'revoked'],
+    default: 'invited',
+  },
+  invited_by: { type: String, default: '' },
+  invited_at: { type: Date, default: null },
+  accepted_at: { type: Date, default: null },
+  responded_at: { type: Date, default: null },
+  active: { type: Boolean, default: true },
+  metadata: { type: Object, default: () => ({}) },
+  deletedAt: { type: Date, default: null },
+});
+
+export class CalendarMember extends Model {
+  static schema = CalendarMemberSchema;
+  static timestamps = true;
+  static softDeletes = true;
+  static strict = true;
+
+  static get collectionName() {
+    return 'calendar_members';
+  }
+
+  static active() {
+    return this.query().where('active', true).where('status', 'accepted');
+  }
+
+  static forCalendar(calendarOrId) {
+    const id = typeof calendarOrId === 'string'
+      ? calendarOrId
+      : String(calendarOrId?.get?.('_id') ?? calendarOrId?._id ?? calendarOrId?.id ?? '');
+    return this.query().where('calendar_id', id).where('active', true);
+  }
+
+  static forUser(userOrId) {
+    const id = typeof userOrId === 'string'
+      ? userOrId
+      : String(userOrId?.get?.('_id') ?? userOrId?._id ?? userOrId?.id ?? '');
+    return this.query().where('user_id', id).where('active', true);
+  }
+
+  accept() {
+    const now = new Date();
+    return this
+      .set('status', 'accepted')
+      .set('active', true)
+      .set('accepted_at', this.get('accepted_at') || now)
+      .set('responded_at', now);
+  }
+
+  decline() {
+    return this.set('status', 'declined').set('responded_at', new Date());
+  }
+
+  revoke() {
+    return this.set('status', 'revoked').set('active', false).set('responded_at', new Date());
+  }
+}
+
+Model.register(CalendarMember);
+export default CalendarMember;
+
+
+================================================
+FILE PATH: ./MailMailboxItem.js
+================================================
+
+// app/Models/MailMailboxItem.js
+
+import { Model, ObjectId } from '#rawmongo';
+
+const MailMailboxItemSchema = Object.freeze({
+  user_id: { type: String, required: true, trim: true },
+  message_id: { type: ObjectId, required: true },
+  thread_id: { type: ObjectId, default: null },
+  folder: {
+    type: String,
+    enum: ['inbox', 'sent', 'drafts', 'archive', 'spam', 'trash'],
+    default: 'inbox',
+  },
+  previous_folder: { type: String, trim: true, default: '' },
+  unread: { type: Boolean, default: true },
+  starred: { type: Boolean, default: false },
+  important: { type: Boolean, default: false },
+  muted: { type: Boolean, default: false },
+  labels: { type: Array, of: String, default: () => [] },
+  snoozed_until: { type: Date, default: null },
+  opened_at: { type: Date, default: null },
+  trashed_at: { type: Date, default: null },
+  deletedAt: { type: Date, default: null },
+});
+
+export class MailMailboxItem extends Model {
+  static schema = MailMailboxItemSchema;
+  static timestamps = true;
+  static strict = true;
+  static softDeletes = true;
+  static deletedAt = 'deletedAt';
+
+  static get collectionName() { return 'mail_mailbox_items'; }
+
+  static forUser(userId) { return this.query().where('user_id', String(userId || '')); }
+  static inFolder(userId, folder) { return this.forUser(userId).where('folder', String(folder || 'inbox')); }
+  static unreadFor(userId) { return this.forUser(userId).where('unread', true).where('folder', '!=', 'trash'); }
+
+  markRead() { this.set('unread', false).set('opened_at', this.get('opened_at') || new Date()); return this; }
+  markUnread() { this.set('unread', true); return this; }
+  star() { this.set('starred', true); return this; }
+  unstar() { this.set('starred', false); return this; }
+  moveTo(folder) {
+    const current = String(this.get('folder') || 'inbox');
+    if (folder === 'trash' && current !== 'trash') this.set('previous_folder', current).set('trashed_at', new Date());
+    this.set('folder', folder);
+    return this;
+  }
+  restore() {
+    const previous = String(this.get('previous_folder') || 'inbox');
+    this.set('folder', previous === 'trash' ? 'inbox' : previous).set('previous_folder', '').set('trashed_at', null);
+    return this;
+  }
+}
+
+MailMailboxItem.pre('validate', function () {
+  const labels = Array.isArray(this.get('labels')) ? this.get('labels') : [];
+  this.set('labels', [...new Set(labels.map((value) => String(value || '').trim().toLowerCase()).filter(Boolean))]);
+});
+
+Model.register(MailMailboxItem);
+export default MailMailboxItem;

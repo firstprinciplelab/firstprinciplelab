@@ -1,0 +1,781 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-08-07T06:06:17.412Z",
+  "package": {
+    "name": "rawnode-auth",
+    "version": "2.0.0-identity.0"
+  },
+  "fileCount": 128,
+  "totalBytes": 778768,
+  "hashAlgorithm": "sha256",
+  "files": [
+    {
+      "path": "ARCHITECTURE.md",
+      "bytes": 11476,
+      "mode": "0644",
+      "sha256": "83b405a96c61f4f3954373644ebfe58f3a1cc4302dbb159cbb5f24f0903683b6"
+    },
+    {
+      "path": "bench/identity.js",
+      "bytes": 7426,
+      "mode": "0755",
+      "sha256": "7793014e590a7ae04482950165516efde5649f0230221e030739c55d36d4d372"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 3000,
+      "mode": "0644",
+      "sha256": "714e991d4aa1fcfd179bd97ca8f57d979a486726462b9b5e25b9f6d0d76287be"
+    },
+    {
+      "path": "config/auth.js",
+      "bytes": 25377,
+      "mode": "0644",
+      "sha256": "4fe5c282b9d9cf82beda1227a2d8b424daf1e0cce75cf87d5738ebe933bf7512"
+    },
+    {
+      "path": "database/migrations/_resolve-schema.js",
+      "bytes": 1263,
+      "mode": "0644",
+      "sha256": "f9f255b4051196ff57a78ef48b58dbdab037ec962852e3f6198350130f393d64"
+    },
+    {
+      "path": "database/migrations/20260807010000_upgrade_auth_tokens_identity.js",
+      "bytes": 1737,
+      "mode": "0644",
+      "sha256": "9ec6795e8cdab4487f3223967377196fcc22857b06874b31cf493945644d7b91"
+    },
+    {
+      "path": "database/migrations/20260807010100_upgrade_auth_remember_tokens_identity.js",
+      "bytes": 1413,
+      "mode": "0644",
+      "sha256": "cf97591fa800281a4f6db5e43bd0ca37982f4e473ebea3800d0b514abab44223"
+    },
+    {
+      "path": "database/migrations/20260807010200_create_auth_one_time_credentials.js",
+      "bytes": 1098,
+      "mode": "0644",
+      "sha256": "6bf4b42a944043e122e19344ed232b9618980f4df1fbe649620297e8ed893f85"
+    },
+    {
+      "path": "database/migrations/20260807010300_create_auth_devices.js",
+      "bytes": 1215,
+      "mode": "0644",
+      "sha256": "6f4ec368422607d1a7a2cfa643e19924ed727eea2e689d4e353ec5cc71a28e07"
+    },
+    {
+      "path": "database/migrations/20260807010400_create_auth_mfa_factors.js",
+      "bytes": 1150,
+      "mode": "0644",
+      "sha256": "83562063cf4bc0841e9b4ba97892e15b6cc8f8a11910431a26c36b966175b1b3"
+    },
+    {
+      "path": "database/migrations/20260807010500_create_auth_passkeys.js",
+      "bytes": 1184,
+      "mode": "0644",
+      "sha256": "088fb2c6bac9d6976dcfa6f3574c91fb2744d796bbce064cd5f9bd1a3e691b68"
+    },
+    {
+      "path": "database/migrations/20260807010600_create_auth_federated_identities.js",
+      "bytes": 1133,
+      "mode": "0644",
+      "sha256": "226231a49786d39235dc0d4e1feaed70703ff43ccdfc5288f0b62685366ecadd"
+    },
+    {
+      "path": "database/migrations/20260807010700_create_auth_impersonation_grants.js",
+      "bytes": 1166,
+      "mode": "0644",
+      "sha256": "863c3d10d0ad04ea71ad06ecc6f455d60fdbf74c061396ae4a73754ebc45edde"
+    },
+    {
+      "path": "database/migrations/index.js",
+      "bytes": 852,
+      "mode": "0644",
+      "sha256": "568614ecd191a3343e9e614881b427c2201d7907dcc05578c482b873f8f94e9a"
+    },
+    {
+      "path": "index.js",
+      "bytes": 2940,
+      "mode": "0644",
+      "sha256": "99630ce9964ba7d3a5ba693c4f8326f0396031900185731188fcaf3468f6121a"
+    },
+    {
+      "path": "MIGRATION.md",
+      "bytes": 4294,
+      "mode": "0644",
+      "sha256": "7635ec52ef48a52fc7a81b68fde8306f2fe29d7bc79b678f69443bc62b64807d"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1749,
+      "mode": "0644",
+      "sha256": "cf12d62d7a7e587dd2da8ab28deabf31d76235eecc3e6543201ac199faca58d8"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6147,
+      "mode": "0644",
+      "sha256": "d7900ae76a80bcffcec43d3eca4b9e882aafb704f9a6cb630a42d57449272d76"
+    },
+    {
+      "path": "src/audit.js",
+      "bytes": 8591,
+      "mode": "0644",
+      "sha256": "6233682f4aee068fca5db11dcc07473dd611b627a9d7bb474a7fffef4ac8b712"
+    },
+    {
+      "path": "src/auth-manager.js",
+      "bytes": 40288,
+      "mode": "0644",
+      "sha256": "247b52d665cd22f7c63cd89818258e83988e24e329778539fb902cbdaa6c771a"
+    },
+    {
+      "path": "src/AuthServiceProvider.js",
+      "bytes": 337,
+      "mode": "0644",
+      "sha256": "905f65b5d73d43437a26b73d95291376a38d285ffded87ea81c9a73f746b256a"
+    },
+    {
+      "path": "src/compatibility/AuthCompatibilityProfile.js",
+      "bytes": 4877,
+      "mode": "0644",
+      "sha256": "1021890c26fbb420a0ad668d019ea67cafb856fd2b076e5b22a662361b2bf221"
+    },
+    {
+      "path": "src/configuration/AuthConfiguration.js",
+      "bytes": 14967,
+      "mode": "0644",
+      "sha256": "0a1c1a07af2b1dc7855aa67c799d6462af95bb7da2016bc1ca7ccf49429d4957"
+    },
+    {
+      "path": "src/console/commands.js",
+      "bytes": 14605,
+      "mode": "0644",
+      "sha256": "71b89bbc52e43ee880d4e3f48d7132f4add9544f971bbb7f8e9d0c742996df9e"
+    },
+    {
+      "path": "src/console/index.js",
+      "bytes": 45,
+      "mode": "0644",
+      "sha256": "3334caa36c805c432f6eb8eae6c18cf6435d439f4652c269964d71e39672ae65"
+    },
+    {
+      "path": "src/context/AuthRequestContext.js",
+      "bytes": 27126,
+      "mode": "0644",
+      "sha256": "de296297197a49614e23be5a99e825d4a422a77f1ad83cf555f1475058343171"
+    },
+    {
+      "path": "src/context/index.js",
+      "bytes": 130,
+      "mode": "0644",
+      "sha256": "a348b91a6b8556e2ac6c8673dbfc4f9b4930f3ec004a5ea93c2a437f872bb2ee"
+    },
+    {
+      "path": "src/contracts/authenticatable.js",
+      "bytes": 7085,
+      "mode": "0644",
+      "sha256": "dab1b946ce03d67e49abb6bf0b3124d99305f7d40c920b3a24803be8336c8ae0"
+    },
+    {
+      "path": "src/crypto.js",
+      "bytes": 7479,
+      "mode": "0644",
+      "sha256": "bccd6079bc13154fad3cbbd345395fa72f171e799004e7bc1bc9d0aa448982ac"
+    },
+    {
+      "path": "src/errors.js",
+      "bytes": 5286,
+      "mode": "0644",
+      "sha256": "b58a2ef54fb7814787e4f5ce8e0620920e208978714aa20b8a7be02373cb888e"
+    },
+    {
+      "path": "src/facades/Auth.js",
+      "bytes": 1107,
+      "mode": "0644",
+      "sha256": "f15e131f7d384fb999f5d7f9cfa0a86859d920d1f7d2136eb7935342998486cf"
+    },
+    {
+      "path": "src/foundation/providers/AuthServiceProvider.js",
+      "bytes": 113,
+      "mode": "0644",
+      "sha256": "33b79f8351408df04461b466cbbff8086d8968f94345dc7ed2ab5184bdd12425"
+    },
+    {
+      "path": "src/gate.js",
+      "bytes": 8959,
+      "mode": "0644",
+      "sha256": "ab141796a64ea101d2b3210fcffb989b13de51f0d2a0f407916540d41395b288"
+    },
+    {
+      "path": "src/guards/guard.js",
+      "bytes": 1357,
+      "mode": "0644",
+      "sha256": "399e4211e756092e2d67049bab40c2080ec83fe027b89cffd6572f008f9c296b"
+    },
+    {
+      "path": "src/guards/jwt-guard.js",
+      "bytes": 15137,
+      "mode": "0644",
+      "sha256": "864553b79901db89f62b119eaaba01733d35a661d2c4458273098c69b51bf351"
+    },
+    {
+      "path": "src/guards/session-guard.js",
+      "bytes": 14280,
+      "mode": "0644",
+      "sha256": "95f1c23350e9bdec912a58ae127fed1312e716ff118111a7ee3dd2bb627d5e5b"
+    },
+    {
+      "path": "src/guards/token-guard.js",
+      "bytes": 10128,
+      "mode": "0644",
+      "sha256": "d6db4283f44b35775c45a8b9e90bcbdcc53175ddf4658572bce94988dc988a3a"
+    },
+    {
+      "path": "src/identity/account/AccountEligibilityPolicy.js",
+      "bytes": 4883,
+      "mode": "0644",
+      "sha256": "316fb545e3cc070036bacb64cbfae7d27be4fd97e45fbc39f65f52b2109af21d"
+    },
+    {
+      "path": "src/identity/assurance/AssuranceManager.js",
+      "bytes": 4257,
+      "mode": "0644",
+      "sha256": "6fc8e322a1e857500731cc4851e96f35a4be80a32148bbc53267ecf7242b6c70"
+    },
+    {
+      "path": "src/identity/authorization/AccessGateAdapter.js",
+      "bytes": 3154,
+      "mode": "0644",
+      "sha256": "923c9f94bf42902e089afc2cea323a54b838da2c1186ede466cd5a284edbdf9e"
+    },
+    {
+      "path": "src/identity/challenges/AuthChallengeManager.js",
+      "bytes": 2574,
+      "mode": "0644",
+      "sha256": "66fa9dcd01e91b249ae11813eec6d9ab200665a784b29e321a1bc98779c7fa79"
+    },
+    {
+      "path": "src/identity/challenges/index.js",
+      "bytes": 57,
+      "mode": "0644",
+      "sha256": "5b9c8ad2fce0db8aed064dceec32fa78ead94fb3912d651db7925f058246b597"
+    },
+    {
+      "path": "src/identity/context/AuthExecutionContext.js",
+      "bytes": 3507,
+      "mode": "0644",
+      "sha256": "3e58a695672e0c579df954acbadc1f412ceb6d58bce1bb1359864cf6d63c01f8"
+    },
+    {
+      "path": "src/identity/credentials/CredentialBroker.js",
+      "bytes": 10943,
+      "mode": "0644",
+      "sha256": "99c6f8d3a1b780ec75d4c0a189a39ec3dabf959317902bf532db25bdccb9612d"
+    },
+    {
+      "path": "src/identity/devices/DeviceRegistry.js",
+      "bytes": 7204,
+      "mode": "0644",
+      "sha256": "4fc795d38d5bd5fca158ea2a80d9c2f564469b68b13c99fcef8bb10d4685e013"
+    },
+    {
+      "path": "src/identity/email/EmailVerificationBroker.js",
+      "bytes": 3200,
+      "mode": "0644",
+      "sha256": "e266033c1376da76818669cd7ea1f609b3d8cab425752b60fc86c7fbc6c0c0e9"
+    },
+    {
+      "path": "src/identity/federation/FederationProviderRegistry.js",
+      "bytes": 2646,
+      "mode": "0644",
+      "sha256": "781e0ac691a52442351b0bada12140d53fe9fc852609a25bf513130aef238c2a"
+    },
+    {
+      "path": "src/identity/federation/index.js",
+      "bytes": 63,
+      "mode": "0644",
+      "sha256": "a88e1349df2048279cb0b24d85c61ac24a432c1a9056c50224620c3dd2125348"
+    },
+    {
+      "path": "src/identity/fluent/AuthAttemptBuilder.js",
+      "bytes": 2974,
+      "mode": "0644",
+      "sha256": "e27a36eccd6233dc0659b3f26ff1d049c2173c9f39a466da53eff22cc1ef5ead"
+    },
+    {
+      "path": "src/identity/fluent/AuthChallengeBuilder.js",
+      "bytes": 1030,
+      "mode": "0644",
+      "sha256": "9cdc95645ef9ae272df58e1de21ac3cab596c76ec9e5ee523bb31b5b96f164de"
+    },
+    {
+      "path": "src/identity/fluent/AuthContextFacade.js",
+      "bytes": 1271,
+      "mode": "0644",
+      "sha256": "9876b9767830c29e070a39bc5b9f33a4ff160d855915f77567a769c3a4768733"
+    },
+    {
+      "path": "src/identity/fluent/AuthSessionBuilder.js",
+      "bytes": 1183,
+      "mode": "0644",
+      "sha256": "af7cd14096eb0f5dc1ab2d59bf27141630a624a8e29fa399825fe26b0b1e4ec3"
+    },
+    {
+      "path": "src/identity/fluent/AuthTokenBuilder.js",
+      "bytes": 1576,
+      "mode": "0644",
+      "sha256": "2ccdf1e243d518ab019e637f4959f23931ae8f96efea7a33baf809ea2590b803"
+    },
+    {
+      "path": "src/identity/fluent/index.js",
+      "bytes": 218,
+      "mode": "0644",
+      "sha256": "948c3e6404bcdc33645e5867de0c80ad25a3b95469848db5530d469f26ac584f"
+    },
+    {
+      "path": "src/identity/impersonation/ImpersonationManager.js",
+      "bytes": 2614,
+      "mode": "0644",
+      "sha256": "d71f3323c69d84c228f4fe20594dde88deeb51cae57093415aaf5e24668eed0b"
+    },
+    {
+      "path": "src/identity/impersonation/index.js",
+      "bytes": 57,
+      "mode": "0644",
+      "sha256": "e87979deec549a77c059c4d7d1056d685ab2069078a542426d606c7757bb92e5"
+    },
+    {
+      "path": "src/identity/index.js",
+      "bytes": 1397,
+      "mode": "0644",
+      "sha256": "44ecd2e3c76429fd5824296cf096f1a9df8217b65519ff3a5ee8821189b166cf"
+    },
+    {
+      "path": "src/identity/keys/AuthKeyCoordinator.js",
+      "bytes": 15261,
+      "mode": "0644",
+      "sha256": "31c563ea2096546aa91d2e89a889a9138e631574074af5cbeb0f4edcdffe828f"
+    },
+    {
+      "path": "src/identity/mfa/MfaFactorRegistry.js",
+      "bytes": 4785,
+      "mode": "0644",
+      "sha256": "895ece1b5fb456667165886a6ae7027ddb9106300d8ac2ca648db580158a4c8a"
+    },
+    {
+      "path": "src/identity/mfa/TrustedDeviceManager.js",
+      "bytes": 3834,
+      "mode": "0644",
+      "sha256": "d90dd27429f62611356829189f6d683b3ec31cbf6af9f8fab1e3a2eacd8741a3"
+    },
+    {
+      "path": "src/identity/observability/AuthFlightRecorder.js",
+      "bytes": 2410,
+      "mode": "0644",
+      "sha256": "ed3653d276c49d98a1d7517a2ec39458e129eaa31e1d9af7e73f2621c3ddbedb"
+    },
+    {
+      "path": "src/identity/observability/AuthTracer.js",
+      "bytes": 4374,
+      "mode": "0644",
+      "sha256": "42a39533bfad44d3f2fbcf0be739712c8b45cca61e6859e4e2958c454c009397"
+    },
+    {
+      "path": "src/identity/observability/IdentityHealth.js",
+      "bytes": 2394,
+      "mode": "0644",
+      "sha256": "b808d454a759f6354d4797ddb4293162c2178c4b1cae4fa1d956040db30bd856"
+    },
+    {
+      "path": "src/identity/observability/index.js",
+      "bytes": 125,
+      "mode": "0644",
+      "sha256": "be7c5d1aa57b454c169fe50c4c3d0b7a43427ed839d02f258a01b0f83b6a04f7"
+    },
+    {
+      "path": "src/identity/passkeys/CborDecoder.js",
+      "bytes": 5623,
+      "mode": "0644",
+      "sha256": "f848f8807379ff0229d8014af741daa5e155874361d76bb496697d29668dc4b7"
+    },
+    {
+      "path": "src/identity/passkeys/index.js",
+      "bytes": 164,
+      "mode": "0644",
+      "sha256": "b5709228ab87b57728189aa8903531f88aba45e7bb7d13ab9f1b97d8bce9dd91"
+    },
+    {
+      "path": "src/identity/passkeys/PasskeyManager.js",
+      "bytes": 9093,
+      "mode": "0644",
+      "sha256": "46ad3ad33a5d4b0f4edbf0b4363d54b6d207f23fc09b7b1d7f0135dda3c72b05"
+    },
+    {
+      "path": "src/identity/passkeys/PasskeyRepository.js",
+      "bytes": 5241,
+      "mode": "0644",
+      "sha256": "6f31b3bc1b13eb65d6b1cb3b87f3ea65f79d10cc522f7ce9b63ef3412f9075d9"
+    },
+    {
+      "path": "src/identity/passkeys/WebAuthnVerifier.js",
+      "bytes": 11782,
+      "mode": "0644",
+      "sha256": "99167701c9635395b58cb271b5c72c9da66506fd9badb5cba40f282b4a0c22ca"
+    },
+    {
+      "path": "src/identity/passwords/PasswordAuthenticator.js",
+      "bytes": 7851,
+      "mode": "0644",
+      "sha256": "8be69c610137ceb04f04d90460b0cfa4e91055379dbbe6f865982f6d97327e64"
+    },
+    {
+      "path": "src/identity/passwords/PasswordBroker.js",
+      "bytes": 4016,
+      "mode": "0644",
+      "sha256": "e572eb34c11e031b4b446d09a4c61b18f206eec91848548fcfe6f60ec24e7afd"
+    },
+    {
+      "path": "src/identity/pipeline/AuthenticationPipeline.js",
+      "bytes": 4317,
+      "mode": "0644",
+      "sha256": "c136ee1a25dc9f85647a17fc24f39405ff1064a26f3afc12dda52c1a18c533fe"
+    },
+    {
+      "path": "src/identity/principal/AuthPrincipal.js",
+      "bytes": 6537,
+      "mode": "0644",
+      "sha256": "7aaeec231393d5933c841643544e2f6d68bf51e4e4703cf86a9f0ecfd7719041"
+    },
+    {
+      "path": "src/identity/results/AuthenticationResult.js",
+      "bytes": 7079,
+      "mode": "0644",
+      "sha256": "07fa1a4d0798bd27c251f57e2bdfdd7b98f6885c7ae967e43856558ea6608ca3"
+    },
+    {
+      "path": "src/identity/results/AuthenticationStatus.js",
+      "bytes": 1370,
+      "mode": "0644",
+      "sha256": "fc01306d13d5be3fa655642b1a4a047cfe50034e0ac0ec83c366278b7f3dd2a5"
+    },
+    {
+      "path": "src/identity/runtime/IdentityPlatform.js",
+      "bytes": 17746,
+      "mode": "0644",
+      "sha256": "bf27ad0927b68641fa713eb1e779dbb290b6b9ed8c12e96394bb5754f847f7b6"
+    },
+    {
+      "path": "src/identity/runtime/index.js",
+      "bytes": 53,
+      "mode": "0644",
+      "sha256": "e67818aa1459a2ca200d96dbb65f9665d346b833c8113d1e7e2e5ee453496b99"
+    },
+    {
+      "path": "src/identity/security/AuthSecurityBridge.js",
+      "bytes": 3214,
+      "mode": "0644",
+      "sha256": "3082e21791fd14e8a2a1c769433f03d8b4e7c3531fd097a1416db8b26057dd22"
+    },
+    {
+      "path": "src/identity/sessions/IdentitySessionManager.js",
+      "bytes": 4375,
+      "mode": "0644",
+      "sha256": "7b9337953dd61d9d8122951b5833f0565a2a48ff0697844589a49a7aeb411378"
+    },
+    {
+      "path": "src/identity/stores/MemoryAtomicStore.js",
+      "bytes": 10179,
+      "mode": "0644",
+      "sha256": "659bc67fe9fe5716278b8d7dba6287d13d56c3cc738e78c479e3dcb83c382452"
+    },
+    {
+      "path": "src/identity/stores/OneTimeCredentialStore.js",
+      "bytes": 6347,
+      "mode": "0644",
+      "sha256": "23fe5e38eb9d89e396d4c36d1de7671f57bfa641336278a22fce12bbb0dbf2c4"
+    },
+    {
+      "path": "src/identity/stores/RedisAtomicStore.js",
+      "bytes": 9572,
+      "mode": "0644",
+      "sha256": "382263128a17d78138ea80cc72f32fbe2b5c9fb5217acf30f4c1278d15a2469b"
+    },
+    {
+      "path": "src/identity/support.js",
+      "bytes": 7990,
+      "mode": "0644",
+      "sha256": "21841b90fbf25c75e7581c252e2f5c2e227b23591f47da09e7886f54237de8ee"
+    },
+    {
+      "path": "src/integrations/AuthServiceProvider.js",
+      "bytes": 61225,
+      "mode": "0644",
+      "sha256": "e1a7624814824e8b94940d94d317b1705a7705cf412d2ec6ebfbdf469e235f6a"
+    },
+    {
+      "path": "src/limiter.js",
+      "bytes": 15089,
+      "mode": "0644",
+      "sha256": "322cf0eeef318ec8c5c0d18e520329eea5256f5719fbd5b256fe6e5005023bbb"
+    },
+    {
+      "path": "src/metrics.js",
+      "bytes": 7249,
+      "mode": "0644",
+      "sha256": "c91491c1c9bd9cc1ff76b456ab9c7c8d91bbb593859c03e2c4d948b379cc1bba"
+    },
+    {
+      "path": "src/mfa-manager.js",
+      "bytes": 12017,
+      "mode": "0644",
+      "sha256": "b2d5a79c1f0576c19549950697bc01e01bbac0bfb44e3437c7a5d06c3353b753"
+    },
+    {
+      "path": "src/middleware/authenticate.js",
+      "bytes": 29608,
+      "mode": "0644",
+      "sha256": "d96ded4dfcc1694dc11d43f44f6b41b002323f578c10a2719fa1120a48b5e98d"
+    },
+    {
+      "path": "src/providers/memory-provider.js",
+      "bytes": 6038,
+      "mode": "0644",
+      "sha256": "87111b65b367b38e4ea69849efffd6c70d89ebd01cffdd86ee75e1a738aa2883"
+    },
+    {
+      "path": "src/providers/mongo-provider.js",
+      "bytes": 9634,
+      "mode": "0644",
+      "sha256": "54e5f209b706fb99578b89311e1048e87869a12b9169614598bba8efd351b4fa"
+    },
+    {
+      "path": "src/providers/user-provider.js",
+      "bytes": 3141,
+      "mode": "0644",
+      "sha256": "63caf50f3e1e0e23e3c100899382067fe69722a9477a83e0c93ce4bff4fb4068"
+    },
+    {
+      "path": "src/repositories/remember-token-repository.js",
+      "bytes": 15124,
+      "mode": "0644",
+      "sha256": "96067f2e63acd5668ab36a63bc8ceff24c02a28ebbd16d690c5cbc56be7ba8b8"
+    },
+    {
+      "path": "src/repositories/token-repository.js",
+      "bytes": 21258,
+      "mode": "0644",
+      "sha256": "030e22d7ac0c9aed83927d7a318a008c1a3647bc89ec5796878a6cab8f99231e"
+    },
+    {
+      "path": "src/studio/IdentityStudioManager.js",
+      "bytes": 6666,
+      "mode": "0644",
+      "sha256": "23e6d508cc5d640cc1995fed6cf3d66c197b5e79b664202b1aaf1f95588ce318"
+    },
+    {
+      "path": "src/studio/IdentityStudioServer.js",
+      "bytes": 5449,
+      "mode": "0644",
+      "sha256": "3bcfffb636580a0832fc96fbb5545314abef8faa23884c89271d1881285d3750"
+    },
+    {
+      "path": "src/studio/index.js",
+      "bytes": 101,
+      "mode": "0644",
+      "sha256": "bc602801dcd2520fda5414200428187f7cd18341a5cba4f4f29922152d2b3226"
+    },
+    {
+      "path": "src/support.js",
+      "bytes": 4527,
+      "mode": "0644",
+      "sha256": "d32abbf8c64c38d61292e2e47a442a7bdfda9d33ea152b2324e300bdfda88ab0"
+    },
+    {
+      "path": "src/two-factor.js",
+      "bytes": 3197,
+      "mode": "0644",
+      "sha256": "f1cc4c51801e95b295815629a4aa9d7d85c712d70b4a1aba3599e31de9e3f05a"
+    },
+    {
+      "path": "testing/index.js",
+      "bytes": 15134,
+      "mode": "0644",
+      "sha256": "042bd03406ce7df809eee97c11599eef24c4f9423e0baaa49ab48e808048ec29"
+    },
+    {
+      "path": "tests/atomic-races.test.js",
+      "bytes": 1880,
+      "mode": "0644",
+      "sha256": "694975549aff10787aaf56d86c62efa9651466085a6323e8f829ff10ab071554"
+    },
+    {
+      "path": "tests/context-isolation.test.js",
+      "bytes": 1904,
+      "mode": "0644",
+      "sha256": "b5175cdab827ac69709b21eb4c742030d10a634192d4fe2d5e3dd377fda5670a"
+    },
+    {
+      "path": "tests/credential-broker.test.js",
+      "bytes": 1928,
+      "mode": "0644",
+      "sha256": "c9cb347788719ba4ca84ebc8e1be176d461108623ec36e2823c194c45f1b6b54"
+    },
+    {
+      "path": "tests/fixtures/v1-public-manifest.json",
+      "bytes": 1856,
+      "mode": "0644",
+      "sha256": "fd6a48af32eb7db2f43bc98f060138ec17c86f11c0f1de9df37f6ea0b04e5999"
+    },
+    {
+      "path": "tests/helpers/create-auth.js",
+      "bytes": 5575,
+      "mode": "0644",
+      "sha256": "05377f219a55284c00521863d4dff857ea50c1b4bee4706e6cd85142f55b9547"
+    },
+    {
+      "path": "tests/keys-lifecycle.test.js",
+      "bytes": 2056,
+      "mode": "0644",
+      "sha256": "d48d104387a55b040b698407f20193eb2c2a7041964ba31d808c2350a47e67d8"
+    },
+    {
+      "path": "tests/middleware.test.js",
+      "bytes": 2652,
+      "mode": "0644",
+      "sha256": "62614267d1ed159206a5b8ed4b30e4ecc02c8660873e440ddb26857833827db9"
+    },
+    {
+      "path": "tests/observability-config.test.js",
+      "bytes": 2611,
+      "mode": "0644",
+      "sha256": "6ef200a5f04e292278814865d299691eecd6d282cebf2dc0fac37cb67a8ca5d0"
+    },
+    {
+      "path": "tests/password-account.test.js",
+      "bytes": 3586,
+      "mode": "0644",
+      "sha256": "75c89160778f351b933068f8d2e165198a7f4e68396bbf5879e82b0b66900d03"
+    },
+    {
+      "path": "tests/principal-result-fluent.test.js",
+      "bytes": 2331,
+      "mode": "0644",
+      "sha256": "f27f97d49abfb5fd8e5ae7833daf533d09344bdec332a85e4d10403bc2bcb78a"
+    },
+    {
+      "path": "tests/public-compatibility.test.js",
+      "bytes": 1161,
+      "mode": "0644",
+      "sha256": "f2ba11f45693a4673b106d96b491e75e82734df6167de6ed8f0f47a8fe032688"
+    },
+    {
+      "path": "tests/token-rotation.test.js",
+      "bytes": 2415,
+      "mode": "0644",
+      "sha256": "959abac11ad2327eca6201cd34fff72d6877fef1b596b6e86e1474ca38d1cf03"
+    },
+    {
+      "path": "tests/types/consumer.ts",
+      "bytes": 884,
+      "mode": "0644",
+      "sha256": "72b912555dcb4abe571da8e4d55ffdbf65610e3a77877e0148ba4a31d0da64bd"
+    },
+    {
+      "path": "tools/build-manifest.js",
+      "bytes": 1718,
+      "mode": "0755",
+      "sha256": "16e8fc99c5b48ea92c9168338ecff978aaf7b98d5c4f2b6c1e06835781525d68"
+    },
+    {
+      "path": "tools/check-compatibility.js",
+      "bytes": 2614,
+      "mode": "0755",
+      "sha256": "6556a0190a4e07511480e654cc787d2b468b94b7bd9912ab681b87c2ef8a0012"
+    },
+    {
+      "path": "tools/check-exports.js",
+      "bytes": 1109,
+      "mode": "0755",
+      "sha256": "2fed96bac6d3306241f2dbc424fe31f39548a9440da268ea28b7303d1dc24b96"
+    },
+    {
+      "path": "tools/check-manifest.js",
+      "bytes": 3009,
+      "mode": "0755",
+      "sha256": "ef39ff84bd321313ccf9e29f164e66d879674142c97153a85df3e541a550231e"
+    },
+    {
+      "path": "tools/check-package-consumer.js",
+      "bytes": 3808,
+      "mode": "0755",
+      "sha256": "c5273b052a9060fc534620d3b324d40392312c6da028cee633c7b18a92287d42"
+    },
+    {
+      "path": "tools/check-source.js",
+      "bytes": 1761,
+      "mode": "0755",
+      "sha256": "549bedb42e5a794021420a479b20da2578543a255e4504099b0cd9002e399f71"
+    },
+    {
+      "path": "tools/check-types.js",
+      "bytes": 563,
+      "mode": "0755",
+      "sha256": "754fa3b00adc2bc0e803d3a6ad1723bdce0a25081f39be59f099fae0c8786fbc"
+    },
+    {
+      "path": "tools/check-zero-deps.js",
+      "bytes": 544,
+      "mode": "0755",
+      "sha256": "fd845636bd14899bf3d6c1f56a69d5c2e5a1755ede9a641a68ca2e4567c66372"
+    },
+    {
+      "path": "tsconfig.types.json",
+      "bytes": 683,
+      "mode": "0644",
+      "sha256": "96de9929e9c6a143611cc541c8b5b3f1e089d9a83b409858b35d040354f379e0"
+    },
+    {
+      "path": "types/config.d.ts",
+      "bytes": 162,
+      "mode": "0644",
+      "sha256": "0b9046016748479afa2040f556da893b882c4fa8041f85d55532f16c9803d4bd"
+    },
+    {
+      "path": "types/identity.d.ts",
+      "bytes": 20819,
+      "mode": "0644",
+      "sha256": "6134aacee992f0be7e89ae197bb13934a40c6c27e93347dd64c2ced5d6e572ef"
+    },
+    {
+      "path": "types/index.d.ts",
+      "bytes": 18906,
+      "mode": "0644",
+      "sha256": "9f5816aed49de5a2468dcc0a58bb1b1c5c4ae8083d7fd58a04100599f42f41ff"
+    },
+    {
+      "path": "types/middleware.d.ts",
+      "bytes": 2045,
+      "mode": "0644",
+      "sha256": "000500b7b36fae7e890e04f27fbe92a533c57a718c3e9bf4d4cf030a072fc309"
+    },
+    {
+      "path": "types/provider.d.ts",
+      "bytes": 123,
+      "mode": "0644",
+      "sha256": "860e1a7dc40d29990423573bd6bcc3d67c3c62e721c9910694f00ff2c038eb5d"
+    },
+    {
+      "path": "types/testing.d.ts",
+      "bytes": 4855,
+      "mode": "0644",
+      "sha256": "74450bf28978411fc98595bce7af0c328bec5a51b75d40085b23dcc943562a33"
+    },
+    {
+      "path": "VALIDATION.md",
+      "bytes": 2696,
+      "mode": "0644",
+      "sha256": "ad8f9796ae31f2bc13e5ebd2a1ee09622322e268dfca048a84643c2b5b51d5f7"
+    }
+  ]
+}

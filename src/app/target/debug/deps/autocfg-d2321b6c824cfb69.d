@@ -1,0 +1,10 @@
+/Users/ericsonweah/Local Sites/raw-press/app/public/wp-content/plugins/rawpress/resources/assets/js/apps/src/rawpress-http/target/debug/deps/autocfg-d2321b6c824cfb69.d: /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.0/src/lib.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.0/src/error.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.0/src/rustc.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.0/src/version.rs
+
+/Users/ericsonweah/Local Sites/raw-press/app/public/wp-content/plugins/rawpress/resources/assets/js/apps/src/rawpress-http/target/debug/deps/libautocfg-d2321b6c824cfb69.rlib: /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.0/src/lib.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.0/src/error.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.0/src/rustc.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.0/src/version.rs
+
+/Users/ericsonweah/Local Sites/raw-press/app/public/wp-content/plugins/rawpress/resources/assets/js/apps/src/rawpress-http/target/debug/deps/libautocfg-d2321b6c824cfb69.rmeta: /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.0/src/lib.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.0/src/error.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.0/src/rustc.rs /Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.0/src/version.rs
+
+/Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.0/src/lib.rs:
+/Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.0/src/error.rs:
+/Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.0/src/rustc.rs:
+/Users/ericsonweah/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.0/src/version.rs:

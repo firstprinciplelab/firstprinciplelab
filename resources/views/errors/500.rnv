@@ -1,0 +1,18 @@
+@extends('layouts.app')
+
+@section('title')
+{{ title ?? 'Something Went Wrong' }}
+@endsection
+
+@section('content')
+<section class="card border-0 shadow-sm">
+  <div class="card-body p-6 p-lg-8 text-center">
+    <span class="badge bg-label-danger mb-4">HTTP 500</span>
+    <h1 class="display-6 mb-3">{{ title ?? 'Something Went Wrong' }}</h1>
+    <p class="lead text-body-secondary mx-auto mb-5" style="max-width: 44rem;">
+      {{ message ?? 'The requested page could not be loaded.' }}
+    </p>
+    <a href="/learn/courses" class="btn btn-primary">Back to Courses</a>
+  </div>
+</section>
+@endsection

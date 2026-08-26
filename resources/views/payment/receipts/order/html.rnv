@@ -1,0 +1,8 @@
+@extends('payment::layouts.receipt')
+@section('content')
+<h1>Payment receipt</h1>
+<p>Receipt <strong>{{ receipt.number }}</strong></p>
+<p>Status: {{ receipt.status }}</p>
+<p>Total: {{ display.total }}</p>
+<p>Transaction: {{ receipt.transactionId }}</p>
+@endsection

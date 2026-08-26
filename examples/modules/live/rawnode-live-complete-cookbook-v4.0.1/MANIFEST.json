@@ -1,0 +1,4781 @@
+{
+  "schemaVersion": 1,
+  "package": "rawnode-live-complete-cookbook",
+  "version": "4.0.1-cookbook.1",
+  "generatedAt": "2026-08-01T07:34:27.049Z",
+  "zeroExternalDependencies": true,
+  "fileCount": 795,
+  "totalBytes": 5100930,
+  "files": [
+    {
+      "path": "applications/enterprise-workspace/.env.example",
+      "bytes": 438,
+      "mode": 420,
+      "sha256": "93c4060704825a8866b696c7c33919fb5ad1ae7ebe638eb6e438b23733601bd3"
+    },
+    {
+      "path": "applications/enterprise-workspace/app/Http/Live/ActivityTimeline.js",
+      "bytes": 812,
+      "mode": 420,
+      "sha256": "83350aa2306416d4a967eefc7dc66821bb8cb19f5c545dd5137afa806994acca"
+    },
+    {
+      "path": "applications/enterprise-workspace/app/Http/Live/AdminDiagnostics.js",
+      "bytes": 858,
+      "mode": 420,
+      "sha256": "ecb6110dda3fd79f502061c939133b2faa17b53ab56bf5b5e9f9e351506ac153"
+    },
+    {
+      "path": "applications/enterprise-workspace/app/Http/Live/FileAttachmentPanel.js",
+      "bytes": 1200,
+      "mode": 420,
+      "sha256": "89d01f8312245e5d69819c44cfc5b41f4a9a83c965c2893a742b5186be28ef59"
+    },
+    {
+      "path": "applications/enterprise-workspace/app/Http/Live/IncidentBoard.js",
+      "bytes": 1695,
+      "mode": 420,
+      "sha256": "3c8c9c17eb794eaf459ba1d1bd4ce79d3cebda843c0fd116c51c104e22cd1e05"
+    },
+    {
+      "path": "applications/enterprise-workspace/app/Http/Live/Middleware/EnforceWorkspacePolicy.js",
+      "bytes": 1015,
+      "mode": 420,
+      "sha256": "f4433925d7c33380399d065d8b91037ba98cd31acec39dc72a9132d90f23787a"
+    },
+    {
+      "path": "applications/enterprise-workspace/app/Http/Live/SupportRoom.js",
+      "bytes": 1200,
+      "mode": 420,
+      "sha256": "7ae07c2d044e4c4a45e1593eac0d480c95f56646d7041c1f63bed352a567371a"
+    },
+    {
+      "path": "applications/enterprise-workspace/app/Http/Live/TenantDashboard.js",
+      "bytes": 947,
+      "mode": 420,
+      "sha256": "1639484afb93795b823a171911727f46b5ac8aba75406633aab13a60e0926022"
+    },
+    {
+      "path": "applications/enterprise-workspace/app/Http/Live/TenantLiveComponent.js",
+      "bytes": 794,
+      "mode": 420,
+      "sha256": "f6d2f83ff0e87e71f0c9eeaaac026af85fdf0e3182b93738145522c6d876a946"
+    },
+    {
+      "path": "applications/enterprise-workspace/config/importmap.js",
+      "bytes": 11496,
+      "mode": 420,
+      "sha256": "052517d878231d4e21ca053b22574f0b60a6cc5ab7cbdcac217edca5f313356a"
+    },
+    {
+      "path": "applications/enterprise-workspace/config/live.js",
+      "bytes": 8671,
+      "mode": 420,
+      "sha256": "55d19c7f610cd3b3ca8ba9673898b4a7ebecd9b84090060b41ecf7c64f5c28e8"
+    },
+    {
+      "path": "applications/enterprise-workspace/config/sdspa.js",
+      "bytes": 1496,
+      "mode": 420,
+      "sha256": "a3e64934eee0acf4c3776fdc235896fffcbc2f2dd5135cd885cd7793bb3634af"
+    },
+    {
+      "path": "applications/enterprise-workspace/README.md",
+      "bytes": 1022,
+      "mode": 420,
+      "sha256": "8dc412d42b5a6115329a1f39d3c681865c4286a04896d4d0e3b5cfeb61474abf"
+    },
+    {
+      "path": "applications/enterprise-workspace/resources/assets/js/enterprise-workspace.js",
+      "bytes": 443,
+      "mode": 420,
+      "sha256": "efa23fa173d8dab3eb6bdae7f4d2f02a36631fac6617b586d6aadd2dd0ead662"
+    },
+    {
+      "path": "applications/enterprise-workspace/resources/views/layouts/live/app.rnv",
+      "bytes": 16977,
+      "mode": 420,
+      "sha256": "82e2e48ade3150b6e6b10127a02b41d586e1f825fd2cc261b279d963333481cc"
+    },
+    {
+      "path": "applications/enterprise-workspace/resources/views/live/enterprise/activity-timeline.rnv",
+      "bytes": 291,
+      "mode": 420,
+      "sha256": "4ee5a89918f0f204cec68559b970577c80e8daeea695e38876ff8f18d252c564"
+    },
+    {
+      "path": "applications/enterprise-workspace/resources/views/live/enterprise/attachments.rnv",
+      "bytes": 251,
+      "mode": 420,
+      "sha256": "cde62c12b4d38838a20411e046f920d7d937a1fd84c820f4ade8c45fb1bbb7bc"
+    },
+    {
+      "path": "applications/enterprise-workspace/resources/views/live/enterprise/dashboard.rnv",
+      "bytes": 236,
+      "mode": 420,
+      "sha256": "4ce3f9c74d1cc8026dffff4aca6b933df931d56a11acecbfca6691cbcfcebcba"
+    },
+    {
+      "path": "applications/enterprise-workspace/resources/views/live/enterprise/diagnostics.rnv",
+      "bytes": 190,
+      "mode": 420,
+      "sha256": "74e8a6604e40e8713ea045d275fe8d6051a6546123db76f10e6f691d60ca7244"
+    },
+    {
+      "path": "applications/enterprise-workspace/resources/views/live/enterprise/incident-board.rnv",
+      "bytes": 579,
+      "mode": 420,
+      "sha256": "ce00d1ca5d69e6c70a4d5be583865b2bfc2dbaf56795fe024dfa18ad2c4fd4fe"
+    },
+    {
+      "path": "applications/enterprise-workspace/resources/views/live/enterprise/support-room.rnv",
+      "bytes": 311,
+      "mode": 420,
+      "sha256": "95c0db95bdb7bb6fb2e9b8e5253ca2e2bb4bd86cdf34ca9e41857b9d26d52eb8"
+    },
+    {
+      "path": "applications/enterprise-workspace/routes/web.js",
+      "bytes": 1377,
+      "mode": 420,
+      "sha256": "18f96f9064621f04ab2b3a6fee1338cea6706bb468711dec5de66a1a55fb6726"
+    },
+    {
+      "path": "applications/enterprise-workspace/tests/enterprise.test.js",
+      "bytes": 1575,
+      "mode": 420,
+      "sha256": "f7a7f76d0fc37bdeb8625191551127258cdf425af35086d96d046267f1b8e067"
+    },
+    {
+      "path": "applications/live-workshop/.env.example",
+      "bytes": 283,
+      "mode": 420,
+      "sha256": "0cf0363c9ba2dc352c7db94affb8633ed24b46fa71bf61dc52f454679d11c5a8"
+    },
+    {
+      "path": "applications/live-workshop/app/Http/Live/WorkshopContactForm.js",
+      "bytes": 1072,
+      "mode": 420,
+      "sha256": "57afd26d72bcc88e204a686727c53d862541dbfc4a075e032eca447ae467cb16"
+    },
+    {
+      "path": "applications/live-workshop/app/Http/Live/WorkshopCounter.js",
+      "bytes": 714,
+      "mode": 420,
+      "sha256": "18a2574a5403c903217cdb7ad38d1531668e17171166ca8239d21148c3844732"
+    },
+    {
+      "path": "applications/live-workshop/app/Http/Live/WorkshopDashboard.js",
+      "bytes": 978,
+      "mode": 420,
+      "sha256": "c3cf9663c625a10c647519b1d30314de609097a1ef6174dc11f8d0325ea74bd0"
+    },
+    {
+      "path": "applications/live-workshop/app/Http/Live/WorkshopTodos.js",
+      "bytes": 953,
+      "mode": 420,
+      "sha256": "3a28ac5bd35472d7a2d1d99d5de5b5c99ea3b8764d330e2748d38d6a17b21a6b"
+    },
+    {
+      "path": "applications/live-workshop/README.md",
+      "bytes": 744,
+      "mode": 420,
+      "sha256": "7cf47eed151ad26c5b3d365e599b33f8b60ab69819363e31fa7e2c7b098c1ab8"
+    },
+    {
+      "path": "applications/live-workshop/resources/assets/js/workshop.js",
+      "bytes": 705,
+      "mode": 420,
+      "sha256": "0e67989e80b4bc1d3a5df590d6f5371b0e7b3fefa4685646db155fb678b61a8b"
+    },
+    {
+      "path": "applications/live-workshop/resources/views/layouts/live/app.rnv",
+      "bytes": 16977,
+      "mode": 420,
+      "sha256": "82e2e48ade3150b6e6b10127a02b41d586e1f825fd2cc261b279d963333481cc"
+    },
+    {
+      "path": "applications/live-workshop/resources/views/live/workshop/contact-form.rnv",
+      "bytes": 540,
+      "mode": 420,
+      "sha256": "779d735dd76a100e693d42160f6a35bd4ae41e1b52178c2178769ea36529a114"
+    },
+    {
+      "path": "applications/live-workshop/resources/views/live/workshop/counter.rnv",
+      "bytes": 456,
+      "mode": 420,
+      "sha256": "8b39b3f88fc278ce9dc090d72af6abc6061fb6ab69c8792b37c0e11b105990e6"
+    },
+    {
+      "path": "applications/live-workshop/resources/views/live/workshop/dashboard.rnv",
+      "bytes": 816,
+      "mode": 420,
+      "sha256": "2f3b5b65e73bca09fbfd0292c5ca3258748e212f21e1507123ed616b130df5e7"
+    },
+    {
+      "path": "applications/live-workshop/resources/views/live/workshop/todos.rnv",
+      "bytes": 694,
+      "mode": 420,
+      "sha256": "6b40bae71579fd6d08997d8ab355be3a2144ecb7c4ac88f5388dc7fde51533ee"
+    },
+    {
+      "path": "applications/live-workshop/routes/web.js",
+      "bytes": 938,
+      "mode": 420,
+      "sha256": "86c189848ae15aa0719f228d3d3ffb49e66e19230ca885e940aa35d5868d3cab"
+    },
+    {
+      "path": "applications/live-workshop/tests/workshop.test.js",
+      "bytes": 1367,
+      "mode": 420,
+      "sha256": "9af3040a2406760c576aa7fe4635fe2b2ba5716e68b3b1cb9c19d4be3529943c"
+    },
+    {
+      "path": "benchmarks/results-current.json",
+      "bytes": 657,
+      "mode": 420,
+      "sha256": "c3a202b58d308d108c6f443dbc3ed994bc1aaf19856facdfe6aafe547f46b8a2"
+    },
+    {
+      "path": "benchmarks/run.mjs",
+      "bytes": 24402,
+      "mode": 493,
+      "sha256": "31b64f0361dfde435131d8972879149fd7bfd5cdb6d4a357c15dd5b2fef345ce"
+    },
+    {
+      "path": "docs/ANCHOR-ACTION-PAYLOAD.md",
+      "bytes": 1439,
+      "mode": 420,
+      "sha256": "bbf81910fe502fe6460514178a7cae931a304dba954fab82e76c3f5a376f8fde"
+    },
+    {
+      "path": "docs/API-REFERENCE.md",
+      "bytes": 5862,
+      "mode": 420,
+      "sha256": "797e9eba5f0f57a45dbb309437a8f5f3deb119e2fc4464a525cbd161bc126674"
+    },
+    {
+      "path": "docs/API-TO-EXAMPLE-INDEX.md",
+      "bytes": 1063,
+      "mode": 420,
+      "sha256": "e41faea4b3fecb0abedf066cf03789ecd8816e07525b49912ee8c99e32b57402"
+    },
+    {
+      "path": "docs/BENCHMARKING.md",
+      "bytes": 7384,
+      "mode": 420,
+      "sha256": "6e3f6b59bc63329d8e5a1eb92675886861584305cc04dadde1e8aa366de81001"
+    },
+    {
+      "path": "docs/BROWSER-VALIDATION.md",
+      "bytes": 2304,
+      "mode": 420,
+      "sha256": "d19360f5f967f3d58b2b0c6713664c4616a169cdbaac19b656bd0eb3c6b4df79"
+    },
+    {
+      "path": "docs/COMMANDS.md",
+      "bytes": 13758,
+      "mode": 420,
+      "sha256": "45332ad800a09110cd4ba789b2c71b5d3ed9d9175dc241c9538e45086c9a7925"
+    },
+    {
+      "path": "docs/DIRECTIVES.md",
+      "bytes": 1739,
+      "mode": 420,
+      "sha256": "92c34b104e566a710c53a64f8e0be0f7bca5e8d06827f6436d29fad0eb65171e"
+    },
+    {
+      "path": "docs/ENVIRONMENT.md",
+      "bytes": 3459,
+      "mode": 420,
+      "sha256": "3274ff9cc5b825dfa0cac28dc9815704c62d446548b734accc778756d8be915e"
+    },
+    {
+      "path": "docs/ERROR-MATRIX.md",
+      "bytes": 21329,
+      "mode": 420,
+      "sha256": "df1454fc4f9be1757a799bfdabdeef257061eb28db5c278852d642ad2e6a9e1a"
+    },
+    {
+      "path": "docs/EVENTS.md",
+      "bytes": 16167,
+      "mode": 420,
+      "sha256": "3dede86534b7200784aa3c41ad5426e7eaf80e51fcb00bed1969a2b3fe673b3b"
+    },
+    {
+      "path": "docs/HANDBOOK.md",
+      "bytes": 16488,
+      "mode": 420,
+      "sha256": "7731b6c6f6edfe4761f038cb4c061801f2eb597a5960cebde8820dcd3182b080"
+    },
+    {
+      "path": "docs/PRODUCTION-OPERATIONS.md",
+      "bytes": 2662,
+      "mode": 420,
+      "sha256": "580a489a27ceac6fbd27d46920265a33a0c574c18b1c6d4a6df02809a2a05c13"
+    },
+    {
+      "path": "docs/SOURCE-AUDIT.md",
+      "bytes": 4637,
+      "mode": 420,
+      "sha256": "575c72e75119cc7e5759a5cb9d9e3edd043c8ecf958bcd3e32ba1a1dfdacda49"
+    },
+    {
+      "path": "docs/VALIDATION-EVIDENCE.md",
+      "bytes": 6425,
+      "mode": 420,
+      "sha256": "091c3a414b5c07f79f2c85a9e2963f3b1fb082add482218c734215183e905f93"
+    },
+    {
+      "path": "env/development/48-live-sdspa.env",
+      "bytes": 1166,
+      "mode": 420,
+      "sha256": "e2385de51eadd8b8f04c2792791942380e044b71e5499dd5eaf7176fcf3e4ff3"
+    },
+    {
+      "path": "env/production/48-live-sdspa.env.example",
+      "bytes": 519,
+      "mode": 420,
+      "sha256": "8bbc79ee25d1dfd50e83daf273a19e51f3945fdd8cca3861dfce5017c77255cc"
+    },
+    {
+      "path": "env/test/48-live-sdspa.env",
+      "bytes": 380,
+      "mode": 420,
+      "sha256": "f4b7d235f0a4ae835e3d5ff67ce17577d7f340272d87afa206d363ead941ee2a"
+    },
+    {
+      "path": "examples/live/00-api-surface/inspect-browser.mjs",
+      "bytes": 898,
+      "mode": 420,
+      "sha256": "3363868f5e3e1b7d7ac0e7c96fac6721c28617c1865f7b3173acef1c164bcac1"
+    },
+    {
+      "path": "examples/live/00-api-surface/inspect-server.mjs",
+      "bytes": 789,
+      "mode": 420,
+      "sha256": "8e4684fced3ce252a7c54290072f51ce2140e1fdebb27edbd5409c4508a81f3b"
+    },
+    {
+      "path": "examples/live/00-api-surface/README.md",
+      "bytes": 5727,
+      "mode": 420,
+      "sha256": "7b375a2d163b23eac335ba56d4202bb94768657897b138cf3d744baf3f8cd93f"
+    },
+    {
+      "path": "examples/live/00-api-surface/tests/api-surface.test.js",
+      "bytes": 495,
+      "mode": 420,
+      "sha256": "a4ba8c761fd23c5ebc6e9dd861af179b92b6302b7e5b855c2dea960bd9660095"
+    },
+    {
+      "path": "examples/live/01-install-and-assets/README.md",
+      "bytes": 4737,
+      "mode": 420,
+      "sha256": "41c39f1785de0b9095f57096f76b54ae8ada33e6511281c02ca1cb1e7cbdfce1"
+    },
+    {
+      "path": "examples/live/01-install-and-assets/tests/assets.test.js",
+      "bytes": 571,
+      "mode": 420,
+      "sha256": "116ce1ce3c4d1e91d8a18b3a6c15785f0906105b057c54d01a051c7b4b522d55"
+    },
+    {
+      "path": "examples/live/01-install-and-assets/verify-published-assets.mjs",
+      "bytes": 873,
+      "mode": 420,
+      "sha256": "fad3cb895d87841af995a7306ff9e3e8ffff5269140bee3ddf0079e0fdc91e51"
+    },
+    {
+      "path": "examples/live/02-counter/app/Http/Live/Counter.js",
+      "bytes": 752,
+      "mode": 420,
+      "sha256": "584d11170f804a6d804b988283f1e1355aa74d5e56f1e308ebd4c6e944e02635"
+    },
+    {
+      "path": "examples/live/02-counter/README.md",
+      "bytes": 6988,
+      "mode": 420,
+      "sha256": "5ea1ea630c3873206d6c4e46da76ca567ce056b28dee1869c1817f6d38c08cc3"
+    },
+    {
+      "path": "examples/live/02-counter/resources/views/live/counter.rnv",
+      "bytes": 511,
+      "mode": 420,
+      "sha256": "6017f1ef926d9edacf23449385f50f1a8e53ccd273f2c375a38fd2a487d59227"
+    },
+    {
+      "path": "examples/live/02-counter/routes/web.js",
+      "bytes": 311,
+      "mode": 420,
+      "sha256": "cc7217efc7d197200f5f07b24d5138eeb0033c9e5181ad7719459bab467ab307"
+    },
+    {
+      "path": "examples/live/02-counter/tests/counter.test.js",
+      "bytes": 1521,
+      "mode": 420,
+      "sha256": "fec4a565a46ba975d36fd94b459b073d3cbc78d41e02c5e5b4c7b8a52a27b2f7"
+    },
+    {
+      "path": "examples/live/03-component-rendering/app/Http/Live/Admin/AuditTrail.js",
+      "bytes": 358,
+      "mode": 420,
+      "sha256": "faedb76ea07d56c95eccac62f53110693060b900923033a63e87276968be0ef7"
+    },
+    {
+      "path": "examples/live/03-component-rendering/app/Http/Live/GreetingCard.js",
+      "bytes": 331,
+      "mode": 420,
+      "sha256": "e767212db0f95f98cddd4dfafad780937c05b965140c0e8e3ffa43acebeb8fe8"
+    },
+    {
+      "path": "examples/live/03-component-rendering/direct-render.mjs",
+      "bytes": 807,
+      "mode": 420,
+      "sha256": "c445c07829942e573dc521457f5f37640167717fb77c6bb794240a731a5ce8e3"
+    },
+    {
+      "path": "examples/live/03-component-rendering/README.md",
+      "bytes": 7377,
+      "mode": 420,
+      "sha256": "029ea48fef667370196fa1e231e14f2fe7b571f9e48c70a22cb5eb170a191c11"
+    },
+    {
+      "path": "examples/live/03-component-rendering/resources/views/live/admin/audit-trail.rnv",
+      "bytes": 180,
+      "mode": 420,
+      "sha256": "7fa4ef2eeb39b74a4cc634f3a97bc6ed6a629e5edc64c9cf8a9a9322544729c2"
+    },
+    {
+      "path": "examples/live/03-component-rendering/resources/views/live/greeting-card.rnv",
+      "bytes": 92,
+      "mode": 420,
+      "sha256": "b2ce98bd7ef7e95349c15dcc239752537890eaccefcb67bf57078fdf50bfc93a"
+    },
+    {
+      "path": "examples/live/03-component-rendering/resources/views/pages/rendering.rnv",
+      "bytes": 288,
+      "mode": 420,
+      "sha256": "2412deecee5ef8cb00e9d3663c5c13d930cc5e1875dd586fe67ac740fa76b2f3"
+    },
+    {
+      "path": "examples/live/03-component-rendering/tests/rendering.test.js",
+      "bytes": 804,
+      "mode": 420,
+      "sha256": "77e179b9887dd0b57cf05a1af3c2fbd4e5f1ae907ae3fd6d8a6ce9f7a1a5b24e"
+    },
+    {
+      "path": "examples/live/04-lifecycle/app/Http/Live/LifecycleProbe.js",
+      "bytes": 1240,
+      "mode": 420,
+      "sha256": "c73fe280fce5d1870e93ae9883fb8399ba22f9448f597face363424d66a14d49"
+    },
+    {
+      "path": "examples/live/04-lifecycle/README.md",
+      "bytes": 5611,
+      "mode": 420,
+      "sha256": "9a3537b19069bef425a76e90b351a8435310fde93be6d69697764d7da4db47e0"
+    },
+    {
+      "path": "examples/live/04-lifecycle/tests/lifecycle.test.js",
+      "bytes": 1145,
+      "mode": 420,
+      "sha256": "1643045681e5acd567c7667a2780303fa30191993a72b3d173eb2c21dcc5e110"
+    },
+    {
+      "path": "examples/live/05-actions/app/Http/Live/Middleware/EnforceLiveActionPolicy.js",
+      "bytes": 1180,
+      "mode": 420,
+      "sha256": "5bb98b2f440aeaf01cffc107577411040b9450f2df511e0300350a1cfc4704a2"
+    },
+    {
+      "path": "examples/live/05-actions/app/Http/Live/PolicyActions.js",
+      "bytes": 924,
+      "mode": 420,
+      "sha256": "4f17d62e102bfeccd62abac9605bf73ecea710c5872e7f36a75714fa34d67145"
+    },
+    {
+      "path": "examples/live/05-actions/README.md",
+      "bytes": 6757,
+      "mode": 420,
+      "sha256": "c216e0db804bb9ffb7ee7515f36623ee094a5da182027d7b4b980798c70c353c"
+    },
+    {
+      "path": "examples/live/05-actions/tests/actions.test.js",
+      "bytes": 959,
+      "mode": 420,
+      "sha256": "8763a6cc6262746d13f9d3545382255b52c4b81f999099a9cab0f3a5eee3152a"
+    },
+    {
+      "path": "examples/live/06-directives/README.md",
+      "bytes": 5238,
+      "mode": 420,
+      "sha256": "0afb6af7ecc8de7da5778ac404f3b936631135b0cdd3b7d30e0ca080794c642a"
+    },
+    {
+      "path": "examples/live/06-directives/resources/views/live/directive-gallery.rnv",
+      "bytes": 836,
+      "mode": 420,
+      "sha256": "a4d2b0c9073a483ed42b0b2217ae08d53b74b90d69d5bfeb997e55b6f03fed07"
+    },
+    {
+      "path": "examples/live/06-directives/tests/directives.test.js",
+      "bytes": 907,
+      "mode": 420,
+      "sha256": "f104724819dd800e93f0aeadfc26718b934987fa4b0433bd2cb58d98bd7f9b7f"
+    },
+    {
+      "path": "examples/live/07-forms/app/Http/Live/ContactForm.js",
+      "bytes": 1184,
+      "mode": 420,
+      "sha256": "f9ed34d560357d2d9d28da5901bf2d6e2ec2354d09358e6e9a8c384012713bfb"
+    },
+    {
+      "path": "examples/live/07-forms/browser/contact-form.js",
+      "bytes": 438,
+      "mode": 420,
+      "sha256": "1b7c09b0bdf0679321211ff7d21316a365f116bbc6902e64d536dae4d94d29e5"
+    },
+    {
+      "path": "examples/live/07-forms/README.md",
+      "bytes": 7335,
+      "mode": 420,
+      "sha256": "ec0b1d7b5b1aab236c0310299e8c5a2091ce09ed5cf87e2d2a0c4cf5c023b12b"
+    },
+    {
+      "path": "examples/live/07-forms/resources/views/live/contact-form.rnv",
+      "bytes": 651,
+      "mode": 420,
+      "sha256": "c63c42b0cd37f6c2aa66e739b07eff47fb723ea3fcdeb16785659f32ffe811ab"
+    },
+    {
+      "path": "examples/live/07-forms/tests/forms.test.js",
+      "bytes": 1238,
+      "mode": 420,
+      "sha256": "7ca3a1954c053279f4f83480e81d445d9e5c625ab04e17b82c592746e83d1a07"
+    },
+    {
+      "path": "examples/live/08-validation/app/Http/Live/ValidatedProfile.js",
+      "bytes": 1033,
+      "mode": 420,
+      "sha256": "88f6da86dcd62d5ace0a279b2eaf64c55f290ea2e4dd9f3b6956e483cca9ab18"
+    },
+    {
+      "path": "examples/live/08-validation/README.md",
+      "bytes": 5037,
+      "mode": 420,
+      "sha256": "37e36a2fcef8f6c35a8cd29cce16efdfcf17230f236335dc4e749c1860c6f4a7"
+    },
+    {
+      "path": "examples/live/08-validation/tests/validation.test.js",
+      "bytes": 744,
+      "mode": 420,
+      "sha256": "9fb6261f9ad3e9dbe21eeef3f6442faf5111d276b9ebd59f8f0bacd953d13eb3"
+    },
+    {
+      "path": "examples/live/09-browser-events/app/Http/Live/Notifier.js",
+      "bytes": 545,
+      "mode": 420,
+      "sha256": "2301eed710b491d170a7c0d37f18132baf85d52545fc3085c11dbe1b8b0b8bae"
+    },
+    {
+      "path": "examples/live/09-browser-events/browser/listen.js",
+      "bytes": 513,
+      "mode": 420,
+      "sha256": "0d2bf8c4bafe475e0d7ce32323b351d54e991d22562e87b2ad4bc69ac7d151a8"
+    },
+    {
+      "path": "examples/live/09-browser-events/README.md",
+      "bytes": 4997,
+      "mode": 420,
+      "sha256": "a81b3e2854b8d864c6b5512cd48d8a1494dafe55b126fdcf7872908346b3167e"
+    },
+    {
+      "path": "examples/live/09-browser-events/tests/events.test.js",
+      "bytes": 450,
+      "mode": 420,
+      "sha256": "5ebee4ecea7a361826d4de7b1f35a8c430b2428cbc5a3e3e70a3de9230370847"
+    },
+    {
+      "path": "examples/live/10-rooms-and-broadcasts/app/Http/Live/RoomCounter.js",
+      "bytes": 561,
+      "mode": 420,
+      "sha256": "74b41d5ea8c215a1b3fcde1968b5d04c50f95e615f120675b4d70e66a1069fc0"
+    },
+    {
+      "path": "examples/live/10-rooms-and-broadcasts/README.md",
+      "bytes": 4730,
+      "mode": 420,
+      "sha256": "80f25f67342fb27b17be4225ab2e08b5c52eadabd13f616313636d9508f1aee3"
+    },
+    {
+      "path": "examples/live/10-rooms-and-broadcasts/tests/rooms.test.js",
+      "bytes": 829,
+      "mode": 420,
+      "sha256": "50d06c4f253f67ab4e97932096ff4b67149cec04d865ca25c8142ed94c02ea81"
+    },
+    {
+      "path": "examples/live/11-memory-state/app/Http/Live/PersistedCounter.js",
+      "bytes": 663,
+      "mode": 420,
+      "sha256": "809630ec058fa95e7accf4d08cc0c1c23d13e426bb1b4675244d121fec61a1dc"
+    },
+    {
+      "path": "examples/live/11-memory-state/README.md",
+      "bytes": 4746,
+      "mode": 420,
+      "sha256": "490af3a543788d21915c07975331d9d78fbb36f88cee6b3b6a0e71bcd3468f9e"
+    },
+    {
+      "path": "examples/live/11-memory-state/tests/memory-state.test.js",
+      "bytes": 865,
+      "mode": 420,
+      "sha256": "874e117e2f898db4c30d1c06157b91e329e63512f5e72f7f789577104cebd4f4"
+    },
+    {
+      "path": "examples/live/12-redis-state/FakeRedis.js",
+      "bytes": 2256,
+      "mode": 420,
+      "sha256": "58ec32ddf4b17eaef4fc2914ea5669ff945538eccffa221595620a562d50e9f9"
+    },
+    {
+      "path": "examples/live/12-redis-state/README.md",
+      "bytes": 6354,
+      "mode": 420,
+      "sha256": "abc6fbe5ea23a0ff35dc01aba67a7fe24f3cfa90b80c16735af73b6e1f971e32"
+    },
+    {
+      "path": "examples/live/12-redis-state/tests/redis-state.test.js",
+      "bytes": 715,
+      "mode": 420,
+      "sha256": "0e131c45ff97bc1c277aaa300ee45c8ad733d44816a245ff8b854023ac421153"
+    },
+    {
+      "path": "examples/live/13-protocol/protocol-demo.mjs",
+      "bytes": 844,
+      "mode": 420,
+      "sha256": "7c726b6d4554e84a229d586e4fb771a9cac0af8ee28cfb76cc13c007ba898e2e"
+    },
+    {
+      "path": "examples/live/13-protocol/README.md",
+      "bytes": 4952,
+      "mode": 420,
+      "sha256": "16ff2a035888d16660fa00be6878bf90d3b563680ad4bdf9f36cc1392950362a"
+    },
+    {
+      "path": "examples/live/13-protocol/tests/protocol.test.js",
+      "bytes": 828,
+      "mode": 420,
+      "sha256": "49e04ef2b6adb921890c4850ab801682dcb77986227ceeb06969917363fc4f33"
+    },
+    {
+      "path": "examples/live/14-delivery-and-idempotency/delivery-demo.mjs",
+      "bytes": 820,
+      "mode": 420,
+      "sha256": "23ee04bae0c4c8468c5f6d339e1b1260425126b4bc8b4b524167c2b4fa72d086"
+    },
+    {
+      "path": "examples/live/14-delivery-and-idempotency/README.md",
+      "bytes": 5385,
+      "mode": 420,
+      "sha256": "8c90f2ff47acc9efb839f3634f31a5e40c2a6a18af18619b1ddf79c573177670"
+    },
+    {
+      "path": "examples/live/14-delivery-and-idempotency/tests/delivery.test.js",
+      "bytes": 1258,
+      "mode": 420,
+      "sha256": "543a89d4e37975ad7990418c8f1fa3a9f8c59e8ce97311297c4f0265a8cec489"
+    },
+    {
+      "path": "examples/live/15-batching/batching-demo.mjs",
+      "bytes": 773,
+      "mode": 420,
+      "sha256": "454e061322f862ad6f9af2ffd6fee13d5ba3d5629ba173b33b21a80d481a1ffd"
+    },
+    {
+      "path": "examples/live/15-batching/README.md",
+      "bytes": 4816,
+      "mode": 420,
+      "sha256": "3e666da623bb3424cca551e52031e1299551da2544b4ae9bf199c36ab9953c47"
+    },
+    {
+      "path": "examples/live/15-batching/tests/batching.test.js",
+      "bytes": 794,
+      "mode": 420,
+      "sha256": "d74195009477c6316b608d969ff8c8e6e1ca01142d469cbbac1f92291bf804b9"
+    },
+    {
+      "path": "examples/live/16-streams/README.md",
+      "bytes": 5016,
+      "mode": 420,
+      "sha256": "b0070c42670f3f591174abb595fe30aa2874a05bcc6e020fc9319cc18a43ed67"
+    },
+    {
+      "path": "examples/live/16-streams/stream-demo.mjs",
+      "bytes": 705,
+      "mode": 420,
+      "sha256": "ddd3d057c515acd61656001f34a24f7ed225ce1a2671d554c5e3dbc29eb44b1c"
+    },
+    {
+      "path": "examples/live/16-streams/tests/streams.test.js",
+      "bytes": 1017,
+      "mode": 420,
+      "sha256": "e6a64c0fe6a5f4bc82b27474df035a8e761e9261022ed470e75101e9377c2429"
+    },
+    {
+      "path": "examples/live/17-optimistic/optimistic-demo.mjs",
+      "bytes": 462,
+      "mode": 420,
+      "sha256": "a945654fd1ac69ad87299332910bfa5fc2b3cf565f2efc21c257f895d85e97a3"
+    },
+    {
+      "path": "examples/live/17-optimistic/README.md",
+      "bytes": 4694,
+      "mode": 420,
+      "sha256": "d3e2ea345ea36f2980630bf037bf74c3f22ecf18eecc80105dcf01cd59d46ac7"
+    },
+    {
+      "path": "examples/live/17-optimistic/tests/optimistic.test.js",
+      "bytes": 929,
+      "mode": 420,
+      "sha256": "00b268494cdabd044aa4cee86426c96cbcb491e8703371622d958db342f05872"
+    },
+    {
+      "path": "examples/live/18-offline/offline-demo.mjs",
+      "bytes": 685,
+      "mode": 420,
+      "sha256": "7cf6d0afb68af5c38060d4208ede26ab859f330df371043553464181a5c0459a"
+    },
+    {
+      "path": "examples/live/18-offline/README.md",
+      "bytes": 4793,
+      "mode": 420,
+      "sha256": "208fe123d9f2f567fb2a00e6af8a73f0d2d72218b26c5dc924d08ce94d296110"
+    },
+    {
+      "path": "examples/live/18-offline/tests/offline.test.js",
+      "bytes": 858,
+      "mode": 420,
+      "sha256": "88d2dd8d72293d0e8027e73c24d43a1ecb5106e5b852fbeb70a690916e1f568c"
+    },
+    {
+      "path": "examples/live/19-multi-tab/README.md",
+      "bytes": 4337,
+      "mode": 420,
+      "sha256": "d0c5066b851716c7652d67fb501c65a08880efefdf3c801d440f4568bdf0adfb"
+    },
+    {
+      "path": "examples/live/19-multi-tab/tab-demo.mjs",
+      "bytes": 416,
+      "mode": 420,
+      "sha256": "06b9d9de4482b1f774e89f327c77bc1aa76103a41b287aefd145eaa340e0ebd0"
+    },
+    {
+      "path": "examples/live/19-multi-tab/tests/tabs.test.js",
+      "bytes": 598,
+      "mode": 420,
+      "sha256": "7a942faa553a4d1fabbf538885eaddfd5ea97c74c22cdc725f03b6b6004a3284"
+    },
+    {
+      "path": "examples/live/20-uploads/README.md",
+      "bytes": 6290,
+      "mode": 420,
+      "sha256": "62a12042113d68e47f7c1eab1418971b6fe14c9bb3a791e903dde8645811f493"
+    },
+    {
+      "path": "examples/live/20-uploads/tests/uploads.test.js",
+      "bytes": 2016,
+      "mode": 420,
+      "sha256": "7e0757458917a25c68d30269a17c4632a3c3610d82d1e67af24a97f6aa5a9821"
+    },
+    {
+      "path": "examples/live/20-uploads/upload-demo.mjs",
+      "bytes": 922,
+      "mode": 420,
+      "sha256": "38312f971862e8c6c44e4ec135a3bd87cc8faa3b6593044495fac59d87ce5a91"
+    },
+    {
+      "path": "examples/live/21-transport/README.md",
+      "bytes": 5416,
+      "mode": 420,
+      "sha256": "827799bf909b9168d35d820eabe6bc367840fb980327267ad6cacb43f4740c2d"
+    },
+    {
+      "path": "examples/live/21-transport/tests/transport.test.js",
+      "bytes": 1112,
+      "mode": 420,
+      "sha256": "8b1404cc5fd8388bb926285428df19e3786bfe54c458899c898e43e3006bce15"
+    },
+    {
+      "path": "examples/live/21-transport/transport-demo.mjs",
+      "bytes": 947,
+      "mode": 420,
+      "sha256": "0198839a01ab417c1c38e296c002529d0c059d8467c3129a8a080ed7bd3b369f"
+    },
+    {
+      "path": "examples/live/22-resume/README.md",
+      "bytes": 4693,
+      "mode": 420,
+      "sha256": "34f8eb7a1f72fd8e6d203b803d0fecc0faf0410d0e9b02a3e7859b50e47e34bb"
+    },
+    {
+      "path": "examples/live/22-resume/resume-demo.mjs",
+      "bytes": 711,
+      "mode": 420,
+      "sha256": "5e63634b2d82ed865327c92b9de84483935c246ef53b232256d0e140e63d1981"
+    },
+    {
+      "path": "examples/live/22-resume/tests/resume.test.js",
+      "bytes": 723,
+      "mode": 420,
+      "sha256": "565a080628e26c3bd048204b19f5381db8dc633af428c7d4d9f36c32cf168fae"
+    },
+    {
+      "path": "examples/live/23-reactive-integration/app/Http/Live/HybridSearch.js",
+      "bytes": 598,
+      "mode": 420,
+      "sha256": "d728212eb65ca2d225e8a4051e6d25ce4140ca7e8902baa5027c030c2ec5e12d"
+    },
+    {
+      "path": "examples/live/23-reactive-integration/browser/HybridSearchCompanion.js",
+      "bytes": 478,
+      "mode": 420,
+      "sha256": "78d1d52505bd241eae9b81708f3b7f84a06352463bfd7cfea104e53e7de05622"
+    },
+    {
+      "path": "examples/live/23-reactive-integration/browser/local-state.js",
+      "bytes": 980,
+      "mode": 420,
+      "sha256": "6cc189b1ae75e4f11a9e0d3297f78079bd73e66c04910bf827da4bd87c38c6a1"
+    },
+    {
+      "path": "examples/live/23-reactive-integration/README.md",
+      "bytes": 7228,
+      "mode": 420,
+      "sha256": "4d060885d01fca57eadfadf3cb2664a0a1487eb90f806a61b340094f97b24f97"
+    },
+    {
+      "path": "examples/live/23-reactive-integration/tests/reactive.test.js",
+      "bytes": 1162,
+      "mode": 420,
+      "sha256": "be75085910bababe0d5ccd8f231d29b97ccd9e23dbf564f42527c2770fb9c2a1"
+    },
+    {
+      "path": "examples/live/24-full-page/app/Http/Live/FullPageDashboard.js",
+      "bytes": 394,
+      "mode": 420,
+      "sha256": "75e8f66c796e1ebf3560a837a0ad530b099282129f7f06c603327859a58f7f8c"
+    },
+    {
+      "path": "examples/live/24-full-page/README.md",
+      "bytes": 5199,
+      "mode": 420,
+      "sha256": "ceff6085b9090f56041bc8047ea51b089774fbdc13f70266fba51d153a2e976b"
+    },
+    {
+      "path": "examples/live/24-full-page/resources/views/live/full-page-dashboard.rnv",
+      "bytes": 259,
+      "mode": 420,
+      "sha256": "b25f8e1c9c012daccb4c40151ade8fcee9d1f73ddc4344e6e4eeff4fdbe132c9"
+    },
+    {
+      "path": "examples/live/24-full-page/routes/web.js",
+      "bytes": 265,
+      "mode": 420,
+      "sha256": "6a88504fce3715827428eedf6e4d26e5eeebf81d7b82dc586e1d974f1d5770d0"
+    },
+    {
+      "path": "examples/live/24-full-page/tests/full-page.test.js",
+      "bytes": 508,
+      "mode": 420,
+      "sha256": "c1fc08cb73f74bcac6928f10bdbe79091921f0aad1e219cce07b4cb9d563471b"
+    },
+    {
+      "path": "examples/live/25-sdspa/README.md",
+      "bytes": 5161,
+      "mode": 420,
+      "sha256": "6280b65a9e1f72c76837057f4b9869e41d75ca8aceb53aa096ef71b12e996141"
+    },
+    {
+      "path": "examples/live/25-sdspa/resources/views/layouts/live-sdspa.rnv",
+      "bytes": 730,
+      "mode": 420,
+      "sha256": "0ae3e160065a793176f513c20b543758236fb80097b30ab0e295788d4dce5b00"
+    },
+    {
+      "path": "examples/live/25-sdspa/routes/web.js",
+      "bytes": 421,
+      "mode": 420,
+      "sha256": "9e383620796663c7db79dcb1c00b52acc7e512e771ce780b88bc9280c1d35eab"
+    },
+    {
+      "path": "examples/live/25-sdspa/tests/sdspa.test.js",
+      "bytes": 505,
+      "mode": 420,
+      "sha256": "53cb43543078701dce8f7514db17708c6165c802b2b2191a1b70ed0e7dc6f41a"
+    },
+    {
+      "path": "examples/live/26-auth-and-access/app/Http/Live/Middleware/EnforceAuthenticatedAccess.js",
+      "bytes": 721,
+      "mode": 420,
+      "sha256": "5f0f58210198e31e33b23c0f5e01485fb0ee4142e910fa8a2acb06d2c0eb452e"
+    },
+    {
+      "path": "examples/live/26-auth-and-access/app/Http/Live/SecureOperations.js",
+      "bytes": 590,
+      "mode": 420,
+      "sha256": "cfe861c9a336942d6b9dee5adcc447acb958860401078277381d8eb27b2f84f0"
+    },
+    {
+      "path": "examples/live/26-auth-and-access/README.md",
+      "bytes": 6102,
+      "mode": 420,
+      "sha256": "038e92eb950722ddf33ba857bd8b8002fa224d1d25e948b376cec2bdc0a4d83b"
+    },
+    {
+      "path": "examples/live/26-auth-and-access/tests/auth-access.test.js",
+      "bytes": 1147,
+      "mode": 420,
+      "sha256": "401d9b2b2df64ad2bd84c684c2c385e2717d4a539926335f47fe64706e37b0b8"
+    },
+    {
+      "path": "examples/live/27-tenancy/app/Http/Live/SafeTenantIncidentBoard.js",
+      "bytes": 851,
+      "mode": 420,
+      "sha256": "10da51824023563e72c027c3ce06eb9a78d0dc27257c0c99dda0e2f8475327c9"
+    },
+    {
+      "path": "examples/live/27-tenancy/app/Http/Live/TenantIncidentBoard.js",
+      "bytes": 962,
+      "mode": 420,
+      "sha256": "775e7f5eb833f37fb7aff803e8c882c3928c60b2c0094b05ac018d99b8c78cc7"
+    },
+    {
+      "path": "examples/live/27-tenancy/README.md",
+      "bytes": 5943,
+      "mode": 420,
+      "sha256": "c38f48f9c0821179ac97e3a75fcc001a8958c4befb4979ca6a9ea3ed8d3bcfd0"
+    },
+    {
+      "path": "examples/live/27-tenancy/tests/tenancy.test.js",
+      "bytes": 736,
+      "mode": 420,
+      "sha256": "3fcc7027916032bb995b712528c11beeb32067a2e6ada233da963bd6e8f3bd1b"
+    },
+    {
+      "path": "examples/live/28-cluster/FakeClusterRedis.js",
+      "bytes": 530,
+      "mode": 420,
+      "sha256": "48094f4eae38e583be22ec92951866646afab6a45bd2d5dbcb0ef21ad4e6edd1"
+    },
+    {
+      "path": "examples/live/28-cluster/README.md",
+      "bytes": 4977,
+      "mode": 420,
+      "sha256": "7779571a5f12966297cc3e3b2a7dc4c87fa96e9338aa2fe1553aeba021ea5c2c"
+    },
+    {
+      "path": "examples/live/28-cluster/tests/cluster.test.js",
+      "bytes": 1002,
+      "mode": 420,
+      "sha256": "ef182232af9046360eb249deba2a4fa1c60ea8447ae4d79789c873c791adb7c9"
+    },
+    {
+      "path": "examples/live/29-observability/observability-demo.mjs",
+      "bytes": 642,
+      "mode": 420,
+      "sha256": "96bb9cbef4bcdef22ed290dfabc2a2cd0ef0dd9fdd7f2c1b8b4c4276912de061"
+    },
+    {
+      "path": "examples/live/29-observability/README.md",
+      "bytes": 4620,
+      "mode": 420,
+      "sha256": "58d34365a9f2984c568e3a83c625488a87f4028ce4ec7c15c36a34b27e422a34"
+    },
+    {
+      "path": "examples/live/29-observability/tests/observability.test.js",
+      "bytes": 551,
+      "mode": 420,
+      "sha256": "466234858b0f2174ac8c08a718cfd970457ccceea6bf84e0ab0a55b42eb3f22c"
+    },
+    {
+      "path": "examples/live/30-console/command-inventory.mjs",
+      "bytes": 719,
+      "mode": 420,
+      "sha256": "5d06280a93a9480a6ac855bb3d96bd42dfd6b405bbfe20a7d605135824f750c1"
+    },
+    {
+      "path": "examples/live/30-console/README.md",
+      "bytes": 4407,
+      "mode": 420,
+      "sha256": "c19fdb41947fda6b2ec79c0fe9eebdb424bee537a6c7ea5582cdd574b4fd70eb"
+    },
+    {
+      "path": "examples/live/30-console/tests/console.test.js",
+      "bytes": 624,
+      "mode": 420,
+      "sha256": "4c0a60e8ffa7d0de293a8649c19ec74759604f3e418b712340e4b6321758a288"
+    },
+    {
+      "path": "examples/live/31-testing/error-matrix.json",
+      "bytes": 1497,
+      "mode": 420,
+      "sha256": "d00f209458dff897a4effc57e4d0efdd56c601292daad4ae9cfc7c2efd699608"
+    },
+    {
+      "path": "examples/live/31-testing/README.md",
+      "bytes": 6132,
+      "mode": 420,
+      "sha256": "1999841b3ec99179dbcf44dddc5a9b45c41bb4f55f9d6e72c3b8f4482ffed701"
+    },
+    {
+      "path": "examples/live/31-testing/tests/shutdown.test.js",
+      "bytes": 1216,
+      "mode": 420,
+      "sha256": "4ffb32b81750fb408a81e1307d9b1d6d74d83c9bf15c2c70ca623fb96ee192b0"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/.env.example",
+      "bytes": 438,
+      "mode": 420,
+      "sha256": "93c4060704825a8866b696c7c33919fb5ad1ae7ebe638eb6e438b23733601bd3"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/app/Http/Live/ActivityTimeline.js",
+      "bytes": 812,
+      "mode": 420,
+      "sha256": "83350aa2306416d4a967eefc7dc66821bb8cb19f5c545dd5137afa806994acca"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/app/Http/Live/AdminDiagnostics.js",
+      "bytes": 858,
+      "mode": 420,
+      "sha256": "ecb6110dda3fd79f502061c939133b2faa17b53ab56bf5b5e9f9e351506ac153"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/app/Http/Live/FileAttachmentPanel.js",
+      "bytes": 1200,
+      "mode": 420,
+      "sha256": "89d01f8312245e5d69819c44cfc5b41f4a9a83c965c2893a742b5186be28ef59"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/app/Http/Live/IncidentBoard.js",
+      "bytes": 1695,
+      "mode": 420,
+      "sha256": "3c8c9c17eb794eaf459ba1d1bd4ce79d3cebda843c0fd116c51c104e22cd1e05"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/app/Http/Live/Middleware/EnforceWorkspacePolicy.js",
+      "bytes": 1015,
+      "mode": 420,
+      "sha256": "f4433925d7c33380399d065d8b91037ba98cd31acec39dc72a9132d90f23787a"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/app/Http/Live/SupportRoom.js",
+      "bytes": 1200,
+      "mode": 420,
+      "sha256": "7ae07c2d044e4c4a45e1593eac0d480c95f56646d7041c1f63bed352a567371a"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/app/Http/Live/TenantDashboard.js",
+      "bytes": 947,
+      "mode": 420,
+      "sha256": "1639484afb93795b823a171911727f46b5ac8aba75406633aab13a60e0926022"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/app/Http/Live/TenantLiveComponent.js",
+      "bytes": 794,
+      "mode": 420,
+      "sha256": "f6d2f83ff0e87e71f0c9eeaaac026af85fdf0e3182b93738145522c6d876a946"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/config/importmap.js",
+      "bytes": 11496,
+      "mode": 420,
+      "sha256": "052517d878231d4e21ca053b22574f0b60a6cc5ab7cbdcac217edca5f313356a"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/config/live.js",
+      "bytes": 8671,
+      "mode": 420,
+      "sha256": "55d19c7f610cd3b3ca8ba9673898b4a7ebecd9b84090060b41ecf7c64f5c28e8"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/config/sdspa.js",
+      "bytes": 1496,
+      "mode": 420,
+      "sha256": "a3e64934eee0acf4c3776fdc235896fffcbc2f2dd5135cd885cd7793bb3634af"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/README.md",
+      "bytes": 61447,
+      "mode": 420,
+      "sha256": "eec3c5fae074dc5651fa0b54c7907d9ab8d6d5d2e6fcdcebb1b767634923964d"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/resources/assets/js/enterprise-workspace.js",
+      "bytes": 443,
+      "mode": 420,
+      "sha256": "efa23fa173d8dab3eb6bdae7f4d2f02a36631fac6617b586d6aadd2dd0ead662"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/resources/views/layouts/live/app.rnv",
+      "bytes": 16977,
+      "mode": 420,
+      "sha256": "82e2e48ade3150b6e6b10127a02b41d586e1f825fd2cc261b279d963333481cc"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/resources/views/live/enterprise/activity-timeline.rnv",
+      "bytes": 291,
+      "mode": 420,
+      "sha256": "4ee5a89918f0f204cec68559b970577c80e8daeea695e38876ff8f18d252c564"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/resources/views/live/enterprise/attachments.rnv",
+      "bytes": 251,
+      "mode": 420,
+      "sha256": "cde62c12b4d38838a20411e046f920d7d937a1fd84c820f4ade8c45fb1bbb7bc"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/resources/views/live/enterprise/dashboard.rnv",
+      "bytes": 236,
+      "mode": 420,
+      "sha256": "4ce3f9c74d1cc8026dffff4aca6b933df931d56a11acecbfca6691cbcfcebcba"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/resources/views/live/enterprise/diagnostics.rnv",
+      "bytes": 190,
+      "mode": 420,
+      "sha256": "74e8a6604e40e8713ea045d275fe8d6051a6546123db76f10e6f691d60ca7244"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/resources/views/live/enterprise/incident-board.rnv",
+      "bytes": 579,
+      "mode": 420,
+      "sha256": "ce00d1ca5d69e6c70a4d5be583865b2bfc2dbaf56795fe024dfa18ad2c4fd4fe"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/resources/views/live/enterprise/support-room.rnv",
+      "bytes": 311,
+      "mode": 420,
+      "sha256": "95c0db95bdb7bb6fb2e9b8e5253ca2e2bb4bd86cdf34ca9e41857b9d26d52eb8"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/routes/web.js",
+      "bytes": 1377,
+      "mode": 420,
+      "sha256": "18f96f9064621f04ab2b3a6fee1338cea6706bb468711dec5de66a1a55fb6726"
+    },
+    {
+      "path": "examples/live/enterprise-workspace/tests/enterprise.test.js",
+      "bytes": 1575,
+      "mode": 420,
+      "sha256": "f7a7f76d0fc37bdeb8625191551127258cdf425af35086d96d046267f1b8e067"
+    },
+    {
+      "path": "examples/live/live-workshop/.env.example",
+      "bytes": 283,
+      "mode": 420,
+      "sha256": "0cf0363c9ba2dc352c7db94affb8633ed24b46fa71bf61dc52f454679d11c5a8"
+    },
+    {
+      "path": "examples/live/live-workshop/app/Http/Live/WorkshopContactForm.js",
+      "bytes": 1072,
+      "mode": 420,
+      "sha256": "57afd26d72bcc88e204a686727c53d862541dbfc4a075e032eca447ae467cb16"
+    },
+    {
+      "path": "examples/live/live-workshop/app/Http/Live/WorkshopCounter.js",
+      "bytes": 714,
+      "mode": 420,
+      "sha256": "18a2574a5403c903217cdb7ad38d1531668e17171166ca8239d21148c3844732"
+    },
+    {
+      "path": "examples/live/live-workshop/app/Http/Live/WorkshopDashboard.js",
+      "bytes": 978,
+      "mode": 420,
+      "sha256": "c3cf9663c625a10c647519b1d30314de609097a1ef6174dc11f8d0325ea74bd0"
+    },
+    {
+      "path": "examples/live/live-workshop/app/Http/Live/WorkshopTodos.js",
+      "bytes": 953,
+      "mode": 420,
+      "sha256": "3a28ac5bd35472d7a2d1d99d5de5b5c99ea3b8764d330e2748d38d6a17b21a6b"
+    },
+    {
+      "path": "examples/live/live-workshop/README.md",
+      "bytes": 32508,
+      "mode": 420,
+      "sha256": "304ddeb23c2cf35fe566f812d785954cc5e8e7d653ed91b68fbbb811684dda28"
+    },
+    {
+      "path": "examples/live/live-workshop/resources/assets/js/workshop.js",
+      "bytes": 705,
+      "mode": 420,
+      "sha256": "0e67989e80b4bc1d3a5df590d6f5371b0e7b3fefa4685646db155fb678b61a8b"
+    },
+    {
+      "path": "examples/live/live-workshop/resources/views/layouts/live/app.rnv",
+      "bytes": 16977,
+      "mode": 420,
+      "sha256": "82e2e48ade3150b6e6b10127a02b41d586e1f825fd2cc261b279d963333481cc"
+    },
+    {
+      "path": "examples/live/live-workshop/resources/views/live/workshop/contact-form.rnv",
+      "bytes": 540,
+      "mode": 420,
+      "sha256": "779d735dd76a100e693d42160f6a35bd4ae41e1b52178c2178769ea36529a114"
+    },
+    {
+      "path": "examples/live/live-workshop/resources/views/live/workshop/counter.rnv",
+      "bytes": 456,
+      "mode": 420,
+      "sha256": "8b39b3f88fc278ce9dc090d72af6abc6061fb6ab69c8792b37c0e11b105990e6"
+    },
+    {
+      "path": "examples/live/live-workshop/resources/views/live/workshop/dashboard.rnv",
+      "bytes": 816,
+      "mode": 420,
+      "sha256": "2f3b5b65e73bca09fbfd0292c5ca3258748e212f21e1507123ed616b130df5e7"
+    },
+    {
+      "path": "examples/live/live-workshop/resources/views/live/workshop/todos.rnv",
+      "bytes": 694,
+      "mode": 420,
+      "sha256": "6b40bae71579fd6d08997d8ab355be3a2144ecb7c4ac88f5388dc7fde51533ee"
+    },
+    {
+      "path": "examples/live/live-workshop/routes/web.js",
+      "bytes": 938,
+      "mode": 420,
+      "sha256": "86c189848ae15aa0719f228d3d3ffb49e66e19230ca885e940aa35d5868d3cab"
+    },
+    {
+      "path": "examples/live/live-workshop/tests/workshop.test.js",
+      "bytes": 1367,
+      "mode": 420,
+      "sha256": "9af3040a2406760c576aa7fe4635fe2b2ba5716e68b3b1cb9c19d4be3529943c"
+    },
+    {
+      "path": "examples/live/README.md",
+      "bytes": 6253,
+      "mode": 420,
+      "sha256": "1e0094dbebf47371205df92030e725369f9dca947b77e2cc8db5daa406899f84"
+    },
+    {
+      "path": "package.json",
+      "bytes": 2379,
+      "mode": 420,
+      "sha256": "2bbc46852ef467bebabcd2445082d43ff73feb9839b3c983482a83a0d8117615"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5229,
+      "mode": 420,
+      "sha256": "7949fd501a32c01e1e432b9f5b9f1981f0c1b5c3c1dabba68ff1cdf01a618eb5"
+    },
+    {
+      "path": "reference/access/AccessManager.js",
+      "bytes": 15667,
+      "mode": 420,
+      "sha256": "cb4592285336e2729ce3107a37ee9997f09fd5264db7b1fe05d7ffb0c4d87982"
+    },
+    {
+      "path": "reference/access/AccessServiceProvider.js",
+      "bytes": 8616,
+      "mode": 420,
+      "sha256": "6773781eb8971c59ab974db3b796a916f7fbcb84823cf9aebcdbe9b2d7252a31"
+    },
+    {
+      "path": "reference/browser/live.js",
+      "bytes": 135309,
+      "mode": 420,
+      "sha256": "760417184692f3a25ade15d7b8b9568e88d15d762346a36fb092d87f76178de1"
+    },
+    {
+      "path": "reference/browser/rawnode-live-page.js",
+      "bytes": 3832,
+      "mode": 420,
+      "sha256": "1aef6226c48843df14ba1506bc114e47125b92e551cd869c1485d9a48b5b8dc5"
+    },
+    {
+      "path": "reference/browser/rawnode-reactive.js",
+      "bytes": 38386,
+      "mode": 420,
+      "sha256": "89211d646db14affbed3d29328cee0fbe907c23c507693e9247d20eeb54b273c"
+    },
+    {
+      "path": "reference/browser/rawnode-sdspa.js",
+      "bytes": 74421,
+      "mode": 420,
+      "sha256": "26792b8f6bc039a3114c5baf815b27c2c609d2e22b2a62621fe1f8b9eccd248e"
+    },
+    {
+      "path": "reference/config/importmap.js",
+      "bytes": 11499,
+      "mode": 420,
+      "sha256": "cdc7ba53c2780255b00e46c808ddb9255ceb83f81db84472676dfa3b6cde2067"
+    },
+    {
+      "path": "reference/config/importmap.latest-upload.js",
+      "bytes": 11499,
+      "mode": 420,
+      "sha256": "cdc7ba53c2780255b00e46c808ddb9255ceb83f81db84472676dfa3b6cde2067"
+    },
+    {
+      "path": "reference/config/live.js",
+      "bytes": 8670,
+      "mode": 420,
+      "sha256": "32b75aed51707333b656927f1084f30af0356d6c08c7fa4cd7d7c69e905774fd"
+    },
+    {
+      "path": "reference/config/sdspa.js",
+      "bytes": 1496,
+      "mode": 420,
+      "sha256": "a3e64934eee0acf4c3776fdc235896fffcbc2f2dd5135cd885cd7793bb3634af"
+    },
+    {
+      "path": "reference/console/commands/_UdpCommandSupport.js",
+      "bytes": 2091,
+      "mode": 420,
+      "sha256": "779ebc62d96d5595d5d293aa18af2cd6a17d92a50d2922c0b02dc8fd5592e3fc"
+    },
+    {
+      "path": "reference/console/commands/AboutCommand.js",
+      "bytes": 1962,
+      "mode": 420,
+      "sha256": "ac76124da3940b3004785bb674af04e0807123d77d4b39b2206c5096035793a2"
+    },
+    {
+      "path": "reference/console/commands/AssetsPublishCommand.js",
+      "bytes": 1488,
+      "mode": 420,
+      "sha256": "30f00306c771c7572f74f5a496ee89853a2eb1dd98d9ece9682501c43c552af9"
+    },
+    {
+      "path": "reference/console/commands/AssetsWatchCommand.js",
+      "bytes": 1607,
+      "mode": 420,
+      "sha256": "6ea4827b0549d7893a134605e23a6fcf3403c0aeefbf4b2d4542d1894967f39c"
+    },
+    {
+      "path": "reference/console/commands/CacheClearCommand.js",
+      "bytes": 1440,
+      "mode": 420,
+      "sha256": "c035f0df900bbf10884ae447ae32e275e570e5067527965aa384e8ac3bd1d060"
+    },
+    {
+      "path": "reference/console/commands/catalog.js",
+      "bytes": 44211,
+      "mode": 420,
+      "sha256": "04e97e519ad8dc49638e77d1a656f0df2e511673be61982e3d32a11d8c72819e"
+    },
+    {
+      "path": "reference/console/commands/ClearCacheCommand.js",
+      "bytes": 429,
+      "mode": 420,
+      "sha256": "9d51db6f3e6301a8f0d28f61bd014754467fa8f3ff71abc87f370859f0df173c"
+    },
+    {
+      "path": "reference/console/commands/CommandCheckCommand.js",
+      "bytes": 1673,
+      "mode": 420,
+      "sha256": "ada6d51a4cb145ac6f58b7d44d54ef45e5cf0a07d1c3b9794ad5e7c27c272f59"
+    },
+    {
+      "path": "reference/console/commands/CommandGraphCommand.js",
+      "bytes": 692,
+      "mode": 420,
+      "sha256": "2800f3b3b76ec679261d89630de313a211f6f29d014a141c35cee74bd08679f9"
+    },
+    {
+      "path": "reference/console/commands/CommandInspectCommand.js",
+      "bytes": 1567,
+      "mode": 420,
+      "sha256": "5e0ad46e5ed875ce5848971988a335895b2fa291cec816ff1f877c5990cc9228"
+    },
+    {
+      "path": "reference/console/commands/CommandListCommand.js",
+      "bytes": 1506,
+      "mode": 420,
+      "sha256": "be08e7dbc607352cedb0c266028b95b580fad5a9ee8964d93438e59e46a15d59"
+    },
+    {
+      "path": "reference/console/commands/CommandNamespacesCommand.js",
+      "bytes": 1087,
+      "mode": 420,
+      "sha256": "41dfa27fd118b6a4eb9a73ab7f8bcd50ace76bc7edbfeaf95c51e9b1d8301a01"
+    },
+    {
+      "path": "reference/console/commands/CommandSearchCommand.js",
+      "bytes": 1162,
+      "mode": 420,
+      "sha256": "2e3400b48c39b86594f9b2c2787c07c1168122e7976eb2084510957728bfb1fe"
+    },
+    {
+      "path": "reference/console/commands/CommandTreeCommand.js",
+      "bytes": 1240,
+      "mode": 420,
+      "sha256": "380c07876e0e1f9bac29b53ae0aa6ea8f74e1a60862e016312ed7d1b57551830"
+    },
+    {
+      "path": "reference/console/commands/CommandWhyCommand.js",
+      "bytes": 1566,
+      "mode": 420,
+      "sha256": "fc69452ca6c658028d7de5830f7898b0b0865f274cc2a147008479432c5ef130"
+    },
+    {
+      "path": "reference/console/commands/CompletionCommand.js",
+      "bytes": 681,
+      "mode": 420,
+      "sha256": "ac2a1c8fb2b5f6ebc98c27ef93b2477da5633abd95253af6477a34fb2111aeb8"
+    },
+    {
+      "path": "reference/console/commands/ConsoleAuditCommand.js",
+      "bytes": 582,
+      "mode": 420,
+      "sha256": "b4452ff1c8f3329d87fb389852ce99a4bdc84a0e3d28a4afb65f6339449c43eb"
+    },
+    {
+      "path": "reference/console/commands/ConsoleCacheCommand.js",
+      "bytes": 634,
+      "mode": 420,
+      "sha256": "6a5f2d43e65ba1eef77cc182998ac507db046f4007be3541467f18c574e4a4d2"
+    },
+    {
+      "path": "reference/console/commands/ConsoleClearCommand.js",
+      "bytes": 727,
+      "mode": 420,
+      "sha256": "796cb5f0385be5808c17ae743cbee7286a74f262a140fb91544e9e3900cbd301"
+    },
+    {
+      "path": "reference/console/commands/ConsoleControlStatusCommand.js",
+      "bytes": 1185,
+      "mode": 420,
+      "sha256": "fd1852d2cc6d677e7dc208b753a2842fa9ec007fc06bba203987d29823c549ec"
+    },
+    {
+      "path": "reference/console/commands/ConsoleDoctorCommand.js",
+      "bytes": 1351,
+      "mode": 420,
+      "sha256": "8ef4c4f67a4e0e9638b88a1426fccab5a8530858cc9b70a0c172373866902308"
+    },
+    {
+      "path": "reference/console/commands/ConsoleExtensionsCommand.js",
+      "bytes": 973,
+      "mode": 420,
+      "sha256": "8e66408c1b793a29689e6ef66daf0d0771064ab572429f719c8e23a5781ff010"
+    },
+    {
+      "path": "reference/console/commands/ConsoleMetricsCommand.js",
+      "bytes": 1085,
+      "mode": 420,
+      "sha256": "87e730600235120bf641aa85aa179fe1be08287ce4d63cc6920c946c4af2defe"
+    },
+    {
+      "path": "reference/console/commands/ConsoleNavigatorDoctorCommand.js",
+      "bytes": 1385,
+      "mode": 420,
+      "sha256": "b722b2edae0d74048baa8d6ac0296e6c9fbd1c408eef7adc0d096890d1c74ee3"
+    },
+    {
+      "path": "reference/console/commands/ConsoleProgressCommand.js",
+      "bytes": 1071,
+      "mode": 420,
+      "sha256": "c7a9bf34ea2fc46389f33fb52378b1e56fe45c44cb5e9fdc5acf140dd11d622e"
+    },
+    {
+      "path": "reference/console/commands/core.js",
+      "bytes": 7935,
+      "mode": 420,
+      "sha256": "4f39ce12cbf4d788e890d0225585454ef839f48c5e12863ab80d877b98396c0d"
+    },
+    {
+      "path": "reference/console/commands/DbSeedCommand.js",
+      "bytes": 3991,
+      "mode": 420,
+      "sha256": "41734e40861c133f4d89dc1f5420eebce8c3360a00cc2b3c40f7ad8ac9cfb372"
+    },
+    {
+      "path": "reference/console/commands/DoctorCommand.js",
+      "bytes": 3505,
+      "mode": 420,
+      "sha256": "89e5c89a7320031b11ef43267488db29c5566906c48806fa045d401c18153f73"
+    },
+    {
+      "path": "reference/console/commands/EnvAuditCommand.js",
+      "bytes": 894,
+      "mode": 420,
+      "sha256": "fb98392b644d7f5c176d46601fa666ecbb4b64fa59230319bdd33d64c8d7a966"
+    },
+    {
+      "path": "reference/console/commands/EnvCleanCommand.js",
+      "bytes": 2069,
+      "mode": 420,
+      "sha256": "ea730c2464dc400a9e93af6d7b881046f75e750d67651e2175ebfc8a4db29cbc"
+    },
+    {
+      "path": "reference/console/commands/EnvCommand.js",
+      "bytes": 2393,
+      "mode": 420,
+      "sha256": "039b580f4bc950a0b88b01a60ef15ad2660c051e60c83309d5ea16ae4f258afa"
+    },
+    {
+      "path": "reference/console/commands/EnvCommandSupport.js",
+      "bytes": 5286,
+      "mode": 420,
+      "sha256": "d4e8746149275a206d2d2394438dfc662aa9edd40be5678b93354cd7f6684d96"
+    },
+    {
+      "path": "reference/console/commands/EnvDoctorCommand.js",
+      "bytes": 1696,
+      "mode": 420,
+      "sha256": "9612b534869238d6d64c9e5b192d26fbe7e61fce0250ba4d1f06b6d18839b461"
+    },
+    {
+      "path": "reference/console/commands/EnvExampleCommand.js",
+      "bytes": 1489,
+      "mode": 420,
+      "sha256": "55b0a6e8e471e5aac59e7173e21aae89eaa182d54dbfcef32d1edd7a7795db00"
+    },
+    {
+      "path": "reference/console/commands/EnvGetCommand.js",
+      "bytes": 1023,
+      "mode": 420,
+      "sha256": "339d0c8f09a2dc708bdcf00efeb229ebdabad1d65130b34ec85f50dbe5945e17"
+    },
+    {
+      "path": "reference/console/commands/EnvInstallCommand.js",
+      "bytes": 1410,
+      "mode": 420,
+      "sha256": "f2639463dbae5d5cc03956630e4a774de015cc8d35327364575e57269c009051"
+    },
+    {
+      "path": "reference/console/commands/EnvModularizeCommand.js",
+      "bytes": 3300,
+      "mode": 420,
+      "sha256": "a74084b2fbf38df6104c5b2af84e6e261911eb1df779f50a2808d9e6bc8e1878"
+    },
+    {
+      "path": "reference/console/commands/EnvReloadCommand.js",
+      "bytes": 1027,
+      "mode": 420,
+      "sha256": "d04bb92fbc908ade17d2a0774f62d703a60b6060cf697e1837ecda4ffdb8d616"
+    },
+    {
+      "path": "reference/console/commands/EnvRollbackCommand.js",
+      "bytes": 2336,
+      "mode": 420,
+      "sha256": "ae91315957f3d69cbc27d90daa426c51e3211e1ee715141ca691355246370f69"
+    },
+    {
+      "path": "reference/console/commands/EnvSetCommand.js",
+      "bytes": 1938,
+      "mode": 420,
+      "sha256": "5f4fec2ab5727150abecb4974ef5341fa95ef719bf820fc594394bb69b7d46b3"
+    },
+    {
+      "path": "reference/console/commands/EnvUnsetCommand.js",
+      "bytes": 1494,
+      "mode": 420,
+      "sha256": "e3e9f9798cd80296e034845718e273b271d6602307736777f99c018c1c326bf7"
+    },
+    {
+      "path": "reference/console/commands/EnvVerifyCommand.js",
+      "bytes": 2763,
+      "mode": 420,
+      "sha256": "8e32c97408d3317532da619b2f63c8c12dc487f49aacf7bf563b2dba1b64731c"
+    },
+    {
+      "path": "reference/console/commands/EventsListCommand.js",
+      "bytes": 4756,
+      "mode": 420,
+      "sha256": "eeb74d8fa9fa3eefec4ec03b73fa884c23277f67591163ba78575615a7eb214e"
+    },
+    {
+      "path": "reference/console/commands/EventsTailCommand.js",
+      "bytes": 3395,
+      "mode": 420,
+      "sha256": "ec41c36a15909992e7e60d9e6b459c41a124d5d37c54d7020394e1e9f8fc264e"
+    },
+    {
+      "path": "reference/console/commands/FrontendCleanCommand.js",
+      "bytes": 346,
+      "mode": 420,
+      "sha256": "c0ed1a8ec5946807653389a90ee2f8ccaea1ca3b1d3e26259113c58bb49d5e34"
+    },
+    {
+      "path": "reference/console/commands/FrontendDoctorCommand.js",
+      "bytes": 374,
+      "mode": 420,
+      "sha256": "eda44beb2535ca420e75839419ca4d148ee999d14a693604daeeefbbca49e9e4"
+    },
+    {
+      "path": "reference/console/commands/FrontendInstallCommand.js",
+      "bytes": 405,
+      "mode": 420,
+      "sha256": "9ceb16e41ed44e0d523e53ed357294c9364f7034f4fae44f6674f2518d78afdc"
+    },
+    {
+      "path": "reference/console/commands/FrontendListCommand.js",
+      "bytes": 362,
+      "mode": 420,
+      "sha256": "15f59ace34e4f07ef57cdc411bd12ad5ac9d0f10a568c66f303af07a0dba58ed"
+    },
+    {
+      "path": "reference/console/commands/FrontendManifestCommand.js",
+      "bytes": 376,
+      "mode": 420,
+      "sha256": "b7c1f08acd6cf60f7655e394e5d01ccdcdaeae459b5ff570836c475a78577e09"
+    },
+    {
+      "path": "reference/console/commands/FrontendOptimizeCommand.js",
+      "bytes": 355,
+      "mode": 420,
+      "sha256": "e0a8361b0cc487e24f6b4158c86ae566ea4793816a726363251b6e2ff227f8b2"
+    },
+    {
+      "path": "reference/console/commands/FrontendRoutesCommand.js",
+      "bytes": 350,
+      "mode": 420,
+      "sha256": "73f6f3750a5921ede669c5ab3200fd9ff290062390bf22c5184de0161e5e6c03"
+    },
+    {
+      "path": "reference/console/commands/LiveActionCommand.js",
+      "bytes": 2337,
+      "mode": 420,
+      "sha256": "2fb3d092a801ead8f4e5a7690317224ef5c2e4dd74b2b47523fd5e61f7412578"
+    },
+    {
+      "path": "reference/console/commands/LiveBenchCommand.js",
+      "bytes": 4187,
+      "mode": 420,
+      "sha256": "8937b14882dcd83ea66d7d6c888a27fcc8daa16395391c623654ca39b64285b1"
+    },
+    {
+      "path": "reference/console/commands/LiveCommandSupport.js",
+      "bytes": 6492,
+      "mode": 420,
+      "sha256": "ab8d9758915be0b37a93af539f95bfd771e3ad09603dadf0e7b1a8def326a4b1"
+    },
+    {
+      "path": "reference/console/commands/LiveDoctorCommand.js",
+      "bytes": 4092,
+      "mode": 420,
+      "sha256": "34e2c2136b0ed86e6fc8be0539d3813ec27c27f35bcc1757a174b39afa7b06a6"
+    },
+    {
+      "path": "reference/console/commands/LiveFlushCommand.js",
+      "bytes": 1527,
+      "mode": 420,
+      "sha256": "8c5eca594fa9637db92a77ed188c37b8f4eec2513610f91339c49c423d11cf8f"
+    },
+    {
+      "path": "reference/console/commands/LiveHealthCommand.js",
+      "bytes": 948,
+      "mode": 420,
+      "sha256": "b09495f4510254b597c210aa05faafe6509314c70d54ad42373090fa5aa672cd"
+    },
+    {
+      "path": "reference/console/commands/LiveInspectCommand.js",
+      "bytes": 2657,
+      "mode": 420,
+      "sha256": "55cd32f728ed906205dec4491826992f9c21232c22f1edfc37e4127a081e8c5b"
+    },
+    {
+      "path": "reference/console/commands/LiveInstallCommand.js",
+      "bytes": 4702,
+      "mode": 420,
+      "sha256": "2d95824bb88dc8b66b5eb85c240a3507a848b6f13ac39600c6f43f510013bbad"
+    },
+    {
+      "path": "reference/console/commands/LiveListCommand.js",
+      "bytes": 2079,
+      "mode": 420,
+      "sha256": "6421529013f1f68044411815ddf207349158579536dd7f422891981cec4163a9"
+    },
+    {
+      "path": "reference/console/commands/LiveManifestCommand.js",
+      "bytes": 670,
+      "mode": 420,
+      "sha256": "eba02459a80fa58a5c448772addb9cab06b90bc62fd062d34e782601bb5fba8a"
+    },
+    {
+      "path": "reference/console/commands/LiveMetricsCommand.js",
+      "bytes": 1159,
+      "mode": 420,
+      "sha256": "eebcfba6348be9b2a2c3b0e1bdc11bc44e78962644db38a2078c2353f8c1380c"
+    },
+    {
+      "path": "reference/console/commands/LivePublishAssetsCommand.js",
+      "bytes": 6075,
+      "mode": 420,
+      "sha256": "b1256f2774f193dc5ee3f37d514567403f76b5a0b7ea9711e0d650a8cdddd6ca"
+    },
+    {
+      "path": "reference/console/commands/LiveRoomsCommand.js",
+      "bytes": 1199,
+      "mode": 420,
+      "sha256": "2a43134b808ef0579e9cbb1551bd3fff566045269694f7b47dab0c295ec03641"
+    },
+    {
+      "path": "reference/console/commands/LiveStateCommand.js",
+      "bytes": 1101,
+      "mode": 420,
+      "sha256": "91a6af86f2b585bda02d2dcdd46c576c3c44037601367d439e67e4b76bf680c9"
+    },
+    {
+      "path": "reference/console/commands/LiveTestCommand.js",
+      "bytes": 2248,
+      "mode": 420,
+      "sha256": "bca37beb2e1112df8de6b552cfe78f1df1ab4124ec42209cc50d781f50c18299"
+    },
+    {
+      "path": "reference/console/commands/MakeCommandCommand.js",
+      "bytes": 2470,
+      "mode": 420,
+      "sha256": "3106cc6a7c3daa73744a915339728a742f2fba4aa3983d65dc566676e2af7610"
+    },
+    {
+      "path": "reference/console/commands/MakeComponentCommand.js",
+      "bytes": 1354,
+      "mode": 420,
+      "sha256": "adf006d96ae2ae0e432d8fc61db02d86d809ca1f62a7b2904a407d6b662fc19c"
+    },
+    {
+      "path": "reference/console/commands/MakeControllerCommand.js",
+      "bytes": 30086,
+      "mode": 420,
+      "sha256": "ed2dc2281a082f8bd3d544531041b83c1425bff9aa3d81f3adb9415ca93b4983"
+    },
+    {
+      "path": "reference/console/commands/MakeEventCommand.js",
+      "bytes": 4031,
+      "mode": 420,
+      "sha256": "4eef714e284b770867908d7bc9388cf6fb2019e6bdc591113ece75937db79ff7"
+    },
+    {
+      "path": "reference/console/commands/MakeEventListenerCommand.js",
+      "bytes": 2939,
+      "mode": 420,
+      "sha256": "26158f687403f5f79dc14fc01d2c2d20d697295cd6e0fc895a9eda5608c007f1"
+    },
+    {
+      "path": "reference/console/commands/MakeFactoryCommand.js",
+      "bytes": 2948,
+      "mode": 420,
+      "sha256": "a4bcdd6d8139c4f792495adc209e246dda0657374bf801da6234b38216dfc57d"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendAppCommand.js",
+      "bytes": 396,
+      "mode": 420,
+      "sha256": "680db213e74e1e8d98a6bdab199b2f14150b3fedc031c8f70ba56996c2a088cb"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendCompanionCommand.js",
+      "bytes": 416,
+      "mode": 420,
+      "sha256": "44be6ab9582f0f9ab01a210c4e67e4fff693ac0d55441834d9b5350837471495"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendComponentCommand.js",
+      "bytes": 423,
+      "mode": 420,
+      "sha256": "b7ddead6d36f15c71b9e764648a53c34b80a1e0dd36c60a3d8ffccd5f6dd6aa3"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendControllerCommand.js",
+      "bytes": 390,
+      "mode": 420,
+      "sha256": "d9826c8ae35e5652a8432dcabac9494338348f0fabebbfd6aee23ce7f97addbe"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendCreateComponentCommand.js",
+      "bytes": 413,
+      "mode": 420,
+      "sha256": "cfb4341f892b20701e83b8b3e78b26396faddac8efe7f58e12b809aa500a7eef"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendFeatureCommand.js",
+      "bytes": 404,
+      "mode": 420,
+      "sha256": "a9eed53d0b4c2e9f57f453caef0d58924abde550c709e9267a3f7bcf858269c7"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendFormCommand.js",
+      "bytes": 369,
+      "mode": 420,
+      "sha256": "fdf433f3b7011acf732e8456cca39c36471e12548df53088853c563306c086f7"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendFunctionalComponentCommand.js",
+      "bytes": 430,
+      "mode": 420,
+      "sha256": "1b167704c7921e1cbd8dd60039882232633a061a3b894757d585738e62c7890b"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendIslandCommand.js",
+      "bytes": 382,
+      "mode": 420,
+      "sha256": "c7967290485dbbc5dbff4fc232ce4c5019579ac03a63810d6a158dd08506d821"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendLayoutCommand.js",
+      "bytes": 393,
+      "mode": 420,
+      "sha256": "d9b1a64a00a79f0f9071b6f6dbab9c09fb601bfd935d1cfcbdfc00b3b9b62cf5"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendMiddlewareCommand.js",
+      "bytes": 394,
+      "mode": 420,
+      "sha256": "fec8035877d76dc26439b9941b748e660ef1850239bf3bb839e1c25a6c4f4d85"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendModelCommand.js",
+      "bytes": 379,
+      "mode": 420,
+      "sha256": "82e309dc8a8219d492bf89b2a1837bbe4bbc0bbeef69199b39da3179c6915f5c"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendPageCommand.js",
+      "bytes": 373,
+      "mode": 420,
+      "sha256": "94e7c4c3f78c00980d94ff3d127184c3416d374b27f8cca113f991f906aef4db"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendPluginCommand.js",
+      "bytes": 369,
+      "mode": 420,
+      "sha256": "5967d756ac4e9fa4f4dd7c4944389af102018d12ad4cfb9ac692471a6a5d38c9"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendPolicyCommand.js",
+      "bytes": 384,
+      "mode": 420,
+      "sha256": "2924983ffb9274b657d575db85f5fc5cc158b3a37ad2e6838584c12c4903751b"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendRealtimeComponentCommand.js",
+      "bytes": 455,
+      "mode": 420,
+      "sha256": "e5dcc01bfcf53665fe3e81b813b52f86f3b186136fa3d2ea98e5a19ac5c06909"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendRepositoryCommand.js",
+      "bytes": 386,
+      "mode": 420,
+      "sha256": "d20657ff1f2d77d473b1e285b97c4992670b246cfd12daa7f0f306c9db9fd80e"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendResourceCommand.js",
+      "bytes": 385,
+      "mode": 420,
+      "sha256": "8909fb09b247828d5b9333ee8327b485f3da9109506a1688667b162e71c8b5a4"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendRouteCommand.js",
+      "bytes": 373,
+      "mode": 420,
+      "sha256": "4fb6dd62730f8baf955cf36aa37795e3c0e27bdd732af25a4e62fc9699e11665"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendRouterCommand.js",
+      "bytes": 378,
+      "mode": 420,
+      "sha256": "a029468299f06a5c160b72fae53d694c0edf80afb16f1f034dfcab197ce5af81"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendServiceCommand.js",
+      "bytes": 386,
+      "mode": 420,
+      "sha256": "57845e7a907e91d156b7d7b979d94383cc7e2f2878d13b359551575dec0ba698"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendStoreCommand.js",
+      "bytes": 370,
+      "mode": 420,
+      "sha256": "68a526dec84dd8e1a6d19b189a67c92644a1ee2a2feb20689374c23d685a0967"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendTestCommand.js",
+      "bytes": 376,
+      "mode": 420,
+      "sha256": "97d593c18030c432c9af258dfdec41894a0f656ff41e1dd4b6aa22e21e3e2331"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendTransportCommand.js",
+      "bytes": 385,
+      "mode": 420,
+      "sha256": "c00493b22f0b320dcc55738df54f5f43554bff09c2ff1db5afbf32cf54d5ccd7"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendViewCommand.js",
+      "bytes": 372,
+      "mode": 420,
+      "sha256": "e32f5345fec2799539c20b4ec34434638c1814060019049e8212457becd87d81"
+    },
+    {
+      "path": "reference/console/commands/MakeFrontendWebComponentCommand.js",
+      "bytes": 413,
+      "mode": 420,
+      "sha256": "514ad25dd0de532b9c3f48d331118b76fa1bdd3d58749049643ecee6276f6909"
+    },
+    {
+      "path": "reference/console/commands/MakeGuardCommand.js",
+      "bytes": 2433,
+      "mode": 420,
+      "sha256": "042d4027e30c1c965c5958a9868bcfe6253d97488fa85b6a14617cf902610dba"
+    },
+    {
+      "path": "reference/console/commands/MakeJobCommand.js",
+      "bytes": 1651,
+      "mode": 420,
+      "sha256": "b43c641272755068d1fc96e86d4a6e49107d4f326982d689ccb6856d9049a0a1"
+    },
+    {
+      "path": "reference/console/commands/MakeLayoutCommand.js",
+      "bytes": 1956,
+      "mode": 420,
+      "sha256": "18e75889f104fdef5acc7818f4987f83d5be844517c4dde2944713a5cbfae9ea"
+    },
+    {
+      "path": "reference/console/commands/MakeListenerCommand.js",
+      "bytes": 4123,
+      "mode": 420,
+      "sha256": "ba10d5ccde18adfb3e06ea4a212ea4705e137e728b88e7446a0eb292553244f0"
+    },
+    {
+      "path": "reference/console/commands/MakeLiveCommand.js",
+      "bytes": 70940,
+      "mode": 420,
+      "sha256": "da2d02a77b4b93c2c249034d78906e182161ab39a1c377c5c12c0fb122343e9d"
+    },
+    {
+      "path": "reference/console/commands/MakeMiddlewareCommand.js",
+      "bytes": 2188,
+      "mode": 420,
+      "sha256": "a7b18d27b3df8f71464c1ec37afb10e1818d37d92387d8c1d633afd1169635a8"
+    },
+    {
+      "path": "reference/console/commands/MakeModelCommand.js",
+      "bytes": 11992,
+      "mode": 420,
+      "sha256": "b83432111596be075d5d469c82a042986f01b80e94b7dd2ccc7a3096dcecf977"
+    },
+    {
+      "path": "reference/console/commands/MakeObserverCommand.js",
+      "bytes": 2742,
+      "mode": 420,
+      "sha256": "b3e1d1e0d71ea5d49cb1d2e5489aa100f21afcc95172579adaec61d7bbd2e304"
+    },
+    {
+      "path": "reference/console/commands/MakeObserverEventCommand.js",
+      "bytes": 3421,
+      "mode": 420,
+      "sha256": "136cc8d6093c18b3ef8447e376b6c023addff54cf0accf7c5a35fb905d5179c9"
+    },
+    {
+      "path": "reference/console/commands/MakePolicyCommand.js",
+      "bytes": 2490,
+      "mode": 420,
+      "sha256": "bbbe051742ba4ca81deb6af4fcfbe3c460f2997d850f28fa5e6272f79a0d9995"
+    },
+    {
+      "path": "reference/console/commands/MakeProviderCommand.js",
+      "bytes": 2506,
+      "mode": 420,
+      "sha256": "fc5d4a0a3cb4f2c28b6c3174f26fe1e475843af67f7907b28dbdbf4a03eca41a"
+    },
+    {
+      "path": "reference/console/commands/MakeReactiveCommand.js",
+      "bytes": 3455,
+      "mode": 420,
+      "sha256": "4b8b5f9ec00529e9e56ea61f9c0d9bf993b7c66265f8e011f224bc93e745b364"
+    },
+    {
+      "path": "reference/console/commands/MakeRepositoryCommand.js",
+      "bytes": 2560,
+      "mode": 420,
+      "sha256": "29e727f1495b309a81f368f28e3f90b7931a0fb9eebc06bee689305e55fbad9b"
+    },
+    {
+      "path": "reference/console/commands/MakeResourceCommand.js",
+      "bytes": 7366,
+      "mode": 420,
+      "sha256": "35d99f339ce2412f8146ddfee85afc6effb644adbe3e92f64ffd77d7ecb422bd"
+    },
+    {
+      "path": "reference/console/commands/MakeSeedCommand.js",
+      "bytes": 2607,
+      "mode": 420,
+      "sha256": "b8073f65a954dc38e5eca3424a714e731d329fafce0a8296ac8fdaf6912e7301"
+    },
+    {
+      "path": "reference/console/commands/MakeServiceCommand.js",
+      "bytes": 2260,
+      "mode": 420,
+      "sha256": "f8fa399abe5a443a824c17720049125db159cc7411edc3834d4d4cf1cb890c1e"
+    },
+    {
+      "path": "reference/console/commands/MakeSubscriberCommand.js",
+      "bytes": 2748,
+      "mode": 420,
+      "sha256": "ed156416bce7351a8eba0f4684ccb6d705692c238713d905eaa3372afe5c93a0"
+    },
+    {
+      "path": "reference/console/commands/MakeValidatorCommand.js",
+      "bytes": 2333,
+      "mode": 420,
+      "sha256": "44a7ed9273131af3c258cc51cd36edfe7bdb4e5e63302e72df5d65df7f8ef56e"
+    },
+    {
+      "path": "reference/console/commands/MakeViewCommand.js",
+      "bytes": 2516,
+      "mode": 420,
+      "sha256": "a306509ec276e7ca280c5f8e60e8b538415ac747fbda0cde69f6df06549ed95a"
+    },
+    {
+      "path": "reference/console/commands/RecipeListCommand.js",
+      "bytes": 637,
+      "mode": 420,
+      "sha256": "9a75d441ff23ba479180659aa6a6db03175302d80c4e93d38d3ef63ec8e3f41d"
+    },
+    {
+      "path": "reference/console/commands/RecipeRunCommand.js",
+      "bytes": 656,
+      "mode": 420,
+      "sha256": "8fdc2c3ecb19b85214ac19d3bccd5b0aa90092c9978247187d8232741c486487"
+    },
+    {
+      "path": "reference/console/commands/ScheduleListCommand.js",
+      "bytes": 1528,
+      "mode": 420,
+      "sha256": "8d4c3eaa153519c5535619e4dfe6b6fc102f01c5535950b70080a03a4e2311d3"
+    },
+    {
+      "path": "reference/console/commands/ScheduleRunCommand.js",
+      "bytes": 1278,
+      "mode": 420,
+      "sha256": "8cfb6e4119e52965324eaf4bdb7249f76a7c4b737abfea67dda21cceb6c3210d"
+    },
+    {
+      "path": "reference/console/commands/ScheduleWorkCommand.js",
+      "bytes": 1783,
+      "mode": 420,
+      "sha256": "ed3edee5cda08a4c380f1af7903947a1c58e2c27657162f449761720e24483d2"
+    },
+    {
+      "path": "reference/console/commands/ServeCommand.js",
+      "bytes": 3500,
+      "mode": 420,
+      "sha256": "b9369389809536e24d644ae18b202492c63ebcfde69bed52e7fe15b0bab4af7f"
+    },
+    {
+      "path": "reference/console/commands/StorageDoctorCommand.js",
+      "bytes": 2368,
+      "mode": 420,
+      "sha256": "8a95cd8e829a27c0a0ded726b801f6cb342e1efe5eb8d6db67991899a900ccab"
+    },
+    {
+      "path": "reference/console/commands/StorageLinkCommand.js",
+      "bytes": 3061,
+      "mode": 420,
+      "sha256": "883c0355f044dc88d8494ea4183c07cc53747349b2594450d9ed0cf90e9d859e"
+    },
+    {
+      "path": "reference/console/commands/StorageLinksCommand.js",
+      "bytes": 1542,
+      "mode": 420,
+      "sha256": "75271559cbbc668ed0cae44c160e0cb308e46d04b8df0b7fccf6d0130fa3f2c4"
+    },
+    {
+      "path": "reference/console/commands/StorageUnlinkCommand.js",
+      "bytes": 1958,
+      "mode": 420,
+      "sha256": "f93408c49883c74f8667bf3125aaad8afa9c09eef67de45225552a7ece9242e9"
+    },
+    {
+      "path": "reference/console/commands/TenantRunCommand.js",
+      "bytes": 716,
+      "mode": 420,
+      "sha256": "8cc232ff2242822c23988ca7d182a8837ae815286d5afabd28e5c1fdac15d789"
+    },
+    {
+      "path": "reference/console/commands/UdpDoctorCommand.js",
+      "bytes": 1314,
+      "mode": 420,
+      "sha256": "2d9efdb38a3d5b7a1f14cf349df5b353686052fe02b160b4f7e24bc789b3be8b"
+    },
+    {
+      "path": "reference/console/commands/UdpSecretsGenerateCommand.js",
+      "bytes": 16740,
+      "mode": 420,
+      "sha256": "ad57da237a7e04755bb0c0b8555676fa090593aad4c9a3561c344c3108c68905"
+    },
+    {
+      "path": "reference/console/commands/UdpStatsCommand.js",
+      "bytes": 1701,
+      "mode": 420,
+      "sha256": "df7e887429406ebc756759903bb290a305f9cf48d40c015bcef97a814e05b362"
+    },
+    {
+      "path": "reference/console/commands/ViewClearCommand.js",
+      "bytes": 977,
+      "mode": 420,
+      "sha256": "024c9200f922ec7fc391e25a8153241fa24a375568d24d903d7ecb83140f26ff"
+    },
+    {
+      "path": "reference/console/commands/ViewWarmCommand.js",
+      "bytes": 1397,
+      "mode": 420,
+      "sha256": "85c783e16df6a1bb3ae08e33dc836cce8e24c7abb89c4fe4eff22aca5ae3670d"
+    },
+    {
+      "path": "reference/layouts/live/app.rnv",
+      "bytes": 16995,
+      "mode": 420,
+      "sha256": "6b84112169ddd608e94c95c00c870dc5d9e5cf3eb05ff58a1129242decdb1f1f"
+    },
+    {
+      "path": "reference/server/LivePageRenderer.js",
+      "bytes": 21283,
+      "mode": 420,
+      "sha256": "6d864b5050362a0d9fcea6398ebec7eb90902f16daa202211949529583e67d9c"
+    },
+    {
+      "path": "reference/server/LiveServiceProvider.js",
+      "bytes": 40844,
+      "mode": 420,
+      "sha256": "85d4b38ad9758733fe392731ad4ed039c4fd67a7754a192f3b3b51a0f68351a4"
+    },
+    {
+      "path": "reference/TASK-SPECIFICATION.md",
+      "bytes": 50519,
+      "mode": 420,
+      "sha256": "69c931a9945e6d5c02d00c91aea38cd5287708067697e29e67e3e62c4aa13850"
+    },
+    {
+      "path": "tests/support/fake-dom.js",
+      "bytes": 6132,
+      "mode": 420,
+      "sha256": "d13ec2dc535f37aa5b1915ffd35743a4765beb3a7bb1ef8c067ea016dbc41c7c"
+    },
+    {
+      "path": "tests/support/FakeApp.js",
+      "bytes": 1421,
+      "mode": 420,
+      "sha256": "5e75ea8e251a108c594995c8b787211614da4402d1e9861b216fc7e151269789"
+    },
+    {
+      "path": "tests/support/FakeRouter.js",
+      "bytes": 897,
+      "mode": 420,
+      "sha256": "a50225465d56b25b936181761134f266ef87c40315ddadbfaf80a704e0622ee5"
+    },
+    {
+      "path": "tests/support/FakeStorage.js",
+      "bytes": 371,
+      "mode": 420,
+      "sha256": "09c68c885505bfecb7c13ac371c2ea7f910bf725e849a40bfaaaf367289b3c8e"
+    },
+    {
+      "path": "tests/types/consumer.ts",
+      "bytes": 1636,
+      "mode": 420,
+      "sha256": "06886c7e04a9f1647b4911a03c864f46f255c7e62b2e4eebae40723e520a8576"
+    },
+    {
+      "path": "tools/browser/manual-harness.html",
+      "bytes": 859,
+      "mode": 420,
+      "sha256": "3bcffccafc76da1fca5ab9545b4fca8776e197bd3bde14f81d4608e6fd9a5eef"
+    },
+    {
+      "path": "tools/build-api-inventory.mjs",
+      "bytes": 2290,
+      "mode": 493,
+      "sha256": "513e5e9d1d8b1bb1aef1cf76653c632dc7531c3d6d9c95916063588d40b2e8af"
+    },
+    {
+      "path": "tools/build-command-inventory.mjs",
+      "bytes": 2695,
+      "mode": 493,
+      "sha256": "95f0f956f35d0b3e1a8134a9f53986283fda80bebff5452700e97e125dbcccf4"
+    },
+    {
+      "path": "tools/build-error-inventory.mjs",
+      "bytes": 3679,
+      "mode": 493,
+      "sha256": "05f616d10cc3bbe5b7c0f2435adfd0ee9cb5f295b96d99bc7dd78b737c209662"
+    },
+    {
+      "path": "tools/build-event-inventory.mjs",
+      "bytes": 4218,
+      "mode": 493,
+      "sha256": "84750305d23c28f86c1f3c2f12583e28818b5176284b38f2f371a0e2845592d3"
+    },
+    {
+      "path": "tools/build-manifest.mjs",
+      "bytes": 1583,
+      "mode": 420,
+      "sha256": "92f786314de32e8b2f319388e5f4f6d1b523b629fafef41a5c068e76eeb99e9e"
+    },
+    {
+      "path": "tools/build-validation-summary.mjs",
+      "bytes": 4160,
+      "mode": 493,
+      "sha256": "3ad9873ccef3782b98cc532e96219ad0cf43a742b75f2778ffc80cfa3b288ab1"
+    },
+    {
+      "path": "tools/check-active-imports.mjs",
+      "bytes": 1367,
+      "mode": 493,
+      "sha256": "5225f249d9670217bce286b6352e3748614641f0007edd67974303a4fdd72c50"
+    },
+    {
+      "path": "tools/check-api-reference.mjs",
+      "bytes": 1159,
+      "mode": 493,
+      "sha256": "4250a1a8b420ca893811738ee96c0c0c60a16925980a8b0ffd87cf8b1ecf783c"
+    },
+    {
+      "path": "tools/check-benchmark-evidence.mjs",
+      "bytes": 1912,
+      "mode": 493,
+      "sha256": "827c925592314fe61c94094e03cf1e44689410f3c86af4e8cb9212fcbb32ed3a"
+    },
+    {
+      "path": "tools/check-command-reference.mjs",
+      "bytes": 975,
+      "mode": 493,
+      "sha256": "928b1788e2584b076e80d5e55710be0cb84bdcca7087f7680c4df0c49e63e587"
+    },
+    {
+      "path": "tools/check-documentation.mjs",
+      "bytes": 3456,
+      "mode": 420,
+      "sha256": "ab6577c9d9fe78708ed4898e378780e9989c76732002a38eaf791b36fb41da90"
+    },
+    {
+      "path": "tools/check-error-reference.mjs",
+      "bytes": 727,
+      "mode": 493,
+      "sha256": "2579ee6a58aa646f6777009cea751a8cf06c90d3c1d3cbc3f6ef161f27072b9c"
+    },
+    {
+      "path": "tools/check-event-reference.mjs",
+      "bytes": 726,
+      "mode": 493,
+      "sha256": "ec79e9497386b3082d5073ace4392a87d64ab5e30da98895e5eee7002a81623e"
+    },
+    {
+      "path": "tools/check-importmap.mjs",
+      "bytes": 827,
+      "mode": 420,
+      "sha256": "dc851d64f97d78d86c85fd226ce6b73b10cf17c7075a5764b9d4f483f19ecefc"
+    },
+    {
+      "path": "tools/check-relative-imports.mjs",
+      "bytes": 2372,
+      "mode": 493,
+      "sha256": "8a8ca4c2f500c221de15e574c7efc65b6be29c369b418a26508b4bef4f78a0b4"
+    },
+    {
+      "path": "tools/check-source.mjs",
+      "bytes": 1602,
+      "mode": 420,
+      "sha256": "6e88372945db60a8cbe46c05414304d467c7a5ce613f67649240029135d1701b"
+    },
+    {
+      "path": "tools/check-types.mjs",
+      "bytes": 1266,
+      "mode": 493,
+      "sha256": "89599f6807c73cde43d1dcdb012cf645dfedbc78024c6e0d692fd09e7a343ebf"
+    },
+    {
+      "path": "tools/record-validation.mjs",
+      "bytes": 3970,
+      "mode": 493,
+      "sha256": "6fbb4b0da28523dfdc85406fcb59becdcd4ffa91645eea130b750a76ec539da7"
+    },
+    {
+      "path": "tools/render-benchmark-report.mjs",
+      "bytes": 6581,
+      "mode": 493,
+      "sha256": "f5a6c3963827c6fb845b6c6f8a66bedb8d2f649ae44d1c6ec3a81997fb556a20"
+    },
+    {
+      "path": "tools/render-validation-evidence.mjs",
+      "bytes": 6560,
+      "mode": 493,
+      "sha256": "35e75d922f4801f83e88454749b584a0cf657acacd0064ae4674e07305426193"
+    },
+    {
+      "path": "tools/run-tests.mjs",
+      "bytes": 951,
+      "mode": 420,
+      "sha256": "5dc26b6ab7dc3229986275864cec12e085e9ccef526975e813491d851066edeb"
+    },
+    {
+      "path": "tools/verify-asset-publication.mjs",
+      "bytes": 2082,
+      "mode": 420,
+      "sha256": "71826dc9759a24aa5eb2751cc7b0bc01fa58ef9e39b8a3ea3055c7de6bc01f8f"
+    },
+    {
+      "path": "tools/verify-manifest.mjs",
+      "bytes": 1060,
+      "mode": 420,
+      "sha256": "c6557ba4635797ba370fd21810ac6888f328b98e73b76d15e7bfd5eb3445e9a2"
+    },
+    {
+      "path": "tools/verify.mjs",
+      "bytes": 1764,
+      "mode": 420,
+      "sha256": "098383fd0d1799f00a1c672d81099c4e14396c2f1d2026f90166aa456b207bd3"
+    },
+    {
+      "path": "tsconfig.types.json",
+      "bytes": 566,
+      "mode": 420,
+      "sha256": "819e279dd08d20fee39d1030dba14eb66319d4af9e4623aaff531a1d5979a5fb"
+    },
+    {
+      "path": "validation/active-imports.json",
+      "bytes": 1339,
+      "mode": 420,
+      "sha256": "9ebee79cf524ed4c857c1e757d48f4c1ef4d080cc39c3796320ac177f6d775af"
+    },
+    {
+      "path": "validation/api-inventory-build.json",
+      "bytes": 246,
+      "mode": 420,
+      "sha256": "ffc3f8a5ad58d22c99e8e69dab9bc88ed24cc3515609a33417639803b8208d19"
+    },
+    {
+      "path": "validation/api-inventory.json",
+      "bytes": 3759,
+      "mode": 420,
+      "sha256": "c23fe190ed5f68d92e7413956c97c6ad1a6a37b922020146d0ee5267b53bc9d8"
+    },
+    {
+      "path": "validation/api-reference.json",
+      "bytes": 201,
+      "mode": 420,
+      "sha256": "78d0184eb701e893caf4bba8f9a8915b7625f8d3aa483cef43e75d92dd75c14f"
+    },
+    {
+      "path": "validation/asset-publication.json",
+      "bytes": 66,
+      "mode": 420,
+      "sha256": "f2bbeec934b0dca06cb1d601b3e1a08536e86cb6b3691da1193949f2f75e461f"
+    },
+    {
+      "path": "validation/benchmark-evidence.json",
+      "bytes": 73,
+      "mode": 420,
+      "sha256": "0e089b6e40b533388f082e45f6a74186afeb15cb2136988e9c9af37bc768784d"
+    },
+    {
+      "path": "validation/benchmarks.json",
+      "bytes": 11655,
+      "mode": 420,
+      "sha256": "438d5b83c41706e9ba2bb94757e433eb0f652f31096ba9fb28548500479507c2"
+    },
+    {
+      "path": "validation/command-inventory-build.json",
+      "bytes": 84,
+      "mode": 420,
+      "sha256": "c424c26778474e80803317c85ccb38dd259ac234b47a2b15705320146aeccd3d"
+    },
+    {
+      "path": "validation/command-inventory.json",
+      "bytes": 9090,
+      "mode": 420,
+      "sha256": "329c26a62d1653f4b173e7dabe0af9b379843432f2fa6e62e97d836473c1da83"
+    },
+    {
+      "path": "validation/command-reference.json",
+      "bytes": 35,
+      "mode": 420,
+      "sha256": "e2ae5c9d5b5e4568bff6e78bbee1d37a0fce9e00b2910fadaba5e2a63d4a100c"
+    },
+    {
+      "path": "validation/documentation.json",
+      "bytes": 67,
+      "mode": 420,
+      "sha256": "c4b3a632bd4860d4f2de227c3fb6ae3ed6e087a177cb400993a000d0a69d6694"
+    },
+    {
+      "path": "validation/error-inventory-build.json",
+      "bytes": 80,
+      "mode": 420,
+      "sha256": "3f8197e764675cc0983686b36cc963126fb18e4bb521d5bfdeaee9497ea45951"
+    },
+    {
+      "path": "validation/error-inventory.json",
+      "bytes": 31908,
+      "mode": 420,
+      "sha256": "ac879851e6dc0b4838739f0af945e86c11e043dea12e63fd8855f3bb28c8269c"
+    },
+    {
+      "path": "validation/error-reference.json",
+      "bytes": 33,
+      "mode": 420,
+      "sha256": "2be90cc8d4e87ea220140e2dfc2502b570d9cd64120d3055c58eeed9e5a4cc50"
+    },
+    {
+      "path": "validation/event-inventory-build.json",
+      "bytes": 105,
+      "mode": 420,
+      "sha256": "561f2b02c022323e2b77123bb72a9bd2239635e7e131a4a89d2522088da54d58"
+    },
+    {
+      "path": "validation/event-inventory.json",
+      "bytes": 23277,
+      "mode": 420,
+      "sha256": "40d1d443b44dcf8bdc72cf81f580c9eda6a4b08e0185303db514e0176c4cf420"
+    },
+    {
+      "path": "validation/event-reference.json",
+      "bytes": 52,
+      "mode": 420,
+      "sha256": "87da88430b36ee3f883ba0be7fa0122e9c8a6be80dc6a8b333c7e46970e6ac50"
+    },
+    {
+      "path": "validation/import-map.json",
+      "bytes": 52,
+      "mode": 420,
+      "sha256": "6849c0114122dbf0b613a50c90f87ad2ff9f144878a69dfa7cb2b177c1e3e18e"
+    },
+    {
+      "path": "validation/relative-imports.json",
+      "bytes": 121,
+      "mode": 420,
+      "sha256": "8f285fc7267f00d5bf3056ab81a663e7fa21a2501d0f7b172310045c5baee977"
+    },
+    {
+      "path": "validation/summary.json",
+      "bytes": 16097,
+      "mode": 420,
+      "sha256": "07bbd7c50f1be110b98c3f9da507cfbf46f4366f55ff5786d4192a75b5a97e20"
+    },
+    {
+      "path": "validation/syntax.json",
+      "bytes": 33,
+      "mode": 420,
+      "sha256": "272a956a9de192b3681e666b0957247edd5468a48074403bd2940463585c6ad8"
+    },
+    {
+      "path": "validation/tests.tap",
+      "bytes": 8629,
+      "mode": 420,
+      "sha256": "6c04fd1848fdc960908326a6730621ac4ab3add5da1e3010ffd7b0511c383516"
+    },
+    {
+      "path": "validation/types.json",
+      "bytes": 73,
+      "mode": 420,
+      "sha256": "bf1fcdca439ed1c4148730a9f16e218e0dbdf8d23312ed9be89ad206a9995da9"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/batching/LiveRequestBundler.js",
+      "bytes": 6861,
+      "mode": 420,
+      "sha256": "e3fbec20faa514d8e838b91c5a5baf6e277ba02f6573db6108b5299a4e149a33"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/browser/index.js",
+      "bytes": 1748,
+      "mode": 420,
+      "sha256": "99c4f654df635c98a6320678fd3f0afd9a2d04bb40ec8d62f8979c464be7c04e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/browser/LiveBrowserControlPlane.js",
+      "bytes": 14321,
+      "mode": 420,
+      "sha256": "c50757115cff2de680d1959cdefce09fdf0163cab4c42c12a89edba4f3213e4c"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/commands/builtins.js",
+      "bytes": 4962,
+      "mode": 420,
+      "sha256": "23a07f10ad178d8f05646d3cba7c2fc7440aa9d5971c9442f7fef4863209f1e2"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/commands/LiveCommandExecutor.js",
+      "bytes": 4815,
+      "mode": 420,
+      "sha256": "857f110cd4a6be0556b28b1dcf2266ddc296d513236cefcd412685a241262922"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/commands/LiveCommandRegistry.js",
+      "bytes": 1788,
+      "mode": 420,
+      "sha256": "e8232067bfde65679680ecdd7ca18fafa57fd5d7a369dc8709157bf246cb4958"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/components/PairedCounterClient.js",
+      "bytes": 3265,
+      "mode": 420,
+      "sha256": "2a07056d64dc15cf1180b51193945ad9674e2acc23f5a141250d42b93030ff46"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/delivery/LiveOperationJournal.js",
+      "bytes": 6335,
+      "mode": 420,
+      "sha256": "b3f7192e9c76095b9831eeb0b450df78f63d15038437a8caa2887e39f452349e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/diagnostics/LiveBrowserDiagnostics.js",
+      "bytes": 2800,
+      "mode": 420,
+      "sha256": "ed4e66261410fa84fc8653b086eb20ec7c64cfab547bb5f32a93296d6732f8fe"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/forms/LiveFormController.js",
+      "bytes": 7592,
+      "mode": 420,
+      "sha256": "aa2785ef144b62b39311e006019c6e8353f98b766f1f26b661b7894a3c489fbd"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/offline/LiveOfflineCoordinator.js",
+      "bytes": 7905,
+      "mode": 420,
+      "sha256": "461c2fc3156fab18338ff0f43d353a19e224b7ca071f2b607092e99c2200c1cb"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/optimistic/LiveOptimisticManager.js",
+      "bytes": 4831,
+      "mode": 420,
+      "sha256": "4108fa144304812b9b353eacda01596f2bdd60aa2700038d12715fb217adda32"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/ownership/LiveComponentGraph.js",
+      "bytes": 5526,
+      "mode": 420,
+      "sha256": "fd417d7ddf6cdbe4d6d5e7100884e5d8112d22cb1c53febb32acd102466b188a"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/ownership/LiveOwnershipRegistry.js",
+      "bytes": 4959,
+      "mode": 420,
+      "sha256": "6cce435fcc57b76adc06124288aaf2626f13ba8b7c4970246082c1168cd42ef3"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/patches/LiveMorphAdapter.js",
+      "bytes": 4991,
+      "mode": 420,
+      "sha256": "592dfd4d71f57145eb43ea0bbc4e2f9d3ad75d943cd2f49df070fc2119bb6b1e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/patches/LivePatchPipeline.js",
+      "bytes": 5238,
+      "mode": 420,
+      "sha256": "c16555cc4246a818cd74c85940654ee4aa6c19f96d1b8bfa42d41604a37ccdf3"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/protocol/LiveProtocolClient.js",
+      "bytes": 3239,
+      "mode": 420,
+      "sha256": "693c284eecd5a14bc17a67983f775bd4f0e17490e2ebda8d6e4e5a3f889513fc"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/reactive/LiveReactiveAdapter.js",
+      "bytes": 4641,
+      "mode": 420,
+      "sha256": "0ee2384ddcf20cf964ba993db2a03741669bb0130f06bf897a99ba1d25b35d21"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/runtime/LiveCapabilityRegistry.js",
+      "bytes": 3779,
+      "mode": 420,
+      "sha256": "dfaf0b23e6a5c2aed1ce6c436a3b5c5f9cc7045e85a1b6353832010a35dc309d"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/runtime/LiveComponentScope.js",
+      "bytes": 2756,
+      "mode": 420,
+      "sha256": "eab2abcdc7bc96d29f134efab9be9b6ae47408cc4bf6017f63a68f8149783b10"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/runtime/LiveLifecycleBus.js",
+      "bytes": 3210,
+      "mode": 420,
+      "sha256": "d3af6c90a0d4cdb260a1902a34ca1963eaeec77a2e7f71409900cb6ade01b47c"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/shared/safe.js",
+      "bytes": 8524,
+      "mode": 420,
+      "sha256": "ef64528f56c936d761f569c1d7208694e9d8e42b2b98deb11be465b832f1c027"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/state/LiveDomState.js",
+      "bytes": 7122,
+      "mode": 420,
+      "sha256": "8930210d4440d0cb6b22f6e7c396c9cc3237afc8fa5390d2575934a8317154df"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/streams/LiveStreamController.js",
+      "bytes": 6473,
+      "mode": 420,
+      "sha256": "eed78d757f9e053ff53ffffdc48929c7e995f551eb5d223dd30261aaddfa4664"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/tabs/LiveTabCoordinator.js",
+      "bytes": 4937,
+      "mode": 420,
+      "sha256": "1af50f06bd2ae6ec5c2d1db19fe73035cdaf91d8c50f993a318a25b726e4a6af"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/transitions/LiveTransitionCoordinator.js",
+      "bytes": 3015,
+      "mode": 420,
+      "sha256": "f435f588c40795a3b2391c9bdb130105e41be90f5367dc6423dc161dc8171d6f"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/transport/LiveClientTransport.js",
+      "bytes": 15754,
+      "mode": 420,
+      "sha256": "23aa1ac7c2a0812fc7499e6e96bb26ef71f91d4cbed133b94379729493f9907c"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/ui/LiveLoadingState.js",
+      "bytes": 2686,
+      "mode": 420,
+      "sha256": "6af82954f2d2e8c13bec9f7d6e43c8128eef10741b99891b7932b10427f8ebba"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js",
+      "bytes": 12900,
+      "mode": 420,
+      "sha256": "c9fa8e6e020d03339df98921d9db6012b2092579781a1383dd80346aa593b0ec"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/rawnode-ws/client/index.js",
+      "bytes": 239,
+      "mode": 420,
+      "sha256": "1a2ee100d2677a93560892a270e58449471176eebe70a2fa9888464d12c199c6"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/rawnode-ws/client/RawSocketClient.js",
+      "bytes": 44669,
+      "mode": 420,
+      "sha256": "1f93beffab1852283d3f1ec32d086033fb339d45f9b09cf3ba647788f1c0939b"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/rawnode-ws/client/routing/ClientWsControllerDispatcher.js",
+      "bytes": 9893,
+      "mode": 420,
+      "sha256": "7579c680df4f239466058601376df421ee195dfe3ca0c1949b137abdd3c9a27a"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/rawnode-ws/client/routing/ClientWsManifest.js",
+      "bytes": 6613,
+      "mode": 420,
+      "sha256": "2a2ca5c554e302106092c8c2ba089a92b8d55ea16b66eb5c8bf50486cce52ac9"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/rawnode-ws/client/routing/ClientWsMiddlewarePipeline.js",
+      "bytes": 5934,
+      "mode": 420,
+      "sha256": "4bedf881ba5aaae6a152a738c9640093546ebf2b80b0cf087a6e38c45e0774c7"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/rawnode-ws/client/routing/ClientWsRequest.js",
+      "bytes": 2234,
+      "mode": 420,
+      "sha256": "576265472de128533d55c04b07eeb3983366d15535a8912b8af834b3dda7faa6"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/rawnode-ws/client/routing/ClientWsResponse.js",
+      "bytes": 2867,
+      "mode": 420,
+      "sha256": "f2693a27910d108ce3c3c6198e42cb3c6c6d1a37bb10ee0eb261a86fbd23bfff"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/rawnode-ws/client/routing/ClientWsRoute.js",
+      "bytes": 9757,
+      "mode": 420,
+      "sha256": "88efc966721be1ee84a4848b6925562d3272bada8f80235d17656f3e4c847112"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/rawnode-ws/client/routing/ClientWsRouteCollection.js",
+      "bytes": 3230,
+      "mode": 420,
+      "sha256": "641c57c4a0436b8f6e7b0a957653652bc948086927e5c3bb6874bd5b289f6272"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/rawnode-ws/client/routing/ClientWsRouteOperator.js",
+      "bytes": 7313,
+      "mode": 420,
+      "sha256": "ea2927aa43319a21f4a99b64deea9f85918f112724c8703894c6aa0ca4b10a3d"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/rawnode-ws/client/routing/ClientWsRoutePattern.js",
+      "bytes": 6324,
+      "mode": 420,
+      "sha256": "95e2320e731dcdee9d28a47c5cc0e6ff063f44f005a78f93dc76b112c594541f"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/rawnode-ws/client/routing/ClientWsRouter.js",
+      "bytes": 18846,
+      "mode": 420,
+      "sha256": "cb8e7b0a11683c054f1cb81a00d95594d53ee6e6535ebffe4763490ce5151a7b"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/rawnode-ws/client/routing/defineClientWsRoutes.js",
+      "bytes": 512,
+      "mode": 420,
+      "sha256": "dbd4574eda21929feee4475911bb9192b985b5fc2af9d504d5af253a1f3b17d9"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/rawnode-ws/client/routing/errors/ClientWsRouteError.js",
+      "bytes": 2633,
+      "mode": 420,
+      "sha256": "d67a1ffe33f1c46412e593e378b2619bda9ff5f8b865ee0ffdc4dd04af536062"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/rawnode-ws/client/routing/index.js",
+      "bytes": 1188,
+      "mode": 420,
+      "sha256": "c424a5fed7bc52fa47622240e1bcc4d515e28f3f99bcde6981d5232ae20e8f1b"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/rawnode-ws/client/routing/safe.js",
+      "bytes": 6995,
+      "mode": 420,
+      "sha256": "8e81e23494bf028cb12a91a8dc59c60ec238a7715e15f81c383a99469a45f4a6"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/assets/AssetDescriptor.js",
+      "bytes": 3767,
+      "mode": 420,
+      "sha256": "bd776e0272379ea03873e785f4768bf22cea24a78037964c65f3ce580b42b93a"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/assets/AssetGraph.js",
+      "bytes": 846,
+      "mode": 420,
+      "sha256": "1e97e8201f4a76f206424104a03cce3c5e8ba605cea95234d6edd48e334a3dc5"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/assets/AssetLoaders.js",
+      "bytes": 6258,
+      "mode": 420,
+      "sha256": "25cd28c4d9a85e8d0d8b07b9936d7fa38b953ea42842f595e2b07483241a5e9a"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/assets/AssetManager.js",
+      "bytes": 9310,
+      "mode": 420,
+      "sha256": "e51b3dcd92f7b98e83cb55733c61766552e4e5d34259d8da9081e3a1376b9c02"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/assets/AssetManifest.js",
+      "bytes": 2304,
+      "mode": 420,
+      "sha256": "1e22507c928214c139b1ff13ab544268203c185ad32256c497ed34de8ef84909"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/assets/AssetRegistry.js",
+      "bytes": 83,
+      "mode": 420,
+      "sha256": "d71016e1825163e77ccae4c35e87e89b327a799d585645981a6f61f42f48ed2d"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/assets/AssetSecurityPolicy.js",
+      "bytes": 117,
+      "mode": 420,
+      "sha256": "acc20315e1ac1c4ea3ec96652d7d2dc4b06424e9390c84fd802109aa75abf8b5"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/assets/AssetTransaction.js",
+      "bytes": 68,
+      "mode": 420,
+      "sha256": "d7107352da7f0295d9ffc77cf6531198b4fe9816a67b0d3ed3d3e493f426a25e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/assets/FontManager.js",
+      "bytes": 205,
+      "mode": 420,
+      "sha256": "591004e1bf9ec97169c0bc1c0abadbc6e6a1708084b6223fb53880692be969cb"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/assets/HeadManager.js",
+      "bytes": 3854,
+      "mode": 420,
+      "sha256": "c24513ba66ff9644f511c09c4807f6fed19d2fcae9a29ae36bd09d5e9a3310ce"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/assets/ImageManager.js",
+      "bytes": 207,
+      "mode": 420,
+      "sha256": "9ffb1a7178fad7e70a8a0ff45d599b21ff8913ddb400e09c57f930f59850a889"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/assets/index.js",
+      "bytes": 484,
+      "mode": 420,
+      "sha256": "2f28df0ad7ad19b82dff49db169722bd107b8c4c1b9444be68729a4f09fe9ce6"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/assets/PreloadManager.js",
+      "bytes": 230,
+      "mode": 420,
+      "sha256": "c0d97fcca21f0bceeff47dfb6983e91ad6c37910bab69abb4c00e2efc0c4b601"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/assets/ScriptManager.js",
+      "bytes": 277,
+      "mode": 420,
+      "sha256": "f1d509979d5fcdbc10a92b2664eeda27bc0c3fa2e227de347b9998531f289ea6"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/assets/StyleManager.js",
+      "bytes": 261,
+      "mode": 420,
+      "sha256": "4ed11ffe906f0c53e48cf424d8c1ae7cf46b08e6d51f6e748d7c54bc36933099"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/browser.js",
+      "bytes": 123,
+      "mode": 420,
+      "sha256": "e284a6020c7097272385035dc9e8acf4c6ca13c7bf8ba89dddbd6da533fdc949"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/compat/index.js",
+      "bytes": 91,
+      "mode": 420,
+      "sha256": "5ebf2e19fc92c137797a9f7c1fff3fd50007ffc68dc6188854b6e047d4511a6c"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/compat/v1/index.js",
+      "bytes": 304,
+      "mode": 420,
+      "sha256": "cd0b101ec86ac18912bb82270dc0b2245f4a3524090470a1e66b89f87d9a1697"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/compat/v1/installLegacyGlobals.js",
+      "bytes": 840,
+      "mode": 420,
+      "sha256": "9a870c3e629844e0cbeff862882f2b9414251b2d984715e72b3a42347bdc5772"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/compiler/Compiler.js",
+      "bytes": 51207,
+      "mode": 420,
+      "sha256": "44462560504ae3b1ea5895500e700ee40d25b77717883305a9bd24d39c8e2c40"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/client/boot.js",
+      "bytes": 2021,
+      "mode": 420,
+      "sha256": "4aee831fc447f49731b8020f5086c925859decf24435fa8b78fbf41d9b6f7f18"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/client/defineComponent.js",
+      "bytes": 4486,
+      "mode": 420,
+      "sha256": "518dde9171ca47dcbf9f4eaa5f698b46cfc8f6b0fcf02b3bc4255bbfe8dc4d32"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/client/index.js",
+      "bytes": 339,
+      "mode": 420,
+      "sha256": "3072518b84abcd0ce609b604d39d678db5e529d81f1c023debaa67d91c48c786"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/client/ReactiveComponent.js",
+      "bytes": 37570,
+      "mode": 420,
+      "sha256": "ab21890d2d874fc8fc8e399feada9975c8827484b00fa427071c0681e104f8ef"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/client/ReactiveComponentError.js",
+      "bytes": 1837,
+      "mode": 420,
+      "sha256": "d9af50d5b38e3ebc2a4e40323a4be0e55931fc7b98bdc73e9461f467762567f9"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/client/ReactiveComponentMetrics.js",
+      "bytes": 2806,
+      "mode": 420,
+      "sha256": "32d8b7def93234b9a1873f2879f52260cca5d152060458ce408128da303a73a6"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/client/ReactiveComponentRegistry.js",
+      "bytes": 27437,
+      "mode": 420,
+      "sha256": "e8be73c70d47bc99a738f3ba4bfcfe259e18b69cdc38d0ff6c00209b402436e9"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/client/ReactiveComponentRenderer.js",
+      "bytes": 10966,
+      "mode": 420,
+      "sha256": "214d2dcdd8b201c6ba7e7c7ac2c2095e2fbb0f512f02bfa939397b6ca9785fa6"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/client/security.js",
+      "bytes": 11730,
+      "mode": 420,
+      "sha256": "406261524c09c1db96290e5d7baf500bea8451b66323a661235248b95dea3cf2"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/component.js",
+      "bytes": 15008,
+      "mode": 420,
+      "sha256": "8320b3b956d5372a349a3364acd0edffa1664c0645bdf844bee8f4eff1ea1718"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/createComponent.js",
+      "bytes": 44290,
+      "mode": 420,
+      "sha256": "c5110d9190f5bf7913e3e2e48faee30692b34c1ed47e7900239c346fc09bd836"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/index.js",
+      "bytes": 5745,
+      "mode": 420,
+      "sha256": "521f20446436d24891a118fa7d7a4906855aa7ee0452fa406ab37c024310483e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/mount.js",
+      "bytes": 13100,
+      "mode": 420,
+      "sha256": "cc42d76aadbab01cf703b73732c314f439211625b557520e5727f8e5a6417235"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/plugins.js",
+      "bytes": 29030,
+      "mode": 420,
+      "sha256": "7a1bcce18d421de914a350e15010a15ddf3c48e281d5fa2743448eff199fa46d"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/ssr.js",
+      "bytes": 30349,
+      "mode": 420,
+      "sha256": "351a4ce8dfc69e85fef46c5b8a60756acc5592b88d4812c1a47e0de72f8bda40"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/styleScope.js",
+      "bytes": 27473,
+      "mode": 420,
+      "sha256": "a090085aa6724f4d2023ebc56e379bae8fef964e3103fae9711177682c3b5a81"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/component/webComponent.js",
+      "bytes": 52214,
+      "mode": 420,
+      "sha256": "362e0607545bac65a73595b22039fafafa0e1c30d144c2693a27e9873bfeed33"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/components/ComponentBuilder.js",
+      "bytes": 1729,
+      "mode": 420,
+      "sha256": "ce61a358215b818ff11ac29b59509af2692dbdf11056878d1e43800cb26bc106"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/components/ComponentDefinition.js",
+      "bytes": 1696,
+      "mode": 420,
+      "sha256": "a12442e9fe9410c530845654aca3dd508550027195a8fa05ed6e3e963ffa3dae"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/components/ComponentInstance.js",
+      "bytes": 6895,
+      "mode": 420,
+      "sha256": "f0b58d4dc919d467c28c14277aa7e8ef0b8c7c9bf7cd711e42b38fe64170e064"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/components/ComponentRegistry.js",
+      "bytes": 948,
+      "mode": 420,
+      "sha256": "3fac6efd77913ef16e91d07707a494fd9725aacd6c1435fa313402edbb002219"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/components/defineComponent.js",
+      "bytes": 107,
+      "mode": 420,
+      "sha256": "1c1b78704129494a2bf9ddf252b1b774af27dc84460809fb26e96b488f1ec0d9"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/components/ErrorBoundary.js",
+      "bytes": 419,
+      "mode": 420,
+      "sha256": "4b07a640e077b3f92cbcb50d5a57dc45cc4378a0604f16be383fe35e5b63c40e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/components/index.js",
+      "bytes": 900,
+      "mode": 420,
+      "sha256": "4956a318a1f8bfb20dc1a8d93f645f7e81e30b578f0cf008f726ce5ff9b1ea10"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/components/KeepAlive.js",
+      "bytes": 805,
+      "mode": 420,
+      "sha256": "d50d0a8c6b35b927c81b01080e7c1bb3ad21784ffc064830cefb091c079db136"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/components/Portal.js",
+      "bytes": 528,
+      "mode": 420,
+      "sha256": "f503f859f96a856eb40398e6c044f4f429e68183c0c26a72c4b700c424e2382c"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/components/SuspenseBoundary.js",
+      "bytes": 748,
+      "mode": 420,
+      "sha256": "6c80b74a68b957d282d0b1d976d52c9232346a0f05ba71c168c979a15a455eb1"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/core/Controller.js",
+      "bytes": 29627,
+      "mode": 420,
+      "sha256": "806d02804fb3bcaa2b7f3d1a4ce19ef6186fd14e2acf8d7cc2a3f6f2cfbd251f"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/core/devDashboard.js",
+      "bytes": 7740,
+      "mode": 420,
+      "sha256": "8be66e68f7ffdf382875b49739e8eacbdc0bf64133a506c956dd3620c5a545fa"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/core/DevTools.js",
+      "bytes": 8120,
+      "mode": 420,
+      "sha256": "663b1d7227f7f43b764d194208156b1ed6c2aec4a14f8ce364a5999aa560533d"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/core/Engine.js",
+      "bytes": 41356,
+      "mode": 420,
+      "sha256": "607c03dbad8d536d375de6f5e7dd4639d05f7b698865fb2cbacdf1a5056052b0"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/core/index.js",
+      "bytes": 436,
+      "mode": 420,
+      "sha256": "6d8caa42af850f7ca11dd058c87fb427cfd9cf0102d210d21b3211855ebe86ec"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/core/Model.js",
+      "bytes": 42432,
+      "mode": 420,
+      "sha256": "90f34038764ff3fc8085ab96d39b69053e4b7913f300aa1a87203ad2f961b79a"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/core/mvc.js",
+      "bytes": 380,
+      "mode": 420,
+      "sha256": "fd5dfb00b7b999e02dbcd6df3129fd4715d1a426ee121b3472a44d16be5b46b6"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/core/MvcSupport.js",
+      "bytes": 18508,
+      "mode": 420,
+      "sha256": "31d0d5955b640004fac1bcce85f41577315450f018ffd39c12214f983abd861f"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/core/RadixRouter.js",
+      "bytes": 24425,
+      "mode": 420,
+      "sha256": "c4f9781b422250ea777b592d04039c4e27de1f0f8cfafe2def4892780b788f2f"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/core/Route.js",
+      "bytes": 9461,
+      "mode": 420,
+      "sha256": "e407b599eda414ca2fa434506b189f8fe5a952f0680027d02020b3a9589e6764"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/core/Router.js",
+      "bytes": 58781,
+      "mode": 420,
+      "sha256": "b78780032fd59007460cbef9472ed1ce0d757924ad642531da59efeddcef45be"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/core/Store.js",
+      "bytes": 40048,
+      "mode": 420,
+      "sha256": "51265928e8651160e981b6f9f3439ae7e3e15ee84d81f51aa61ed0a0d6fe5c57"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/core/StyleScoper.js",
+      "bytes": 2593,
+      "mode": 420,
+      "sha256": "7d9b68f5a960319157553bcffbfaaf47142ed8303d6586cb6bb89c3fddde9df3"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/core/VanillaBlade.js",
+      "bytes": 5981,
+      "mode": 420,
+      "sha256": "d645b9d8e13ea12c38ddca4f32b36f4971e4ff2a1067f0968098c6de7f0c02b6"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/core/View.js",
+      "bytes": 44472,
+      "mode": 420,
+      "sha256": "d26e82763b49602e04d7b99a4a46fda4a4d4ea764fbceebdc06fa7b1438d043e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/core/ViewLoader.js",
+      "bytes": 8434,
+      "mode": 420,
+      "sha256": "2b9d87cf04f37064d7846dd23ae4ac743f89b510682f7377452641435170833a"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/data/CrossTabBus.js",
+      "bytes": 1449,
+      "mode": 420,
+      "sha256": "cfc7b4fe23ee17fc1028a4750891854000a492f3f249a9b5548013d28587e0f5"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/data/HttpClient.js",
+      "bytes": 8013,
+      "mode": 420,
+      "sha256": "6b9e18e610bdfe630532b14a4824c02e3d873e67f288d418dfc798a56b46ef7f"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/data/index.js",
+      "bytes": 306,
+      "mode": 420,
+      "sha256": "48fef4dd83bfd0e481f57ccfabeb94bbcfa353054fd20ef43bdcae853edcb0ee"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/data/InterceptorManager.js",
+      "bytes": 816,
+      "mode": 420,
+      "sha256": "a1b13f13a37c9b7aaa08585d12e11a5f5f98dd40521a46fe41cf38c7a7ccd9b8"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/data/OfflineQueue.js",
+      "bytes": 2198,
+      "mode": 420,
+      "sha256": "41ad1f1f561854993c9be8627639fcac6739ef49c8efcbcfc637196319e061d5"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/data/OptimisticMutation.js",
+      "bytes": 715,
+      "mode": 420,
+      "sha256": "15dc0e4be124e8d1f1afdbbbb14f05f78c8f1be4bcf6f68d8e520e3074c5349a"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/data/PersistenceManager.js",
+      "bytes": 2030,
+      "mode": 420,
+      "sha256": "d26676617817e19be4f6261aed94aebb4fc38d8503003f540dfd9b038be0154b"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/data/Resource.js",
+      "bytes": 4238,
+      "mode": 420,
+      "sha256": "b6ed3c2cfb1d7c8a00d7b93b3573da7a6c137e5dfae1b1f2bc8be1af4fe29772"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/data/ResourceCache.js",
+      "bytes": 2109,
+      "mode": 420,
+      "sha256": "126d8ab80ee4839422f8e7a5592ca6a2d1679711bc14de7cf2f186a6163e7402"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/diagnostics/AssetDoctor.js",
+      "bytes": 420,
+      "mode": 420,
+      "sha256": "a5a647d544047aa12531f42ac0c92e52cc7851c86312b7af4e02bc51eabe2355"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/diagnostics/index.js",
+      "bytes": 125,
+      "mode": 420,
+      "sha256": "b0bf3cd0938e19e07345244465c7a10b1a808a500b64bcbedad67a9ca3bc9f0e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/diagnostics/ReactiveDoctor.js",
+      "bytes": 1896,
+      "mode": 420,
+      "sha256": "5356eef76be1ed209e5923d6802fb7004c0ac2ca87ab86b16be38d855a9f155e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/diagnostics/SourceGraphDoctor.js",
+      "bytes": 603,
+      "mode": 420,
+      "sha256": "1d3646ca086c4445a00dd87028ff5994f1cb8722a6e811c21f3fc589d4dd017a"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/directives/compile-all.js",
+      "bytes": 8440,
+      "mode": 420,
+      "sha256": "4f6a00956e2397fcda74af6ac10059bec951fb61910e54fb44f93134242ebe70"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/directives/directives-animate.js",
+      "bytes": 1938,
+      "mode": 420,
+      "sha256": "a9fcc913afdf6c349eaef6ef94e7dd4b427a746de6b16183efbe4024b80e65ab"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/directives/directives-extra.js",
+      "bytes": 16248,
+      "mode": 420,
+      "sha256": "d19b253cde50c6d7e212b605bc06fa033bb9296c7902c5d94f77bb8f8c848ff7"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/directives/directives-on-bind.js",
+      "bytes": 20066,
+      "mode": 420,
+      "sha256": "c0b83a2ef32de00ef2e8b47a86853a4feb5d3de8e8f84161b8ad77f2bb229228"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/directives/directives.js",
+      "bytes": 35868,
+      "mode": 420,
+      "sha256": "a26fba54a832de897e255b9f870a2ae99a62a08eb167b22f31174d965beb5d17"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/dist/rawnode.js",
+      "bytes": 44496,
+      "mode": 420,
+      "sha256": "0f7ab19b134533979e535777d17749f24d900c54862777cbc6bcda7587212436"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/hydration/EventReplayBuffer.js",
+      "bytes": 2604,
+      "mode": 420,
+      "sha256": "4ce2bef1b52ec7d62184bba61e36f31d54b221b98440ac4273da11ac7089c303"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/hydration/HydrationManifest.js",
+      "bytes": 1198,
+      "mode": 420,
+      "sha256": "4f1196e2f80f4de28db8473f3623cd087b8bdd5dffec0fbaa718606c428b26b4"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/hydration/HydrationRuntime.js",
+      "bytes": 5268,
+      "mode": 420,
+      "sha256": "babe9b7159e1318ccc42f13d49e1ea01d1bcbf78ebf94e4b57de4fadb7c9e8b6"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/hydration/index.js",
+      "bytes": 133,
+      "mode": 420,
+      "sha256": "e59324ee3d275587c05d25641bdda8df9757a15fe1ada2c0c8c98790597ba023"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/index.html",
+      "bytes": 1138,
+      "mode": 420,
+      "sha256": "a42516da1b03e458b36f72cc415e4fd797c704c70491075478ee7e9600b5ab8f"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/index.js",
+      "bytes": 1872,
+      "mode": 420,
+      "sha256": "23ecc7b1642869c87bc8b74c53227b23364d058c88862f4827d1a748a1dcfc45"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/internal/EventBus.js",
+      "bytes": 2825,
+      "mode": 420,
+      "sha256": "a295b6f78f750ce7baec915166069d92339f67aeef14955d74781fdfa0593806"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/internal/utils.js",
+      "bytes": 6536,
+      "mode": 420,
+      "sha256": "b6e1b4f12bef136286bd3717c9622212270c116e2bcdf19de0f6b910ce1be35a"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/isomorphic/client/boot.js",
+      "bytes": 1960,
+      "mode": 420,
+      "sha256": "bdd6d44bcc9d2ffb7fd2b49ea1bc0bd87f8d2f4a6abc38d3caba5ef06e5f0209"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/isomorphic/hydrateBladeView.js",
+      "bytes": 13782,
+      "mode": 420,
+      "sha256": "928abf578cb54987cf37a549e6bd41adbf7f49aa9d6ca4566f80a9d276ec53b5"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/isomorphic/server/createBladeSsrRenderer.js",
+      "bytes": 15183,
+      "mode": 420,
+      "sha256": "c4226d6454fbb3f3e10e18eb5ce9711779ca35a154029e8e6293d197d33682e6"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/bindings.js",
+      "bytes": 24834,
+      "mode": 420,
+      "sha256": "13c09b38f4e61f6c11f2e7d426f44199b25dfd419123ed0d91213c28e2974851"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/cache-observer.js",
+      "bytes": 28145,
+      "mode": 420,
+      "sha256": "e77598b5d230a94c41e9074b9def955fc6cae04febafa4695e4dae4fc818100e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/cache.js",
+      "bytes": 25219,
+      "mode": 420,
+      "sha256": "d5cc59ba343a42bfe1f1c8c71e4f526c0b36128141e6fe999137fbf736df0b07"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/compile-all.js",
+      "bytes": 6979,
+      "mode": 420,
+      "sha256": "1693ab15be2e9b25893eda201870fc04906a0a99183198cc457a1a1ab158ebe9"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/core.js",
+      "bytes": 11750,
+      "mode": 420,
+      "sha256": "2372a021b3502ce63bc4fb9c182420e18ef27041468ab97bf567be6e932fdd93"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/create-cache.js",
+      "bytes": 33424,
+      "mode": 420,
+      "sha256": "cf90a21c7f0326a9c661064b4fbb4f31af9ab72e3b2df1373fffee2e58d07834"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/css.js",
+      "bytes": 6019,
+      "mode": 420,
+      "sha256": "8265c98d1aefe6e524f4fba8890e38ffc19b1383d46be9f70bff7e3955bf5299"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/defer-dom.js",
+      "bytes": 14994,
+      "mode": 420,
+      "sha256": "23153cd319eec63cbf59aa883125bd0cfbc3c89efa708ea72b0804c4086bfa85"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/directives-animate.js",
+      "bytes": 1932,
+      "mode": 420,
+      "sha256": "79a05524fd41959a6fe505bd9694f4728c1b7991d490a0e95084c164ecaa0419"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/directives-extra.js",
+      "bytes": 12019,
+      "mode": 420,
+      "sha256": "081b299a05db6bfac81f09e0889f75a36ae09548d70cdaf434c41185bcc72fa1"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/directives-on-bind.js",
+      "bytes": 19994,
+      "mode": 420,
+      "sha256": "ec202b245ac5c4bac47f41f3d5d98e5792825a1dc83b42675cf9560fe48d788f"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/directives.js",
+      "bytes": 37584,
+      "mode": 420,
+      "sha256": "7b4a284cd3e1d0773421a28f5a17f083dfa5df840f65c14e1e5c28d5999f9128"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/dom.js",
+      "bytes": 36095,
+      "mode": 420,
+      "sha256": "704aaf597fe009ed1d9cc8df1176ac69114b819463f7066fb771a54ad49cc7ed"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/domx.js",
+      "bytes": 41982,
+      "mode": 420,
+      "sha256": "5bfb637b3a02f401c5053fe0ee8f49938640c5c498da6d70906219ae34aad108"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/effect-shim.js",
+      "bytes": 18047,
+      "mode": 420,
+      "sha256": "0d68598ee0ab4ba2328bc8b395dda47144bd67bca202e0fb5340e4b4ccd638cf"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/forms.js",
+      "bytes": 8877,
+      "mode": 420,
+      "sha256": "2404eabbeca6ee8956a0f5c1a7eb3ee698a3e54f1fffa233e0d5f73c8ae521a2"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/helpers.js",
+      "bytes": 20116,
+      "mode": 420,
+      "sha256": "e7d791ba2bb792b6e60d393a337e2372818887988df280d6b7b277f3edb7836a"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/html.js",
+      "bytes": 22161,
+      "mode": 420,
+      "sha256": "520e5b73fab28bcf95a98808fd0ef9324bbb0bef4b1a3071ff96985b11bb98f5"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/index.js",
+      "bytes": 25088,
+      "mode": 420,
+      "sha256": "7ee237512b76815f221470b7f621dcf3b59b0a0108b003f6d7c4ed015ff3adb4"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/inline-component-runtime.js",
+      "bytes": 8105,
+      "mode": 420,
+      "sha256": "f96e5a770e3e0d398f0a1552da4d8fc01d4c640e86b01dfa96c951a30f56ed2e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/live-component.js",
+      "bytes": 62035,
+      "mode": 420,
+      "sha256": "f080b5f1581d8b7b74395b9106a779ebd1a2ed1aa077ded279cc91966266da54"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/live-sync-cache.js",
+      "bytes": 2378,
+      "mode": 420,
+      "sha256": "07b4b64bbc1b23da2d7b3cb2ad2ebada573172984ff4828ac26e07c6ac0442f4"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/live/applyDomPatch.js",
+      "bytes": 70,
+      "mode": 420,
+      "sha256": "499e57e34b366e30d3f293cb2f947e3cfd24153c4697e8337981e2e2ff62c263"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/live/index.js",
+      "bytes": 177,
+      "mode": 420,
+      "sha256": "d38406cefe88e6ee6ccaab107edc84e82a11fb1fb273ac96194feeb303e91520"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/live/live-runtime.js",
+      "bytes": 1193,
+      "mode": 420,
+      "sha256": "e28af11820f9fec5bff8f650069595908cf6d4be54df1275f1d038b85dae0bfa"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/live/LiveBus.js",
+      "bytes": 1194,
+      "mode": 420,
+      "sha256": "95a6127333fdb0f54c839d76a95ae5ae4d5b9df550b27e03f8407731bf1d12f0"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/live/transports/index.js",
+      "bytes": 407,
+      "mode": 420,
+      "sha256": "8b8c987bb3f47e37930dcf089ad73460a8e2c375a84c34f598e8d00228aaaf5f"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/liveDomAdapter.js",
+      "bytes": 15481,
+      "mode": 420,
+      "sha256": "af7d03bd49872ddd5558e55be3147a3437f85ecb82b6a08ca4b656c88919681b"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/metricsPlugin.js",
+      "bytes": 616,
+      "mode": 420,
+      "sha256": "08c915558b91e7d6204bb2d421195ba2610d9a3e3d9d458b47ba586067612779"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/morph-defer.js",
+      "bytes": 1182,
+      "mode": 420,
+      "sha256": "c571df472d36fde5af08da798059ae1d1e936e5b9e4197c6ad9b7c158730bc1f"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/offline-queue.js",
+      "bytes": 40253,
+      "mode": 420,
+      "sha256": "1ff0dccc3a0c16f5a0440dfa4ce70b02e0c1dc5f07fe59dde432946cea7ccc00"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/persistence‑idb.js",
+      "bytes": 43987,
+      "mode": 420,
+      "sha256": "c57ac25bfa1094c917a2d2419ff7e60089bae8e942ebbc6e296610d62ec86fa9"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/persistenceidb.js",
+      "bytes": 43987,
+      "mode": 420,
+      "sha256": "c57ac25bfa1094c917a2d2419ff7e60089bae8e942ebbc6e296610d62ec86fa9"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/profile.js",
+      "bytes": 10640,
+      "mode": 420,
+      "sha256": "a562d903683ffe6a0da887bd8208d8d50412c30dcb1d2fe5508a58bc1f4b420d"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/profiler-new.js",
+      "bytes": 393,
+      "mode": 420,
+      "sha256": "b8435110859fc8243e87b6d937943b644a3d598990b6061a719a6ba912bac514"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/raw-fetch.js",
+      "bytes": 19871,
+      "mode": 420,
+      "sha256": "0c4b9d3a9382752ae179c5ec4c09b36cc4a1f7ec33ee64c0685cf3479d1dda7e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/raw-socket-client.js",
+      "bytes": 41646,
+      "mode": 420,
+      "sha256": "12c708bdc97eaf613895b587cf75b0f865ec06ded1f1542fe8290d6be0d59521"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/rawnode-live-bootstrapper.js",
+      "bytes": 19545,
+      "mode": 420,
+      "sha256": "454c5735ac5ce46aeb8cd27a1866fc424962f4369c77c8dc191992e6a28416df"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/rawnode-live-factory.js",
+      "bytes": 18445,
+      "mode": 420,
+      "sha256": "0b22a3ba0aa778376a9453dbdf6f5c566d4aa2cc2e5e207845ec00ebf4f65687"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/rawnode-live-lazy-loader.js",
+      "bytes": 21370,
+      "mode": 420,
+      "sha256": "05d5755bd935d33840e5f8f5d74aa969835cdfa25e63d4e65827200edc1222d3"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/rawnode-live-lis-variant.js",
+      "bytes": 35596,
+      "mode": 420,
+      "sha256": "84c489eb3c83931025cc67048093592666acefb3c0365233b908ad51fc3adc54"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/rawnode-websocket-client.js",
+      "bytes": 28355,
+      "mode": 420,
+      "sha256": "f1612992816e5a089229070e150aafd9fc8142fcb9add5fcafe4195c5ff166b0"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/rawnode.js",
+      "bytes": 46455,
+      "mode": 420,
+      "sha256": "52a1a7469fbc6e5018b78dfeb5dfe415cb387f5f7b860cfad4c509bad8b6ad20"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/reactive-map.js",
+      "bytes": 34501,
+      "mode": 420,
+      "sha256": "cea076aca5fd290c56c574326d4615a29c05cd6b1bfa609ea540a8d596e0d85f"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/reactivity.js",
+      "bytes": 83129,
+      "mode": 420,
+      "sha256": "33c157f349d1d5b2c59420c1581c0b760a6ebbb6b60aea4e3c94a1fd58a014cc"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/resource.js",
+      "bytes": 22186,
+      "mode": 420,
+      "sha256": "b1ba34ce18a75dc45b0d5e2faecaeab1193a6975f8b4a73f081f359eacc701ba"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/socket.js",
+      "bytes": 822,
+      "mode": 420,
+      "sha256": "487fdc36ce6d8b08938e3e5b2ef3c5998c364de0baeaaeec7d866e15f225a33f"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/storage.js",
+      "bytes": 43977,
+      "mode": 420,
+      "sha256": "bd1bb3435a79ff7527e4d4485231c38edbf3f9625bff255d3e3f66a7ac6339c4"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/utils/active-class.js",
+      "bytes": 330,
+      "mode": 420,
+      "sha256": "04df0ef5825ad85aeb06d39cd676e64adb51d0d5a69c7e021c0ffa38d800bea2"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/utils/defer-dom.js",
+      "bytes": 14636,
+      "mode": 420,
+      "sha256": "8ca25fd3c002ea7f7f0466a5afc7ed71bb2c9f728339250e1acbd57e136b2525"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/utils/index.js",
+      "bytes": 20096,
+      "mode": 420,
+      "sha256": "2848eb893561834a7d821f640dde708c87379a6d0c9e17e4fe4d531d9656e1f9"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/utils/inline-component-runtime.js",
+      "bytes": 8154,
+      "mode": 420,
+      "sha256": "9961af41b66164a0c56dc1da33d9c11f693ef17ed9baa1f203fcccecde4d2dc5"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/utils/morph-defer.js",
+      "bytes": 1189,
+      "mode": 420,
+      "sha256": "36c5a180dee26e60a306aa54f2b87f320796a26eea03d55f3daad70f32b29d7a"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/utils/profile.js",
+      "bytes": 10659,
+      "mode": 420,
+      "sha256": "94ded3d2c2810f8d2b76549b3bfaed041b3fb016a318b27ce9eabcbb596a7f64"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/utils/raw-fetch.js",
+      "bytes": 39839,
+      "mode": 420,
+      "sha256": "a408715d088c87df765eef36592ba88fffa3359c4a15b9cb472b7bd9e3212374"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/with-transitions.js",
+      "bytes": 2815,
+      "mode": 420,
+      "sha256": "2c941e7859456731dbd515e5211e1065ff6cc3cc8c626009165c0df8bcf728d1"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/ws/ALOPlugin.js",
+      "bytes": 495,
+      "mode": 420,
+      "sha256": "984133d2931a3c9f2a38f7598acbf320e503499ab17750005c91d8a19fa4c99d"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/ws/applyDomPatch.js",
+      "bytes": 511,
+      "mode": 420,
+      "sha256": "9432ab64c577bbcba8ed0c59906329877b2134e0177cbbe23641adacc0c997a6"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/ws/client.js",
+      "bytes": 5370,
+      "mode": 420,
+      "sha256": "1c70186118bf04804e719e342c70c50d6bde39a7465dfd04536eb0b2d8d5d4a4"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/ws/constants.js",
+      "bytes": 418,
+      "mode": 420,
+      "sha256": "f27e6e8200f931cda5b05291cd966b4d89c3e1094528d2313fec93e7b99f0cfc"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/ws/decoder.js",
+      "bytes": 381,
+      "mode": 420,
+      "sha256": "4ff1b7b61bc9c62b0f79c487c888211cd125c76213699ac1a41db026a98af33b"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/ws/encoder.js",
+      "bytes": 337,
+      "mode": 420,
+      "sha256": "a5973c8bb3bd68f0b5f7c501b5aa98bb0b4096c99470316d3f4509593a679299"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/ws/index.js",
+      "bytes": 357,
+      "mode": 420,
+      "sha256": "b251cda3c457567ba295ccbac63548398416d11999b25133e6e81824dc34b899"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/ws/plugins/OfflinePlugin.js",
+      "bytes": 866,
+      "mode": 420,
+      "sha256": "91d112074b133ff983597f8dd392849f0e7b6579af821bb28b675a751a8ef048"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/ws/qos/plugins/AckTrackerPlugin.js",
+      "bytes": 1264,
+      "mode": 420,
+      "sha256": "3470239f6bdf02a3ea7ff2ee9f6a983f11d7d02c08a2c5da4622ad3098aebcc5"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/ws/qos/plugins/ALOPlugin.js",
+      "bytes": 759,
+      "mode": 420,
+      "sha256": "9360035c99cb0faa950d9a1313044a0a007bc215e483da4e0e3efcc489eb70a2"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/ws/qos/plugins/OfflinePlugin.js",
+      "bytes": 843,
+      "mode": 420,
+      "sha256": "a5dc4c5caf032b2465b07f04d886fa9f9e1912cad519c0fbf4cc17b34a931f8b"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/ws/qos/QoSManager.js",
+      "bytes": 1125,
+      "mode": 420,
+      "sha256": "edc37de0ab553932c5e749ef5f68387a435ed9e888c5c7b46c8b34fafd621c98"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/ws/QoSManager.js",
+      "bytes": 435,
+      "mode": 420,
+      "sha256": "57a46a50f0278995cc2c98b1f24a6e43e78bcdf1ca3bd98d88872eb022f601ba"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/libs/ws/RawSocketCore.js",
+      "bytes": 1071,
+      "mode": 420,
+      "sha256": "40c2ee09477e0b4328828cc4a1df71a67f6ca7b4e337838ace012314f6e37a88"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/lifecycle/AbortScope.js",
+      "bytes": 796,
+      "mode": 420,
+      "sha256": "a0e149efc6ed3b0b89439d531c0821dc197a30edbb256cf2a65ae9c40accbec3"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/lifecycle/DisposableStack.js",
+      "bytes": 2124,
+      "mode": 420,
+      "sha256": "5b2df208fb825d580b440cf195fc028cba6017cf8be509978f93461362408ff1"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/lifecycle/index.js",
+      "bytes": 255,
+      "mode": 420,
+      "sha256": "f4d18bb41b88256aec0a047506e9b7fe7c8c372cc1b01f179033fb28836f4536"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/lifecycle/RuntimeScope.js",
+      "bytes": 4884,
+      "mode": 420,
+      "sha256": "fbe9806e738a623a5b297a56a75e1f3d4df327c162321676f34b72555a0ce31a"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/defer-dom.js",
+      "bytes": 14839,
+      "mode": 420,
+      "sha256": "7080f13c6db74726ee18ecb9ee8b6c0c7e14585aa184ea6c8d6e627e7fad94e6"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/index.js",
+      "bytes": 241,
+      "mode": 420,
+      "sha256": "ae5c446e512eaec38707b7fdc30e1ac45323ac213ba76b463cdd94c7ad55ff63"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/live-component.js",
+      "bytes": 62077,
+      "mode": 420,
+      "sha256": "2e6869b5614c4db7e73fff0d49868d29847bb51290846e055a859e42fc810348"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/LiveActionQueue.js",
+      "bytes": 1099,
+      "mode": 420,
+      "sha256": "c5208943143db09d96ae3bc0c834e3eb136d1d8a87bb2d0a3c1d994ef7c8e72f"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/LiveClientBridge.js",
+      "bytes": 15537,
+      "mode": 420,
+      "sha256": "06959b88f5833868eb444c7231788116088a066526650d1f32d3ff5b388ae87a"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/LiveClientComponent.js",
+      "bytes": 1490,
+      "mode": 420,
+      "sha256": "a39fb0514fedd45b4c18a2db2648f15ee406b639706e87dcd8f55d7dcc2e62ee"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/LiveConnection.js",
+      "bytes": 8104,
+      "mode": 420,
+      "sha256": "888e1b2771101e8707d822f31073d0f8800693c4e3b8ddf00fcdaa4077cd22d6"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/liveDomAdapter.js",
+      "bytes": 261,
+      "mode": 420,
+      "sha256": "00b5d6e16f818d7778fa6e9e11a38a5603687045c198a1cf7fdc0a62eee2c487"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/LivePatchCoordinator.js",
+      "bytes": 1790,
+      "mode": 420,
+      "sha256": "623f9e341694027a1024255a02d6690f793838e4eec17f9132041f34122ce0d7"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/LiveProtocol.js",
+      "bytes": 1464,
+      "mode": 420,
+      "sha256": "c3f6b2dc4d5b9df8b92b28f5acd233e72ee023331acef115c5280b1902197551"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/LiveRuntime.js",
+      "bytes": 3051,
+      "mode": 420,
+      "sha256": "d6f15e247c54cb1a34ee0ff5e675dca19a0ef6724ff42d1ff4a9aefb1d93a9da"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/LiveStateRecovery.js",
+      "bytes": 876,
+      "mode": 420,
+      "sha256": "6c7ac7d8438d0ce04efb128c6c61805afc035986b5eb35ccb8f85720f7c94d1c"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/rawnode-live-bootstrapper.js",
+      "bytes": 19609,
+      "mode": 420,
+      "sha256": "e65ec3217900cacd7ecc0a072b1989043a090d87f18600fbf3b4592cfeddd581"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/rawnode-live-dom.js",
+      "bytes": 35978,
+      "mode": 420,
+      "sha256": "af486f3baf48d158d754d0c0a13ef68a2973dd4ff5358b149c790b02c7930023"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/rawnode-live-factory.js",
+      "bytes": 18120,
+      "mode": 420,
+      "sha256": "4d808e83007f3e314c9aeff21fbae194a71c382384c5b83d8eda664894ab9099"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/rawnode-live-lazy-loader.js",
+      "bytes": 21548,
+      "mode": 420,
+      "sha256": "aa7461e86ae36bf027bf29e2c6e74f9e42c4866a0d19514643b9d61dcd9d7674"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/rawnode-live-lis-variant.js",
+      "bytes": 35216,
+      "mode": 420,
+      "sha256": "38db26d9119085225cbc7ef4a81b9f70edd944b5da3252448381624c0126a150"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/live/rawnode-websocket-client.iife.js",
+      "bytes": 30619,
+      "mode": 420,
+      "sha256": "2f83a0758c1b61c4c7f4242321304645dba60ca3a8829dfafcd2bed8ae7b5336"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/observability/index.js",
+      "bytes": 198,
+      "mode": 420,
+      "sha256": "02a4dc72ef0bf1f7c8ef726808ce4162c9b0b0611bba99374743e4c46f9cd004"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/observability/LeakDetector.js",
+      "bytes": 1050,
+      "mode": 420,
+      "sha256": "380b531d6d8190beeec68bf4040e573e5de359284efbb6a9e46daf5a363f3f6b"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/observability/LongTaskObserver.js",
+      "bytes": 921,
+      "mode": 420,
+      "sha256": "b178b7da60106cdeaa8d9bf274b7a5f451d2f9dcf422b8f3120b8443b2f7cb7e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/observability/ReactiveHealth.js",
+      "bytes": 1253,
+      "mode": 420,
+      "sha256": "53a5244578ed2f6468f21260dbe67a9c554ce0edd877ba5d938ff6558191a503"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/observability/ReactiveMetrics.js",
+      "bytes": 4014,
+      "mode": 420,
+      "sha256": "df345081e054671d549e43f6a4740d76e232a0fd6411fb604989f42255ffe0e2"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/observability/TraceContext.js",
+      "bytes": 1454,
+      "mode": 420,
+      "sha256": "d58d367594af856281c88677d39263f328555aa65e39e9fd5986b874b570cfbf"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/package.json",
+      "bytes": 5784,
+      "mode": 420,
+      "sha256": "1d55a12e1ec47fd33ef8944f79925073d78e14b1aa6ff83dad64acba82568a02"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/pages/index.js",
+      "bytes": 85,
+      "mode": 420,
+      "sha256": "8ed182d86ef857f008a3977657c5294f4970e82da469cbeb78153a790aa44b94"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/pages/PageBuilder.js",
+      "bytes": 2386,
+      "mode": 420,
+      "sha256": "da4165258fd2e6a67d51270f40abf705f2619b18a7628283145388659050a514"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/pages/PageDefinition.js",
+      "bytes": 2169,
+      "mode": 420,
+      "sha256": "307c2e482b3b90114f572b9b330bb5c07d93fcb2ece07982551cf0e7b128adce"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/parser/Lexer.js",
+      "bytes": 9790,
+      "mode": 420,
+      "sha256": "2990b8467293fd01fffedd1a7d71cb22ebf0d21dccbe3031b853d9b0c5b0e142"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/parser/Parser.js",
+      "bytes": 4571,
+      "mode": 420,
+      "sha256": "a57a8e4c34b69867f4ffa91b2b4f5aa237dd5c60a58b1c96e294321ef949525d"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/parser/Token.js",
+      "bytes": 800,
+      "mode": 420,
+      "sha256": "7167256d67698c6d8597b125e46fbdb6377c32005b8365dc86d1f6ab5de97502"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/plugins/animate.js",
+      "bytes": 1853,
+      "mode": 420,
+      "sha256": "8b888983802cf46a69a1c26eac935e47052048e67e4cc38c57afd369440be1dd"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/plugins/forms.js",
+      "bytes": 6154,
+      "mode": 420,
+      "sha256": "b436b8fa4e4b1877d7617b4e3972f515dda1827cf334161b56658eca066849da"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/plugins/HookBus.js",
+      "bytes": 1516,
+      "mode": 420,
+      "sha256": "9d96578edb981623695305094f082f2a00ec6715df555135d3cc79dbf08ba180"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/plugins/index.js",
+      "bytes": 1033,
+      "mode": 420,
+      "sha256": "eb3630680a56c8411fe67fdcd8fe7dbb4bf926848f1b298b410c9de0af8886e6"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/plugins/install-animate-counter.js",
+      "bytes": 694,
+      "mode": 420,
+      "sha256": "c5ae268ac9e4a6d6dd457667094122986eb5e4e4cec8d78a4d6a17c1214aa543"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/plugins/instrument.js",
+      "bytes": 1997,
+      "mode": 420,
+      "sha256": "394a5ec2c620111e87e6d93b5b07fb34cfe7bcdc991219bf9f329000ee48ae33"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/plugins/PluginManager.js",
+      "bytes": 2154,
+      "mode": 420,
+      "sha256": "c0a439342bd2c0dacbe641d86df34096988a062c38fd01f9eb2d84c14506aa43"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/plugins/router-link.js",
+      "bytes": 2281,
+      "mode": 420,
+      "sha256": "d6cebf21ebf75c5aa88a445ad78097eed2661f341cf4a3a6b72c2e4d6a1903b4"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/plugins/sanitize.js",
+      "bytes": 2767,
+      "mode": 420,
+      "sha256": "dd38c63a3c3ac3422fa2d8ab05f8046f191e7d3c96121a8f61c76dab5d965217"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/plugins/transitions.js",
+      "bytes": 2173,
+      "mode": 420,
+      "sha256": "47fd32d500011c1c0f72e9254be48f10b94f7b70ccebff88a96682d235f589c5"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/providers/RouteServiceProvider.js",
+      "bytes": 83741,
+      "mode": 420,
+      "sha256": "6372f86e38addcdd06eef7218f86a983836876f8a1e77ddb7dfbda4ca1dba763"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/renderer/view.js",
+      "bytes": 44476,
+      "mode": 420,
+      "sha256": "8ecad10e3fdf70c2393256561d3074003b3b9c98d46e7f422c6ae388afa34d1d"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/rendering/DomRenderer.js",
+      "bytes": 705,
+      "mode": 420,
+      "sha256": "dbf76ef89424b914fb5f29146cd147b8184c5d4a81ba20eadba39f19c1d6f6bc"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/rendering/ExpressionInterpreter.js",
+      "bytes": 7894,
+      "mode": 420,
+      "sha256": "d3ccd4b6ae3064609e793b436787419feb7968861ac4e58171ae22238b78d9cf"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/rendering/index.js",
+      "bytes": 168,
+      "mode": 420,
+      "sha256": "7398fbb22fb58ca94d7a4308b74701da4059a1155a9b406b441c258861e9d805"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/rendering/MorphCoordinator.js",
+      "bytes": 7860,
+      "mode": 420,
+      "sha256": "b6d8a272c0e9ad029ae9fde21daef40d2cbe5e5e7c75489cefd92f0da27eb6c8"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/rendering/StringRenderer.js",
+      "bytes": 643,
+      "mode": 420,
+      "sha256": "14ad1e73c4678afd8e912a95b3b1bf8f2f456a978d9041f9c7c2764fad1c5027"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/active-link.js",
+      "bytes": 16906,
+      "mode": 420,
+      "sha256": "6371f6a5bf5e07983504caf14bfe142351ca566821d3602243f79cb5a1381a6e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/createRouter.js",
+      "bytes": 32724,
+      "mode": 420,
+      "sha256": "a3246c6748d3cf9bd9ea60d81dc9f63e9b732e698161d3b3a7eef66568c0b33f"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/enterprise.js",
+      "bytes": 208,
+      "mode": 420,
+      "sha256": "90abed0d40b3f6bc64febd88622638df0bee138759bf5ea2fce2458e812a61e8"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/EnterpriseRouter.js",
+      "bytes": 17226,
+      "mode": 420,
+      "sha256": "923f8bde238f61d7f655c43839c467a0166b1c4df9c1d92b5be66947b21fc23f"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/guards.js",
+      "bytes": 1556,
+      "mode": 420,
+      "sha256": "99d818b5b089b5aaeba508fa7b9093f5b9d3ce832754de85ee52b5e42f8486a3"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/history.js",
+      "bytes": 4267,
+      "mode": 420,
+      "sha256": "08dad934b51ce3d78f39e16c096f7e46257594192c8f6215fc2b3cf2d95b4038"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/index.js",
+      "bytes": 828,
+      "mode": 420,
+      "sha256": "e096d0c0d964f7a35ccdc401bcabd5ce1217eda557e7329a8ce3932d6be01548"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/link.js",
+      "bytes": 3670,
+      "mode": 420,
+      "sha256": "4575284d17a55c21beda047bcd75c6714e29477d3187c54c1ce03bf87739bedb"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/matcher.js",
+      "bytes": 4016,
+      "mode": 420,
+      "sha256": "a09ad850baaf5c6c05f433151cc96edc9303ac4ced80a3c6015c1e430d5d13f1"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/nav-sections-extras.js",
+      "bytes": 16128,
+      "mode": 420,
+      "sha256": "36477e1c50ec1b8168c6e23c209046c83eab9188edf8c08ca3a024131c26aa81"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/NavigationTransaction.js",
+      "bytes": 1963,
+      "mode": 420,
+      "sha256": "47c6fda0ef979eedd89c6f4f5f6ea6b547e715ffc644016f99d7a3efa90a1781"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/prefetch-hydrate.js",
+      "bytes": 1039,
+      "mode": 420,
+      "sha256": "65ac3b979c3127791e84087fced0e55cfb8d1508bd635157a9d46dc7c294a0ec"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/prefetch.js",
+      "bytes": 2810,
+      "mode": 420,
+      "sha256": "91747dacaae3ed6557c3a172042e55f338aff8b5554b50ba4558d77e148c672d"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/RadixRouteTable.js",
+      "bytes": 2323,
+      "mode": 420,
+      "sha256": "9871bfee9151e5cc346c4fd0561f59b31c86c6078d453fef46bdd0a7e2e38da5"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/RouteBuilder.js",
+      "bytes": 2436,
+      "mode": 420,
+      "sha256": "2a47eaa7d691f5812d8352e2a90aed4c223c736fad94dd872eaf870ddbbfc6f3"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/RouteContext.js",
+      "bytes": 6251,
+      "mode": 420,
+      "sha256": "c90a734eb74346d395b1a6eb74f6185f86fcb211ca039f7bda8980ad425a87a4"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/RouteDefinition.js",
+      "bytes": 3485,
+      "mode": 420,
+      "sha256": "24bf60b0cdc6dce2b0e384111b94e65d6e608def36bb11f0b2ef170daebc4988"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/router.js",
+      "bytes": 702,
+      "mode": 420,
+      "sha256": "08391dff04d8b36f02f36f72b775ea1ff505ca3ea68d69496d4ba449b7b1e680"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/signals.js",
+      "bytes": 793,
+      "mode": 420,
+      "sha256": "83642ba74e67e42fa174c561e600a8d79e4b070b8b41d37ae7ec1fbcfcb0ac08"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/ssr.js",
+      "bytes": 1185,
+      "mode": 420,
+      "sha256": "dae6b21e8914f7b662eb79c7ae931138bacd966524a3cc4a26c9e12db831abed"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/use-active.js",
+      "bytes": 2240,
+      "mode": 420,
+      "sha256": "75dd9587efe7b1e4c84dbcc4125dc6d518d9100d92bc06b66fc07504058e6a2e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/with-transitions-additive.js",
+      "bytes": 2247,
+      "mode": 420,
+      "sha256": "d411fd52936d6811509fb3f0bcbf35d4f95f06480971b7360ba489a1df071db8"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/router/with-transitions.js",
+      "bytes": 3020,
+      "mode": 420,
+      "sha256": "5dbee0ba11f531e1bd7cd6f7d8ace9e58752929c63912278b7fa8673ffc6423d"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/runtime/index.js",
+      "bytes": 289,
+      "mode": 420,
+      "sha256": "0539c5f19336a424e8fc51ea87de17a8c67e868bebc1ebb94dc32a9626537605"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/runtime/ReactiveRuntime.js",
+      "bytes": 9488,
+      "mode": 420,
+      "sha256": "4aefad8ebd56dd005147417114f726714a00f05c1577a8150a0bb6578c95acfa"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/runtime/RuntimeBuilder.js",
+      "bytes": 1640,
+      "mode": 420,
+      "sha256": "3a4add0aa8dbc1928c20c6cb43278a2096b2d512cd079a92e8307fc728a2520b"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/runtime/RuntimeCapabilities.js",
+      "bytes": 1252,
+      "mode": 420,
+      "sha256": "0b8f20f13bf048c46653b1fcb8645551d4b184fa4bc4ec9239bf4f3c14b4eff2"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/runtime/RuntimeConfiguration.js",
+      "bytes": 2303,
+      "mode": 420,
+      "sha256": "dd3ec1daa4da92df57bd5c2e330b132c4819399241d3ea3a1778c69abd175c4e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/runtime/RuntimeError.js",
+      "bytes": 1036,
+      "mode": 420,
+      "sha256": "5beb8859e1fb185a71fb7b5f04b2265224efeed0e2d326e7fcd002fe3275d368"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/runtime/RuntimeErrorHandler.js",
+      "bytes": 1302,
+      "mode": 420,
+      "sha256": "3a193b665eb856fae8dac27dafc6f12d21f13c0c60bd1855687506635a89937e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/runtime/RuntimeRegistry.js",
+      "bytes": 1108,
+      "mode": 420,
+      "sha256": "bb9e911ff928f1c77303c3ca623ded987d3829fe0136999e14a79a2b37d09f6e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/scheduler/index.js",
+      "bytes": 46,
+      "mode": 420,
+      "sha256": "493237b12214c10beec17b163e223af4611ba65c77ec2f7b2a036b1e50fd348a"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/scheduler/Scheduler.js",
+      "bytes": 8238,
+      "mode": 420,
+      "sha256": "6bd4b598045bc7d64c8eb0e63c7c3deed18b07fca66a2afb27305bd8b213bc25"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/scripts/build.js",
+      "bytes": 3242,
+      "mode": 420,
+      "sha256": "cea9e7945588e762ac7d748df343b999b6860efc648f86a2aa023fc98e903e03"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/scripts/generate.js",
+      "bytes": 1800,
+      "mode": 420,
+      "sha256": "535146396268f349ddbf3069920995107fdfc3956413b4f87a20a250fdc2a251"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/security/CspPolicy.js",
+      "bytes": 736,
+      "mode": 420,
+      "sha256": "e4d52545b0704dee46aa54bde63327b1d9d10f54978352a06959b9ca53997464"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/security/DomSanitizer.js",
+      "bytes": 2249,
+      "mode": 420,
+      "sha256": "4670a6d880aaa66ce99338f66872f9a8e8559e9c20e77d6bd9a6107b07290338"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/security/ImportPolicy.js",
+      "bytes": 2198,
+      "mode": 420,
+      "sha256": "d7a01f48bef61d9c35511db3449712b0e29c034f501b93648134faf9f8c00a3f"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/security/index.js",
+      "bytes": 266,
+      "mode": 420,
+      "sha256": "aaf2e8b6ed5fbf6d98929c948ab87d62ed95c4456b3afca01d3bcae300505453"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/security/ReactiveSecurityPolicy.js",
+      "bytes": 2022,
+      "mode": 420,
+      "sha256": "5dae37f62b3144bbf9b3878cdb87e165afd607bb7b8d6d702f8e1fdfc6f79007"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/security/StateSanitizer.js",
+      "bytes": 2766,
+      "mode": 420,
+      "sha256": "ca7d24b628e330f19c61783a28994e8a18407cd6d0ffce0ccfb253c3078520a9"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/security/TrustedValues.js",
+      "bytes": 1403,
+      "mode": 420,
+      "sha256": "0eefa93c8028c41b400da46a2e443be4f71c6691407692c04d0289c4aa07378e"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/security/UrlPolicy.js",
+      "bytes": 2125,
+      "mode": 420,
+      "sha256": "08cda5a63177c04ca0759431fac2a279e4fef8eb37f8baf1cd848f9edb8a8d08"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/server.js",
+      "bytes": 637,
+      "mode": 420,
+      "sha256": "31400846f294c64b4113891ec765b430cfa51870ce25bee45b143705f409b943"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/src/routes.js",
+      "bytes": 156,
+      "mode": 420,
+      "sha256": "2699e58364a62d0fa47e5717dc47c71b3377d2b3821964fee9e8f5d85a9344e2"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/ssr/App.js",
+      "bytes": 2314,
+      "mode": 420,
+      "sha256": "6b960f2890b029fc36946933400abf54b91cb4d0e5039a1270a52eae3e2c4a67"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/ssr/AssetCollector.js",
+      "bytes": 1611,
+      "mode": 420,
+      "sha256": "ff032d3539664cd133c6643f3f9fae37b056da71ad0fcb1dd322dc4098e838b4"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/ssr/hydrate.js",
+      "bytes": 1024,
+      "mode": 420,
+      "sha256": "030b872e63a59e57e3df5f00b75a99d583607ede2eef45b820048529072a13ce"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/ssr/hydrateState.js",
+      "bytes": 1162,
+      "mode": 420,
+      "sha256": "2b3d8db8bdb3a51cd0a30acb251c54db414e5b61bf36ba68a88cdef940ed2f69"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/ssr/index.js",
+      "bytes": 226,
+      "mode": 420,
+      "sha256": "4b152583eed4e9c9815b4c9a89800efee4ac6ee680e390b6dd3ad1445b049440"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/ssr/inline-ssr.js",
+      "bytes": 2225,
+      "mode": 420,
+      "sha256": "63d6b8d025309f03de61265a70633c7fb54e44aef47cbf84803f7b98d9ad793c"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/ssr/renderToString.js",
+      "bytes": 2836,
+      "mode": 420,
+      "sha256": "dd287931aa1c43af35271f961dcc428277357af1b292f9964b4adb32df77e788"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/ssr/serializeState.js",
+      "bytes": 1507,
+      "mode": 420,
+      "sha256": "6de1e9ed04eaa974442ca92b1302ec7901d187fe336b058f68f5ae0d600faffc"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/ssr/SsrRuntime.js",
+      "bytes": 2475,
+      "mode": 420,
+      "sha256": "6e500cdb46a986b9e241ee5cbdd0f53af8b37d5b1bc48e372bcaa0997f3184d1"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/ssr/StateSerializer.js",
+      "bytes": 1619,
+      "mode": 420,
+      "sha256": "04b6521f552ffc8db0f59abdae33f88482808bb1c9520c9c764e01b7ef1903e5"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/testing/createTestRuntime.js",
+      "bytes": 346,
+      "mode": 420,
+      "sha256": "f95965363d1eb2b813f466276229e4eb164f3397280e8e10ebb0dacf4d54b81b"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/testing/FakeAssetLoader.js",
+      "bytes": 387,
+      "mode": 420,
+      "sha256": "af7bd9324875c2c8a53731b36806c22d9d67d2423e8d306f10f642428c6ac746"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/testing/FakeHistory.js",
+      "bytes": 593,
+      "mode": 420,
+      "sha256": "1455942dfdd380c4dcf19f7b92e95a6a17714362fd1ed9342e5bc51969aa0bc1"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/testing/FakeLiveConnection.js",
+      "bytes": 819,
+      "mode": 420,
+      "sha256": "8f9323367e30fb202662326d809543ee6f8e46d12ebb1d60e49bee83ce5e40be"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/testing/FakeScheduler.js",
+      "bytes": 260,
+      "mode": 420,
+      "sha256": "2dff94d00e09b2905162497a8a2062e96154aad29340b3246cd07f3a74a9e4c6"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/testing/index.js",
+      "bytes": 331,
+      "mode": 420,
+      "sha256": "e5abe736ae9f6ba493955d2bbd22c1b680fddae2bc4c9c44558193c6068699cf"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/testing/ReactiveComponentDomHarness.js",
+      "bytes": 16292,
+      "mode": 420,
+      "sha256": "07f1a6b01d92d0bb05a44db7e430feeb73666063a7721bc5fc8792a4e0f2ca70"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/testing/RuntimeRecorder.js",
+      "bytes": 439,
+      "mode": 420,
+      "sha256": "2e43208b551cae3714c7048dbbda10f3e2540070d7b8ebf273faaa95399a37c3"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tests/compiler.test.js",
+      "bytes": 4686,
+      "mode": 420,
+      "sha256": "ae5bb8b2626ee02180ae34f5de414f772038f6b1f05bbe97a2552fddfe32ad18"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tests/contract/package-surface.test.js",
+      "bytes": 1586,
+      "mode": 420,
+      "sha256": "9be58a9f350beb62dc7088e93128cd23cc57bf070dfe3e53c6fa42313d038a6b"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tests/enterprise/assets-router.test.js",
+      "bytes": 2415,
+      "mode": 420,
+      "sha256": "faeaae9c89225251e8f7156eeecbcb799abda0aa9e58d75aed7b8d99f8aff615"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tests/enterprise/live.test.js",
+      "bytes": 3167,
+      "mode": 420,
+      "sha256": "cb264926844ec4e6cb3e262e663437555d85aac7ed171c2c6ba90904bda78959"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tests/enterprise/runtime.test.js",
+      "bytes": 2327,
+      "mode": 420,
+      "sha256": "3bf47628d3b58bbc950ad65c788ef6f5891f45803c7a37f85f3b9a2d01770fcb"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tests/framework.js",
+      "bytes": 2375,
+      "mode": 420,
+      "sha256": "b88165333a7c8be131c66d3181fd466a5b842e653975000e17c17db91fab6598"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tests/mvc-enterprise-core.test.js",
+      "bytes": 16689,
+      "mode": 420,
+      "sha256": "747eb4347423526cc67dbbf022030ce05c6213c2cf1965f99b1be0968f1cb349"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tests/security/security-ssr.test.js",
+      "bytes": 2183,
+      "mode": 420,
+      "sha256": "577406638e6c74d4da9b77f2c7bcac591357e764e52b35d12ac9e0421b1b77e3"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tools/build-manifest.js",
+      "bytes": 1684,
+      "mode": 420,
+      "sha256": "71cfc01ee5569967f3ae1d63a32c9b5a35eb4bf71cbe8912fcd6e9d46610d630"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tools/check-exports.js",
+      "bytes": 2221,
+      "mode": 420,
+      "sha256": "97ce702d1a812c4b6aa415892b34b777a1f71bcd36c1d0bbd59ac9107d70924c"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tools/check-package-consumer.js",
+      "bytes": 3877,
+      "mode": 420,
+      "sha256": "26459f094304952464e3e17245d0fc78af292e11fcc1992d28fc1bb9af5cbfb8"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tools/check-source-parser.js",
+      "bytes": 733,
+      "mode": 420,
+      "sha256": "3036c7cf0e3eadd4f7331f8973d21dbb940d40a0c7bd49b417f4ae54551671e5"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tools/check-source.js",
+      "bytes": 5191,
+      "mode": 420,
+      "sha256": "7b026aa2c99ec0266f8cc6db42cac68538048f838266f105c068c417b2f77634"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tools/check-types.js",
+      "bytes": 513,
+      "mode": 420,
+      "sha256": "bbef0b9cdeb015f1fec67cedf5032f9cc6a634c50898450e3e744e1f58febf06"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tools/check-zero-deps.js",
+      "bytes": 555,
+      "mode": 420,
+      "sha256": "cfbff52ccffcd758d2c1f20144eee98f8eeb5bf9bfdbfe1f6e527efdbbd17d34"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tools/doctor.js",
+      "bytes": 451,
+      "mode": 420,
+      "sha256": "59066bdf900964085e7d90f1c59a541d134ece0242a4796b029f8002f320e282"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tools/run-tests.js",
+      "bytes": 1204,
+      "mode": 420,
+      "sha256": "47850633275ad0c7e01540da56b2554bc56dd3de6c1e39395c48ba5fb511b464"
+    },
+    {
+      "path": "vendor/app/resources/assets/js/reactive/tsconfig.types.json",
+      "bytes": 409,
+      "mode": 420,
+      "sha256": "fac4e14f30658fff208c9aa0f5320e4c9e4de7ad6c898b7592d4469415797daa"
+    },
+    {
+      "path": "vendor/foundation/lifecycle/InvocationContext.js",
+      "bytes": 7495,
+      "mode": 420,
+      "sha256": "a9ff4e52d02d61e43c104a6efc39010277f83d938a2e917ef52b9c96b931e1fe"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/components/ActionPolicy.js",
+      "bytes": 5656,
+      "mode": 420,
+      "sha256": "b8733d19c0b384e7bc925cf6a947f229ef0588f2de61790ef874752839660de9"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/components/checksum.js",
+      "bytes": 533,
+      "mode": 420,
+      "sha256": "d5d8afcd1ad690bf7e930f68c97a27d7dc99d1f965506d336b58e0d02905a717"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/components/ComponentRegistry.js",
+      "bytes": 1631,
+      "mode": 420,
+      "sha256": "2d8e6e7593c54f9910642ae3c2d3c623bf6ef9c88a4fc6d007970e28c7a66719"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/components/deepSet.js",
+      "bytes": 316,
+      "mode": 420,
+      "sha256": "a81450069df3ca68ee1b8bbae4c5f6d76f10ff01e0b8a651c2029dbf83751a49"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/components/LiveComponent.js",
+      "bytes": 12325,
+      "mode": 420,
+      "sha256": "6ec0f8294914f3885788cc74d002140b03363b4283267f399478ab890ff742db"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/components/LiveForm.js",
+      "bytes": 3413,
+      "mode": 420,
+      "sha256": "ef7525d5ab1276161edb6835eef633caf4aae82d228bb631d3de1caac6111a8c"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/console/LiveDoctorCommand.js",
+      "bytes": 1202,
+      "mode": 420,
+      "sha256": "0f44271124d09f8bb61c4f413fd75b11035acf9b61130fd9b5893f991794a1fd"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/console/LivePageDoctorCommand.js",
+      "bytes": 3446,
+      "mode": 420,
+      "sha256": "f4ebc26c39d2febbf0a2d2d903616c261884b8504e1705b373e39cc6a91fcaf7"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/console/LivePageInstallCommand.js",
+      "bytes": 12206,
+      "mode": 420,
+      "sha256": "2374ed3fc27d5a5ed8d4c34293f8ea766989594c135e926e4057abc0f695f759"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/index.js",
+      "bytes": 2190,
+      "mode": 420,
+      "sha256": "9a116613f01157627049eae5382584d7fb260694ed53191c380a9b28a71f7a22"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/LiveServiceProvider.js",
+      "bytes": 40844,
+      "mode": 420,
+      "sha256": "85d4b38ad9758733fe392731ad4ed039c4fd67a7754a192f3b3b51a0f68351a4"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/pages/index.js",
+      "bytes": 146,
+      "mode": 420,
+      "sha256": "4609c1e2787ea201937710c8691050f38fffda30ed5c245cc2e2bc189a261fba"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/pages/LivePageRenderer.js",
+      "bytes": 21283,
+      "mode": 420,
+      "sha256": "6d864b5050362a0d9fcea6398ebec7eb90902f16daa202211949529583e67d9c"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/protocol/LiveProtocol.js",
+      "bytes": 8708,
+      "mode": 420,
+      "sha256": "9f5bfc89315b8054916b2a0b313488df703742cc7f24a7bc9ca1fa51af9103c9"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/security/checksum.js",
+      "bytes": 7341,
+      "mode": 420,
+      "sha256": "7ffe32e887163f2b0edbc0f43f073d641450b4cdbacabbf11055f15f59bf2968"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/security/payload.js",
+      "bytes": 9784,
+      "mode": 420,
+      "sha256": "f74ff983ffe73a404d637514e53352938caa7b00d6d081ba82ff0a65a3d1c898"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/server/LiveCluster.js",
+      "bytes": 2008,
+      "mode": 420,
+      "sha256": "44e1378c0fa285b0b1c6520a713cb5a696933a0da4d2769165348a03c8ce8d74"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/server/LiveConnection.js",
+      "bytes": 3077,
+      "mode": 420,
+      "sha256": "9924c269aa075564e7659d436a60893f8d0ff390fcf2dee540c92403d7fc53ef"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/server/LiveHub.js",
+      "bytes": 1812,
+      "mode": 420,
+      "sha256": "32469b0f2e94f95c07e9c40acc0746172d39ac30e87968f39d107400715d4af1"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/server/LiveMetrics.js",
+      "bytes": 3084,
+      "mode": 420,
+      "sha256": "e6e0fdd94a2c9cb72e275cabc28584636a0447f5d78dda791c2fe1e165f2effa"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/server/LiveProtocolRouter.js",
+      "bytes": 7279,
+      "mode": 420,
+      "sha256": "339b51f170f52239ed4de5071d17a86b5c9a4bcf0f50a12dd91a1acb92147c34"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/server/LiveRoomPolicy.js",
+      "bytes": 4899,
+      "mode": 420,
+      "sha256": "2bf8dffd63dd980f8347bc698c802a3de08dc5741a7436cd5e230e05c92090df"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/server/LiveRuntime.js",
+      "bytes": 48269,
+      "mode": 420,
+      "sha256": "b3def14c574e4ab1f273698fd2a5a7b794bdd18f78787a099f8636bfd8b157e8"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/server/LiveStateStore.js",
+      "bytes": 7096,
+      "mode": 420,
+      "sha256": "0dd366607bf83f1618faea5a6b135589e211e013bff5ef708c39a7d2c6047b9e"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/spa/MemoryHttp.js",
+      "bytes": 2064,
+      "mode": 420,
+      "sha256": "db779370d1217f8b9c83f17ded5d20bfa500b766bb134c67d2f968332a1034d5"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/spa/SpaRenderer.js",
+      "bytes": 2260,
+      "mode": 420,
+      "sha256": "0d37c22c1c8e21ebdbeb3099a75173ba2626668cd9cc63cf0bd30fd7d5579244"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/testing/assertions.js",
+      "bytes": 1054,
+      "mode": 420,
+      "sha256": "212698df1926375116842c53965fbe3b50b35c41965b15dd987889ecc6fb3f51"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/testing/FakeLiveConnection.js",
+      "bytes": 1179,
+      "mode": 420,
+      "sha256": "ede90b226ccc2aaf2a2894c670527f9d66d124e4741b4e59bee318964dead484"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/testing/index.js",
+      "bytes": 160,
+      "mode": 420,
+      "sha256": "7697e551925fee2102910c805cb3df7a7ed16b9bbaf112ee57e12fbdab552aae"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/testing/LiveTestCase.js",
+      "bytes": 4017,
+      "mode": 420,
+      "sha256": "e21dd455d874495d06ebed33f96564a7725fd9915f8f0de2d12bba5e13e17dfb"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/util/stableStringify.js",
+      "bytes": 664,
+      "mode": 420,
+      "sha256": "d94212b0e68d3740462c2c4f16d1727c1fa91b4673ee6ac51804f090143aa4ac"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/vnext/delivery/LiveActionScheduler.js",
+      "bytes": 9455,
+      "mode": 420,
+      "sha256": "8093b222c585d02b4b798cef288afbb8db990faf4ed04ff395de8c334b3ce817"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/vnext/delivery/LiveOperationLedger.js",
+      "bytes": 11198,
+      "mode": 420,
+      "sha256": "5910bcbf795336a25550f22ced7a5f3b0609ac4969fb0cc16fd7b7ad4805b4fd"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/vnext/index.js",
+      "bytes": 315,
+      "mode": 420,
+      "sha256": "41d7d3d49ce38ce955e015209e276c847d8ef0c6b5d4fb7e76ba2dc64b5c0d00"
+    },
+    {
+      "path": "vendor/rawnode-live/server/src/vnext/resume/LiveResumeRegistry.js",
+      "bytes": 6641,
+      "mode": 420,
+      "sha256": "e3af6cdf17450933238b4e4671abcef804a76ae0455d2874e51a29fe8e0399a2"
+    },
+    {
+      "path": "vendor/types/live-vnext.d.ts",
+      "bytes": 7135,
+      "mode": 420,
+      "sha256": "b7e526b1da61b8c2bc3c5640b283b394d1e9114855231bc806b7dc18db7f1b11"
+    },
+    {
+      "path": "vendor/types/live/browser.d.ts",
+      "bytes": 12256,
+      "mode": 420,
+      "sha256": "b5e5422309921ddb642514bbaa805614819becd60a55d260af10e1ee19fda9a0"
+    },
+    {
+      "path": "vendor/types/live/client-protocol.d.ts",
+      "bytes": 1014,
+      "mode": 420,
+      "sha256": "3ce7dea88b81388ccb307bcd5c8b169030cca1060d18de96c165747cfa1d6247"
+    },
+    {
+      "path": "vendor/types/live/client.d.ts",
+      "bytes": 2146,
+      "mode": 420,
+      "sha256": "c15d6db68e44591ca908be97a8577871f9830463fb6ec831083a48c149a16d8e"
+    },
+    {
+      "path": "vendor/types/live/index.d.ts",
+      "bytes": 10533,
+      "mode": 420,
+      "sha256": "0b271f33a96fecc1159f046b81e4d20aa6d0123a64694768f5542f879cbd8dd1"
+    },
+    {
+      "path": "vendor/types/live/protocol.d.ts",
+      "bytes": 2027,
+      "mode": 420,
+      "sha256": "fe213c04c3e240a290e62cbdff8163fa9885900405fde4ee51994f23f92dadc8"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+<section
+  class="rn-stats-panel"
+  data-rn-key="stats-panel"
+  aria-labelledby="stats-heading-{{ $props.projectId }}"
+>
+  <header>
+    <h2 id="stats-heading-{{ $props.projectId }}">
+      {{ $props.heading }}
+    </h2>
+
+    <p>
+      Immediate child events: {{ childEvents }}.
+      Prop reconciliation cycles: {{ propUpdates }}.
+    </p>
+
+    @if(lastChangedProps?.length)
+      <p>
+        Last changed props:
+        {{ lastChangedProps.join(', ') }}
+      </p>
+    @endif
+
+    @if(lastChildEvent)
+      <p role="status">
+        Immediate child {{ lastChildEvent.label }}
+        reported {{ lastChildEvent.localClicks }}
+        local click(s).
+      </p>
+    @endif
+  </header>
+
+  <div class="rn-stats-panel__grid">
+    @foreach($props.metrics as metric)
+      @liveChild(
+        $component,
+        'nested-rnv-metric-card',
+        {
+          metricId: metric.id,
+          label: metric.label,
+          value: metric.value * $props.scale,
+          unit: metric.unit,
+          pulse: $props.sharedPulse,
+          lastDescendantEvent: $props.lastDescendantEvent || {}
+        },
+        {
+          key: 'metric:' + metric.id
+        }
+      )
+    @endforeach
+  </div>
+</section>

@@ -1,0 +1,925 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-07-27T06:23:15.211Z",
+  "package": {
+    "name": "@rawnodejs/axios",
+    "version": "2.0.0"
+  },
+  "fileCount": 152,
+  "totalBytes": 435449,
+  "hashAlgorithm": "sha256",
+  "files": [
+    {
+      "path": "benchmarks/http-client.js",
+      "bytes": 1908,
+      "mode": "0755",
+      "sha256": "8f6262957e8a9cda3400eb71b9e6f80254d1524d830c91fcbcc817284647d84a"
+    },
+    {
+      "path": "bin/index.js",
+      "bytes": 63,
+      "mode": "0755",
+      "sha256": "575eff328f28cf8dc99253239455ae0dd227d06e25b48c5a3681f3f4985cfee8"
+    },
+    {
+      "path": "bin/rawnode-axios.js",
+      "bytes": 314,
+      "mode": "0755",
+      "sha256": "601917857946d5ebc2c2028e6cc00c3673c34d79fddf85ba21a1645425803a49"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 1978,
+      "mode": "0644",
+      "sha256": "41a50988a04bb54e3b12fdcc8fe1e77d197a2f7f54f3540a7f31c70b6aa7dad1"
+    },
+    {
+      "path": "COMPATIBILITY.md",
+      "bytes": 3032,
+      "mode": "0644",
+      "sha256": "141ed186db4aacf272f41551a129f2370d13afed5f494925e4499c5f12cb9cf2"
+    },
+    {
+      "path": "config/axios.js",
+      "bytes": 6715,
+      "mode": "0644",
+      "sha256": "3726a7dd020f1294ed0169e7997c4b193e98186693c503424f0ccdb38aa3a459"
+    },
+    {
+      "path": "contracts/v1-public-manifest.json",
+      "bytes": 5120,
+      "mode": "0644",
+      "sha256": "ba75135549911cc4ddb588a22f3e9ce8f43a88ef4e639bcc881c187dac25f655"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "bytes": 1200,
+      "mode": "0644",
+      "sha256": "d10ca309e6aae1d69a852a84f5f582e3cd1173e05f8a329361ef4c6cf3ede468"
+    },
+    {
+      "path": "docs/SECURITY.md",
+      "bytes": 925,
+      "mode": "0644",
+      "sha256": "8d34275adba0b6b5ba0a88af0766a328e92ea2a0e0bd4a53dffeb5a31ccd56c7"
+    },
+    {
+      "path": "docs/TESTING.md",
+      "bytes": 727,
+      "mode": "0644",
+      "sha256": "e04a32192172f95bb50efb33d6bf8074c9d44f810b00cfd1249bc9e55dfbc8a9"
+    },
+    {
+      "path": "index.cjs",
+      "bytes": 59,
+      "mode": "0644",
+      "sha256": "01a4cb122e3f28f85602be9203b9ce530582b9c8247442ce7b9024460dfd27a7"
+    },
+    {
+      "path": "index.js",
+      "bytes": 1025,
+      "mode": "0644",
+      "sha256": "e60ed0d6a71892f103fefdfb88850e7f68987380c835675ffcadc4b567c294f6"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1064,
+      "mode": "0644",
+      "sha256": "8cd194c1cc94ff3e70aa337679cb750b86da1d7b6a3af4fb0da099919e97884a"
+    },
+    {
+      "path": "package.json",
+      "bytes": 2866,
+      "mode": "0644",
+      "sha256": "9026be2d748c0d14c218d23e52a82b48e48c369b8be1e75751b78b51d569b6aa"
+    },
+    {
+      "path": "README.md",
+      "bytes": 10172,
+      "mode": "0644",
+      "sha256": "7814280dbfa0039b50f72e8f7ff868bf7f2421755ca18046d5ae7321f1d5dd20"
+    },
+    {
+      "path": "src/compat/v1/LegacyAxios.cjs",
+      "bytes": 12752,
+      "mode": "0644",
+      "sha256": "e713f55983e40bade4a5075e14c50b2900ea8d97738fb2bfacc37af17a97441c"
+    },
+    {
+      "path": "src/compat/v1/LegacyAxiosBase.cjs",
+      "bytes": 64639,
+      "mode": "0644",
+      "sha256": "d348d28dac41a41abb713e0df97a2672338a5872d674fa9aada090f2294ece2f"
+    },
+    {
+      "path": "src/config.js",
+      "bytes": 86,
+      "mode": "0644",
+      "sha256": "98e232dd26d1e9499737ca8c070b59fd6de0aadda4d214957a19d6240fed52e2"
+    },
+    {
+      "path": "src/constants.js",
+      "bytes": 34,
+      "mode": "0644",
+      "sha256": "5332516fd99c9d527e540709ba5c42c9f709969b3a1b3bc9ca49af481ad2249b"
+    },
+    {
+      "path": "src/core.js",
+      "bytes": 43,
+      "mode": "0644",
+      "sha256": "2543f3a24a2a742ffb0f7a7696c1a2f59dd18e5dfb591067a9f0b77e8ccdade8"
+    },
+    {
+      "path": "src/enterprise/cache/MemoryHttpCache.js",
+      "bytes": 9107,
+      "mode": "0644",
+      "sha256": "93e5054b9dd7042608f6f89b2261980af9e0b8a98618e1ddb0156407d8db9470"
+    },
+    {
+      "path": "src/enterprise/cache/RawNodeCacheAdapter.js",
+      "bytes": 1207,
+      "mode": "0644",
+      "sha256": "0896f059597b2255f8526025d917caba957ef4811c7b8a35defd2055b2569825"
+    },
+    {
+      "path": "src/enterprise/cli/run.js",
+      "bytes": 5937,
+      "mode": "0644",
+      "sha256": "905accafc592554973d4588f19c2474b2bbee21b4854f767768923d49ebcf7f1"
+    },
+    {
+      "path": "src/enterprise/client/AxiosManager.js",
+      "bytes": 4341,
+      "mode": "0644",
+      "sha256": "5c734e46638e79c5904a94a66ca63146350fd2306a8088b40e0fcd155b53b0dd"
+    },
+    {
+      "path": "src/enterprise/client/HttpClient.js",
+      "bytes": 30924,
+      "mode": "0644",
+      "sha256": "426a73a6dc2416cc9c72e464c7e6d2799d9743739ae41a215281535eed47311d"
+    },
+    {
+      "path": "src/enterprise/client/HttpFacade.js",
+      "bytes": 2705,
+      "mode": "0644",
+      "sha256": "0ff9ec8f450306e0e0a1364b840c1a1b1c9ea242163fc9e820a86b7b833618da"
+    },
+    {
+      "path": "src/enterprise/client/HttpRequest.js",
+      "bytes": 6482,
+      "mode": "0644",
+      "sha256": "628767945f96af5b44eb465bc7876d415f5577e84f1c3a379008c2c5159a0e51"
+    },
+    {
+      "path": "src/enterprise/client/HttpResponse.js",
+      "bytes": 5252,
+      "mode": "0644",
+      "sha256": "519bd6d9afb5db65a61c8139e7c1c310c00912c2d7fad2fd7242e52038d72eea"
+    },
+    {
+      "path": "src/enterprise/client/index.js",
+      "bytes": 221,
+      "mode": "0644",
+      "sha256": "a2bdcd47bf8fb48a2d9d64982fe6ba3db58d9508942d450e004b76b9563d83c3"
+    },
+    {
+      "path": "src/enterprise/client/RequestBuilder.js",
+      "bytes": 5316,
+      "mode": "0644",
+      "sha256": "c790a2bf6c207b30678215da7b439b60a8ec1f117d4c3204a1bd2baa88afe005"
+    },
+    {
+      "path": "src/enterprise/codecs/BodyDecoder.js",
+      "bytes": 8265,
+      "mode": "0644",
+      "sha256": "5354a7b7626a056df09ec24b260332c0a67245bad9e4e6b8b1bf26ce09c82748"
+    },
+    {
+      "path": "src/enterprise/codecs/BodyEncoder.js",
+      "bytes": 4083,
+      "mode": "0644",
+      "sha256": "f94e47beeec5f221ccbe5a15bf18f6073453c4d936ed4755a6f4965607645e03"
+    },
+    {
+      "path": "src/enterprise/codecs/index.js",
+      "bytes": 121,
+      "mode": "0644",
+      "sha256": "d50cb3232ddb3fbf62384b164aba9494899d4e1c9745e9864f8a2e5c15271575"
+    },
+    {
+      "path": "src/enterprise/codecs/MultipartBuilder.js",
+      "bytes": 2985,
+      "mode": "0644",
+      "sha256": "b60f396630f902bc1b855d1bbae0e1220d484d3621756151970c3d4cceb4442e"
+    },
+    {
+      "path": "src/enterprise/compat/legacy-export.js",
+      "bytes": 125,
+      "mode": "0644",
+      "sha256": "7bd3c53f2d067a22fab4e4331328a819f20447d33a0eda4d6229cf80e2808908"
+    },
+    {
+      "path": "src/enterprise/errors/index.js",
+      "bytes": 5178,
+      "mode": "0644",
+      "sha256": "f4015e98459bdcec6ce5d6a5f2867a4ff129ee6dc085122f6a1d0f41ab28f76b"
+    },
+    {
+      "path": "src/enterprise/foundation/AxiosConfiguration.js",
+      "bytes": 11135,
+      "mode": "0644",
+      "sha256": "c709f3d5b0c94f182eea7f444173becf82c2e3036866f878812f28a625a29069"
+    },
+    {
+      "path": "src/enterprise/foundation/profiles.js",
+      "bytes": 6076,
+      "mode": "0644",
+      "sha256": "bcb1c9572c64f22218cb8ee436c9f56448d59282db854ee02dcbbdf9b074d5e4"
+    },
+    {
+      "path": "src/enterprise/index.js",
+      "bytes": 1372,
+      "mode": "0644",
+      "sha256": "89b03f3e4102384706e9cb9227785d6d34d459b49ebb2f36457717091a960076"
+    },
+    {
+      "path": "src/enterprise/integrations/AxiosServiceProvider.js",
+      "bytes": 5064,
+      "mode": "0644",
+      "sha256": "530d2f8a0e707d88041fc4ffea19cc4869df86238b371f0ffca76e54b2a56892"
+    },
+    {
+      "path": "src/enterprise/integrations/index.js",
+      "bytes": 57,
+      "mode": "0644",
+      "sha256": "168106e8dfe8fec6005920ab44e08542d90e8670e0022036cf70c8492515ba57"
+    },
+    {
+      "path": "src/enterprise/observability/FlightRecorder.js",
+      "bytes": 969,
+      "mode": "0644",
+      "sha256": "58f32a1607969d7dfe7029dd0b98a6730ac411e6996dbd647bec2b15a15103c7"
+    },
+    {
+      "path": "src/enterprise/observability/HttpHealth.js",
+      "bytes": 779,
+      "mode": "0644",
+      "sha256": "959eabfb4e996cc4182db8c211720d15bfa56f35ccdeb340c7ef5f774f7384fb"
+    },
+    {
+      "path": "src/enterprise/observability/HttpMetrics.js",
+      "bytes": 3925,
+      "mode": "0644",
+      "sha256": "8eae0c271b6a3006631f95cd9e5073ea1c171a835914a8595d9b0b21279cfa94"
+    },
+    {
+      "path": "src/enterprise/observability/index.js",
+      "bytes": 118,
+      "mode": "0644",
+      "sha256": "0cf4af516872a926a71beefd9469f2c47bb5824e7b87e5c74c736a6cefa4f4ba"
+    },
+    {
+      "path": "src/enterprise/operation/Deadline.js",
+      "bytes": 2923,
+      "mode": "0644",
+      "sha256": "f569d1828e08e42e0835225cb42562b5539df383b7d9657cfae6e71448a98889"
+    },
+    {
+      "path": "src/enterprise/operation/DeliveryState.js",
+      "bytes": 601,
+      "mode": "0644",
+      "sha256": "e686e40e8ff7ab2dc809d63db14f014115f13212dd2fd461ae838812ea249fa2"
+    },
+    {
+      "path": "src/enterprise/package.json",
+      "bytes": 23,
+      "mode": "0644",
+      "sha256": "3ca9d4afd21425087cf31893b8f9f63c81b0b8408db5e343ca76e5f8aa26ab9a"
+    },
+    {
+      "path": "src/enterprise/pipeline/InterceptorManager.js",
+      "bytes": 4150,
+      "mode": "0644",
+      "sha256": "6ff42ffb643d20b5f3da99e748b526f967cad14fb5a44a0496d82a9da00d112b"
+    },
+    {
+      "path": "src/enterprise/resilience/CircuitBreaker.js",
+      "bytes": 3626,
+      "mode": "0644",
+      "sha256": "7fcfa986fbddc6c14b2ac914ffd966222be367407b532af21025bbb67e9cb353"
+    },
+    {
+      "path": "src/enterprise/resilience/RetryBudget.js",
+      "bytes": 1631,
+      "mode": "0644",
+      "sha256": "ab1dd30e8a723915c9c6e05839ce36410b6e1d4e244c568565f939d465d2c306"
+    },
+    {
+      "path": "src/enterprise/resilience/RetryPolicy.js",
+      "bytes": 2672,
+      "mode": "0644",
+      "sha256": "b43deedc38dd9757be34981ac2d8cada4ad25e471daa78de50403819f37449a2"
+    },
+    {
+      "path": "src/enterprise/scheduler/RequestScheduler.js",
+      "bytes": 5938,
+      "mode": "0644",
+      "sha256": "8d070a79d166b427ee1bb2b4a6ba3a3329e2c0ef3695dddd30e6a5377f8052b6"
+    },
+    {
+      "path": "src/enterprise/security/index.js",
+      "bytes": 90,
+      "mode": "0644",
+      "sha256": "592452afa2465f5a86280e493678713b2a51295dc4914a4523c55eb1c0016eec"
+    },
+    {
+      "path": "src/enterprise/security/OutboundSecurityPolicy.js",
+      "bytes": 9529,
+      "mode": "0644",
+      "sha256": "33c4fc013a5737a2f26806a0af169c78278370170508f465d18a6c747ecf23c8"
+    },
+    {
+      "path": "src/enterprise/security/Redactor.js",
+      "bytes": 2867,
+      "mode": "0644",
+      "sha256": "1f291cf1f11c081ad0178370fd79f74bdd2eafa5de64bb3452da9a1aff7eadbe"
+    },
+    {
+      "path": "src/enterprise/support/duration.js",
+      "bytes": 1251,
+      "mode": "0644",
+      "sha256": "46695ee1a4ae6762e14c642d01caabfb3bdec428abf5b4e9d71f91d7f4ace916"
+    },
+    {
+      "path": "src/enterprise/support/headers.js",
+      "bytes": 3721,
+      "mode": "0644",
+      "sha256": "77101fc54bdea5c6fae3d160e1a6722475419b52460de1b038b38eaa1ddff7bf"
+    },
+    {
+      "path": "src/enterprise/support/object.js",
+      "bytes": 2498,
+      "mode": "0644",
+      "sha256": "5fb21e53ac3a89967c11025131c4a7bd36e76c0d60fcdb44c08cc14388d126c7"
+    },
+    {
+      "path": "src/enterprise/testing/FakeTransport.js",
+      "bytes": 5511,
+      "mode": "0644",
+      "sha256": "5b19017f8250a0467d4b5b713380a3bbca6c58f4063bb6b58a66ab97601f9572"
+    },
+    {
+      "path": "src/enterprise/testing/HttpRecorder.js",
+      "bytes": 655,
+      "mode": "0644",
+      "sha256": "3eb35c9bbd0ce6fd058b0997f839e1589c4b9d26996f064cbb07ca337cb9062d"
+    },
+    {
+      "path": "src/enterprise/testing/index.js",
+      "bytes": 85,
+      "mode": "0644",
+      "sha256": "12c86bf35f2e35b0a92e8dd64517fbd6676fe6539ed6f4eb0f38df1784ef0090"
+    },
+    {
+      "path": "src/enterprise/transport/Http1Transport.js",
+      "bytes": 9561,
+      "mode": "0644",
+      "sha256": "170ceb7dbc7a179970632e9ceb9aae10680471c22486b08f15e5c04dc9a77cd4"
+    },
+    {
+      "path": "src/enterprise/transport/Http2Transport.js",
+      "bytes": 6840,
+      "mode": "0644",
+      "sha256": "9cbde1fa4796cd7da9c453d3792181d35334d10130efdcb3ca5031ed61fb0185"
+    },
+    {
+      "path": "src/enterprise/transport/index.js",
+      "bytes": 128,
+      "mode": "0644",
+      "sha256": "919b0194e66293ba717b39caeb615e14bc5ee04916bd300e177e4ade1c0ef376"
+    },
+    {
+      "path": "src/enterprise/transport/TransportRegistry.js",
+      "bytes": 1751,
+      "mode": "0644",
+      "sha256": "cfd6baadcc0588b21bdf24085e30ae8da473666a0e2b08a8036e9c8888907e5a"
+    },
+    {
+      "path": "src/enterprise/workers/json-worker.js",
+      "bytes": 491,
+      "mode": "0644",
+      "sha256": "0e983ad1a236276f531fd0e1d0e8ea874d15401231e557113f487d4ad4a191ad"
+    },
+    {
+      "path": "src/enterprise/workers/JsonWorkerPool.js",
+      "bytes": 6415,
+      "mode": "0644",
+      "sha256": "45675d6c672d39a223d21a4c8212dda01dd1c9370c90480743e0fcd431541a18"
+    },
+    {
+      "path": "src/index.cjs",
+      "bytes": 366,
+      "mode": "0644",
+      "sha256": "5493ade5320f3b86aa8d2c764e16d1bf6fe4af08382f58ce3ae782edad58a6f3"
+    },
+    {
+      "path": "src/index.js",
+      "bytes": 55,
+      "mode": "0644",
+      "sha256": "fc685d8826c16c3b330e9e6e55f7e171ce44e75f880dcd2201fc6929f362129f"
+    },
+    {
+      "path": "src/package.json",
+      "bytes": 50,
+      "mode": "0644",
+      "sha256": "453b9cbc042b4b609559247406050416582c5e8a9386d11d6f9687d18d44faad"
+    },
+    {
+      "path": "src/submodules/app/config.js",
+      "bytes": 46,
+      "mode": "0644",
+      "sha256": "301fd9eff09c4ea5e900dd8e19ce5cf93f4f4fa0c8ad6295dc123ab53fec6afd"
+    },
+    {
+      "path": "src/submodules/app/core.js",
+      "bytes": 50,
+      "mode": "0644",
+      "sha256": "d3de77bd2360f3c801353eaa639dde94fa4ac92ca64d25f11b00725d71ad896c"
+    },
+    {
+      "path": "src/submodules/app/index copy.js",
+      "bytes": 65183,
+      "mode": "0644",
+      "sha256": "e395a69945aef105d68c88a4c36bc9db1c1b4d407ea6df3b32289a9e81ccdbd4"
+    },
+    {
+      "path": "src/submodules/app/index.js",
+      "bytes": 75,
+      "mode": "0644",
+      "sha256": "3be5d88541f492c64f4736dfcab6f8da80f51bf088f60d5561bea8f60446acf7"
+    },
+    {
+      "path": "src/submodules/app/utils.js",
+      "bytes": 49,
+      "mode": "0644",
+      "sha256": "31a3ea2c32686d8ef20754c8b58acd1c981721b9bf18cd820b5dc6142a62758f"
+    },
+    {
+      "path": "src/submodules/cli/config.js",
+      "bytes": 46,
+      "mode": "0644",
+      "sha256": "301fd9eff09c4ea5e900dd8e19ce5cf93f4f4fa0c8ad6295dc123ab53fec6afd"
+    },
+    {
+      "path": "src/submodules/cli/core.js",
+      "bytes": 50,
+      "mode": "0644",
+      "sha256": "d3de77bd2360f3c801353eaa639dde94fa4ac92ca64d25f11b00725d71ad896c"
+    },
+    {
+      "path": "src/submodules/cli/index.js",
+      "bytes": 40,
+      "mode": "0644",
+      "sha256": "8aaebc55a6aeb0643ee506d85f32b53c5de7dfb7ddb634133ca40d2b52d6856c"
+    },
+    {
+      "path": "src/submodules/cli/utils.js",
+      "bytes": 49,
+      "mode": "0644",
+      "sha256": "31a3ea2c32686d8ef20754c8b58acd1c981721b9bf18cd820b5dc6142a62758f"
+    },
+    {
+      "path": "src/submodules/client/config.js",
+      "bytes": 49,
+      "mode": "0644",
+      "sha256": "36ad4ea8a8d438092a0421f39f1d91e9f5cb37b61269a806d0df9c74ab84b62f"
+    },
+    {
+      "path": "src/submodules/client/core.js",
+      "bytes": 53,
+      "mode": "0644",
+      "sha256": "066b8164c83f2d2f6a3a877d84125af8374ec5a6b7a7f4c8f6f4b9e7ad08fbfb"
+    },
+    {
+      "path": "src/submodules/client/index.js",
+      "bytes": 43,
+      "mode": "0644",
+      "sha256": "8c1bdc3af60a97607141c206ce7aa5e7638facd1dc9cc1a21dcdb31aacb7c9a2"
+    },
+    {
+      "path": "src/submodules/client/utils.js",
+      "bytes": 52,
+      "mode": "0644",
+      "sha256": "cde2345df66ca0d848fa046f08700bb1965932dde222d09a4b5aa4f48c51ccc7"
+    },
+    {
+      "path": "src/submodules/controller/config.js",
+      "bytes": 53,
+      "mode": "0644",
+      "sha256": "d00dbd96d7aecfe2685f868592974b0edf16916e13926c9ed52173db3631d49f"
+    },
+    {
+      "path": "src/submodules/controller/core.js",
+      "bytes": 57,
+      "mode": "0644",
+      "sha256": "abb0c0ae54d826a7874a64fdcd3c39abedf38ee4804dcb032989d8f94e7caed3"
+    },
+    {
+      "path": "src/submodules/controller/index.js",
+      "bytes": 47,
+      "mode": "0644",
+      "sha256": "507d1653428b66f2ab1c0ae3c4ea4e4928b94c2a65136565ec80cabcbe60791d"
+    },
+    {
+      "path": "src/submodules/controller/utils.js",
+      "bytes": 56,
+      "mode": "0644",
+      "sha256": "051bd158d3fbf56a77109402a7d2bde70d816f82de9239311cd77068821f4d1b"
+    },
+    {
+      "path": "src/submodules/helpers/config.js",
+      "bytes": 50,
+      "mode": "0644",
+      "sha256": "205dc28add9ea7b25b358a274d74664d8f9ec4d7fc35c297fe0f9bc19b0dbb96"
+    },
+    {
+      "path": "src/submodules/helpers/core.js",
+      "bytes": 54,
+      "mode": "0644",
+      "sha256": "cb2ae9ccf626753fb59fb238209da3e0bd33b10d5e4afb95e6503c9852418fb1"
+    },
+    {
+      "path": "src/submodules/helpers/index.js",
+      "bytes": 44,
+      "mode": "0644",
+      "sha256": "61c5100e8e92e22f00258871a79e810077ae577bf3089a2c44a6e42becbd44a6"
+    },
+    {
+      "path": "src/submodules/helpers/utils.js",
+      "bytes": 53,
+      "mode": "0644",
+      "sha256": "bb37abacadaade4a1bfa74ef5c717eaa5cfa2559625b21ba92989d3c8631fc8d"
+    },
+    {
+      "path": "src/submodules/http/config.js",
+      "bytes": 47,
+      "mode": "0644",
+      "sha256": "698835417d4840aefd0c9c9450a0d6822afcdb38254808d8594ce39df2abe35f"
+    },
+    {
+      "path": "src/submodules/http/core.js",
+      "bytes": 51,
+      "mode": "0644",
+      "sha256": "f3c8da4b4a3305ea18aa4cf0226221f913c76f0ebaf34ce914aa41606ca6a727"
+    },
+    {
+      "path": "src/submodules/http/index.js",
+      "bytes": 41,
+      "mode": "0644",
+      "sha256": "8042744ca5a03a9dcfa37c89a94fd4d2511e2b5d9cb7410db807f0716884e5c0"
+    },
+    {
+      "path": "src/submodules/http/utils.js",
+      "bytes": 50,
+      "mode": "0644",
+      "sha256": "4696c2655f8a2f8eea66504dee99de1c9344aceb3bea2c8055ae947f0473b89d"
+    },
+    {
+      "path": "src/submodules/middleware/config.js",
+      "bytes": 53,
+      "mode": "0644",
+      "sha256": "7eb407f0dbd579d04b4488d5d6a9019d8ae185ba2e60a0aeca80167c39d141e8"
+    },
+    {
+      "path": "src/submodules/middleware/core.js",
+      "bytes": 57,
+      "mode": "0644",
+      "sha256": "d82f3ff46c44ce03e637f35d9d2b960ea81341d5d83da10ce66085397573753a"
+    },
+    {
+      "path": "src/submodules/middleware/index.js",
+      "bytes": 47,
+      "mode": "0644",
+      "sha256": "1084328b050e53f99ed49d45fe4762eec33c2ed0ad37bc818cebf0447203eb22"
+    },
+    {
+      "path": "src/submodules/middleware/utils.js",
+      "bytes": 56,
+      "mode": "0644",
+      "sha256": "6288ed38af39d403c631a62ea128f11ca11eed14709a83d60beae1048198cb1c"
+    },
+    {
+      "path": "src/submodules/routes/config.js",
+      "bytes": 49,
+      "mode": "0644",
+      "sha256": "14bf24fddc56428ff09450cec571f16f52067fd7900c1337898dbbc39f885ece"
+    },
+    {
+      "path": "src/submodules/routes/core.js",
+      "bytes": 53,
+      "mode": "0644",
+      "sha256": "f00c17fb0800eb0fbd7a3fb023fa04db93d4ecad796ceff2473a6d38fd077fe5"
+    },
+    {
+      "path": "src/submodules/routes/index.js",
+      "bytes": 43,
+      "mode": "0644",
+      "sha256": "383234c554975d02e83f51955afc98f974bc137b511e19312bb0e40777baefa6"
+    },
+    {
+      "path": "src/submodules/routes/utils.js",
+      "bytes": 52,
+      "mode": "0644",
+      "sha256": "fa2486e837a669356b4e002f1056e576e56d74a7d225bef8d109dc59e8eef5bd"
+    },
+    {
+      "path": "src/submodules/server/config.js",
+      "bytes": 49,
+      "mode": "0644",
+      "sha256": "7e20420fc79ecd454c6f50bf01c8c29afbfcd9a84e2d528d387d6a16c602d4fd"
+    },
+    {
+      "path": "src/submodules/server/core.js",
+      "bytes": 53,
+      "mode": "0644",
+      "sha256": "307f08c8b162af967bd71307012aab00710e48643ac32e7480de2269e20c6eef"
+    },
+    {
+      "path": "src/submodules/server/index.js",
+      "bytes": 43,
+      "mode": "0644",
+      "sha256": "f7c682d37ec13fbf7c818a1830ee2330bb17ae9cc1423cf8923835dabea9740d"
+    },
+    {
+      "path": "src/submodules/server/utils.js",
+      "bytes": 52,
+      "mode": "0644",
+      "sha256": "6cff2abb794f13fd8d9ae04746c5a22c88351ef20c17783e215fb9a2f66ee1bd"
+    },
+    {
+      "path": "src/submodules/tcp/config.js",
+      "bytes": 46,
+      "mode": "0644",
+      "sha256": "f8c6177c92d596c04fc41b316acdc18496c7ebdb1acd08bb0a9ec85e742c1545"
+    },
+    {
+      "path": "src/submodules/tcp/core.js",
+      "bytes": 50,
+      "mode": "0644",
+      "sha256": "9a977ce4f0c652627f47c3cdc2322d8c8762cc73c0ca6eb0d3fed6c1e54d56ad"
+    },
+    {
+      "path": "src/submodules/tcp/index.js",
+      "bytes": 40,
+      "mode": "0644",
+      "sha256": "7a3b5e29142588d0b1df98787bc9cb1b935aa4d7ed682904ebd2cd8d1879bd3c"
+    },
+    {
+      "path": "src/submodules/tcp/utils.js",
+      "bytes": 49,
+      "mode": "0644",
+      "sha256": "db5efa3cdc7c7043d04b99eb3114c1ba4dd976b510e2a3ea21eafd01036df68b"
+    },
+    {
+      "path": "src/submodules/udp/config.js",
+      "bytes": 46,
+      "mode": "0644",
+      "sha256": "066f41ac8389b5fcb82f20358482d6870e7d45266d0272e841126ff27b536f93"
+    },
+    {
+      "path": "src/submodules/udp/core.js",
+      "bytes": 50,
+      "mode": "0644",
+      "sha256": "4a7138cbfe2ff60904e9ea4201884496b47bd3e856c53b4c05e1852557433e0e"
+    },
+    {
+      "path": "src/submodules/udp/index.js",
+      "bytes": 40,
+      "mode": "0644",
+      "sha256": "e546965d1b300e747ad26a925ac8dcfcee9524a1ec6545b51b789a9bcea4114e"
+    },
+    {
+      "path": "src/submodules/udp/utils.js",
+      "bytes": 49,
+      "mode": "0644",
+      "sha256": "4685a1f2113183722346ae53b183ce8c38540ae37bd2a4a0e747d5e0f6ce622c"
+    },
+    {
+      "path": "src/submodules/utils/config.js",
+      "bytes": 48,
+      "mode": "0644",
+      "sha256": "caf3627c6e8c9ef30a988f8d8eb3dff0a2d4a7bbd2a47042a5121fba8d94f525"
+    },
+    {
+      "path": "src/submodules/utils/core.js",
+      "bytes": 52,
+      "mode": "0644",
+      "sha256": "f43fb75dafc9ec99d48ef53500e54ed194330baae936c338c9c864c39739c9a4"
+    },
+    {
+      "path": "src/submodules/utils/index.js",
+      "bytes": 42,
+      "mode": "0644",
+      "sha256": "8ff8e52d12d491ee4138af56f08aac8f3e7a61603aedb99ce42b38759b5debc3"
+    },
+    {
+      "path": "src/submodules/utils/utils.js",
+      "bytes": 51,
+      "mode": "0644",
+      "sha256": "ee3470fe93653ee7998220b868f007915e55147593bf423256b9bd82266e4910"
+    },
+    {
+      "path": "src/submodules/view/config.js",
+      "bytes": 47,
+      "mode": "0644",
+      "sha256": "b08a75c4a15fbf99fd96449cd9c83eedc953ee36f223d214abcb4f74465df94e"
+    },
+    {
+      "path": "src/submodules/view/core.js",
+      "bytes": 51,
+      "mode": "0644",
+      "sha256": "0c16735375421e576ec41f03ddd9eabbd18ab9c2e01f238e463d92c9b9545780"
+    },
+    {
+      "path": "src/submodules/view/index.js",
+      "bytes": 41,
+      "mode": "0644",
+      "sha256": "25db0960f1718420c9e12ebeb46fdec278d8cc82453eb5a2844b570b415a9d3b"
+    },
+    {
+      "path": "src/submodules/view/utils.js",
+      "bytes": 50,
+      "mode": "0644",
+      "sha256": "1801df5ddce035ebb501ea2ea2bb816ffc9bbdb72c7f3b22e1cb1c7d98393562"
+    },
+    {
+      "path": "src/utils.js",
+      "bytes": 41,
+      "mode": "0644",
+      "sha256": "55fd0eadb8219ad2e9be0993349c49831a5909ea91d4b7a6585b79a8c588e43c"
+    },
+    {
+      "path": "tests/contract/package-exports.test.js",
+      "bytes": 1174,
+      "mode": "0644",
+      "sha256": "c118a11c521db93e8346e452344fd2c5bfad61f75436d82adddd05286be97fad"
+    },
+    {
+      "path": "tests/contract/v1-surface.test.js",
+      "bytes": 2521,
+      "mode": "0644",
+      "sha256": "6f54c5a47b586f9bfb670de4d07527a9cfa1e2c659cf9e9cce0a0404404389ea"
+    },
+    {
+      "path": "tests/integration/http-client.test.js",
+      "bytes": 7820,
+      "mode": "0644",
+      "sha256": "c3aba49bb2fc6bc8b060a7e843010d4d795b6e637564b654d0141de0f57dc9c8"
+    },
+    {
+      "path": "tests/integration/http2.test.js",
+      "bytes": 1656,
+      "mode": "0644",
+      "sha256": "e96089380d51fffced951ff0647c4554f210ad149d72732fd23aed4a9a9553ca"
+    },
+    {
+      "path": "tests/integration/legacy-http.test.js",
+      "bytes": 1748,
+      "mode": "0644",
+      "sha256": "7277a09d7d7617a5ea38a73a5c9e071b5030171cc801315a742f0d1c1156c0d7"
+    },
+    {
+      "path": "tests/security/security.test.js",
+      "bytes": 1535,
+      "mode": "0644",
+      "sha256": "38bf68b8ab959388a5765c4d980d6441ccdfde62c1c540447a93405232f244a3"
+    },
+    {
+      "path": "tests/types/consumer.ts",
+      "bytes": 507,
+      "mode": "0644",
+      "sha256": "45786f858c452582e3ad41e2be2203cffcc98025eaa7882c657b17baa74d113a"
+    },
+    {
+      "path": "tests/unit/configuration.test.js",
+      "bytes": 2120,
+      "mode": "0644",
+      "sha256": "73f13c40f7a57fa82f8cdd1ded0ed97802b55a77adafb5fa084d9c6c30d9b932"
+    },
+    {
+      "path": "tests/unit/fake-fluent.test.js",
+      "bytes": 2810,
+      "mode": "0644",
+      "sha256": "09a99f0f797351c1dcfb3d1a44c95d19a55fee3e1897506a4bedae9c00a6123c"
+    },
+    {
+      "path": "tools/build-manifest.js",
+      "bytes": 1681,
+      "mode": "0755",
+      "sha256": "324e26f25b7d218ced50062b26a76dc9d90da12e725e240c8f1bc923a565cec6"
+    },
+    {
+      "path": "tools/check-exports.js",
+      "bytes": 1883,
+      "mode": "0755",
+      "sha256": "2ce67c235a306556ec2a3b698f724a9c171ce0f1718a1ce5835d45a559634c84"
+    },
+    {
+      "path": "tools/check-package-consumer.js",
+      "bytes": 4137,
+      "mode": "0755",
+      "sha256": "fbf00e8e48a00b6368989ee807deee85a391218a02ece6acdb930ad829b1dfc8"
+    },
+    {
+      "path": "tools/check-source.js",
+      "bytes": 1637,
+      "mode": "0755",
+      "sha256": "44f321c0597fb87632500b45c854a3a5f0527bae270fbb181168c81d9b1aa256"
+    },
+    {
+      "path": "tools/check-types.js",
+      "bytes": 384,
+      "mode": "0755",
+      "sha256": "1c741eb0b939073e41ea979223834b4549aac8476a5dc337da670c3897e1f12f"
+    },
+    {
+      "path": "tools/check-zero-deps.js",
+      "bytes": 540,
+      "mode": "0755",
+      "sha256": "93d8936f257b5d3ffb4dd145fe0dbddb6cd953b1e7772ac31f41f1a07c1267d4"
+    },
+    {
+      "path": "tools/run-tests.js",
+      "bytes": 1006,
+      "mode": "0755",
+      "sha256": "5520dd7d5b2600d35b0d59ece97c2857f8e049288cf8a68866d7c198eb825926"
+    },
+    {
+      "path": "tsconfig.types.json",
+      "bytes": 425,
+      "mode": "0644",
+      "sha256": "bbda5320390bc5c54fc0d889eb71f199f4b6802ff7a67e01080c50e1c4f51ca5"
+    },
+    {
+      "path": "types/client.d.ts",
+      "bytes": 28,
+      "mode": "0644",
+      "sha256": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b"
+    },
+    {
+      "path": "types/config.d.ts",
+      "bytes": 129,
+      "mode": "0644",
+      "sha256": "a5708480ce74f34060e1a415b61bcaf6a735d37519b1186e9d2c79954b30c6ec"
+    },
+    {
+      "path": "types/index.d.ts",
+      "bytes": 19997,
+      "mode": "0644",
+      "sha256": "06ee1d8abb1e4176335eacc68eb722c1e332a6375bd6d3c74b12ad75ac019838"
+    },
+    {
+      "path": "types/integrations.d.ts",
+      "bytes": 28,
+      "mode": "0644",
+      "sha256": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b"
+    },
+    {
+      "path": "types/legacy.d.ts",
+      "bytes": 28,
+      "mode": "0644",
+      "sha256": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b"
+    },
+    {
+      "path": "types/node-shims.d.ts",
+      "bytes": 1584,
+      "mode": "0644",
+      "sha256": "22fad05561ddb91d3dda4260d2c70a385ffd776de447ba59aafb31aa3a0180a0"
+    },
+    {
+      "path": "types/observability.d.ts",
+      "bytes": 28,
+      "mode": "0644",
+      "sha256": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b"
+    },
+    {
+      "path": "types/security.d.ts",
+      "bytes": 28,
+      "mode": "0644",
+      "sha256": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b"
+    },
+    {
+      "path": "types/testing.d.ts",
+      "bytes": 28,
+      "mode": "0644",
+      "sha256": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b"
+    },
+    {
+      "path": "UPGRADE.md",
+      "bytes": 2305,
+      "mode": "0644",
+      "sha256": "648110fcfc74908d67fe3791e9323c0a10728094932521394a9216446de4d471"
+    }
+  ]
+}

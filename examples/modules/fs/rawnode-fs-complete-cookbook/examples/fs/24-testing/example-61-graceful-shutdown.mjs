@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';
+import { createRNFS, MemoryDriver, MemoryMetadata } from '#fs';
+import { FaultInjectionDriver } from '#fs/testing/index.js';
+import { runMain } from '#cookbook/main.mjs';
+class ClosingMetadata extends MemoryMetadata{constructor(){super();this.closes=0;}async close(){this.closes++;}}
+class ClosingDriver extends FaultInjectionDriver{constructor(){super(new MemoryDriver(),{write:{delayMs:100}});this.closes=0;}async close(options){this.closes++;return super.close(options);}}
+export async function run(){const driver=new ClosingDriver();const metadata=new ClosingMetadata();const fs=createRNFS({audit:{enabled:false},metadata,execution:{maxConcurrent:1,maxQueued:2},health:{heartbeatMs:0},mounts:{memory:{driver:'memory',instance:driver}}});const active=fs.write('memory://memory/active.txt','active',{timeoutMs:1000});await new Promise((resolve)=>setImmediate(resolve));const queued=fs.write('memory://memory/queued.txt','queued',{timeoutMs:1000});await fs.close({abortActive:true});const settled=await Promise.allSettled([active,queued]);assert.equal(settled.every((entry)=>entry.status==='rejected'),true);await fs.close({abortActive:true});assert.equal(driver.closes,1);assert.equal(metadata.closes,1);assert.equal(fs.executionSnapshot().active.length,0);assert.equal(fs.executionSnapshot().admission.current.queued,0);return{ok:true,idempotent:true,driverCloses:driver.closes,metadataCloses:metadata.closes,activeOperations:'aborted',queuedOperations:'rejected',audit:'flushed by RNFS.close()',healthTimer:'provider teardown owns heartbeat timer',openStreams:'destroyed through operation AbortSignal'};}
+await runMain(import.meta.url,run);

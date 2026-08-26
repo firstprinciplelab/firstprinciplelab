@@ -1,0 +1,38 @@
+import RawNodeRedis, { type RedisOptions, type RedisReply } from 'rawnode-redis/client';
+import RedisCluster, { ClusterTopology, createCluster } from 'rawnode-redis/cluster';
+import RedisSentinel, { SentinelTopology, createSentinel } from 'rawnode-redis/sentinel';
+import StreamManager, { EnterpriseStreams, DeadLetterManager, DelayedStreamQueue } from 'rawnode-redis/streams';
+import ScriptManager from 'rawnode-redis/scripts';
+import FunctionManager, { RedisFunctionManager } from 'rawnode-redis/functions';
+import { RedisMetrics, RedisHealth, RedisObservability, RedisContext, redisContext, formatPrometheus } from 'rawnode-redis/observability';
+import { FakeRedisServer, FaultInjector, encodePush } from 'rawnode-redis/testing';
+import RedisConfiguration, { normalizeRedisOptions } from 'rawnode-redis/config';
+import RedisDoctor, { runRedisDoctor, formatDoctorReport } from 'rawnode-redis/doctor';
+
+const options: RedisOptions = { autoConnect: false };
+const client = new RawNodeRedis(options);
+const cluster: RedisCluster = createCluster([{ host: '127.0.0.1', port: 7000 }], options);
+const sentinel: RedisSentinel = createSentinel([{ host: '127.0.0.1', port: 26379 }], 'main', options);
+const reply: Promise<RedisReply> = client.ping();
+const topology: ClusterTopology | null = cluster.topology;
+const sentinelTopology: SentinelTopology = sentinel.topology;
+const streams: StreamManager = client.streams;
+const enterprise: EnterpriseStreams = client.enterpriseStreams;
+const dead: DeadLetterManager = enterprise.deadLetters('events');
+const delayed: DelayedStreamQueue = enterprise.delayed('events');
+const scripts: ScriptManager = client.scripts;
+const functions: FunctionManager = client.functions;
+const alias: RedisFunctionManager = new RedisFunctionManager(client);
+const metrics = new RedisMetrics();
+const observable = new RedisObservability();
+const context = new RedisContext();
+redisContext.run({ traceId: 'trace-1' }, () => context.get());
+const health = new RedisHealth(client);
+const fake = new FakeRedisServer();
+const fault = new FaultInjector(fake);
+const config = new RedisConfiguration(normalizeRedisOptions(options));
+const doctor = new RedisDoctor({ client });
+
+void reply; void topology; void sentinelTopology; void streams; void dead; void delayed; void scripts; void functions; void alias;
+void formatPrometheus(metrics.snapshot()); void observable.snapshot(); void context; void health.snapshot(); void fault; void encodePush(['invalidate', ['key']]);
+void config; void doctor; void runRedisDoctor(options); void formatDoctorReport({} as never);

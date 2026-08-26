@@ -1,0 +1,11 @@
+<form data-rn-live-form="contact" rn-submit.prevent="submit">
+    <label>Name <input name="name" rn-model="contact.name" value="{{ contact.data.name }}" /></label>
+    <p data-rn-form-error="name">{{ errors.name || '' }}</p>
+    <label>Email <input name="email" rn-model.lazy="contact.email" value="{{ contact.data.email }}" /></label>
+    <p data-rn-form-error="email">{{ errors.email || '' }}</p>
+    <label
+        >Message <textarea name="message" rn-model.defer="contact.message">{{ contact.data.message }}</textarea>
+    </label>
+    <p data-rn-form-error="message">{{ errors.message || '' }}</p>
+    <button type="submit" rn-loading.attr="aria-busy">Send</button>
+</form>

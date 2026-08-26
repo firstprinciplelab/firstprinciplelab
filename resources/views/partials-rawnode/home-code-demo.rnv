@@ -1,0 +1,780 @@
+<div class="rn-home-code-card rn-home-code-showcase" data-rn-code-demo>
+  <div class="rn-home-code-toolbar">
+    <div class="rn-home-code-categories" role="group" aria-label="RawNode example categories">
+      <button type="button" class="rn-home-code-category active" data-code-category="network" aria-pressed="true">
+        <i class="icon-base ti tabler-network" aria-hidden="true"></i>
+        Networking
+      </button>
+      <button type="button" class="rn-home-code-category" data-code-category="data" aria-pressed="false">
+        <i class="icon-base ti tabler-database" aria-hidden="true"></i>
+        Data &amp; Storage
+      </button>
+      <button type="button" class="rn-home-code-category" data-code-category="application" aria-pressed="false">
+        <i class="icon-base ti tabler-apps" aria-hidden="true"></i>
+        Application UI
+      </button>
+      <button type="button" class="rn-home-code-category" data-code-category="tooling" aria-pressed="false">
+        <i class="icon-base ti tabler-tool" aria-hidden="true"></i>
+        Tooling
+      </button>
+      <button type="button" class="rn-home-code-category" data-code-category="services" aria-pressed="false">
+        <i class="icon-base ti tabler-building-store" aria-hidden="true"></i>
+        Business Services
+      </button>
+    </div>
+
+    <span class="rn-home-code-toolbar-hint">
+      <i class="icon-base ti tabler-keyboard" aria-hidden="true"></i>
+      Choose a category, then an example
+    </span>
+  </div>
+
+  <div class="rn-home-code-tabs" role="tablist" aria-label="RawNode examples">
+    <button type="button" data-code-tab="unified" data-code-group="network" role="tab" aria-selected="true" data-code-default class="active">
+      <i class="icon-base ti tabler-server-bolt" aria-hidden="true"></i>
+      Unified
+    </button>
+    <button type="button" data-code-tab="http" data-code-group="network" role="tab" aria-selected="false">
+      <i class="icon-base ti tabler-world-www" aria-hidden="true"></i>
+      HTTP
+    </button>
+    <button type="button" data-code-tab="websocket" data-code-group="network" role="tab" aria-selected="false">
+      <i class="icon-base ti tabler-plug-connected" aria-hidden="true"></i>
+      WebSocket
+    </button>
+    <button type="button" data-code-tab="tcp" data-code-group="network" role="tab" aria-selected="false">
+      <i class="icon-base ti tabler-arrows-exchange" aria-hidden="true"></i>
+      TCP
+    </button>
+    <button type="button" data-code-tab="udp" data-code-group="network" role="tab" aria-selected="false">
+      <i class="icon-base ti tabler-broadcast" aria-hidden="true"></i>
+      UDP / RUDP
+    </button>
+    <button type="button" data-code-tab="rawmongo" data-code-group="data" role="tab" aria-selected="false" data-code-default hidden>
+      <i class="icon-base ti tabler-database" aria-hidden="true"></i>
+      RawMongo + BSON
+    </button>
+    <button type="button" data-code-tab="redis" data-code-group="data" role="tab" aria-selected="false" hidden>
+      <i class="icon-base ti tabler-database-cog" aria-hidden="true"></i>
+      Redis
+    </button>
+    <button type="button" data-code-tab="cache" data-code-group="data" role="tab" aria-selected="false" hidden>
+      <i class="icon-base ti tabler-bolt" aria-hidden="true"></i>
+      Cache
+    </button>
+    <button type="button" data-code-tab="rnfs" data-code-group="data" role="tab" aria-selected="false" hidden>
+      <i class="icon-base ti tabler-folders" aria-hidden="true"></i>
+      RNFS
+    </button>
+    <button type="button" data-code-tab="events" data-code-group="application" role="tab" aria-selected="false" data-code-default hidden>
+      <i class="icon-base ti tabler-bell-code" aria-hidden="true"></i>
+      Events
+    </button>
+    <button type="button" data-code-tab="reactive" data-code-group="application" role="tab" aria-selected="false" hidden>
+      <i class="icon-base ti tabler-atom" aria-hidden="true"></i>
+      Reactive
+    </button>
+    <button type="button" data-code-tab="live" data-code-group="application" role="tab" aria-selected="false" hidden>
+      <i class="icon-base ti tabler-bolt-filled" aria-hidden="true"></i>
+      Live
+    </button>
+    <button type="button" data-code-tab="view" data-code-group="application" role="tab" aria-selected="false" hidden>
+      <i class="icon-base ti tabler-template" aria-hidden="true"></i>
+      View / RNV
+    </button>
+    <button type="button" data-code-tab="test" data-code-group="tooling" role="tab" aria-selected="false" data-code-default hidden>
+      <i class="icon-base ti tabler-test-pipe" aria-hidden="true"></i>
+      Test
+    </button>
+    <button type="button" data-code-tab="env" data-code-group="tooling" role="tab" aria-selected="false" hidden>
+      <i class="icon-base ti tabler-adjustments-code" aria-hidden="true"></i>
+      Config / Env
+    </button>
+    <button type="button" data-code-tab="pm" data-code-group="tooling" role="tab" aria-selected="false" hidden>
+      <i class="icon-base ti tabler-server-cog" aria-hidden="true"></i>
+      PM
+    </button>
+    <button type="button" data-code-tab="payment" data-code-group="services" role="tab" aria-selected="false" data-code-default hidden>
+      <i class="icon-base ti tabler-credit-card-pay" aria-hidden="true"></i>
+      Payment
+    </button>
+    <button type="button" data-code-tab="mail" data-code-group="services" role="tab" aria-selected="false" hidden>
+      <i class="icon-base ti tabler-mail-forward" aria-hidden="true"></i>
+      Mail
+    </button>
+  </div>
+
+  <div class="rn-home-code-panels">
+    <section class="rn-home-code-panel active" data-code-panel="unified" data-code-group="network" role="tabpanel">
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          .env · terminal
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">ENV + CLI</span>
+          <button type="button" data-copy-code aria-label="Copy Unified example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="Unified code example"><code class="rn-home-highlight language-bash"><span class="c1"># One host, one numeric port, four native protocol engines.</span>
+<span class="nv">UNIFIED_PROFILE</span><span class="o">=</span>enterprise
+<span class="nv">UNIFIED_HTTP</span><span class="o">=</span><span class="nb">true</span>
+<span class="nv">UNIFIED_WEBSOCKET</span><span class="o">=</span><span class="nb">true</span>
+<span class="nv">UNIFIED_TCP</span><span class="o">=</span><span class="nb">true</span>
+<span class="nv">UNIFIED_UDP</span><span class="o">=</span><span class="nb">true</span>
+<span class="nv">UNIFIED_HOST</span><span class="o">=</span><span class="m">0</span>.0.0.0
+<span class="nv">UNIFIED_PORT</span><span class="o">=</span><span class="m">3000</span>
+
+<span class="c1"># Providers compile routes first; the CLI starts the shared endpoint.</span>
+node<span class="w"> </span>raw<span class="w"> </span>serve<span class="w"> </span><span class="m">3000</span></code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="http" data-code-group="network" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          routes/web.js
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">JavaScript</span>
+          <button type="button" data-copy-code aria-label="Copy HTTP example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="HTTP code example"><code class="rn-home-highlight language-js"><span class="s1">&#39;use strict&#39;</span><span class="p">;</span>
+
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Router</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;#Router&#39;</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">UserController</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;#controllers/UserController.js&#39;</span><span class="p">;</span>
+
+<span class="nx">Router</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">&#39;/health&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">_request</span><span class="p">,</span><span class="w"> </span><span class="nx">response</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span>
+<span class="w">    </span><span class="nx">ok</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">runtime</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;RawNode&#39;</span><span class="p">,</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">}).</span><span class="nx">name</span><span class="p">(</span><span class="s1">&#39;health&#39;</span><span class="p">);</span>
+
+<span class="nx">Router</span><span class="p">.</span><span class="nx">group</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">prefix</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;/users&#39;</span><span class="p">,</span>
+<span class="w">  </span><span class="kr">as</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;users.&#39;</span><span class="p">,</span>
+<span class="p">},</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">Router</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">&#39;/:id&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">UserController</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;show&#39;</span><span class="p">])</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">where</span><span class="p">(</span><span class="s1">&#39;id&#39;</span><span class="p">,</span><span class="w"> </span><span class="sr">/^\d+$/</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">name</span><span class="p">(</span><span class="s1">&#39;show&#39;</span><span class="p">);</span>
+<span class="p">});</span></code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="websocket" data-code-group="network" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          routes/ws.js
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">JavaScript</span>
+          <button type="button" data-copy-code aria-label="Copy WebSocket example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="WebSocket code example"><code class="rn-home-highlight language-js"><span class="s1">&#39;use strict&#39;</span><span class="p">;</span>
+
+<span class="k">import</span><span class="w"> </span><span class="nx">Ws</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;#routes-ws&#39;</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">ChatController</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;#ws-controllers/ChatController.js&#39;</span><span class="p">;</span>
+
+<span class="nx">Ws</span><span class="p">.</span><span class="nx">namespace</span><span class="p">(</span><span class="s1">&#39;/chat&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;ws.chat.&#39;</span><span class="p">,</span>
+<span class="p">},</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">Ws</span><span class="p">.</span><span class="nx">connection</span><span class="p">([</span><span class="nx">ChatController</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;connected&#39;</span><span class="p">])</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">name</span><span class="p">(</span><span class="s1">&#39;connected&#39;</span><span class="p">);</span>
+
+<span class="w">  </span><span class="nx">Ws</span><span class="p">.</span><span class="nx">event</span><span class="p">(</span><span class="s1">&#39;room:join&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">ChatController</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;join&#39;</span><span class="p">])</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">name</span><span class="p">(</span><span class="s1">&#39;room.join&#39;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">ack</span><span class="p">({</span><span class="w"> </span><span class="nx">mode</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;required&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">timeoutMs</span><span class="o">:</span><span class="w"> </span><span class="mf">5</span><span class="nx">_000</span><span class="w"> </span><span class="p">})</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">maxPayload</span><span class="p">(</span><span class="s1">&#39;16kb&#39;</span><span class="p">);</span>
+
+<span class="w">  </span><span class="nx">Ws</span><span class="p">.</span><span class="nx">event</span><span class="p">(</span><span class="s1">&#39;message:send&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">ChatController</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;send&#39;</span><span class="p">])</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">name</span><span class="p">(</span><span class="s1">&#39;message.send&#39;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">ack</span><span class="p">({</span><span class="w"> </span><span class="nx">mode</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;required&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">timeoutMs</span><span class="o">:</span><span class="w"> </span><span class="mf">5</span><span class="nx">_000</span><span class="w"> </span><span class="p">})</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">maxPayload</span><span class="p">(</span><span class="s1">&#39;64kb&#39;</span><span class="p">);</span>
+
+<span class="w">  </span><span class="nx">Ws</span><span class="p">.</span><span class="nx">disconnect</span><span class="p">([</span><span class="nx">ChatController</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;disconnected&#39;</span><span class="p">])</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">name</span><span class="p">(</span><span class="s1">&#39;disconnected&#39;</span><span class="p">);</span>
+<span class="p">});</span></code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="tcp" data-code-group="network" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          routes/tcp.js
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">JavaScript</span>
+          <button type="button" data-copy-code aria-label="Copy TCP example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="TCP code example"><code class="rn-home-highlight language-js"><span class="s1">&#39;use strict&#39;</span><span class="p">;</span>
+
+<span class="k">import</span><span class="w"> </span><span class="nx">Tcp</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;#routes-tcp&#39;</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">UserController</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;#tcp-controllers/UserController.js&#39;</span><span class="p">;</span>
+
+<span class="nx">Tcp</span><span class="p">.</span><span class="nx">group</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">prefix</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;/v1&#39;</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;tcp.v1.&#39;</span><span class="p">,</span>
+<span class="p">},</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">Tcp</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">&#39;/users/:id&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">UserController</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;show&#39;</span><span class="p">])</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">where</span><span class="p">(</span><span class="s1">&#39;id&#39;</span><span class="p">,</span><span class="w"> </span><span class="sr">/^\d+$/</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">name</span><span class="p">(</span><span class="s1">&#39;users.show&#39;</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="nx">Tcp</span><span class="p">.</span><span class="nx">event</span><span class="p">(</span><span class="s1">&#39;user:presence&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">UserController</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;presence&#39;</span><span class="p">])</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">name</span><span class="p">(</span><span class="s1">&#39;tcp.user.presence&#39;</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">ack</span><span class="p">(</span><span class="s1">&#39;required&#39;</span><span class="p">);</span></code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="udp" data-code-group="network" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          routes/udp.js
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">JavaScript</span>
+          <button type="button" data-copy-code aria-label="Copy UDP / RUDP example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="UDP / RUDP code example"><code class="rn-home-highlight language-js"><span class="s1">&#39;use strict&#39;</span><span class="p">;</span>
+
+<span class="k">import</span><span class="w"> </span><span class="nx">Udp</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;#routes-udp&#39;</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">TelemetryController</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;#udp-controllers/TelemetryController.js&#39;</span><span class="p">;</span>
+
+<span class="nx">Udp</span><span class="p">.</span><span class="nx">route</span><span class="p">(</span><span class="s1">&#39;ping&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">TelemetryController</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;ping&#39;</span><span class="p">])</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">name</span><span class="p">(</span><span class="s1">&#39;udp.ping&#39;</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">reliability</span><span class="p">(</span><span class="s1">&#39;reliable&#39;</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">response</span><span class="p">(</span><span class="s1">&#39;required&#39;</span><span class="p">);</span>
+
+<span class="nx">Udp</span><span class="p">.</span><span class="nx">group</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">prefix</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;device&#39;</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;udp.device.&#39;</span><span class="p">,</span>
+<span class="p">},</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">Udp</span><span class="p">.</span><span class="nx">route</span><span class="p">(</span><span class="s1">&#39;:deviceId.telemetry&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">TelemetryController</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;ingest&#39;</span><span class="p">])</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">name</span><span class="p">(</span><span class="s1">&#39;telemetry.ingest&#39;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">response</span><span class="p">(</span><span class="s1">&#39;required&#39;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">maxPayload</span><span class="p">(</span><span class="s1">&#39;64kb&#39;</span><span class="p">);</span>
+<span class="p">});</span></code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="rawmongo" data-code-group="data" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          app/Models/Product.js
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">JavaScript</span>
+          <button type="button" data-copy-code aria-label="Copy RawMongo + BSON example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="RawMongo + BSON code example"><code class="rn-home-highlight language-js"><span class="s1">&#39;use strict&#39;</span><span class="p">;</span>
+
+<span class="k">import</span><span class="w"> </span><span class="nx">BSON</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ObjectId</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;#bson&#39;</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Model</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;#rawmongo&#39;</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">Product</span><span class="w"> </span><span class="k">extends</span><span class="w"> </span><span class="nx">Model</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="nx">get</span><span class="w"> </span><span class="nx">collectionName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s1">&#39;products&#39;</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">filter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">BSON</span><span class="p">.</span><span class="nx">deserialize</span><span class="p">(</span>
+<span class="w">  </span><span class="nx">BSON</span><span class="p">.</span><span class="nx">serialize</span><span class="p">({</span>
+<span class="w">    </span><span class="nx">ownerId</span><span class="o">:</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">ObjectId</span><span class="p">(),</span>
+<span class="w">    </span><span class="nx">active</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="p">}),</span>
+<span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">products</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">Product</span><span class="p">.</span><span class="nx">query</span><span class="p">()</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">where</span><span class="p">(</span><span class="s1">&#39;ownerId&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">filter</span><span class="p">.</span><span class="nx">ownerId</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">where</span><span class="p">(</span><span class="s1">&#39;active&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">filter</span><span class="p">.</span><span class="nx">active</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">take</span><span class="p">(</span><span class="mf">20</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">get</span><span class="p">();</span></code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="redis" data-code-group="data" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          app/Services/UserCache.js
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">JavaScript</span>
+          <button type="button" data-copy-code aria-label="Copy Redis example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="Redis code example"><code class="rn-home-highlight language-js"><span class="s1">&#39;use strict&#39;</span><span class="p">;</span>
+
+<span class="k">import</span><span class="w"> </span><span class="nx">createClient</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">codecs</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;#redis&#39;</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">redis</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createClient</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">url</span><span class="o">:</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">REDIS_URL</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">&#39;redis://127.0.0.1:6379&#39;</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">profile</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;enterprise&#39;</span><span class="p">,</span>
+<span class="p">});</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">redis</span><span class="p">.</span><span class="nx">connect</span><span class="p">();</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">users</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">redis</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">namespace</span><span class="p">(</span><span class="s1">&#39;app&#39;</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">withCodec</span><span class="p">(</span><span class="nx">codecs</span><span class="p">.</span><span class="nx">json</span><span class="p">());</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">users</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span>
+<span class="w">  </span><span class="s1">&#39;user:42&#39;</span><span class="p">,</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Ada&#39;</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="s1">&#39;EX&#39;</span><span class="p">,</span>
+<span class="w">  </span><span class="mf">300</span><span class="p">,</span>
+<span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">users</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">&#39;user:42&#39;</span><span class="p">);</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">redis</span><span class="p">.</span><span class="nx">close</span><span class="p">();</span></code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="cache" data-code-group="data" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          app/Services/DashboardService.js
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">JavaScript</span>
+          <button type="button" data-copy-code aria-label="Copy Cache example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="Cache code example"><code class="rn-home-highlight language-js"><span class="s1">&#39;use strict&#39;</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">analytics</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">app</span><span class="p">.</span><span class="nx">resolve</span><span class="p">(</span><span class="s1">&#39;analytics&#39;</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">cache</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">app</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">cache</span><span class="p">(</span><span class="s1">&#39;app&#39;</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">tenant</span><span class="p">(</span><span class="s1">&#39;acme&#39;</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">namespace</span><span class="p">(</span><span class="s1">&#39;dashboard&#39;</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">tags</span><span class="p">([</span><span class="s1">&#39;analytics&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;realtime&#39;</span><span class="p">])</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">ttl</span><span class="p">(</span><span class="s1">&#39;5m&#39;</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">swr</span><span class="p">(</span><span class="s1">&#39;1m&#39;</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">metrics</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">remember</span><span class="p">(</span>
+<span class="w">  </span><span class="s1">&#39;launch-metrics&#39;</span><span class="p">,</span>
+<span class="w">  </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">analytics</span><span class="p">.</span><span class="nx">snapshot</span><span class="p">(),</span>
+<span class="p">);</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span>
+<span class="w">  </span><span class="sb">`</span><span class="si">${</span><span class="nx">metrics</span><span class="p">.</span><span class="nx">requests</span><span class="si">}</span><span class="sb"> requests served from the cache layer`</span><span class="p">,</span>
+<span class="p">);</span></code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="rnfs" data-code-group="data" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          app/Services/DocumentStorage.js
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">JavaScript</span>
+          <button type="button" data-copy-code aria-label="Copy RNFS example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="RNFS code example"><code class="rn-home-highlight language-js"><span class="s1">&#39;use strict&#39;</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">storage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">app</span><span class="p">.</span><span class="nx">fs</span><span class="p">();</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;local://local/docs/readme.txt&#39;</span><span class="p">;</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">storage</span><span class="p">.</span><span class="nx">write</span><span class="p">(</span>
+<span class="w">  </span><span class="nx">path</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">&#39;RawNode FS&#39;</span><span class="p">,</span>
+<span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">storage</span><span class="p">.</span><span class="nx">stat</span><span class="p">(</span><span class="nx">path</span><span class="p">);</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">path</span><span class="o">:</span><span class="w"> </span><span class="nx">file</span><span class="p">.</span><span class="nx">path</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">bytes</span><span class="o">:</span><span class="w"> </span><span class="nx">file</span><span class="p">.</span><span class="nx">size</span><span class="p">,</span>
+<span class="p">});</span></code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="events" data-code-group="application" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          app/Services/OrderWorkflow.js
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">JavaScript</span>
+          <button type="button" data-copy-code aria-label="Copy Events example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="Events code example"><code class="rn-home-highlight language-js"><span class="s1">&#39;use strict&#39;</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">events</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">app</span><span class="p">.</span><span class="nx">events</span><span class="p">();</span>
+
+<span class="nx">events</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span>
+<span class="w">  </span><span class="s1">&#39;order:paid&#39;</span><span class="p">,</span>
+<span class="w">  </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">order</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">app</span><span class="p">.</span><span class="nx">dispatchDeferred</span><span class="p">(</span><span class="s1">&#39;receipt:send&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">orderId</span><span class="o">:</span><span class="w"> </span><span class="nx">order</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">owner</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;billing&#39;</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">tags</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">&#39;commerce&#39;</span><span class="p">],</span>
+<span class="w">    </span><span class="nx">priority</span><span class="o">:</span><span class="w"> </span><span class="mf">100</span><span class="p">,</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">);</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">app</span><span class="p">.</span><span class="nx">dispatchAsync</span><span class="p">(</span><span class="s1">&#39;order:paid&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;order_42&#39;</span><span class="p">,</span>
+<span class="p">});</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">events</span><span class="p">.</span><span class="nx">health</span><span class="p">());</span></code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="reactive" data-code-group="application" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          resources/assets/js/counter.js
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">JavaScript</span>
+          <button type="button" data-copy-code aria-label="Copy Reactive example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="Reactive code example"><code class="rn-home-highlight language-js"><span class="s1">&#39;use strict&#39;</span><span class="p">;</span>
+
+<span class="k">import</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">signal</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">computed</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">effect</span><span class="p">,</span>
+<span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;#reactivity&#39;</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">signal</span><span class="p">(</span><span class="mf">0</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">doubled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">computed</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">count</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">2</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">output</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">&#39;[data-count]&#39;</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">button</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">&#39;[data-increment]&#39;</span><span class="p">);</span>
+
+<span class="nx">effect</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">output</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">doubled</span><span class="p">.</span><span class="nx">value</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="nx">button</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">&#39;click&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">count</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mf">1</span><span class="p">;</span>
+<span class="p">});</span></code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="live" data-code-group="application" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          resources/views/dashboard.rnv
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">RNV</span>
+          <button type="button" data-copy-code aria-label="Copy Live example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="Live code example"><code class="rn-home-highlight language-rnv">&#64;extends('layouts.app')
+
+&#64;section('content')
+&lt;section class="dashboard"&gt;
+  &#64;live('RevenueCounter', {
+    period: 'today',
+  })
+&lt;/section&gt;
+&#64;endsection</code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="view" data-code-group="application" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          resources/views/projects/index.rnv
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">RNV</span>
+          <button type="button" data-copy-code aria-label="Copy View / RNV example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="View / RNV code example"><code class="rn-home-highlight language-rnv">&#64;extends('layouts.app')
+
+&#64;section('content')
+&lt;h1&gt;&#123;&#123; title &#125;&#125;&lt;/h1&gt;
+
+&#64;if(user.active)
+  &lt;span class="badge"&gt;Active&lt;/span&gt;
+&#64;endif
+
+&lt;ul&gt;
+  &#64;foreach(projects as project)
+    &lt;li&gt;&#123;&#123; project.name &#125;&#125;&lt;/li&gt;
+  &#64;endforeach
+&lt;/ul&gt;
+&#64;endsection</code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="test" data-code-group="tooling" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          tests/unit/cart.test.js
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">JavaScript</span>
+          <button type="button" data-copy-code aria-label="Copy Test example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="Test code example"><code class="rn-home-highlight language-js"><span class="s1">&#39;use strict&#39;</span><span class="p">;</span>
+
+<span class="k">import</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">describe</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">test</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">expect</span><span class="p">,</span>
+<span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;#test&#39;</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">calculateTotal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">items</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">items</span><span class="p">.</span><span class="nx">reduce</span><span class="p">(</span>
+<span class="w">  </span><span class="p">(</span><span class="nx">total</span><span class="p">,</span><span class="w"> </span><span class="nx">item</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">total</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">price</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">quantity</span><span class="p">,</span>
+<span class="w">  </span><span class="mf">0</span><span class="p">,</span>
+<span class="p">);</span>
+
+<span class="nx">describe</span><span class="p">(</span><span class="s1">&#39;Cart totals&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">test</span><span class="p">(</span><span class="s1">&#39;calculates the total price&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">calculateTotal</span><span class="p">([</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">price</span><span class="o">:</span><span class="w"> </span><span class="mf">25</span><span class="p">,</span><span class="w"> </span><span class="nx">quantity</span><span class="o">:</span><span class="w"> </span><span class="mf">2</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">price</span><span class="o">:</span><span class="w"> </span><span class="mf">10</span><span class="p">,</span><span class="w"> </span><span class="nx">quantity</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">]);</span>
+
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">total</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="mf">60</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span></code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="env" data-code-group="tooling" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          app/Providers/AppServiceProvider.js
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">JavaScript</span>
+          <button type="button" data-copy-code aria-label="Copy Config / Env example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="Config / Env code example"><code class="rn-home-highlight language-js"><span class="s1">&#39;use strict&#39;</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">env</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">app</span><span class="p">.</span><span class="nx">dotenv</span><span class="p">();</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">app</span><span class="p">.</span><span class="nx">resolve</span><span class="p">(</span><span class="s1">&#39;config&#39;</span><span class="p">);</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">env</span><span class="p">.</span><span class="nx">ready</span><span class="p">();</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">runtime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Object</span><span class="p">.</span><span class="nx">freeze</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="nx">config</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span>
+<span class="w">    </span><span class="s1">&#39;app.name&#39;</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">env</span><span class="p">.</span><span class="nx">string</span><span class="p">(</span><span class="s1">&#39;APP_NAME&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;RawNode&#39;</span><span class="p">),</span>
+<span class="w">  </span><span class="p">),</span>
+<span class="w">  </span><span class="nx">port</span><span class="o">:</span><span class="w"> </span><span class="nx">env</span><span class="p">.</span><span class="kr">int</span><span class="p">(</span><span class="s1">&#39;PORT&#39;</span><span class="p">,</span><span class="w"> </span><span class="mf">3000</span><span class="p">),</span>
+<span class="w">  </span><span class="nx">secure</span><span class="o">:</span><span class="w"> </span><span class="nx">env</span><span class="p">.</span><span class="nx">bool</span><span class="p">(</span><span class="s1">&#39;APP_SECURE&#39;</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">),</span>
+<span class="w">  </span><span class="nx">timeoutMs</span><span class="o">:</span><span class="w"> </span><span class="nx">env</span><span class="p">.</span><span class="nx">duration</span><span class="p">(</span><span class="s1">&#39;REQUEST_TIMEOUT&#39;</span><span class="p">,</span><span class="w"> </span><span class="mf">5</span><span class="nx">_000</span><span class="p">),</span>
+<span class="p">});</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">runtime</span><span class="p">);</span></code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="pm" data-code-group="tooling" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          app/Console/Commands/DeployCommand.js
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">JavaScript</span>
+          <button type="button" data-copy-code aria-label="Copy PM example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="PM code example"><code class="rn-home-highlight language-js"><span class="s1">&#39;use strict&#39;</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">pm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">app</span><span class="p">.</span><span class="nx">pm</span><span class="p">();</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">pm</span><span class="p">.</span><span class="nx">start</span><span class="p">(</span><span class="s1">&#39;rawnode.process.mjs&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;api&#39;</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">instances</span><span class="o">:</span><span class="w"> </span><span class="mf">4</span><span class="p">,</span>
+<span class="p">});</span>
+
+<span class="c1">// Readiness-gated, zero-downtime worker replacement.</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">pm</span><span class="p">.</span><span class="nx">reload</span><span class="p">(</span><span class="s1">&#39;api&#39;</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">pm</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="s1">&#39;api&#39;</span><span class="p">);</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span>
+<span class="w">  </span><span class="sb">`</span><span class="si">${</span><span class="nx">status</span><span class="p">.</span><span class="nx">activeInstances</span><span class="si">}</span><span class="sb">/</span><span class="si">${</span><span class="nx">status</span><span class="p">.</span><span class="nx">desiredInstances</span><span class="si">}</span><span class="sb"> workers online`</span><span class="p">,</span>
+<span class="p">);</span></code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="payment" data-code-group="services" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          app/Services/CheckoutService.js
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">JavaScript</span>
+          <button type="button" data-copy-code aria-label="Copy Payment example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="Payment code example"><code class="rn-home-highlight language-js"><span class="s1">&#39;use strict&#39;</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">charge</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">app</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">payment</span><span class="p">()</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">execute</span><span class="p">(</span><span class="s1">&#39;charge&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">provider</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;stripe&#39;</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">amount</span><span class="o">:</span><span class="w"> </span><span class="mf">4</span><span class="nx">_900</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">currency</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;USD&#39;</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">paymentMethod</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;pm_visa&#39;</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">idempotencyKey</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;order:42&#39;</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">metadata</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">orderId</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;42&#39;</span><span class="p">,</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="nx">charge</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="nx">charge</span><span class="p">.</span><span class="nx">status</span><span class="p">,</span>
+<span class="p">});</span></code></pre>
+    </section>
+
+    <section class="rn-home-code-panel" data-code-panel="mail" data-code-group="services" role="tabpanel" hidden>
+      <div class="rn-home-code-meta">
+        <span class="rn-home-code-file">
+          <i class="icon-base ti tabler-file-code" aria-hidden="true"></i>
+          app/Services/OnboardingMailer.js
+        </span>
+
+        <span class="rn-home-code-meta-actions">
+          <span class="rn-home-code-language">JavaScript</span>
+          <button type="button" data-copy-code aria-label="Copy Mail example">
+            <i class="icon-base ti tabler-copy" aria-hidden="true"></i>
+            Copy
+          </button>
+        </span>
+      </div>
+
+      <pre tabindex="0" aria-label="Mail code example"><code class="rn-home-highlight language-js"><span class="s1">&#39;use strict&#39;</span><span class="p">;</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">app</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">mail</span><span class="p">()</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">providerPolicy</span><span class="p">(</span><span class="s1">&#39;failover&#39;</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="kr">from</span><span class="p">(</span><span class="s1">&#39;hello@rawnode.org&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;RawNode&#39;</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">to</span><span class="p">(</span><span class="s1">&#39;ada@example.com&#39;</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">subject</span><span class="p">(</span><span class="s1">&#39;Welcome to RawNode&#39;</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">view</span><span class="p">(</span><span class="s1">&#39;mail.welcome&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Ada&#39;</span><span class="p">,</span>
+<span class="w">  </span><span class="p">})</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">tag</span><span class="p">(</span><span class="s1">&#39;onboarding&#39;</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">priority</span><span class="p">(</span><span class="s1">&#39;high&#39;</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">idempotencyKey</span><span class="p">(</span><span class="s1">&#39;welcome:user:42&#39;</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">queue</span><span class="p">();</span></code></pre>
+    </section>
+
+  </div>
+
+  <div class="rn-home-code-footer">
+    <span>
+      <i class="icon-base ti tabler-arrows-horizontal" aria-hidden="true"></i>
+      Use Left and Right Arrow keys between visible examples
+    </span>
+
+    <a href="{{ quickStartUrl ?? '/docs/1.x/quick-start' }}">
+      Explore the framework
+      <i class="icon-base ti tabler-arrow-right" aria-hidden="true"></i>
+    </a>
+  </div>
+</div>

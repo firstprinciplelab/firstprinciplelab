@@ -1,0 +1,21 @@
+<!-- resources/views/components/partials/meta.rnv -->
+@props({
+  docsSection: null,
+  docsNode: null,
+  docsShell: null,
+  docsChrome: null,
+  docsBasePath: '/docs/1.x',
+  docsVersion: '1.x',
+  meta: null
+})
+
+@component('components/docs/partials/meta', {
+  docsSection: docsSection,
+  docsNode: docsNode,
+  docsShell: docsShell,
+  docsChrome: docsChrome,
+  docsBasePath: docsBasePath,
+  docsVersion: docsVersion,
+  meta: meta
+})
+@endcomponent

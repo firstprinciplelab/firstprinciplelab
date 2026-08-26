@@ -1,0 +1,11 @@
+@extends('layouts.frontend.main-spa')
+@section('title', 'Main')
+@section('content')
+  <section class="rn-frontend-shell" aria-busy="true">Loading Main…</section>
+@endsection
+@section('pagescript')
+  <script type="module">
+    import application from '#frontend/applications/main/index.js';
+    await application.mount({ mode: "spa" });
+  </script>
+@endsection

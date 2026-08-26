@@ -1,0 +1,389 @@
+@extends('layouts.app')
+
+@section('title')
+Create Invoice
+@endsection
+
+@section('vendorstyle')
+<link rel="stylesheet" href="{{asset('vendor/libs/flatpickr/flatpickr.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/select2/select2.css')}}" data-rn-head />
+@endsection
+
+@section('pagestyle')
+<link rel="stylesheet" href="{{asset('vendor/css/pages/app-invoice.css')}}" data-rn-head />
+<style data-rn-head>
+  #invoice-add-page .invoice-add-header {
+    background: linear-gradient(135deg, rgba(var(--bs-primary-rgb), .14), rgba(var(--bs-success-rgb), .06));
+    border: 1px solid rgba(var(--bs-primary-rgb), .18);
+  }
+
+  #invoice-add-page .invoice-brand-mark {
+    width: 50px;
+    height: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 1rem;
+    color: var(--bs-primary);
+    background: rgba(var(--bs-primary-rgb), .12);
+    border: 1px solid rgba(var(--bs-primary-rgb), .2);
+  }
+
+  #invoice-add-page .invoice-create-card,
+  #invoice-add-page .invoice-line-card {
+    border: 1px solid var(--bs-border-color);
+    background: rgba(var(--bs-body-color-rgb), .025);
+  }
+
+  #invoice-add-page .invoice-line-card {
+    border-radius: .95rem;
+    padding: 1rem;
+  }
+
+  #invoice-add-page .invoice-line-grid {
+    display: grid;
+    grid-template-columns: minmax(190px, 1.5fr) minmax(170px, 1.25fr) 85px 85px 115px 90px 90px 120px 42px;
+    gap: .75rem;
+    align-items: end;
+  }
+
+  #invoice-add-page .invoice-line-total {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-weight: 700;
+  }
+
+  #invoice-add-page .invoice-number-field,
+  #invoice-add-page .readonly-field {
+    background: rgba(var(--bs-secondary-rgb), .07) !important;
+    color: var(--bs-secondary-color) !important;
+  }
+
+  #invoice-add-page .invoice-empty-lines {
+    padding: 2.25rem;
+    border: 1px dashed var(--bs-border-color);
+    border-radius: .9rem;
+    color: var(--bs-secondary-color);
+    text-align: center;
+  }
+
+  #invoice-add-page .invoice-loading {
+    min-height: 420px;
+    display: grid;
+    place-items: center;
+  }
+
+  #invoice-add-page .sticky-actions {
+    position: sticky;
+    top: 1.5rem;
+  }
+
+  #invoice-add-page .invoice-summary-table td {
+    padding-top: .42rem;
+    padding-bottom: .42rem;
+  }
+
+  #invoice-add-page .invoice-local-draft {
+    border: 1px solid rgba(var(--bs-warning-rgb), .3);
+    background: rgba(var(--bs-warning-rgb), .08);
+  }
+
+  @media (max-width: 1399.98px) {
+    #invoice-add-page .invoice-line-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    #invoice-add-page .invoice-line-product,
+    #invoice-add-page .invoice-line-description {
+      grid-column: span 2;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    #invoice-add-page .invoice-line-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    #invoice-add-page .invoice-line-product,
+    #invoice-add-page .invoice-line-description {
+      grid-column: 1 / -1;
+    }
+
+    #invoice-add-page .invoice-line-remove {
+      grid-column: 2;
+      justify-self: end;
+    }
+  }
+</style>
+@endsection
+
+@section('content')
+<div
+  id="invoice-add-page"
+  data-user-id="{{(user && (user.id || user._id)) || ''}}"
+  data-bootstrap-url="/admin/invoices/create/bootstrap"
+  data-store-url="/admin/invoices"
+  data-products-url="/admin/invoices/catalog/products"
+  data-customers-url="/admin/invoices/catalog/customers"
+  data-preview-url="/app-invoice-preview?id=:id"
+  data-edit-url="/app-invoice-edit?id=:id"
+  data-list-url="/app-invoice-list"
+>
+  <div id="invoice-add-alert" class="mb-4"></div>
+
+  <div id="invoice-add-local-draft" class="invoice-local-draft rounded p-4 mb-4 d-none">
+    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+      <div>
+        <div class="fw-semibold">Unsaved invoice draft found</div>
+        <div class="small text-body-secondary">Restore the browser draft or discard it and start a new invoice.</div>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-warning" id="btn-invoice-add-restore">Restore</button>
+        <button type="button" class="btn btn-sm btn-label-secondary" id="btn-invoice-add-discard">Discard</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="invoice-add-loading" class="card invoice-loading">
+    <div class="text-center">
+      <div class="spinner-border text-primary mb-3" role="status"></div>
+      <div class="text-body-secondary">Preparing the invoice creator…</div>
+    </div>
+  </div>
+
+  <form id="invoice-add-form" class="d-none" data-no-sdspa data-rn-ajax novalidate>
+    <input type="hidden" id="invoice-add-client-request-id" value="" />
+
+    <div class="row g-6">
+      <div class="col-xl-9 col-12">
+        <div class="card invoice-add-header p-sm-6 p-4 mb-6">
+          <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-4">
+            <div class="d-flex align-items-start gap-3">
+              <span class="invoice-brand-mark">
+                <i class="icon-base ti tabler-file-plus icon-28px"></i>
+              </span>
+              <div>
+                <h4 class="mb-1">Create Invoice</h4>
+                <div class="text-body-secondary" id="invoice-add-company-name">Mama Africa VIP · Kigali, Rwanda</div>
+              </div>
+            </div>
+
+            <div class="row g-3 w-100 w-lg-auto">
+              <div class="col-sm-4">
+                <label class="form-label" for="invoice-add-number">Invoice Number</label>
+                <input id="invoice-add-number" class="form-control invoice-number-field" readonly aria-readonly="true" />
+                <div class="form-text">Reserved atomically when saved.</div>
+              </div>
+              <div class="col-sm-4">
+                <label class="form-label" for="invoice-add-issue-date">Issue Date</label>
+                <input id="invoice-add-issue-date" type="text" class="form-control" placeholder="YYYY-MM-DD" />
+              </div>
+              <div class="col-sm-4">
+                <label class="form-label" for="invoice-add-due-date">Due Date</label>
+                <input id="invoice-add-due-date" type="text" class="form-control" placeholder="YYYY-MM-DD" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card invoice-create-card mb-6">
+          <div class="card-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+            <div>
+              <h5 class="mb-1">Customer & Billing</h5>
+              <small class="text-body-secondary">Choose a saved customer or enter billing information manually.</small>
+            </div>
+            <div style="min-width:min(100%,300px)">
+              <select id="invoice-add-customer-select" class="form-select" aria-label="Choose customer">
+                <option value="">Choose a saved customer…</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <input type="hidden" id="invoice-add-client-id" />
+            <div class="row g-4">
+              <div class="col-md-6">
+                <label class="form-label" for="invoice-add-client-name">Customer Name</label>
+                <input id="invoice-add-client-name" class="form-control" maxlength="180" placeholder="Walk-in customer" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="invoice-add-client-company">Company</label>
+                <input id="invoice-add-client-company" class="form-control" maxlength="180" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="invoice-add-client-email">Email</label>
+                <input id="invoice-add-client-email" type="email" class="form-control" maxlength="190" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="invoice-add-client-phone">Phone</label>
+                <input id="invoice-add-client-phone" class="form-control" maxlength="40" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="invoice-add-client-tax-id">Tax / TIN</label>
+                <input id="invoice-add-client-tax-id" class="form-control" maxlength="80" />
+              </div>
+              <div class="col-md-8">
+                <label class="form-label" for="invoice-add-address-line1">Billing Address</label>
+                <input id="invoice-add-address-line1" class="form-control" maxlength="240" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="invoice-add-address-line2">Address Line 2</label>
+                <input id="invoice-add-address-line2" class="form-control" maxlength="240" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="invoice-add-address-city">City</label>
+                <input id="invoice-add-address-city" class="form-control" maxlength="120" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="invoice-add-address-state">Province / State</label>
+                <input id="invoice-add-address-state" class="form-control" maxlength="120" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="invoice-add-address-country">Country</label>
+                <input id="invoice-add-address-country" class="form-control" maxlength="120" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card invoice-create-card mb-6">
+          <div class="card-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+            <div>
+              <h5 class="mb-1">Invoice Items</h5>
+              <small class="text-body-secondary">Use catalog products or create manual service/item lines.</small>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-invoice-add-line">
+              <i class="icon-base ti tabler-plus me-1"></i>Add Item
+            </button>
+          </div>
+          <div class="card-body">
+            <div id="invoice-add-lines"></div>
+          </div>
+        </div>
+
+        <div class="card invoice-create-card mb-6">
+          <div class="card-header">
+            <h5 class="mb-1">Notes, Terms & Delivery</h5>
+            <small class="text-body-secondary">Information shown to the customer and optional email content.</small>
+          </div>
+          <div class="card-body">
+            <div class="row g-4">
+              <div class="col-md-6">
+                <label class="form-label" for="invoice-add-notes">Customer Note</label>
+                <textarea id="invoice-add-notes" class="form-control" rows="5" maxlength="4000" placeholder="Thank the customer or add context…"></textarea>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="invoice-add-terms">Payment Terms</label>
+                <textarea id="invoice-add-terms" class="form-control" rows="5" maxlength="4000" placeholder="Payment due within 7 days…"></textarea>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="invoice-add-email-subject">Email Subject <span class="text-body-secondary">(Create & Send)</span></label>
+                <input id="invoice-add-email-subject" class="form-control" maxlength="500" placeholder="Generated automatically when left blank" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="invoice-add-email-message">Email Message <span class="text-body-secondary">(Create & Send)</span></label>
+                <textarea id="invoice-add-email-message" class="form-control" rows="3" maxlength="100000" placeholder="Generated automatically when left blank"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-12">
+        <div class="sticky-actions">
+          <div class="card mb-6">
+            <div class="card-header">
+              <h5 class="mb-0">Invoice Summary</h5>
+            </div>
+            <div class="card-body">
+              <div class="mb-4">
+                <label class="form-label" for="invoice-add-currency">Currency</label>
+                <select id="invoice-add-currency" class="form-select"></select>
+              </div>
+
+              <table class="table table-borderless invoice-summary-table mb-4">
+                <tbody>
+                  <tr><td class="ps-0 text-body-secondary">Subtotal</td><td class="pe-0 text-end fw-medium" id="invoice-add-subtotal">RWF 0</td></tr>
+                  <tr><td class="ps-0 text-body-secondary">Line Discounts</td><td class="pe-0 text-end" id="invoice-add-line-discount">RWF 0</td></tr>
+                  <tr><td class="ps-0 text-body-secondary">Line Tax</td><td class="pe-0 text-end" id="invoice-add-line-tax">RWF 0</td></tr>
+                  <tr><td class="ps-0 text-body-secondary">Invoice Discount</td><td class="pe-0 text-end" id="invoice-add-extra-discount-display">RWF 0</td></tr>
+                  <tr><td class="ps-0 text-body-secondary">Additional Tax</td><td class="pe-0 text-end" id="invoice-add-extra-tax-display">RWF 0</td></tr>
+                  <tr class="border-top"><td class="ps-0 pt-3 fw-semibold">Total</td><td class="pe-0 pt-3 text-end fw-bold fs-5" id="invoice-add-total">RWF 0</td></tr>
+                </tbody>
+              </table>
+
+              <div class="mb-3">
+                <label class="form-label" for="invoice-add-extra-discount">Invoice Discount Amount</label>
+                <input id="invoice-add-extra-discount" type="number" class="form-control" min="0" step="0.01" value="0" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="invoice-add-extra-tax">Additional Tax Amount</label>
+                <input id="invoice-add-extra-tax" type="number" class="form-control" min="0" step="0.01" value="0" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="invoice-add-po-number">Purchase Order Number</label>
+                <input id="invoice-add-po-number" class="form-control" maxlength="120" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="invoice-add-payment-terms-days">Payment Terms (days)</label>
+                <input id="invoice-add-payment-terms-days" type="number" class="form-control" min="0" max="3650" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-6">
+            <div class="card-header">
+              <h5 class="mb-0">Accepted Payments</h5>
+            </div>
+            <div class="card-body">
+              <select id="invoice-add-payment-methods" class="form-select" multiple></select>
+              <div class="form-text">Choose the methods the customer may use.</div>
+
+              <div class="form-check mt-4">
+                <input class="form-check-input" type="checkbox" id="invoice-add-show-terms" checked />
+                <label class="form-check-label" for="invoice-add-show-terms">Show payment terms</label>
+              </div>
+              <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" id="invoice-add-show-notes" checked />
+                <label class="form-check-label" for="invoice-add-show-notes">Show customer note</label>
+              </div>
+              <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" id="invoice-add-show-stub" checked />
+                <label class="form-check-label" for="invoice-add-show-stub">Show payment stub</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body d-grid gap-3">
+              <button type="button" class="btn btn-label-secondary" id="btn-invoice-save-draft">
+                <i class="icon-base ti tabler-device-floppy me-1"></i>Save Draft
+              </button>
+              <button type="button" class="btn btn-primary" id="btn-invoice-create">
+                <i class="icon-base ti tabler-file-invoice me-1"></i>Create Invoice
+              </button>
+              <button type="button" class="btn btn-success" id="btn-invoice-create-send">
+                <i class="icon-base ti tabler-send me-1"></i>Create & Send
+              </button>
+              <a href="/app-invoice-list" class="btn btn-label-danger" data-rn-no-sdspa>
+                <i class="icon-base ti tabler-x me-1"></i>Cancel
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+@endsection
+
+@section('vendorscript')
+<script src="{{asset('vendor/libs/flatpickr/flatpickr.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/select2/select2.js')}}" data-rn-page-script></script>
+@endsection
+
+@section('pagescript')
+<script src="{{asset('js/app-invoice-add.js')}}?v=invoice-add-enterprise-1" data-rn-page-script></script>
+@endsection

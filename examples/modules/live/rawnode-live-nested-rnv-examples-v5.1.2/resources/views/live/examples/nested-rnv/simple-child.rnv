@@ -1,0 +1,41 @@
+<article
+  class="rn-nested-simple-child"
+  data-accent="{{ $props.accent }}"
+  data-rn-key="simple-child"
+>
+  <p>Child component</p>
+  <h2>{{ $props.message }}</h2>
+
+  <dl>
+    <dt>Stable component ID</dt>
+    <dd>{{ $component.cid }}</dd>
+
+    <dt>Child-local clicks</dt>
+    <dd>{{ localClicks }}</dd>
+
+    <dt>Prop reconciliation cycles</dt>
+    <dd>{{ propUpdates }}</dd>
+  </dl>
+
+  @if(lastChangedProps?.length)
+    <p>
+      Last changed props: {{ lastChangedProps.join(', ') }}
+    </p>
+  @endif
+
+  <button
+    type="button"
+    rn-click="incrementLocal"
+    rn-loading.attr="disabled"
+  >
+    Increment child-local state
+  </button>
+
+  <button
+    type="button"
+    rn-click="resetLocal"
+    rn-loading.attr="disabled"
+  >
+    Reset child-local state
+  </button>
+</article>

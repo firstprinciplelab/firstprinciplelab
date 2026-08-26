@@ -1,0 +1,7 @@
+{
+  "example": 54,
+  "source": "examples/fs/22-console/example-54-standalone-cli.mjs",
+  "exitCode": 0,
+  "stdout": "{\n  \"ok\": true,\n  \"commands\": [\n    \"list\",\n    \"stat\",\n    \"cat\",\n    \"put\",\n    \"copy\",\n    \"move\",\n    \"remove\",\n    \"verify\",\n    \"capabilities\",\n    \"doctor\"\n  ],\n  \"options\": [\n    \"--root\",\n    \"--disk\",\n    \"--config\",\n    \"--timeout\",\n    \"--json\",\n    \"--compact\",\n    \"--apply\",\n    \"--verbose\"\n  ],\n  \"destructiveDryRun\": {\n    \"move\": {\n      \"ok\": true,\n      \"dryRun\": true,\n      \"command\": \"move\",\n      \"source\": \"local://local/docs/b.txt\",\n      \"destination\": \"local://local/docs/c.txt\"\n    },\n    \"remove\": {\n      \"ok\": true,\n      \"dryRun\": true,\n      \"command\": \"remove\",\n      \"target\": \"local://local/docs/a.txt\"\n    }\n  }\n}\n",
+  "stderr": ""
+}

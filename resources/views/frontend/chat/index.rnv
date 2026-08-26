@@ -1,0 +1,11 @@
+@extends('layouts.frontend.chat-spa')
+@section('title', 'Chat')
+@section('content')
+  <section class="rn-frontend-shell" aria-busy="true">Loading Chat…</section>
+@endsection
+@section('pagescript')
+  <script type="module">
+    import application from '#frontend/applications/chat/index.js';
+    await application.mount({ mode: "spa" });
+  </script>
+@endsection

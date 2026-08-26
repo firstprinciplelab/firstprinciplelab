@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-07-31T02:52:52.061Z",
+  "runtime": {
+    "node": "v22.16.0",
+    "platform": "linux",
+    "arch": "x64",
+    "cpus": 5
+  },
+  "parameters": {
+    "memoryIterations": 200,
+    "localIterations": 40,
+    "payloadBytes": 1024,
+    "samples": 3,
+    "localFsync": true
+  },
+  "eventLoopDelayMs": {
+    "min": 9.134,
+    "mean": 17.927,
+    "max": 348.127,
+    "p95": 10.936,
+    "p99": 348.127
+  },
+  "results": [
+    {
+      "name": "map.set/get",
+      "samples": 3,
+      "durationMs": {
+        "min": 0.12,
+        "median": 0.132,
+        "mean": 0.173,
+        "max": 0.267
+      },
+      "operationsPerSecond": {
+        "min": 1495724.099,
+        "median": 3026474.082,
+        "mean": 2620374.738,
+        "max": 3338926.034
+      },
+      "mibPerSecond": {
+        "min": 730.334,
+        "median": 1477.771,
+        "mean": 1279.48,
+        "max": 1630.335
+      },
+      "operationsPerSample": 400,
+      "bytesPerSample": 204800
+    },
+    {
+      "name": "rnfs.memory.write/read",
+      "samples": 3,
+      "durationMs": {
+        "min": 94.544,
+        "median": 99.604,
+        "mean": 109.778,
+        "max": 135.187
+      },
+      "operationsPerSecond": {
+        "min": 2958.864,
+        "median": 4015.899,
+        "mean": 3735.198,
+        "max": 4230.833
+      },
+      "mibPerSecond": {
+        "min": 1.445,
+        "median": 1.961,
+        "mean": 1.824,
+        "max": 2.066
+      },
+      "operationsPerSample": 400,
+      "bytesPerSample": 204800
+    },
+    {
+      "name": "node.fs.write/read",
+      "samples": 3,
+      "durationMs": {
+        "min": 6.704,
+        "median": 7.226,
+        "mean": 8.347,
+        "max": 11.111
+      },
+      "operationsPerSecond": {
+        "min": 7199.882,
+        "median": 11071.468,
+        "mean": 10068.44,
+        "max": 11933.97
+      },
+      "mibPerSecond": {
+        "min": 3.516,
+        "median": 5.406,
+        "mean": 4.916,
+        "max": 5.827
+      },
+      "operationsPerSample": 80,
+      "bytesPerSample": 40960
+    },
+    {
+      "name": "rnfs.local.write/read",
+      "samples": 3,
+      "durationMs": {
+        "min": 117.173,
+        "median": 133.105,
+        "mean": 128.4,
+        "max": 134.923
+      },
+      "operationsPerSecond": {
+        "min": 592.931,
+        "median": 601.028,
+        "mean": 625.571,
+        "max": 682.754
+      },
+      "mibPerSecond": {
+        "min": 0.29,
+        "median": 0.293,
+        "mean": 0.305,
+        "max": 0.333
+      },
+      "operationsPerSample": 80,
+      "bytesPerSample": 40960
+    }
+  ],
+  "notes": [
+    "Results are process-local microbenchmarks, not cloud-provider benchmarks.",
+    "Node fs and RNFS local runs use the same payload and operation counts; RNFS includes URI, policy, hashing, metadata, admission, and lifecycle work.",
+    "The direct Node fs baseline does not compute hashes or persist RNFS metadata and therefore is not feature-equivalent.",
+    "Re-run on deployment hardware before making performance claims."
+  ]
+}

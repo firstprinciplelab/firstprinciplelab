@@ -1,0 +1,2 @@
+'use strict'; import { LiveOptimisticManager } from '#rawnode-live/browser'; let count=0; const manager=new LiveOptimisticManager({timeoutMs:1000}); await manager.begin({operationId:'increment-1',componentId:'counter',apply:()=>{count++},rollback:()=>{count--}}); manager.acknowledge('increment-1'); await manager.commit('increment-1',{count:1}); process.stdout.write(`${JSON.stringify({count,transactions:manager.snapshot()},null,2)}
+`); await manager.close();

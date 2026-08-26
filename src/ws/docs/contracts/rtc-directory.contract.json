@@ -1,0 +1,95 @@
+{
+  "name": "RawNode Redis RTC Directory Contract",
+  "version": "1.0.0",
+  "purpose": "Cluster-aware WebRTC signaling peer directory and direct delivery",
+  "methods": {
+    "registerPeer(ctx)": {
+      "input": {
+        "nsp": "string",
+        "room": "string",
+        "peerId": "string",
+        "socketId": "string",
+        "sessionId?": "string",
+        "rtcRoom?": "string",
+        "meta?": "object",
+        "capabilities?": "object"
+      },
+      "output": {
+        "ok": "boolean",
+        "token": "string",
+        "nodeId": "string"
+      }
+    },
+    "findPeer(ctx)": {
+      "input": {
+        "nsp": "string",
+        "room": "string",
+        "peerId|to": "string"
+      },
+      "output": {
+        "token": "string",
+        "nodeId": "string",
+        "nsp": "string",
+        "room": "string",
+        "peerId": "string",
+        "socketId": "string",
+        "sessionId": "string",
+        "rtcRoom": "string",
+        "meta": "object|null",
+        "capabilities": "object|null",
+        "registeredAt": "number",
+        "updatedAt": "number"
+      }
+    },
+    "unregisterPeer(ctx)": {
+      "input": {
+        "nsp": "string",
+        "room": "string",
+        "peerId": "string",
+        "reason?": "string"
+      },
+      "output": "boolean"
+    },
+    "direct(ctx)": {
+      "input": {
+        "nsp": "string",
+        "room": "string",
+        "peerId": "string",
+        "socketId": "string",
+        "nodeId": "string",
+        "event": "string",
+        "payload": "object",
+        "packet?": ["event", "payload"]
+      },
+      "output": {
+        "ok": "boolean",
+        "delivered": "local|cluster",
+        "nodeId": "string",
+        "socketId": "string",
+        "peerId": "string"
+      }
+    },
+    "listPeers(ctx)": {
+      "input": {
+        "nsp": "string",
+        "room": "string",
+        "exceptPeerId?": "string"
+      },
+      "output": "array<peerMeta>"
+    }
+  },
+  "redis": {
+    "channels": {
+      "direct": "rawnode:ws:rtc:direct",
+      "events": "rawnode:ws:rtc:events"
+    },
+    "keys": {
+      "nodes": "rawnode:ws:rtc:nodes",
+      "nodeHeartbeat": "rawnode:ws:rtc:node:<node64>:heartbeat",
+      "nodePeers": "rawnode:ws:rtc:node:<node64>:peers",
+      "roomPeers": "rawnode:ws:rtc:room:<nsp64>:<room64>:peers",
+      "socketPeers": "rawnode:ws:rtc:socket:<node64>:<socket64>:peers",
+      "peer": "rawnode:ws:rtc:peer:<token>"
+    }
+  }
+}

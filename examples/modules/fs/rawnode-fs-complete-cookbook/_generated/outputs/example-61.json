@@ -1,0 +1,7 @@
+{
+  "example": 61,
+  "source": "examples/fs/24-testing/example-61-graceful-shutdown.mjs",
+  "exitCode": 0,
+  "stdout": "{\n  \"ok\": true,\n  \"idempotent\": true,\n  \"driverCloses\": 1,\n  \"metadataCloses\": 1,\n  \"activeOperations\": \"aborted\",\n  \"queuedOperations\": \"rejected\",\n  \"audit\": \"flushed by RNFS.close()\",\n  \"healthTimer\": \"provider teardown owns heartbeat timer\",\n  \"openStreams\": \"destroyed through operation AbortSignal\"\n}\n",
+  "stderr": ""
+}

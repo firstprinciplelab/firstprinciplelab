@@ -1,0 +1,23 @@
+<!-- resources/views/chat/partials/composer.rnv -->
+
+<footer class="rn-chat-composer-shell">
+  <form id="rn-chat-composer" class="rn-chat-composer" autocomplete="off">
+    <label class="visually-hidden" for="rn-chat-message-input">Message</label>
+    <textarea
+      id="rn-chat-message-input"
+      class="form-control"
+      rows="1"
+      maxlength="5000"
+      placeholder="Message #general"
+      data-chat-message-input
+      disabled
+      required
+    ></textarea>
+    <button class="btn rn-chat-send-button" type="submit" data-chat-send-button disabled>
+      Send
+    </button>
+  </form>
+  <small class="text-body-secondary">
+    Enter to send · Shift+Enter for a new line
+  </small>
+</footer>

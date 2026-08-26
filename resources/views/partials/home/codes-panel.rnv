@@ -1,0 +1,44 @@
+<div class="rn-home-code-card" data-rn-code-demo>
+                <div class="rn-home-code-tabs" role="tablist" aria-label="RawNode examples">
+                    <button type="button" class="active" data-code-tab="http" role="tab" aria-selected="true">
+                        HTTP
+                    </button>
+
+                    <button type="button" data-code-tab="websocket" role="tab" aria-selected="false">Websocket</button>
+                    <button type="button" data-code-tab="tcp" role="tab" aria-selected="false">TCP</button>
+
+                    <button type="button" data-code-tab="udp" role="tab" aria-selected="false">UDP</button>
+
+                    <button type="button" data-code-tab="rawmongo" role="tab" aria-selected="false">RawMongo</button>
+                    <button type="button" data-code-tab="reactive" role="tab" aria-selected="false">Reactive</button>
+                    <button type="button" data-code-tab="live" role="tab" aria-selected="false">Live</button>
+                    <button type="button" data-code-tab="redis" role="tab" aria-selected="false">Redis</button>
+                     <button type="button" data-code-tab="events" role="tab" aria-selected="false">Events</button>
+                    <button type="button" data-code-tab="rnfs" role="tab" aria-selected="false">RNFS</button>
+                    <button type="button" data-code-tab="view" role="tab" aria-selected="false">View</button>
+                    <button type="button" data-code-tab="test" role="tab" aria-selected="false">Test</button>
+                    <button type="button" data-code-tab="cache" role="tab" aria-selected="false">Cache</button>
+                    <button type="button" data-code-tab="pm" role="tab" aria-selected="false">PM</button>
+                    <button type="button" data-code-tab="env" role="tab" aria-selected="false">Env</button>
+                     <button type="button" data-code-tab="config" role="tab" aria-selected="false">Config</button>
+                     <button type="button" data-code-tab="colors" role="tab" aria-selected="false">Colors</button>
+                    <button type="button" data-code-tab="payment" role="tab" aria-selected="false">Payment</button>
+                    <button type="button" data-code-tab="phone" role="tab" aria-selected="false">Phone</button>
+                    <button type="button" data-code-tab="mail" role="tab" aria-selected="false">Mail</button>
+                     <button type="button" data-code-tab="jwt" role="tab" aria-selected="false">JWT</button>
+                      <button type="button" data-code-tab="faker" role="tab" aria-selected="false">Faker</button>
+                    <button type="button" data-code-tab="unified" role="tab" aria-selected="false">Unified</button>
+                </div>
+
+                <div class="rn-home-code-panels">
+                  <!--- Code penal -->
+                  @include('partials.home.codes')
+                </div>
+
+                <div class="rn-home-code-footer">
+                    <span><i class="icon-base ti tabler-terminal-2"></i> JavaScript / ESM</span>
+                    <a href="{{ quickStartUrl ?? '/docs/1.x/quick-start' }}"
+                        >Explore the framework <i class="icon-base ti tabler-arrow-right"></i
+                    ></a>
+                </div>
+            </div>

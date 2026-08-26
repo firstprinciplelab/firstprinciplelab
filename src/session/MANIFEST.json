@@ -1,0 +1,727 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-07-27T05:17:58.406Z",
+  "package": {
+    "name": "@rawnode/session",
+    "version": "3.1.0"
+  },
+  "fileCount": 119,
+  "totalBytes": 700221,
+  "hashAlgorithm": "sha256",
+  "files": [
+    {
+      "path": "ARCHITECTURE.md",
+      "bytes": 6358,
+      "mode": "0644",
+      "sha256": "897022b87ff6fb085df42076b4cafba2220a2a6d42871ef9e82a6656947f355a"
+    },
+    {
+      "path": "benchmarks/session-benchmark.js",
+      "bytes": 5663,
+      "mode": "0755",
+      "sha256": "5efa78ad66974f9ec8c607b47b5b7191228c00cbf0b4c4231b9eda57e4d494b3"
+    },
+    {
+      "path": "bin/rawnode-session.js",
+      "bytes": 4534,
+      "mode": "0755",
+      "sha256": "cc0bd9266f3d61c52a6929327a27084ed284ed4e539cdcaa0c0cb3aa0f2c2316"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 5249,
+      "mode": "0644",
+      "sha256": "9c87d409ca189e4380b12ebc2c314f31d83429fa76d417c474e5cfe53c993994"
+    },
+    {
+      "path": "COMPATIBILITY.md",
+      "bytes": 2973,
+      "mode": "0644",
+      "sha256": "69f7ad619e44b0857a51e3b3e44c97669fa68407c61bd22373c70f035400171d"
+    },
+    {
+      "path": "config/session.d.ts",
+      "bytes": 46,
+      "mode": "0644",
+      "sha256": "2eeddd51ec025ab359ee71f0c8623e319412ae5f62f1b8110d58b70b1cfcc4aa"
+    },
+    {
+      "path": "config/session.js",
+      "bytes": 17530,
+      "mode": "0644",
+      "sha256": "647cd8a27a2d598a0ab43b563c1bba8e1e443e68a77d10639ad638b4950aef2a"
+    },
+    {
+      "path": "contracts/v1-public-manifest.json",
+      "bytes": 3958,
+      "mode": "0644",
+      "sha256": "cf5297662c4f231968f478149bd0b862a8254b09d677ecc0ef3a6b22d29614f8"
+    },
+    {
+      "path": "database/migrations/_resolve-schema.js",
+      "bytes": 823,
+      "mode": "0644",
+      "sha256": "d0f69ea5291ed272e0c0e798a246d8ad59869a6fb6435a1f623813925a7e18cb"
+    },
+    {
+      "path": "database/migrations/20260626000000_create_sessions_collection.js",
+      "bytes": 1187,
+      "mode": "0644",
+      "sha256": "d1373d45283a8ddc7e56b469a68451f07ab0561620764af4bdf899e1e8f16bed"
+    },
+    {
+      "path": "database/migrations/20260727000000_upgrade_sessions_enterprise.js",
+      "bytes": 1965,
+      "mode": "0644",
+      "sha256": "516291fa88bf8867745d02c62dbd65d247fe11cd26a185d70c9158f0135cd569"
+    },
+    {
+      "path": "database/migrations/20260727000100_create_session_registry_collection.js",
+      "bytes": 989,
+      "mode": "0644",
+      "sha256": "2dc5a13e6b0228980705e7f51ec788f15150f4c1271b3b40e0c1969deafef04d"
+    },
+    {
+      "path": "database/migrations/20260727000200_create_session_revocation_epochs_collection.js",
+      "bytes": 796,
+      "mode": "0644",
+      "sha256": "301bd0940ed31b851f7a6a82614c6551c16525824353e474dc908caa6ad634b1"
+    },
+    {
+      "path": "docs/CONFIGURATION_REFERENCE.md",
+      "bytes": 4238,
+      "mode": "0644",
+      "sha256": "5f9c9f70f44304851a142d5453499b381ed0014b8fde36cdd12407b8b8dd051d"
+    },
+    {
+      "path": "docs/ENVIRONMENT_AUDIT.md",
+      "bytes": 1302,
+      "mode": "0644",
+      "sha256": "a5d503e0b797101680918f716b7b5bfa2f7558bdfc5e55eb68f3edcdfa575331"
+    },
+    {
+      "path": "docs/examples/session.development.mongo.env",
+      "bytes": 3947,
+      "mode": "0644",
+      "sha256": "edd680e557334e3ca75e3864c349d2971ade1bda8fdae726801e7600699cde3f"
+    },
+    {
+      "path": "docs/examples/session.production.mongo.env",
+      "bytes": 4317,
+      "mode": "0644",
+      "sha256": "c515fe21f4a0fffb8d47b686b2ed40a5c9e2db7eeea5d41381c55421723e864d"
+    },
+    {
+      "path": "docs/examples/session.production.redis.env",
+      "bytes": 3656,
+      "mode": "0644",
+      "sha256": "7d47364c4b70730830feef93e45a88c78a1f5be48b9f64c973afa3f42a388b58"
+    },
+    {
+      "path": "docs/PRODUCTION_CHECKLIST.md",
+      "bytes": 1441,
+      "mode": "0644",
+      "sha256": "3b704f9c5253fa77e8e9e947476c663228d8eb20cf053968bc18f565be6a09a6"
+    },
+    {
+      "path": "docs/PROVIDER_VALIDATION.json",
+      "bytes": 2457,
+      "mode": "0644",
+      "sha256": "2e5e49b702d62ff5edd692e60f7cc1d08812357b1ed69ff64d9488bd1fae8d12"
+    },
+    {
+      "path": "docs/SESSION_PROVIDER_IMPLEMENTATION_REPORT.md",
+      "bytes": 5199,
+      "mode": "0644",
+      "sha256": "f1ead197e4ec424b8ea956a9a0e26a70465c9da3f049527ec322f6a971365e1d"
+    },
+    {
+      "path": "docs/SESSION_SERVICE_PROVIDER_UPGRADE.md",
+      "bytes": 7795,
+      "mode": "0644",
+      "sha256": "91b146e679d5b1e0dbd04161d5ecc355c54135d6850ad14e28bf4f5fec5c9b6b"
+    },
+    {
+      "path": "IMPLEMENTATION_REPORT.md",
+      "bytes": 7294,
+      "mode": "0644",
+      "sha256": "049aaad2290100e3dfe85055f07ce0863bb51598a37cb9b7a83e89c5ab50481a"
+    },
+    {
+      "path": "index.d.ts",
+      "bytes": 78,
+      "mode": "0644",
+      "sha256": "1b0c3ac85f543799189da0c2ad8e3b9a2c71f490fed0c73d80c0bdd92cc62676"
+    },
+    {
+      "path": "index.js",
+      "bytes": 217,
+      "mode": "0644",
+      "sha256": "caf432c76101adc589e89bcf58da6c0007ce95187d227da6943b2a5daed9804d"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1064,
+      "mode": "0644",
+      "sha256": "8cd194c1cc94ff3e70aa337679cb750b86da1d7b6a3af4fb0da099919e97884a"
+    },
+    {
+      "path": "OPERATIONS.md",
+      "bytes": 6396,
+      "mode": "0644",
+      "sha256": "428316bbf1620c8539219c27fd5acbd9de1e1fb4668fb706dfad90a3ef289966"
+    },
+    {
+      "path": "OVERLAY.json",
+      "bytes": 681,
+      "mode": "0644",
+      "sha256": "cc84a03fb229691e1769258c15ffea048109387b4b9bc83d0307177d4a98015b"
+    },
+    {
+      "path": "package.json",
+      "bytes": 2466,
+      "mode": "0644",
+      "sha256": "613dd8f6be6fe97960f0cc5e3a378dce62430adc0f316f9ceae8b4dcb718113e"
+    },
+    {
+      "path": "README.md",
+      "bytes": 14874,
+      "mode": "0644",
+      "sha256": "873c7ef5832babe89ef78310eadea88430fa01ecc891de7e985d5a00f0f94853"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 4065,
+      "mode": "0644",
+      "sha256": "cc26c4bb7851613cb385608cccabb7aef51dfa86912488739396fcb0e3663fdd"
+    },
+    {
+      "path": "src/foundation/providers/SessionServiceProvider.d.ts",
+      "bytes": 155,
+      "mode": "0644",
+      "sha256": "6640d59d8ff482b699c5faf83dd3dfae50a712f28890bce00e45c1ac3e74f0dc"
+    },
+    {
+      "path": "src/foundation/providers/SessionServiceProvider.js",
+      "bytes": 478,
+      "mode": "0644",
+      "sha256": "e16bfef94b3a31641bb9cd3504eebe18482937df0a13305ebeee27353397613a"
+    },
+    {
+      "path": "src/session/commands.js",
+      "bytes": 6811,
+      "mode": "0644",
+      "sha256": "45795dde3305d3f3ac4c1b57e9e87148760823e7931db25b4dce4f877a685225"
+    },
+    {
+      "path": "src/session/commit-coordinator.js",
+      "bytes": 21136,
+      "mode": "0644",
+      "sha256": "74840020bd267d9f52283bd2e97dada68efea4e1f37b43187ebc8e38d3af0712"
+    },
+    {
+      "path": "src/session/commit-queue.js",
+      "bytes": 5552,
+      "mode": "0644",
+      "sha256": "b539053bfb05aec0cc5c6917e2e651acbb77842012b561b977afd1b58825835a"
+    },
+    {
+      "path": "src/session/configuration.js",
+      "bytes": 14638,
+      "mode": "0644",
+      "sha256": "00029d00692a2ac0c0647951d6d011db92977a7fb1e4dc3114bafc161e5e9058"
+    },
+    {
+      "path": "src/session/context.d.ts",
+      "bytes": 198,
+      "mode": "0644",
+      "sha256": "c4bf2ac4ad25d1ee82ce1095e0d837ff1ec1f3f4515586a501678478a9e7782e"
+    },
+    {
+      "path": "src/session/context.js",
+      "bytes": 3414,
+      "mode": "0644",
+      "sha256": "33584491cb3728965152d981637dcda0a3fec2ffd0658c8e7afd3318843dae44"
+    },
+    {
+      "path": "src/session/cookie-resolver.js",
+      "bytes": 4162,
+      "mode": "0644",
+      "sha256": "a0803e899022edf3bf677593f06ad3acd1a6bf9d8a0ab61e617eea930bc6eb71"
+    },
+    {
+      "path": "src/session/cookie.js",
+      "bytes": 8191,
+      "mode": "0644",
+      "sha256": "19d97b0914a572e23f141643f0184c71ab6deeba2356bd147e9acf92d4a7d86f"
+    },
+    {
+      "path": "src/session/crypto.js",
+      "bytes": 16080,
+      "mode": "0644",
+      "sha256": "9dc9895085ad2561b4b351acb60b4a4c82064c4e805849c9ef59c45283887e79"
+    },
+    {
+      "path": "src/session/csrf.js",
+      "bytes": 8187,
+      "mode": "0644",
+      "sha256": "91c51b649505721677b779ee4b65239f889d60c718a5462a1994568e75d87212"
+    },
+    {
+      "path": "src/session/diagnostics.js",
+      "bytes": 2090,
+      "mode": "0644",
+      "sha256": "58c419d0556365dee535fc57245a735a6e05aaf89135c5147c3c599ae964987c"
+    },
+    {
+      "path": "src/session/doctor.js",
+      "bytes": 6236,
+      "mode": "0644",
+      "sha256": "70eb16265432b8016405a14fc8a5f0ef1862c8ddf32d826106f030daf6051a43"
+    },
+    {
+      "path": "src/session/errors.js",
+      "bytes": 6483,
+      "mode": "0644",
+      "sha256": "9103d27dd2f9bb81388261d032b41f0e7d269330b933e1f2ea1ae9daa268ea42"
+    },
+    {
+      "path": "src/session/facade.d.ts",
+      "bytes": 83,
+      "mode": "0644",
+      "sha256": "10862edcba750277eb3559ff803b36c346554e86780c4bc63ff4e7ab6289b74e"
+    },
+    {
+      "path": "src/session/facade.js",
+      "bytes": 3121,
+      "mode": "0644",
+      "sha256": "0f430b3f0abe722fdfd08107d1ecc8c22de9f039aa1f53efe04ada741b963738"
+    },
+    {
+      "path": "src/session/flight-recorder.js",
+      "bytes": 3309,
+      "mode": "0644",
+      "sha256": "6296b7e0518c39a62cfd1dd7181263db97728a76e63bd26192441bdf727647e9"
+    },
+    {
+      "path": "src/session/health.js",
+      "bytes": 1896,
+      "mode": "0644",
+      "sha256": "3e39534dc4ec37e1eec163120ef2db22247e8380da42a2203e8867e8116b76bd"
+    },
+    {
+      "path": "src/session/index.d.ts",
+      "bytes": 86,
+      "mode": "0644",
+      "sha256": "ba6026214aeb279072b652dd7aae37d1fef5d50633253462d2087097a5e9e36a"
+    },
+    {
+      "path": "src/session/index.js",
+      "bytes": 3437,
+      "mode": "0644",
+      "sha256": "9b1ce50dbfa5549c5239004c717c12c1a375565cb785d11837bc3421a2d111ff"
+    },
+    {
+      "path": "src/session/integrations/SessionServiceProvider.js",
+      "bytes": 66794,
+      "mode": "0644",
+      "sha256": "c3ba971a25284a445d4ae188994dbc186cdb1d29450b333d1d21d3b47e7ca2d9"
+    },
+    {
+      "path": "src/session/invalidation-durable.js",
+      "bytes": 4713,
+      "mode": "0644",
+      "sha256": "58af21a84e6e582ed6b2501e8c61bf8aa207d81414f0b4010c03a4a86d0d6158"
+    },
+    {
+      "path": "src/session/invalidation.js",
+      "bytes": 10419,
+      "mode": "0644",
+      "sha256": "4c1f77a1a1fd381217a99726fe64fb81f3f40aadd6bc824a0f95ac058db1b02e"
+    },
+    {
+      "path": "src/session/keyed-mutex.js",
+      "bytes": 2209,
+      "mode": "0644",
+      "sha256": "e2add13609024fd34eb26e8bde61e5363475cecc69a4f5de005ea20b83aff2e0"
+    },
+    {
+      "path": "src/session/lock.js",
+      "bytes": 2560,
+      "mode": "0644",
+      "sha256": "ccc27fa34484d5328b9732c570e648964929caabddc92473052ef76630068ec3"
+    },
+    {
+      "path": "src/session/manager.js",
+      "bytes": 44289,
+      "mode": "0644",
+      "sha256": "2b92dbaa5e6067b89ab584edc05cd6623aff3dcaf095f01a05b5b02e8cde998b"
+    },
+    {
+      "path": "src/session/metrics.js",
+      "bytes": 5816,
+      "mode": "0644",
+      "sha256": "c72554a8fa45741d24c0cefe73bb91ba1a4772769170e10dbda8e6870c586775"
+    },
+    {
+      "path": "src/session/middleware.js",
+      "bytes": 40720,
+      "mode": "0644",
+      "sha256": "45c96c01e76f17f3f80caaac54f56410fbf0cbd431953354185ccfecb4139cbb"
+    },
+    {
+      "path": "src/session/prometheus.js",
+      "bytes": 872,
+      "mode": "0644",
+      "sha256": "8f9c490c2704b4605e279e107459d567a6ccaf58e38eb3e636b9c4b4bc45d444"
+    },
+    {
+      "path": "src/session/registry-mongo.js",
+      "bytes": 3390,
+      "mode": "0644",
+      "sha256": "eb34a170759804356488c201c2acc8ea125ba86fa0aa9668769cee89c3055766"
+    },
+    {
+      "path": "src/session/registry-redis.js",
+      "bytes": 4567,
+      "mode": "0644",
+      "sha256": "768f6a28ca163978809f40bf7497a883cc3f20bc7cede13eae6c185f032a9255"
+    },
+    {
+      "path": "src/session/registry.js",
+      "bytes": 4935,
+      "mode": "0644",
+      "sha256": "6e1f2c09d57c685bc0fd1c1d0f5d73367e51e3d6591dbd542bfbb27ff6be741a"
+    },
+    {
+      "path": "src/session/revocation.js",
+      "bytes": 9731,
+      "mode": "0644",
+      "sha256": "74383353ad10e49d67f6564ac2eeabf67f7c604c53155c0a50ceff1f5ee760f1"
+    },
+    {
+      "path": "src/session/serializer.js",
+      "bytes": 10201,
+      "mode": "0644",
+      "sha256": "a489b86ea58c6a044615a12b3b7f3370155f741a879da88bc151926fb842270f"
+    },
+    {
+      "path": "src/session/store-capabilities.js",
+      "bytes": 2500,
+      "mode": "0644",
+      "sha256": "e69a45c08bbd9d2538b1e03e2cc9c29580a59933dd18a4e301f435c9990af834"
+    },
+    {
+      "path": "src/session/store-contract.js",
+      "bytes": 6413,
+      "mode": "0644",
+      "sha256": "5600bb3c39eb599d455bd15b8561b292eb0180e2fbe15c33c28115e0c754da79"
+    },
+    {
+      "path": "src/session/store-encrypted.js",
+      "bytes": 4692,
+      "mode": "0644",
+      "sha256": "1e0be78ced601d77f5037d73babdcc894df872caabe99ee1ad3405ddc34a8dcd"
+    },
+    {
+      "path": "src/session/store-manager.js",
+      "bytes": 8085,
+      "mode": "0644",
+      "sha256": "33a28ed5ef8b81bde827ddeac25ee54765b26cd0b0973a587dbac5ff1301bf6d"
+    },
+    {
+      "path": "src/session/store-mongo.js",
+      "bytes": 6603,
+      "mode": "0644",
+      "sha256": "c8c98a0a9f42358e25411da3288d8d540492f95c2a016fd264c00a2f41f394ab"
+    },
+    {
+      "path": "src/session/store-native.js",
+      "bytes": 10218,
+      "mode": "0644",
+      "sha256": "0b62e7fbce1a6a849947d6c3c7c82a9eb8eeec51f2fbf8ef1d5d8819651ca430"
+    },
+    {
+      "path": "src/session/store-redis.js",
+      "bytes": 14355,
+      "mode": "0644",
+      "sha256": "70e64589571fb91b5a57a62c32fab99b3c16fe01d3b9afe92d1e05058453d0d4"
+    },
+    {
+      "path": "src/session/store.js",
+      "bytes": 9771,
+      "mode": "0644",
+      "sha256": "252e7f12f1997ef951936d18ca9453180d6a64f79dc466d569a1e011b4fe9c04"
+    },
+    {
+      "path": "src/session/testing/FakeSession.js",
+      "bytes": 2233,
+      "mode": "0644",
+      "sha256": "395e3617b049542beae986a9803946f1beb8b805609095b7adb93ef4b95a6e66"
+    },
+    {
+      "path": "src/session/testing/FakeSessionClock.js",
+      "bytes": 622,
+      "mode": "0644",
+      "sha256": "029b789bf7ae9f365190ecde16cc6b91124536b90d466516822717c54950293c"
+    },
+    {
+      "path": "src/session/testing/FaultInjectingStore.js",
+      "bytes": 4036,
+      "mode": "0644",
+      "sha256": "0a963989a026ea0782ccd4e64574c7c9b376c5a61f8966fef98a6721ff5b9dc5"
+    },
+    {
+      "path": "src/session/testing/index.d.ts",
+      "bytes": 43,
+      "mode": "0644",
+      "sha256": "b2a25dc19bfed6e11ac05b8da7de0c23e2dcce638252b382de1ec759c3d8a869"
+    },
+    {
+      "path": "src/session/testing/index.js",
+      "bytes": 259,
+      "mode": "0644",
+      "sha256": "54a74b288ac92526efe8054a52099c7cffdb5044a1e43929ad760b2374d24d53"
+    },
+    {
+      "path": "src/session/testing/SessionRecorder.js",
+      "bytes": 1124,
+      "mode": "0644",
+      "sha256": "46d817f193aa2dd0c54d35485cf0e103d15002fa2e8c532e6d0c8102c1981cb7"
+    },
+    {
+      "path": "src/session/testing/SessionRequestHarness.js",
+      "bytes": 4318,
+      "mode": "0644",
+      "sha256": "73b0ad15477a4efd00de38d3116eb25d047bf7c1841c1c18f8632ddf2c483411"
+    },
+    {
+      "path": "src/session/testing/SessionStoreContractSuite.js",
+      "bytes": 2274,
+      "mode": "0644",
+      "sha256": "0646c77aada6041b71c47fc14901d1a4b70d36519e1f27d671ef52a3cb15ca5a"
+    },
+    {
+      "path": "src/session/tracker.js",
+      "bytes": 8800,
+      "mode": "0644",
+      "sha256": "c3d07c12ce69de8d93b39006db79ec0ee732055bbc5c1c409dac62116987a99a"
+    },
+    {
+      "path": "tests/contract/cli.test.js",
+      "bytes": 1785,
+      "mode": "0644",
+      "sha256": "7a26da79ad956e3089ee2f8287346171eec0ad82cc3f342c836f19d7a66c15e8"
+    },
+    {
+      "path": "tests/contract/entrypoints.test.js",
+      "bytes": 2290,
+      "mode": "0644",
+      "sha256": "89a8923433f0b9307f11a2cdc7b087d213d04bc809366258e296b783c755a99c"
+    },
+    {
+      "path": "tests/contract/migrations.test.js",
+      "bytes": 2218,
+      "mode": "0644",
+      "sha256": "d484b9dfbd07062058fdc0fdfc69ac981adb13979ad0729d32f4199f1304f44f"
+    },
+    {
+      "path": "tests/contract/public-surface.test.js",
+      "bytes": 1698,
+      "mode": "0644",
+      "sha256": "03642376cf1e8a961271b95fa06d3038cbad4f220384f260ecddc7b74c2445d5"
+    },
+    {
+      "path": "tests/core/concurrency.test.js",
+      "bytes": 3463,
+      "mode": "0644",
+      "sha256": "3eafa07840636675ccf72172cbb4007dce82bde728f11cc4975d51e41ecf9253"
+    },
+    {
+      "path": "tests/core/configuration.test.js",
+      "bytes": 2284,
+      "mode": "0644",
+      "sha256": "c9504f9c51f86fce3e04347d8437051df401643ead0ed8f64157bebeb10c4433"
+    },
+    {
+      "path": "tests/core/facade-context.test.js",
+      "bytes": 1829,
+      "mode": "0644",
+      "sha256": "f892be1603bc0a86cd277799409f67d71a6fee8ded191c80d9d43d8d95845e73"
+    },
+    {
+      "path": "tests/core/lifecycle.test.js",
+      "bytes": 8103,
+      "mode": "0644",
+      "sha256": "ec9ef412c86e234bde069cd1ee91d2bee9ab002d0619103297d430752a63a8f7"
+    },
+    {
+      "path": "tests/distributed/invalidation.test.js",
+      "bytes": 1817,
+      "mode": "0644",
+      "sha256": "aa0e425b99d09d0e6afcba184d9ef41a46954c164cba4335c27276991adbf8e1"
+    },
+    {
+      "path": "tests/fixtures/FakeRawMongo.js",
+      "bytes": 2930,
+      "mode": "0644",
+      "sha256": "645a81167086bee21668cfa4e1fb4b9002028fa037f4da17b197b600db8a94e2"
+    },
+    {
+      "path": "tests/fixtures/FakeRedis.js",
+      "bytes": 6402,
+      "mode": "0644",
+      "sha256": "a792a0fbcdfcd9ec667dfe871c84e9d5c7704393bb832ef6ebb3b060d693adfe"
+    },
+    {
+      "path": "tests/foundation/provider.test.js",
+      "bytes": 2131,
+      "mode": "0644",
+      "sha256": "bd6dedc995d9441d17f6f483b165a4f8ca0c0f37c190224f8e78388a880fc8ec"
+    },
+    {
+      "path": "tests/operations/queue.test.js",
+      "bytes": 1474,
+      "mode": "0644",
+      "sha256": "7a8653acf0546230b6b25e18ee90c0c126bcfab2333e86cc326fea8db5de7f67"
+    },
+    {
+      "path": "tests/provider/SessionServiceProvider.test.js",
+      "bytes": 13684,
+      "mode": "0644",
+      "sha256": "0f4928340ddb2973b86937065278ec51e290c88657815443723253ece0cb2f0c"
+    },
+    {
+      "path": "tests/security/token-cookie-csrf.test.js",
+      "bytes": 4006,
+      "mode": "0644",
+      "sha256": "c74cf8f7a9b8a5f7235cbad5006bd76264cac6aa9d046b0c21bce1466fc27faf"
+    },
+    {
+      "path": "tests/stores/distributed-stores.test.js",
+      "bytes": 2870,
+      "mode": "0644",
+      "sha256": "b3b43217ec75def1e65651fd2ff383c086ea2b19542c7b90df21828d4af7d0ca"
+    },
+    {
+      "path": "tests/stores/memory-store.test.js",
+      "bytes": 1523,
+      "mode": "0644",
+      "sha256": "2178b80f3ed39694431ec0208b0744e4a5173ecd467b42a512c9a61a5d8c82cd"
+    },
+    {
+      "path": "tests/stores/store-manager.test.js",
+      "bytes": 1231,
+      "mode": "0644",
+      "sha256": "01f453ea31ccda6f5acfceafda426bf16e9bf1e7393a7d60025f6c58df54c21e"
+    },
+    {
+      "path": "tests/testing/helpers.test.js",
+      "bytes": 1724,
+      "mode": "0644",
+      "sha256": "dda3acfa95dc7b20185e3adb2aad65df62b33b1e03277a7709b5c0452c712461"
+    },
+    {
+      "path": "tests/types/consumer.ts",
+      "bytes": 2143,
+      "mode": "0644",
+      "sha256": "9be80a9c5f15212ecc58d4fe8b95c0d9a0a995bb649c5a8662623d0fffc512fc"
+    },
+    {
+      "path": "tools/build-manifest.js",
+      "bytes": 1753,
+      "mode": "0755",
+      "sha256": "440490e66e026668bab62ab93d89903b95539681ce310aa041b542b223a68534"
+    },
+    {
+      "path": "tools/check-compatibility.js",
+      "bytes": 1727,
+      "mode": "0755",
+      "sha256": "2409b8599f29fc67cfb9fc017a178440f0722321f2bab662d716722d89d2ed05"
+    },
+    {
+      "path": "tools/check-exports.js",
+      "bytes": 2651,
+      "mode": "0755",
+      "sha256": "b77d4480527be16a96b01a8693a3d513b30afae86d4a736d062f72fcc92e6306"
+    },
+    {
+      "path": "tools/check-package-consumer.js",
+      "bytes": 3657,
+      "mode": "0755",
+      "sha256": "14172c00504700cfdcabc75de74731e839bf5ebbf5850c6941c16b6d663bf0ef"
+    },
+    {
+      "path": "tools/check-source.js",
+      "bytes": 3003,
+      "mode": "0755",
+      "sha256": "f701f2afdd45370295efba0798f49b12f0a79f221f5d8e0fb6e519c2d98a9a48"
+    },
+    {
+      "path": "tools/check-types.js",
+      "bytes": 608,
+      "mode": "0755",
+      "sha256": "e27e4704e72de640c30453b797fb092ede584b6e13d05cf08550f2138283f4bb"
+    },
+    {
+      "path": "tools/check-zero-deps.js",
+      "bytes": 564,
+      "mode": "0755",
+      "sha256": "d28c1bdbbd70a59f151ebb46bfb867141e38550274bb34dbcae8fa3a5259e0c9"
+    },
+    {
+      "path": "tools/run-tests.js",
+      "bytes": 982,
+      "mode": "0755",
+      "sha256": "918d7e917498f1ec67eb654d8babb184a55390bec0853b569bed8f3ddb4f131e"
+    },
+    {
+      "path": "tools/validate.js",
+      "bytes": 4926,
+      "mode": "0755",
+      "sha256": "4f60abda525b026b990e83f606fc49111715b3c75d9e13bd58d32f55142ab9e3"
+    },
+    {
+      "path": "tsconfig.types.json",
+      "bytes": 1354,
+      "mode": "0644",
+      "sha256": "7a6ebd7a2c0be0183868562780eadb926d23640b3b9985d0a1c960d77bb70612"
+    },
+    {
+      "path": "types/config.d.ts",
+      "bytes": 121,
+      "mode": "0644",
+      "sha256": "279e7a4aa14fe285ba2ff4d529e362fd3d0cd4a409461e9a4a4072a041f94d33"
+    },
+    {
+      "path": "types/index.d.ts",
+      "bytes": 52572,
+      "mode": "0644",
+      "sha256": "19c100f48cc175eb8fac4343c6a67ac8d3b40e5fbd727a11e84d2c6e0e2c986b"
+    },
+    {
+      "path": "types/provider.d.ts",
+      "bytes": 192,
+      "mode": "0644",
+      "sha256": "0f2a5982cbffac26c022fe72bca2bc15a579178790c04dfaac15cc055b930681"
+    },
+    {
+      "path": "types/testing.d.ts",
+      "bytes": 187,
+      "mode": "0644",
+      "sha256": "9ef9c0b00dae32707730856c41c7fe854b79fcc6390f58041a6a983bf2997413"
+    },
+    {
+      "path": "UPGRADE.md",
+      "bytes": 5168,
+      "mode": "0644",
+      "sha256": "c7d53343bcf07926fa59c82b2cc40e9d6084d7c1452c759d915c5f79c4dcdc71"
+    },
+    {
+      "path": "VALIDATION.json",
+      "bytes": 18288,
+      "mode": "0644",
+      "sha256": "9ec2a22178b29afca972b30d1e7817e5aa1b511e99568155038dc4518466ac68"
+    }
+  ]
+}

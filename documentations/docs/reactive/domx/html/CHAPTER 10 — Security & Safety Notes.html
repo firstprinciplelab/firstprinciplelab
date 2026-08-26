@@ -1,0 +1,844 @@
+<!-- ========================================================= -->
+<!-- CHAPTER 10 — Security & Safety Notes (PART 1)             -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Section 1                                         -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="chapter-10-security">
+    <h3 class="category-title">
+        CHAPTER 10 — Security &amp; Safety Notes
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-10-security">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+    <p class="category-description"><em>(Production-Grade, Enterprise-Level Documentation)</em></p>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 1. Security Posture           -->
+<!-- ============================= -->
+
+<div class="category-info" id="security-posture">
+    <h3 class="category-title">
+        1. Security Posture: What DomX Guarantees vs What It Doesn’t
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#security-posture">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX is designed to be <strong>safe by default</strong> in the places where frontend libraries 
+        most commonly create XSS risks:
+    </p>
+
+    <ul>
+        <li><strong>Strings become <code>Text</code> nodes by default</strong> when inserted via DOM-insertion helpers (e.g. <code>.append("…")</code>) instead of being treated as HTML.</li>
+        <li><code>.html()</code> (safe mode) writes to <code>textContent</code>, not <code>innerHTML</code>.</li>
+        <li>Any “unsafe” behavior is <strong>explicitly opt-in</strong> through flags or “unsafe” APIs.</li>
+    </ul>
+
+    <h4 class="category-description">Confirmed guarantees (from code)</h4>
+
+    <p class="category-content">
+        DomX guarantees the following behaviors:
+    </p>
+
+    <ol>
+        <li>
+            <strong>Safe string insertion by default</strong>  
+            <br /> Insertions convert strings to <code>Text</code> nodes unless explicitly marked unsafe.
+        </li>
+        <li>
+            <strong>Unsafe HTML is never silent</strong>  
+            <br /> You must call <code>.htmlUnsafe()</code> / <code>.html(…, { unsafe:true })</code> or 
+            pass <code>{ unsafe:true }</code> to insertion methods to get HTML parsing.
+        </li>
+        <li>
+            <strong>DomX does not throw from plugin/event bus</strong>  
+            <br /> Plugin and bus callbacks are wrapped in <code>try { … } catch {}</code> to guarantee stability.
+        </li>
+    </ol>
+
+    <h4 class="category-description">Non-goals (what DomX intentionally does not do)</h4>
+
+    <p class="category-content">
+        DomX does <strong>not</strong>:
+    </p>
+
+    <ul>
+        <li><strong>Sanitize HTML</strong> (no dependency, no sanitizer included).</li>
+        <li>Validate URL schemes (<code>href</code>, <code>src</code>) when setting attributes.</li>
+        <li>Block unsafe operations via plugins (plugins can observe/log, not enforce).</li>
+    </ul>
+
+    <div class="note js-note">
+        <h4 class="note-title">Tip</h4>
+        <p class="note-description">
+            Treat DomX like “native DOM APIs with guard rails”: safe defaults, explicit escape hatches, and zero magic.
+        </p>
+    </div>
+</div>
+
+<hr />
+
+<!-- END PART 1 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 10 — Security & Safety Notes (PART 2)             -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Section 2 (All Subsections 2.1–2.4)               -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="xss-injection-surfaces">
+    <h3 class="category-title">
+        2. XSS &amp; HTML Injection Surfaces
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#xss-injection-surfaces">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        This is the most important part of DomX security: <strong>anything that ends up in <code>innerHTML</code> or in HTML parsing</strong> can become an XSS vector if it contains attacker-controlled content.
+    </p>
+
+    <p class="category-content">
+        DomX has <strong>three</strong> main HTML parsing paths.
+    </p>
+
+    <!-- ============================= -->
+    <!-- 2.1 Unsafe HTML APIs          -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">2.1 Unsafe HTML APIs (<code>innerHTML</code> paths)</h4>
+
+    <h4 class="category-description">A) <code>.htmlUnsafe(v)</code> / <code>.html(v, { unsafe:true })</code></h4>
+
+    <p class="category-content">
+        Writes to <code>el.innerHTML</code> directly.<br />
+        Runs cleanup for existing descendants first.<br />
+        Fires plugin hooks <code>beforeHtml</code> and <code>afterHtml</code>.
+    </p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+
+const userSuppliedHtml = "<img src=x onerror=alert(1)>"; // DO NOT DO THIS
+
+$("#out").htmlUnsafe(userSuppliedHtml); // unsafe by definition
+</code></pre>
+    </div>
+
+    <div class="note js-note">
+        <h4 class="note-title">Warning</h4>
+        <p class="note-description">
+            <code>.htmlUnsafe()</code> is <strong>never safe</strong> for untrusted strings.  
+            DomX does not sanitize and does not attempt to make it safe.
+        </p>
+    </div>
+
+    <h4 class="category-description">B) <code>.bindHtml(getter, { unsafe:true, sanitize })</code></h4>
+
+    <p class="category-content">
+        <code>bindHtml()</code> is the reactive version of <code>.html()</code>:
+    </p>
+
+    <ul>
+        <li>Safe mode → writes to <code>textContent</code></li>
+        <li>Unsafe mode → writes to <code>innerHTML</code></li>
+        <li>If <code>sanitize(next)</code> is provided, it runs before injection</li>
+    </ul>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+import { signal } from "./effect-shim.js";
+
+const html = signal("<b>Hello</b>");
+
+// Example: safest is not using unsafe at all
+$("#out").bindHtml(() => html()); // becomes literal text: "<b>Hello</b>"
+
+// If you must render HTML, sanitize it first:
+$("#out").bindHtml(() => html(), {
+  unsafe: true,
+  sanitize: (s) => {
+    // Use a real sanitizer in production.
+    // Here we *deny* HTML by escaping — safe but removes formatting.
+    return String(s).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;",
+      '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+});
+</code></pre>
+    </div>
+
+    <div class="note js-note">
+        <h4 class="note-title">Note</h4>
+        <p class="note-description">
+            The <code>sanitize</code> hook is the <strong>only built-in place</strong> where DomX transforms HTML before insertion.  
+            Plugins cannot override the value because DomX ignores plugin return values.
+        </p>
+    </div>
+
+    <!-- ============================= -->
+    <!-- 2.2 HTML parsing via insert   -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">2.2 HTML Parsing via insertion helpers (<code>template.innerHTML</code> path)</h4>
+
+    <p class="category-content">
+        In DomX:
+    </p>
+
+    <ul>
+        <li><code>.append("…")</code> is <strong>safe</strong> by default (string → Text node).</li>
+        <li>You can opt into HTML parsing via <code>{ unsafe:true }</code> on:
+            <ul>
+                <li><code>.append(x, opts)</code></li>
+                <li><code>.prepend(x, opts)</code></li>
+                <li><code>.before(x, opts)</code></li>
+                <li><code>.after(x, opts)</code></li>
+                <li><code>.replaceWith(x, opts)</code></li>
+            </ul>
+        </li>
+    </ul>
+
+    <p class="category-content">
+        When <code>{ unsafe:true }</code>, DomX parses HTML by:
+    </p>
+
+    <ol>
+        <li>Creating a <code>&lt;template&gt;</code></li>
+        <li>Assigning <code>tpl.innerHTML = x</code></li>
+        <li>Returning <code>tpl.content</code> (<code>DocumentFragment</code>)</li>
+    </ol>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+
+const untrusted = "<img src=x onerror=alert(1)>";
+
+// Safe (Text node):
+$("#out").append(untrusted);
+
+// Unsafe (HTML parsing):
+$("#out").append(untrusted, { unsafe: true });
+</code></pre>
+    </div>
+
+    <div class="note js-note">
+        <h4 class="note-title">Warning</h4>
+        <p class="note-description">
+            <strong>Unsafe insertion is still HTML injection</strong>, even if the API name isn't <code>htmlUnsafe</code>.  
+            The <code>{ unsafe:true }</code> option means “treat strings as HTML.”
+        </p>
+    </div>
+
+    <h4 class="category-description">Confirmed edge case: insert events don’t fire for fragment children</h4>
+
+    <p class="category-content">
+        DomX emits insert events only for nodes with <code>nodeType === 1</code> (Elements).  
+        If you insert unsafe HTML via a string, DomX inserts a <code>DocumentFragment</code>, so insert events will 
+        <strong>not fire for its children</strong>.
+    </p>
+
+    <!-- ============================= -->
+    <!-- 2.3 wrap(wrapper)             -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">2.3 <code>wrap(wrapper)</code> can be implicitly unsafe</h4>
+
+    <p class="category-content">
+        <code>wrap(wrapper)</code> behaves like:
+    </p>
+
+    <ul>
+        <li>If <code>wrapper</code> is a DOM node → safe.</li>
+        <li>If <code>wrapper</code> is a string → treated as <strong>unsafe HTML</strong> and parsed.</li>
+    </ul>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+
+const el = $("#target");
+
+// Safe: wrapper is a Node
+const box = document.createElement("div");
+box.className = "box";
+el.wrap(box);
+
+// Risky: string wrapper is treated as HTML
+el.wrap('<div class="box"></div>');
+</code></pre>
+    </div>
+
+    <div class="note js-note">
+        <h4 class="note-title">Warning</h4>
+        <p class="note-description">
+            Never pass untrusted input into <code>wrap("&lt;...&gt;")</code>.  
+            Build wrappers programmatically instead.
+        </p>
+    </div>
+
+    <!-- ============================= -->
+    <!-- 2.4 Risk matrix               -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">2.4 Risk matrix: what’s safe vs unsafe</h4>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>API surface</th>
+                    <th>Default behavior</th>
+                    <th>Unsafe trigger</th>
+                    <th>Risk level</th>
+                    <th>Safer alternative</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>.text(v)</code></td>
+                    <td><code>textContent</code></td>
+                    <td>none</td>
+                    <td>Low</td>
+                    <td>Safe by design</td>
+                </tr>
+                <tr>
+                    <td><code>.html(v)</code></td>
+                    <td>safe mode: <code>textContent</code></td>
+                    <td><code>{ unsafe:true }</code></td>
+                    <td>Medium → High</td>
+                    <td>Prefer safe mode unless content fully trusted</td>
+                </tr>
+                <tr>
+                    <td><code>.htmlUnsafe(v)</code></td>
+                    <td><code>innerHTML</code></td>
+                    <td>always unsafe</td>
+                    <td>High</td>
+                    <td>Avoid unless content is fully sanitized</td>
+                </tr>
+                <tr>
+                    <td><code>.bindHtml(getter)</code></td>
+                    <td>safe mode: <code>textContent</code></td>
+                    <td><code>{ unsafe:true }</code></td>
+                    <td>Medium → High</td>
+                    <td>Use safe mode; sanitize if unsafe</td>
+                </tr>
+                <tr>
+                    <td>Insertion APIs</td>
+                    <td>string → Text node</td>
+                    <td><code>opts.unsafe === true</code></td>
+                    <td>Medium → High</td>
+                    <td>Prefer Node insertion</td>
+                </tr>
+                <tr>
+                    <td><code>.wrap(wrapper)</code></td>
+                    <td>Node wrapper safe</td>
+                    <td>string wrapper unsafe</td>
+                    <td>Medium → High</td>
+                    <td>Use a DOM node wrapper</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<hr />
+
+<!-- END PART 2 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 10 — Security & Safety Notes (PART 3)             -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Section 3                                         -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="url-handling-attribute-safety">
+    <h3 class="category-title">
+        3. URL Handling &amp; Attribute Safety
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#url-handling-attribute-safety">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX’s attribute APIs are intentionally “thin”:
+    </p>
+
+    <ul>
+        <li><code>.attr(name, value)</code> converts <code>value</code> to string and sets it.</li>
+        <li><code>.bindAttr(name, sig)</code> sets/removes attributes reactively.</li>
+    </ul>
+
+    <p class="category-content">
+        DomX does <strong>not</strong> sanitize <code>href</code>, <code>src</code>, or validate URL schemes.
+    </p>
+
+    <h4 class="category-description">Recommended hardening: allow-list URL schemes</h4>
+
+    <p class="category-content">
+        RawNode’s <code>helpers.js</code> provides <code>safeUrl(url, fallback)</code>, which allow-lists:
+    </p>
+
+    <ul>
+        <li><code>http</code>, <code>https</code></li>
+        <li><code>mailto</code>, <code>tel</code></li>
+        <li><code>ws</code>, <code>wss</code></li>
+        <li>relative URLs</li>
+    </ul>
+
+    <p class="category-content">
+        Otherwise it returns a fallback like <code>about:blank</code>.
+    </p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+import { signal } from "./effect-shim.js";
+import { safeUrl } from "./helpers.js";
+
+const href = signal("javascript:alert(1)"); // malicious input
+
+$("a#link").bindAttr("href", () => safeUrl(href(), "about:blank"));
+</code></pre>
+    </div>
+
+    <div class="note js-note">
+        <h4 class="note-title">Tip</h4>
+        <p class="note-description">
+            If you bind any user-influenced URL into <code>href</code>, <code>src</code>, 
+            <code>action</code>, or <code>formaction</code>, always wrap with <code>safeUrl()</code>
+            (or your own allow-list validator).
+        </p>
+    </div>
+
+    <h4 class="category-description">Attribute gotcha: <code>bindAttr()</code> treats booleans specially</h4>
+
+    <p class="category-content">
+        <code>bindAttr(name, sig)</code> checks if <code>name in el</code> and the property is boolean.  
+        For booleans it sets both:
+    </p>
+
+    <ul>
+        <li>the property <code>el[name] = !!v</code></li>
+        <li>the attribute presence (<code>setAttribute(name, "")</code> / <code>removeAttribute(name)</code>)</li>
+    </ul>
+
+    <p class="category-content">
+        While correct for many boolean attrs, avoid binding untrusted values into security-sensitive attributes.
+    </p>
+</div>
+
+<hr />
+
+<!-- END PART 3 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 10 — Security & Safety Notes (PART 4)             -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Section 4 (Event Interception & Outside Click)    -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="event-interception-safety">
+    <h3 class="category-title">
+        4. Event Interception &amp; “Outside Click” Pitfalls
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#event-interception-safety">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Events aren’t a traditional XSS vector, but they can cause <strong>security bugs</strong> when your UI relies on event ordering, propagation, or cancellation.
+    </p>
+
+    <!-- ============================= -->
+    <!-- 4.1 delegate() capture mode   -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">4.1 <code>.delegate(selector, type, handler, opts)</code> uses capture by default</h4>
+
+    <p class="category-content">
+        DomX delegates by walking from <code>e.target</code> up to the root and matching <code>selector</code>.  
+        It installs the listener with <code>{ capture:true }</code> by default (you may override via <code>opts</code>).
+    </p>
+
+    <p class="category-content"><strong>Security implication:</strong></p>
+
+    <ul>
+        <li>Capture-phase listeners run earlier than bubble-phase listeners.</li>
+        <li>If other code relies on <code>stopPropagation()</code> during bubbling to block behavior, capture listeners will still run first.</li>
+    </ul>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+$("#root").delegate("button.danger", "click", (e, btn) => {
+  // runs early if capture:true
+  console.log("delegate saw click", btn);
+}, { capture: true });
+</code></pre>
+    </div>
+
+    <div class="note js-note">
+        <h4 class="note-title">Note</h4>
+        <p class="note-description">
+            This default is intentional (robust in complex DOM trees).  
+            If you need bubble semantics specifically, pass <code>{ capture:false }</code>.
+        </p>
+    </div>
+
+    <hr />
+
+    <!-- ============================= -->
+    <!-- 4.2 onClickOutside() timing   -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">4.2 <code>.onClickOutside(handler)</code> is intentionally deferred</h4>
+
+    <p class="category-content">
+        DomX registers the global click listener via:
+    </p>
+
+    <div class="code-highlight">
+<pre><code class="language-js">setTimeout(() =&gt; document.addEventListener("click", fn), 0);</code></pre>
+    </div>
+
+    <p class="category-content">
+        This avoids triggering on the click that <em>created</em> or opened the element.  
+        However, the side-effect is:
+    </p>
+
+    <ul>
+        <li>Clicks in the <em>same tick</em> may not be observed.</li>
+    </ul>
+
+    <p class="category-content">
+        This is typically correct for UX, but if outside-click is a security boundary 
+        (e.g., dismissing sensitive UI), do not rely on immediate capture in all cases.
+    </p>
+
+    <hr />
+
+    <!-- ============================= -->
+    <!-- 4.3 trigger() caution         -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">4.3 <code>.trigger(type, detail)</code> bubbles and is cancelable</h4>
+
+    <p class="category-content">
+        DomX triggers <code>CustomEvent</code>s using:
+    </p>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+new CustomEvent(type, {
+  detail,
+  bubbles: true,
+  cancelable: true
+});
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        If you pass sensitive data in <code>detail</code>, <strong>any ancestor listener can read it</strong>.
+    </p>
+
+    <div class="note js-note">
+        <h4 class="note-title">Tip</h4>
+        <p class="note-description">
+            Treat <code>detail</code> like a DOM attribute: do not embed secrets.  
+            Pass identifiers, not private payloads.
+        </p>
+    </div>
+</div>
+
+<hr />
+
+<!-- END PART 4 -->
+
+
+<!-- ========================================================= -->
+<!-- CHAPTER 10 — Security & Safety Notes (PART 5)             -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Sections 5 and 6                                  -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="cleanup-safety">
+    <h3 class="category-title">
+        5. Cleanup Safety: Preventing Leaks (and Why It Matters)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#cleanup-safety">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Memory leaks are not “security” in the strictest sense, but they <strong>become security issues</strong> in real apps because they can:
+    </p>
+
+    <ul>
+        <li>Keep stale references to sensitive data</li>
+        <li>Prevent UI teardown from stopping effects</li>
+        <li>Increase resource usage until the page becomes unstable</li>
+    </ul>
+
+    <p class="category-content">
+        DomX’s cleanup model is strong:
+    </p>
+
+    <ul>
+        <li>Any <code>.on()</code> listener registered via DomX is tied to the element cleanup bucket.</li>
+        <li>Reactive bindings (<code>bindText</code>, <code>bindAttr</code>, <code>bindProp</code>, 
+            <code>bindHtml</code>, <code>model</code>, <code>bindList</code>, etc.) register an effect disposer
+            into the cleanup bucket.</li>
+    </ul>
+
+    <h4 class="category-description">Critical safety rule</h4>
+
+    <p class="category-content">
+        If you attach anything to an element that must be cleaned up, always register it:
+    </p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+
+$("#widget").cleanup(() => {
+  // close sockets, abort controllers, stop observers, etc.
+});
+</code></pre>
+    </div>
+
+    <hr />
+
+    <!-- ============================= -->
+    <!-- 5.1 Auto-dispose             -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">5.1 Auto-dispose via MutationObserver is optional (and best-effort)</h4>
+
+    <p class="category-content">
+        <code>configureDomxAutoDispose({ enabled:true })</code> can watch a DOM root and automatically run cleanups 
+        when nodes leave the DOM. It also checks <code>.isConnected</code> to avoid disposing moved nodes.
+    </p>
+
+    <p class="category-content">
+        Security relevance:
+    </p>
+
+    <ul>
+        <li>Auto-dispose reduces the chance of “dangling effects” holding stale sensitive data.</li>
+        <li>It is not a security boundary and should not be used as one.</li>
+    </ul>
+
+    <div class="note js-note">
+        <h4 class="note-title">Warning</h4>
+        <p class="note-description">
+            Auto-dispose does <strong>not</strong> sanitize anything.  
+            It improves lifecycle hygiene and leak prevention — not content safety.
+        </p>
+    </div>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 6. Trust Boundaries           -->
+<!-- ============================= -->
+
+<div class="category-info" id="trust-boundaries">
+    <h3 class="category-title">
+        6. Trust Boundaries: Plugins and Global Bridge
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#trust-boundaries">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX exposes two extensibility surfaces:
+    </p>
+
+    <ol>
+        <li><strong>Plugin system</strong> via <code>use(plugin)</code></li>
+        <li><strong>Global bridge</strong> via <code>globalThis.__DX__</code> / <code>globalThis.__DOMX__</code></li>
+    </ol>
+
+    <!-- ============================= -->
+    <!-- 6.1 Plugins trusted           -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">6.1 Plugins are trusted code, not sandboxed</h4>
+
+    <p class="category-content">
+        A DomX plugin can run arbitrary JS. Errors inside plugin hooks are swallowed to keep the runtime stable.
+    </p>
+
+    <ul>
+        <li>Plugins should be treated like application code (same trust level).</li>
+        <li>Plugins <strong>cannot enforce security</strong> — they are observational.</li>
+    </ul>
+
+    <h4 class="category-description">Useful security pattern: “audit mode” plugin</h4>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { use, on } from "./domx.js";
+
+// log whenever unsafe HTML is used
+const uninstall = use({
+  install(domx) {
+    const offStart = on("htmlUnsafe:start", (ctx) => {
+      console.warn("[DomX] htmlUnsafe called:", ctx);
+    });
+    return () => offStart();
+  }
+});
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        This detects unsafe usage, but cannot prevent it (DomX ignores plugin return values).
+    </p>
+
+    <!-- ============================= -->
+    <!-- 6.2 Global bridge             -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">6.2 Global bridge exposes prototype access</h4>
+
+    <p class="category-content">
+        At module load, DomX publishes:
+    </p>
+
+    <ul>
+        <li><code>__DX__.proto = DomX.prototype</code></li>
+        <li><code>__DX__.domx = domx</code></li>
+        <li><code>__DOMX__</code> aliasing <code>__DX__</code></li>
+    </ul>
+
+    <p class="category-content">
+        This is extremely useful for build-free extension, but also means:
+    </p>
+
+    <ul>
+        <li>Any script on the page can access DomX internals.</li>
+        <li>Third-party scripts should be considered fully privileged.</li>
+    </ul>
+
+    <div class="note js-note">
+        <h4 class="note-title">Note</h4>
+        <p class="note-description">
+            This is not a DomX-specific risk — it applies to any JS running on the page.  
+            Still, be aware that the global bridge provides prototype access.
+        </p>
+    </div>
+</div>
+
+<hr />
+
+<!-- END PART 5 -->
+
+
+<!-- ========================================================= -->
+<!-- CHAPTER 10 — Security & Safety Notes (PART 6)             -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Sections 7 and 8 (Final Sections)                 -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="hardening-checklist">
+    <h3 class="category-title">
+        7. Recommended Hardening Checklist (Practical, Production-Oriented)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#hardening-checklist">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Use this as your “DomX security baseline”:
+    </p>
+
+    <h4 class="category-description">7.1 Prefer safe APIs by default</h4>
+    <ul>
+        <li>Use <code>.text()</code> and <code>.html()</code> (safe mode) for content.</li>
+        <li>Use insertion helpers with <strong>Nodes</strong> you create (<code>document.createElement</code>) rather than HTML strings.</li>
+    </ul>
+
+    <h4 class="category-description">7.2 Treat unsafe paths as privileged</h4>
+    <ul>
+        <li>Gate <code>.htmlUnsafe()</code> and <code>{ unsafe:true }</code> behind “trusted content only”.</li>
+        <li>Prefer rendering trusted templates (SSR output you control) rather than user-generated HTML.</li>
+    </ul>
+
+    <h4 class="category-description">7.3 Sanitize when (and only when) you must render HTML</h4>
+    <ul>
+        <li>For reactive HTML, use <code>.bindHtml(getter, { unsafe:true, sanitize })</code>.</li>
+        <li>Use a vetted HTML sanitizer (allow-list based) for real user-generated HTML.</li>
+    </ul>
+
+    <h4 class="category-description">7.4 Validate URLs</h4>
+    <ul>
+        <li>Wrap any user-influenced <code>href/src/action</code> with an allow-list function like <code>safeUrl()</code> from helpers.</li>
+    </ul>
+
+    <h4 class="category-description">7.5 Avoid security-by-events</h4>
+    <ul>
+        <li>Do not rely on capture vs bubble ordering as a boundary.</li>
+        <li>Do not store sensitive data in <code>event.detail</code>.</li>
+    </ul>
+
+    <h4 class="category-description">7.6 Keep lifecycle clean</h4>
+    <ul>
+        <li>Register cleanup handlers for timers, observers, reactive effects, sockets, etc.</li>
+        <li>Enable auto-dispose when DOM mutation is controlled by non-DomX layers (morphing, SSR hydration, etc.).</li>
+    </ul>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 8. Summary                    -->
+<!-- ============================= -->
+
+<div class="category-info" id="chapter-10-summary">
+    <h3 class="category-title">
+        8. Summary
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-10-summary">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX’s security story is straightforward and intentional:
+    </p>
+
+    <ul>
+        <li><strong>Safe by default:</strong> strings become text, not HTML.</li>
+        <li><strong>Unsafe behavior is explicit:</strong> you must opt in.</li>
+        <li><strong>No sanitizer included:</strong> bring your own if rendering HTML.</li>
+        <li><strong>Plugins are not enforcement layers:</strong> they provide instrumentation, not security guarantees.</li>
+        <li><strong>Strong cleanup model:</strong> prevents stale reactive state, dangling listeners, and lifecycle leaks.</li>
+    </ul>
+
+    <p class="category-content">
+        DomX gives you the primitives to build secure UIs—without silently doing risky things behind your back.
+    </p>
+</div>
+
+<hr />
+
+<!-- END CHAPTER 10 — PART 6 -->
+

@@ -1,0 +1,2 @@
+'use strict'; import test from 'node:test';import assert from 'node:assert/strict';import { readFile } from 'node:fs/promises';
+test('full-page layout boots page adapter, Reactive runtime and canonical Live client',async()=>{const layout=await readFile('reference/layouts/live/app.rnv','utf8');for(const asset of ['rawnode-live-page.js','rawnode-reactive.js','live.js'])assert.match(layout,new RegExp(asset.replace('.','\.')));assert.match(layout,/rn-live-page-config/);assert.match(layout,/@importmap/);});

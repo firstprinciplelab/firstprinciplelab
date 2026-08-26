@@ -1,0 +1,109 @@
+<nav
+  class="layout-navbar container-xxl navbar-detached navbar navbar-expand-xl align-items-center bg-navbar-theme"
+  id="layout-navbar"
+  data-rn-region="layout-navbar"
+  data-rn-persist="layout-navbar"
+  data-rn-owner="vuexy"
+  aria-label="Top navigation"
+>
+  <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
+    <a class="nav-item nav-link px-0 me-xl-6" href="javascript:void(0)" aria-label="Toggle navigation menu">
+      <i class="icon-base ti tabler-menu-2 icon-md"></i>
+    </a>
+  </div>
+
+  <div class="navbar-nav-right d-flex align-items-center justify-content-end" id="navbar-collapse">
+    <div class="navbar-nav align-items-center me-auto">
+      <form
+        class="nav-item navbar-search-wrapper px-md-0 px-2 mb-0 rn-docs-search"
+        method="GET"
+        action="{{ searchUrl || '/docs/1.x/search' }}"
+        role="search"
+      >
+        <label class="visually-hidden" for="rn-docs-search-input">Search RawNode documentation</label>
+        <span class="d-flex align-items-center gap-2 text-body-secondary">
+          <i class="icon-base ti tabler-search"></i>
+          <input
+            id="rn-docs-search-input"
+            name="q"
+            class="form-control border-0 shadow-none bg-transparent rn-docs-search-input"
+            type="search"
+            placeholder="Search RawNode docs"
+            value="{{ searchQuery || '' }}"
+            autocomplete="off"
+          >
+        </span>
+      </form>
+    </div>
+
+    <ul class="navbar-nav flex-row align-items-center ms-md-auto">
+      <li class="nav-item me-2 me-xl-0">
+        <a class="nav-link" href="{{ githubUrl || 'https://github.com/rawnode' }}" target="_blank" rel="noopener" data-no-sdspa aria-label="RawNode GitHub">
+          <i class="icon-base ti tabler-brand-github icon-22px text-heading"></i>
+        </a>
+      </li>
+
+      <li class="nav-item dropdown me-2 me-xl-0">
+        <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="icon-base ti tabler-versions icon-22px text-heading"></i>
+          <span class="d-none d-md-inline ms-1">{{ docsVersion || version || '1.x' }}</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          @if(versions)
+            @foreach(versions as item)
+              <li>
+                <a class="dropdown-item" href="/docs/{{ item }}/{{ currentDocSlug || 'introduction' }}">
+                  <span>{{ item }}</span>
+                </a>
+              </li>
+            @endforeach
+          @else
+            <li><a class="dropdown-item" href="/docs/1.x/introduction"><span>1.x</span></a></li>
+            <li><a class="dropdown-item" href="/docs/next/introduction"><span>next</span></a></li>
+          @endif
+        </ul>
+      </li>
+
+      <li class="nav-item dropdown-style-switcher dropdown me-2 me-xl-0">
+        <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Theme mode">
+          <i class="icon-base ti tabler-moon-stars icon-22px text-heading"></i>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end dropdown-styles">
+          <li><a class="dropdown-item" href="javascript:void(0);" data-theme-value="light"><span><i class="icon-base ti tabler-sun me-2"></i>Light</span></a></li>
+          <li><a class="dropdown-item" href="javascript:void(0);" data-theme-value="dark"><span><i class="icon-base ti tabler-moon me-2"></i>Dark</span></a></li>
+          <li><a class="dropdown-item" href="javascript:void(0);" data-theme-value="system"><span><i class="icon-base ti tabler-device-desktop me-2"></i>System</span></a></li>
+        </ul>
+      </li>
+
+      @if(navbarActionsHtml)
+        {!! navbarActionsHtml !!}
+      @endif
+
+      <li class="nav-item navbar-dropdown dropdown-user dropdown">
+        <a class="nav-link dropdown-toggle hide-arrow p-0" href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="false">
+          <div class="avatar avatar-online">
+            <span class="avatar-initial rounded-circle bg-label-primary">{{ userInitials || 'RN' }}</span>
+          </div>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li>
+            <a class="dropdown-item mt-0" href="{{ accountUrl || '/account' }}">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 me-2">
+                  <div class="avatar avatar-online"><span class="avatar-initial rounded-circle bg-label-primary">{{ userInitials || 'RN' }}</span></div>
+                </div>
+                <div class="flex-grow-1">
+                  <h6 class="mb-0">{{ userName || 'RawNode Developer' }}</h6>
+                  <small class="text-body-secondary">{{ userRole || 'Documentation' }}</small>
+                </div>
+              </div>
+            </a>
+          </li>
+          <li><div class="dropdown-divider my-1 mx-n2"></div></li>
+          <li><a class="dropdown-item" href="/docs/1.x/introduction"><i class="icon-base ti tabler-book me-3 icon-md"></i><span>Documentation</span></a></li>
+          <li><a class="dropdown-item" href="/docs/1.x/sdspa"><i class="icon-base ti tabler-route me-3 icon-md"></i><span>SDSPA</span></a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>

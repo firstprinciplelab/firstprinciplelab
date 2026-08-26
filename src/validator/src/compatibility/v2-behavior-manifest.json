@@ -1,0 +1,702 @@
+{
+  "apiVersion": "2.0.0",
+  "cases": [
+    {
+      "error": null,
+      "id": "required.valid",
+      "inputAfter": {
+        "name": "RawNode"
+      },
+      "inputBefore": {
+        "name": "RawNode"
+      },
+      "profile": "legacy",
+      "result": {
+        "errors": {},
+        "isValid": true,
+        "issues": [],
+        "profile": null,
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {
+          "$type": "undefined"
+        }
+      },
+      "schemaFingerprint": "447dca430b5ae907a1c89cac539e2b1a805d4bb05fb002f82a54c42787b4c015"
+    },
+    {
+      "error": null,
+      "id": "required.valid",
+      "inputAfter": {
+        "name": "RawNode"
+      },
+      "inputBefore": {
+        "name": "RawNode"
+      },
+      "profile": "strict",
+      "result": {
+        "errors": {},
+        "isValid": true,
+        "issues": [],
+        "profile": "strict",
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {
+          "name": "RawNode"
+        }
+      },
+      "schemaFingerprint": "447dca430b5ae907a1c89cac539e2b1a805d4bb05fb002f82a54c42787b4c015"
+    },
+    {
+      "error": null,
+      "id": "required.valid",
+      "inputAfter": {
+        "name": "RawNode"
+      },
+      "inputBefore": {
+        "name": "RawNode"
+      },
+      "profile": "enterprise",
+      "result": {
+        "errors": {},
+        "isValid": true,
+        "issues": [],
+        "profile": "enterprise",
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {
+          "name": "RawNode"
+        }
+      },
+      "schemaFingerprint": "447dca430b5ae907a1c89cac539e2b1a805d4bb05fb002f82a54c42787b4c015"
+    },
+    {
+      "error": null,
+      "id": "required.invalid",
+      "inputAfter": {
+        "name": ""
+      },
+      "inputBefore": {
+        "name": ""
+      },
+      "profile": "legacy",
+      "result": {
+        "errors": {
+          "name": [
+            {
+              "code": "REQUIRED",
+              "message": "The field name is required.",
+              "severity": "error",
+              "status": 400
+            }
+          ]
+        },
+        "isValid": false,
+        "issues": [],
+        "profile": null,
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {
+          "$type": "undefined"
+        }
+      },
+      "schemaFingerprint": "447dca430b5ae907a1c89cac539e2b1a805d4bb05fb002f82a54c42787b4c015"
+    },
+    {
+      "error": null,
+      "id": "required.invalid",
+      "inputAfter": {
+        "name": ""
+      },
+      "inputBefore": {
+        "name": ""
+      },
+      "profile": "strict",
+      "result": {
+        "errors": {
+          "name": [
+            {
+              "code": "REQUIRED",
+              "message": "The field name is required.",
+              "severity": "error",
+              "status": 422
+            }
+          ]
+        },
+        "isValid": false,
+        "issues": [
+          {
+            "code": "REQUIRED",
+            "field": "name",
+            "message": "The field name is required.",
+            "path": [
+              "name"
+            ],
+            "rule": "required",
+            "severity": "error",
+            "status": 422
+          }
+        ],
+        "profile": "strict",
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {}
+      },
+      "schemaFingerprint": "447dca430b5ae907a1c89cac539e2b1a805d4bb05fb002f82a54c42787b4c015"
+    },
+    {
+      "error": null,
+      "id": "required.invalid",
+      "inputAfter": {
+        "name": ""
+      },
+      "inputBefore": {
+        "name": ""
+      },
+      "profile": "enterprise",
+      "result": {
+        "errors": {
+          "name": [
+            {
+              "code": "REQUIRED",
+              "message": "The field name is required.",
+              "severity": "error",
+              "status": 422
+            }
+          ]
+        },
+        "isValid": false,
+        "issues": [
+          {
+            "code": "REQUIRED",
+            "field": "name",
+            "message": "The field name is required.",
+            "path": [
+              "name"
+            ],
+            "rule": "required",
+            "severity": "error",
+            "status": 422
+          }
+        ],
+        "profile": "enterprise",
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {}
+      },
+      "schemaFingerprint": "447dca430b5ae907a1c89cac539e2b1a805d4bb05fb002f82a54c42787b4c015"
+    },
+    {
+      "error": null,
+      "id": "email.invalid",
+      "inputAfter": {
+        "email": "not-an-email"
+      },
+      "inputBefore": {
+        "email": "not-an-email"
+      },
+      "profile": "legacy",
+      "result": {
+        "errors": {
+          "email": [
+            {
+              "code": "INVALID_EMAIL",
+              "message": "The field email must be a valid email address.",
+              "severity": "error",
+              "status": 400
+            }
+          ]
+        },
+        "isValid": false,
+        "issues": [],
+        "profile": null,
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {
+          "$type": "undefined"
+        }
+      },
+      "schemaFingerprint": "594fa53245cc653d0f60770cffd50b1f2194d1aee40c8d7b88113cf56180eb7a"
+    },
+    {
+      "error": null,
+      "id": "email.invalid",
+      "inputAfter": {
+        "email": "not-an-email"
+      },
+      "inputBefore": {
+        "email": "not-an-email"
+      },
+      "profile": "strict",
+      "result": {
+        "errors": {
+          "email": [
+            {
+              "code": "INVALID_EMAIL",
+              "message": "The field email must be a valid email address.",
+              "severity": "error",
+              "status": 422
+            }
+          ]
+        },
+        "isValid": false,
+        "issues": [
+          {
+            "code": "INVALID_EMAIL",
+            "field": "email",
+            "message": "The field email must be a valid email address.",
+            "path": [
+              "email"
+            ],
+            "rule": "isEmail",
+            "severity": "error",
+            "status": 422
+          }
+        ],
+        "profile": "strict",
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {}
+      },
+      "schemaFingerprint": "594fa53245cc653d0f60770cffd50b1f2194d1aee40c8d7b88113cf56180eb7a"
+    },
+    {
+      "error": null,
+      "id": "email.invalid",
+      "inputAfter": {
+        "email": "not-an-email"
+      },
+      "inputBefore": {
+        "email": "not-an-email"
+      },
+      "profile": "enterprise",
+      "result": {
+        "errors": {
+          "email": [
+            {
+              "code": "INVALID_EMAIL",
+              "message": "The field email must be a valid email address.",
+              "severity": "error",
+              "status": 422
+            }
+          ]
+        },
+        "isValid": false,
+        "issues": [
+          {
+            "code": "INVALID_EMAIL",
+            "field": "email",
+            "message": "The field email must be a valid email address.",
+            "path": [
+              "email"
+            ],
+            "rule": "isEmail",
+            "severity": "error",
+            "status": 422
+          }
+        ],
+        "profile": "enterprise",
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {}
+      },
+      "schemaFingerprint": "594fa53245cc653d0f60770cffd50b1f2194d1aee40c8d7b88113cf56180eb7a"
+    },
+    {
+      "error": null,
+      "id": "numeric.bounds",
+      "inputAfter": {
+        "age": 17
+      },
+      "inputBefore": {
+        "age": 17
+      },
+      "profile": "legacy",
+      "result": {
+        "errors": {
+          "age": [
+            {
+              "code": "MIN_VALUE",
+              "message": "The field age must be at least 18.",
+              "severity": "error",
+              "status": 400
+            }
+          ]
+        },
+        "isValid": false,
+        "issues": [],
+        "profile": null,
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {
+          "$type": "undefined"
+        }
+      },
+      "schemaFingerprint": "b49cb1d9a746dfc77948e5061bd972eaf20d256440da3d17df0bc59889e94bdf"
+    },
+    {
+      "error": null,
+      "id": "numeric.bounds",
+      "inputAfter": {
+        "age": 17
+      },
+      "inputBefore": {
+        "age": 17
+      },
+      "profile": "strict",
+      "result": {
+        "errors": {
+          "age": [
+            {
+              "code": "MIN_VALUE",
+              "message": "The field age must be at least 18.",
+              "severity": "error",
+              "status": 422
+            }
+          ]
+        },
+        "isValid": false,
+        "issues": [
+          {
+            "code": "MIN_VALUE",
+            "field": "age",
+            "message": "The field age must be at least 18.",
+            "path": [
+              "age"
+            ],
+            "rule": "min",
+            "severity": "error",
+            "status": 422
+          }
+        ],
+        "profile": "strict",
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {}
+      },
+      "schemaFingerprint": "b49cb1d9a746dfc77948e5061bd972eaf20d256440da3d17df0bc59889e94bdf"
+    },
+    {
+      "error": null,
+      "id": "numeric.bounds",
+      "inputAfter": {
+        "age": 17
+      },
+      "inputBefore": {
+        "age": 17
+      },
+      "profile": "enterprise",
+      "result": {
+        "errors": {
+          "age": [
+            {
+              "code": "MIN_VALUE",
+              "message": "The field age must be at least 18.",
+              "severity": "error",
+              "status": 422
+            }
+          ]
+        },
+        "isValid": false,
+        "issues": [
+          {
+            "code": "MIN_VALUE",
+            "field": "age",
+            "message": "The field age must be at least 18.",
+            "path": [
+              "age"
+            ],
+            "rule": "min",
+            "severity": "error",
+            "status": 422
+          }
+        ],
+        "profile": "enterprise",
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {}
+      },
+      "schemaFingerprint": "b49cb1d9a746dfc77948e5061bd972eaf20d256440da3d17df0bc59889e94bdf"
+    },
+    {
+      "error": null,
+      "id": "unknown.strip",
+      "inputAfter": {
+        "name": "RawNode",
+        "unexpected": true
+      },
+      "inputBefore": {
+        "name": "RawNode",
+        "unexpected": true
+      },
+      "profile": "strict",
+      "result": {
+        "errors": {},
+        "isValid": true,
+        "issues": [],
+        "profile": "strict",
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {
+          "name": "RawNode"
+        }
+      },
+      "schemaFingerprint": "fb9e17d5170bd617b6a09a8e24b7baf74bbf8fb163b68dab19ac35c97db92be9"
+    },
+    {
+      "error": null,
+      "id": "relational.same",
+      "inputAfter": {
+        "confirmation": "password2",
+        "password": "password1"
+      },
+      "inputBefore": {
+        "confirmation": "password2",
+        "password": "password1"
+      },
+      "profile": "strict",
+      "result": {
+        "errors": {
+          "confirmation": [
+            {
+              "code": "SAME",
+              "message": "The field confirmation failed the same comparison with password.",
+              "severity": "error",
+              "status": 422
+            }
+          ]
+        },
+        "isValid": false,
+        "issues": [
+          {
+            "code": "SAME",
+            "field": "confirmation",
+            "message": "The field confirmation failed the same comparison with password.",
+            "path": [
+              "confirmation"
+            ],
+            "rule": "same",
+            "severity": "error",
+            "status": 422
+          }
+        ],
+        "profile": "strict",
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {
+          "password": "password1"
+        }
+      },
+      "schemaFingerprint": "688284db047ca2bc75165d13108122b3fb30b9f283dfec9d1beba00517a2da20"
+    },
+    {
+      "error": null,
+      "id": "relational.same",
+      "inputAfter": {
+        "confirmation": "password2",
+        "password": "password1"
+      },
+      "inputBefore": {
+        "confirmation": "password2",
+        "password": "password1"
+      },
+      "profile": "enterprise",
+      "result": {
+        "errors": {
+          "confirmation": [
+            {
+              "code": "SAME",
+              "message": "The field confirmation failed the same comparison with password.",
+              "severity": "error",
+              "status": 422
+            }
+          ]
+        },
+        "isValid": false,
+        "issues": [
+          {
+            "code": "SAME",
+            "field": "confirmation",
+            "message": "The field confirmation failed the same comparison with password.",
+            "path": [
+              "confirmation"
+            ],
+            "rule": "same",
+            "severity": "error",
+            "status": 422
+          }
+        ],
+        "profile": "enterprise",
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {
+          "password": "password1"
+        }
+      },
+      "schemaFingerprint": "688284db047ca2bc75165d13108122b3fb30b9f283dfec9d1beba00517a2da20"
+    },
+    {
+      "error": null,
+      "id": "nested.object",
+      "inputAfter": {
+        "profile": {
+          "name": "R"
+        }
+      },
+      "inputBefore": {
+        "profile": {
+          "name": "R"
+        }
+      },
+      "profile": "strict",
+      "result": {
+        "errors": {
+          "profile.name": [
+            {
+              "code": "MIN_LENGTH",
+              "message": "The field name must contain at least 2 items or characters.",
+              "severity": "error",
+              "status": 422
+            }
+          ]
+        },
+        "isValid": false,
+        "issues": [
+          {
+            "code": "MIN_LENGTH",
+            "field": "profile.name",
+            "message": "The field name must contain at least 2 items or characters.",
+            "path": [
+              "profile",
+              "name"
+            ],
+            "rule": "minLength",
+            "severity": "error",
+            "status": 422
+          }
+        ],
+        "profile": "strict",
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {}
+      },
+      "schemaFingerprint": "a810738609e4902a49207fcd0dd32d9f1065d440b0cd2331d67da4cec1bed9b8"
+    },
+    {
+      "error": null,
+      "id": "nested.object",
+      "inputAfter": {
+        "profile": {
+          "name": "R"
+        }
+      },
+      "inputBefore": {
+        "profile": {
+          "name": "R"
+        }
+      },
+      "profile": "enterprise",
+      "result": {
+        "errors": {
+          "profile.name": [
+            {
+              "code": "MIN_LENGTH",
+              "message": "The field name must contain at least 2 items or characters.",
+              "severity": "error",
+              "status": 422
+            }
+          ]
+        },
+        "isValid": false,
+        "issues": [
+          {
+            "code": "MIN_LENGTH",
+            "field": "profile.name",
+            "message": "The field name must contain at least 2 items or characters.",
+            "path": [
+              "profile",
+              "name"
+            ],
+            "rule": "minLength",
+            "severity": "error",
+            "status": 422
+          }
+        ],
+        "profile": "enterprise",
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {}
+      },
+      "schemaFingerprint": "a810738609e4902a49207fcd0dd32d9f1065d440b0cd2331d67da4cec1bed9b8"
+    },
+    {
+      "error": null,
+      "id": "nullable",
+      "inputAfter": {
+        "nickname": null
+      },
+      "inputBefore": {
+        "nickname": null
+      },
+      "profile": "strict",
+      "result": {
+        "errors": {},
+        "isValid": true,
+        "issues": [],
+        "profile": "strict",
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {
+          "nickname": null
+        }
+      },
+      "schemaFingerprint": "ac71440cdd8093f2fd1915ebf60c13dd6c7c44339e2f495fe898e48cecc458bc"
+    },
+    {
+      "error": null,
+      "id": "nullable",
+      "inputAfter": {
+        "nickname": null
+      },
+      "inputBefore": {
+        "nickname": null
+      },
+      "profile": "enterprise",
+      "result": {
+        "errors": {},
+        "isValid": true,
+        "issues": [],
+        "profile": "enterprise",
+        "sanitizedData": {
+          "$type": "undefined"
+        },
+        "validatedData": {
+          "nickname": null
+        }
+      },
+      "schemaFingerprint": "ac71440cdd8093f2fd1915ebf60c13dd6c7c44339e2f495fe898e48cecc458bc"
+    }
+  ],
+  "fingerprint": "6d2a608dc6774a0542f67242fd6c018d9c97bcdf5eedf14eb715df2e090c1aaf",
+  "kind": "rawnode.validator.behavior-manifest",
+  "node": "v22.16.0",
+  "version": 1
+}

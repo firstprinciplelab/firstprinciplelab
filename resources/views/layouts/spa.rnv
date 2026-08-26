@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="{{ lang || 'en' }}">
+<head>
+  <meta charset="utf-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+
+  <meta
+    name="csrf-token"
+    content="{{ csrfToken || csrf || '' }}"
+  >
+
+  <title>{{ page?.title || title || 'RawNode Application' }}</title>
+
+  <!--
+    This is an application/shell asset. The SDSPA runtime discovers it
+    from data-rn-asset and does not remove or reload it on page navigation.
+  -->
+  <link
+    rel="stylesheet"
+    href="/assets/css/app.css"
+    data-rn-core
+    data-rn-asset="app-shell-css"
+    data-rn-asset-scope="application"
+  >
+
+  <!-- Must appear before browser modules that use aliases. -->
+  @importmap
+
+  @yield('head')
+</head>
+
+<body>
+  <div
+    id="rn-layout"
+    data-rn-sdspa-shell
+    data-rn-layout="layouts.app"
+    data-rn-layout-version="1"
+  >
+    <header class="application-header">
+      <a class="brand" href="/">RawNode</a>
+
+      <nav aria-label="Primary navigation">
+        <!-- Ordinary same-origin links are intercepted automatically. -->
+        <a href="/dashboard">Dashboard</a>
+        <a href="/reports">Reports</a>
+        <a href="/account">Account</a>
+
+        <!-- Explicitly opt this link out of SDSPA navigation. -->
+        <a href="/legacy-page" data-no-sdspa>Legacy page</a>
+      </nav>
+
+      <!-- This remains mounted while the same shell is active. -->
+      <div
+        id="account-menu"
+        data-rn-persist="account-menu"
+      >
+        Account menu
+      </div>
+    </header>
+
+    <aside class="application-sidebar">
+      <nav aria-label="Section navigation">
+        <a href="/dashboard">Overview</a>
+        <a href="/dashboard/activity">Activity</a>
+      </nav>
+
+      <!-- Example named region updated by individual pages. -->
+      <div id="sidebar-status" aria-live="polite">
+        Ready
+      </div>
+    </aside>
+
+    <main
+      id="app"
+      data-rn-sdspa-target
+      tabindex="-1"
+    >
+      {!! slot || $slot || '' !!}
+    </main>
+  </div>
+</body>
+</html>

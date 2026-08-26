@@ -1,0 +1,747 @@
+{
+  "schemaVersion": 3,
+  "release": "rawmongo-official-docs-complete-book-menus-hotfix-v1.0.5",
+  "generatedAt": "2026-08-13T01:25:12.795Z",
+  "root": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org",
+  "ok": true,
+  "passed": 50,
+  "failed": 0,
+  "warningCount": 1,
+  "checks": [
+    {
+      "name": "route-file-exists",
+      "ok": true,
+      "file": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org/routes/official-docs/rawmongo.js"
+    },
+    {
+      "name": "navigation-builder-exists",
+      "ok": true,
+      "file": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org/app/Support/Docs/RawMongoBookNavigation.js"
+    },
+    {
+      "name": "catalog-file-exists",
+      "ok": true,
+      "file": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org/config/docs/menus/rawmongo/catalog.js"
+    },
+    {
+      "name": "menu-utils-file-exists",
+      "ok": true,
+      "file": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org/config/docs/menus/menu-utils.js"
+    },
+    {
+      "name": "compact-config-file-exists",
+      "ok": true,
+      "file": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org/config/docs/rawmongo.js"
+    },
+    {
+      "name": "layouts-file-exists",
+      "ok": true,
+      "file": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org/config/docs/menus/rawmongo/layouts.js"
+    },
+    {
+      "name": "root-view-exists",
+      "ok": true,
+      "file": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org/resources/views/docs/rawmongo/index.md"
+    },
+    {
+      "name": "route-syntax",
+      "ok": true
+    },
+    {
+      "name": "navigation-builder-syntax",
+      "ok": true
+    },
+    {
+      "name": "route-imports-hierarchical-navigation",
+      "ok": true
+    },
+    {
+      "name": "route-uses-hierarchical-navigation",
+      "ok": true
+    },
+    {
+      "name": "route-publishes-navigation-counts",
+      "ok": true
+    },
+    {
+      "name": "old-leaf-book-library-removed",
+      "ok": true
+    },
+    {
+      "name": "old-context-navigation-composition-removed",
+      "ok": true
+    },
+    {
+      "name": "focused-sidebar-routing-removed",
+      "ok": true
+    },
+    {
+      "name": "route-still-registers-all-catalog-pages",
+      "ok": true
+    },
+    {
+      "name": "metadata-routes-preserved",
+      "ok": true
+    },
+    {
+      "name": "catalog-imports",
+      "ok": true
+    },
+    {
+      "name": "catalog-has-16-books",
+      "ok": true,
+      "actual": 16,
+      "expected": 16
+    },
+    {
+      "name": "catalog-has-72-sections",
+      "ok": true,
+      "actual": 72,
+      "expected": 72
+    },
+    {
+      "name": "catalog-has-829-pages",
+      "ok": true,
+      "actual": 829,
+      "expected": 829
+    },
+    {
+      "name": "navigation-module-imports",
+      "ok": true
+    },
+    {
+      "name": "navigation-is-frozen",
+      "ok": true
+    },
+    {
+      "name": "navigation-counts-match-catalog",
+      "ok": true,
+      "navigationCounts": {
+        "books": 16,
+        "sections": 72,
+        "pages": 829
+      },
+      "catalog": {
+        "books": 16,
+        "sections": 72,
+        "pages": 829
+      }
+    },
+    {
+      "name": "canonical-book-order-declared",
+      "ok": true,
+      "expected": [
+        "start",
+        "tutorial",
+        "concepts",
+        "bson",
+        "driver",
+        "reliability",
+        "orm",
+        "enterprise",
+        "schema",
+        "studio",
+        "integrations",
+        "production",
+        "cookbook",
+        "applications",
+        "internals",
+        "reference"
+      ],
+      "actual": [
+        "start",
+        "tutorial",
+        "concepts",
+        "bson",
+        "driver",
+        "reliability",
+        "orm",
+        "enterprise",
+        "schema",
+        "studio",
+        "integrations",
+        "production",
+        "cookbook",
+        "applications",
+        "internals",
+        "reference"
+      ]
+    },
+    {
+      "name": "navigation-has-16-book-menus",
+      "ok": true,
+      "actual": 16
+    },
+    {
+      "name": "book-menus-in-canonical-order",
+      "ok": true,
+      "expected": [
+        "start",
+        "tutorial",
+        "concepts",
+        "bson",
+        "driver",
+        "reliability",
+        "orm",
+        "enterprise",
+        "schema",
+        "studio",
+        "integrations",
+        "production",
+        "cookbook",
+        "applications",
+        "internals",
+        "reference"
+      ],
+      "actual": [
+        "start",
+        "tutorial",
+        "concepts",
+        "bson",
+        "driver",
+        "reliability",
+        "orm",
+        "enterprise",
+        "schema",
+        "studio",
+        "integrations",
+        "production",
+        "cookbook",
+        "applications",
+        "internals",
+        "reference"
+      ]
+    },
+    {
+      "name": "every-book-menu-has-sections",
+      "ok": true,
+      "empty": []
+    },
+    {
+      "name": "every-section-menu-has-page-content",
+      "ok": true,
+      "empty": []
+    },
+    {
+      "name": "all-72-sections-present-once",
+      "ok": true,
+      "sectionCount": 72,
+      "unique": 72
+    },
+    {
+      "name": "all-829-page-links-present-once",
+      "ok": true,
+      "pageCount": 829,
+      "unique": 829
+    },
+    {
+      "name": "book-section-page-ordering-exact",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "name": "all-page-links-resolve-to-canonical-routes",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "name": "navigation-depth-is-book-section-page",
+      "ok": true,
+      "depth": 2
+    },
+    {
+      "name": "navigation-payload-bounded",
+      "ok": true,
+      "bytes": 289726,
+      "maximum": 524288
+    },
+    {
+      "name": "every-navigation-node-frozen",
+      "ok": true,
+      "nodes": 921,
+      "unfrozen": []
+    },
+    {
+      "name": "runtime-navigation-outside-compiled-config",
+      "ok": true
+    },
+    {
+      "name": "config-boundary-manifest-not-embedded",
+      "ok": true
+    },
+    {
+      "name": "config-boundary-coverage-not-embedded",
+      "ok": true
+    },
+    {
+      "name": "rawmongo-docs-config-remains-compact",
+      "ok": true,
+      "keys": 1600,
+      "maximum": 10000
+    },
+    {
+      "name": "module-specifier-hotfix-preserved",
+      "ok": true
+    },
+    {
+      "name": "catalog-source-paths-unique",
+      "ok": true,
+      "unique": 829,
+      "expected": 829
+    },
+    {
+      "name": "all-catalog-markdown-pages-present",
+      "ok": true,
+      "expected": 829,
+      "missingCount": 0,
+      "missing": []
+    },
+    {
+      "name": "every-catalog-page-has-content",
+      "ok": true,
+      "empty": []
+    },
+    {
+      "name": "every-catalog-page-has-primary-heading",
+      "ok": true,
+      "pages": []
+    },
+    {
+      "name": "every-catalog-page-has-substantive-content",
+      "ok": true,
+      "pages": []
+    },
+    {
+      "name": "catalog-pages-contain-no-placeholder-markers",
+      "ok": true,
+      "pages": []
+    },
+    {
+      "name": "all-books-have-content",
+      "ok": true,
+      "books": [
+        {
+          "order": 10,
+          "key": "start",
+          "label": "Book I — Start Here",
+          "sections": 1,
+          "pages": 10,
+          "words": 4208,
+          "bytes": 36427
+        },
+        {
+          "order": 20,
+          "key": "tutorial",
+          "label": "Book II — Progressive Article Platform Tutorial",
+          "sections": 1,
+          "pages": 19,
+          "words": 15860,
+          "bytes": 140471
+        },
+        {
+          "order": 30,
+          "key": "concepts",
+          "label": "Book III — Core Concepts",
+          "sections": 1,
+          "pages": 13,
+          "words": 10388,
+          "bytes": 98122
+        },
+        {
+          "order": 40,
+          "key": "bson",
+          "label": "Book IV — BSON for RawMongo Developers",
+          "sections": 1,
+          "pages": 12,
+          "words": 9975,
+          "bytes": 86534
+        },
+        {
+          "order": 50,
+          "key": "driver",
+          "label": "Book V — Native Driver",
+          "sections": 17,
+          "pages": 178,
+          "words": 145743,
+          "bytes": 1319152
+        },
+        {
+          "order": 60,
+          "key": "reliability",
+          "label": "Book VI — Operation Runtime & Reliability",
+          "sections": 1,
+          "pages": 30,
+          "words": 25796,
+          "bytes": 243426
+        },
+        {
+          "order": 70,
+          "key": "orm",
+          "label": "Book VII — ORM & Application Data Layer",
+          "sections": 14,
+          "pages": 145,
+          "words": 120818,
+          "bytes": 1098272
+        },
+        {
+          "order": 80,
+          "key": "enterprise",
+          "label": "Book VIII — Enterprise Persistence",
+          "sections": 1,
+          "pages": 22,
+          "words": 21303,
+          "bytes": 201183
+        },
+        {
+          "order": 90,
+          "key": "schema",
+          "label": "Book IX — Schema, Migrations & Deployment Evolution",
+          "sections": 5,
+          "pages": 51,
+          "words": 43107,
+          "bytes": 409293
+        },
+        {
+          "order": 100,
+          "key": "studio",
+          "label": "Book X — Data Studio Manual",
+          "sections": 8,
+          "pages": 82,
+          "words": 75619,
+          "bytes": 665855
+        },
+        {
+          "order": 110,
+          "key": "integrations",
+          "label": "Book XI — RawNode Framework Integration",
+          "sections": 1,
+          "pages": 28,
+          "words": 24431,
+          "bytes": 226686
+        },
+        {
+          "order": 120,
+          "key": "production",
+          "label": "Book XII — Production & Enterprise Operations",
+          "sections": 7,
+          "pages": 92,
+          "words": 79612,
+          "bytes": 738009
+        },
+        {
+          "order": 130,
+          "key": "cookbook",
+          "label": "Book XIII — Cookbook",
+          "sections": 11,
+          "pages": 81,
+          "words": 68862,
+          "bytes": 621244
+        },
+        {
+          "order": 140,
+          "key": "applications",
+          "label": "Book XIV — Complete Applications",
+          "sections": 1,
+          "pages": 4,
+          "words": 3339,
+          "bytes": 32025
+        },
+        {
+          "order": 150,
+          "key": "internals",
+          "label": "Book XV — Internal Architecture",
+          "sections": 1,
+          "pages": 31,
+          "words": 25823,
+          "bytes": 242574
+        },
+        {
+          "order": 160,
+          "key": "reference",
+          "label": "Book XVI — Generated Reference",
+          "sections": 1,
+          "pages": 31,
+          "words": 28497,
+          "bytes": 289258
+        }
+      ]
+    },
+    {
+      "name": "catalog-markdown-directory-coverage",
+      "ok": true,
+      "expectedCatalogPages": 829,
+      "actualMarkdownFiles": 1244,
+      "missingCount": 0,
+      "missing": []
+    },
+    {
+      "name": "content-totals-recorded",
+      "ok": true,
+      "words": 703381,
+      "bytes": 6448531
+    }
+  ],
+  "warnings": [
+    {
+      "name": "additional-rawmongo-markdown-views",
+      "message": "Additional legacy or custom RawMongo Markdown views are present. They are preserved and do not invalidate the official catalog.",
+      "count": 415,
+      "files": [
+        "resources/views/docs/rawmongo/admin/command.md",
+        "resources/views/docs/rawmongo/admin/configuration.md",
+        "resources/views/docs/rawmongo/admin/contract-tests.md",
+        "resources/views/docs/rawmongo/admin/core-philosophy.md",
+        "resources/views/docs/rawmongo/admin/enterprise-adoption.md",
+        "resources/views/docs/rawmongo/admin/exhaustive-api.md",
+        "resources/views/docs/rawmongo/admin/faq.md",
+        "resources/views/docs/rawmongo/admin/final-audit.md",
+        "resources/views/docs/rawmongo/admin/index copy.md",
+        "resources/views/docs/rawmongo/admin/integration.md",
+        "resources/views/docs/rawmongo/admin/landing.md",
+        "resources/views/docs/rawmongo/admin/main-features.md",
+        "resources/views/docs/rawmongo/admin/marketing.md",
+        "resources/views/docs/rawmongo/admin/mental-model.md",
+        "resources/views/docs/rawmongo/admin/migration-playbooks.md",
+        "resources/views/docs/rawmongo/admin/observability.md",
+        "resources/views/docs/rawmongo/admin/performance.md",
+        "resources/views/docs/rawmongo/admin/production-runbooks.md",
+        "resources/views/docs/rawmongo/admin/recipes.md",
+        "resources/views/docs/rawmongo/admin/reference.md",
+        "resources/views/docs/rawmongo/admin/security.md",
+        "resources/views/docs/rawmongo/admin/service-provider.md",
+        "resources/views/docs/rawmongo/admin/source.md",
+        "resources/views/docs/rawmongo/admin/type-surface.md",
+        "resources/views/docs/rawmongo/admin.md",
+        "resources/views/docs/rawmongo/architecture.md",
+        "resources/views/docs/rawmongo/auth/configuration.md",
+        "resources/views/docs/rawmongo/auth/conformance-test.md",
+        "resources/views/docs/rawmongo/auth/cryptographic-derivation.md",
+        "resources/views/docs/rawmongo/auth/deployment-configuration.md",
+        "resources/views/docs/rawmongo/auth/exhaustive-api.md",
+        "resources/views/docs/rawmongo/auth/failed-connect.md",
+        "resources/views/docs/rawmongo/auth/faq.md",
+        "resources/views/docs/rawmongo/auth/final-contract.md",
+        "resources/views/docs/rawmongo/auth/flow.md",
+        "resources/views/docs/rawmongo/auth/hardening.md",
+        "resources/views/docs/rawmongo/auth/index copy.md",
+        "resources/views/docs/rawmongo/auth/integration.md",
+        "resources/views/docs/rawmongo/auth/introduction.md",
+        "resources/views/docs/rawmongo/auth/landing.md",
+        "resources/views/docs/rawmongo/auth/main-features.md",
+        "resources/views/docs/rawmongo/auth/maintenance.md",
+        "resources/views/docs/rawmongo/auth/marketing.md",
+        "resources/views/docs/rawmongo/auth/mental-model copy.md",
+        "resources/views/docs/rawmongo/auth/mental-model.md",
+        "resources/views/docs/rawmongo/auth/operational-runbook.md",
+        "resources/views/docs/rawmongo/auth/performance.md",
+        "resources/views/docs/rawmongo/auth/rawmongo-auth-menus.md",
+        "resources/views/docs/rawmongo/auth/recipes.md",
+        "resources/views/docs/rawmongo/auth/scram-payload.md",
+        "resources/views/docs/rawmongo/auth/source.md",
+        "resources/views/docs/rawmongo/builder/api-reference.md",
+        "resources/views/docs/rawmongo/builder/cache-semantics.md",
+        "resources/views/docs/rawmongo/builder/cache.md",
+        "resources/views/docs/rawmongo/builder/configuration.md",
+        "resources/views/docs/rawmongo/builder/contracts.md",
+        "resources/views/docs/rawmongo/builder/core-philosophy.md",
+        "resources/views/docs/rawmongo/builder/exhaustive-api.md",
+        "resources/views/docs/rawmongo/builder/faq.md",
+        "resources/views/docs/rawmongo/builder/flows.md",
+        "resources/views/docs/rawmongo/builder/hydration.md",
+        "resources/views/docs/rawmongo/builder/integration.md",
+        "resources/views/docs/rawmongo/builder/landing.md",
+        "resources/views/docs/rawmongo/builder/layer.md",
+        "resources/views/docs/rawmongo/builder/main-features.md",
+        "resources/views/docs/rawmongo/builder/marketing.md",
+        "resources/views/docs/rawmongo/builder/model.md",
+        "resources/views/docs/rawmongo/builder/operator.md",
+        "resources/views/docs/rawmongo/builder/query-composition.md",
+        "resources/views/docs/rawmongo/builder/query-planning.md",
+        "resources/views/docs/rawmongo/builder/relationship.md",
+        "resources/views/docs/rawmongo/builder/source.md",
+        "resources/views/docs/rawmongo/builder/state.md",
+        "resources/views/docs/rawmongo/builder/testing.md",
+        "resources/views/docs/rawmongo/builder/translation-guide.md",
+        "resources/views/docs/rawmongo/change-stream/concordance.md",
+        "resources/views/docs/rawmongo/change-stream/consolidation.md",
+        "resources/views/docs/rawmongo/change-stream/contract.md",
+        "resources/views/docs/rawmongo/change-stream/edge-cases.md",
+        "resources/views/docs/rawmongo/change-stream/exhaustive-api.md",
+        "resources/views/docs/rawmongo/change-stream/failure-injection.md",
+        "resources/views/docs/rawmongo/change-stream/faq.md",
+        "resources/views/docs/rawmongo/change-stream/landing.md",
+        "resources/views/docs/rawmongo/change-stream/main-features.md",
+        "resources/views/docs/rawmongo/change-stream/marketing.md",
+        "resources/views/docs/rawmongo/change-stream/master-index.md",
+        "resources/views/docs/rawmongo/change-stream/model.md",
+        "resources/views/docs/rawmongo/change-stream/orm.md",
+        "resources/views/docs/rawmongo/change-stream/patterns.md",
+        "resources/views/docs/rawmongo/change-stream/production-readiness.md",
+        "resources/views/docs/rawmongo/change-stream/recipes.md",
+        "resources/views/docs/rawmongo/change-stream/security.md",
+        "resources/views/docs/rawmongo/change-stream/sessions.md",
+        "resources/views/docs/rawmongo/change-stream/source-derived.md",
+        "resources/views/docs/rawmongo/change-stream/source.md",
+        "resources/views/docs/rawmongo/change-stream/stability.md",
+        "resources/views/docs/rawmongo/change-stream/turning.md",
+        "resources/views/docs/rawmongo/collection/appendix.md",
+        "resources/views/docs/rawmongo/collection/atlas.md",
+        "resources/views/docs/rawmongo/collection/audit.md"
+      ]
+    }
+  ],
+  "counts": {
+    "books": 16,
+    "sections": 72,
+    "catalogPages": 829,
+    "navigationBytes": 289726,
+    "navigationDepth": 2
+  },
+  "books": [
+    {
+      "order": 10,
+      "key": "start",
+      "label": "Book I — Start Here",
+      "sections": 1,
+      "pages": 10,
+      "words": 4208,
+      "bytes": 36427
+    },
+    {
+      "order": 20,
+      "key": "tutorial",
+      "label": "Book II — Progressive Article Platform Tutorial",
+      "sections": 1,
+      "pages": 19,
+      "words": 15860,
+      "bytes": 140471
+    },
+    {
+      "order": 30,
+      "key": "concepts",
+      "label": "Book III — Core Concepts",
+      "sections": 1,
+      "pages": 13,
+      "words": 10388,
+      "bytes": 98122
+    },
+    {
+      "order": 40,
+      "key": "bson",
+      "label": "Book IV — BSON for RawMongo Developers",
+      "sections": 1,
+      "pages": 12,
+      "words": 9975,
+      "bytes": 86534
+    },
+    {
+      "order": 50,
+      "key": "driver",
+      "label": "Book V — Native Driver",
+      "sections": 17,
+      "pages": 178,
+      "words": 145743,
+      "bytes": 1319152
+    },
+    {
+      "order": 60,
+      "key": "reliability",
+      "label": "Book VI — Operation Runtime & Reliability",
+      "sections": 1,
+      "pages": 30,
+      "words": 25796,
+      "bytes": 243426
+    },
+    {
+      "order": 70,
+      "key": "orm",
+      "label": "Book VII — ORM & Application Data Layer",
+      "sections": 14,
+      "pages": 145,
+      "words": 120818,
+      "bytes": 1098272
+    },
+    {
+      "order": 80,
+      "key": "enterprise",
+      "label": "Book VIII — Enterprise Persistence",
+      "sections": 1,
+      "pages": 22,
+      "words": 21303,
+      "bytes": 201183
+    },
+    {
+      "order": 90,
+      "key": "schema",
+      "label": "Book IX — Schema, Migrations & Deployment Evolution",
+      "sections": 5,
+      "pages": 51,
+      "words": 43107,
+      "bytes": 409293
+    },
+    {
+      "order": 100,
+      "key": "studio",
+      "label": "Book X — Data Studio Manual",
+      "sections": 8,
+      "pages": 82,
+      "words": 75619,
+      "bytes": 665855
+    },
+    {
+      "order": 110,
+      "key": "integrations",
+      "label": "Book XI — RawNode Framework Integration",
+      "sections": 1,
+      "pages": 28,
+      "words": 24431,
+      "bytes": 226686
+    },
+    {
+      "order": 120,
+      "key": "production",
+      "label": "Book XII — Production & Enterprise Operations",
+      "sections": 7,
+      "pages": 92,
+      "words": 79612,
+      "bytes": 738009
+    },
+    {
+      "order": 130,
+      "key": "cookbook",
+      "label": "Book XIII — Cookbook",
+      "sections": 11,
+      "pages": 81,
+      "words": 68862,
+      "bytes": 621244
+    },
+    {
+      "order": 140,
+      "key": "applications",
+      "label": "Book XIV — Complete Applications",
+      "sections": 1,
+      "pages": 4,
+      "words": 3339,
+      "bytes": 32025
+    },
+    {
+      "order": 150,
+      "key": "internals",
+      "label": "Book XV — Internal Architecture",
+      "sections": 1,
+      "pages": 31,
+      "words": 25823,
+      "bytes": 242574
+    },
+    {
+      "order": 160,
+      "key": "reference",
+      "label": "Book XVI — Generated Reference",
+      "sections": 1,
+      "pages": 31,
+      "words": 28497,
+      "bytes": 289258
+    }
+  ],
+  "conclusion": "All sixteen RawMongo books are in canonical order. Every book contains all of its ordered sections, every section contains all of its ordered page links, and every catalog-owned Markdown page contains substantive content."
+}

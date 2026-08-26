@@ -1,0 +1,91 @@
+--- a/src/sdspa/core/SdspaConfiguration.js	2026-08-07 13:08:25.880117974 +0000
++++ b/src/sdspa/core/SdspaConfiguration.js	2026-08-07 13:23:17.506308455 +0000
+@@ -85,6 +85,52 @@
+   middlewareLayer: Object.freeze({ enabled: true, global: true, allowedMethods: Object.freeze(['GET', 'HEAD']), markAccepted: true }),
+   manifest: Object.freeze({ maxRoutes: 10_000, maxAssets: 10_000, strict: false }),
+   limits: Object.freeze({ maxHtmlBytes: 4 * 1024 * 1024, maxAssets: 512, maxRegions: 128, maxStateBytes: 512 * 1024, maxTitleBytes: 8 * 1024 }),
++  authoring: Object.freeze({
++    enabled: true,
++    defaultApplication: 'default',
++    defaultShell: 'default',
++    defaultShellKey: null,
++    viewRoot: 'sdspa.pages',
++    exposeOrigins: false,
++    freezeOnBoot: false,
++    applications: Object.freeze([]),
++    shells: Object.freeze([]),
++    pages: Object.freeze([]),
++    discovery: Object.freeze({
++      enabled: true,
++      maxFiles: 10_000,
++      paths: Object.freeze({
++        applications: 'app/Sdspa/Applications',
++        shells: 'app/Sdspa/Layouts',
++        pages: 'app/Sdspa/Pages',
++      }),
++    }),
++    manifest: Object.freeze({
++      enabled: true,
++      required: false,
++      path: 'storage/framework/sdspa/application-manifest.json',
++    }),
++    limits: Object.freeze({
++      maxApplications: 256,
++      maxShells: 1_024,
++      maxPages: 50_000,
++    }),
++  }),
++  experience: Object.freeze({
++    feedback: Object.freeze({
++      enabled: true,
++      delayMs: 120,
++      minimumVisibleMs: 180,
++      progressSelector: '#rn-sdspa-progress,[data-rn-sdspa-progress]',
++      announce: true,
++      errorUi: true,
++    }),
++    duplicateWindowMs: 750,
++    dirtyForms: Object.freeze({
++      enabled: true,
++      message: 'You have unsaved changes. Leave this page?',
++    }),
++  }),
+   compatibility: Object.freeze({ profile: 'enterprise' }),
+ });
+ 
+@@ -208,6 +254,35 @@
+   output.manifest.maxAssets = positiveInteger(output.manifest.maxAssets, 10_000, 1, 100_000);
+   output.manifest.strict = normalizeBoolean(output.manifest.strict, false);
+   for (const [key, fallback] of Object.entries(DEFAULTS.limits)) output.limits[key] = positiveInteger(output.limits[key], fallback, 1, 64 * 1024 * 1024);
++
++  output.authoring.enabled = normalizeBoolean(output.authoring.enabled, true);
++  output.authoring.exposeOrigins = normalizeBoolean(output.authoring.exposeOrigins, false);
++  output.authoring.freezeOnBoot = normalizeBoolean(output.authoring.freezeOnBoot, false);
++  output.authoring.defaultApplication = normalizeNonEmpty(output.authoring.defaultApplication, 'default');
++  output.authoring.defaultShell = normalizeNonEmpty(output.authoring.defaultShell, 'default');
++  output.authoring.viewRoot = normalizeNonEmpty(output.authoring.viewRoot, 'sdspa.pages');
++  output.authoring.applications = Array.isArray(output.authoring.applications) ? output.authoring.applications.slice(0, 256) : [];
++  output.authoring.shells = Array.isArray(output.authoring.shells) ? output.authoring.shells.slice(0, 1_024) : [];
++  output.authoring.pages = Array.isArray(output.authoring.pages) ? output.authoring.pages.slice(0, 50_000) : [];
++  output.authoring.discovery.enabled = normalizeBoolean(output.authoring.discovery.enabled, true);
++  output.authoring.discovery.maxFiles = positiveInteger(output.authoring.discovery.maxFiles, 10_000, 1, 100_000);
++  output.authoring.manifest.enabled = normalizeBoolean(output.authoring.manifest.enabled, true);
++  output.authoring.manifest.required = normalizeBoolean(output.authoring.manifest.required, false);
++  output.authoring.manifest.path = normalizeNonEmpty(output.authoring.manifest.path, 'storage/framework/sdspa/application-manifest.json');
++  output.authoring.limits.maxApplications = positiveInteger(output.authoring.limits.maxApplications, 256, 1, 10_000);
++  output.authoring.limits.maxShells = positiveInteger(output.authoring.limits.maxShells, 1_024, 1, 10_000);
++  output.authoring.limits.maxPages = positiveInteger(output.authoring.limits.maxPages, 50_000, 1, 100_000);
++
++  output.experience.feedback.enabled = normalizeBoolean(output.experience.feedback.enabled, true);
++  output.experience.feedback.delayMs = normalizeDuration(output.experience.feedback.delayMs, 120);
++  output.experience.feedback.minimumVisibleMs = normalizeDuration(output.experience.feedback.minimumVisibleMs, 180);
++  output.experience.feedback.announce = normalizeBoolean(output.experience.feedback.announce, true);
++  output.experience.feedback.errorUi = normalizeBoolean(output.experience.feedback.errorUi, true);
++  output.experience.feedback.progressSelector = normalizeNonEmpty(output.experience.feedback.progressSelector, '#rn-sdspa-progress,[data-rn-sdspa-progress]');
++  output.experience.duplicateWindowMs = normalizeDuration(output.experience.duplicateWindowMs, 750);
++  output.experience.dirtyForms.enabled = normalizeBoolean(output.experience.dirtyForms.enabled, true);
++  output.experience.dirtyForms.message = normalizeNonEmpty(output.experience.dirtyForms.message, 'You have unsaved changes. Leave this page?');
++
+   output.compatibility = { ...output.compatibility, name: compatibility.name, profile: compatibility.name };
+   return output;
+ }

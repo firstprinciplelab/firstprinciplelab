@@ -1,0 +1,18 @@
+"use strict";
+export const bindings = {};
+const __rv_esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const __rv_raw = (ctx, value, context = "html") => (ctx && ctx.$security && typeof ctx.$security.raw === "function") ? ctx.$security.raw(value, { context }) : (value ?? "");
+bindings.textExprs = Object.create(null);
+bindings.htmlExprs = Object.create(null);
+bindings.eventFns = Object.create(null);
+bindings.bindFns = Object.create(null);
+bindings.modelFns = Object.create(null);
+bindings.bindFns["__rv_p0"] = (ctx) => (__rv_esc(ctx.asset('vendor/libs/perfect-scrollbar/perfect-scrollbar.css')));
+bindings.bindFns["__rv_p1"] = (ctx) => (__rv_esc(ctx.asset('vendor/libs/flatpickr/flatpickr.css')));
+bindings.bindFns["__rv_p2"] = (ctx) => (__rv_esc(ctx.asset('vendor/css/pages/app-invoice.css')));
+bindings.bindFns["__rv_p3"] = (ctx) => (__rv_esc(ctx.asset('vendor/libs/flatpickr/flatpickr.js')));
+bindings.bindFns["__rv_p4"] = (ctx) => (__rv_esc(ctx.asset('vendor/libs/cleave-zen/cleave-zen.js')));
+bindings.bindFns["__rv_p5"] = (ctx) => (__rv_esc(ctx.asset('vendor/libs/jquery-repeater/jquery-repeater.js')));
+bindings.bindFns["__rv_p6"] = (ctx) => (__rv_esc(ctx.asset('js/offcanvas-add-payment.js')));
+bindings.bindFns["__rv_p7"] = (ctx) => (__rv_esc(ctx.asset('js/offcanvas-send-invoice.js')));
+bindings.bindFns["__rv_p8"] = (ctx) => (__rv_esc(ctx.asset('js/app-invoice-edit.js')));

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>@yield('title', 'Chat')</title>
+  @importmap
+  <link rel="stylesheet" href="{{ asset('css/frontend/chat.css') }}">
+  
+</head>
+<body data-rn-frontend="chat" data-rn-mode="spa">
+  <div id="rn-layout">
+    <main id="app" data-router-outlet>@yield('content')</main>
+  </div>
+  @yield('pagescript')
+</body>
+</html>

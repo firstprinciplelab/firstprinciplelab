@@ -1,0 +1,12 @@
+<section data-rn-key="workshop-contact" aria-labelledby="workshop-contact-title">
+    <h2 id="workshop-contact-title">Contact form</h2>
+    @if(sent)
+    <p role="status">Message accepted.</p>
+    @endif
+    <form rn-submit="submit">
+        <label>Name <input name="name" autocomplete="name" /></label>
+        <label>Email <input name="email" type="email" autocomplete="email" /></label>
+        <label>Message <textarea name="message" maxlength="1000"></textarea></label>
+        <button type="submit" rn-loading.attr="aria-busy">Send</button>
+    </form>
+</section>

@@ -1,0 +1,251 @@
+TAP version 13
+# Subtest: enterprise components isolate room and persistence identities per tenant
+ok 1 - enterprise components isolate room and persistence identities per tenant
+  ---
+  duration_ms: 1.43242
+  type: 'test'
+  ...
+# Subtest: workspace middleware fails closed for missing authentication and ability
+ok 2 - workspace middleware fails closed for missing authentication and ability
+  ---
+  duration_ms: 0.638908
+  type: 'test'
+  ...
+# Subtest: workshop counter and todo flows execute through the canonical runtime
+ok 3 - workshop counter and todo flows execute through the canonical runtime
+  ---
+  duration_ms: 12.548681
+  type: 'test'
+  ...
+# Subtest: public server and browser surfaces are importable without starting transports
+ok 4 - public server and browser surfaces are importable without starting transports
+  ---
+  duration_ms: 0.615567
+  type: 'test'
+  ...
+# Subtest: asset publisher includes Live and RawSocketClient module graphs
+ok 5 - asset publisher includes Live and RawSocketClient module graphs
+  ---
+  duration_ms: 5.909183
+  type: 'test'
+  ...
+# [rawnode-live] action failed: Action not exposed: destroy
+# Subtest: Counter renders signed state and executes only explicit actions
+ok 6 - Counter renders signed state and executes only explicit actions
+  ---
+  duration_ms: 13.489765
+  type: 'test'
+  ...
+# Subtest: runtime renders a registered component with initial props
+ok 7 - runtime renders a registered component with initial props
+  ---
+  duration_ms: 4.077274
+  type: 'test'
+  ...
+# Subtest: LiveComponent lifecycle methods have deterministic local order
+ok 8 - LiveComponent lifecycle methods have deterministic local order
+  ---
+  duration_ms: 1.468462
+  type: 'test'
+  ...
+# Subtest: explicit actions reject private and unknown methods
+ok 9 - explicit actions reject private and unknown methods
+  ---
+  duration_ms: 2.165712
+  type: 'test'
+  ...
+# Subtest: canonical Live client contains only documented directive aliases and modifiers
+ok 10 - canonical Live client contains only documented directive aliases and modifiers
+  ---
+  duration_ms: 5.097468
+  type: 'test'
+  ...
+# Subtest: server LiveForm tracks values, errors, touched and dirty state
+ok 11 - server LiveForm tracks values, errors, touched and dirty state
+  ---
+  duration_ms: 1.145252
+  type: 'test'
+  ...
+# Subtest: browser form controller sets, resets and disposes forms through its snapshot API
+ok 12 - browser form controller sets, resets and disposes forms through its snapshot API
+  ---
+  duration_ms: 1.104544
+  type: 'test'
+  ...
+# Subtest: action validator rejects invalid profile and accepts valid profile
+ok 13 - action validator rejects invalid profile and accepts valid profile
+  ---
+  duration_ms: 1.554322
+  type: 'test'
+  ...
+# Subtest: component browser events are bounded data records and drain once
+ok 14 - component browser events are bounded data records and drain once
+  ---
+  duration_ms: 2.392462
+  type: 'test'
+  ...
+# Subtest: room policy authorizes public and server-derived tenant rooms and denies invalid scope
+ok 15 - room policy authorizes public and server-derived tenant rooms and denies invalid scope
+  ---
+  duration_ms: 1.06634
+  type: 'test'
+  ...
+# Subtest: memory state supports compare-and-swap, history, destroy and idempotent close
+ok 16 - memory state supports compare-and-swap, history, destroy and idempotent close
+  ---
+  duration_ms: 0.992387
+  type: 'test'
+  ...
+# Subtest: Redis state store roundtrips state and revisions through sendCommand
+ok 17 - Redis state store roundtrips state and revisions through sendCommand
+  ---
+  duration_ms: 1.439914
+  type: 'test'
+  ...
+# Subtest: protocol v3 negotiates capabilities and preserves tuple compatibility
+ok 18 - protocol v3 negotiates capabilities and preserves tuple compatibility
+  ---
+  duration_ms: 1.398656
+  type: 'test'
+  ...
+# Subtest: ledger returns one canonical result and rejects operation-id collisions
+ok 19 - ledger returns one canonical result and rejects operation-id collisions
+  ---
+  duration_ms: 2.49613
+  type: 'test'
+  ...
+# Subtest: scheduler serializes one component and permits independent concurrency
+ok 20 - scheduler serializes one component and permits independent concurrency
+  ---
+  duration_ms: 7.176084
+  type: 'test'
+  ...
+# Subtest: latest-only batching settles superseded operations and flushes admitted work
+ok 21 - latest-only batching settles superseded operations and flushes admitted work
+  ---
+  duration_ms: 4.074878
+  type: 'test'
+  ...
+# Subtest: stream controller applies keyed append, update, move, remove and reset
+ok 22 - stream controller applies keyed append, update, move, remove and reset
+  ---
+  duration_ms: 1.90306
+  type: 'test'
+  ...
+# Subtest: optimistic manager commits and rolls back reversible transactions
+ok 23 - optimistic manager commits and rolls back reversible transactions
+  ---
+  duration_ms: 1.795079
+  type: 'test'
+  ...
+# Subtest: offline coordinator rejects unsafe replay and reconciles idempotent operations
+ok 24 - offline coordinator rejects unsafe replay and reconciles idempotent operations
+  ---
+  duration_ms: 1.647594
+  type: 'test'
+  ...
+# Subtest: tab coordinator elects deterministic leader and prevents duplicate operation claims
+ok 25 - tab coordinator elects deterministic leader and prevents duplicate operation claims
+  ---
+  duration_ms: 2.953702
+  type: 'test'
+  ...
+# Subtest: upload manager validates files and keeps bytes on HTTP data plane
+ok 26 - upload manager validates files and keeps bytes on HTTP data plane
+  ---
+  duration_ms: 6.745772
+  type: 'test'
+  ...
+# Subtest: transport pools by endpoint namespace and complete authentication identity
+ok 27 - transport pools by endpoint namespace and complete authentication identity
+  ---
+  duration_ms: 1.841664
+  type: 'test'
+  ...
+# Subtest: resume registry restores same-process scoped metadata and requests rehydrate after expiry
+ok 28 - resume registry restores same-process scoped metadata and requests rehydrate after expiry
+  ---
+  duration_ms: 1.66673
+  type: 'test'
+  ...
+# Subtest: Reactive adapter keeps local state separate from projected server state
+ok 29 - Reactive adapter keeps local state separate from projected server state
+  ---
+  duration_ms: 1.376704
+  type: 'test'
+  ...
+# Subtest: full-page layout boots page adapter, Reactive runtime and canonical Live client
+ok 30 - full-page layout boots page adapter, Reactive runtime and canonical Live client
+  ---
+  duration_ms: 3.61175
+  type: 'test'
+  ...
+# Subtest: SDSPA runtime owns document navigation and emits post-commit lifecycle signals
+ok 31 - SDSPA runtime owns document navigation and emits post-commit lifecycle signals
+  ---
+  duration_ms: 6.290429
+  type: 'test'
+  ...
+# Subtest: Live policy bridge uses current AccessManager can(user, ability, subject, context)
+ok 32 - Live policy bridge uses current AccessManager can(user, ability, subject, context)
+  ---
+  duration_ms: 1.11233
+  type: 'test'
+  ...
+# Subtest: tenant component derives persistence and room namespace from server context
+ok 33 - tenant component derives persistence and room namespace from server context
+  ---
+  duration_ms: 1.934198
+  type: 'test'
+  ...
+# Subtest: two cluster nodes fan out once and close subscriptions
+ok 34 - two cluster nodes fan out once and close subscriptions
+  ---
+  duration_ms: 1.077694
+  type: 'test'
+  ...
+# Subtest: metrics and diagnostics are bounded and expose snapshots
+ok 35 - metrics and diagnostics are bounded and expose snapshots
+  ---
+  duration_ms: 1.878789
+  type: 'test'
+  ...
+# Subtest: current Live command signatures are documented from source
+ok 36 - current Live command signatures are documented from source
+  ---
+  duration_ms: 13.725846
+  type: 'test'
+  ...
+# Subtest: server and browser resources close idempotently
+ok 37 - server and browser resources close idempotently
+  ---
+  duration_ms: 5.596048
+  type: 'test'
+  ...
+# Subtest: enterprise components isolate room and persistence identities per tenant
+ok 38 - enterprise components isolate room and persistence identities per tenant
+  ---
+  duration_ms: 1.756458
+  type: 'test'
+  ...
+# Subtest: workspace middleware fails closed for missing authentication and ability
+ok 39 - workspace middleware fails closed for missing authentication and ability
+  ---
+  duration_ms: 0.615373
+  type: 'test'
+  ...
+# Subtest: workshop counter and todo flows execute through the canonical runtime
+ok 40 - workshop counter and todo flows execute through the canonical runtime
+  ---
+  duration_ms: 10.63479
+  type: 'test'
+  ...
+1..40
+# tests 40
+# suites 0
+# pass 40
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 872.813474

@@ -1,0 +1,10 @@
+'use strict';
+const Payment = require('./src/compat/v1/public-api.cjs');
+module.exports = Payment;
+module.exports.Payment = Payment;
+module.exports.LegacyPaymentModule = Payment;
+module.exports.loadEnterprise = () => import('./index.mjs');
+module.exports.LegacyPaymentProvider = require('./src/compat/v1/LegacyPaymentProvider.cjs');
+module.exports.LegacyStripeProvider = require('./src/compat/v1/LegacyStripeProvider.cjs');
+module.exports.JobQueue = require('./src/compat/v1/LegacyJobQueue.cjs');
+module.exports.Cache = require('./src/compat/v1/LegacyCache.cjs');

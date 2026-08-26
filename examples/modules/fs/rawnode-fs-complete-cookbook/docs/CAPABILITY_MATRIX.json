@@ -1,0 +1,1621 @@
+{
+  "schemaVersion": 1,
+  "generatedFrom": "runtime driver descriptors",
+  "drivers": {
+    "local": {
+      "contractVersion": 1,
+      "driver": "LocalDriver",
+      "readOnly": false,
+      "capabilities": [
+        "append",
+        "atomic.move",
+        "atomic.replace",
+        "conditional.write",
+        "copy",
+        "exists",
+        "list",
+        "mkdir",
+        "move",
+        "range.read",
+        "read",
+        "remove",
+        "stat",
+        "write"
+      ],
+      "details": {
+        "read": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "range.read": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "write": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "append": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "remove": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "mkdir": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "stat": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "exists": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "list": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "copy": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "move": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "atomic.replace": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "atomic.move": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "conditional.write": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        }
+      }
+    },
+    "memory": {
+      "contractVersion": 1,
+      "driver": "memory",
+      "readOnly": false,
+      "capabilities": [
+        "append",
+        "checksum",
+        "conditional.write",
+        "copy",
+        "exists",
+        "list",
+        "mkdir",
+        "move",
+        "range.read",
+        "read",
+        "remove",
+        "stat",
+        "write"
+      ],
+      "details": {
+        "read": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "range.read": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "write": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "append": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "remove": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "mkdir": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "stat": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "exists": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "list": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "copy": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "move": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "checksum": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "conditional.write": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        }
+      }
+    },
+    "s3": {
+      "contractVersion": 1,
+      "driver": "S3Driver",
+      "readOnly": false,
+      "capabilities": [
+        "checksum",
+        "conditional.read",
+        "conditional.write",
+        "copy",
+        "copy.serverSide",
+        "exists",
+        "list",
+        "metadata.native",
+        "multipart",
+        "multipart.abort",
+        "multipart.complete",
+        "multipart.create",
+        "multipart.uploadPart",
+        "presign",
+        "range.read",
+        "read",
+        "remove",
+        "stat",
+        "write"
+      ],
+      "details": {
+        "read": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "strong-per-key",
+          "atomicity": "object-version",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "range.read": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": "single-byte-range",
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "write": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "strong-per-key",
+          "atomicity": "whole-object",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "remove": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "stat": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "exists": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "list": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "provider-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": "opaque-continuation-token",
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "presign": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "multipart": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "visible-on-complete",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": "Parts remain provider-owned until complete or abort."
+        },
+        "multipart.create": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": "Parts remain provider-owned until complete or abort."
+        },
+        "multipart.uploadPart": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": "Parts remain provider-owned until complete or abort."
+        },
+        "multipart.complete": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": "Parts remain provider-owned until complete or abort."
+        },
+        "multipart.abort": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": "Parts remain provider-owned until complete or abort."
+        },
+        "copy": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "destination-object-only",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "copy.serverSide": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "conditional.read": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "conditional.write": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "metadata.native": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "checksum": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": "provider headers; ETag is not universally a content hash",
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        }
+      }
+    },
+    "s3-compatible": {
+      "contractVersion": 1,
+      "driver": "AwsDriver",
+      "readOnly": false,
+      "capabilities": [
+        "checksum",
+        "conditional.read",
+        "conditional.write",
+        "copy",
+        "copy.serverSide",
+        "exists",
+        "list",
+        "metadata.native",
+        "multipart",
+        "multipart.abort",
+        "multipart.complete",
+        "multipart.create",
+        "multipart.uploadPart",
+        "presign",
+        "range.read",
+        "read",
+        "remove",
+        "stat",
+        "write"
+      ],
+      "details": {
+        "read": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "strong-per-key",
+          "atomicity": "object-version",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "range.read": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": "single-byte-range",
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "write": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "strong-per-key",
+          "atomicity": "whole-object",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "remove": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "stat": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "exists": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "list": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "provider-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": "opaque-continuation-token",
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "presign": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "multipart": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "visible-on-complete",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": "Parts remain provider-owned until complete or abort."
+        },
+        "multipart.create": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": "Parts remain provider-owned until complete or abort."
+        },
+        "multipart.uploadPart": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": "Parts remain provider-owned until complete or abort."
+        },
+        "multipart.complete": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": "Parts remain provider-owned until complete or abort."
+        },
+        "multipart.abort": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": "Parts remain provider-owned until complete or abort."
+        },
+        "copy": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "destination-object-only",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "copy.serverSide": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "conditional.read": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "conditional.write": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "metadata.native": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "checksum": "provider headers; ETag is not universally a content hash"
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "checksum": {
+          "supported": true,
+          "implementation": "native",
+          "consistency": "driver-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": "provider headers; ETag is not universally a content hash",
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        }
+      }
+    },
+    "gcs": {
+      "contractVersion": 1,
+      "driver": "gcs",
+      "readOnly": false,
+      "capabilities": [
+        "conditional.write",
+        "exists",
+        "list",
+        "presign",
+        "range.read",
+        "read",
+        "remove",
+        "stat",
+        "versioning.provider",
+        "write"
+      ],
+      "details": {
+        "read": {
+          "supported": true,
+          "implementation": "google-cloud-storage-xml-api",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "range.read": {
+          "supported": true,
+          "implementation": "google-cloud-storage-xml-api",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": {
+            "read": true,
+            "suffix": true
+          },
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "write": {
+          "supported": true,
+          "implementation": "google-cloud-storage-xml-api",
+          "consistency": "provider-defined-strong",
+          "atomicity": "single-object-provider-atomic",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "remove": {
+          "supported": true,
+          "implementation": "google-cloud-storage-xml-api",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "stat": {
+          "supported": true,
+          "implementation": "google-cloud-storage-xml-api",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "exists": {
+          "supported": true,
+          "implementation": "google-cloud-storage-xml-api",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "list": {
+          "supported": true,
+          "implementation": "google-cloud-storage-xml-api",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": "marker",
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "presign": {
+          "supported": true,
+          "implementation": "google-cloud-storage-xml-api",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "conditional.write": {
+          "supported": true,
+          "implementation": "google-cloud-storage-xml-api",
+          "consistency": "provider-defined-strong",
+          "atomicity": "single-object-provider-atomic",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": {
+            "ifMatch": true,
+            "ifNoneMatch": true,
+            "generation": true
+          },
+          "notes": null
+        },
+        "versioning.provider": {
+          "supported": true,
+          "implementation": "google-cloud-storage-xml-api",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        }
+      }
+    },
+    "azure": {
+      "contractVersion": 1,
+      "driver": "azure-blob",
+      "readOnly": false,
+      "capabilities": [
+        "conditional.write",
+        "exists",
+        "list",
+        "multipart",
+        "multipart.abort",
+        "multipart.complete",
+        "multipart.create",
+        "multipart.uploadPart",
+        "presign",
+        "range.read",
+        "read",
+        "remove",
+        "stat",
+        "versioning.provider",
+        "write"
+      ],
+      "details": {
+        "read": {
+          "supported": true,
+          "implementation": "azure-blob-rest",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "range.read": {
+          "supported": true,
+          "implementation": "azure-blob-rest",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": {
+            "read": true,
+            "suffix": true
+          },
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "write": {
+          "supported": true,
+          "implementation": "azure-blob-rest",
+          "consistency": "provider-defined-strong",
+          "atomicity": "single-blob-provider-atomic",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "remove": {
+          "supported": true,
+          "implementation": "azure-blob-rest",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "stat": {
+          "supported": true,
+          "implementation": "azure-blob-rest",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "exists": {
+          "supported": true,
+          "implementation": "azure-blob-rest",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "list": {
+          "supported": true,
+          "implementation": "azure-blob-rest",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": "marker",
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "presign": {
+          "supported": true,
+          "implementation": "azure-blob-rest",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "conditional.write": {
+          "supported": true,
+          "implementation": "azure-blob-rest",
+          "consistency": "provider-defined-strong",
+          "atomicity": "single-blob-provider-atomic",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": {
+            "ifMatch": true,
+            "ifNoneMatch": true,
+            "versionId": true
+          },
+          "notes": null
+        },
+        "multipart.create": {
+          "supported": true,
+          "implementation": "azure-blob-rest",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "multipart.uploadPart": {
+          "supported": true,
+          "implementation": "azure-blob-rest",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "multipart.complete": {
+          "supported": true,
+          "implementation": "azure-blob-rest",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "multipart.abort": {
+          "supported": true,
+          "implementation": "azure-blob-rest",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "versioning.provider": {
+          "supported": true,
+          "implementation": "azure-blob-rest",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "multipart": {
+          "supported": true,
+          "implementation": "azure-blob-rest",
+          "consistency": "provider-defined-strong",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        }
+      }
+    },
+    "webdav": {
+      "contractVersion": 1,
+      "driver": "webdav",
+      "readOnly": false,
+      "capabilities": [
+        "conditional.write",
+        "copy",
+        "exists",
+        "list",
+        "mkdir",
+        "move",
+        "range.read",
+        "read",
+        "remove",
+        "stat",
+        "write"
+      ],
+      "details": {
+        "read": {
+          "supported": true,
+          "implementation": "webdav-rfc4918",
+          "consistency": "server-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "range.read": {
+          "supported": true,
+          "implementation": "webdav-rfc4918",
+          "consistency": "server-defined",
+          "atomicity": "none",
+          "range": {
+            "read": true,
+            "serverDependent": true
+          },
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "write": {
+          "supported": true,
+          "implementation": "webdav-rfc4918",
+          "consistency": "server-defined",
+          "atomicity": "server-defined",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "remove": {
+          "supported": true,
+          "implementation": "webdav-rfc4918",
+          "consistency": "server-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "mkdir": {
+          "supported": true,
+          "implementation": "webdav-rfc4918",
+          "consistency": "server-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "stat": {
+          "supported": true,
+          "implementation": "webdav-rfc4918",
+          "consistency": "server-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "exists": {
+          "supported": true,
+          "implementation": "webdav-rfc4918",
+          "consistency": "server-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "list": {
+          "supported": true,
+          "implementation": "webdav-rfc4918",
+          "consistency": "server-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "copy": {
+          "supported": true,
+          "implementation": "webdav-rfc4918",
+          "consistency": "server-defined",
+          "atomicity": "server-defined",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "move": {
+          "supported": true,
+          "implementation": "webdav-rfc4918",
+          "consistency": "server-defined",
+          "atomicity": "server-defined-same-server-only",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "conditional.write": {
+          "supported": true,
+          "implementation": "webdav-rfc4918",
+          "consistency": "server-defined",
+          "atomicity": "server-defined",
+          "range": null,
+          "cursor": null,
+          "checksum": null,
+          "sizeLimit": null,
+          "conditional": {
+            "ifMatch": true,
+            "ifNoneMatch": true
+          },
+          "notes": null
+        }
+      }
+    },
+    "http/cdn": {
+      "contractVersion": 1,
+      "driver": "http-readonly",
+      "readOnly": true,
+      "capabilities": [
+        "exists",
+        "presign",
+        "range.read",
+        "read",
+        "stat"
+      ],
+      "details": {
+        "read": {
+          "supported": true,
+          "implementation": "http-readonly",
+          "consistency": "origin-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "range.read": {
+          "supported": true,
+          "implementation": "http-readonly",
+          "consistency": "origin-defined",
+          "atomicity": "none",
+          "range": {
+            "read": true,
+            "serverDependent": true
+          },
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "stat": {
+          "supported": true,
+          "implementation": "http-readonly",
+          "consistency": "origin-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "exists": {
+          "supported": true,
+          "implementation": "http-readonly",
+          "consistency": "origin-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        },
+        "presign": {
+          "supported": true,
+          "implementation": "http-readonly",
+          "consistency": "origin-defined",
+          "atomicity": "none",
+          "range": null,
+          "cursor": null,
+          "checksum": {
+            "etagIsContentHash": false
+          },
+          "sizeLimit": null,
+          "conditional": null,
+          "notes": null
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-07-31T06:24:29.764Z",
+  "authoritativeInputs": [
+    "rawnode-src-fs-full-code(12).txt",
+    "filesystem(8).js",
+    "RNFSServiceProvider(9).js",
+    "FileSystemServiceProvider(2).js",
+    "rawnode-src-foundation-full-code(48).txt",
+    "package(8).json"
+  ],
+  "note": "Driver descriptors are source-verified. Live cloud behavior remains external-provider validation required."
+}

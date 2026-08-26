@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>{{ title || 'Live SDSPA' }}</title>
+        @importmap 
+        @importmapPreload(['#ws','#rawnode-live/browser'])
+    </head>
+    <body>
+        <div id="rn-layout" data-rn-sdspa-layout>
+            <nav>
+                <a href="/workspace/overview" data-rn-sdspa-link>Overview</a
+                ><a href="/workspace/activity" data-rn-sdspa-link>Activity</a>
+            </nav>
+            <main id="app" data-rn-sdspa-target>{!! slot || $slot || '' !!}</main>
+        </div>
+        <script type="application/json" id="rn-live-page-config">
+            {!! livePageConfigJson || '{}' !!}
+        </script>
+        <script type="module" src="/assets/js/rawnode-sdspa.js"></script>
+        <script type="module" src="/assets/js/rawnode-live-page.js"></script>
+        <script type="module" src="/assets/js/live.js"></script>
+    </body>
+</html>

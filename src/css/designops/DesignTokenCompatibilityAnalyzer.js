@@ -1,0 +1,8 @@
+'use strict';
+import { deepFreeze } from '../intelligence/support.js';
+export class DesignTokenCompatibilityAnalyzer {
+  analyze(previous = {}, next = {}, options = {}) { const issues = []; compareNamespace('tokens', previous.tokens || {}, next.tokens || {}, issues, options); compareNamespace('themes', previous.themes || {}, next.themes || {}, issues, options); compareNamespace('recipes', previous.recipes || {}, next.recipes || {}, issues, options); const breaking = issues.filter((issue) => issue.breaking); return deepFreeze({ compatible: breaking.length === 0, issues, breaking, suggestedBump: breaking.length ? 'major' : issues.length ? 'minor' : 'patch' }); }
+}
+function compareNamespace(kind, previous, next, issues, options) { const before = flatten(previous); const after = flatten(next); for (const name of Object.keys(before)) { if (!(name in after)) issues.push({ level: options.allowRemoval ? 'warning' : 'error', code: `CSS_DESIGN_${kind.toUpperCase()}_REMOVED`, kind, name, breaking: !options.allowRemoval }); else if (typeof before[name] !== typeof after[name]) issues.push({ level: 'error', code: `CSS_DESIGN_${kind.toUpperCase()}_TYPE_CHANGED`, kind, name, before: typeof before[name], after: typeof after[name], breaking: true }); } for (const name of Object.keys(after)) if (!(name in before)) issues.push({ level: 'info', code: `CSS_DESIGN_${kind.toUpperCase()}_ADDED`, kind, name, breaking: false }); }
+function flatten(input, prefix = '', output = {}) { for (const [key, value] of Object.entries(input || {})) { const name = prefix ? `${prefix}.${key}` : key; if (value && typeof value === 'object' && !Array.isArray(value)) flatten(value, name, output); else output[name] = value; } return output; }
+export default DesignTokenCompatibilityAnalyzer;

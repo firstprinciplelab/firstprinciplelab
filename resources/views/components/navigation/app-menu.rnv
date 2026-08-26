@@ -1,0 +1,152 @@
+<!-- resources/views/components/navigation/app-menu.rnv -->
+
+@props({
+  items: [],
+  level: 0,
+  maxDepth: 12
+})
+
+@if((level ?? 0) <= (maxDepth ?? 12))
+  <ul
+    class="{{ (level ?? 0) > 0 ? 'menu-sub' : 'menu-inner py-1' }}"
+    data-app-menu-level="{{ level ?? 0 }}"
+    @if((level ?? 0) === 0)
+      data-app-menu
+      data-rn-key="app-navigation"
+    @endif
+  >
+    @foreach((items ?? []) as item)
+      @if(!(item.hidden ?? false))
+        @if((item.type ?? '') === 'header')
+          <li
+            class="menu-header small {{ item.className ?? '' }}"
+            data-app-menu-key="{{ item.key ?? '' }}"
+          >
+            @if(item.icon)
+              <i class="icon-base ti {{ item.icon }} me-1"></i>
+            @endif
+
+            <span class="menu-header-text">
+              {{ item.label ?? item.title ?? 'Navigation' }}
+            </span>
+          </li>
+
+        @elseif((item.type ?? '') === 'divider')
+          <li
+            class="px-4 py-2"
+            role="separator"
+            data-app-menu-key="{{ item.key ?? '' }}"
+          >
+            <hr class="my-0" />
+          </li>
+
+        @else
+          <li
+            class="menu-item {{ (item.active ?? false) ? 'active' : '' }} {{ (item.open ?? false) ? 'open' : '' }} {{ (item.disabled ?? false) ? 'disabled' : '' }} {{ item.className ?? '' }}"
+            data-app-menu-key="{{ item.key ?? '' }}"
+            data-app-menu-depth="{{ level ?? 0 }}"
+          >
+            @if(item.children && item.children.length)
+              <!--
+                Vuexy owns this disclosure toggle. It is not a navigation URL.
+              -->
+              <a
+                href="javascript:void(0);"
+                class="menu-link menu-toggle"
+                data-rn-sdspa="false"
+                data-no-sdspa
+                aria-expanded="{{ (item.open ?? false) ? 'true' : 'false' }}"
+              >
+                @if(item.icon)
+                  <i class="menu-icon icon-base ti {{ item.icon }}"></i>
+                @endif
+
+                <div class="min-w-0 flex-grow-1">
+                  <div class="text-truncate">
+                    {{ item.label ?? item.title ?? 'Section' }}
+                  </div>
+
+                  @if(item.description)
+                    <small class="text-body-secondary text-truncate d-block">
+                      {{ item.description }}
+                    </small>
+                  @endif
+                </div>
+
+                @if(item.badge)
+                  <span class="badge bg-label-{{ item.badgeTone ?? 'primary' }} ms-auto">
+                    {{ item.badge }}
+                  </span>
+                @endif
+              </a>
+
+              @component('components.navigation.app-menu', {
+                items: item.children,
+                level: (level ?? 0) + 1,
+                maxDepth: maxDepth
+              })
+              @endcomponent
+
+            @else
+              <!--
+                A normal same-origin href is enough. RawNode SDSPA intercepts it.
+              -->
+              <a
+                href="{{ item.href ?? '#' }}"
+                class="menu-link"
+
+                @if(item.target)
+                  target="{{ item.target }}"
+                @endif
+
+                @if(item.rel)
+                  rel="{{ item.rel }}"
+                @endif
+
+                @if(item.noSdspa ?? false)
+                  data-rn-sdspa="false"
+                  data-no-sdspa
+                @endif
+
+                @if(item.disabled ?? false)
+                  aria-disabled="true"
+                  tabindex="-1"
+                @endif
+
+                @if(item.active ?? false)
+                  aria-current="page"
+                @endif
+              >
+                @if(item.icon)
+                  <i class="menu-icon icon-base ti {{ item.icon }}"></i>
+                @endif
+
+                <div class="min-w-0 flex-grow-1">
+                  <div class="text-truncate">
+                    {{ item.label ?? item.title ?? 'Page' }}
+                  </div>
+
+                  @if(item.description)
+                    <small class="text-body-secondary text-truncate d-block">
+                      {{ item.description }}
+                    </small>
+                  @endif
+                </div>
+
+                @if(item.badge)
+                  <span class="badge bg-label-{{ item.badgeTone ?? 'primary' }} ms-auto">
+                    {{ item.badge }}
+                  </span>
+                @endif
+
+                @if(item.target === '_blank')
+                  <i class="icon-base ti tabler-external-link icon-xs ms-1"></i>
+                @endif
+              </a>
+            @endif
+          </li>
+        @endif
+      @endif
+    @endforeach
+  </ul>
+@endif

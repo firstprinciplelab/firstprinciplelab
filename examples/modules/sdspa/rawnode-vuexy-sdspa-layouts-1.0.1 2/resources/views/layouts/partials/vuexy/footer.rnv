@@ -1,0 +1,20 @@
+<footer
+  class="content-footer footer bg-footer-theme"
+  data-rn-region="layout-footer"
+  data-rn-persist="layout-footer"
+>
+  <div class="container-xxl">
+    <div class="footer-container d-flex align-items-center justify-content-between py-4 flex-md-row flex-column">
+      <div class="text-body">
+        &#169; {{ year || currentYear || '2026' }} {{ brandName || 'RawNode' }}.
+        <span class="text-body-secondary">Primitive Node.js. Engineered Beyond.</span>
+      </div>
+      <div class="d-none d-lg-inline-block">
+        <a href="/docs/1.x/introduction" class="footer-link me-4">Docs</a>
+        <a href="/docs/1.x/sdspa" class="footer-link me-4">SDSPA</a>
+        <a href="/docs/1.x/rawmongo" class="footer-link me-4">RawMongo</a>
+        <a href="{{ supportUrl || '/support' }}" class="footer-link">Support</a>
+      </div>
+    </div>
+  </div>
+</footer>

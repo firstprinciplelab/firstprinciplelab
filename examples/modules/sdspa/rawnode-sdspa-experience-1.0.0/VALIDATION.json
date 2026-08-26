@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "package": "rawnode-sdspa-experience-1.0.0",
+  "executedAt": "2026-08-07T14:11:47.117Z",
+  "source": {
+    "authoritativeUpdates": 16,
+    "additiveFiles": 25,
+    "installableFiles": 41,
+    "javascriptFilesChecked": 236,
+    "javascriptSyntaxPassed": true
+  },
+  "tests": {
+    "runner": "node:test",
+    "total": 17,
+    "passed": 17,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "types": {
+    "config": "tsconfig.types.json",
+    "strict": true,
+    "passed": true
+  },
+  "installer": {
+    "dryRun": true,
+    "apply": true,
+    "reapplyChanged": 0,
+    "rollbackDryRun": true,
+    "rollback": true,
+    "restored": 16,
+    "removed": 25,
+    "passed": true
+  },
+  "browser": {
+    "harness": "tools/browser-validation.mjs",
+    "chromiumFound": true,
+    "executed": false,
+    "skipped": true,
+    "reason": "Managed Chromium URLBlocklist contains '*', so HTTP navigation is blocked in this artifact environment.",
+    "passed": null
+  },
+  "compatibility": {
+    "routerApp": true,
+    "routerSdspa": true,
+    "routerSpa": true,
+    "routerLiveSpa": true,
+    "protocolV3Canonical": true,
+    "protocolV2Available": true,
+    "singleServerManager": true,
+    "singleBrowserClient": true
+  },
+  "honestAcceptance": {
+    "sourceAndAutomatedValidation": "passed",
+    "realBrowserValidation": "not executed because of enforced browser policy",
+    "targetApplicationAcceptance": "required after installation"
+  }
+}

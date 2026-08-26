@@ -1,0 +1,376 @@
+<div class="category-info helper pt0" id="chapter-4-quick-start-minimal-real-bindings">
+  <h3 class="category-title">
+    <strong>CHAPTER 4 — Quick Start: Minimal, Real Bindings in the Browser</strong>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-4-quick-start-minimal-real-bindings">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+  <h4 class="category-description"><em>(Production-Grade, Enterprise-Level Documentation)</em></h4>
+</div>
+
+<hr>
+
+<div class="category-info" id="what-you-build">
+  <h3 class="category-title">
+    1. What You’ll Build in This Chapter
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#what-you-build">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">In this chapter you’ll build a tiny, <strong>fully reactive UI</strong> using <code>bindings.js</code> with:</p>
+
+  <ul class="category-content">
+    <li><strong>Signals</strong> from <code>effect-shim.js</code></li>
+    <li><strong>Non-blocking DOM updates</strong> (bindings schedule writes to avoid long tasks)</li>
+    <li>A clean <strong>teardown pattern</strong> (disposers) so you don’t leak effects</li>
+  </ul>
+
+  <p class="category-content">You’ll end with:</p>
+
+  <ul class="category-content">
+    <li>A counter that updates text + attributes + classes reactively</li>
+    <li>A “legacy” binding example (<code>bind(() =&gt; ...)</code> → Text node)</li>
+    <li>A safe baseline for production usage (scheduler config + disposal discipline)</li>
+  </ul>
+
+  <p class="category-content">✅ Confirmed: <code>bindings.js</code> exports <code>bind</code>, <code>text</code>, <code>attr</code>, <code>prop</code>, <code>classMap</code>, <code>styleMap</code>, <code>dataset</code>, <code>aria</code>, <code>registerBinder</code>, <code>setBindingScheduler</code>, <code>useBindingsPlugin</code>, <code>postMeasure</code>.</p>
+</div>
+
+<div class="category-info" id="minimal-setup">
+  <h3 class="category-title">
+    2. Minimal Setup (ES Modules, No Build Step)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#minimal-setup">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">This module is designed to run as <strong>native ESM</strong> in the browser.</p>
+
+  <h4 class="category-description">2.1 Minimal HTML</h4>
+
+  <p class="category-content">Create <code>index.html</code>:</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-html js-code">&lt;!doctype html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;meta charset="utf-8" /&gt;
+    &lt;title&gt;RawNode Reactive Bindings — Quick Start&lt;/title&gt;
+    &lt;style&gt;
+      .pill { padding: 6px 10px; border-radius: 999px; display: inline-block; }
+      .pill.active { font-weight: 700; }
+    &lt;/style&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;button id="inc"&gt;Increment&lt;/button&gt;
+    &lt;button id="dec"&gt;Decrement&lt;/button&gt;
+
+    &lt;div id="out" class="pill"&gt;&lt;/div&gt;
+
+    &lt;script type="module" src="./main.js"&gt;&lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+  </div>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description">You must serve files via a local server (not <code>file://</code>) for ESM imports to work in most browsers.</p>
+  </div>
+
+  <h4 class="category-description">2.2 Minimal JS</h4>
+
+  <p class="category-content">Create <code>main.js</code>:</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { signal } from "./effect-shim.js";
+import { bind, text, attr, classMap } from "./bindings.js";
+
+// 1) State
+const count = signal(0);
+
+// 2) DOM
+const out = document.querySelector("#out");
+const inc = document.querySelector("#inc");
+const dec = document.querySelector("#dec");
+
+// 3) Bindings (disposers returned)
+const disposeText = text(out, () =&gt; `count: ${count()}`);              // high priority by default
+const disposeTitle = attr(out, "title", () =&gt; `count=${count()}`);     // attribute updates
+const disposeClass = classMap(out, () =&gt; ({ active: count() % 2 === 0 })); // class diffing
+
+// 4) Events (native DOM; bindings.js does not provide event APIs)
+inc.addEventListener("click", () =&gt; count.set((v) =&gt; v + 1));
+dec.addEventListener("click", () =&gt; count.set((v) =&gt; v - 1));
+
+// 5) Cleanup pattern (example)
+// Call these when the node is removed, the page is torn down, or you navigate away.
+window.addEventListener("beforeunload", () =&gt; {
+  disposeText();
+  disposeTitle();
+  disposeClass();
+});</code></pre>
+  </div>
+
+  <h4 class="category-description">Expected behavior</h4>
+
+  <ul class="category-content">
+    <li>Clicking <strong>Increment/Decrement</strong> updates <code>#out</code> text instantly.</li>
+    <li><code>#out</code> has a reactive <code>title="count=..."</code>.</li>
+    <li><code>#out</code> toggles <code>.active</code> when the count is even.</li>
+  </ul>
+
+  <p class="category-content">✅ Confirmed: <code>text()</code> binds to <code>textContent</code> and schedules DOM writes using the internal scheduler; it returns a disposer.</p>
+</div>
+
+<div class="category-info" id="unified-entry-point">
+  <h3 class="category-title">
+    3. The Unified “One Function” Entry Point: <code>bind(el, key, source, opts?)</code>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#unified-entry-point">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">If you want <strong>one binding function</strong> for everything, use <code>bind()</code>.</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { signal } from "./effect-shim.js";
+import { bind } from "./bindings.js";
+
+const name = signal("Ada");
+const el = document.querySelector("#out");
+
+// Equivalent to `text(el, ...)` for "text" / "textContent"
+const dispose = bind(el, "text", () =&gt; `Hello ${name()}!`);
+
+setTimeout(() =&gt; name.set("Grace"), 800);
+
+// later:
+dispose();</code></pre>
+  </div>
+
+  <p class="category-content">✅ Confirmed routing rules inside <code>bind()</code> include:</p>
+
+  <ul class="category-content">
+    <li><code>"text"</code> / <code>"textContent"</code> → <code>text()</code></li>
+    <li><code>"class"</code> / <code>"className"</code> → <code>classMap()</code></li>
+    <li><code>"style"</code> → <code>styleMap()</code></li>
+    <li><code>"attr:*"</code> → <code>attr()</code></li>
+    <li><code>"prop:*"</code> → <code>prop()</code></li>
+    <li><code>"dataset.*"</code> → dataset key setter</li>
+    <li><code>"aria.*"</code> or <code>"aria-"</code> → ARIA attribute binding</li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Tip</h4>
+    <p class="note-description">Prefer <code>bind()</code> when you’re building a compiler/directive layer or want dynamic keys. Prefer <code>text/attr/prop/classMap/...</code> when you want maximum clarity.</p>
+  </div>
+</div>
+
+<div class="category-info" id="legacy-overload">
+  <h3 class="category-title">
+    4. Legacy Overload Quick Start: <code>bind(getter) → Text node</code>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#legacy-overload">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content"><code>bindings.js</code> includes a <strong>legacy</strong> single-argument overload:</p>
+
+  <ul class="category-content">
+    <li><code>bind(() =&gt; value)</code> returns a <strong>Text node</strong></li>
+    <li>The node’s <code>nodeValue</code> updates whenever reactive dependencies change</li>
+  </ul>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { signal } from "./effect-shim.js";
+import { bind } from "./bindings.js";
+
+const count = signal(0);
+
+const textNode = bind(() =&gt; `count=${count()}`); // returns a Text node
+document.body.appendChild(textNode);
+
+setInterval(() =&gt; count.set((v) =&gt; v + 1), 500);</code></pre>
+  </div>
+
+  <p class="category-content">✅ Confirmed: this overload calls <code>document.createTextNode("")</code> and updates <code>node.nodeValue</code> inside an effect.</p>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description">This overload requires <code>document</code>. It is <strong>not SSR-safe</strong> as written (no <code>document</code> guard).</p>
+  </div>
+</div>
+
+<div class="category-info" id="non-blocking-default">
+  <h3 class="category-title">
+    5. Non-Blocking by Default: Scheduler Quick Start
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#non-blocking-default">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content"><code>bindings.js</code> schedules DOM writes through a <strong>lane-aware time-sliced queue</strong>:</p>
+
+  <ul class="category-content">
+    <li><strong>high / normal / low</strong> lanes</li>
+    <li><code>mode</code>: <code>"microtask"</code> (default), <code>"raf"</code>, or <code>"idle"</code> (only if supported)</li>
+    <li><code>sliceMs</code>: budget per slice (default ~7ms)</li>
+  </ul>
+
+  <h4 class="category-description">5.1 Set scheduler mode</h4>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { setBindingScheduler } from "./bindings.js";
+
+// Prefer rAF when you want updates aligned with paint.
+setBindingScheduler({
+  mode: "raf",
+  sliceMs: 8,
+  defaultPriority: "normal",
+});</code></pre>
+  </div>
+
+  <p class="category-content">✅ Confirmed: <code>"idle"</code> mode is only accepted if <code>requestIdleCallback</code> exists; otherwise it keeps the previous mode.</p>
+
+  <h4 class="category-description">5.2 Per-binding priority hint</h4>
+
+  <p class="category-content">Most binding APIs accept <code>opts.priority</code>:</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { text, classMap } from "./bindings.js";
+
+text(out, () =&gt; "Critical UI", { priority: "high" });
+classMap(out, () =&gt; ({ busy: true }), { priority: "low" });</code></pre>
+  </div>
+
+  <p class="category-content">✅ Confirmed: <code>mountReactive()</code> uses <code>opts.priority</code> (or the scheduler default) to select a lane.</p>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description">Priorities are <strong>hints</strong>, not guarantees. The scheduler still slices work by time budget.</p>
+  </div>
+</div>
+
+<div class="category-info" id="instrumentation-quick-start">
+  <h3 class="category-title">
+    6. Instrumentation Quick Start: <code>useBindingsPlugin(plugin)</code>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#instrumentation-quick-start">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">Bindings include a small plugin bus for observability:</p>
+
+  <ul class="category-content">
+    <li><code>onBindCreate({ el, key })</code></li>
+    <li><code>onBindUpdate({ el, key, next, prev, durationMs })</code></li>
+    <li><code>onBindError(payload)</code></li>
+    <li><code>onIdle({ ts })</code></li>
+  </ul>
+
+  <h4 class="category-description">6.1 Log every binding update</h4>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { useBindingsPlugin } from "./bindings.js";
+
+const disposePlugin = useBindingsPlugin({
+  onBindCreate({ el, key }) {
+    console.log("[bind:create]", key, el);
+  },
+  onBindUpdate({ el, key, next, prev, durationMs }) {
+    console.log("[bind:update]", { key, next, prev, durationMs });
+  },
+  onIdle({ ts }) {
+    console.log("[bind:idle]", new Date(ts).toISOString());
+  },
+});
+
+// later, unregister plugin:
+disposePlugin();</code></pre>
+  </div>
+
+  <p class="category-content">✅ Confirmed: plugins are stored in a local <code>Set</code>, calls are wrapped in try/catch and never throw outward.</p>
+
+  <h4 class="category-description">Important edge case (onBindError payload)</h4>
+
+  <p class="category-content">✅ Confirmed: The internal <code>_plugCall(h, payload)</code> forwards <strong>only one argument</strong> to plugins.</p>
+
+  <p class="category-content">✅ Confirmed: <code>mountReactive()</code> calls <code>_plugCall("onBindError", err, { el, key })</code> with extra context, but that extra argument is <strong>not forwarded</strong> due to <code>_plugCall</code>’s signature.</p>
+
+  <p class="category-content"><strong>Practical implication:</strong></p>
+
+  <ul class="category-content">
+    <li>Your plugin’s <code>onBindError</code> receives <strong>only the error object</strong>.</li>
+  </ul>
+</div>
+
+<div class="category-info" id="teardown-discipline">
+  <h3 class="category-title">
+    7. Teardown Discipline (This Matters in Production)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#teardown-discipline">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">Bindings return disposers—but <strong>bindings do not auto-dispose when nodes are removed</strong>.</p>
+
+  <p class="category-content">✅ Confirmed: <code>mountReactive()</code> returns a disposer that calls the underlying effect’s stop function.</p>
+
+  <p class="category-content">That means you should treat bindings like event listeners:</p>
+
+  <h4 class="category-description">Recommended pattern</h4>
+
+  <p class="category-content">• Store disposers  
+  • Call them when your UI unmounts / morphs / navigates</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { bind } from "./bindings.js";
+
+function mountPanel(root, state) {
+  const disposers = [];
+
+  disposers.push(bind(root.querySelector(".title"), "text", () =&gt; state.title()));
+  disposers.push(bind(root.querySelector(".panel"), "aria.hidden", () =&gt; !state.open()));
+
+  return () =&gt; disposers.forEach((d) =&gt; {
+    try { d(); } catch {}
+  });
+}</code></pre>
+  </div>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description">If you create bindings in a SPA and never dispose them, you can end up with:
+      <br>• effects still running
+      <br>• DOM nodes kept alive by closures
+      <br>• wasted scheduler work
+    </p>
+  </div>
+</div>
+
+<div class="category-info" id="summary-ch4">
+  <h3 class="category-title">
+    8. Summary
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#summary-ch4">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">You now have a working, production-correct baseline:</p>
+
+  <ul class="category-content">
+    <li><strong>Signals drive DOM</strong> via <code>text/attr/classMap</code> (or the unified <code>bind()</code>)</li>
+    <li>Updates are <strong>scheduled</strong> (<code>microtask</code>/<code>rAF</code>/<code>idle</code>) and <strong>time-sliced</strong></li>
+    <li>You can instrument with <strong>plugin hooks</strong></li>
+    <li>You must maintain <strong>cleanup discipline</strong> using disposers</li>
+  </ul>
+</div>

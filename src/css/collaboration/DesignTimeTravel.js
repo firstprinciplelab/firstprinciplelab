@@ -1,0 +1,4 @@
+'use strict';
+export class DesignTimeTravel { reconstruct(baseDocument = {}, operations = [], clock = Infinity) { const document = structuredClone(baseDocument); for (const operation of operations) { if (operation.clock > clock) break; apply(document, operation); } return document; } diffAt(baseDocument, operations, leftClock, rightClock) { const left = this.reconstruct(baseDocument, operations, leftClock); const right = this.reconstruct(baseDocument, operations, rightClock); return { left, right, changed: JSON.stringify(left) !== JSON.stringify(right) }; } }
+function apply(document, operation) { const parts = operation.path.split('.').filter(Boolean); const key = parts.pop(); let target = document; for (const part of parts) target = target[part] ||= {}; if (operation.type === 'delete') delete target[key]; else target[key] = structuredClone(operation.value); }
+export default DesignTimeTravel;

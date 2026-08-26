@@ -1,0 +1,15 @@
+{
+  "name": "rawnative",
+  "version": "1.0.0",
+  "description": "High-Performance C++ Addons for RawNode",
+  "main": "index.js",
+  "gypfile": true,
+  "type": "module",
+  "scripts": {
+    "build": "node-gyp rebuild",
+    "clean": "node-gyp clean"
+  },
+  "dependencies": {
+    "node-addon-api": "^8.5.0"
+  }
+}

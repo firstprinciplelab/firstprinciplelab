@@ -1,0 +1,10 @@
+@extends('layouts.live.app')
+@section('content')
+  {!! live('greeting-card', { name: 'Direct helper' }) !!}
+  @live('greeting-card', { name: 'Directive helper' })
+@endsection
+@section('pagescript')
+  {!! liveScript() !!}
+  {!! livePageStyles() !!}
+  {!! livePageScripts() !!}
+@endsection

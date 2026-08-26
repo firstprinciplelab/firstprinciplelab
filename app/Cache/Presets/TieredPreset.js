@@ -1,0 +1,1 @@
+'use strict'; export default Object.freeze({id:'tiered',store:'app',scope:'tenant',ttl:'10m',swr:'2m',jitter:'5%',consistency:'read-your-writes',durability:'best-effort',failurePolicy:'open',l2:true,lock:true});

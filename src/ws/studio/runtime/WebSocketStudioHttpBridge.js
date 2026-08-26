@@ -1,0 +1,4 @@
+'use strict';
+export class WebSocketStudioHttpBridge { constructor(options={}){this.manager=options.manager;this.path=options.path||'/internal/ws-studio';}
+ register(router,options={}){if(!router)throw new TypeError('Existing RawNode HTTP router is required.');const middleware=options.middleware||[];router.get?.(`${this.path}/health`,...middleware,async(_req,res)=>res?.json?res.json(await this.manager.health()):await this.manager.health());router.get?.(`${this.path}/manifest`,...middleware,async(_req,res)=>res?.json?res.json(await this.manager.manifestStatus()):await this.manager.manifestStatus());router.get?.(`${this.path}/catalog`,...middleware,async(_req,res)=>res?.json?res.json({definitions:await this.manager.catalog()}):{definitions:await this.manager.catalog()});return{ok:true,path:this.path,listenerOwned:false};}}
+export default WebSocketStudioHttpBridge;

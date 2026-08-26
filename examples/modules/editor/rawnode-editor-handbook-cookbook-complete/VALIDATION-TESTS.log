@@ -1,0 +1,650 @@
+TAP version 13
+# Subtest: documented public package surfaces resolve
+ok 1 - documented public package surfaces resolve
+  ---
+  duration_ms: 0.960608
+  type: 'test'
+  ...
+# Subtest: documented public package surfaces resolve
+ok 2 - documented public package surfaces resolve
+  ---
+  duration_ms: 1.068007
+  type: 'test'
+  ...
+# Subtest: document creation establishes identity, versions, and timestamps
+ok 3 - document creation establishes identity, versions, and timestamps
+  ---
+  duration_ms: 2.923447
+  type: 'test'
+  ...
+# Subtest: normalization preserves unknown blocks and supplies missing identities
+ok 4 - normalization preserves unknown blocks and supplies missing identities
+  ---
+  duration_ms: 3.216866
+  type: 'test'
+  ...
+# Subtest: document creation establishes identity, versions, and timestamps
+ok 5 - document creation establishes identity, versions, and timestamps
+  ---
+  duration_ms: 2.977472
+  type: 'test'
+  ...
+# Subtest: normalization preserves unknown blocks and supplies missing identities
+ok 6 - normalization preserves unknown blocks and supplies missing identities
+  ---
+  duration_ms: 3.105277
+  type: 'test'
+  ...
+# Subtest: every public Core operation type normalizes and applies
+ok 7 - every public Core operation type normalizes and applies
+  ---
+  duration_ms: 5.521415
+  type: 'test'
+  ...
+# Subtest: a stale base version fails with the stable conflict code
+ok 8 - a stale base version fails with the stable conflict code
+  ---
+  duration_ms: 64.31247
+  type: 'test'
+  ...
+# Subtest: every public Core operation type normalizes and applies
+ok 9 - every public Core operation type normalizes and applies
+  ---
+  duration_ms: 16.888252
+  type: 'test'
+  ...
+# Subtest: a stale base version fails with the stable conflict code
+ok 10 - a stale base version fails with the stable conflict code
+  ---
+  duration_ms: 123.839885
+  type: 'test'
+  ...
+# Subtest: all renderers produce portable output and HTML stays safe
+ok 11 - all renderers produce portable output and HTML stays safe
+  ---
+  duration_ms: 7.083088
+  type: 'test'
+  ...
+# Subtest: all renderers produce portable output and HTML stays safe
+ok 12 - all renderers produce portable output and HTML stays safe
+  ---
+  duration_ms: 46.763782
+  type: 'test'
+  ...
+# {
+#   "document": {
+#     "id": "callout-demo",
+#     "type": "document",
+#     "schemaVersion": 1,
+#     "version": 0,
+#     "title": "Untitled",
+#     "status": "draft",
+#     "tenantId": null,
+#     "workspaceId": null,
+#     "meta": {},
+#     "blocks": [
+#       {
+#         "id": "callout-1",
+#         "type": "acme.callout",
+#         "attrs": {
+#           "tone": "warning"
+#         },
+#         "children": [
+#           {
+#             "text": "Deploy migrations before traffic."
+#           }
+#         ]
+#       }
+#     ],
+#     "createdAt": "2026-07-31T05:00:00.526Z",
+#     "updatedAt": "2026-07-31T05:00:00.526Z"
+#   },
+#   "html": "<article class=\\"rn-editor-document\\" data-rn-document=\\"callout-demo\\" data-rn-version=\\"0\\" data-rn-schema-version=\\"1\\">\\n<aside class=\\"acme-callout acme-callout--warning\\">Deploy migrations before traffic.</aside>\\n</article>",
+#   "markdown": "Deploy migrations before traffic\\\\.",
+#   "text": "Deploy migrations before traffic."
+# }
+# Subtest: custom callout normalizes and renders through EditorSchema
+ok 13 - custom callout normalizes and renders through EditorSchema
+  ---
+  duration_ms: 2.39278
+  type: 'test'
+  ...
+# <article class="rn-editor-document" data-rn-document="mark-demo" data-rn-version="0" data-rn-schema-version="1">
+# <p data-rn-block="p">Normal highlighted</p>
+# </article>
+# Subtest: custom mark survives operation and serialization
+ok 14 - custom mark survives operation and serialization
+  ---
+  duration_ms: 2.88295
+  type: 'test'
+  ...
+# Subtest: enterprise extension registry rejects duplicate contribution ownership
+ok 15 - enterprise extension registry rejects duplicate contribution ownership
+  ---
+  duration_ms: 76.324841
+  type: 'test'
+  ...
+# {
+#   "document": {
+#     "id": "callout-demo",
+#     "type": "document",
+#     "schemaVersion": 1,
+#     "version": 0,
+#     "title": "Untitled",
+#     "status": "draft",
+#     "tenantId": null,
+#     "workspaceId": null,
+#     "meta": {},
+#     "blocks": [
+#       {
+#         "id": "callout-1",
+#         "type": "acme.callout",
+#         "attrs": {
+#           "tone": "warning"
+#         },
+#         "children": [
+#           {
+#             "text": "Deploy migrations before traffic."
+#           }
+#         ]
+#       }
+#     ],
+#     "createdAt": "2026-07-31T05:00:00.146Z",
+#     "updatedAt": "2026-07-31T05:00:00.146Z"
+#   },
+#   "html": "<article class=\\"rn-editor-document\\" data-rn-document=\\"callout-demo\\" data-rn-version=\\"0\\" data-rn-schema-version=\\"1\\">\\n<aside class=\\"acme-callout acme-callout--warning\\">Deploy migrations before traffic.</aside>\\n</article>",
+#   "markdown": "Deploy migrations before traffic\\\\.",
+#   "text": "Deploy migrations before traffic."
+# }
+# Subtest: custom callout normalizes and renders through EditorSchema
+ok 16 - custom callout normalizes and renders through EditorSchema
+  ---
+  duration_ms: 2.149504
+  type: 'test'
+  ...
+# <article class="rn-editor-document" data-rn-document="mark-demo" data-rn-version="0" data-rn-schema-version="1">
+# <p data-rn-block="p">Normal highlighted</p>
+# </article>
+# Subtest: custom mark survives operation and serialization
+ok 17 - custom mark survives operation and serialization
+  ---
+  duration_ms: 3.616369
+  type: 'test'
+  ...
+# Subtest: document handles preserve tenant, workspace, actor, and expected version context
+ok 18 - document handles preserve tenant, workspace, actor, and expected version context
+  ---
+  duration_ms: 14.534235
+  type: 'test'
+  ...
+# Subtest: standalone memory engine creates, mutates, renders, and closes
+ok 19 - standalone memory engine creates, mutates, renders, and closes
+  ---
+  duration_ms: 81.511238
+  type: 'test'
+  ...
+# Subtest: document handles preserve tenant, workspace, actor, and expected version context
+ok 20 - document handles preserve tenant, workspace, actor, and expected version context
+  ---
+  duration_ms: 15.072158
+  type: 'test'
+  ...
+# Subtest: standalone memory engine creates, mutates, renders, and closes
+ok 21 - standalone memory engine creates, mutates, renders, and closes
+  ---
+  duration_ms: 98.240588
+  type: 'test'
+  ...
+# Subtest: documented Core profiles match the current source
+ok 22 - documented Core profiles match the current source
+  ---
+  duration_ms: 3.426461
+  type: 'test'
+  ...
+# Subtest: command signatures are exact
+ok 23 - command signatures are exact
+  ---
+  duration_ms: 1.284806
+  type: 'test'
+  ...
+# Subtest: module provider registers the canonical Core bindings without starting background work
+ok 24 - module provider registers the canonical Core bindings without starting background work
+  ---
+  duration_ms: 13.029943
+  type: 'test'
+  ...
+# Subtest: documented Core profiles match the current source
+ok 25 - documented Core profiles match the current source
+  ---
+  duration_ms: 3.411105
+  type: 'test'
+  ...
+# Subtest: module provider registers the canonical Core bindings without starting background work
+ok 26 - module provider registers the canonical Core bindings without starting background work
+  ---
+  duration_ms: 155.611211
+  type: 'test'
+  ...
+# Subtest: cache keys are scoped and outbox events publish exactly once
+ok 27 - cache keys are scoped and outbox events publish exactly once
+  ---
+  duration_ms: 56.95317
+  type: 'test'
+  ...
+# Subtest: enterprise migration defines the required collections and unique identities
+ok 28 - enterprise migration defines the required collections and unique identities
+  ---
+  duration_ms: 1.150504
+  type: 'test'
+  ...
+# Subtest: RawMongo repository constructors preserve configured collection contracts without connecting
+ok 29 - RawMongo repository constructors preserve configured collection contracts without connecting
+  ---
+  duration_ms: 1.319256
+  type: 'test'
+  ...
+# Subtest: cache keys are scoped and outbox events publish exactly once
+ok 30 - cache keys are scoped and outbox events publish exactly once
+  ---
+  duration_ms: 2.749146
+  type: 'test'
+  ...
+# Subtest: enterprise migration defines the required collections and unique identities
+ok 31 - enterprise migration defines the required collections and unique identities
+  ---
+  duration_ms: 1.28939
+  type: 'test'
+  ...
+# Subtest: RawMongo repository constructors preserve configured collection contracts without connecting
+ok 32 - RawMongo repository constructors preserve configured collection contracts without connecting
+  ---
+  duration_ms: 1.068139
+  type: 'test'
+  ...
+# Subtest: HTTP controller returns ETags, 304, and structured stale-version errors
+ok 33 - HTTP controller returns ETags, 304, and structured stale-version errors
+  ---
+  duration_ms: 193.643821
+  type: 'test'
+  ...
+# Subtest: automatic route registration exposes the current HTTP surface
+ok 34 - automatic route registration exposes the current HTTP surface
+  ---
+  duration_ms: 2.797226
+  type: 'test'
+  ...
+# Subtest: HTTP controller returns ETags, 304, and structured stale-version errors
+ok 35 - HTTP controller returns ETags, 304, and structured stale-version errors
+  ---
+  duration_ms: 92.309954
+  type: 'test'
+  ...
+# Subtest: automatic route registration exposes the current HTTP surface
+ok 36 - automatic route registration exposes the current HTTP surface
+  ---
+  duration_ms: 2.589655
+  type: 'test'
+  ...
+# Subtest: browser embed uses the custom element, import map, and no build step
+ok 37 - browser embed uses the custom element, import map, and no build step
+  ---
+  duration_ms: 7.273796
+  type: 'test'
+  ...
+# Subtest: browser embed uses the custom element, import map, and no build step
+ok 38 - browser embed uses the custom element, import map, and no build step
+  ---
+  duration_ms: 7.459735
+  type: 'test'
+  ...
+# Subtest: browser embed uses the custom element, import map, and no build step
+ok 39 - browser embed uses the custom element, import map, and no build step
+  ---
+  duration_ms: 7.34457
+  type: 'test'
+  ...
+# Subtest: client operation helpers create versioned optimistic mutations with inverses
+ok 40 - client operation helpers create versioned optimistic mutations with inverses
+  ---
+  duration_ms: 37.268612
+  type: 'test'
+  ...
+# Subtest: ClientSchema rejects duplicate registrations and compiles its own immutable registration boundary
+ok 41 - ClientSchema rejects duplicate registrations and compiles its own immutable registration boundary
+  ---
+  duration_ms: 1.828714
+  type: 'test'
+  ...
+# Subtest: EditorCommandChain executes current commands in declaration order
+ok 42 - EditorCommandChain executes current commands in declaration order
+  ---
+  duration_ms: 1.882345
+  type: 'test'
+  ...
+# Subtest: RawEditorState reconciles optimistic, acknowledged, retryable-rejected, discarded, and remote operations
+ok 43 - RawEditorState reconciles optimistic, acknowledged, retryable-rejected, discarded, and remote operations
+  ---
+  duration_ms: 18.299332
+  type: 'test'
+  ...
+# Subtest: RawEditorState reconciles optimistic, acknowledged, retryable-rejected, discarded, and remote operations
+ok 44 - RawEditorState reconciles optimistic, acknowledged, retryable-rejected, discarded, and remote operations
+  ---
+  duration_ms: 24.532954
+  type: 'test'
+  ...
+# Subtest: offline queue persists, restores, rebases, acknowledges, and enforces bounds
+ok 45 - offline queue persists, restores, rebases, acknowledges, and enforces bounds
+  ---
+  duration_ms: 2.553006
+  type: 'test'
+  ...
+# Subtest: ClientSchema rejects duplicate registrations and compiles its own immutable registration boundary
+ok 46 - ClientSchema rejects duplicate registrations and compiles its own immutable registration boundary
+  ---
+  duration_ms: 1.576488
+  type: 'test'
+  ...
+# Subtest: EditorCommandChain executes current commands in declaration order
+ok 47 - EditorCommandChain executes current commands in declaration order
+  ---
+  duration_ms: 3.303839
+  type: 'test'
+  ...
+# Subtest: offline queue persists, restores, rebases, acknowledges, and enforces bounds
+ok 48 - offline queue persists, restores, rebases, acknowledges, and enforces bounds
+  ---
+  duration_ms: 3.209927
+  type: 'test'
+  ...
+# Subtest: client operation helpers create versioned optimistic mutations with inverses
+ok 49 - client operation helpers create versioned optimistic mutations with inverses
+  ---
+  duration_ms: 42.562865
+  type: 'test'
+  ...
+# Subtest: preferred realtime client delegates the physical connection and ACKs to RawSocket transport
+ok 50 - preferred realtime client delegates the physical connection and ACKs to RawSocket transport
+  ---
+  duration_ms: 91.218716
+  type: 'test'
+  ...
+# Subtest: preferred realtime client delegates the physical connection and ACKs to RawSocket transport
+ok 51 - preferred realtime client delegates the physical connection and ACKs to RawSocket transport
+  ---
+  duration_ms: 3.560224
+  type: 'test'
+  ...
+# Subtest: preferred realtime client delegates the physical connection and ACKs to RawSocket transport
+ok 52 - preferred realtime client delegates the physical connection and ACKs to RawSocket transport
+  ---
+  duration_ms: 93.461221
+  type: 'test'
+  ...
+# Subtest: presence joins, updates, lists, and removes disconnected members
+ok 53 - presence joins, updates, lists, and removes disconnected members
+  ---
+  duration_ms: 1.562843
+  type: 'test'
+  ...
+# Subtest: enterprise rebase shifts non-overlapping text edits deterministically
+ok 54 - enterprise rebase shifts non-overlapping text edits deterministically
+  ---
+  duration_ms: 2.793412
+  type: 'test'
+  ...
+# Subtest: presence joins, updates, lists, and removes disconnected members
+ok 55 - presence joins, updates, lists, and removes disconnected members
+  ---
+  duration_ms: 2.55194
+  type: 'test'
+  ...
+# Subtest: enterprise rebase shifts non-overlapping text edits deterministically
+ok 56 - enterprise rebase shifts non-overlapping text edits deterministically
+  ---
+  duration_ms: 1.982343
+  type: 'test'
+  ...
+# Subtest: comments require bodies, authorization, and remain document scoped
+ok 57 - comments require bodies, authorization, and remain document scoped
+  ---
+  duration_ms: 8.674919
+  type: 'test'
+  ...
+# Subtest: comments require bodies, authorization, and remain document scoped
+ok 58 - comments require bodies, authorization, and remain document scoped
+  ---
+  duration_ms: 111.261145
+  type: 'test'
+  ...
+# Subtest: revision comparison and restore create a new authoritative version
+ok 59 - revision comparison and restore create a new authoritative version
+  ---
+  duration_ms: 196.680708
+  type: 'test'
+  ...
+# Subtest: revision comparison and restore create a new authoritative version
+ok 60 - revision comparison and restore create a new authoritative version
+  ---
+  duration_ms: 165.161773
+  type: 'test'
+  ...
+# Subtest: workflow follows only the current transition graph
+ok 61 - workflow follows only the current transition graph
+  ---
+  duration_ms: 4.228379
+  type: 'test'
+  ...
+# Subtest: workflow follows only the current transition graph
+ok 62 - workflow follows only the current transition graph
+  ---
+  duration_ms: 11.094618
+  type: 'test'
+  ...
+# Subtest: authorizer delegates to Access and rejects when the fail-closed integration denies
+ok 63 - authorizer delegates to Access and rejects when the fail-closed integration denies
+  ---
+  duration_ms: 1.909102
+  type: 'test'
+  ...
+# Subtest: transport-safe errors expose stable status and retryability
+ok 64 - transport-safe errors expose stable status and retryability
+  ---
+  duration_ms: 1.15576
+  type: 'test'
+  ...
+# Subtest: rate limiter scopes counters by tenant, actor, and action and exposes reset time
+ok 65 - rate limiter scopes counters by tenant, actor, and action and exposes reset time
+  ---
+  duration_ms: 1.709169
+  type: 'test'
+  ...
+# Subtest: security policy fails closed for authentication, raw HTML, unsafe URLs, and prototype keys
+ok 66 - security policy fails closed for authentication, raw HTML, unsafe URLs, and prototype keys
+  ---
+  duration_ms: 3.141029
+  type: 'test'
+  ...
+# Subtest: authorizer delegates to Access and rejects when the fail-closed integration denies
+ok 67 - authorizer delegates to Access and rejects when the fail-closed integration denies
+  ---
+  duration_ms: 1.74358
+  type: 'test'
+  ...
+# Subtest: rate limiter scopes counters by tenant, actor, and action and exposes reset time
+ok 68 - rate limiter scopes counters by tenant, actor, and action and exposes reset time
+  ---
+  duration_ms: 2.841346
+  type: 'test'
+  ...
+# Subtest: security policy fails closed for authentication, raw HTML, unsafe URLs, and prototype keys
+ok 69 - security policy fails closed for authentication, raw HTML, unsafe URLs, and prototype keys
+  ---
+  duration_ms: 2.695847
+  type: 'test'
+  ...
+# Subtest: same document id is isolated by tenant and workspace
+ok 70 - same document id is isolated by tenant and workspace
+  ---
+  duration_ms: 137.066839
+  type: 'test'
+  ...
+# Subtest: same document id is isolated by tenant and workspace
+ok 71 - same document id is isolated by tenant and workspace
+  ---
+  duration_ms: 13.906623
+  type: 'test'
+  ...
+# Subtest: Core emits meaningful lifecycle events and listeners can be removed
+ok 72 - Core emits meaningful lifecycle events and listeners can be removed
+  ---
+  duration_ms: 150.339405
+  type: 'test'
+  ...
+# Subtest: engine and outbox shutdown are idempotent
+ok 73 - engine and outbox shutdown are idempotent
+  ---
+  duration_ms: 10.385761
+  type: 'test'
+  ...
+# Subtest: health, metrics, Prometheus, and snapshot remain available after operations
+ok 74 - health, metrics, Prometheus, and snapshot remain available after operations
+  ---
+  duration_ms: 127.942292
+  type: 'test'
+  ...
+# Subtest: Core emits meaningful lifecycle events and listeners can be removed
+ok 75 - Core emits meaningful lifecycle events and listeners can be removed
+  ---
+  duration_ms: 21.341983
+  type: 'test'
+  ...
+# Subtest: health, metrics, Prometheus, and snapshot remain available after operations
+ok 76 - health, metrics, Prometheus, and snapshot remain available after operations
+  ---
+  duration_ms: 14.967504
+  type: 'test'
+  ...
+# Subtest: RawMongo document adapter retains the EditorRepository contract
+ok 77 - RawMongo document adapter retains the EditorRepository contract
+  ---
+  duration_ms: 1.063737
+  type: 'test'
+  ...
+# Subtest: current Editor testing utilities provide deterministic, isolated fixtures
+ok 78 - current Editor testing utilities provide deterministic, isolated fixtures
+  ---
+  duration_ms: 14.413473
+  type: 'test'
+  ...
+# Subtest: command signatures are exact
+ok 79 - command signatures are exact
+  ---
+  duration_ms: 1.309694
+  type: 'test'
+  ...
+# Subtest: transport-safe errors expose stable status and retryability
+ok 80 - transport-safe errors expose stable status and retryability
+  ---
+  duration_ms: 1.113331
+  type: 'test'
+  ...
+# Subtest: engine and outbox shutdown are idempotent
+ok 81 - engine and outbox shutdown are idempotent
+  ---
+  duration_ms: 50.417384
+  type: 'test'
+  ...
+# Subtest: current Editor testing utilities provide deterministic, isolated fixtures
+ok 82 - current Editor testing utilities provide deterministic, isolated fixtures
+  ---
+  duration_ms: 12.387752
+  type: 'test'
+  ...
+# Subtest: Enterprise extension registry compiles dependency-ordered immutable contributions
+ok 83 - Enterprise extension registry compiles dependency-ordered immutable contributions
+  ---
+  duration_ms: 50.812615
+  type: 'test'
+  ...
+# Subtest: Studio commands, panels, and plugins remain outside the editor-owned canvas
+ok 84 - Studio commands, panels, and plugins remain outside the editor-owned canvas
+  ---
+  duration_ms: 22.11183
+  type: 'test'
+  ...
+# Subtest: Reactive shell observes RawEditor events without owning the editable subtree
+ok 85 - Reactive shell observes RawEditor events without owning the editable subtree
+  ---
+  duration_ms: 2.246845
+  type: 'test'
+  ...
+# Subtest: View template and import map preserve explicit browser ownership boundaries
+ok 86 - View template and import map preserve explicit browser ownership boundaries
+  ---
+  duration_ms: 22.873978
+  type: 'test'
+  ...
+# Subtest: article application creates, edits, revisions, conflicts, publishes, and renders callouts
+ok 87 - article application creates, edits, revisions, conflicts, publishes, and renders callouts
+  ---
+  duration_ms: 16.216677
+  type: 'test'
+  ...
+# Subtest: enterprise runtime composes documents, presence, comments, workflow, and shutdown
+ok 88 - enterprise runtime composes documents, presence, comments, workflow, and shutdown
+  ---
+  duration_ms: 4.176691
+  type: 'test'
+  ...
+# Subtest: EditorScope isolates tenant and workspace context across concurrent work
+ok 89 - EditorScope isolates tenant and workspace context across concurrent work
+  ---
+  duration_ms: 1.783298
+  type: 'test'
+  ...
+# Subtest: ScopedDocumentService enforces tenant/workspace identity and compare-and-swap
+ok 90 - ScopedDocumentService enforces tenant/workspace identity and compare-and-swap
+  ---
+  duration_ms: 1.138177
+  type: 'test'
+  ...
+# Subtest: ScopedTransactionService commits protocol-v3 transactions and records replay history
+ok 91 - ScopedTransactionService commits protocol-v3 transactions and records replay history
+  ---
+  duration_ms: 3.375022
+  type: 'test'
+  ...
+# Subtest: RawEditor adapter converts current Core operations into protocol-v3 transactions
+ok 92 - RawEditor adapter converts current Core operations into protocol-v3 transactions
+  ---
+  duration_ms: 0.390571
+  type: 'test'
+  ...
+# Subtest: active Studio entry uses RawSocketClient as the sole physical WebSocket owner
+ok 93 - active Studio entry uses RawSocketClient as the sole physical WebSocket owner
+  ---
+  duration_ms: 7.04018
+  type: 'test'
+  ...
+# Subtest: server routes remain compiler-owned and every active relative import resolves
+ok 94 - server routes remain compiler-owned and every active relative import resolves
+  ---
+  duration_ms: 2.802407
+  type: 'test'
+  ...
+# Subtest: migration, published layout, and Studio shell preserve durability and output boundaries
+ok 95 - migration, published layout, and Studio shell preserve durability and output boundaries
+  ---
+  duration_ms: 1.97519
+  type: 'test'
+  ...
+1..95
+# tests 95
+# suites 0
+# pass 95
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4218.836073

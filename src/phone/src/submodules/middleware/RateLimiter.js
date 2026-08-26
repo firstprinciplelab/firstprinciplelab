@@ -1,0 +1,7 @@
+'use strict';
+class RateLimiter {
+  constructor(limit = 60, interval = 60000, options = {}) { if (limit && typeof limit === 'object') { options = limit; limit = options.limit; interval = options.intervalMs ?? options.interval; } this.limit = Math.max(1, Number(limit) || 60); this.interval = Math.max(1, Number(interval) || 60000); this.maxPending = Math.max(1, Number(options.maxPending) || 10000); this.calls = []; this.pending = 0; this.closed = false; }
+  async schedule(options = {}) { if (this.closed) throw new Error('Rate limiter is closed'); if (this.pending >= this.maxPending) throw new Error('Rate limiter queue is full'); this.pending++; try { while (true) { const now = Date.now(); let index = 0; while (index < this.calls.length && now - this.calls[index] >= this.interval) index++; if (index) this.calls.splice(0, index); if (this.calls.length < this.limit) { this.calls.push(now); return; } const wait = Math.max(1, this.interval - (now - this.calls[0])); await new Promise((resolve, reject) => { const timer = setTimeout(resolve, wait); timer.unref?.(); const signal = options.signal; const abort = () => { clearTimeout(timer); reject(signal.reason || new Error('Operation aborted')); }; if (signal?.aborted) abort(); else signal?.addEventListener?.('abort', abort, { once: true }); }); } } finally { this.pending--; } }
+  close() { this.closed = true; this.calls.length = 0; }
+}
+module.exports = RateLimiter;

@@ -1,0 +1,74 @@
+/* resources/assets/css/rawnode-sdspa-shell.css */
+/* RawNode SDSPA shell helpers for Vuexy-style admin layouts. Zero dependencies. */
+
+.rn-skip-link {
+  position: fixed;
+  top: .75rem;
+  left: .75rem;
+  z-index: 1100;
+  padding: .625rem .875rem;
+  border-radius: .5rem;
+  background: var(--bs-primary, #7367f0);
+  color: #fff;
+  transform: translateY(-150%);
+  transition: transform .16s ease;
+}
+
+.rn-skip-link:focus {
+  transform: translateY(0);
+  color: #fff;
+}
+
+.rn-sdspa-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1200;
+  height: 3px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity .16s ease, transform .16s ease;
+}
+
+.rn-sdspa-progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--bs-primary, #7367f0);
+  box-shadow: 0 0 16px rgba(115, 103, 240, .7);
+  transition: width .22s ease;
+}
+
+html.rn-sdspa-navigating .rn-sdspa-progress {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+html.rn-sdspa-navigating .rn-sdspa-progress span {
+  width: 78%;
+}
+
+html.rn-sdspa-complete .rn-sdspa-progress,
+html.rn-sdspa-failed .rn-sdspa-progress {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+html.rn-sdspa-complete .rn-sdspa-progress span,
+html.rn-sdspa-failed .rn-sdspa-progress span {
+  width: 100%;
+}
+
+html.rn-sdspa-navigating #app {
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rn-skip-link,
+  .rn-sdspa-progress,
+  .rn-sdspa-progress span {
+    transition: none;
+  }
+}

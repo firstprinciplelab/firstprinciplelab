@@ -1,0 +1,14 @@
+@extends('layouts.app')
+
+@section('title', 'Users')
+
+@section('content')
+  <div
+    data-rn-component="users"
+    data-rn-props='{"title":"Users"}'
+  ></div>
+@endsection
+
+@section('pagescript')
+  <script type="module" src="{{ asset('js/app/components/reactive/index.js') }}"></script>
+@endsection

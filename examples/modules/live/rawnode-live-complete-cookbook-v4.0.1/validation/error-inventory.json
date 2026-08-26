@@ -1,0 +1,1081 @@
+{
+  "schemaVersion": 1,
+  "count": 134,
+  "errors": [
+    {
+      "code": "LIVE_ACTION_CANCELLED",
+      "subsystem": "ACTION",
+      "recoveryClass": "terminal",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js",
+        "vendor/rawnode-live/server/src/vnext/delivery/LiveActionScheduler.js"
+      ]
+    },
+    {
+      "code": "LIVE_ACTION_DENIED",
+      "subsystem": "ACTION",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_ACTION_ERROR",
+      "subsystem": "ACTION",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/rawnode-live/server/src/components/ActionPolicy.js"
+      ]
+    },
+    {
+      "code": "LIVE_ACTION_FAILED",
+      "subsystem": "ACTION",
+      "recoveryClass": "inspect-delivery-before-retry",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js",
+        "vendor/rawnode-live/server/src/vnext/delivery/LiveOperationLedger.js"
+      ]
+    },
+    {
+      "code": "LIVE_ACTION_INVALID",
+      "subsystem": "ACTION",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_ACTION_MIDDLEWARE_REJECTED",
+      "subsystem": "ACTION",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/rawnode-live/server/src/components/ActionPolicy.js"
+      ]
+    },
+    {
+      "code": "LIVE_ACTION_MISSING",
+      "subsystem": "ACTION",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_ACTION_NOT_ALLOWED",
+      "subsystem": "ACTION",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_ACTION_NOT_EXPOSED",
+      "subsystem": "ACTION",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/rawnode-live/server/src/components/ActionPolicy.js"
+      ]
+    },
+    {
+      "code": "LIVE_ACTION_PARAMS_LIMIT",
+      "subsystem": "ACTION",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_ACTION_PAYLOAD_INVALID",
+      "subsystem": "ACTION",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_ACTION_TIMEOUT",
+      "subsystem": "ACTION",
+      "recoveryClass": "inspect-delivery-before-retry",
+      "sources": [
+        "vendor/app/resources/assets/js/live/delivery/LiveOperationJournal.js",
+        "vendor/rawnode-live/server/src/vnext/delivery/LiveActionScheduler.js"
+      ]
+    },
+    {
+      "code": "LIVE_ACTION_UNKNOWN",
+      "subsystem": "ACTION",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/components/ActionPolicy.js"
+      ]
+    },
+    {
+      "code": "LIVE_ACTION_VALIDATION_FAILED",
+      "subsystem": "ACTION",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/rawnode-live/server/src/components/ActionPolicy.js"
+      ]
+    },
+    {
+      "code": "LIVE_BATCH_ACTION_LIMIT",
+      "subsystem": "BATCH",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_BATCH_CAPABILITY_REQUIRED",
+      "subsystem": "BATCH",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_BATCH_NOT_ADMITTED",
+      "subsystem": "BATCH",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/app/resources/assets/js/live/browser/LiveBrowserControlPlane.js"
+      ]
+    },
+    {
+      "code": "LIVE_BATCH_OPERATION_DUPLICATE",
+      "subsystem": "BATCH",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_BATCH_OPERATION_INVALID",
+      "subsystem": "BATCH",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_BATCH_PAYLOAD_INVALID",
+      "subsystem": "BATCH",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_BATCHER_CLOSED",
+      "subsystem": "BATCH",
+      "recoveryClass": "restart-or-create-fresh-scope",
+      "sources": [
+        "vendor/app/resources/assets/js/live/batching/LiveRequestBundler.js"
+      ]
+    },
+    {
+      "code": "LIVE_BROWSER_ABORTED",
+      "subsystem": "BROWSER",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/app/resources/assets/js/live/shared/safe.js"
+      ]
+    },
+    {
+      "code": "LIVE_BROWSER_CYCLE",
+      "subsystem": "BROWSER",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/app/resources/assets/js/live/shared/safe.js"
+      ]
+    },
+    {
+      "code": "LIVE_BROWSER_DEPTH_LIMIT",
+      "subsystem": "BROWSER",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/app/resources/assets/js/live/shared/safe.js"
+      ]
+    },
+    {
+      "code": "LIVE_BROWSER_KEY_LIMIT",
+      "subsystem": "BROWSER",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/app/resources/assets/js/live/shared/safe.js"
+      ]
+    },
+    {
+      "code": "LIVE_BROWSER_PATH_REQUIRED",
+      "subsystem": "BROWSER",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/shared/safe.js"
+      ]
+    },
+    {
+      "code": "LIVE_BROWSER_PATH_UNSAFE",
+      "subsystem": "BROWSER",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/app/resources/assets/js/live/shared/safe.js"
+      ]
+    },
+    {
+      "code": "LIVE_BROWSER_PAYLOAD_LIMIT",
+      "subsystem": "BROWSER",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/app/resources/assets/js/live/shared/safe.js"
+      ]
+    },
+    {
+      "code": "LIVE_BROWSER_TIMEOUT",
+      "subsystem": "BROWSER",
+      "recoveryClass": "inspect-delivery-before-retry",
+      "sources": [
+        "vendor/app/resources/assets/js/live/shared/safe.js"
+      ]
+    },
+    {
+      "code": "LIVE_BROWSER_URL_ORIGIN",
+      "subsystem": "BROWSER",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/app/resources/assets/js/live/shared/safe.js"
+      ]
+    },
+    {
+      "code": "LIVE_BROWSER_URL_PROTOCOL",
+      "subsystem": "BROWSER",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/app/resources/assets/js/live/shared/safe.js"
+      ]
+    },
+    {
+      "code": "LIVE_CAPABILITY_CLOSED",
+      "subsystem": "CAPABILITY",
+      "recoveryClass": "restart-or-create-fresh-scope",
+      "sources": [
+        "vendor/app/resources/assets/js/live/runtime/LiveCapabilityRegistry.js"
+      ]
+    },
+    {
+      "code": "LIVE_CAPABILITY_DUPLICATE",
+      "subsystem": "CAPABILITY",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/app/resources/assets/js/live/runtime/LiveCapabilityRegistry.js"
+      ]
+    },
+    {
+      "code": "LIVE_CAPABILITY_LIMIT",
+      "subsystem": "CAPABILITY",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/app/resources/assets/js/live/runtime/LiveCapabilityRegistry.js"
+      ]
+    },
+    {
+      "code": "LIVE_CAPABILITY_UNKNOWN",
+      "subsystem": "CAPABILITY",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/runtime/LiveCapabilityRegistry.js"
+      ]
+    },
+    {
+      "code": "LIVE_CHECKSUM_MISMATCH",
+      "subsystem": "SECURITY",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_CLIENT_ERROR",
+      "subsystem": "CLIENT",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/app/resources/assets/js/live/delivery/LiveOperationJournal.js"
+      ]
+    },
+    {
+      "code": "LIVE_COMMAND_ATTRIBUTE_DENIED",
+      "subsystem": "COMMAND",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/app/resources/assets/js/live/commands/builtins.js"
+      ]
+    },
+    {
+      "code": "LIVE_COMMAND_BATCH_LIMIT",
+      "subsystem": "COMMAND",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/app/resources/assets/js/live/commands/LiveCommandExecutor.js"
+      ]
+    },
+    {
+      "code": "LIVE_COMMAND_DUPLICATE",
+      "subsystem": "COMMAND",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/app/resources/assets/js/live/commands/LiveCommandRegistry.js"
+      ]
+    },
+    {
+      "code": "LIVE_COMMAND_EVENT_INVALID",
+      "subsystem": "COMMAND",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/commands/builtins.js"
+      ]
+    },
+    {
+      "code": "LIVE_COMMAND_EXECUTOR_CLOSED",
+      "subsystem": "COMMAND",
+      "recoveryClass": "restart-or-create-fresh-scope",
+      "sources": [
+        "vendor/app/resources/assets/js/live/commands/LiveCommandExecutor.js"
+      ]
+    },
+    {
+      "code": "LIVE_COMMAND_LIMIT",
+      "subsystem": "COMMAND",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/app/resources/assets/js/live/commands/LiveCommandRegistry.js"
+      ]
+    },
+    {
+      "code": "LIVE_COMMAND_NAME_INVALID",
+      "subsystem": "COMMAND",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/commands/LiveCommandRegistry.js"
+      ]
+    },
+    {
+      "code": "LIVE_COMMAND_NOT_ALLOWED",
+      "subsystem": "COMMAND",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/app/resources/assets/js/live/commands/LiveCommandExecutor.js"
+      ]
+    },
+    {
+      "code": "LIVE_COMMAND_OWNERSHIP_DENIED",
+      "subsystem": "COMMAND",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/app/resources/assets/js/live/commands/LiveCommandExecutor.js"
+      ]
+    },
+    {
+      "code": "LIVE_COMMAND_REGISTRY_CLOSED",
+      "subsystem": "COMMAND",
+      "recoveryClass": "restart-or-create-fresh-scope",
+      "sources": [
+        "vendor/app/resources/assets/js/live/commands/LiveCommandRegistry.js"
+      ]
+    },
+    {
+      "code": "LIVE_COMMAND_SELECTOR_INVALID",
+      "subsystem": "COMMAND",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/commands/LiveCommandExecutor.js"
+      ]
+    },
+    {
+      "code": "LIVE_COMMAND_TIMEOUT",
+      "subsystem": "COMMAND",
+      "recoveryClass": "inspect-delivery-before-retry",
+      "sources": [
+        "vendor/app/resources/assets/js/live/commands/LiveCommandExecutor.js"
+      ]
+    },
+    {
+      "code": "LIVE_COMMAND_UNKNOWN",
+      "subsystem": "COMMAND",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/commands/LiveCommandExecutor.js"
+      ]
+    },
+    {
+      "code": "LIVE_COMPONENT_QUEUE_FULL",
+      "subsystem": "COMPONENT",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/rawnode-live/server/src/vnext/delivery/LiveActionScheduler.js"
+      ]
+    },
+    {
+      "code": "LIVE_COMPONENT_REQUIRED",
+      "subsystem": "COMPONENT",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_DELIVERY_TRANSITION_INVALID",
+      "subsystem": "OPERATION",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/vnext/delivery/LiveOperationLedger.js"
+      ]
+    },
+    {
+      "code": "LIVE_ERROR",
+      "subsystem": "CORE",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_EVENT_LIMIT",
+      "subsystem": "COMPONENT",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_FORM_FIELD_DENIED",
+      "subsystem": "FORM",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/app/resources/assets/js/live/forms/LiveFormController.js"
+      ]
+    },
+    {
+      "code": "LIVE_FORM_UNKNOWN",
+      "subsystem": "FORM",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/forms/LiveFormController.js"
+      ]
+    },
+    {
+      "code": "LIVE_IDEMPOTENCY_KEY_REUSED",
+      "subsystem": "OPERATION",
+      "recoveryClass": "reconcile-canonical-state",
+      "sources": [
+        "vendor/rawnode-live/server/src/vnext/delivery/LiveOperationLedger.js"
+      ]
+    },
+    {
+      "code": "LIVE_LIFECYCLE_CLOSED",
+      "subsystem": "LIFECYCLE",
+      "recoveryClass": "restart-or-create-fresh-scope",
+      "sources": [
+        "vendor/app/resources/assets/js/live/runtime/LiveLifecycleBus.js"
+      ]
+    },
+    {
+      "code": "LIVE_LIFECYCLE_LISTENER_LIMIT",
+      "subsystem": "LIFECYCLE",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/app/resources/assets/js/live/runtime/LiveLifecycleBus.js"
+      ]
+    },
+    {
+      "code": "LIVE_NAV_EXTERNAL_DENIED",
+      "subsystem": "NAV",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_NAV_FAILED",
+      "subsystem": "NAV",
+      "recoveryClass": "inspect-delivery-before-retry",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_NAV_PATH_DENIED",
+      "subsystem": "NAV",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_NAV_PATH_INVALID",
+      "subsystem": "NAV",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_NAV_PAYLOAD_INVALID",
+      "subsystem": "NAV",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_NAV_URL_INVALID",
+      "subsystem": "NAV",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_NAV_URL_REQUIRED",
+      "subsystem": "NAV",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_OFFLINE_EXPIRED",
+      "subsystem": "OFFLINE",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/app/resources/assets/js/live/offline/LiveOfflineCoordinator.js"
+      ]
+    },
+    {
+      "code": "LIVE_OFFLINE_IDEMPOTENCY_REQUIRED",
+      "subsystem": "OFFLINE",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/offline/LiveOfflineCoordinator.js"
+      ]
+    },
+    {
+      "code": "LIVE_OFFLINE_POLICY_INVALID",
+      "subsystem": "OFFLINE",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/offline/LiveOfflineCoordinator.js"
+      ]
+    },
+    {
+      "code": "LIVE_OFFLINE_REJECTED",
+      "subsystem": "OFFLINE",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/app/resources/assets/js/live/offline/LiveOfflineCoordinator.js"
+      ]
+    },
+    {
+      "code": "LIVE_OPERATION_CONFLICT",
+      "subsystem": "OPERATION",
+      "recoveryClass": "reconcile-canonical-state",
+      "sources": [
+        "vendor/rawnode-live/server/src/vnext/delivery/LiveOperationLedger.js"
+      ]
+    },
+    {
+      "code": "LIVE_OPERATION_ID_INVALID",
+      "subsystem": "OPERATION",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/vnext/delivery/LiveOperationLedger.js"
+      ]
+    },
+    {
+      "code": "LIVE_OPERATION_NOT_ACTIVE",
+      "subsystem": "OPERATION",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_OPERATION_NOT_CANCELLABLE",
+      "subsystem": "OPERATION",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_OPERATION_NOT_FOUND",
+      "subsystem": "OPERATION",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/vnext/delivery/LiveOperationLedger.js"
+      ]
+    },
+    {
+      "code": "LIVE_OPERATION_RESULT_TOO_LARGE",
+      "subsystem": "OPERATION",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/rawnode-live/server/src/vnext/delivery/LiveOperationLedger.js"
+      ]
+    },
+    {
+      "code": "LIVE_OPTIMISTIC_CLOSED",
+      "subsystem": "OPTIMISTIC",
+      "recoveryClass": "restart-or-create-fresh-scope",
+      "sources": [
+        "vendor/app/resources/assets/js/live/optimistic/LiveOptimisticManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_OPTIMISTIC_LIMIT",
+      "subsystem": "OPTIMISTIC",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/app/resources/assets/js/live/optimistic/LiveOptimisticManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_OPTIMISTIC_ROLLBACK_REQUIRED",
+      "subsystem": "OPTIMISTIC",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/optimistic/LiveOptimisticManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_PACKET_EMPTY",
+      "subsystem": "PACKET",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/protocol/LiveProtocol.js"
+      ]
+    },
+    {
+      "code": "LIVE_PACKET_INVALID",
+      "subsystem": "PACKET",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/protocol/LiveProtocol.js"
+      ]
+    },
+    {
+      "code": "LIVE_PACKET_TYPE_REQUIRED",
+      "subsystem": "PACKET",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/protocol/LiveProtocol.js"
+      ]
+    },
+    {
+      "code": "LIVE_PACKET_TYPE_UNKNOWN",
+      "subsystem": "PACKET",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveProtocolRouter.js"
+      ]
+    },
+    {
+      "code": "LIVE_PATCH_COMPONENT_UNKNOWN",
+      "subsystem": "PATCH",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/patches/LivePatchPipeline.js"
+      ]
+    },
+    {
+      "code": "LIVE_PATCH_HTML_LIMIT",
+      "subsystem": "PATCH",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/app/resources/assets/js/live/patches/LivePatchPipeline.js"
+      ]
+    },
+    {
+      "code": "LIVE_PATCH_PIPELINE_CLOSED",
+      "subsystem": "PATCH",
+      "recoveryClass": "restart-or-create-fresh-scope",
+      "sources": [
+        "vendor/app/resources/assets/js/live/patches/LivePatchPipeline.js"
+      ]
+    },
+    {
+      "code": "LIVE_PATCH_REVISION_CONFLICT",
+      "subsystem": "PATCH",
+      "recoveryClass": "reconcile-canonical-state",
+      "sources": [
+        "vendor/app/resources/assets/js/live/patches/LivePatchPipeline.js"
+      ]
+    },
+    {
+      "code": "LIVE_PATCH_ROOT_REQUIRED",
+      "subsystem": "PATCH",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/patches/LiveMorphAdapter.js"
+      ]
+    },
+    {
+      "code": "LIVE_PATCH_TIMEOUT",
+      "subsystem": "PATCH",
+      "recoveryClass": "inspect-delivery-before-retry",
+      "sources": [
+        "vendor/app/resources/assets/js/live/patches/LivePatchPipeline.js"
+      ]
+    },
+    {
+      "code": "LIVE_PATH_INVALID",
+      "subsystem": "SECURITY",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_PAYLOAD_INVALID",
+      "subsystem": "SECURITY",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_PAYLOAD_TOO_DEEP",
+      "subsystem": "SECURITY",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_PAYLOAD_TOO_LARGE",
+      "subsystem": "SECURITY",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_PROTOCOL_ERROR",
+      "subsystem": "PROTOCOL",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/rawnode-live/server/src/protocol/LiveProtocol.js"
+      ]
+    },
+    {
+      "code": "LIVE_PROTOCOL_NEGOTIATION_FAILED",
+      "subsystem": "PROTOCOL",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/rawnode-live/server/src/protocol/LiveProtocol.js"
+      ]
+    },
+    {
+      "code": "LIVE_PROTOCOL_UNSUPPORTED",
+      "subsystem": "PROTOCOL",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/protocol/LiveProtocol.js"
+      ]
+    },
+    {
+      "code": "LIVE_QUEUE_FULL",
+      "subsystem": "SCHEDULER",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/rawnode-live/server/src/vnext/delivery/LiveActionScheduler.js"
+      ]
+    },
+    {
+      "code": "LIVE_RESUME_SECRET_REQUIRED",
+      "subsystem": "RESUME",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/LiveServiceProvider.js"
+      ]
+    },
+    {
+      "code": "LIVE_REVISION_CONFLICT",
+      "subsystem": "STATE",
+      "recoveryClass": "reconcile-canonical-state",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_ROOM_DENIED",
+      "subsystem": "ROOM",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_ROOM_INVALID",
+      "subsystem": "ROOM",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_ROOM_REQUIRED",
+      "subsystem": "ROOM",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_ROUTER_CLOSED",
+      "subsystem": "PROTOCOL",
+      "recoveryClass": "restart-or-create-fresh-scope",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveProtocolRouter.js"
+      ]
+    },
+    {
+      "code": "LIVE_SCHEDULER_CLOSED",
+      "subsystem": "SCHEDULER",
+      "recoveryClass": "restart-or-create-fresh-scope",
+      "sources": [
+        "vendor/rawnode-live/server/src/vnext/delivery/LiveActionScheduler.js"
+      ]
+    },
+    {
+      "code": "LIVE_SCHEDULER_ERROR",
+      "subsystem": "SCHEDULER",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/rawnode-live/server/src/vnext/delivery/LiveActionScheduler.js"
+      ]
+    },
+    {
+      "code": "LIVE_SECRET_REQUIRED",
+      "subsystem": "SECURITY",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/checksum.js"
+      ]
+    },
+    {
+      "code": "LIVE_SEND_REJECTED",
+      "subsystem": "TRANSPORT",
+      "recoveryClass": "inspect-delivery-before-retry",
+      "sources": [
+        "reference/browser/live.js"
+      ]
+    },
+    {
+      "code": "LIVE_SHUTDOWN",
+      "subsystem": "LIFECYCLE",
+      "recoveryClass": "terminal",
+      "sources": [
+        "vendor/rawnode-live/server/src/server/LiveRuntime.js"
+      ]
+    },
+    {
+      "code": "LIVE_STREAM_HTML_INVALID",
+      "subsystem": "STREAM",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/streams/LiveStreamController.js"
+      ]
+    },
+    {
+      "code": "LIVE_STREAM_NAME_REQUIRED",
+      "subsystem": "STREAM",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/streams/LiveStreamController.js"
+      ]
+    },
+    {
+      "code": "LIVE_STREAM_NOT_FOUND",
+      "subsystem": "STREAM",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/streams/LiveStreamController.js"
+      ]
+    },
+    {
+      "code": "LIVE_STREAM_OPERATION_INVALID",
+      "subsystem": "STREAM",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/streams/LiveStreamController.js"
+      ]
+    },
+    {
+      "code": "LIVE_STREAM_OPERATION_LIMIT",
+      "subsystem": "STREAM",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/app/resources/assets/js/live/streams/LiveStreamController.js"
+      ]
+    },
+    {
+      "code": "LIVE_STREAM_OWNERSHIP_DENIED",
+      "subsystem": "STREAM",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/app/resources/assets/js/live/streams/LiveStreamController.js"
+      ]
+    },
+    {
+      "code": "LIVE_SYNC_INVALID",
+      "subsystem": "SYNC",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_SYNC_PATH_TOO_DEEP",
+      "subsystem": "SYNC",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_SYNC_PATH_UNSAFE",
+      "subsystem": "SYNC",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_SYNC_TOO_MANY_FIELDS",
+      "subsystem": "SYNC",
+      "recoveryClass": "inspect-source-and-operation-state",
+      "sources": [
+        "vendor/rawnode-live/server/src/security/payload.js"
+      ]
+    },
+    {
+      "code": "LIVE_UPLOAD_CANCELLED",
+      "subsystem": "UPLOAD",
+      "recoveryClass": "terminal",
+      "sources": [
+        "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_UPLOAD_EXTENSION_DENIED",
+      "subsystem": "UPLOAD",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_UPLOAD_FILE_COUNT_LIMIT",
+      "subsystem": "UPLOAD",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_UPLOAD_FILE_INVALID",
+      "subsystem": "UPLOAD",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_UPLOAD_FILE_SIZE_LIMIT",
+      "subsystem": "UPLOAD",
+      "recoveryClass": "reduce-or-reconfigure",
+      "sources": [
+        "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_UPLOAD_FILES_REQUIRED",
+      "subsystem": "UPLOAD",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_UPLOAD_FINALIZE_FAILED",
+      "subsystem": "UPLOAD",
+      "recoveryClass": "inspect-delivery-before-retry",
+      "sources": [
+        "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_UPLOAD_GRANT_INVALID",
+      "subsystem": "UPLOAD",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_UPLOAD_MANAGER_CLOSED",
+      "subsystem": "UPLOAD",
+      "recoveryClass": "restart-or-create-fresh-scope",
+      "sources": [
+        "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_UPLOAD_NEGOTIATE_FAILED",
+      "subsystem": "UPLOAD",
+      "recoveryClass": "inspect-delivery-before-retry",
+      "sources": [
+        "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_UPLOAD_NEGOTIATE_TIMEOUT",
+      "subsystem": "UPLOAD",
+      "recoveryClass": "inspect-delivery-before-retry",
+      "sources": [
+        "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_UPLOAD_NETWORK_ERROR",
+      "subsystem": "UPLOAD",
+      "recoveryClass": "inspect-delivery-before-retry",
+      "sources": [
+        "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_UPLOAD_TRANSFER_FAILED",
+      "subsystem": "UPLOAD",
+      "recoveryClass": "inspect-delivery-before-retry",
+      "sources": [
+        "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_UPLOAD_TYPE_DENIED",
+      "subsystem": "UPLOAD",
+      "recoveryClass": "do-not-retry-unchanged",
+      "sources": [
+        "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js"
+      ]
+    },
+    {
+      "code": "LIVE_UPLOAD_URL_REQUIRED",
+      "subsystem": "UPLOAD",
+      "recoveryClass": "correct-request-or-configuration",
+      "sources": [
+        "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js"
+      ]
+    }
+  ]
+}

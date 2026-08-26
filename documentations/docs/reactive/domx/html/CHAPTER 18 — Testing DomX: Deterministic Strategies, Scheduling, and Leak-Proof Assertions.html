@@ -1,0 +1,951 @@
+<!-- ========================================================= -->
+<!-- CHAPTER 18 — TESTING DOMX (PART 1)                        -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Sections 18.1 and 18.2                            -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="testing-domx-overview">
+    <h2 class="category-title">
+        CHAPTER 18 — Testing DomX: Deterministic Strategies, Scheduling, and Leak-Proof Assertions
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#testing-domx-overview">
+            <i class="fa fa-link"></i>
+        </a>
+    </h2>
+
+    <p class="category-content">
+        <strong>Note:</strong>  
+        This chapter focuses on how to test DomX reliably—even though DomX is intentionally
+        <strong>cooperatively scheduled</strong> (microtasks / rAF / idle) and heavily <strong>cleanup-driven</strong>.  
+        These strategies help prevent flaky tests while still validating real runtime behavior.  
+        Source files referenced: <code>domx.js</code>, <code>effect-shim.js</code>, <code>reactivity.js</code>.
+    </p>
+</div>
+
+<hr/>
+
+<!-- =============================== -->
+<!-- 18.1 What Makes DomX Different? -->
+<!-- =============================== -->
+
+<div class="category-info" id="domx-test-differences">
+    <h3 class="category-title">
+        18.1 What Makes DomX “Different to Test”?
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#domx-test-differences">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX is more than a DOM helper; its runtime behavior affects test design across three dimensions:
+        <strong>scheduling</strong>, <strong>cleanup</strong>, and <strong>event lifecycle</strong>.
+    </p>
+</div>
+
+<h4 class="category-description">A) Cooperative scheduling</h4>
+<p class="category-content">
+    DomX uses cooperative scheduling in several areas:
+</p>
+
+<ul>
+    <li><strong>Reactive bindings</strong> use <code>effect()</code> from <code>effect-shim.js</code>, scheduled by the REactivity core (microtasks).</li>
+    <li><strong>Large work</strong>—auto-dispose, list reconciliation (<code>bindList()</code>), and <code>.batch()</code>—can yield via <code>timeSlice()</code>.</li>
+    <li><strong>Measure/Mutate pipeline</strong> flushes in microtask / rAF / idle depending on policy.</li>
+</ul>
+
+<p class="category-content">
+    <strong>Testing implication:</strong>  
+    Many operations require one or more microtask ticks or explicit pipeline flushing.
+</p>
+
+<h4 class="category-description">B) Cleanup is first-class</h4>
+
+<ul>
+    <li>DomX tracks cleanup functions per element in a <code>WeakMap</code>.</li>
+    <li>Cleanup runs on <code>.remove()</code>, <code>.dispose()</code>, <code>.empty()</code>, and content replacement.</li>
+</ul>
+
+<p class="category-content">
+    <strong>Testing implication:</strong>  
+    Tests must validate <em>cleanup execution</em> to prevent memory leaks.
+</p>
+
+<h4 class="category-description">C) DomX has an internal lifecycle/event bus</h4>
+
+<ul>
+    <li>Provides <code>on/off/emit</code> for plugin and devtools instrumentation.</li>
+    <li>Emits <code>mutate:start</code>, <code>insert:end</code>, <code>pipeline:measure:start</code>, etc.</li>
+</ul>
+
+<p class="category-content">
+    <strong>Testing implication:</strong>  
+    Tests can assert event emission rather than monkey-patching DOM APIs.
+</p>
+
+<hr/>
+
+<!-- =============================== -->
+<!-- 18.2 Recommended Test Tiers     -->
+<!-- =============================== -->
+
+<div class="category-info" id="domx-test-tiers">
+    <h3 class="category-title">
+        18.2 Test Tiers That Actually Work (Recommended)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#domx-test-tiers">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        These three levels cover every runtime aspect of DomX while avoiding flaky browser-dependent behavior.
+    </p>
+</div>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Tier</th>
+            <th>What you validate</th>
+            <th>Recommended runtime</th>
+            <th>Why it's stable</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Unit</strong></td>
+            <td>Pure DOM transformations, safe insertion, attribute/class/css updates</td>
+            <td>JSDOM / Happy DOM</td>
+            <td>Fast, deterministic</td>
+        </tr>
+        <tr>
+            <td><strong>Integration</strong></td>
+            <td>Reactive bindings, cleanup behavior, plugin hooks</td>
+            <td>JSDOM + microtask ticks</td>
+            <td>Matches DomX’s scheduler-driven reactivity</td>
+        </tr>
+        <tr>
+            <td><strong>E2E</strong></td>
+            <td>IntersectionObserver, real layout, animations, capture/bubble quirks</td>
+            <td>Real browser (Playwright/Cypress)</td>
+            <td>Only environment with true layout + native events</td>
+        </tr>
+    </tbody>
+</table>
+
+<p class="category-content">
+    <strong>Tip:</strong>  
+    Use unit + integration tests for <em>90%</em> of DomX behavior.
+    Use E2E for: <code>IntersectionObserver</code>, animation timing, real layout measurement, and accessibility flows.
+</p>
+
+<hr/>
+
+<!-- END PART 1 -->
+
+
+<!-- ========================================================= -->
+<!-- CHAPTER 18 — TESTING DOMX (PART 2)                        -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Sections 18.3 and 18.4                            -->
+<!-- ========================================================= -->
+
+<!-- =============================== -->
+<!-- 18.3 Deterministic Scheduling   -->
+<!-- =============================== -->
+
+<div class="category-info" id="deterministic-scheduling">
+    <h3 class="category-title">
+        18.3 Deterministic Scheduling: Your “No-Flakes” Toolkit
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#deterministic-scheduling">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+    <p class="category-content">
+        DomX includes several async systems—reactive effects, time-sliced work, pipeline scheduling—
+        and tests must take control of them to avoid timing flakiness.  
+        The following patterns make DomX fully deterministic under test.
+    </p>
+</div>
+
+<!-- 18.3.1 Force microtask policies -->
+
+<h4 class="category-description" id="test-force-microtask">
+    18.3.1 Force policies to microtask in tests
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#test-force-microtask">
+        <i class="fa fa-link"></i>
+    </a>
+</h4>
+
+<p class="category-content">
+    DomX has several schedulers. In tests you should force <strong>all</strong> of them
+    to use microtasks and eliminate browser-frame dependencies.
+</p>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $, {
+  configureDomxScheduler,
+  configureDomxPipeline,
+  configureDomxAutoDispose,
+  flushDomxPipeline,
+} from "./domx.js";
+
+export function configureDomxForTests() {
+  configureDomxScheduler({ mode: "microtask", sliceMs: 1 });
+  configureDomxPipeline({ mode: "microtask", sliceMs: 1 });
+  configureDomxAutoDispose({ enabled: false });
+
+  return { $, flushDomxPipeline };
+}
+</code></pre>
+</div>
+
+<p class="category-content">
+    Verified:  
+    <code>configureDomxScheduler()</code> and <code>configureDomxPipeline()</code> accept
+    <code>mode: "microtask" | "raf" | "idle"</code> and positive <code>sliceMs</code>.
+</p>
+
+<!-- 18.3.2 Universal tick helper -->
+
+<h4 class="category-description" id="test-tick-helper">
+    18.3.2 A universal “tick” helper
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#test-tick-helper">
+        <i class="fa fa-link"></i>
+    </a>
+</h4>
+
+<p class="category-content">
+    Most DomX operations complete on microtasks, so a double Promise tick is a reliable
+    “settle” mechanism for integration tests.
+</p>
+
+<div class="code-highlight">
+<pre><code class="language-js">
+export async function tick(times = 2) {
+  for (let i = 0; i &lt; times; i++) await Promise.resolve();
+}
+</code></pre>
+</div>
+
+<p class="category-content">
+    For higher fidelity, use the reactive engine’s <code>nextTick()</code>:
+</p>
+
+<div class="code-highlight">
+<pre><code class="language-js">
+import { nextTick } from "./reactivity.js";
+
+export async function reactiveTick() {
+  await nextTick(); // resolves when the scheduler is idle
+}
+</code></pre>
+</div>
+
+<p class="category-content">
+    Confirmed: DomX bindings use <code>effect()</code> from <code>effect-shim.js</code>, which in turn
+    uses the reactive core scheduler (microtask loop).
+</p>
+
+<!-- 18.3.3 Flush measure/mutate pipeline -->
+
+<h4 class="category-description" id="test-flush-pipeline">
+    18.3.3 Flush DomX’s measure/mutate pipeline explicitly
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#test-flush-pipeline">
+        <i class="fa fa-link"></i>
+    </a>
+</h4>
+
+<p class="category-content">
+    Even in microtask mode, the most deterministic pipeline testing strategy is:
+    enqueue work → manually flush → assert order.
+</p>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { measure, mutate, flushDomxPipeline } from "./domx.js";
+
+const order = [];
+
+await measure(() => order.push("read"));
+await mutate(() => order.push("write"));
+await flushDomxPipeline();
+
+console.log(order); // ["read", "write"]
+</code></pre>
+</div>
+
+<p class="category-content">
+    Confirmed: pipeline flushes all measure tasks before mutate tasks.
+</p>
+
+<hr/>
+
+<!-- =============================== -->
+<!-- 18.4 Test Harness Patterns      -->
+<!-- =============================== -->
+
+<div class="category-info" id="domx-test-harness">
+    <h3 class="category-title">
+        18.4 Minimal Test Harness Patterns
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#domx-test-harness">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        These helper utilities form the foundation of reliable DomX test suites
+        in JSDOM, Happy DOM, or any headless environment.
+    </p>
+</div>
+
+<!-- 18.4.1 DOM reset helper -->
+
+<h4 class="category-description" id="dom-reset">
+    18.4.1 DOM reset helper
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#dom-reset">
+        <i class="fa fa-link"></i>
+    </a>
+</h4>
+
+<p class="category-content">
+    Reset the DOM between tests to avoid state carry-over.
+</p>
+
+<div class="code-highlight">
+<pre><code class="language-js">
+export function resetDOM(html = `&lt;div id="app"&gt;&lt;/div&gt;`) {
+  document.body.innerHTML = html;
+  return document.getElementById("app");
+}
+</code></pre>
+</div>
+
+<!-- 18.4.2 Assert helpers -->
+
+<h4 class="category-description" id="test-assert-helpers">
+    18.4.2 Assert helpers for safety
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#test-assert-helpers">
+        <i class="fa fa-link"></i>
+    </a>
+</h4>
+
+<p class="category-content">
+    Because DomX is <strong>safe-by-default</strong>, tests should explicitly assert that
+    strings did <em>not</em> become HTML unless unsafe mode was used.
+</p>
+
+<div class="code-highlight">
+<pre><code class="language-js">
+export function expectText(el, text) {
+  if (el.textContent !== text) {
+    throw new Error(`Expected text "${text}", got "${el.textContent}"`);
+  }
+}
+
+export function expectHas(selector, root = document) {
+  const found = root.querySelector(selector);
+  if (!found) throw new Error(`Expected to find: ${selector}`);
+  return found;
+}
+</code></pre>
+</div>
+
+<hr/>
+
+<!-- END PART 2 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 18 — TESTING DOMX (PART 3)                        -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Sections 18.5 and 18.6                            -->
+<!-- ========================================================= -->
+
+<!-- =============================== -->
+<!-- 18.5 High-Value Tests           -->
+<!-- =============================== -->
+
+<div class="category-info" id="domx-high-value-tests">
+    <h3 class="category-title">
+        18.5 High-Value Tests (Copy/Paste Recipes)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#domx-high-value-tests">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        These targeted tests catch most DomX regressions: safe vs. unsafe HTML, cleanup guarantees, 
+        pipeline ordering, plugin semantics, and event-bus behavior.
+        All examples are written in Jest/Vitest-friendly style but use plain JavaScript logic.
+    </p>
+</div>
+
+<!-- 18.5.1 Safety: html() safe by default -->
+
+<div class="category-info" id="test-html-safe-default">
+    <h4 class="category-title">
+        18.5.1 Safety test: <code>html()</code> is safe by default
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#test-html-safe-default">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">
+        Confirmed: <code>.html(v)</code> defaults to writing <strong>textContent</strong>, not <strong>innerHTML</strong>.
+        Testing must assert that raw HTML strings do <em>not</em> produce elements.
+    </p>
+</div>
+
+<div class="code-highlight">
+<pre><code class="language-js">
+import $ from "./domx.js";
+
+test("html() is safe by default (string becomes text)", () => {
+  document.body.innerHTML = `&lt;div id="root"&gt;&lt;/div&gt;`;
+
+  $("#root").html(`&lt;span class="x"&gt;ok&lt;/span&gt;`);
+
+  expect(document.querySelector("span")).toBe(null);
+  expect($("#root").el.innerHTML).toBe(`&amp;lt;span class="x"&amp;gt;ok&amp;lt;/span&amp;gt;`);
+});
+</code></pre>
+</div>
+
+<hr/>
+
+<!-- 18.5.2 Unsafe: htmlUnsafe -->
+
+<div class="category-info" id="test-html-unsafe">
+    <h4 class="category-title">
+        18.5.2 Unsafe test: <code>htmlUnsafe()</code> injects HTML
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#test-html-unsafe">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+</div>
+
+<div class="code-highlight">
+<pre><code class="language-js">
+import $ from "./domx.js";
+
+test("htmlUnsafe() injects HTML", () => {
+  document.body.innerHTML = `&lt;div id="root"&gt;&lt;/div&gt;`;
+
+  $("#root").htmlUnsafe(`&lt;span class="x"&gt;ok&lt;/span&gt;`);
+
+  expect(document.querySelector("span.x")?.textContent).toBe("ok");
+});
+</code></pre>
+</div>
+
+<hr/>
+
+<!-- 18.5.3 Insert lifecycle -->
+
+<div class="category-info" id="test-insert-events">
+    <h4 class="category-title">
+        18.5.3 Insert-phase events: <code>insert:start</code> / <code>insert:end</code>
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#test-insert-events">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">
+        Confirmed: element insertions trigger <code>insert:start</code> and <code>insert:end</code> 
+        with payload <code>{ el, parent, op }</code>.  
+        Only <strong>Element nodes</strong> emit these events — string/fragment insertions do not.
+    </p>
+</div>
+
+<div class="code-highlight">
+<pre><code class="language-js">
+import $, { on } from "./domx.js";
+
+test("insert phases fire for element nodes", () => {
+  document.body.innerHTML = `&lt;div id="root"&gt;&lt;/div&gt;`;
+
+  const log = [];
+  const offA = on("insert:start", (p) => log.push(["start", p.op, p.el.tagName]));
+  const offB = on("insert:end", (p) => log.push(["end", p.op, p.el.tagName]));
+
+  const node = document.createElement("span");
+  $("#root").append(node);
+
+  offA(); offB();
+
+  expect(log).toEqual([
+    ["start", "append", "SPAN"],
+    ["end", "append", "SPAN"],
+  ]);
+});
+</code></pre>
+</div>
+
+<hr/>
+
+<!-- 18.5.4 Cleanup on remove -->
+
+<div class="category-info" id="test-remove-cleanup">
+    <h4 class="category-title">
+        18.5.4 Cleanup test: <code>.remove()</code> disposes event listeners
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#test-remove-cleanup">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+</div>
+
+<div class="code-highlight">
+<pre><code class="language-js">
+import $ from "./domx.js";
+
+test("remove() runs cleanups (event listener is removed)", () => {
+  document.body.innerHTML = `&lt;button id="b"&gt;&lt;/button&gt;`;
+  const b = document.getElementById("b");
+
+  let clicks = 0;
+  const dx = $(b).on("click", () => clicks++);
+
+  b.dispatchEvent(new Event("click", { bubbles: true }));
+  expect(clicks).toBe(1);
+
+  dx.remove();
+
+  b.dispatchEvent(new Event("click", { bubbles: true }));
+  expect(clicks).toBe(1);
+});
+</code></pre>
+</div>
+
+<hr/>
+
+<!-- 18.5.5 Reactive cleanup -->
+
+<div class="category-info" id="test-bindtext-cleanup">
+    <h4 class="category-title">
+        18.5.5 Reactive cleanup test: <code>bindText()</code> stops after removal
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#test-bindtext-cleanup">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+</div>
+
+<div class="code-highlight">
+<pre><code class="language-js">
+import $ from "./domx.js";
+import { signal } from "./effect-shim.js";
+
+const tick = async () => { await Promise.resolve(); await Promise.resolve(); };
+
+test("bindText stops updating after remove()", async () => {
+  const count = signal(0);
+
+  document.body.innerHTML = `&lt;div id="x"&gt;&lt;/div&gt;`;
+  const el = document.getElementById("x");
+
+  const dx = $(el).bindText(count);
+  await tick();
+  expect(el.textContent).toBe("0");
+
+  dx.remove();
+
+  count.set(1);
+  await tick();
+
+  expect(el.textContent).toBe("0");
+});
+</code></pre>
+</div>
+
+<hr/>
+
+<!-- 18.5.6 Plugin installation/uninstallation -->
+
+<div class="category-info" id="test-plugin-idempotent">
+    <h4 class="category-title">
+        18.5.6 Plugin test: <code>use(plugin)</code> is idempotent + uninstallable
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#test-plugin-idempotent">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+</div>
+
+<div class="code-highlight">
+<pre><code class="language-js">
+import $, { use } from "./domx.js";
+
+test("use() installs once, uninstalls cleanly", () => {
+  document.body.innerHTML = `&lt;div id="r"&gt;&lt;/div&gt;`;
+
+  const calls = [];
+  const plugin = {
+    install(domx) {
+      calls.push("install");
+      return () => calls.push("install-disposer");
+    },
+    uninstall(domx) {
+      calls.push("uninstall");
+    },
+    onUpdate(el) {
+      calls.push(["update", el.id]);
+    },
+  };
+
+  const off1 = use(plugin);
+  const off2 = use(plugin); // idempotent
+
+  $("#r").text("hello");
+
+  off1();
+  off2();
+
+  expect(calls[0]).toBe("install");
+  expect(calls).toContainEqual(["update", "r"]);
+  expect(calls).toContain("uninstall");
+  expect(calls).toContain("install-disposer");
+});
+</code></pre>
+</div>
+
+<hr/>
+
+<!-- 18.5.7 Bus resilience -->
+
+<div class="category-info" id="test-bus-resilience">
+    <h4 class="category-title">
+        18.5.7 Bus resilience test: event handlers never break the runtime
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#test-bus-resilience">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+</div>
+
+<div class="code-highlight">
+<pre><code class="language-js">
+import { on, emit } from "./domx.js";
+
+test("emit() never throws even if handlers throw", () => {
+  const off = on("x", () => { throw new Error("boom"); });
+
+  expect(() => emit("x", { ok: true })).not.toThrow();
+
+  off();
+});
+</code></pre>
+</div>
+
+<hr/>
+
+<!-- 18.5.8 Pipeline ordering -->
+
+<div class="category-info" id="test-pipeline-order">
+    <h4 class="category-title">
+        18.5.8 Pipeline test: reads run before writes
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#test-pipeline-order">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+</div>
+
+<div class="code-highlight">
+<pre><code class="language-js">
+import {
+  measure,
+  mutate,
+  flushDomxPipeline,
+  configureDomxPipeline
+} from "./domx.js";
+
+test("pipeline order: measure -> mutate", async () => {
+  configureDomxPipeline({ mode: "microtask", sliceMs: 1 });
+
+  const order = [];
+
+  const p1 = measure(() => order.push("m1"));
+  const p2 = mutate(() => order.push("w1"));
+  const p3 = measure(() => order.push("m2"));
+
+  await flushDomxPipeline();
+  await Promise.all([p1, p2, p3]);
+
+  expect(order).toEqual(["m1", "m2", "w1"]);
+});
+</code></pre></div>
+
+<hr/>
+
+<!-- =============================== -->
+<!-- 18.6 Auto-Dispose Tests         -->
+<!-- =============================== -->
+
+<div class="category-info" id="auto-dispose-tests">
+    <h3 class="category-title">
+        18.6 Testing Auto-Dispose (MutationObserver) Without Flakes
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#auto-dispose-tests">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Auto-dispose is optional and disabled by default. When enabled, DomX uses a
+        <code>MutationObserver</code> to detect removed nodes and schedule cleanup.  
+        The following tests validate correct cleanup and move-safety behavior.
+    </p>
+</div>
+
+<!-- 18.6.1 cleanup when removed externally -->
+
+<div class="category-info" id="auto-dispose-removal">
+    <h4 class="category-title">
+        18.6.1 Cleanup fires when nodes are removed outside DomX
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#auto-dispose-removal">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+</div>
+
+<div class="code-highlight">
+<pre><code class="language-js">
+import $, { configureDomxAutoDispose } from "./domx.js";
+
+const tick = async () => { await Promise.resolve(); await Promise.resolve(); };
+
+test("auto-dispose runs cleanups on removed nodes", async () => {
+  document.body.innerHTML = `&lt;div id="host"&gt;&lt;div id="child"&gt;&lt;/div&gt;&lt;/div&gt;`;
+  const host = document.getElementById("host");
+  const child = document.getElementById("child");
+
+  let cleaned = false;
+  $(child).cleanup(() => { cleaned = true; });
+
+  const ok = configureDomxAutoDispose({ enabled: true, root: document.documentElement });
+  expect(ok).toBe(true);
+
+  host.removeChild(child);
+  await tick();
+
+  expect(cleaned).toBe(true);
+
+  configureDomxAutoDispose({ enabled: false });
+});
+</code></pre>
+</div>
+
+<hr/>
+
+<!-- 18.6.2 move safety -->
+
+<div class="category-info" id="auto-dispose-move-safety">
+    <h4 class="category-title">
+        18.6.2 Move safety: removed then reinserted should NOT dispose
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#auto-dispose-move-safety">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">
+        Confirmed: auto-dispose checks <code>isConnected</code> before running cleanup and 
+        skips nodes that have been reinserted.
+    </p>
+</div>
+
+<div class="code-highlight">
+<pre><code class="language-js">
+import $, { configureDomxAutoDispose } from "./domx.js";
+
+const tick = async () => { await Promise.resolve(); await Promise.resolve(); };
+
+test("auto-dispose does NOT run if node is reinserted before flush", async () => {
+  document.body.innerHTML = `&lt;div id="host"&gt;&lt;/div&gt;`;
+  const host = document.getElementById("host");
+
+  const el = document.createElement("div");
+  el.id = "x";
+  host.appendChild(el);
+
+  let cleaned = false;
+  $(el).cleanup(() => { cleaned = true; });
+
+  configureDomxAutoDispose({ enabled: true });
+
+  host.removeChild(el);
+  host.appendChild(el); // reinserted before flush
+
+  await tick();
+  expect(cleaned).toBe(false);
+
+  configureDomxAutoDispose({ enabled: false });
+});
+</code></pre>
+</div>
+
+<hr/>
+
+<!-- END PART 3 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 18 — TESTING DOMX (PART 4)                        -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Sections 18.7, 18.8, 18.9                          -->
+<!-- ========================================================= -->
+
+<!-- =============================== -->
+<!-- 18.7 Known Flake Sources        -->
+<!-- =============================== -->
+
+<div class="category-info" id="domx-flake-sources">
+    <h3 class="category-title">
+        18.7 Known “Flake Sources” and How to Defuse Them
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#domx-flake-sources">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX’s cooperative scheduling and deferred event behavior can cause test flakiness 
+        unless handled explicitly. These patterns ensure deterministic behavior.
+    </p>
+</div>
+
+<!-- 18.7.1 ClickOutside -->
+
+<div class="category-info" id="flake-onclickoutside">
+    <h4 class="category-title">
+        18.7.1 <code>.onClickOutside()</code> is deferred
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#flake-onclickoutside">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">
+        DomX registers the document click listener inside a <code>setTimeout(..., 0)</code>.
+        This avoids immediate-close bugs but means tests must wait a macro-task tick.
+    </p>
+
+    <p class="category-content"><strong>Testing rule:</strong> wait one macro-task tick for reliable assertions.</p>
+</div>
+
+<div class="code-highlight">
+<pre><code class="language-js">
+const macroTick = () =&gt; new Promise((resolve) =&gt; setTimeout(resolve, 0));
+</code></pre>
+</div>
+
+<p class="category-content">
+    <strong>Warning:</strong> If you bind <code>.onClickOutside()</code> and remove the element in the same tick, 
+    the deferred listener may still attach after cleanup has already run. 
+    This is expected behavior per DomX design.
+</p>
+
+<hr/>
+
+<!-- 18.7.2 bindList async -->
+
+<div class="category-info" id="flake-bindlist">
+    <h4 class="category-title">
+        18.7.2 <code>.bindList()</code> may reconcile asynchronously
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#flake-bindlist">
+            <i class="fa fa-link"></i>
+        </a>
+    </h4>
+
+    <p class="category-content">
+        <code>bindList()</code> internally calls an <code>async reconcile()</code> inside an effect. 
+        For small lists it behaves synchronously; for large lists, it may yield via 
+        <code>timeSlice()</code> depending on scheduling policy.
+    </p>
+
+    <p class="category-content"><strong>Testing rule:</strong> after list updates, run microtask ticks or force microtask mode with global scheduler settings.</p>
+</div>
+
+<hr/>
+
+<!-- =============================== -->
+<!-- 18.8 Recommended Coverage       -->
+<!-- =============================== -->
+
+<div class="category-info" id="domx-recommended-coverage">
+    <h3 class="category-title">
+        18.8 Recommended Coverage Checklist (Practical and High ROI)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#domx-recommended-coverage">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        These tests validate every major DomX subsystem and are suitable for CI pipelines. 
+        Checking all of these ensures realistic coverage for production behavior.
+    </p>
+</div>
+
+<ul class="category-list">
+    <li><strong>Core safety</strong>
+        <ul>
+            <li>.text() inserts strings as text</li>
+            <li>.html() is safe by default</li>
+            <li>.htmlUnsafe() injects HTML</li>
+        </ul>
+    </li>
+    <li><strong>Cleanup correctness</strong>
+        <ul>
+            <li>.remove() disposes effects and listeners</li>
+            <li>.empty() disposes root + descendants</li>
+            <li>.text() / .html() dispose descendants when overwriting content</li>
+        </ul>
+    </li>
+    <li><strong>Reactive bindings</strong>
+        <ul>
+            <li>bindText() updates and disposes</li>
+            <li>bindAttr() handles boolean props vs. normal attributes</li>
+            <li>model() supports checkbox / radio / select[multiple]</li>
+        </ul>
+    </li>
+    <li><strong>Scheduling-dependent</strong>
+        <ul>
+            <li>measure()/mutate() ordering is stable</li>
+            <li>flushDomxPipeline() drains tasks deterministically</li>
+            <li>auto-dispose cleans when enabled and does not misfire on moves</li>
+        </ul>
+    </li>
+    <li><strong>Extensibility</strong>
+        <ul>
+            <li>use(plugin) install/uninstall semantics</li>
+            <li>Bus events never throw and are observable for phases</li>
+        </ul>
+    </li>
+</ul>
+
+<hr/>
+
+<!-- =============================== -->
+<!-- 18.9 Summary                    -->
+<!-- =============================== -->
+
+<div class="category-info" id="domx-test-summary">
+    <h3 class="category-title">
+        18.9 Summary
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#domx-test-summary">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX requires testing that mirrors its real runtime model:
+    </p>
+
+    <ul class="category-list">
+        <li>Make scheduling deterministic in tests using <code>mode:"microtask"</code> and tick helpers.</li>
+        <li>Assert safety guarantees (safe <code>html()</code> vs unsafe <code>htmlUnsafe()</code>).</li>
+        <li>Validate cleanup behavior explicitly; cleanup is a core lifecycle feature.</li>
+        <li>Use the event bus (<code>mutate:*</code>, <code>insert:*</code>, <code>pipeline:*</code>, <code>dispose:auto</code>) 
+            to assert lifecycle boundaries without monkey-patching.</li>
+        <li>Test auto-dispose only when enabled; isolate it to dedicated tests.</li>
+    </ul>
+
+    <p class="category-content">
+        With these strategies, DomX tests become deterministic, leak-proof, and aligned with real-world 
+        behavior—even under async scheduler and cooperative DOM operations.
+    </p>
+</div>
+
+<!-- END PART 4 -->

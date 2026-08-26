@@ -1,0 +1,2345 @@
+
+
+================================================
+FILE PATH: ./migrations/2026_07_07_000001_kanban_enterprise.js
+================================================
+
+// database/migrations/2026_07_07_000001_kanban_enterprise.js
+'use strict';
+
+import { syncKanbanEnterpriseIndexes } from '../indexes/kanban-enterprise.js';
+
+export async function up() {
+  await syncKanbanEnterpriseIndexes();
+}
+
+export async function down() {
+  // RawMongo index dropping can be added here if your migration runner exposes
+  // collection/dropIndex helpers. Keeping down() non-destructive protects data.
+}
+
+export default { up, down };
+
+
+================================================
+FILE PATH: ./migrations/20260727010000_create_chat_rooms_collection.js
+================================================
+
+'use strict';
+
+import { Schema } from '#rawmongo';
+
+export default class CreateChatRoomsCollection {
+  async up() {
+    await Schema.ensureCollection('chat_rooms');
+    await Schema.table('chat_rooms', (collection) => {
+      collection.index(
+        { slug: 1 },
+        { unique: true, name: 'chat_rooms_slug_unique' },
+      );
+      collection.index(
+        { status: 1, last_activity_at: -1 },
+        { name: 'chat_rooms_status_activity' },
+      );
+      collection.index(
+        { visibility: 1, status: 1, last_activity_at: -1 },
+        { name: 'chat_rooms_visibility_activity' },
+      );
+      collection.index(
+        { created_by: 1, created_at: -1 },
+        { name: 'chat_rooms_creator_timeline' },
+      );
+      collection.index(
+        { updated_at: -1 },
+        { name: 'chat_rooms_updated' },
+      );
+    }, { failFast: true });
+  }
+
+  async down() {
+    await Schema.drop('chat_rooms');
+  }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260727010200_create_chat_memberships_collection.js
+================================================
+
+'use strict';
+
+import { Schema } from '#rawmongo';
+
+export default class CreateChatMembershipsCollection {
+  async up() {
+    await Schema.ensureCollection('chat_memberships');
+    await Schema.table('chat_memberships', (collection) => {
+      collection.index(
+        { room_slug: 1, user_id: 1 },
+        { unique: true, name: 'chat_memberships_room_user_unique' },
+      );
+      collection.index(
+        { user_id: 1, updated_at: -1 },
+        { name: 'chat_memberships_user_recent' },
+      );
+      collection.index(
+        { room_slug: 1, left_at: 1 },
+        { name: 'chat_memberships_active_room' },
+      );
+      collection.index(
+        { room_slug: 1, last_read_at: -1 },
+        { name: 'chat_memberships_read_state' },
+      );
+    }, { failFast: true });
+  }
+
+  async down() {
+    await Schema.drop('chat_memberships');
+  }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260718000100_upgrade_calendar_enterprise.js
+================================================
+
+// database/migrations/20260718000100_upgrade_calendar_enterprise.js
+
+import { Schema } from '#rawmongo';
+
+const NEW_COLLECTIONS = [
+  'calendars',
+  'calendar_members',
+  'calendar_event_attendees',
+  'calendar_event_reminders',
+  'calendar_activity_logs',
+  'calendar_notifications',
+];
+
+async function ensure(name) {
+  if (typeof Schema.ensureCollection === 'function') return Schema.ensureCollection(name);
+  try {
+    return await Schema.create(name, () => {});
+  } catch (error) {
+    if (/already exists|NamespaceExists/i.test(String(error?.message || error))) return false;
+    throw error;
+  }
+}
+
+export default class UpgradeCalendarEnterprise {
+  async up() {
+    await ensure('calendar_events');
+    for (const name of NEW_COLLECTIONS) await ensure(name);
+
+    await Schema.table('calendars', (collection) => {
+      collection.index(
+        { owner_id: 1, system_key: 1 },
+        { unique: true, name: 'calendars_owner_system_unique', partialFilterExpression: { system_key: { $in: ['private', 'public'] } } },
+      );
+      collection.index({ slug: 1 }, { unique: true, name: 'calendars_slug_unique' });
+      collection.index({ owner_id: 1, active: 1, archived_at: 1 }, { name: 'calendars_owner_active' });
+      collection.index({ visibility: 1, active: 1, name: 1 }, { name: 'calendars_visibility_active' });
+      collection.index({ kind: 1, owner_id: 1 }, { name: 'calendars_kind_owner' });
+    }, { failFast: true });
+
+    await Schema.table('calendar_members', (collection) => {
+      collection.index(
+        { calendar_id: 1, user_id: 1 },
+        { unique: true, name: 'calendar_members_calendar_user_unique' },
+      );
+      collection.index({ user_id: 1, status: 1, active: 1 }, { name: 'calendar_members_user_status' });
+      collection.index({ calendar_id: 1, role: 1, active: 1 }, { name: 'calendar_members_calendar_role' });
+      collection.index({ invited_at: -1 }, { name: 'calendar_members_invited_timeline' });
+    }, { failFast: true });
+
+    await Schema.table('calendar_events', (collection) => {
+      collection.index({ calendar_id: 1, start: 1, end: 1, status: 1 }, { name: 'calendar_events_range' });
+      collection.index({ organizer_id: 1, start: 1, status: 1 }, { name: 'calendar_events_organizer_range' });
+      collection.index({ attendee_ids: 1, start: 1, status: 1 }, { name: 'calendar_events_attendee_range' });
+      collection.index({ visibility: 1, start: 1, status: 1 }, { name: 'calendar_events_public_range' });
+      collection.index({ type: 1, calendar_id: 1, start: 1 }, { name: 'calendar_events_type_calendar' });
+      collection.index({ 'recurrence.frequency': 1, 'recurrence.until': 1, start: 1 }, { name: 'calendar_events_recurrence' });
+      collection.index({ calendar_id: 1, version: 1 }, { name: 'calendar_events_version' });
+      collection.index({ deletedAt: 1 }, { sparse: true, name: 'calendar_events_deleted' });
+    }, { failFast: true });
+
+    await Schema.table('calendar_event_attendees', (collection) => {
+      collection.index(
+        { event_id: 1, user_id: 1 },
+        { unique: true, name: 'calendar_attendees_event_user_unique' },
+      );
+      collection.index({ user_id: 1, status: 1, active: 1 }, { name: 'calendar_attendees_user_status' });
+      collection.index({ calendar_id: 1, user_id: 1, active: 1 }, { name: 'calendar_attendees_calendar_user' });
+      collection.index({ event_id: 1, role: 1, status: 1 }, { name: 'calendar_attendees_event_role' });
+    }, { failFast: true });
+
+    await Schema.table('calendar_event_reminders', (collection) => {
+      collection.index(
+        { event_id: 1, user_id: 1, minutes_before: 1, channel: 1 },
+        { unique: true, name: 'calendar_reminders_event_user_unique' },
+      );
+      collection.index({ status: 1, remind_at: 1, available_at: 1 }, { name: 'calendar_reminders_due' });
+      collection.index({ user_id: 1, status: 1, remind_at: 1 }, { name: 'calendar_reminders_user_due' });
+      collection.index({ event_id: 1, status: 1 }, { name: 'calendar_reminders_event_status' });
+      collection.index({ lease_until: 1, status: 1 }, { sparse: true, name: 'calendar_reminders_lease' });
+    }, { failFast: true });
+
+    await Schema.table('calendar_activity_logs', (collection) => {
+      collection.index({ event_id: 1, createdAt: -1 }, { name: 'calendar_activity_event_timeline' });
+      collection.index({ calendar_id: 1, createdAt: -1 }, { name: 'calendar_activity_calendar_timeline' });
+      collection.index({ actor_id: 1, createdAt: -1 }, { name: 'calendar_activity_actor_timeline' });
+      collection.index({ action: 1, createdAt: -1 }, { name: 'calendar_activity_action_timeline' });
+      collection.index({ request_id: 1 }, { sparse: true, name: 'calendar_activity_request' });
+    }, { failFast: true });
+
+    await Schema.table('calendar_notifications', (collection) => {
+      collection.index({ user_id: 1, read_at: 1, createdAt: -1 }, { name: 'calendar_notifications_user_unread' });
+      collection.index({ event_id: 1, user_id: 1, createdAt: -1 }, { name: 'calendar_notifications_event_user' });
+      collection.index({ calendar_id: 1, user_id: 1, createdAt: -1 }, { name: 'calendar_notifications_calendar_user' });
+      collection.index({ expires_at: 1 }, { expireAfterSeconds: 0, sparse: true, name: 'calendar_notifications_expiry' });
+    }, { failFast: true });
+  }
+
+  async down() {
+    // Preserve calendar_events because it existed before this enterprise upgrade.
+    for (const name of [...NEW_COLLECTIONS].reverse()) {
+      if (typeof Schema.dropIfExists === 'function') await Schema.dropIfExists(name);
+      else await Schema.drop(name).catch(() => {});
+    }
+  }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260722000200_create_learn_course_curriculum.js
+================================================
+
+'use strict';
+
+// database/migrations/20260722000200_create_learn_course_curriculum.js
+
+import { Schema } from '#rawmongo';
+
+async function ensureCollection(name) {
+  if (typeof Schema.ensureCollection === 'function') {
+    return Schema.ensureCollection(name);
+  }
+
+  try {
+    return await Schema.create(name, () => {});
+  } catch (error) {
+    if (/already exists|NamespaceExists/i.test(String(error?.message || error))) {
+      return false;
+    }
+    throw error;
+  }
+}
+
+export default class CreateLearnCourseCurriculum {
+  async up() {
+    await ensureCollection('learn_course_sections');
+    await ensureCollection('learn_lessons');
+    await ensureCollection('learn_lesson_progress');
+
+    await Schema.table('learn_course_sections', (collection) => {
+      collection.index(
+        { course_id: 1, slug: 1 },
+        {
+          name: 'learn_course_sections_course_slug_unique',
+          unique: true,
+        },
+      );
+
+      collection.index(
+        { course_id: 1, active: 1, published: 1, position: 1 },
+        { name: 'learn_course_sections_curriculum' },
+      );
+    }, { failFast: true });
+
+    await Schema.table('learn_lessons', (collection) => {
+      collection.index(
+        { course_id: 1, slug: 1 },
+        {
+          name: 'learn_lessons_course_slug_unique',
+          unique: true,
+        },
+      );
+
+      collection.index(
+        { course_id: 1, section_id: 1, position: 1 },
+        { name: 'learn_lessons_section_order' },
+      );
+
+      collection.index(
+        { course_id: 1, active: 1, status: 1, preview: 1 },
+        { name: 'learn_lessons_public_curriculum' },
+      );
+
+      collection.index(
+        { section_id: 1, active: 1, status: 1, position: 1 },
+        { name: 'learn_lessons_section_public' },
+      );
+    }, { failFast: true });
+
+    await Schema.table('learn_lesson_progress', (collection) => {
+      collection.index(
+        { user_id: 1, lesson_id: 1 },
+        {
+          name: 'learn_lesson_progress_user_lesson_unique',
+          unique: true,
+        },
+      );
+
+      collection.index(
+        { user_id: 1, course_id: 1, active: 1, status: 1 },
+        { name: 'learn_lesson_progress_user_course' },
+      );
+
+      collection.index(
+        { course_id: 1, lesson_id: 1, status: 1 },
+        { name: 'learn_lesson_progress_course_lesson' },
+      );
+
+      collection.index(
+        { user_id: 1, updatedAt: -1 },
+        { name: 'learn_lesson_progress_recent_activity' },
+      );
+    }, { failFast: true });
+
+    await Schema.table('learn_courses', (collection) => {
+      collection.index(
+        { active: 1, status: 1, visibility: 1, published_at: -1 },
+        { name: 'learn_courses_public_visibility' },
+      );
+
+      collection.index(
+        { learning_paths: 1, active: 1, status: 1 },
+        { name: 'learn_courses_learning_paths' },
+      );
+
+      collection.index(
+        { category: 1, featured: -1, enrollment_count: -1 },
+        { name: 'learn_courses_related' },
+      );
+    }, { failFast: true });
+
+    await Schema.table('learn_course_enrollments', (collection) => {
+      collection.index(
+        { user_id: 1, bookmarked: 1, bookmarked_at: -1 },
+        { name: 'learn_enrollments_saved_recent' },
+      );
+    }, { failFast: true });
+  }
+
+  async down() {
+    if (typeof Schema.dropIfExists === 'function') {
+      await Schema.dropIfExists('learn_lesson_progress');
+      await Schema.dropIfExists('learn_lessons');
+      await Schema.dropIfExists('learn_course_sections');
+      return;
+    }
+
+    await Schema.drop('learn_lesson_progress').catch(() => {});
+    await Schema.drop('learn_lessons').catch(() => {});
+    await Schema.drop('learn_course_sections').catch(() => {});
+  }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260722000100_create_learn_courses.js
+================================================
+
+'use strict';
+
+// database/migrations/20260722000100_create_learn_courses.js
+
+import { Schema } from '#rawmongo';
+
+export default class CreateLearnCourses {
+  async up() {
+    await Schema.create('learn_courses', (collection) => {
+      collection.unique('slug', {
+        name: 'learn_courses_slug_unique',
+      });
+
+      collection.index(
+        {
+          status: 1,
+          visibility: 1,
+          published_at: -1,
+        },
+        {
+          name: 'learn_courses_public_catalog',
+        },
+      );
+
+      collection.index(
+        {
+          category: 1,
+          level: 1,
+          format: 1,
+          status: 1,
+        },
+        {
+          name: 'learn_courses_filters',
+        },
+      );
+
+      collection.index(
+        {
+          featured: -1,
+          published_at: -1,
+        },
+        {
+          name: 'learn_courses_featured',
+        },
+      );
+
+      collection.index(
+        {
+          enrollment_count: -1,
+          rating_average: -1,
+        },
+        {
+          name: 'learn_courses_popular',
+        },
+      );
+
+      collection.index(
+        {
+          learning_path: 1,
+          status: 1,
+        },
+        {
+          name: 'learn_courses_learning_path',
+        },
+      );
+
+      collection.text(
+        [
+          'title',
+          'summary',
+          'description',
+          'category',
+          'tags',
+        ],
+        {
+          name: 'learn_courses_search',
+          weights: {
+            title: 10,
+            summary: 6,
+            category: 4,
+            tags: 4,
+            description: 1,
+          },
+        },
+      );
+    });
+
+    await Schema.create('learn_course_enrollments', (collection) => {
+      collection.unique(
+        {
+          user_id: 1,
+          course_id: 1,
+        },
+        {
+          name: 'learn_enrollment_user_course_unique',
+        },
+      );
+
+      collection.index(
+        {
+          user_id: 1,
+          status: 1,
+          last_activity_at: -1,
+        },
+        {
+          name: 'learn_enrollment_user_activity',
+        },
+      );
+
+      collection.index(
+        {
+          user_id: 1,
+          bookmarked: 1,
+          updatedAt: -1,
+        },
+        {
+          name: 'learn_enrollment_user_bookmarks',
+        },
+      );
+
+      collection.index(
+        {
+          course_id: 1,
+          status: 1,
+        },
+        {
+          name: 'learn_enrollment_course_status',
+        },
+      );
+
+      collection.index(
+        {
+          user_id: 1,
+          completed_at: -1,
+        },
+        {
+          name: 'learn_enrollment_completion_history',
+        },
+      );
+    });
+  }
+
+  async down() {
+    await Schema.dropIfExists('learn_course_enrollments');
+    await Schema.dropIfExists('learn_courses');
+  }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260727000200_create_session_revocation_epochs_collection.js
+================================================
+
+'use strict';
+
+import { resolveSchema } from './_resolve-schema.js';
+
+export default class CreateSessionRevocationEpochsCollection {
+  constructor(Schema = null) {
+    this.Schema = Schema;
+  }
+
+  async up(context = {}) {
+    const Schema = resolveSchema(context, this);
+    await Schema.ensureCollection('session_revocation_epochs');
+    await Schema.table('session_revocation_epochs', (collection) => {
+      collection.index(
+        { scope: 1, subject_id: 1 },
+        { unique: true, name: 'session_revocation_scope_subject' },
+      );
+      collection.index({ updated_at: -1 }, { name: 'session_revocation_updated' });
+    }, { failFast: true });
+  }
+
+  async down(context = {}) {
+    const Schema = resolveSchema(context, this);
+    await Schema.drop('session_revocation_epochs');
+  }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260719000100_create_invoices.js
+================================================
+
+// database/migrations/20260719000100_create_invoices.js
+
+import { Schema } from '#rawmongo';
+
+async function ensureCollection(name) {
+  if (typeof Schema.ensureCollection === 'function') {
+    return Schema.ensureCollection(name);
+  }
+
+  try {
+    return await Schema.create(name, () => {});
+  } catch (error) {
+    if (/already exists|NamespaceExists/i.test(String(error?.message || error))) return false;
+    throw error;
+  }
+}
+
+export default class CreateInvoices {
+  async up() {
+    await ensureCollection('invoices');
+
+    await Schema.table('invoices', (collection) => {
+      collection.index(
+        { invoice_number: 1 },
+        { name: 'invoices_number_unique', unique: true },
+      );
+
+      collection.index(
+        { order_id: 1 },
+        { name: 'invoices_order_unique', unique: true, sparse: true },
+      );
+
+      collection.index(
+        { archived_at: 1, issue_date: -1 },
+        { name: 'invoices_active_issue_date' },
+      );
+
+      collection.index(
+        { archived_at: 1, status: 1, issue_date: -1 },
+        { name: 'invoices_status_issue_date' },
+      );
+
+      collection.index(
+        { archived_at: 1, payment_status: 1, issue_date: -1 },
+        { name: 'invoices_payment_issue_date' },
+      );
+
+      collection.index(
+        { archived_at: 1, due_date: 1, balance_due: 1 },
+        { name: 'invoices_due_balance' },
+      );
+
+      collection.index(
+        { client_key: 1, issue_date: -1 },
+        { name: 'invoices_client_timeline' },
+      );
+
+      collection.index(
+        { client_name: 1, issue_date: -1 },
+        { name: 'invoices_client_name' },
+      );
+
+      collection.index(
+        { order_number: 1 },
+        { name: 'invoices_order_number', sparse: true },
+      );
+
+      collection.index(
+        { created_by: 1, createdAt: -1 },
+        { name: 'invoices_creator_timeline' },
+      );
+    }, { failFast: true });
+  }
+
+  async down() {
+    if (typeof Schema.dropIfExists === 'function') {
+      await Schema.dropIfExists('invoices');
+      return;
+    }
+    await Schema.drop('invoices').catch(() => {});
+  }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260421000000_create_editor_documents_collection.js
+================================================
+
+'use strict';
+
+import { resolveSchema } from './_resolve-schema.js';
+
+export default class CreateEditorDocumentsCollection {
+  constructor(Schema = null) {
+    this.Schema = Schema;
+  }
+
+  async up(context = {}) {
+    const Schema = resolveSchema(context, this);
+
+    await Schema.create('editor_documents', (collection) => {
+      collection.index('updated_at');
+      collection.index('title');
+      collection.index('meta.slug');
+    });
+  }
+
+  async down(context = {}) {
+    const Schema = resolveSchema(context, this);
+
+    await Schema.drop('editor_documents');
+  }
+}
+
+================================================
+FILE PATH: ./migrations/_resolve-schema.js
+================================================
+
+'use strict';
+
+/** Resolve RawNode's Schema service without coupling the standalone module to a package alias. */
+export function resolveSchema(context = {}, instance = null) {
+  const app = context?.app || context?.application || globalThis.app || null;
+  const schema = instance?.Schema
+    || context?.Schema
+    || context?.schema
+    || safeResolve(app, 'schema')
+    || safeResolve(app, 'database.schema')
+    || globalThis.Schema
+    || null;
+
+  if (!schema || typeof schema.create !== 'function') {
+    throw new TypeError('RawNode Schema service is required. Pass { Schema } to migration up/down or construct the migration with a Schema instance.');
+  }
+  return schema;
+}
+
+function safeResolve(app, key) {
+  try { return app?.resolve?.(key) ?? app?.container?.resolve?.(key) ?? null; }
+  catch { return null; }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260730000100_create_phone_studio_collections.js
+================================================
+
+'use strict';
+
+/**
+ * RawNode Phone Studio persistence.
+ *
+ * The core Phone module remains the authority for messages, receipts, queue,
+ * outbox, suppressions, inbound messages, and verification. This collection
+ * stores immutable rendering/admission snapshots used for reproducibility,
+ * retry safety, diagnostics, and audit correlation.
+ */
+export default class CreatePhoneStudioCollections {
+  constructor(Schema = null) {
+    this.Schema = Schema;
+  }
+
+  async up(context = {}) {
+    const Schema = resolveSchema(context, this);
+
+    await Schema.ensureCollection('phone_message_snapshots');
+    await Schema.table('phone_message_snapshots', (collection) => {
+      collection.index(
+        { tenant_id: 1, id: 1 },
+        { unique: true, name: 'phone_message_snapshots_identity' },
+      );
+      collection.index(
+        { tenant_id: 1, idempotency_key_hash: 1 },
+        { unique: true, sparse: true, name: 'phone_message_snapshots_idempotency' },
+      );
+      collection.index(
+        { definition: 1, created_at: -1 },
+        { name: 'phone_message_snapshots_definition_timeline' },
+      );
+      collection.index(
+        { tenant_id: 1, recipient_hashes: 1, created_at: -1 },
+        { name: 'phone_message_snapshots_recipient_timeline' },
+      );
+      collection.index(
+        { provider: 1, created_at: -1 },
+        { sparse: true, name: 'phone_message_snapshots_provider_timeline' },
+      );
+      collection.index(
+        { digest: 1 },
+        { unique: true, name: 'phone_message_snapshots_digest' },
+      );
+      collection.index(
+        { expires_at: 1 },
+        { expireAfterSeconds: 0, sparse: true, name: 'phone_message_snapshots_expiry' },
+      );
+    }, { failFast: true });
+  }
+
+  async down(context = {}) {
+    const Schema = resolveSchema(context, this);
+    await Schema.drop('phone_message_snapshots');
+  }
+}
+
+function resolveSchema(context = {}, instance = null) {
+  const app = context?.app || context?.application || globalThis.app || null;
+  const schema = instance?.Schema
+    || context?.Schema
+    || context?.schema
+    || safeResolve(app, 'schema')
+    || safeResolve(app, 'database.schema')
+    || globalThis.Schema
+    || null;
+  if (!schema || typeof schema.ensureCollection !== 'function' || typeof schema.table !== 'function') {
+    throw new TypeError('RawNode Schema service with ensureCollection() and table() is required.');
+  }
+  return schema;
+}
+
+function safeResolve(app, key) {
+  try { return app?.resolve?.(key) ?? app?.container?.resolve?.(key) ?? null; }
+  catch { return null; }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260727000000_upgrade_sessions_enterprise.js
+================================================
+
+'use strict';
+
+import { resolveSchema } from './_resolve-schema.js';
+
+/**
+ * Additive upgrade for installations created by the original session migration.
+ * Existing records and legacy indexes remain readable throughout deployment.
+ */
+export default class UpgradeSessionsEnterprise {
+  constructor(Schema = null) {
+    this.Schema = Schema;
+  }
+
+  async up(context = {}) {
+    const Schema = resolveSchema(context, this);
+    await Schema.ensureCollection('sessions');
+    await Schema.table('sessions', (collection) => {
+      collection.index({ expires_at: 1 }, { expireAfterSeconds: 0, sparse: true, name: 'sessions_idle_expiry' });
+      collection.index({ absolute_expires_at: 1 }, { expireAfterSeconds: 0, sparse: true, name: 'sessions_absolute_expiry' });
+      collection.index({ user_id: 1, updated_at: -1 }, { name: 'sessions_user_activity', sparse: true });
+      collection.index({ tenant_id: 1, updated_at: -1 }, { name: 'sessions_tenant_activity', sparse: true });
+      collection.index({ 'meta.userId': 1, updated_at: -1 }, { name: 'sessions_legacy_meta_user_activity', sparse: true });
+      collection.index({ 'meta.tenantId': 1, updated_at: -1 }, { name: 'sessions_legacy_meta_tenant_activity', sparse: true });
+      collection.index({ updated_at: -1 }, { name: 'sessions_updated' });
+      collection.index({ version: 1 }, { name: 'sessions_version' });
+      collection.index({ format_version: 1 }, { name: 'sessions_format_version' });
+    }, { failFast: true });
+  }
+
+  async down(context = {}) {
+    const Schema = resolveSchema(context, this);
+    for (const name of [
+      'sessions_idle_expiry',
+      'sessions_absolute_expiry',
+      'sessions_user_activity',
+      'sessions_tenant_activity',
+      'sessions_legacy_meta_user_activity',
+      'sessions_legacy_meta_tenant_activity',
+      'sessions_updated',
+      'sessions_version',
+      'sessions_format_version',
+    ]) await Schema.dropIndexIfExists('sessions', name);
+  }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260421020000_create_editor_history_collections.js
+================================================
+
+'use strict';
+
+import { resolveSchema } from './_resolve-schema.js';
+
+export default class CreateEditorHistoryCollections {
+  constructor(Schema = null) {
+    this.Schema = Schema;
+  }
+
+  async up(context = {}) {
+    const Schema = resolveSchema(context, this);
+
+    await Schema.create('editor_operations', (collection) => {
+      collection.index('document_id');
+      collection.index('operation_id');
+      collection.index('type');
+      collection.index('actor_id');
+      collection.index('version');
+      collection.index('created_at');
+    });
+
+    await Schema.create('editor_revisions', (collection) => {
+      collection.index('document_id');
+      collection.index('version');
+      collection.index('operation_id');
+      collection.index('actor_id');
+      collection.index('created_at');
+    });
+  }
+
+  async down(context = {}) {
+    const Schema = resolveSchema(context, this);
+
+    await Schema.drop('editor_revisions');
+    await Schema.drop('editor_operations');
+  }
+}
+
+================================================
+FILE PATH: ./migrations/20260718000200_upgrade_kanban_enterprise_v3.js
+================================================
+
+// database/migrations/20260718000200_upgrade_kanban_enterprise_v3.js
+'use strict';
+
+import { Schema } from '#rawmongo';
+
+const COLLECTIONS = [
+  'kanban_workspaces',
+  'kanban_columns',
+  'kanban_workspace_members',
+  'kanban_tasks',
+  'kanban_task_assignments',
+  'kanban_task_comments',
+  'kanban_task_attachments',
+  'kanban_task_activity_logs',
+  'kanban_task_checklists',
+  'kanban_task_labels',
+  'kanban_notifications',
+];
+
+async function ensureCollection(name) {
+  if (typeof Schema.ensureCollection === 'function') return Schema.ensureCollection(name);
+  try { return await Schema.create(name, () => {}); }
+  catch (error) {
+    if (/already exists|namespace exists|NamespaceExists/i.test(String(error?.message || error))) return null;
+    throw error;
+  }
+}
+
+export default class UpgradeKanbanEnterpriseV3 {
+  async up() {
+    for (const name of COLLECTIONS) await ensureCollection(name);
+
+    await Schema.table('kanban_workspaces', (collection) => {
+      collection.index(
+        { owner_id: 1, system_key: 1 },
+        {
+          unique: true,
+          name: 'kanban_workspaces_owner_system_unique',
+          partialFilterExpression: { system_key: { $type: 'string' }, active: true },
+        },
+      );
+      collection.index({ slug: 1 }, { unique: true, name: 'kanban_workspaces_slug_unique' });
+      collection.index({ owner_id: 1, active: 1, archived_at: 1, updatedAt: -1 }, { name: 'kanban_workspaces_owner_active' });
+      collection.index({ visibility: 1, active: 1, updatedAt: -1 }, { name: 'kanban_workspaces_visibility_active' });
+      collection.index({ kind: 1, active: 1, updatedAt: -1 }, { name: 'kanban_workspaces_kind_active' });
+      collection.index({ client_request_id: 1 }, { unique: true, sparse: true, name: 'kanban_workspaces_client_request_unique' });
+      collection.index({ updatedAt: -1, version: 1 }, { name: 'kanban_workspaces_updated_version' });
+    }, { failFast: true });
+
+    await Schema.table('kanban_columns', (collection) => {
+      collection.index({ board_id: 1, key: 1 }, { unique: true, name: 'kanban_columns_board_key_unique' });
+      collection.index({ board_id: 1, active: 1, position: 1 }, { name: 'kanban_columns_board_position' });
+      collection.index({ board_id: 1, is_done: 1, active: 1 }, { name: 'kanban_columns_board_done' });
+    }, { failFast: true });
+
+    await Schema.table('kanban_workspace_members', (collection) => {
+      collection.index({ board_id: 1, user_id: 1 }, { unique: true, name: 'kanban_workspace_members_board_user_unique' });
+      collection.index({ user_id: 1, status: 1, active: 1, updatedAt: -1 }, { name: 'kanban_workspace_members_user_status' });
+      collection.index({ board_id: 1, status: 1, role: 1, active: 1 }, { name: 'kanban_workspace_members_board_role' });
+      collection.index({ invited_at: -1, status: 1 }, { name: 'kanban_workspace_members_invited' });
+    }, { failFast: true });
+
+    await Schema.table('kanban_tasks', (collection) => {
+      collection.index({ board_id: 1, column_id: 1, active: 1, position: 1 }, { name: 'kanban_tasks_board_column_position' });
+      collection.index({ board_id: 1, status: 1, priority: 1, due_date: 1 }, { name: 'kanban_tasks_board_status_priority_due' });
+      collection.index({ owner_id: 1, active: 1, status: 1, updatedAt: -1 }, { name: 'kanban_tasks_owner_status' });
+      collection.index({ assignee_ids: 1, active: 1, status: 1, due_date: 1 }, { name: 'kanban_tasks_assignees_due' });
+      collection.index({ participant_ids: 1, active: 1, updatedAt: -1 }, { name: 'kanban_tasks_participants_updated' });
+      collection.index({ watcher_ids: 1, active: 1, updatedAt: -1 }, { name: 'kanban_tasks_watchers_updated' });
+      collection.index({ visibility: 1, active: 1, published_at: -1 }, { name: 'kanban_tasks_visibility_published' });
+      collection.index({ due_date: 1, active: 1, status: 1 }, { name: 'kanban_tasks_due_status' });
+      collection.index({ client_request_id: 1 }, { unique: true, sparse: true, name: 'kanban_tasks_client_request_unique' });
+      collection.index({ public_slug: 1 }, { unique: true, sparse: true, name: 'kanban_tasks_public_slug_unique' });
+      collection.index({ board_id: 1, version: 1, updatedAt: -1 }, { name: 'kanban_tasks_version_updated' });
+      collection.index({ legacy_board_id: 1 }, { sparse: true, name: 'kanban_tasks_legacy_board' });
+    }, { failFast: true });
+
+    await Schema.table('kanban_task_assignments', (collection) => {
+      collection.index({ task_id: 1, user_id: 1 }, { unique: true, name: 'kanban_task_assignments_task_user_unique' });
+      collection.index({ user_id: 1, status: 1, active: 1, updatedAt: -1 }, { name: 'kanban_task_assignments_user_status' });
+      collection.index({ board_id: 1, status: 1, role: 1, active: 1 }, { name: 'kanban_task_assignments_board_status' });
+      collection.index({ task_id: 1, status: 1, role: 1, active: 1 }, { name: 'kanban_task_assignments_task_status' });
+    }, { failFast: true });
+
+    await Schema.table('kanban_task_comments', (collection) => {
+      collection.index({ task_id: 1, active: 1, createdAt: -1 }, { name: 'kanban_comments_task_timeline' });
+      collection.index({ board_id: 1, createdAt: -1 }, { name: 'kanban_comments_board_timeline' });
+      collection.index({ mentioned_user_ids: 1, active: 1, createdAt: -1 }, { name: 'kanban_comments_mentions' });
+      collection.index({ created_by: 1, createdAt: -1 }, { name: 'kanban_comments_author' });
+    }, { failFast: true });
+
+    await Schema.table('kanban_task_attachments', (collection) => {
+      collection.index({ task_id: 1, active: 1, createdAt: -1 }, { name: 'kanban_attachments_task_timeline' });
+      collection.index({ board_id: 1, active: 1, createdAt: -1 }, { name: 'kanban_attachments_board_timeline' });
+      collection.index({ uploaded_by: 1, createdAt: -1 }, { name: 'kanban_attachments_uploader' });
+      collection.index({ sha256: 1, task_id: 1 }, { sparse: true, name: 'kanban_attachments_checksum' });
+    }, { failFast: true });
+
+    await Schema.table('kanban_task_activity_logs', (collection) => {
+      collection.index({ task_id: 1, createdAt: -1 }, { name: 'kanban_activity_task_timeline' });
+      collection.index({ board_id: 1, createdAt: -1 }, { name: 'kanban_activity_board_timeline' });
+      collection.index({ actor_id: 1, createdAt: -1 }, { name: 'kanban_activity_actor_timeline' });
+      collection.index({ action: 1, createdAt: -1 }, { name: 'kanban_activity_action_timeline' });
+      collection.index({ request_id: 1 }, { sparse: true, name: 'kanban_activity_request' });
+    }, { failFast: true });
+
+    await Schema.table('kanban_task_checklists', (collection) => {
+      collection.index({ task_id: 1, active: 1, position: 1 }, { name: 'kanban_checklists_task_position' });
+      collection.index({ assigned_to: 1, done: 1, due_date: 1 }, { sparse: true, name: 'kanban_checklists_assignee_due' });
+      collection.index({ board_id: 1, done: 1, due_date: 1 }, { name: 'kanban_checklists_board_due' });
+    }, { failFast: true });
+
+    await Schema.table('kanban_task_labels', (collection) => {
+      collection.index({ board_id: 1, name: 1 }, { unique: true, name: 'kanban_labels_board_name_unique' });
+      collection.index({ board_id: 1, active: 1, name: 1 }, { name: 'kanban_labels_board_active' });
+    }, { failFast: true });
+
+    await Schema.table('kanban_notifications', (collection) => {
+      collection.index({ user_id: 1, read_at: 1, createdAt: -1 }, { name: 'kanban_notifications_user_unread' });
+      collection.index({ board_id: 1, user_id: 1, createdAt: -1 }, { name: 'kanban_notifications_board_user' });
+      collection.index({ task_id: 1, user_id: 1, createdAt: -1 }, { name: 'kanban_notifications_task_user' });
+      collection.index({ dedupe_key: 1 }, { unique: true, sparse: true, name: 'kanban_notifications_dedupe_unique' });
+      collection.index({ expires_at: 1 }, { expireAfterSeconds: 0, sparse: true, name: 'kanban_notifications_expiry' });
+    }, { failFast: true });
+  }
+
+  async down() {
+    // Non-destructive by design: application data is retained. Rollbacks can
+    // remove these indexes explicitly after confirming no deployment uses v3.
+  }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260730000000_create_payment_studio_collections.js
+================================================
+
+'use strict';
+
+const COLLECTIONS = Object.freeze([
+  'payment_receipts',
+  'payment_receipt_deliveries',
+  'payment_operation_approvals',
+]);
+
+export default class CreatePaymentStudioCollections {
+  constructor(Schema = null) {
+    this.Schema = Schema;
+  }
+
+  async up(context = {}) {
+    const Schema = resolveSchema(context, this);
+    for (const name of COLLECTIONS) await ensureCollection(Schema, name);
+
+    await Schema.table('payment_receipts', (collection) => {
+      collection.index({ tenantId: 1, id: 1 }, { unique: true, name: 'payment_receipts_identity' });
+      collection.index({ tenantId: 1, number: 1 }, { unique: true, name: 'payment_receipts_number' });
+      collection.index({ tenantId: 1, transactionId: 1 }, { unique: true, sparse: true, name: 'payment_receipts_transaction' });
+      collection.index({ operationId: 1 }, { sparse: true, name: 'payment_receipts_operation' });
+      collection.index({ provider: 1, providerReference: 1 }, { sparse: true, name: 'payment_receipts_provider_reference' });
+      collection.index({ tenantId: 1, status: 1, createdAt: -1 }, { name: 'payment_receipts_status_timeline' });
+      collection.index({ 'integrity.digest': 1 }, { unique: true, name: 'payment_receipts_integrity' });
+      collection.index({ createdAt: -1 }, { name: 'payment_receipts_created' });
+    }, { failFast: true });
+
+    await Schema.table('payment_receipt_deliveries', (collection) => {
+      collection.index({ id: 1 }, { unique: true, name: 'payment_receipt_deliveries_identity' });
+      collection.index({ receiptId: 1, createdAt: -1 }, { name: 'payment_receipt_deliveries_receipt' });
+      collection.index({ receiptId: 1, recipientHash: 1, channel: 1 }, { unique: true, name: 'payment_receipt_deliveries_deduplication' });
+      collection.index({ status: 1, nextAttemptAt: 1 }, { name: 'payment_receipt_deliveries_pending' });
+      collection.index({ tenantId: 1, createdAt: -1 }, { name: 'payment_receipt_deliveries_tenant_timeline' });
+    }, { failFast: true });
+
+    await Schema.table('payment_operation_approvals', (collection) => {
+      collection.index({ id: 1 }, { unique: true, name: 'payment_operation_approvals_identity' });
+      collection.index({ digest: 1 }, { name: 'payment_operation_approvals_digest' });
+      collection.index({ status: 1, expiresAt: 1 }, { name: 'payment_operation_approvals_status_expiry' });
+      collection.index({ expiresAt: 1 }, { expireAfterSeconds: 0, name: 'payment_operation_approvals_ttl' });
+      collection.index({ requestedBy: 1, requestedAt: -1 }, { sparse: true, name: 'payment_operation_approvals_requester' });
+      collection.index({ approvedBy: 1, approvedAt: -1 }, { sparse: true, name: 'payment_operation_approvals_approver' });
+    }, { failFast: true });
+  }
+
+  async down(context = {}) {
+    const Schema = resolveSchema(context, this);
+    for (const name of [...COLLECTIONS].reverse()) {
+      if (typeof Schema.dropIfExists === 'function') await Schema.dropIfExists(name);
+      else await Schema.drop(name);
+    }
+  }
+}
+
+function resolveSchema(context = {}, instance = null) {
+  const app = context?.app || context?.application || globalThis.app || null;
+  const schema = instance?.Schema
+    || context?.Schema
+    || context?.schema
+    || safeResolve(app, 'schema')
+    || safeResolve(app, 'database.schema')
+    || globalThis.Schema
+    || null;
+
+  if (!schema || typeof schema.table !== 'function') {
+    throw new TypeError('RawNode Schema service is required for the Payment Studio migration.');
+  }
+  return schema;
+}
+
+async function ensureCollection(Schema, name) {
+  if (typeof Schema.ensureCollection === 'function') return await Schema.ensureCollection(name);
+  try { return await Schema.create(name, () => {}); }
+  catch (error) {
+    if (/already exists|namespace exists|duplicate/i.test(error?.message || '')) return null;
+    throw error;
+  }
+}
+
+function safeResolve(app, key) {
+  try { return app?.resolve?.(key) ?? app?.container?.resolve?.(key) ?? null; }
+  catch { return null; }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260716000000_create_payment_enterprise_collections.js
+================================================
+
+'use strict';
+
+const COLLECTIONS = Object.freeze([
+  'payment_transactions',
+  'payment_attempts',
+  'payment_ledger',
+  'payment_webhook_inbox',
+  'payment_outbox',
+  'payment_idempotency',
+  'payment_reconciliation',
+]);
+
+/**
+ * RawNode Payment enterprise persistence indexes.
+ *
+ * The migration accepts an injected Schema implementation, but also resolves
+ * the framework Schema facade lazily when copied into a RawNode application.
+ * No framework import is performed at module evaluation time, which keeps the
+ * standalone payment package installable and testable on its own.
+ */
+export default class CreatePaymentEnterpriseCollections {
+  constructor(schema = null) {
+    this.schema = schema;
+  }
+
+  async up() {
+    const Schema = await resolveSchema(this.schema);
+    for (const name of COLLECTIONS) await ensureCollection(Schema, name);
+
+    await Schema.table('payment_transactions', (collection) => {
+      collection.index(
+        { tenant_id: 1, id: 1 },
+        { unique: true, name: 'payment_transactions_identity' },
+      );
+      collection.index(
+        { tenant_id: 1, provider: 1, provider_id: 1 },
+        { name: 'payment_transactions_provider_lookup', sparse: true },
+      );
+      collection.index(
+        { tenant_id: 1, status: 1, created_at: -1 },
+        { name: 'payment_transactions_status_timeline' },
+      );
+      collection.index(
+        { tenant_id: 1, currency: 1, created_at: -1 },
+        { name: 'payment_transactions_currency_timeline' },
+      );
+      collection.index({ request_id: 1 }, { name: 'payment_transactions_request', sparse: true });
+      collection.index({ operation_id: 1 }, { name: 'payment_transactions_operation', unique: true });
+      collection.index({ idempotency_key_hash: 1 }, { name: 'payment_transactions_idempotency', sparse: true });
+    }, { failFast: true });
+
+    await Schema.table('payment_attempts', (collection) => {
+      collection.index(
+        { tenant_id: 1, id: 1 },
+        { unique: true, name: 'payment_attempts_identity' },
+      );
+      collection.index(
+        { operation_id: 1, attempt: 1 },
+        { unique: true, name: 'payment_attempts_operation_attempt' },
+      );
+      collection.index(
+        { transaction_id: 1, created_at: 1 },
+        { name: 'payment_attempts_transaction' },
+      );
+      collection.index(
+        { provider: 1, status: 1, created_at: -1 },
+        { name: 'payment_attempts_provider_status' },
+      );
+      collection.index(
+        { idempotency_key_hash: 1 },
+        { name: 'payment_attempts_idempotency', sparse: true },
+      );
+      collection.index(
+        { provider_request_id: 1 },
+        { name: 'payment_attempts_provider_request', sparse: true },
+      );
+    }, { failFast: true });
+
+    await Schema.table('payment_ledger', (collection) => {
+      collection.index(
+        { tenant_id: 1, sequence: 1 },
+        { unique: true, name: 'payment_ledger_sequence' },
+      );
+      collection.index(
+        { operation_id: 1, sequence: 1 },
+        { name: 'payment_ledger_operation' },
+      );
+      collection.index(
+        { payment_id: 1, sequence: 1 },
+        { name: 'payment_ledger_payment' },
+      );
+      collection.index({ hash: 1 }, { unique: true, name: 'payment_ledger_hash' });
+      collection.index({ created_at: 1 }, { name: 'payment_ledger_timeline' });
+    }, { failFast: true });
+
+    await Schema.table('payment_webhook_inbox', (collection) => {
+      collection.index({ key: 1 }, { unique: true, name: 'payment_webhook_unique_event' });
+      collection.index(
+        { provider: 1, status: 1, received_at: 1 },
+        { name: 'payment_webhook_processing' },
+      );
+      collection.index(
+        { tenant_id: 1, event_type: 1, received_at: -1 },
+        { name: 'payment_webhook_tenant_type' },
+      );
+      collection.index(
+        { status: 1, next_attempt_at: 1 },
+        { name: 'payment_webhook_retry' },
+      );
+      collection.index(
+        { status: 1, processing_lease_expires_at: 1 },
+        { name: 'payment_webhook_processing_lease' },
+      );
+    }, { failFast: true });
+
+    await Schema.table('payment_outbox', (collection) => {
+      collection.index({ id: 1 }, { unique: true, name: 'payment_outbox_identity' });
+      collection.index(
+        { status: 1, next_attempt_at: 1, created_at: 1 },
+        { name: 'payment_outbox_pending' },
+      );
+      collection.index(
+        { status: 1, dispatch_lease_expires_at: 1 },
+        { name: 'payment_outbox_dispatch_lease' },
+      );
+      collection.index(
+        { tenant_id: 1, event: 1, created_at: -1 },
+        { name: 'payment_outbox_tenant_event' },
+      );
+      collection.index(
+        { operation_id: 1, event: 1 },
+        { name: 'payment_outbox_operation_event' },
+      );
+    }, { failFast: true });
+
+    await Schema.table('payment_idempotency', (collection) => {
+      collection.index({ key: 1 }, { unique: true, name: 'payment_idempotency_key' });
+      collection.index(
+        { expires_at: 1 },
+        { expireAfterSeconds: 0, name: 'payment_idempotency_ttl' },
+      );
+      collection.index(
+        { status: 1, updated_at: 1 },
+        { name: 'payment_idempotency_status' },
+      );
+      collection.index(
+        { owner: 1, updated_at: 1 },
+        { name: 'payment_idempotency_owner', sparse: true },
+      );
+    }, { failFast: true });
+
+    await Schema.table('payment_reconciliation', (collection) => {
+      collection.index(
+        { tenant_id: 1, provider: 1, provider_id: 1 },
+        { unique: true, name: 'payment_reconciliation_provider_item' },
+      );
+      collection.index(
+        { status: 1, next_attempt_at: 1 },
+        { name: 'payment_reconciliation_pending' },
+      );
+      collection.index({ created_at: -1 }, { name: 'payment_reconciliation_timeline' });
+    }, { failFast: true });
+  }
+
+  async down() {
+    const Schema = await resolveSchema(this.schema);
+    for (const name of [...COLLECTIONS].reverse()) {
+      if (typeof Schema.dropIfExists === 'function') await Schema.dropIfExists(name);
+      else await Schema.drop(name);
+    }
+  }
+}
+
+async function ensureCollection(Schema, name) {
+  if (typeof Schema.ensureCollection === 'function') return Schema.ensureCollection(name);
+  try { return await Schema.create(name, () => {}); }
+  catch (error) {
+    if (/already exists|namespace exists|duplicate/i.test(error?.message || '')) return null;
+    throw error;
+  }
+}
+
+async function resolveSchema(explicit) {
+  if (explicit?.table && (explicit.ensureCollection || explicit.create)) return explicit;
+
+  const globalSchema = globalThis.Schema
+    || globalThis.app?.resolve?.('schema')
+    || globalThis.app?.resolve?.('database.schema')
+    || globalThis.app?.container?.resolve?.('schema');
+  if (globalSchema?.table && (globalSchema.ensureCollection || globalSchema.create)) return globalSchema;
+
+  const candidates = ['rawnode', '#database', '#database/schema'];
+  for (const specifier of candidates) {
+    try {
+      const module = await import(specifier);
+      const Schema = module.Schema || module.default?.Schema || module.default;
+      if (Schema?.table && (Schema.ensureCollection || Schema.create)) return Schema;
+    } catch {}
+  }
+
+  throw new Error(
+    'RawNode Payment migration requires a Schema facade. Inject it in the migration constructor or run the migration inside a bootstrapped RawNode application.',
+  );
+}
+
+================================================
+FILE PATH: ./migrations/20260727000100_create_session_registry_collection.js
+================================================
+
+'use strict';
+
+import { resolveSchema } from './_resolve-schema.js';
+
+export default class CreateSessionRegistryCollection {
+  constructor(Schema = null) {
+    this.Schema = Schema;
+  }
+
+  async up(context = {}) {
+    const Schema = resolveSchema(context, this);
+    await Schema.ensureCollection('session_registry');
+    await Schema.table('session_registry', (collection) => {
+      collection.index({ expires_at: 1 }, { expireAfterSeconds: 0, sparse: true, name: 'session_registry_expiry' });
+      collection.index({ user_id: 1, last_activity_at: -1 }, { name: 'session_registry_user_activity', sparse: true });
+      collection.index({ tenant_id: 1, last_activity_at: -1 }, { name: 'session_registry_tenant_activity', sparse: true });
+      collection.index({ last_activity_at: -1 }, { name: 'session_registry_activity' });
+    }, { failFast: true });
+  }
+
+  async down(context = {}) {
+    const Schema = resolveSchema(context, this);
+    await Schema.drop('session_registry');
+  }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260728000000_create_live_chat_messages_collection.js
+================================================
+
+'use strict';
+
+import { Schema } from '#rawmongo';
+
+const collectionName = process.env.LIVE_CHAT_COLLECTION || 'live_chat_messages';
+
+export default class CreateLiveChatMessagesCollection {
+  async up() {
+    await Schema.create(collectionName, (collection) => {
+      collection.index({ id: 1 }, {
+        unique: true,
+        name: 'live_chat_messages_id_unique',
+      });
+
+      collection.index({ room: 1, created_at: -1 }, {
+        name: 'live_chat_messages_room_timeline',
+      });
+
+      collection.index({ room: 1, sender_client_id: 1, created_at: -1 }, {
+        name: 'live_chat_messages_sender_timeline',
+      });
+
+      collection.index({ expires_at: 1 }, {
+        expireAfterSeconds: 0,
+        sparse: true,
+        name: 'live_chat_messages_expiry',
+      });
+    });
+  }
+
+  async down() {
+    await Schema.drop(collectionName);
+  }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260719000300_upgrade_invoice_edit.js
+================================================
+
+// database/migrations/20260719000300_upgrade_invoice_edit.js
+
+import { Schema } from '#rawmongo';
+
+async function ensure(name) {
+  if (typeof Schema.ensureCollection === 'function') return Schema.ensureCollection(name);
+  try {
+    return await Schema.create(name, () => {});
+  } catch (error) {
+    if (/already exists|NamespaceExists/i.test(String(error?.message || error))) return false;
+    throw error;
+  }
+}
+
+export default class UpgradeInvoiceEdit {
+  async up() {
+    await ensure('invoices');
+    await ensure('invoice_activity_logs');
+
+    await Schema.table('invoices', (collection) => {
+      collection.index(
+        { archived_at: 1, last_edited_at: -1 },
+        { name: 'invoices_last_edited_timeline', sparse: true },
+      );
+      collection.index(
+        { source: 1, status: 1, version: 1 },
+        { name: 'invoices_source_status_version' },
+      );
+      collection.index(
+        { client_email: 1, issue_date: -1 },
+        { name: 'invoices_client_email_timeline', sparse: true },
+      );
+      collection.index(
+        { last_edited_by: 1, last_edited_at: -1 },
+        { name: 'invoices_editor_timeline', sparse: true },
+      );
+    }, { failFast: true });
+  }
+
+  async down() {
+    // No collection is dropped. This migration adds optional fields and indexes
+    // to existing financial records and is intentionally non-destructive.
+  }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260719000400_upgrade_invoice_add.js
+================================================
+
+// database/migrations/20260719000400_upgrade_invoice_add.js
+
+import { Schema } from '#rawmongo';
+
+async function ensure(name) {
+  if (typeof Schema.ensureCollection === 'function') return Schema.ensureCollection(name);
+  try {
+    return await Schema.create(name, () => {});
+  } catch (error) {
+    if (/already exists|NamespaceExists/i.test(String(error?.message || error))) return false;
+    throw error;
+  }
+}
+
+export default class UpgradeInvoiceAdd {
+  async up() {
+    await ensure('invoices');
+    await ensure('invoice_sequences');
+    await ensure('invoice_activity_logs');
+
+    await Schema.table('invoice_sequences', (collection) => {
+      collection.index(
+        { key: 1 },
+        { unique: true, name: 'invoice_sequences_key_unique' },
+      );
+      collection.index(
+        { prefix: 1, year: 1 },
+        { name: 'invoice_sequences_prefix_year' },
+      );
+      collection.index(
+        { updatedAt: -1 },
+        { name: 'invoice_sequences_updated' },
+      );
+    }, { failFast: true });
+
+    await Schema.table('invoices', (collection) => {
+      collection.index(
+        { client_request_id: 1 },
+        {
+          unique: true,
+          partialFilterExpression: { client_request_id: { $type: 'string' } },
+          name: 'invoices_client_request_id_unique',
+        },
+      );
+      collection.index(
+        { source: 1, creation_action: 1, createdAt: -1 },
+        { name: 'invoices_creation_timeline' },
+      );
+      collection.index(
+        { created_by: 1, createdAt: -1 },
+        { name: 'invoices_creator_timeline' },
+      );
+      collection.index(
+        { sequence_key: 1, issue_date: -1 },
+        { name: 'invoices_sequence_timeline', sparse: true },
+      );
+    }, { failFast: true });
+  }
+
+  async down() {
+    // Intentionally non-destructive. Invoice numbers and idempotency fields are
+    // financial/audit data and must not be removed during rollback.
+  }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260626000000_create_sessions_collection.js
+================================================
+
+'use strict';
+
+import { resolveSchema } from './_resolve-schema.js';
+
+/** Fresh-install schema for RawNode Session v3 records. */
+export default class CreateSessionsCollection {
+  constructor(Schema = null) {
+    this.Schema = Schema;
+  }
+
+  async up(context = {}) {
+    const Schema = resolveSchema(context, this);
+    await Schema.create('sessions', (collection) => {
+      collection.index({ expires_at: 1 }, { expireAfterSeconds: 0, sparse: true, name: 'sessions_idle_expiry' });
+      collection.index({ absolute_expires_at: 1 }, { expireAfterSeconds: 0, sparse: true, name: 'sessions_absolute_expiry' });
+      collection.index({ user_id: 1, updated_at: -1 }, { name: 'sessions_user_activity', sparse: true });
+      collection.index({ tenant_id: 1, updated_at: -1 }, { name: 'sessions_tenant_activity', sparse: true });
+      collection.index({ updated_at: -1 }, { name: 'sessions_updated' });
+      collection.index({ version: 1 }, { name: 'sessions_version' });
+      collection.index({ format_version: 1 }, { name: 'sessions_format_version' });
+    });
+  }
+
+  async down(context = {}) {
+    const Schema = resolveSchema(context, this);
+    await Schema.drop('sessions');
+  }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260718000300_create_mail_center.js
+================================================
+
+// database/migrations/20260718000300_create_mail_center.js
+
+import { Schema } from '#rawmongo';
+
+const COLLECTIONS = [
+  'mail_threads',
+  'mail_messages',
+  'mail_mailbox_items',
+  'mail_attachments',
+  'mail_labels',
+  'mail_aliases',
+  'mail_delivery_events',
+  'mail_activity_logs',
+];
+
+async function ensure(name) {
+  if (typeof Schema.ensureCollection === 'function') return Schema.ensureCollection(name);
+  try { return await Schema.create(name, () => {}); }
+  catch (error) {
+    if (/already exists|NamespaceExists/i.test(String(error?.message || error))) return false;
+    throw error;
+  }
+}
+
+export default class CreateMailCenter {
+  async up() {
+    for (const name of COLLECTIONS) await ensure(name);
+
+    await Schema.table('mail_threads', (collection) => {
+      collection.index({ participant_user_ids: 1, last_message_at: -1 }, { name: 'mail_threads_participants_last' });
+      collection.index({ participant_addresses: 1, last_message_at: -1 }, { name: 'mail_threads_addresses_last' });
+      collection.index({ normalized_subject: 1, last_message_at: -1 }, { name: 'mail_threads_subject_last' });
+      collection.index({ created_by: 1, last_message_at: -1 }, { name: 'mail_threads_creator_last' });
+      collection.index({ active: 1, last_message_at: -1 }, { name: 'mail_threads_active_last' });
+    }, { failFast: true });
+
+    await Schema.table('mail_messages', (collection) => {
+      collection.index({ thread_id: 1, createdAt: 1 }, { name: 'mail_messages_thread_timeline' });
+      collection.index({ created_by: 1, status: 1, updatedAt: -1 }, { name: 'mail_messages_creator_status' });
+      collection.index({ status: 1, scheduled_at: 1 }, { name: 'mail_messages_schedule_due' });
+      collection.index({ provider_message_id: 1 }, { sparse: true, name: 'mail_messages_provider_id' });
+      collection.index({ message_id_header: 1 }, { unique: true, sparse: true, name: 'mail_messages_message_id_unique' });
+      collection.index({ idempotency_key: 1 }, { unique: true, sparse: true, name: 'mail_messages_idempotency_unique' });
+      collection.index({ subject: 1, updatedAt: -1 }, { name: 'mail_messages_subject_updated' });
+      collection.index({ 'from.address': 1, received_at: -1 }, { name: 'mail_messages_from_received' });
+      collection.index({ 'to.address': 1, sent_at: -1 }, { name: 'mail_messages_to_sent' });
+      collection.index({ deletedAt: 1 }, { sparse: true, name: 'mail_messages_deleted' });
+    }, { failFast: true });
+
+    await Schema.table('mail_mailbox_items', (collection) => {
+      collection.index({ user_id: 1, message_id: 1 }, { unique: true, name: 'mailbox_user_message_unique' });
+      collection.index({ user_id: 1, folder: 1, updatedAt: -1 }, { name: 'mailbox_user_folder_updated' });
+      collection.index({ user_id: 1, folder: 1, unread: 1, updatedAt: -1 }, { name: 'mailbox_user_folder_unread' });
+      collection.index({ user_id: 1, starred: 1, updatedAt: -1 }, { name: 'mailbox_user_starred' });
+      collection.index({ user_id: 1, labels: 1, updatedAt: -1 }, { name: 'mailbox_user_labels' });
+      collection.index({ user_id: 1, thread_id: 1, updatedAt: -1 }, { name: 'mailbox_user_thread' });
+      collection.index({ user_id: 1, snoozed_until: 1 }, { sparse: true, name: 'mailbox_user_snoozed' });
+      collection.index({ trashed_at: 1 }, { sparse: true, name: 'mailbox_trash_retention' });
+      collection.index({ deletedAt: 1 }, { sparse: true, name: 'mailbox_deleted' });
+    }, { failFast: true });
+
+    await Schema.table('mail_attachments', (collection) => {
+      collection.index({ message_id: 1, createdAt: 1 }, { name: 'mail_attachments_message' });
+      collection.index({ draft_token: 1, uploaded_by: 1, createdAt: 1 }, { name: 'mail_attachments_draft_user' });
+      collection.index({ sha256: 1, message_id: 1 }, { sparse: true, name: 'mail_attachments_checksum' });
+      collection.index({ uploaded_by: 1, createdAt: -1 }, { name: 'mail_attachments_uploader' });
+      collection.index({ deletedAt: 1 }, { sparse: true, name: 'mail_attachments_deleted' });
+    }, { failFast: true });
+
+    await Schema.table('mail_labels', (collection) => {
+      collection.index({ user_id: 1, slug: 1 }, { unique: true, name: 'mail_labels_user_slug_unique' });
+      collection.index({ user_id: 1, active: 1, order: 1, name: 1 }, { name: 'mail_labels_user_active_order' });
+    }, { failFast: true });
+
+    await Schema.table('mail_aliases', (collection) => {
+      collection.index({ address: 1 }, { unique: true, name: 'mail_alias_address_unique' });
+      collection.index({ user_id: 1, active: 1, primary: -1 }, { name: 'mail_alias_user_active' });
+    }, { failFast: true });
+
+    await Schema.table('mail_delivery_events', (collection) => {
+      collection.index({ event_key: 1 }, { unique: true, sparse: true, name: 'mail_delivery_event_key_unique' });
+      collection.index({ message_id: 1, occurred_at: -1 }, { name: 'mail_delivery_message_timeline' });
+      collection.index({ provider_message_id: 1, occurred_at: -1 }, { name: 'mail_delivery_provider_message' });
+      collection.index({ recipient: 1, occurred_at: -1 }, { name: 'mail_delivery_recipient_timeline' });
+      collection.index({ event_type: 1, occurred_at: -1 }, { name: 'mail_delivery_type_timeline' });
+    }, { failFast: true });
+
+    await Schema.table('mail_activity_logs', (collection) => {
+      collection.index({ message_id: 1, createdAt: -1 }, { name: 'mail_activity_message_timeline' });
+      collection.index({ thread_id: 1, createdAt: -1 }, { name: 'mail_activity_thread_timeline' });
+      collection.index({ actor_id: 1, createdAt: -1 }, { name: 'mail_activity_actor_timeline' });
+      collection.index({ action: 1, createdAt: -1 }, { name: 'mail_activity_action_timeline' });
+      collection.index({ request_id: 1 }, { sparse: true, name: 'mail_activity_request' });
+    }, { failFast: true });
+  }
+
+  async down() {
+    for (const name of [...COLLECTIONS].reverse()) {
+      if (typeof Schema.dropIfExists === 'function') await Schema.dropIfExists(name);
+      else await Schema.drop(name).catch(() => {});
+    }
+  }
+}
+
+
+================================================
+FILE PATH: ./migrations/20260727010100_create_chat_messages_collection.js
+================================================
+
+'use strict';
+
+import { Schema } from '#rawmongo';
+
+export default class CreateChatMessagesCollection {
+  async up() {
+    await Schema.ensureCollection('chat_messages');
+    await Schema.table('chat_messages', (collection) => {
+      collection.index(
+        { id: 1 },
+        { unique: true, name: 'chat_messages_public_id_unique' },
+      );
+      collection.index(
+        { room_slug: 1, created_at: -1, _id: -1 },
+        { name: 'chat_messages_room_cursor' },
+      );
+      collection.index(
+        { room_slug: 1, deleted_at: 1, created_at: -1, _id: -1 },
+        { name: 'chat_messages_room_visible_cursor' },
+      );
+      collection.index(
+        { sender_id: 1, created_at: -1 },
+        { name: 'chat_messages_sender_timeline' },
+      );
+      collection.index(
+        { room_slug: 1, sender_id: 1, idempotency_key: 1 },
+        {
+          unique: true,
+          name: 'chat_messages_idempotency_unique',
+          partialFilterExpression: {
+            idempotency_key: { $type: 'string' },
+          },
+        },
+      );
+      collection.index(
+        { client_temp_id: 1, sender_id: 1 },
+        { name: 'chat_messages_client_temp_lookup', sparse: true },
+      );
+      collection.index(
+        { updated_at: -1 },
+        { name: 'chat_messages_updated' },
+      );
+    }, { failFast: true });
+  }
+
+  async down() {
+    await Schema.drop('chat_messages');
+  }
+}
+
+
+================================================
+FILE PATH: ./schemas/users.js
+================================================
+
+'use strict';
+
+/**
+ * RawMongo desired-state schema for the Users collection.
+ *
+ * This file is trusted application code. It is used by mongo:schema:validate,
+ * mongo:schema:plan, and mongo:schema:sync. Historical migrations must remain
+ * self-contained and should not import this mutable desired-state file.
+ */
+export const id = "users";
+export const name = "Users";
+export const collection = "Users";
+export const connection = null;
+export const database = null;
+
+export function define(blueprint) {
+  blueprint.index({
+    created_at: -1
+  }, {
+    name: "Users_created_at"
+  });
+  blueprint.index({
+    updated_at: -1
+  }, {
+    name: "Users_updated_at"
+  });
+  return blueprint;
+}
+
+export default Object.freeze({
+  id,
+  name,
+  collection,
+  connection,
+  database,
+  define,
+});
+
+
+================================================
+FILE PATH: ./seeders/ProductSeeder.js
+================================================
+
+// database/seeders/ProductSeeder.js
+
+import { dotenv } from '#dotenv';
+
+dotenv.cascadeConfigSync();
+import { createFaker } from '#faker';
+import { Product } from '#models/Product.js';
+import { Category } from '#models/Category.js';
+import { ecommerceProductPayload } from '../factories/EcommerceProductFactory.js';
+
+const DEFAULT_CATEGORIES = Object.freeze([
+  ['Electronics', 'Phones, laptops, tablets, headphones, and smart devices.'],
+  ['Smart Home', 'Connected devices and home automation products.'],
+  ['Fashion', 'Clothing, accessories, and everyday style essentials.'],
+  ['Shoes', 'Running shoes, sneakers, sandals, and formal footwear.'],
+  ['Watches', 'Smart watches, luxury watches, and accessories.'],
+  ['Home Decor', 'Wall clocks, lamps, bedding, kitchen, and living-room goods.'],
+  ['Beauty', 'Skincare, grooming, fragrance, and wellness products.'],
+  ['Sports', 'Fitness gear, activewear, and outdoor equipment.'],
+  ['Grocery', 'Pantry, beverages, snacks, and household staples.'],
+  ['Books', 'Books, journals, learning materials, and stationery.'],
+]);
+
+const TRUE = new Set(['1', 'true', 'yes', 'on']);
+
+function env(name, fallback = undefined) {
+  const value = process.env[name];
+  if (value === undefined || value === null || value === '') return fallback;
+  return String(value).trim();
+}
+
+function int(value, fallback, min = 0, max = Number.MAX_SAFE_INTEGER) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.trunc(n)));
+}
+
+function bool(value, fallback = false) {
+  if (value === true || value === false) return value;
+  if (value === undefined || value === null || value === '') return fallback;
+  return TRUE.has(String(value).trim().toLowerCase());
+}
+
+function sleepImmediate() {
+  return new Promise((resolve) => setImmediate(resolve));
+}
+
+function categoryDocToSeedCategory(category) {
+  return {
+    id: category.get?.('_id') ?? category._id ?? category.id,
+    _id: category.get?.('_id') ?? category._id ?? category.id,
+    name: category.get?.('name') ?? category.name,
+    slug: category.get?.('slug') ?? category.slug,
+  };
+}
+
+async function ensureCategory(name, description = '') {
+  const slug = Category.slugify(name);
+  let category = await Category.bySlug(slug);
+
+  if (category) return { category, created: false };
+
+  category = await Category.create({
+    name,
+    slug,
+    description,
+    active: true,
+  });
+
+  return { category, created: true };
+}
+
+export async function seedProducts(options = {}) {
+  const count = int(options.count ?? env('PRODUCT_SEED_COUNT'), 50, 1, 100_000);
+  const chunkSize = int(options.chunkSize ?? env('PRODUCT_SEED_CHUNK'), 25, 1, 5_000);
+  const seed = String(options.seed ?? env('PRODUCT_SEED') ?? env('FAKER_SEED') ?? 'mama-africa-products');
+  const locale = String(options.locale ?? env('FAKER_LOCALE') ?? 'en');
+  const updateExisting = bool(options.updateExisting ?? env('PRODUCT_SEED_UPDATE'), false);
+  const dryRun = bool(options.dryRun ?? options.dry ?? env('PRODUCT_SEED_DRY_RUN'), false);
+  const imagePrefix = String(options.imagePrefix ?? env('PRODUCT_SEED_IMAGE_PREFIX') ?? '/assets/img/ecommerce-images');
+  const skuPrefix = String(options.skuPrefix ?? env('PRODUCT_SEED_SKU_PREFIX') ?? 'MAV');
+
+  const faker = createFaker({
+    seed,
+    locale,
+    mode: env('FAKER_MODE') || (seed ? 'deterministic' : 'secure'),
+  });
+
+  const stats = {
+    ok: true,
+    seed,
+    locale,
+    dryRun,
+    countRequested: count,
+    categoryCreated: 0,
+    categoryExisting: 0,
+    productCreated: 0,
+    productUpdated: 0,
+    productSkipped: 0,
+    chunks: 0,
+    startedAt: new Date().toISOString(),
+    elapsedMs: 0,
+  };
+
+  const started = Date.now();
+
+  try {
+    const categories = [];
+
+    for (const [name, description] of DEFAULT_CATEGORIES) {
+      const result = await ensureCategory(name, description);
+      if (result.created) stats.categoryCreated++;
+      else stats.categoryExisting++;
+      categories.push(categoryDocToSeedCategory(result.category));
+    }
+
+    for (let start = 0; start < count; start += chunkSize) {
+      const end = Math.min(count, start + chunkSize);
+      stats.chunks++;
+
+      for (let index = start; index < end; index++) {
+        const payload = ecommerceProductPayload(faker, index, {
+          categories,
+          imagePrefix,
+          skuPrefix,
+          seed,
+        });
+
+        const existing = await Product.bySku(payload.sku);
+
+        if (dryRun) {
+          if (existing) stats.productSkipped++;
+          else stats.productCreated++;
+          continue;
+        }
+
+        if (existing) {
+          if (!updateExisting) {
+            stats.productSkipped++;
+            continue;
+          }
+
+          existing.fill(payload);
+          await existing.save();
+          stats.productUpdated++;
+          continue;
+        }
+
+        await Product.create(payload);
+        stats.productCreated++;
+      }
+
+      if (end < count) await sleepImmediate();
+    }
+
+    stats.elapsedMs = Date.now() - started;
+    return stats;
+  } finally {
+    faker.close?.();
+  }
+}
+
+export default seedProducts;
+
+================================================
+FILE PATH: ./factories/EcommerceProductFactory.js
+================================================
+
+// database/factories/EcommerceProductFactory.js
+
+import { dotenv } from '#dotenv';
+
+dotenv.cascadeConfigSync();
+
+const IMAGE_COUNT = 46;
+const DEFAULT_IMAGE_PREFIX = '/assets/img/ecommerce-images';
+const CURRENCIES = Object.freeze(['USD', 'EUR', 'GBP']);
+const STATUSES = Object.freeze(['active', 'active', 'active', 'active', 'draft', 'archived']);
+const TAG_POOL = Object.freeze([
+  'premium',
+  'new-arrival',
+  'bestseller',
+  'limited',
+  'gift',
+  'eco-friendly',
+  'family',
+  'travel',
+  'office',
+  'home',
+  'fitness',
+  'style',
+]);
+const VENDORS = Object.freeze([
+  'Mama Africa VIP',
+  'RawNode Market',
+  'Afro Luxe Co.',
+  'Kora Living',
+  'Savanna Select',
+  'Baobab Goods',
+]);
+
+function roundMoney(value) {
+  const n = Number(value);
+  return Math.round((Number.isFinite(n) ? n : 0) * 100) / 100;
+}
+
+function pick(faker, list) {
+  return faker.random.choice(list);
+}
+
+function randomTags(faker, category, count = 4) {
+  const base = [
+    category?.slug || category?.name,
+    ...Array.from({ length: count }, () => pick(faker, TAG_POOL)),
+  ];
+
+  return Array.from(new Set(base
+    .map((tag) => String(tag || '').trim().toLowerCase())
+    .filter(Boolean)));
+}
+
+function productImageUrl(index, prefix = DEFAULT_IMAGE_PREFIX) {
+  const n = (index % IMAGE_COUNT) + 1;
+  return `${String(prefix || DEFAULT_IMAGE_PREFIX).replace(/\/+$/, '')}/product-${n}.png`;
+}
+
+export function ecommerceProductPayload(faker, index, options = {}) {
+  const categories = Array.isArray(options.categories) ? options.categories : [];
+  const category = options.category || (categories.length ? pick(faker, categories) : null);
+  const fake = faker.commerce.product({ prefix: options.skuPrefix || 'MAV' });
+
+  const productNumber = Number(index || 0) + 1;
+  const name = options.name || `${fake.name} ${String(productNumber).padStart(3, '0')}`;
+  const sku = options.sku || `${String(options.skuPrefix || 'MAV').toUpperCase()}-${String(productNumber).padStart(5, '0')}-${faker.random.string(5, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789')}`;
+  const price = roundMoney(options.price ?? fake.price ?? faker.commerce.price({ min: 8, max: 1200 }));
+  const onSale = options.onSale ?? faker.random.boolean(0.42);
+  const compareAtPrice = onSale ? roundMoney(price * faker.random.float(1.08, 1.55, 2)) : null;
+  const status = options.status || pick(faker, STATUSES);
+  const stock = options.stock ?? (status === 'archived' ? 0 : faker.random.int(0, 250));
+  const imageUrl = options.imageUrl || productImageUrl(index, options.imagePrefix);
+
+  return {
+    name,
+    sku,
+    description: options.description || `<p>${fake.description || faker.lorem.paragraph(2)}</p>`,
+    price,
+    compareAtPrice,
+    currency: options.currency || pick(faker, CURRENCIES),
+    stock,
+    status,
+    featured: options.featured ?? faker.random.boolean(0.18),
+    category_id: category?.id || category?._id || category?.get?.('_id') || null,
+    tags: options.tags || randomTags(faker, category),
+    images: [{ url: imageUrl, alt: name }],
+    metadata: {
+      vendor: options.vendor || pick(faker, VENDORS),
+      collection: category?.name || 'General',
+      color: fake.color || null,
+      synthetic: true,
+      syntheticSource: 'rawnode:faker:ecommerce',
+      fakerSeed: options.seed || null,
+      productIndex: index,
+    },
+  };
+}
+
+export function defineEcommerceProductFactory(faker, options = {}) {
+  return faker.factory.define(
+    options.name || 'EcommerceProduct',
+    ({ faker: instance, index }) => ecommerceProductPayload(instance, index, options),
+    { override: true }
+  );
+}
+
+================================================
+FILE PATH: ./indexes/products.js
+================================================
+
+// database/indexes/products.js
+
+import { Product } from '../../app/Models/Product.js';
+
+export async function syncProductIndexes() {
+  await Product.createIndexes([
+    {
+      key: { slug: 1 },
+      name: 'products_slug_unique',
+      unique: true,
+    },
+
+    {
+      key: { sku: 1 },
+      name: 'products_sku_unique',
+      unique: true,
+    },
+
+    {
+      key: { status: 1, deletedAt: 1, createdAt: -1 },
+      name: 'products_listing_idx',
+    },
+
+    {
+      key: { category_id: 1, status: 1 },
+      name: 'products_category_status_idx',
+    },
+
+    {
+      key: { tags: 1 },
+      name: 'products_tags_idx',
+    },
+  ]);
+}
+
+================================================
+FILE PATH: ./indexes/logistics-dashboard.js
+================================================
+
+// database/indexes/logistics-dashboard.js
+
+import { Order } from '../../app/Models/Order.js';
+import { Product } from '../../app/Models/Product.js';
+
+export async function syncLogisticsDashboardIndexes() {
+  await Order.createIndexes([
+    { key: { createdAt: -1, status: 1 }, name: 'logistics_orders_created_status_idx' },
+    { key: { payment_status: 1, balance_due: 1, createdAt: -1 }, name: 'logistics_orders_payment_balance_idx' },
+    { key: { order_type: 1, createdAt: -1 }, name: 'logistics_orders_type_created_idx' },
+    { key: { 'line_items.product_id': 1, createdAt: -1 }, name: 'logistics_orders_items_product_idx' },
+  ]);
+
+  await Product.createIndexes([
+    { key: { status: 1, stock: 1, updatedAt: -1 }, name: 'logistics_products_status_stock_idx' },
+    { key: { category_id: 1, status: 1, stock: 1 }, name: 'logistics_products_category_stock_idx' },
+  ]);
+}
+
+================================================
+FILE PATH: ./indexes/crm-dashboard.js
+================================================
+
+// database/indexes/crm-dashboard.js
+
+import { Order } from '../../app/Models/Order.js';
+import { User } from '../../app/Models/User.js';
+import { Product } from '../../app/Models/Product.js';
+
+export async function syncCrmDashboardIndexes() {
+  await Order.createIndexes([
+    {
+      key: { createdAt: -1, status: 1 },
+      name: 'crm_orders_created_status_idx',
+    },
+    {
+      key: { customer_phone: 1, customer_name: 1, createdAt: -1 },
+      name: 'crm_orders_customer_lookup_idx',
+    },
+    {
+      key: { employee_id: 1, employee_name: 1, createdAt: -1 },
+      name: 'crm_orders_employee_lookup_idx',
+    },
+    {
+      key: { payment_status: 1, balance_due: 1, createdAt: -1 },
+      name: 'crm_orders_payment_balance_idx',
+    },
+    {
+      key: { payment_method: 1, createdAt: -1 },
+      name: 'crm_orders_payment_method_idx',
+    },
+  ]);
+
+  await User.createIndexes([
+    {
+      key: { role: 1, status: 1, createdAt: -1 },
+      name: 'crm_users_role_status_created_idx',
+    },
+    {
+      key: { phone: 1 },
+      name: 'crm_users_phone_idx',
+      sparse: true,
+    },
+  ]);
+
+  await Product.createIndexes([
+    {
+      key: { status: 1, stock: 1, updatedAt: -1 },
+      name: 'crm_products_stock_watch_idx',
+    },
+  ]);
+}
+
+================================================
+FILE PATH: ./indexes/kanban-enterprise.js
+================================================
+
+// database/indexes/kanban-enterprise.js
+'use strict';
+
+import { KanbanBoard } from '../../app/Models/KanbanBoard.js';
+import { KanbanBoardMember } from '../../app/Models/KanbanBoardMember.js';
+import { KanbanTask } from '../../app/Models/KanbanTask.js';
+import { KanbanTaskAssignment } from '../../app/Models/KanbanTaskAssignment.js';
+import { KanbanTaskComment } from '../../app/Models/KanbanTaskComment.js';
+import { KanbanTaskAttachment } from '../../app/Models/KanbanTaskAttachment.js';
+import { KanbanTaskActivityLog } from '../../app/Models/KanbanTaskActivityLog.js';
+import { KanbanTaskChecklistItem } from '../../app/Models/KanbanTaskChecklistItem.js';
+import { KanbanTaskLabel } from '../../app/Models/KanbanTaskLabel.js';
+import { KanbanNotification } from '../../app/Models/KanbanNotification.js';
+
+export async function syncKanbanEnterpriseIndexes() {
+  await KanbanBoard.createIndexes([
+    { key: { key: 1 }, name: 'kanban_boards_key_unique', unique: true, sparse: true },
+    { key: { owner_id: 1, active: 1, order: 1 }, name: 'kanban_boards_owner_active_order_idx' },
+    { key: { visibility: 1, active: 1, order: 1 }, name: 'kanban_boards_visibility_active_order_idx' },
+  ]);
+
+  await KanbanBoardMember.createIndexes([
+    { key: { board_id: 1, user_id: 1 }, name: 'kanban_board_members_board_user_unique', unique: true, sparse: true },
+    { key: { user_id: 1, active: 1 }, name: 'kanban_board_members_user_active_idx' },
+    { key: { board_id: 1, active: 1, role: 1 }, name: 'kanban_board_members_board_active_role_idx' },
+  ]);
+
+  await KanbanTask.createIndexes([
+    { key: { board_id: 1, active: 1, position: 1 }, name: 'kanban_tasks_board_active_position_idx' },
+    { key: { board_id: 1, status: 1, active: 1, position: 1 }, name: 'kanban_tasks_board_status_idx' },
+    { key: { assigned_to: 1, active: 1, due_date: 1 }, name: 'kanban_tasks_assignee_due_idx' },
+    { key: { priority: 1, active: 1, due_date: 1 }, name: 'kanban_tasks_priority_due_idx' },
+    { key: { created_by: 1, active: 1, createdAt: -1 }, name: 'kanban_tasks_creator_idx' },
+  ]);
+
+  await KanbanTaskAssignment.createIndexes([
+    { key: { task_id: 1, user_id: 1 }, name: 'kanban_task_assignments_task_user_unique', unique: true, sparse: true },
+    { key: { user_id: 1, active: 1, assigned_at: -1 }, name: 'kanban_task_assignments_user_active_idx' },
+    { key: { board_id: 1, active: 1 }, name: 'kanban_task_assignments_board_idx' },
+  ]);
+
+  await KanbanTaskComment.createIndexes([
+    { key: { task_id: 1, active: 1, createdAt: -1 }, name: 'kanban_task_comments_task_active_created_idx' },
+    { key: { mentioned_user_ids: 1, createdAt: -1 }, name: 'kanban_task_comments_mentions_idx' },
+  ]);
+
+  await KanbanTaskAttachment.createIndexes([
+    { key: { task_id: 1, active: 1, createdAt: -1 }, name: 'kanban_task_attachments_task_active_created_idx' },
+    { key: { board_id: 1, active: 1 }, name: 'kanban_task_attachments_board_idx' },
+    { key: { uploaded_by: 1, createdAt: -1 }, name: 'kanban_task_attachments_uploader_idx' },
+  ]);
+
+  await KanbanTaskActivityLog.createIndexes([
+    { key: { task_id: 1, createdAt: -1 }, name: 'kanban_activity_task_created_idx' },
+    { key: { board_id: 1, createdAt: -1 }, name: 'kanban_activity_board_created_idx' },
+    { key: { actor_id: 1, createdAt: -1 }, name: 'kanban_activity_actor_idx' },
+    { key: { action: 1, createdAt: -1 }, name: 'kanban_activity_action_idx' },
+  ]);
+
+  await KanbanTaskChecklistItem.createIndexes([
+    { key: { task_id: 1, active: 1, position: 1 }, name: 'kanban_checklist_task_position_idx' },
+    { key: { board_id: 1, active: 1 }, name: 'kanban_checklist_board_idx' },
+  ]);
+
+  await KanbanTaskLabel.createIndexes([
+    { key: { board_id: 1, name: 1 }, name: 'kanban_labels_board_name_unique', unique: true, sparse: true },
+    { key: { board_id: 1, active: 1, name: 1 }, name: 'kanban_labels_board_active_name_idx' },
+  ]);
+
+  await KanbanNotification.createIndexes([
+    { key: { user_id: 1, read_at: 1, createdAt: -1 }, name: 'kanban_notifications_user_read_idx' },
+    { key: { board_id: 1, createdAt: -1 }, name: 'kanban_notifications_board_idx' },
+    { key: { task_id: 1, createdAt: -1 }, name: 'kanban_notifications_task_idx' },
+  ]);
+}
+
+
+================================================
+FILE PATH: ./indexes/users.js
+================================================
+
+// database/indexes/users.js
+
+import { User } from '#models/User.js';
+
+export async function syncUserIndexes() {
+  await User.createIndexes([
+    { key: { email: 1 }, name: 'users_email_unique', unique: true },
+    { key: { username: 1 }, name: 'users_username_unique', unique: true },
+    { key: { email_verification_token_hash: 1 }, name: 'users_email_verification_token_hash_idx', sparse: true },
+    { key: { status: 1, createdAt: -1 }, name: 'users_status_created_idx' },
+  ]);
+}
+
+================================================
+FILE PATH: ./indexes/kanban.js
+================================================
+
+// database/indexes/kanban.js
+
+import { KanbanBoard } from '../../app/Models/KanbanBoard.js';
+import { KanbanTask } from '../../app/Models/KanbanTask.js';
+
+export async function syncKanbanIndexes() {
+  await KanbanBoard.createIndexes([
+    { key: { key: 1 }, name: 'kanban_boards_key_unique', unique: true, sparse: true },
+    { key: { active: 1, order: 1 }, name: 'kanban_boards_active_order_idx' },
+  ]);
+
+  await KanbanTask.createIndexes([
+    { key: { board_id: 1, active: 1, position: 1 }, name: 'kanban_tasks_board_active_position_idx' },
+    { key: { active: 1, due_date: 1 }, name: 'kanban_tasks_active_due_date_idx' },
+    { key: { label: 1, priority: 1 }, name: 'kanban_tasks_label_priority_idx' },
+  ]);
+}
+
+================================================
+FILE PATH: ./indexes/analytics-dashboard.js
+================================================
+
+// database/indexes/analytics-dashboard.js
+
+import { Order } from '../../app/Models/Order.js';
+import { Product } from '../../app/Models/Product.js';
+import { Category } from '../../app/Models/Category.js';
+import { User } from '../../app/Models/User.js';
+
+export async function syncAnalyticsDashboardIndexes() {
+  await Order.createIndexes([
+    { key: { createdAt: -1, status: 1 }, name: 'analytics_orders_created_status_idx' },
+    { key: { payment_method: 1, createdAt: -1 }, name: 'analytics_orders_payment_method_idx' },
+    { key: { payment_status: 1, balance_due: 1, createdAt: -1 }, name: 'analytics_orders_payment_balance_idx' },
+    { key: { employee_id: 1, employee_name: 1, createdAt: -1 }, name: 'analytics_orders_employee_idx' },
+    { key: { 'line_items.product_id': 1, createdAt: -1 }, name: 'analytics_orders_line_items_product_idx' },
+  ]);
+
+  await Product.createIndexes([
+    { key: { status: 1, stock: 1, updatedAt: -1 }, name: 'analytics_products_status_stock_idx' },
+    { key: { category_id: 1, status: 1, stock: 1 }, name: 'analytics_products_category_status_idx' },
+    { key: { sku: 1 }, name: 'analytics_products_sku_idx' },
+  ]);
+
+  await Category.createIndexes([
+    { key: { active: 1, sort_order: 1, name: 1 }, name: 'analytics_categories_active_sort_idx' },
+  ]);
+
+  await User.createIndexes([
+    { key: { status: 1, role: 1, createdAt: -1 }, name: 'analytics_users_status_role_idx' },
+  ]);
+}
+
+================================================
+FILE PATH: ./indexes/dashboard.js
+================================================
+
+// database/indexes/dashboard.js
+
+import { Order } from '../../app/Models/Order.js';
+import { Product } from '../../app/Models/Product.js';
+import { User } from '../../app/Models/User.js';
+
+export async function syncDashboardIndexes() {
+  await Order.createIndexes([
+    { key: { createdAt: -1, status: 1 }, name: 'orders_dashboard_created_status_idx' },
+    { key: { payment_status: 1, createdAt: -1 }, name: 'orders_dashboard_payment_status_idx' },
+    { key: { payment_method: 1, createdAt: -1 }, name: 'orders_dashboard_payment_method_idx' },
+    { key: { 'line_items.product_id': 1, createdAt: -1 }, name: 'orders_dashboard_line_items_product_idx' },
+  ]);
+
+  await Product.createIndexes([
+    { key: { status: 1, stock: 1, updatedAt: -1 }, name: 'products_dashboard_status_stock_idx' },
+  ]);
+
+  await User.createIndexes([
+    { key: { status: 1, role: 1 }, name: 'users_dashboard_status_role_idx' },
+  ]);
+}
+
+================================================
+FILE PATH: ./indexes/calendar.js
+================================================
+
+// database/indexes/calendar.js
+
+import { CalendarEvent } from '../../app/Models/CalendarEvent.js';
+
+export async function syncCalendarIndexes() {
+  await CalendarEvent.createIndexes([
+    {
+      key: { start: 1, end: 1, status: 1 },
+      name: 'calendar_events_range_status_idx',
+    },
+    {
+      key: { calendar: 1, start: 1 },
+      name: 'calendar_events_calendar_start_idx',
+    },
+    {
+      key: { created_by: 1, start: -1 },
+      name: 'calendar_events_created_by_start_idx',
+    },
+  ]);
+}
+
+================================================
+FILE PATH: ./indexes/pwa.js
+================================================
+
+// database/indexes/pwa.js
+
+import { Order } from '../../app/Models/Order.js';
+
+export async function syncPwaIndexes() {
+  await Order.createIndexes([
+    {
+      key: { offline_idempotency_key: 1 },
+      name: 'orders_offline_idempotency_unique',
+      unique: true,
+      sparse: true,
+    },
+    {
+      key: { source: 1, sync_status: 1, createdAt: -1 },
+      name: 'orders_source_sync_status_idx',
+    },
+  ]);
+}

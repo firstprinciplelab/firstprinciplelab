@@ -1,0 +1,2 @@
+'use strict';
+export default class AssetController { constructor(app) { this.app = app; } async index(req, res) { const result = await this.app.resolve('storage.studio').operations.search({ tenantId: req.tenantId || null }, { limit: 100 }); return res.json(result); } async show(req, res) { const asset = await this.app.resolve('storage.studio').operations.metadata(req.params.uri); return res.view('storage::assets.show', { asset }); } }

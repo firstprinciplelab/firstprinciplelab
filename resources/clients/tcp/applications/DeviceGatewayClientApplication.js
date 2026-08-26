@@ -1,0 +1,4 @@
+'use strict';
+import { ClientTcpRouter } from '#routes/client/tcp/index.js';
+export function createDeviceGatewayClientApplication({client,manifest,onConfigurationChanged=null}={}){if(!client)throw new TypeError('DeviceGatewayClientApplication requires a RawNode TCP client.');const router=new ClientTcpRouter({client,manifest,strictManifest:true,middlewareTimeoutMs:5000});router.command('telemetry:ingest',{name:'telemetry.ingest',ack:{mode:'required',timeoutMs:5000},timeoutMs:10000,maxPayloadBytes:65536,maxResponseBytes:8192,idempotency:{enabled:true}});router.event('device:configuration:changed',async(request)=>onConfigurationChanged?.(request.payload)).name('device.configuration.changed').maxPayload(65536);return Object.freeze({router,ingest(payload){return router.route('telemetry.ingest').emit(payload);},health(){return router.health();},close(){return router.close();}});}
+export default createDeviceGatewayClientApplication;

@@ -1,0 +1,18 @@
+<!-- resources/views/docs/partials/toc.rnv -->
+@props({
+  items: [],
+  minLevel: 2,
+  maxLevel: 4
+})
+
+@foreach((items ?? []) as item)
+  @if((item.level ?? 2) >= (minLevel ?? 2) && (item.level ?? 2) <= (maxLevel ?? 4))
+    <a
+      class="docs-toc-link"
+      data-level="{{ item.level ?? 2 }}"
+      href="#{{ item.id }}"
+    >
+      {{ item.text ?? item.title ?? 'Section' }}
+    </a>
+  @endif
+@endforeach

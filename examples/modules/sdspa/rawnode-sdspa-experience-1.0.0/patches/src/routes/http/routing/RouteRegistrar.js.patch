@@ -1,0 +1,17 @@
+--- a/src/routes/http/routing/RouteRegistrar.js	2026-08-07 13:08:27.027173911 +0000
++++ b/src/routes/http/routing/RouteRegistrar.js	2026-08-07 13:33:52.571728343 +0000
+@@ -46,6 +46,14 @@
+   options(path, ...handlers) { return this._add('options', path, handlers); }
+   head(path, ...handlers) { return this._add('head', path, handlers); }
+   all(path, ...handlers) { return this._add('all', path, handlers); }
++  app(path, source, options = {}) { return this.group((r) => r.app(path, source, options)); }
++  sdspa(path, source, options = {}) { return this.group((r) => r.sdspa(path, source, options)); }
++  spa(path, source, options = {}) { return this.group((r) => r.spa(path, source, options)); }
++  liveSpa(path, source, options = {}) { return this.group((r) => r.liveSpa(path, source, options)); }
++  liveSdspa(path, source, options = {}) { return this.group((r) => r.liveSdspa(path, source, options)); }
++  sdspaGroup(application, options, callback) {
++    return this.group((router) => router.sdspaGroup(application, options, callback));
++  }
+   resource(name, controller, options = {}) { return this.group((r) => r.resource(name, controller, options)); }
+   apiResource(name, controller, options = {}) { return this.group((r) => r.apiResource(name, controller, options)); }
+   fallback(...handlers) { return this.group((r) => r.fallback(...handlers)); }

@@ -1,0 +1,1 @@
+'use strict';import { WebSocketStoryDefinition } from '#ws/studio/index.js';export default class ChatMessageSendStory extends WebSocketStoryDefinition{static id='chat.message.send:default';static subject='chat.message.send';static payload=Object.freeze({roomId:'room-1',body:'Hello from RawNode WebSocket Studio'});static expected=Object.freeze({ack:true,status:'acknowledged'});}

@@ -1,0 +1,193 @@
+@extends('layouts.app')
+
+@section('title')
+Permissions
+@endsection
+
+@section('vendorstyle')
+<link rel="stylesheet" href="{{asset('vendor/libs/perfect-scrollbar/perfect-scrollbar.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/@form-validation/form-validation.css')}}" data-rn-head />
+@endsection
+
+@section('content')
+<div
+  class="app-access-permission"
+  id="access-permission-page"
+  data-permissions-url="/admin/access/permissions/datatable"
+  data-roles-url="/admin/access/roles/options"
+  data-store-url="/admin/access/permissions"
+  data-show-url="/admin/access/permissions/:id"
+  data-update-url="/admin/access/permissions/:id"
+  data-delete-url="/admin/access/permissions/:id"
+>
+  <div id="access-permission-alert" class="mb-4"></div>
+
+  <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-6">
+    <div>
+      <h4 class="mb-1">Access Permissions</h4>
+      <p class="mb-0 text-body-secondary">Create, assign, and manage RawNode Access permissions for Mama Africa VIP.</p>
+    </div>
+    <button type="button" class="btn btn-primary" data-open-add-permission>
+      <i class="icon-base ti tabler-plus me-1"></i> Add Permission
+    </button>
+  </div>
+
+  <div class="row g-6 mb-6">
+    <div class="col-sm-6 col-xl-3">
+      <div class="card h-100"><div class="card-body">
+        <div class="d-flex align-items-center gap-3">
+          <span class="avatar avatar-md rounded bg-label-primary"><i class="icon-base ti tabler-shield-lock"></i></span>
+          <div><small class="text-body-secondary">Total Permissions</small><h4 class="mb-0" id="permissions-total">0</h4></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card h-100"><div class="card-body">
+        <div class="d-flex align-items-center gap-3">
+          <span class="avatar avatar-md rounded bg-label-danger"><i class="icon-base ti tabler-lock-cog"></i></span>
+          <div><small class="text-body-secondary">System</small><h4 class="mb-0" id="permissions-system">0</h4></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card h-100"><div class="card-body">
+        <div class="d-flex align-items-center gap-3">
+          <span class="avatar avatar-md rounded bg-label-success"><i class="icon-base ti tabler-user-shield"></i></span>
+          <div><small class="text-body-secondary">Assigned</small><h4 class="mb-0" id="permissions-assigned">0</h4></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card h-100"><div class="card-body">
+        <div class="d-flex align-items-center gap-3">
+          <span class="avatar avatar-md rounded bg-label-info"><i class="icon-base ti tabler-edit"></i></span>
+          <div><small class="text-body-secondary">Custom</small><h4 class="mb-0" id="permissions-custom">0</h4></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-datatable table-responsive">
+      <table class="datatables-permissions table border-top">
+        <thead>
+          <tr>
+            <th></th>
+            <th></th>
+            <th>Name</th>
+            <th>Assigned To</th>
+            <th>Created Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal fade" id="addPermissionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-simple modal-lg">
+      <div class="modal-content">
+        <div class="modal-body">
+          <button type="button" class="btn-close btn-pinned" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="text-center mb-6">
+            <h3>Add New Permission</h3>
+            <p class="text-body-secondary">Create a permission and assign it to one or more roles.</p>
+          </div>
+          <div id="add-permission-alert"></div>
+          <form id="addPermissionForm" class="row g-4" data-no-sdspa data-rn-ajax onsubmit="return false;">
+            <div class="col-12 form-control-validation">
+              <label class="form-label" for="modalPermissionName">Permission Name</label>
+              <input type="text" id="modalPermissionName" name="modalPermissionName" class="form-control" placeholder="products.manage" autocomplete="off" />
+              <small class="text-muted">Use dot names like <code>products.manage</code>, <code>orders.view</code>, or <code>pos.sell</code>.</small>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="modalPermissionGroup">Group</label>
+              <input type="text" id="modalPermissionGroup" class="form-control" placeholder="products" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="modalPermissionDescription">Description</label>
+              <input type="text" id="modalPermissionDescription" class="form-control" placeholder="Manage product catalog" />
+            </div>
+            <div class="col-12">
+              <label class="form-label d-block">Assign To Roles</label>
+              <div id="add-permission-roles" class="d-flex flex-wrap gap-2"></div>
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="corePermission" />
+                <label class="form-check-label" for="corePermission">Set as system/core permission</label>
+              </div>
+            </div>
+            <div class="col-12 text-center demo-vertical-spacing">
+              <button type="button" id="btn-create-permission" class="btn btn-primary me-sm-4 me-1">Create Permission</button>
+              <button type="reset" class="btn btn-label-secondary" data-bs-dismiss="modal" aria-label="Close">Discard</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="editPermissionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-simple modal-lg">
+      <div class="modal-content">
+        <div class="modal-body">
+          <button type="button" class="btn-close btn-pinned" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="text-center mb-6">
+            <h3>Edit Permission</h3>
+            <p class="text-body-secondary">Edit permission details and role assignments.</p>
+          </div>
+          <div class="alert alert-warning" role="alert">
+            <h6 class="alert-heading mb-2">Important</h6>
+            <p class="mb-0">Renaming a permission can affect route and policy checks. Rename only when you know the routes using it.</p>
+          </div>
+          <div id="edit-permission-alert"></div>
+          <form id="editPermissionForm" class="row g-4" data-no-sdspa data-rn-ajax onsubmit="return false;">
+            <input type="hidden" id="editPermissionId" value="" />
+            <div class="col-12 form-control-validation">
+              <label class="form-label" for="editPermissionName">Permission Name</label>
+              <input type="text" id="editPermissionName" name="editPermissionName" class="form-control" placeholder="products.manage" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="editPermissionGroup">Group</label>
+              <input type="text" id="editPermissionGroup" class="form-control" placeholder="products" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="editPermissionDescription">Description</label>
+              <input type="text" id="editPermissionDescription" class="form-control" placeholder="Manage product catalog" />
+            </div>
+            <div class="col-12">
+              <label class="form-label d-block">Assign To Roles</label>
+              <div id="edit-permission-roles" class="d-flex flex-wrap gap-2"></div>
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="editCorePermission" />
+                <label class="form-check-label" for="editCorePermission">Set as system/core permission</label>
+              </div>
+            </div>
+            <div class="col-12 text-center demo-vertical-spacing">
+              <button type="button" id="btn-update-permission" class="btn btn-primary me-sm-4 me-1">Update</button>
+              <button type="reset" class="btn btn-label-secondary" data-bs-dismiss="modal" aria-label="Close">Discard</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
+
+@section('vendorscript')
+<script src="{{asset('vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/@form-validation/popular.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/@form-validation/bootstrap5.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/@form-validation/auto-focus.js')}}" data-rn-page-script></script>
+@endsection
+
+@section('pagescript')
+<script src="{{asset('js/app-access-permission.js')}}?v=rawnode-access-permission-1" data-rn-page-script></script>
+@endsection

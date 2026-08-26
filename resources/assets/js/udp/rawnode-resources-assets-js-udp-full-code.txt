@@ -1,0 +1,161 @@
+
+
+================================================
+FILE PATH: ./studio/UdpReliabilityInspector.js
+================================================
+
+'use strict';
+export class UdpReliabilityInspector { constructor(runtime){this.runtime=runtime;} async snapshot(){const value=await this.runtime.doctor();return Object.freeze({area:'reliability',value:value.validation?.analyses?.reliability||null});} }
+export default UdpReliabilityInspector;
+
+
+================================================
+FILE PATH: ./studio/UdpSecurityInspector.js
+================================================
+
+'use strict';
+export class UdpSecurityInspector { constructor(runtime){this.runtime=runtime;} async snapshot(){const value=await this.runtime.doctor();return Object.freeze({area:'security',security:value.validation?.analyses?.security||null,amplification:value.validation?.analyses?.amplification||null});} }
+export default UdpSecurityInspector;
+
+
+================================================
+FILE PATH: ./studio/UdpServerInspector.js
+================================================
+
+'use strict';
+export class UdpServerInspector { constructor(runtime){this.runtime=runtime;} async snapshot(){const value=await this.runtime.doctor();return Object.freeze({area:'servers',value:value.runtime||null,runtimeCreated:value.runtimeCreated===true});} }
+export default UdpServerInspector;
+
+
+================================================
+FILE PATH: ./studio/index.js
+================================================
+
+'use strict';
+export * from './UdpStudioRuntime.js';
+export * from './UdpServerInspector.js';
+export * from './UdpPeerInspector.js';
+export * from './UdpRouteInspector.js';
+export * from './UdpPacketInspector.js';
+export * from './UdpReliabilityInspector.js';
+export * from './UdpReassemblyInspector.js';
+export * from './UdpSecurityInspector.js';
+export * from './UdpPresenceInspector.js';
+export * from './UdpLeaseInspector.js';
+export * from './UdpDurabilityInspector.js';
+
+
+================================================
+FILE PATH: ./studio/UdpReassemblyInspector.js
+================================================
+
+'use strict';
+export class UdpReassemblyInspector { constructor(runtime){this.runtime=runtime;} async snapshot(){const value=await this.runtime.doctor();return Object.freeze({area:'reassembly',fragmentation:value.validation?.analyses?.fragmentation||null,reassembly:value.validation?.analyses?.reassembly||null});} }
+export default UdpReassemblyInspector;
+
+
+================================================
+FILE PATH: ./studio/UdpPacketInspector.js
+================================================
+
+'use strict';
+export class UdpPacketInspector { inspect(packet){const value=packet instanceof Uint8Array?packet:new TextEncoder().encode(String(packet??''));return Object.freeze({bytes:value.byteLength,preview:Array.from(value.slice(0,64)),truncated:value.byteLength>64});} }
+export default UdpPacketInspector;
+
+
+================================================
+FILE PATH: ./studio/UdpStudioRuntime.js
+================================================
+
+'use strict';
+
+export class UdpStudioRuntime {
+  constructor(options = {}) {
+    this.base = String(options.base || '').replace(/\/+$/, '');
+    this.token = String(options.token || '');
+    this.snapshotValue = options.snapshot || null;
+    this.controller = new AbortController();
+  }
+
+  headers() {
+    return this.token
+      ? { authorization: `Bearer ${this.token}` }
+      : {};
+  }
+
+  async request(path) {
+    const response = await fetch(`${this.base}${path}`, {
+      headers: this.headers(),
+      signal: this.controller.signal,
+      cache: 'no-store',
+      credentials: 'same-origin',
+    });
+    if (!response.ok) {
+      throw new Error(`UDP Studio request failed with ${response.status}.`);
+    }
+    return response.json();
+  }
+
+  doctor() { return this.request('/internal/udp-studio/health'); }
+  catalog() { return this.request('/internal/udp-studio/catalog'); }
+  graph() { return this.request('/internal/udp-studio/graph'); }
+  manifest() { return this.request('/internal/udp-studio/manifest'); }
+
+  snapshot() {
+    return this.snapshotValue || Object.freeze({
+      controlPlane: 'http-or-websocket',
+      rawUdp: false,
+      listenerOwned: false,
+    });
+  }
+
+  close() { this.controller.abort(); }
+}
+
+export default UdpStudioRuntime;
+
+
+================================================
+FILE PATH: ./studio/UdpPresenceInspector.js
+================================================
+
+'use strict';
+export class UdpPresenceInspector { constructor(runtime){this.runtime=runtime;} async snapshot(){const value=await this.runtime.catalog();const definitions=Array.isArray(value)?value:value.definitions||[];return Object.freeze({definitions:definitions.filter((entry)=>entry.kind==='presence')});} }
+export default UdpPresenceInspector;
+
+
+================================================
+FILE PATH: ./studio/UdpLeaseInspector.js
+================================================
+
+'use strict';
+export class UdpLeaseInspector { constructor(runtime){this.runtime=runtime;} async snapshot(){const value=await this.runtime.doctor();return Object.freeze({area:'lease',value:value.runtime?.lease||value.runtime?.servers||null});} }
+export default UdpLeaseInspector;
+
+
+================================================
+FILE PATH: ./studio/UdpRouteInspector.js
+================================================
+
+'use strict';
+const KINDS=new Set(['datagram','command','query','event','broadcast']);
+export class UdpRouteInspector { constructor(runtime){this.runtime=runtime;} async all(){const value=await this.runtime.catalog();const definitions=Array.isArray(value)?value:value.definitions||[];return definitions.filter((entry)=>KINDS.has(entry.kind));} }
+export default UdpRouteInspector;
+
+
+================================================
+FILE PATH: ./studio/UdpPeerInspector.js
+================================================
+
+'use strict';
+export class UdpPeerInspector { constructor(runtime){this.runtime=runtime;} async snapshot(){const value=await this.runtime.doctor();return Object.freeze({area:'peers',value:value.runtime?.peers||value.runtime?.servers||null});} }
+export default UdpPeerInspector;
+
+
+================================================
+FILE PATH: ./studio/UdpDurabilityInspector.js
+================================================
+
+'use strict';
+export class UdpDurabilityInspector { constructor(runtime){this.runtime=runtime;} async snapshot(){const value=await this.runtime.doctor();return Object.freeze({area:'durability',value:value.validation?.analyses?.durability||null});} }
+export default UdpDurabilityInspector;

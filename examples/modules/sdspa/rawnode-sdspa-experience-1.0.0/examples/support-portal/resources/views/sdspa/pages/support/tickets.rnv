@@ -1,0 +1,12 @@
+<section>
+  <h1>{{ title }}</h1>
+  @if(tickets && tickets.length)
+    <ul>
+      @foreach(tickets as ticket)
+        <li>{{ ticket.subject || ticket.title || ticket.id }}</li>
+      @endforeach
+    </ul>
+  @else
+    <p>No tickets are currently assigned to you.</p>
+  @endif
+</section>

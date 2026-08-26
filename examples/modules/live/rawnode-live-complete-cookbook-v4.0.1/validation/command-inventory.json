@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 1,
+  "count": 17,
+  "commands": [
+    {
+      "signature": "live:action {component} {action}",
+      "command": "live:action",
+      "description": "Run one Live action through the real runtime loop for diagnostics.",
+      "arguments": [
+        "component",
+        "action"
+      ],
+      "options": [
+        "action-id",
+        "cid",
+        "json",
+        "params",
+        "props",
+        "render-id",
+        "room"
+      ],
+      "json": true,
+      "services": [
+        "live"
+      ],
+      "bootProfile": "finite",
+      "sources": [
+        "reference/console/commands/LiveActionCommand.js"
+      ]
+    },
+    {
+      "signature": "live:bench {component} {action}",
+      "command": "live:bench",
+      "description": "Benchmark the Live render/action loop without external dependencies.",
+      "arguments": [
+        "component",
+        "action"
+      ],
+      "options": [
+        "c",
+        "concurrency",
+        "iterations",
+        "json",
+        "n",
+        "params",
+        "props"
+      ],
+      "json": true,
+      "services": [
+        "live"
+      ],
+      "bootProfile": "finite",
+      "sources": [
+        "reference/console/commands/LiveBenchCommand.js"
+      ]
+    },
+    {
+      "signature": "live:doctor",
+      "command": "live:doctor",
+      "description": "Enterprise diagnostics for RawNode Live runtime, transports, assets, rooms, state, and security.",
+      "arguments": [],
+      "options": [
+        "json"
+      ],
+      "json": true,
+      "services": [
+        "live",
+        "live.assetManifest",
+        "live.cluster",
+        "live.config",
+        "live.metrics",
+        "live.registry",
+        "live.state",
+        "tcp",
+        "ws"
+      ],
+      "bootProfile": "finite",
+      "sources": [
+        "reference/console/commands/LiveDoctorCommand.js",
+        "vendor/rawnode-live/server/src/console/LiveDoctorCommand.js"
+      ]
+    },
+    {
+      "signature": "live:flush {key}",
+      "command": "live:flush",
+      "description": "Destroy one Live persistent state key, or all in-memory Live state with --all.",
+      "arguments": [
+        "key"
+      ],
+      "options": [
+        "all",
+        "json"
+      ],
+      "json": true,
+      "services": [
+        "live",
+        "live.state"
+      ],
+      "bootProfile": "finite",
+      "sources": [
+        "reference/console/commands/LiveFlushCommand.js"
+      ]
+    },
+    {
+      "signature": "live:health",
+      "command": "live:health",
+      "description": "Print RawNode Live health state.",
+      "arguments": [],
+      "options": [
+        "json"
+      ],
+      "json": true,
+      "services": [
+        "live"
+      ],
+      "bootProfile": "finite",
+      "sources": [
+        "reference/console/commands/LiveHealthCommand.js"
+      ]
+    },
+    {
+      "signature": "live:inspect {component}",
+      "command": "live:inspect",
+      "description": "Inspect a Live component registration, static metadata, and optional rendered output.",
+      "arguments": [
+        "component"
+      ],
+      "options": [
+        "cid",
+        "json",
+        "props",
+        "render"
+      ],
+      "json": true,
+      "services": [
+        "live",
+        "live.registry"
+      ],
+      "bootProfile": "finite",
+      "sources": [
+        "reference/console/commands/LiveInspectCommand.js"
+      ]
+    },
+    {
+      "signature": "live:install",
+      "command": "live:install",
+      "description": "Install RawNode Live config, folders, assets, and safe defaults.",
+      "arguments": [],
+      "options": [
+        "dry-run",
+        "force",
+        "json"
+      ],
+      "json": true,
+      "services": [],
+      "bootProfile": "finite",
+      "sources": [
+        "reference/console/commands/LiveInstallCommand.js"
+      ]
+    },
+    {
+      "signature": "live:list {filter} {format}",
+      "command": "live:list",
+      "description": "List registered Live component keys (live.registry)",
+      "arguments": [
+        "filter",
+        "format"
+      ],
+      "options": [],
+      "json": false,
+      "services": [
+        "live.registry"
+      ],
+      "bootProfile": "finite",
+      "sources": [
+        "reference/console/commands/LiveListCommand.js"
+      ]
+    },
+    {
+      "signature": "live:manifest",
+      "command": "live:manifest",
+      "description": "Print RawNode Live protocol/runtime manifest.",
+      "arguments": [],
+      "options": [
+        "json"
+      ],
+      "json": true,
+      "services": [
+        "live"
+      ],
+      "bootProfile": "finite",
+      "sources": [
+        "reference/console/commands/LiveManifestCommand.js"
+      ]
+    },
+    {
+      "signature": "live:metrics",
+      "command": "live:metrics",
+      "description": "Print RawNode Live metrics in JSON or Prometheus text format.",
+      "arguments": [],
+      "options": [
+        "json",
+        "prometheus"
+      ],
+      "json": true,
+      "services": [
+        "live",
+        "live.metrics"
+      ],
+      "bootProfile": "finite",
+      "sources": [
+        "reference/console/commands/LiveMetricsCommand.js"
+      ]
+    },
+    {
+      "signature": "live:pages:doctor",
+      "command": "live:pages:doctor",
+      "description": "Diagnose RawNode Live full-page and Live SDSPA layouts, assets, and route renderer.",
+      "arguments": [],
+      "options": [],
+      "json": false,
+      "services": [
+        "config",
+        "live",
+        "live.pages",
+        "view"
+      ],
+      "bootProfile": "finite",
+      "sources": [
+        "vendor/rawnode-live/server/src/console/LivePageDoctorCommand.js"
+      ]
+    },
+    {
+      "signature": "live:pages:install",
+      "command": "live:pages:install",
+      "description": "Install RawNode Live full-page and Live SDSPA layouts/assets.",
+      "arguments": [],
+      "options": [
+        "no-"
+      ],
+      "json": false,
+      "services": [],
+      "bootProfile": "finite",
+      "sources": [
+        "vendor/rawnode-live/server/src/console/LivePageInstallCommand.js"
+      ]
+    },
+    {
+      "signature": "live:publish-assets",
+      "command": "live:publish-assets",
+      "description": "Publish RawNode Live browser assets and asset manifest.",
+      "arguments": [],
+      "options": [
+        "clean",
+        "dest",
+        "json",
+        "no-devtools",
+        "source"
+      ],
+      "json": true,
+      "services": [
+        "live"
+      ],
+      "bootProfile": "finite",
+      "sources": [
+        "reference/console/commands/LivePublishAssetsCommand.js"
+      ]
+    },
+    {
+      "signature": "live:rooms",
+      "command": "live:rooms",
+      "description": "Inspect configured RawNode Live room policies.",
+      "arguments": [],
+      "options": [
+        "json"
+      ],
+      "json": true,
+      "services": [
+        "live",
+        "live.roomPolicy",
+        "live.rooms"
+      ],
+      "bootProfile": "finite",
+      "sources": [
+        "reference/console/commands/LiveRoomsCommand.js"
+      ]
+    },
+    {
+      "signature": "live:state {key}",
+      "command": "live:state",
+      "description": "Inspect a Live persistent state record by key.",
+      "arguments": [
+        "key"
+      ],
+      "options": [
+        "history",
+        "json"
+      ],
+      "json": true,
+      "services": [
+        "live",
+        "live.state"
+      ],
+      "bootProfile": "finite",
+      "sources": [
+        "reference/console/commands/LiveStateCommand.js"
+      ]
+    },
+    {
+      "signature": "live:test {component} {action}",
+      "command": "live:test",
+      "description": "Smoke-test a Live component render and optional action through the real runtime.",
+      "arguments": [
+        "component",
+        "action"
+      ],
+      "options": [
+        "contains",
+        "json",
+        "params",
+        "props"
+      ],
+      "json": true,
+      "services": [
+        "live"
+      ],
+      "bootProfile": "finite",
+      "sources": [
+        "reference/console/commands/LiveTestCommand.js"
+      ]
+    },
+    {
+      "signature": "make:live {name}",
+      "command": "make:live",
+      "description": "Create a new LiveComponent (class + .rnv view), patch routes, or patch existing components.",
+      "arguments": [
+        "name"
+      ],
+      "options": [
+        "add",
+        "broadcast",
+        "broadcast-fields",
+        "broadcast-room",
+        "columns",
+        "dir",
+        "dry-run",
+        "file",
+        "force",
+        "glob",
+        "help",
+        "import",
+        "key",
+        "list-templates",
+        "make-model",
+        "make-repo",
+        "make-service",
+        "model",
+        "model-dir",
+        "path",
+        "path-template",
+        "persist",
+        "persist-fields",
+        "persist-key",
+        "persist-lock",
+        "prompt",
+        "props",
+        "repo-dir",
+        "room",
+        "route",
+        "route-only",
+        "scope",
+        "service-dir",
+        "template",
+        "view",
+        "views"
+      ],
+      "json": false,
+      "services": [],
+      "bootProfile": "finite",
+      "sources": [
+        "reference/console/commands/MakeLiveCommand.js"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+'use strict';
+const G=typeof globalThis!=='undefined'?globalThis:window;const queue=new Map();const listeners=new Set();let pending=false;let mode='raf';let sequence=0;
+function emit(type,detail={}){const event=Object.freeze({type,sequence:++sequence,at:typeof performance!=='undefined'&&performance.now?performance.now():Date.now(),...detail});for(const listener of listeners)try{listener(event);}catch{}return event;}
+function flush(){pending=false;const jobs=[...queue.entries()];queue.clear();const started=typeof performance!=='undefined'&&performance.now?performance.now():Date.now();emit('flush:start',{jobs:jobs.length});let errors=0;for(const[key,job]of jobs){const jobStarted=typeof performance!=='undefined'&&performance.now?performance.now():Date.now();try{job();}catch(error){errors++;queueMicrotask(()=>{throw error;});}finally{const now=typeof performance!=='undefined'&&performance.now?performance.now():Date.now();emit('job',{key,durationMs:now-jobStarted});}}const ended=typeof performance!=='undefined'&&performance.now?performance.now():Date.now();emit('flush:end',{jobs:jobs.length,errors,durationMs:ended-started});}
+function request(){if(pending)return;pending=true;if(mode==='raf'&&typeof G.requestAnimationFrame==='function')G.requestAnimationFrame(flush);else if(mode==='idle'&&typeof G.requestIdleCallback==='function')G.requestIdleCallback(flush,{timeout:100});else queueMicrotask(flush);}
+export function scheduleStyleWrite(key,job){queue.set(String(key),job);emit('queued',{key:String(key),queued:queue.size,mode});request();}
+export function setStyleScheduler(value){mode=['microtask','raf','idle'].includes(value)?value:'raf';emit('mode',{mode});return mode;}
+export function flushStyleWrites(){if(queue.size)flush();}
+export function styleSchedulerSnapshot(){return Object.freeze({mode,pending,queued:queue.size,listeners:listeners.size,sequence});}
+export function subscribeStyleScheduler(listener){if(typeof listener!=='function')throw new TypeError('Style scheduler listener must be a function.');listeners.add(listener);return()=>listeners.delete(listener);}
+export default {scheduleStyleWrite,setStyleScheduler,flushStyleWrites,styleSchedulerSnapshot,subscribeStyleScheduler};

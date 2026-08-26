@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="{{ lang || 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@yield('title', 'Post') | {{ appName || 'RawNode' }}</title>
+  @importmap
+  @stack('styles')
+</head>
+<body data-frontend-layout="post">
+  <main id="app" data-router-outlet tabindex="-1">@yield('content')</main>
+  @stack('scripts')
+</body>
+</html>

@@ -1,0 +1,834 @@
+
+
+================================================
+FILE PATH: ./Middleware/TraceSdspaNavigation.js
+================================================
+
+"use strict";
+export default class TraceSdspaNavigation {
+    async handle(req, res, next) {
+        req.sdspaTraceStartedAt = performance.now();
+        try {
+            return await next();
+        } finally {
+            req.app?.resolve?.("events")?.dispatch?.("sdspa:navigation:handled", {
+                url: req.url,
+                durationMs: performance.now() - req.sdspaTraceStartedAt,
+            });
+        }
+    }
+}
+
+
+================================================
+FILE PATH: ./Regions/WorkspaceToolbarRegion.js
+================================================
+
+"use strict";
+import { SdspaRegionDefinition } from "#sdspa/studio/index.js";
+export default class WorkspaceToolbarRegion extends SdspaRegionDefinition {
+    static id = "workspace-toolbar";
+    static selector = "#workspace-toolbar";
+    static mode = "morph";
+    static required = true;
+    static persistent = true;
+    static owner = "sdspa:region:workspace-toolbar";
+}
+
+
+================================================
+FILE PATH: ./Regions/DocumentationSidebarRegion.js
+================================================
+
+"use strict";
+import { SdspaRegionDefinition } from "#sdspa/studio/index.js";
+export default class DocumentationSidebarRegion extends SdspaRegionDefinition {
+    static id = "documentation-sidebar";
+    static selector = "#layout-menu";
+    static mode = "morph";
+    static required = true;
+    static persistent = true;
+    static owner = "sdspa:region:documentation-sidebar";
+}
+
+
+================================================
+FILE PATH: ./Regions/ApplicationNavigationRegion.js
+================================================
+
+"use strict";
+import { SdspaRegionDefinition } from "#sdspa/studio/index.js";
+export default class ApplicationNavigationRegion extends SdspaRegionDefinition {
+    static id = "application-navigation";
+    static selector = "#application-navigation";
+    static mode = "morph";
+    static required = true;
+    static persistent = true;
+    static owner = "sdspa:region:application-navigation";
+}
+
+
+================================================
+FILE PATH: ./Regions/NotificationRegion.js
+================================================
+
+"use strict";
+import { SdspaRegionDefinition } from "#sdspa/studio/index.js";
+export default class NotificationRegion extends SdspaRegionDefinition {
+    static id = "notification-region";
+    static selector = "#notification-region";
+    static mode = "replace";
+    static required = false;
+    static persistent = true;
+    static owner = "sdspa:region:notification-region";
+}
+
+
+================================================
+FILE PATH: ./Forms/LoginFlow.js
+================================================
+
+"use strict";
+import { SdspaFormDefinition } from "#sdspa/studio/index.js";
+export default class LoginFlow extends SdspaFormDefinition {
+    static id = "login";
+    static method = "POST";
+    static action = "/login";
+    static page = "auth.login";
+    static intercept = true;
+    static multipart = false;
+    static variables = {
+        email: { type: "email", required: true, maxBytes: 320 },
+        password: { type: "string", required: true, sensitive: true, maxBytes: 4096 },
+    };
+}
+
+
+================================================
+FILE PATH: ./Forms/DocumentationSearchFlow.js
+================================================
+
+"use strict";
+import { SdspaFormDefinition } from "#sdspa/studio/index.js";
+export default class DocumentationSearchFlow extends SdspaFormDefinition {
+    static id = "documentation-search";
+    static method = "GET";
+    static action = "/docs/search";
+    static page = "documentation.search";
+    static intercept = true;
+    static multipart = false;
+    static variables = { query: { type: "string", required: true, maxBytes: 2048 } };
+}
+
+
+================================================
+FILE PATH: ./Policies/SdspaNavigationPolicy.js
+================================================
+
+"use strict";
+export default class SdspaNavigationPolicy {
+    async navigate({ request, page }) {
+        return page?.security?.sameOrigin !== false && request != null;
+    }
+}
+
+
+================================================
+FILE PATH: ./Integrations/LiveSdspaIntegration.js
+================================================
+
+"use strict";
+import { SdspaIntegrationDefinition } from "#sdspa/studio/index.js";
+export default class LiveSdspaIntegration extends SdspaIntegrationDefinition {
+    static id = "live-sdspa-integration";
+    static runtime = "live";
+    static owner = "live";
+    static module = "#sdspa-app/integrations/live-sdspa-integration";
+    static dependencies = [];
+    static activate = "activate";
+    static deactivate = "deactivate";
+    static required = false;
+    static metadata = { navigationAuthority: false, stateDomains: [] };
+}
+
+
+================================================
+FILE PATH: ./Integrations/EditorSdspaIntegration.js
+================================================
+
+"use strict";
+import { SdspaIntegrationDefinition } from "#sdspa/studio/index.js";
+export default class EditorSdspaIntegration extends SdspaIntegrationDefinition {
+    static id = "editor-sdspa-integration";
+    static runtime = "editor";
+    static owner = "editor";
+    static module = "#sdspa-app/integrations/editor-sdspa-integration";
+    static dependencies = [];
+    static activate = "activate";
+    static deactivate = "deactivate";
+    static required = false;
+    static metadata = { navigationAuthority: false, stateDomains: [] };
+}
+
+
+================================================
+FILE PATH: ./Integrations/ReactiveSdspaIntegration.js
+================================================
+
+"use strict";
+import { SdspaIntegrationDefinition } from "#sdspa/studio/index.js";
+export default class ReactiveSdspaIntegration extends SdspaIntegrationDefinition {
+    static id = "reactive-sdspa-integration";
+    static runtime = "reactive";
+    static owner = "reactive";
+    static module = "#sdspa-app/integrations/reactive-sdspa-integration";
+    static dependencies = [];
+    static activate = "activate";
+    static deactivate = "deactivate";
+    static required = false;
+    static metadata = { navigationAuthority: false, stateDomains: [] };
+}
+
+
+================================================
+FILE PATH: ./Layouts/DashboardLayout.js
+================================================
+
+"use strict";
+import { SdspaLayoutDefinition } from "#sdspa/studio/index.js";
+export default class DashboardLayout extends SdspaLayoutDefinition {
+    static id = "dashboard";
+    static version = "1.0.0";
+    static view = "layouts.sdspa.dashboard";
+    static target = "#rn-layout";
+    static pageTarget = "#app";
+    static compatibilityKey = "dashboard:v1";
+    static regions = ["application-navigation", "notification-region"];
+    static assets = ["application-style"];
+    static modules = [];
+    static security = { sameOrigin: true, allowInlineScripts: false };
+}
+
+
+================================================
+FILE PATH: ./Layouts/DocumentationLayout.js
+================================================
+
+"use strict";
+// app/Sdspa/Layouts/DocumentationLayout.js
+import { SdspaLayoutDefinition } from "#sdspa/studio/index.js";
+export default class DocumentationLayout extends SdspaLayoutDefinition {
+    static id = "documentation";
+    static version = "1.0.0";
+    static view = "layouts.sdspa.documentation";
+    static target = "#rn-layout";
+    static pageTarget = "#app";
+    static compatibilityKey = "documentation:v1";
+    static regions = ["documentation-sidebar", "application-navigation", "notification-region"];
+    static assets = ["documentation-style"];
+    static modules = [];
+    static security = { sameOrigin: true, allowInlineScripts: false };
+}
+
+
+================================================
+FILE PATH: ./Layouts/AuthenticationLayout.js
+================================================
+
+"use strict";
+import { SdspaLayoutDefinition } from "#sdspa/studio/index.js";
+export default class AuthenticationLayout extends SdspaLayoutDefinition {
+    static id = "authentication";
+    static version = "1.0.0";
+    static view = "layouts.sdspa.authentication";
+    static target = "#rn-layout";
+    static pageTarget = "#app";
+    static compatibilityKey = "authentication:v1";
+    static regions = [];
+    static assets = ["application-style"];
+    static modules = [];
+    static security = { sameOrigin: true, allowInlineScripts: false };
+}
+
+
+================================================
+FILE PATH: ./Layouts/WorkspaceLayout.js
+================================================
+
+"use strict";
+import { SdspaLayoutDefinition } from "#sdspa/studio/index.js";
+export default class WorkspaceLayout extends SdspaLayoutDefinition {
+    static id = "workspace";
+    static version = "1.0.0";
+    static view = "layouts.sdspa.workspace";
+    static target = "#rn-layout";
+    static pageTarget = "#app";
+    static compatibilityKey = "workspace:v1";
+    static regions = ["application-navigation", "workspace-toolbar", "notification-region"];
+    static assets = ["application-style"];
+    static modules = [];
+    static security = { sameOrigin: true, allowInlineScripts: false };
+}
+
+
+================================================
+FILE PATH: ./Applications/OperationsApplication.js
+================================================
+
+"use strict";
+import { SdspaApplicationDefinition } from "#sdspa/studio/index.js";
+export default class OperationsApplication extends SdspaApplicationDefinition {
+    static id = "operations";
+    static basePath = "/operations";
+    static preset = "operations";
+    static pages = ["operations.dashboard", "workspace.project"];
+    static layouts = ["dashboard", "workspace"];
+    static regions = ["application-navigation", "notification-region", "workspace-toolbar"];
+    static modules = ["operations-dashboard", "workspace-project"];
+    static integrations = ["live-sdspa-integration", "editor-sdspa-integration", "reactive-sdspa-integration"];
+    static middleware = ["web", "auth"];
+}
+
+
+================================================
+FILE PATH: ./Applications/DocumentationApplication.js
+================================================
+
+"use strict";
+// app/Sdspa/Applications/DocumentationApplication.js
+import { SdspaApplicationDefinition } from "#sdspa/studio/index.js";
+export default class DocumentationApplication extends SdspaApplicationDefinition {
+    static id = "documentation";
+    static version = "1.0.0";
+    static basePath = "/docs";
+    static preset = "documentation";
+    static pages = ["documentation.index", "documentation.show", "documentation.search"];
+    static layouts = ["documentation"];
+    static regions = ["documentation-sidebar", "application-navigation", "notification-region"];
+    static modules = ["documentation-index", "documentation-page", "documentation-search"];
+    static integrations = ["reactive-sdspa-integration"];
+    static middleware = ["web"];
+    static security = { sameOrigin: true };
+}
+
+
+================================================
+FILE PATH: ./Modules/DocumentationPageModule.js
+================================================
+
+"use strict";
+import { SdspaModuleDefinition } from "#sdspa/studio/index.js";
+export default class DocumentationPageModule extends SdspaModuleDefinition {
+    static id = "documentation-page";
+    static specifier = "#sdspa-app/modules/documentation-page";
+    static mount = "mount";
+    static unmount = "unmount";
+    static dependencies = [];
+    static required = true;
+    static timeoutMs = 15000;
+    static owner = "sdspa:page";
+}
+
+
+================================================
+FILE PATH: ./Modules/DocumentationSearchModule.js
+================================================
+
+"use strict";
+import { SdspaModuleDefinition } from "#sdspa/studio/index.js";
+export default class DocumentationSearchModule extends SdspaModuleDefinition {
+    static id = "documentation-search";
+    static specifier = "#sdspa-app/modules/documentation-search";
+    static mount = "mount";
+    static unmount = "unmount";
+    static dependencies = [];
+    static required = true;
+    static timeoutMs = 15000;
+    static owner = "sdspa:page";
+}
+
+
+================================================
+FILE PATH: ./Modules/LoginPageModule.js
+================================================
+
+"use strict";
+import { SdspaModuleDefinition } from "#sdspa/studio/index.js";
+export default class LoginPageModule extends SdspaModuleDefinition {
+    static id = "login-page";
+    static specifier = "#sdspa-app/modules/login-page";
+    static mount = "mount";
+    static unmount = "unmount";
+    static dependencies = [];
+    static required = true;
+    static timeoutMs = 15000;
+    static owner = "sdspa:page";
+}
+
+
+================================================
+FILE PATH: ./Modules/AccountSettingsModule.js
+================================================
+
+'use strict';
+
+import { SdspaModuleDefinition } from '#sdspa/studio/index.js';
+
+export default class AccountSettingsModule extends SdspaModuleDefinition {
+  static id = 'account-settings';
+  // static specifier = '#sdspa-app/modules/account-settings';
+  static specifier =
+  '/assets/js/sdspa/app/modules/account-settings.js';
+  static mount = 'mount';
+  static unmount = 'unmount';
+  static dependencies = [];
+  static required = true;
+  static timeoutMs = 15000;
+  static owner = 'sdspa:page';
+}
+
+
+================================================
+FILE PATH: ./Modules/OperationsDashboardModule.js
+================================================
+
+"use strict";
+import { SdspaModuleDefinition } from "#sdspa/studio/index.js";
+export default class OperationsDashboardModule extends SdspaModuleDefinition {
+    static id = "operations-dashboard";
+    static specifier = "#sdspa-app/modules/operations-dashboard";
+    static mount = "mount";
+    static unmount = "unmount";
+    static dependencies = [];
+    static required = true;
+    static timeoutMs = 15000;
+    static owner = "sdspa:page";
+}
+
+
+================================================
+FILE PATH: ./Modules/DocumentationIndexModule.js
+================================================
+
+"use strict";
+import { SdspaModuleDefinition } from "#sdspa/studio/index.js";
+export default class DocumentationIndexModule extends SdspaModuleDefinition {
+    static id = "documentation-index";
+    static specifier = "#sdspa-app/modules/documentation-index";
+    static mount = "mount";
+    static unmount = "unmount";
+    static dependencies = [];
+    static required = true;
+    static timeoutMs = 15000;
+    static owner = "sdspa:page";
+}
+
+
+================================================
+FILE PATH: ./Modules/WorkspaceProjectModule.js
+================================================
+
+"use strict";
+import { SdspaModuleDefinition } from "#sdspa/studio/index.js";
+export default class WorkspaceProjectModule extends SdspaModuleDefinition {
+    static id = "workspace-project";
+    static specifier = "#sdspa-app/modules/workspace-project";
+    static mount = "mount";
+    static unmount = "unmount";
+    static dependencies = [];
+    static required = true;
+    static timeoutMs = 15000;
+    static owner = "sdspa:page";
+}
+
+
+================================================
+FILE PATH: ./Modules/AccountNotificationsModule.js
+================================================
+
+'use strict';
+
+import { SdspaModuleDefinition } from '#sdspa/studio/index.js';
+
+export default class AccountNotificationsModule extends SdspaModuleDefinition {
+  static id = 'account-notifications';
+  static specifier = '#sdspa-app/modules/account-notifications';
+  static mount = 'mount';
+  static unmount = 'unmount';
+  static dependencies = [];
+  static required = true;
+  static timeoutMs = 15000;
+  static owner = 'sdspa:page';
+}
+
+
+================================================
+FILE PATH: ./Assets/ApplicationStyleAsset.js
+================================================
+
+"use strict";
+import { SdspaAssetDefinition } from "#sdspa/studio/index.js";
+export default class ApplicationStyleAsset extends SdspaAssetDefinition {
+    static id = "application-style";
+    static type = "style";
+    static url = "/assets/css/sdspa/application.css";
+    static scope = "application";
+    static owner = "sdspa:application";
+    static required = true;
+    static dependencies = [];
+}
+
+
+================================================
+FILE PATH: ./Assets/DocumentationStyleAsset.js
+================================================
+
+"use strict";
+import { SdspaAssetDefinition } from "#sdspa/studio/index.js";
+export default class DocumentationStyleAsset extends SdspaAssetDefinition {
+    static id = "documentation-style";
+    static type = "style";
+    static url = "/assets/css/sdspa/documentation.css";
+    static scope = "layout";
+    static owner = "sdspa:layout";
+    static required = true;
+    static dependencies = [];
+}
+
+
+================================================
+FILE PATH: ./Pages/DocumentationIndexPage.js
+================================================
+
+"use strict";
+import { SdspaPageDefinition } from "#sdspa/studio/index.js";
+export default class DocumentationIndexPage extends SdspaPageDefinition {
+    static id = "documentation.index";
+    static version = "1.0.0";
+    static path = "/docs";
+    static methods = ["GET"];
+    static view = "sdspa.pages.documentation-index";
+    static layout = "layouts.sdspa.documentation";
+    static target = "#app";
+    static layoutTarget = "#rn-layout";
+    static middleware = ["web"];
+    static modules = ["documentation-index"];
+    static regions = ["documentation-sidebar"];
+    static morph = false;
+    static preserveScroll = true;
+    static titleStrategy = "server";
+    static cache = { enabled: true, private: false, ttlMs: 30000 };
+    static prefetch = { enabled: true, mode: "intent" };
+    static security = { sameOrigin: true, allowInlineScripts: false, allowedModulePrefixes: ["#", "/assets/js/"] };
+    static variables = {
+        title: { type: "string", required: false, maxBytes: 256, default: "DocumentationIndex" },
+        content: { type: "string", required: false, maxBytes: 1048576, default: "" },
+    };
+    static async data({ params, request, signal }) {
+        signal?.throwIfAborted?.();
+        return { title: "DocumentationIndex", content: "", params, requestId: request?.id || null };
+    }
+    static title({ data }) {
+        return data?.document?.title || data?.title || "DocumentationIndex";
+    }
+}
+
+
+================================================
+FILE PATH: ./Pages/LoginPage.js
+================================================
+
+"use strict";
+import { SdspaPageDefinition } from "#sdspa/studio/index.js";
+export default class LoginPage extends SdspaPageDefinition {
+    static id = "auth.login";
+    static version = "1.0.0";
+    static path = "/login";
+    static methods = ["GET"];
+    static view = "sdspa.pages.login";
+    static layout = "layouts.sdspa.authentication";
+    static target = "#app";
+    static layoutTarget = "#rn-layout";
+    static middleware = ["web"];
+    static modules = ["login-page"];
+    static regions = [];
+    static morph = true;
+    static preserveScroll = true;
+    static titleStrategy = "server";
+    static cache = { enabled: true, private: false, ttlMs: 30000 };
+    static prefetch = { enabled: true, mode: "intent" };
+    static security = { sameOrigin: true, allowInlineScripts: false, allowedModulePrefixes: ["#", "/assets/js/"] };
+    static variables = {
+        title: { type: "string", required: false, maxBytes: 256, default: "Login" },
+        content: { type: "string", required: false, maxBytes: 1048576, default: "" },
+    };
+    static async data({ params, request, signal }) {
+        signal?.throwIfAborted?.();
+        return { title: "Login", content: "", params, requestId: request?.id || null };
+    }
+    static title({ data }) {
+        return data?.document?.title || data?.title || "Login";
+    }
+}
+
+
+================================================
+FILE PATH: ./Pages/WorkspaceProjectPage.js
+================================================
+
+"use strict";
+import { SdspaPageDefinition } from "#sdspa/studio/index.js";
+export default class WorkspaceProjectPage extends SdspaPageDefinition {
+    static id = "workspace.project";
+    static version = "1.0.0";
+    static path = "/workspace/:projectId";
+    static methods = ["GET"];
+    static view = "sdspa.pages.workspace-project";
+    static layout = "layouts.sdspa.workspace";
+    static target = "#app";
+    static layoutTarget = "#rn-layout";
+    static middleware = ["web"];
+    static modules = ["workspace-project"];
+    static regions = ["workspace-toolbar", "notification-region"];
+    static morph = true;
+    static preserveScroll = true;
+    static titleStrategy = "server";
+    static cache = { enabled: true, private: true, ttlMs: 30000 };
+    static prefetch = { enabled: true, mode: "intent" };
+    static security = { sameOrigin: true, allowInlineScripts: false, allowedModulePrefixes: ["#", "/assets/js/"] };
+    static variables = {
+        title: { type: "string", required: false, maxBytes: 256, default: "WorkspaceProject" },
+        content: { type: "string", required: false, maxBytes: 1048576, default: "" },
+        project: { type: "object", required: false, maxBytes: 262144, default: {} },
+    };
+    static async data({ params, request, signal }) {
+        signal?.throwIfAborted?.();
+        return { title: "WorkspaceProject", content: "", params, requestId: request?.id || null };
+    }
+    static title({ data }) {
+        return data?.document?.title || data?.title || "WorkspaceProject";
+    }
+}
+
+
+================================================
+FILE PATH: ./Pages/DocumentationSearchPage.js
+================================================
+
+"use strict";
+import { SdspaPageDefinition } from "#sdspa/studio/index.js";
+export default class DocumentationSearchPage extends SdspaPageDefinition {
+    static id = "documentation.search";
+    static version = "1.0.0";
+    static path = "/docs/search";
+    static methods = ["GET"];
+    static view = "sdspa.pages.documentation-search";
+    static layout = "layouts.sdspa.documentation";
+    static target = "#app";
+    static layoutTarget = "#rn-layout";
+    static middleware = ["web"];
+    static modules = ["documentation-search"];
+    static regions = ["documentation-sidebar"];
+    static morph = true;
+    static preserveScroll = true;
+    static titleStrategy = "server";
+    static cache = { enabled: true, private: false, ttlMs: 30000 };
+    static prefetch = { enabled: true, mode: "intent" };
+    static security = { sameOrigin: true, allowInlineScripts: false, allowedModulePrefixes: ["#", "/assets/js/"] };
+    static variables = {
+        title: { type: "string", required: false, maxBytes: 256, default: "DocumentationSearch" },
+        content: { type: "string", required: false, maxBytes: 1048576, default: "" },
+    };
+    static async data({ params, request, signal }) {
+        signal?.throwIfAborted?.();
+        return { title: "DocumentationSearch", content: "", params, requestId: request?.id || null };
+    }
+    static title({ data }) {
+        return data?.document?.title || data?.title || "DocumentationSearch";
+    }
+}
+
+
+================================================
+FILE PATH: ./Pages/AccountSettings.js
+================================================
+
+'use strict';
+
+// app/Sdspa/Pages/AccountSettings.js
+
+import { SdspaPageDefinition } from '#sdspa/studio/index.js';
+
+import AccountSettingsModule
+  from '#app/Sdspa/Modules/AccountSettingsModule.js';
+
+export default class AccountSettings extends SdspaPageDefinition {
+  static id = 'account-settings';
+  static version = '1.0.0';
+  static path = '/account-settings';
+  static methods = ['GET'];
+  static view = 'sdspa.pages.account-settings';
+  static format = 'markdown';
+  static layout = 'layouts.sdspa.app';
+  static target = '#app';
+  static layoutTarget = '#rn-layout';
+  static middleware = ['web'];
+  static assets = [];
+  // static modules = ['account-settings'];
+  static modules = [
+  AccountSettingsModule,
+];
+
+  static regions = [];
+  static morph = true;
+  static preserveScroll = true;
+  static titleStrategy = 'server';
+  static cache = { enabled: true, private: false, ttlMs: 30000 };
+  static prefetch = { enabled: true, mode: 'intent' };
+  static security = { sameOrigin: true, allowInlineScripts: false, allowedModulePrefixes: ['#', '/assets/js/'] };
+  static variables = {
+    title: { type: 'string', required: false, maxBytes: 256, default: 'AccountSettings' },
+    content: { type: 'string', required: false, maxBytes: 1048576, default: '' },
+  };
+
+  static async data({ app, request, params, signal }) {
+    signal?.throwIfAborted?.();
+    return { title: 'AccountSettings', content: '', params, requestId: request?.id || null };
+  }
+
+  static title({ data }) { return data?.title || 'AccountSettings'; }
+}
+
+
+================================================
+FILE PATH: ./Pages/DocumentationPage.js
+================================================
+
+"use strict";
+import { SdspaPageDefinition } from "#sdspa/studio/index.js";
+export default class DocumentationPage extends SdspaPageDefinition {
+    static id = "documentation.show";
+    static version = "1.0.0";
+    static path = "/docs/:slug";
+    static methods = ["GET"];
+    static view = "sdspa.pages.documentation";
+    static layout = "layouts.sdspa.documentation";
+    static target = "#app";
+    static layoutTarget = "#rn-layout";
+    static middleware = ["web"];
+    static modules = ["documentation-page"];
+    static regions = ["documentation-sidebar"];
+    static morph = false;
+    static preserveScroll = true;
+    static titleStrategy = "server";
+    static cache = { enabled: true, private: false, ttlMs: 30000 };
+    static prefetch = { enabled: true, mode: "intent" };
+    static security = { sameOrigin: true, allowInlineScripts: false, allowedModulePrefixes: ["#", "/assets/js/"] };
+    static variables = {
+        title: { type: "string", required: false, maxBytes: 256, default: "Documentation" },
+        content: { type: "string", required: false, maxBytes: 1048576, default: "" },
+        document: { type: "object", required: false, maxBytes: 1048576, default: {} },
+    };
+    static async data({ params, request, signal }) {
+        signal?.throwIfAborted?.();
+        return { title: "Documentation", content: "", params, requestId: request?.id || null };
+    }
+    static title({ data }) {
+        return data?.document?.title || data?.title || "Documentation";
+    }
+}
+
+
+================================================
+FILE PATH: ./Pages/AccountNotifications.js
+================================================
+
+"use strict";
+
+import { SdspaPageDefinition } from "#sdspa/studio/index.js";
+
+export default class AccountNotifications extends SdspaPageDefinition {
+    static id = "account-notifications";
+    static version = "1.0.0";
+    static path = "/account-notifications";
+    static methods = ["GET"];
+    static view = "sdspa.pages.account-notifications";
+    static format = "markdown";
+    static layout = "layouts.sdspa.app";
+    static target = "#app";
+    static layoutTarget = "#rn-layout";
+    static middleware = ["web"];
+    static assets = [];
+    static modules = ["account-notifications"];
+    static regions = [];
+    static morph = true;
+    static preserveScroll = true;
+    static titleStrategy = "server";
+    static cache = { enabled: true, private: false, ttlMs: 30000 };
+    static prefetch = { enabled: true, mode: "intent" };
+    static security = { sameOrigin: true, allowInlineScripts: false, allowedModulePrefixes: ["#", "/assets/js/"] };
+    static variables = {
+        title: { type: "string", required: false, maxBytes: 256, default: "AccountNotifications" },
+        content: { type: "string", required: false, maxBytes: 1048576, default: "" },
+    };
+
+    static async data({ app, request, params, signal }) {
+        signal?.throwIfAborted?.();
+        return { title: "AccountNotifications", content: "", params, requestId: request?.id || null };
+    }
+
+    static title({ data }) {
+        return data?.title || "AccountNotifications";
+    }
+}
+
+
+================================================
+FILE PATH: ./Pages/OperationsDashboardPage.js
+================================================
+
+"use strict";
+import { SdspaPageDefinition } from "#sdspa/studio/index.js";
+export default class OperationsDashboardPage extends SdspaPageDefinition {
+    static id = "operations.dashboard";
+    static version = "1.0.0";
+    static path = "/operations";
+    static methods = ["GET"];
+    static view = "sdspa.pages.operations-dashboard";
+    static layout = "layouts.sdspa.dashboard";
+    static target = "#app";
+    static layoutTarget = "#rn-layout";
+    static middleware = ["web"];
+    static modules = ["operations-dashboard"];
+    static regions = ["notification-region"];
+    static morph = true;
+    static preserveScroll = true;
+    static titleStrategy = "server";
+    static cache = { enabled: true, private: true, ttlMs: 30000 };
+    static prefetch = { enabled: true, mode: "intent" };
+    static security = { sameOrigin: true, allowInlineScripts: false, allowedModulePrefixes: ["#", "/assets/js/"] };
+    static variables = {
+        title: { type: "string", required: false, maxBytes: 256, default: "OperationsDashboard" },
+        content: { type: "string", required: false, maxBytes: 1048576, default: "" },
+    };
+    static async data({ params, request, signal }) {
+        signal?.throwIfAborted?.();
+        return { title: "OperationsDashboard", content: "", params, requestId: request?.id || null };
+    }
+    static title({ data }) {
+        return data?.document?.title || data?.title || "OperationsDashboard";
+    }
+}
+
+
+================================================
+FILE PATH: ./Listeners/WarmSdspaPage.js
+================================================
+
+"use strict";
+export default class WarmSdspaPage {
+    async handle(event, { app } = {}) {
+        const view = app?.resolve?.("view.cache");
+        if (event?.view) await view?.warm?.([event.view]);
+    }
+}

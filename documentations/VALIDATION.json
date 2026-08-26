@@ -1,0 +1,43 @@
+{
+  "status": "passed",
+  "environmentDoctor": {
+    "ok": true,
+    "keys": 1653,
+    "fragments": 10,
+    "errors": 0,
+    "warnings": 0
+  },
+  "effectiveValueComparison": {
+    "originalKeys": 1653,
+    "splitKeys": 1653,
+    "differences": 0
+  },
+  "layeredLoaderTests": {
+    "tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "coverage": [
+      "deterministic precedence",
+      "forward and cross-file interpolation",
+      "process.env precedence",
+      "duplicate warnings and rejection",
+      "transactional last-good rollback",
+      "optional missing layers",
+      "setOnly layer strategy"
+    ]
+  },
+  "providerIntegration": {
+    "passed": true,
+    "checks": [
+      "automatic .env.d discovery",
+      "APP_ENV bootstrap detection",
+      "environment overlay selection",
+      "secret layer loading",
+      "local override loading"
+    ]
+  },
+  "syntax": {
+    "filesChecked": 37,
+    "passed": true
+  }
+}

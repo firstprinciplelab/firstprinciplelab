@@ -1,0 +1,2 @@
+'use strict';import test from 'node:test';import assert from 'node:assert/strict';import {LiveMetrics} from '#live';import {LiveBrowserDiagnostics} from '#rawnode-live/browser';
+test('metrics and diagnostics are bounded and expose snapshots',()=>{const m=new LiveMetrics({prefix:'rn',historyLimit:2});m.inc('actions_total');m.observe('duration_ms',3);assert.match(m.prometheus(),/rn_actions_total/);const b=new LiveBrowserDiagnostics({historyLimit:2});b.record('a');b.record('b');b.record('c');assert.equal(b.snapshot().events.length,2);b.close();});

@@ -1,0 +1,167 @@
+{
+  "name": "raw-bson",
+  "version": "2.0.0",
+  "description": "Zero-dependency, iterative, production-grade BSON codec and RawMongo integration for RawNode",
+  "keywords": [
+    "rawnode",
+    "bson",
+    "mongodb",
+    "rawmongo",
+    "zero-dependency",
+    "binary",
+    "serialization",
+    "enterprise"
+  ],
+  "homepage": "https://rawnode.org",
+  "license": "MIT",
+  "author": "RawNode",
+  "type": "commonjs",
+  "main": "./index.cjs",
+  "module": "./index.mjs",
+  "types": "./types/index.d.ts",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "raw-bson": "./bin/rawnode-bson.js",
+    "rawnode-bson": "./bin/rawnode-bson.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.cjs",
+      "default": "./index.cjs"
+    },
+    "./enterprise": {
+      "types": "./types/enterprise.d.ts",
+      "import": "./src/enterprise/index.mjs",
+      "require": "./src/enterprise/index.js"
+    },
+    "./legacy": {
+      "types": "./types/legacy.d.ts",
+      "import": "./src/compat/v1/index.mjs",
+      "require": "./src/compat/v1/index.cjs"
+    },
+    "./ejson": {
+      "types": "./types/ejson.d.ts",
+      "import": "./src/enterprise/ejson/index.mjs",
+      "require": "./src/enterprise/ejson/index.js"
+    },
+    "./on-demand": {
+      "types": "./types/on-demand.d.ts",
+      "import": "./src/enterprise/on-demand/index.mjs",
+      "require": "./src/enterprise/on-demand/index.js"
+    },
+    "./document": {
+      "types": "./types/document.d.ts",
+      "import": "./src/enterprise/document/index.mjs",
+      "require": "./src/enterprise/document/index.js"
+    },
+    "./stream": {
+      "types": "./types/stream.d.ts",
+      "import": "./src/enterprise/stream/index.mjs",
+      "require": "./src/enterprise/stream/index.js"
+    },
+    "./rawmongo": {
+      "types": "./types/rawmongo.d.ts",
+      "import": "./src/enterprise/integrations/rawmongo/index.mjs",
+      "require": "./src/enterprise/integrations/rawmongo/index.js"
+    },
+    "./fluent": {
+      "types": "./types/fluent.d.ts",
+      "import": "./src/enterprise/fluent/index.mjs",
+      "require": "./src/enterprise/fluent/index.js"
+    },
+    "./memory": {
+      "types": "./types/memory.d.ts",
+      "import": "./src/enterprise/memory/index.mjs",
+      "require": "./src/enterprise/memory/index.js"
+    },
+    "./observability": {
+      "types": "./types/observability.d.ts",
+      "import": "./src/enterprise/observability/index.mjs",
+      "require": "./src/enterprise/observability/index.js"
+    },
+    "./security": {
+      "types": "./types/security.d.ts",
+      "import": "./src/enterprise/security/index.mjs",
+      "require": "./src/enterprise/security/index.js"
+    },
+    "./compatibility": {
+      "types": "./types/compatibility.d.ts",
+      "import": "./src/enterprise/compatibility/index.mjs",
+      "require": "./src/enterprise/compatibility/index.js"
+    },
+    "./workers": {
+      "types": "./types/workers.d.ts",
+      "import": "./src/enterprise/workers/index.mjs",
+      "require": "./src/enterprise/workers/index.js"
+    },
+    "./testing": {
+      "types": "./types/testing.d.ts",
+      "import": "./src/enterprise/testing/index.mjs",
+      "require": "./src/enterprise/testing/index.js"
+    },
+    "./config": {
+      "types": "./types/config.d.ts",
+      "import": "./config/bson.mjs",
+      "require": "./config/bson.js"
+    },
+    "./service-provider": {
+      "types": "./types/service-provider.d.ts",
+      "import": "./src/enterprise/foundation/BsonServiceProvider.mjs",
+      "require": "./src/enterprise/foundation/BsonServiceProvider.js"
+    },
+    "./console": {
+      "types": "./types/console.d.ts",
+      "import": "./src/enterprise/console/index.mjs",
+      "require": "./src/enterprise/console/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "benchmarks",
+    "config",
+    "docs",
+    "src",
+    "types",
+    "index.js",
+    "index.cjs",
+    "index.mjs",
+    "README.md",
+    "CHANGELOG.md",
+    "COMPATIBILITY.md",
+    "UPGRADE.md",
+    "SECURITY.md",
+    "LICENSE",
+    "MANIFEST.json"
+  ],
+  "scripts": {
+    "test": "node ./tools/run-tests.js",
+    "test:contract": "node --test tests/contract/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:security": "node --test tests/security/*.test.js",
+    "test:stream": "node --test tests/stream/*.test.js",
+    "test:integration": "node --test tests/integration/*.test.js",
+    "test:worker": "node --test tests/worker/*.test.js",
+    "check": "node ./tools/check-source.js && node ./tools/check-exports.js && node ./tools/check-compatibility.js",
+    "check:types": "node ./tools/check-types.js",
+    "check:consumer": "node ./tools/check-package-consumer.js",
+    "doctor": "node ./bin/rawnode-bson.js doctor --json",
+    "bench": "node ./bin/rawnode-bson.js bench --json",
+    "bench:core": "node ./benchmarks/run.js",
+    "manifest": "node ./tools/generate-manifest.js",
+    "ci:zero-deps": "node ./tools/check-zero-deps.js",
+    "prepack": "npm run manifest && npm run check && npm test && npm run check:types && npm run ci:zero-deps",
+    "test:rawmongo": "node --test tests/rawmongo/*.test.js tests/integration/rawmongo-codec.test.js",
+    "test:workers": "node --test tests/worker/*.test.js tests/workers/*.test.js",
+    "manifest:verify": "node ./tools/generate-manifest.js --verify",
+    "release:check": "npm run manifest && npm run check && npm test && npm run check:types && npm run check:consumer && npm run ci:zero-deps && npm run manifest:verify"
+  },
+  "dependencies": {},
+  "optionalDependencies": {},
+  "peerDependencies": {}
+}

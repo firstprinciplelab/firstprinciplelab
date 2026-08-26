@@ -1,0 +1,3 @@
+'use strict';
+export class HttpCsrfAnalyzer { analyze(context={}){const issues=[];for(const endpoint of (context.contracts?.definitions||[]).filter((entry)=>entry.kind==='endpoint')){if(endpoint.session&&['POST','PUT','PATCH','DELETE'].includes(endpoint.method)&&!endpoint.csrf)issues.push({code:'HTTP_CSRF_REQUIRED',severity:'error',endpoint:endpoint.id,message:'Mutating session endpoint requires CSRF protection.'});if(!endpoint.session&&endpoint.csrf)issues.push({code:'HTTP_CSRF_STATELESS',severity:'warning',endpoint:endpoint.id,message:'Stateless endpoint declares CSRF protection.'});}const errors=issues.filter((entry)=>entry.severity==='error').length;return{ok:errors===0,errors,warnings:issues.length-errors,issues};} }
+export default HttpCsrfAnalyzer;

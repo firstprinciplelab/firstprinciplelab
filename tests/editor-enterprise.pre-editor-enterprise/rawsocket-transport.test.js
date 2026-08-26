@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {RawSocketTransport} from '../../resources/assets/js/editor/enterprise/RawSocketTransport.js';import {FakeRawSocketClient} from '../../src/editor/enterprise/testing/FakeRawSocketClient.js';
+test('RawSocketTransport delegates connection and ACK ownership',async()=>{const socket=new FakeRawSocketClient().handle('ping',async(payload)=>({ok:true,payload}));const transport=new RawSocketTransport(socket);await transport.connect();const result=await transport.request('ping',{value:42});assert.equal(result.payload.value,42);assert.equal(socket.sent.length,1);assert.equal(socket.connected,true);await transport.disconnect();});

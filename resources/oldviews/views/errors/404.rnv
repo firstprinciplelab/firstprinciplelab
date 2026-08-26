@@ -1,0 +1,57 @@
+@extends('layouts.docs')
+
+@section('title')
+{{ title ?? 'Page Not Found' }}
+@endsection
+
+@section('description')
+The requested RawNode documentation page could not be found.
+@endsection
+
+@section('pageheader')
+<header class="docs-page-header mb-6">
+  <span class="badge bg-label-warning mb-3">HTTP 404</span>
+
+  <h1 class="display-5 mb-3">
+    {{ title ?? 'Page Not Found' }}
+  </h1>
+
+  <p class="lead text-body-secondary mb-0">
+    {{ message ?? 'The requested documentation page could not be found.' }}
+  </p>
+</header>
+@endsection
+
+@section('content')
+<section class="card border-0 shadow-sm">
+  <div class="card-body p-6 p-lg-8">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
+      <div>
+        <h2 class="h4 mb-2">The page may have moved</h2>
+
+        <p class="text-body-secondary mb-0">
+          Check the address, use documentation search, or return to a known documentation section.
+        </p>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a
+          href="{{ backUrl ?? docsBase ?? '/docs/1.x' }}"
+          class="btn btn-primary"
+        >
+          <i class="icon-base ti tabler-arrow-left me-1"></i>
+          {{ backLabel ?? 'Back to Documentation' }}
+        </a>
+
+        <a
+          href="{{ docsBase ?? '/docs/1.x' }}"
+          class="btn btn-label-secondary"
+        >
+          <i class="icon-base ti tabler-home me-1"></i>
+          Docs Home
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+@endsection

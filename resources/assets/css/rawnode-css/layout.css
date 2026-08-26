@@ -1,0 +1,48 @@
+
+/* resources/assets/css/rawnode-css/layout.css */
+
+
+/* ---------------------------------------------
+   Vertical flow (default)
+--------------------------------------------- */
+.rn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rn-gap, 1rem);
+}
+
+/* ---------------------------------------------
+   Horizontal flow
+--------------------------------------------- */
+.rn-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--rn-gap, 1rem);
+}
+
+/* ---------------------------------------------
+   Alignment modifiers (optional, composable)
+--------------------------------------------- */
+.rn-center {
+  justify-content: center;
+  align-items: center;
+}
+
+.rn-between {
+  justify-content: space-between;
+}
+
+.rn-end {
+  justify-content: flex-end;
+}
+
+/* ---------------------------------------------
+   Responsive stacking (very intentional)
+--------------------------------------------- */
+@media (max-width: 640px) {
+  .rn-row[rn-collapse] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

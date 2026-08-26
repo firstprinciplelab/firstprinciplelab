@@ -1,0 +1,141 @@
+{
+  "name": "rawnode-config",
+  "version": "2.0.0",
+  "description": "Zero-dependency, immutable, schema-aware, distributed enterprise configuration platform for RawNode and Node.js",
+  "keywords": [
+    "rawnode",
+    "configuration",
+    "config",
+    "zero-dependency",
+    "enterprise",
+    "immutable",
+    "schema",
+    "secrets",
+    "distributed"
+  ],
+  "homepage": "https://rawnode.org",
+  "license": "MIT",
+  "author": "RawNode",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./types/index.d.ts",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "bin": {
+    "rawnode-config": "./bin/rawnode-config.js",
+    "rn-config": "./bin/rawnode-config.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./index.js"
+    },
+    "./core": {
+      "types": "./types/core.d.ts",
+      "import": "./src/submodules/core/index.js"
+    },
+    "./enterprise": {
+      "types": "./types/enterprise.d.ts",
+      "import": "./src/enterprise/index.js"
+    },
+    "./schema": {
+      "types": "./types/schema.d.ts",
+      "import": "./src/enterprise/schema/index.js"
+    },
+    "./security": {
+      "types": "./types/security.d.ts",
+      "import": "./src/enterprise/security/index.js"
+    },
+    "./testing": {
+      "types": "./types/testing.d.ts",
+      "import": "./src/enterprise/testing/index.js"
+    },
+    "./manager": {
+      "types": "./types/manager.d.ts",
+      "import": "./src/submodules/config-manager/index.js"
+    },
+    "./http": {
+      "types": "./types/http.d.ts",
+      "import": "./src/submodules/services/http-service/index.js"
+    },
+    "./pubsub": {
+      "types": "./types/pubsub.d.ts",
+      "import": "./src/submodules/services/pub-sub-service/index.js"
+    },
+    "./plugins": {
+      "types": "./types/plugins.d.ts",
+      "import": "./src/submodules/plugins/index.js"
+    },
+    "./advanced": {
+      "types": "./types/advanced.d.ts",
+      "import": "./src/submodules/config/config.js"
+    },
+    "./kernel": {
+      "types": "./types/kernel.d.ts",
+      "import": "./src/enterprise/kernel/index.js"
+    },
+    "./env": {
+      "types": "./types/env.d.ts",
+      "import": "./src/enterprise/env/index.js"
+    },
+    "./observability": {
+      "types": "./types/observability.d.ts",
+      "import": "./src/enterprise/observability/index.js"
+    },
+    "./control-plane": {
+      "types": "./types/control-plane.d.ts",
+      "import": "./src/enterprise/control-plane/index.js"
+    },
+    "./compatibility": {
+      "types": "./types/compatibility.d.ts",
+      "import": "./src/enterprise/compatibility/CompatibilityProfile.js"
+    },
+    "./console": {
+      "types": "./types/console.d.ts",
+      "import": "./src/enterprise/console/run.js"
+    },
+    "./config": {
+      "types": "./types/config.d.ts",
+      "import": "./config/enterprise/config.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "src",
+    "types",
+    "docs",
+    "scripts",
+    "benchmarks",
+    "tools",
+    "config/enterprise",
+    "index.js",
+    "README.md",
+    "CHANGELOG.md",
+    "UPGRADE.md",
+    "COMPATIBILITY.md",
+    "LICENSE",
+    "MANIFEST.json",
+    "examples"
+  ],
+  "scripts": {
+    "check": "node tools/check-source.js && node tools/check-exports.js && node tools/check-zero-deps.js",
+    "check:types": "node tools/check-types.js",
+    "test": "node tools/run-tests.js",
+    "test:contract": "node --test tests/contract/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js tests/env/*.test.js tests/security/*.test.js",
+    "test:integration": "node --test tests/integration/*.test.js",
+    "doctor": "node bin/rawnode-config.js doctor --json",
+    "bench": "node benchmarks/run.mjs",
+    "prepack": "npm run check && npm test && npm run check:types && npm run manifest && node tools/check-package-consumer.js",
+    "check:consumer": "node tools/check-package-consumer.js",
+    "manifest": "node tools/build-manifest.js",
+    "env:audit": "node bin/rawnode-config.js env:audit .env --json",
+    "snapshot": "node bin/rawnode-config.js snapshot"
+  },
+  "dependencies": {},
+  "optionalDependencies": {},
+  "peerDependencies": {}
+}

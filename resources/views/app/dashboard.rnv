@@ -1,0 +1,108 @@
+@extends('layouts.app')
+
+@section('content')
+<section
+  class="app-dashboard"
+  data-app-page="dashboard"
+  aria-labelledby="app-dashboard-title"
+>
+  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-6">
+    <div>
+      <span class="badge bg-label-primary mb-2">
+        RawNode SDSPA
+      </span>
+
+      <h1
+        id="app-dashboard-title"
+        class="mb-1"
+      >
+        Application Dashboard
+      </h1>
+
+      <p class="text-body-secondary mb-0">
+        The Vuexy shell, sidebar, navbar, theme state, and footer remain mounted
+        while application pages are committed into <code>#app</code>.
+      </p>
+    </div>
+
+    <a
+      href="/app/reports"
+      class="btn btn-primary"
+    >
+      <i class="icon-base ti tabler-chart-bar me-2"></i>
+      Open Reports
+    </a>
+  </div>
+
+  <div class="row g-6">
+    <div class="col-sm-6 col-xl-4">
+      <a
+        href="/app/customers"
+        class="card h-100 text-decoration-none"
+      >
+        <div class="card-body">
+          <div class="avatar mb-4">
+            <span class="avatar-initial rounded bg-label-primary">
+              <i class="icon-base ti tabler-users"></i>
+            </span>
+          </div>
+
+          <h2 class="h5 text-body mb-2">
+            Customers
+          </h2>
+
+          <p class="text-body-secondary mb-0">
+            Navigate through RawNode SDSPA without replacing the Vuexy shell.
+          </p>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+      <a
+        href="/app/orders"
+        class="card h-100 text-decoration-none"
+      >
+        <div class="card-body">
+          <div class="avatar mb-4">
+            <span class="avatar-initial rounded bg-label-success">
+              <i class="icon-base ti tabler-shopping-cart"></i>
+            </span>
+          </div>
+
+          <h2 class="h5 text-body mb-2">
+            Orders
+          </h2>
+
+          <p class="text-body-secondary mb-0">
+            Load a server-authoritative page into the existing application outlet.
+          </p>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+      <a
+        href="/app/settings/security"
+        class="card h-100 text-decoration-none"
+      >
+        <div class="card-body">
+          <div class="avatar mb-4">
+            <span class="avatar-initial rounded bg-label-warning">
+              <i class="icon-base ti tabler-shield-lock"></i>
+            </span>
+          </div>
+
+          <h2 class="h5 text-body mb-2">
+            Security
+          </h2>
+
+          <p class="text-body-secondary mb-0">
+            Keep access control on the server while navigation remains seamless.
+          </p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+@endsection

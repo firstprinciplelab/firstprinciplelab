@@ -1,0 +1,662 @@
+<div class="category-info helper pt0" id="chapter-3-mental-model-internal-architecture">
+  <h3 class="category-title">
+    <strong>CHAPTER 3 — Mental Model &amp; Internal Architecture</strong>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-3-mental-model-internal-architecture">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+  <h4 class="category-description"><em>(Production-Grade, Enterprise-Level Documentation)</em></h4>
+</div>
+
+<hr>
+
+<div class="category-info" id="mental-model-one-page">
+  <h3 class="category-title">
+    1. The Mental Model in One Page
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#mental-model-one-page">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content"><code>bindings.js</code> is built on one guiding idea:</p>
+
+  <h4 class="category-description"><strong>Reactive reads happen “now”, DOM writes happen “soon”.</strong></h4>
+
+  <p class="category-content">Instead of mutating the DOM synchronously inside reactive effects (which can cause long tasks, layout thrash, and jank), bindings in this module:</p>
+
+  <ol class="category-content">
+    <li><strong>Read</strong> the current reactive value inside an effect (<code>rxEffect</code>)</li>
+    <li><strong>Enqueue</strong> a DOM write task into a cooperative scheduler</li>
+    <li><strong>Flush</strong> tasks in <strong>time-sliced “waves”</strong>, using:
+      <ul>
+        <li><strong>microtasks</strong>, or</li>
+        <li><strong>requestAnimationFrame</strong>, or</li>
+        <li><strong>requestIdleCallback</strong> (if supported)</li>
+      </ul>
+    </li>
+  </ol>
+
+  <p class="category-content">This gives you a system that is:</p>
+
+  <ul class="category-content">
+    <li><strong>Non-blocking by default</strong></li>
+    <li><strong>Lane-aware</strong> (high → normal → low priority)</li>
+    <li><strong>Instrumentation-friendly</strong> (plugins + update timings)</li>
+    <li><strong>Safe for large churn</strong> (chunked class list updates)</li>
+  </ul>
+</div>
+
+<div class="category-info" id="ascii-flow-diagram">
+  <h3 class="category-title">
+    ASCII Flow Diagram
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#ascii-flow-diagram">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-text js-code">Reactive source (signal/getter/value)
+        |
+        v
+   rxEffect()            (tracks dependencies)
+        |
+        |  (reads `next = get()`)
+        v
+ schedule(task, lane)    (enqueue DOM work)
+        |
+        v
+tick() → (microtask | rAF | idle)
+        |
+        v
+runSlice(budgetMs)
+  |
+  |  deferEffects(() => drain lanes)
+  v
+drain: HIGH → NORMAL → LOW   (FIFO per lane)
+        |
+        v
+apply(el, next, prev)        (DOM mutation)
+        |
+        v
+plugin hooks: onBindUpdate / onBindError</code></pre>
+  </div>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description">The scheduler is <strong>cooperative</strong>: it will intentionally stop when it hits its time budget and continue in the next slice. This is how it avoids long tasks.</p>
+  </div>
+</div>
+
+<div class="category-info" id="binding-lifecycle">
+  <h3 class="category-title">
+    2. Lifecycle of a Binding
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#binding-lifecycle">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">All “real” binding functions (<code>text()</code>, <code>attr()</code>, <code>prop()</code>, <code>classMap()</code>, etc.) funnel into a shared internal primitive:</p>
+
+  <h4 class="category-description"><strong><code>mountReactive(el, logicalKey, get, opts, apply)</code></strong></h4>
+
+  <p class="category-content">Think of <code>mountReactive()</code> as the internal engine:</p>
+
+  <ul class="category-content">
+    <li>It <strong>creates</strong> a reactive effect (via <code>rxEffect</code>)</li>
+    <li>On each effect run:
+      <ul>
+        <li>it computes <code>next = get()</code></li>
+        <li>it schedules a DOM write task</li>
+      </ul>
+    </li>
+    <li>It retains a <code>prev</code> value (initially <code>undefined</code>) to support diffing strategies</li>
+    <li>It returns a <strong>disposer</strong> that stops the underlying effect</li>
+  </ul>
+
+  <h4 class="category-description">Key internal phases</h4>
+
+  <ol class="category-content">
+    <li><strong>Create</strong>
+      <ul><li><code>onBindCreate</code> plugin hook fires immediately.</li></ul>
+    </li>
+    <li><strong>Reactive read</strong>
+      <ul><li><code>get()</code> runs inside <code>rxEffect</code>, so it tracks signals/computeds.</li></ul>
+    </li>
+    <li><strong>Scheduled DOM apply</strong>
+      <ul><li>DOM writes happen later inside <code>schedule(() =&gt; apply(...))</code>.</li></ul>
+    </li>
+    <li><strong>Update bookkeeping</strong>
+      <ul><li>After apply, plugin <code>onBindUpdate</code> fires and <code>prev = next</code>.</li></ul>
+    </li>
+    <li><strong>Idle notification</strong>
+      <ul><li>When the scheduler queues are empty after a slice, plugin <code>onIdle</code> fires.</li></ul>
+    </li>
+  </ol>
+</div>
+
+<div class="category-info" id="cooperative-scheduler">
+  <h3 class="category-title">
+    3. The Cooperative Scheduler
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#cooperative-scheduler">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">3.1 Scheduler modes</h4>
+
+  <p class="category-content">The bindings scheduler supports three execution modes:</p>
+
+  <ul class="category-content">
+    <li><strong><code>"microtask"</code></strong> (default)
+      <ul>
+        <li>flush tasks via a microtask queue (<code>queueMicrotask</code> or Promise fallback)</li>
+      </ul>
+    </li>
+
+    <li><strong><code>"raf"</code></strong>
+      <ul>
+        <li>flush tasks on the next animation frame</li>
+      </ul>
+    </li>
+
+    <li><strong><code>"idle"</code></strong>
+      <ul>
+        <li>flush tasks using <code>requestIdleCallback</code> <strong>only if available</strong></li>
+        <li>otherwise, the module will not enter idle mode</li>
+      </ul>
+    </li>
+  </ul>
+
+  <p class="category-content"><strong>✅ Confirmed behavior</strong>:</p>
+
+  <ul class="category-content">
+    <li>If you request <code>"idle"</code> but the environment has no <code>requestIdleCallback</code>, the module <strong>will not</strong> pretend to be idle.</li>
+  </ul>
+
+  <h4 class="category-description">3.2 Scheduler budgets (time slicing)</h4>
+
+  <p class="category-content">Each flush runs inside <code>runSlice()</code> with a time budget:</p>
+
+  <ul class="category-content">
+    <li>In <strong>idle mode</strong>, it prefers <code>deadline.timeRemaining()</code> (minimum 1ms)</li>
+    <li>Otherwise, it uses <code>sliceMs</code></li>
+  </ul>
+
+  <p class="category-content"><strong>✅ Confirmed default</strong>: <code>sliceMs</code> defaults to ~<code>7ms</code> (unless directives policy provides a different budget).</p>
+
+  <div class="note js-note">
+    <h4 class="note-title">Tip</h4>
+    <p class="note-description">If you’re animating or doing heavy DOM work, <code>"raf"</code> is often a good “developer intuition” setting: it aligns flushes to frames.</p>
+  </div>
+
+  <h4 class="category-description">3.3 Lanes and priorities</h4>
+
+  <p class="category-content">Tasks are stored in <strong>three FIFO queues</strong> (“lanes”):</p>
+
+  <ol class="category-content">
+    <li><strong>High</strong></li>
+    <li><strong>Normal</strong></li>
+    <li><strong>Low</strong></li>
+  </ol>
+
+  <p class="category-content">Flush order is always:</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-text js-code">HIGH → NORMAL → LOW</code></pre>
+  </div>
+
+  <p class="category-content">Each binding may provide an optional priority hint:</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">bind(el, "text", () =&gt; state.title(), { priority: "high" });
+bind(el, "class", () =&gt; ({ active: state.active() }), { priority: "low" });</code></pre>
+  </div>
+
+  <p class="category-content"><strong>✅ Confirmed defaults</strong>:</p>
+
+  <ul class="category-content">
+    <li><code>text()</code> uses <strong>high priority</strong> unless overridden.</li>
+    <li><code>classMap()</code> and <code>styleMap()</code> default to <strong>low priority</strong>.</li>
+  </ul>
+
+  <h4 class="category-description">3.4 Scheduler inheritance from directives</h4>
+
+  <p class="category-content">At module initialization time, <code>bindings.js</code> reads the directives scheduler policy:</p>
+
+  <ul class="category-content">
+    <li><code>mode</code> ← <code>getDirectiveSchedulerPolicy().mode</code></li>
+    <li><code>sliceMs</code> ← <code>getDirectiveSchedulerPolicy().budgetMs</code></li>
+  </ul>
+
+  <p class="category-content"><strong>✅ Confirmed detail</strong>: this is a <strong>snapshot at import/init time</strong>—it will <strong>not</strong> automatically re-sync if directives change later.</p>
+
+  <p class="category-content">If you want to steer bindings after load, you do it explicitly via the bindings API (documented fully in the API chapter).</p>
+</div>
+
+<div class="category-info" id="why-defer-effects">
+  <h3 class="category-title">
+    4. Why <code>deferEffects()</code> Wraps Scheduler Flushes
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#why-defer-effects">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">The scheduler flush does something subtle but important:</p>
+
+  <h4 class="category-description"><strong>It wraps lane draining inside <code>deferEffects(() =&gt; { ... })</code>.</strong></h4>
+
+  <p class="category-content"><code>deferEffects()</code> (from <code>effect-shim.js</code>) batches reactive work and nudges the core flush loop once the “DOM wave” is done.</p>
+
+  <p class="category-content">This yields two major benefits:</p>
+
+  <ol class="category-content">
+    <li><strong>DOM writes are grouped</strong>
+      <ul>
+        <li>You avoid interleaving: reactive flush → DOM write → reactive flush → DOM write…</li>
+      </ul>
+    </li>
+    <li><strong>Reactive cascades are coalesced</strong>
+      <ul>
+        <li>If a DOM write triggers reactive writes (rare, but possible), the effect flush is delayed until after the wave.</li>
+      </ul>
+    </li>
+  </ol>
+
+  <p class="category-content"><strong>✅ Confirmed from dependency code</strong>: <code>deferEffects(fn)</code> increments a depth counter, runs <code>fn</code>, then schedules a flush via microtask once the outermost defer completes.</p>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description">This is one of the key reasons bindings stay smooth during heavy churn operations such as morphs/hydration and large class/style updates.</p>
+  </div>
+</div>
+
+<div class="category-info" id="binder-resolution">
+  <h3 class="category-title">
+    5. Binder Resolution: How <code>bind()</code> Chooses What to Do
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#binder-resolution">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content"><code>bind()</code> is intentionally “router-like”: it interprets the <code>key</code> and selects the correct binder.</p>
+
+  <h4 class="category-description">5.1 The resolution order</h4>
+
+  <p class="category-content">When you call:</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">bind(el, key, source, opts);</code></pre>
+  </div>
+
+  <p class="category-content">Resolution proceeds:</p>
+
+  <ol class="category-content">
+    <li><strong>Local registry match</strong> (custom binder overrides)</li>
+    <li><strong>Built-in shorthands</strong>:
+      <ul>
+        <li><code>"text"</code> / <code>"textContent"</code> → <code>text()</code></li>
+        <li><code>"class"</code> / <code>"className"</code> → <code>classMap()</code></li>
+        <li><code>"style"</code> → <code>styleMap()</code></li>
+      </ul>
+    </li>
+    <li><strong>Prefix routing</strong>:
+      <ul>
+        <li><code>attr:&lt;name&gt;</code> → <code>attr()</code></li>
+        <li><code>prop:&lt;name&gt;</code> → <code>prop()</code></li>
+      </ul>
+    </li>
+    <li><strong>Special key families</strong>:
+      <ul>
+        <li><code>dataset.&lt;k&gt;</code></li>
+        <li><code>aria.&lt;camelCase&gt;</code> or <code>aria-*</code></li>
+      </ul>
+    </li>
+    <li><strong>Fallback</strong>:
+      <ul>
+        <li>If <code>key in el</code>, assign <code>el[key] = v</code></li>
+        <li>Else set/remove attribute via nullish/boolean semantics</li>
+      </ul>
+    </li>
+  </ol>
+
+  <p class="category-content"><strong>✅ Confirmed</strong>: local binders are checked first, “last registered wins”.</p>
+</div>
+
+<div class="category-info" id="local-binder-registry">
+  <h3 class="category-title">
+    5.2 Local binder registry (power-user feature)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#local-binder-registry">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">A local binder is registered with:</p>
+
+  <ul class="category-content">
+    <li>a matcher:
+      <ul>
+        <li>string</li>
+        <li>RegExp</li>
+        <li><code>(key) =&gt; boolean</code></li>
+      </ul>
+    </li>
+    <li>a binder function:
+      <ul>
+        <li><code>(el, key, get, opts) =&gt; disposer()</code></li>
+      </ul>
+    </li>
+  </ul>
+
+  <h4 class="category-description">Why this exists</h4>
+
+  <p class="category-content">It lets you define <strong>project-specific binding keys</strong> without forking the module.</p>
+
+  <p class="category-content">Example: bind <code>"htmlUnsafe"</code> as an explicit escape hatch:</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { registerBinder, bind } from "./bindings.js";
+
+const unregister = registerBinder("htmlUnsafe", (el, _key, get) =&gt; {
+  return bind(el, "innerHTML", () =&gt; String(get() ?? ""));
+});
+
+// Later:
+// unregister();</code></pre>
+  </div>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description"><code>bindings.js</code> does not include an HTML sanitizer. If you bind HTML, you own the XSS risk. (More on this in the Security chapter.)</p>
+  </div>
+</div>
+
+<div class="category-info" id="value-semantics">
+  <h3 class="category-title">
+    6. Value Semantics: What “Null”, “False”, and “True” Mean
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#value-semantics">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">6.1 Attribute bindings (<code>attr</code>)</h4>
+
+  <ul class="category-content">
+    <li><code>null</code> / <code>undefined</code> / <code>false</code> → <strong>remove</strong> the attribute</li>
+    <li><code>true</code> → set attribute to:
+      <ul>
+        <li><code>""</code> for most attributes</li>
+        <li><code>"true"</code> for ARIA attributes (because ARIA requires explicit boolean strings)</li>
+      </ul>
+    </li>
+  </ul>
+
+  <p class="category-content"><strong>✅ Confirmed</strong>: ARIA behavior differs intentionally from normal boolean attributes.</p>
+
+  <h4 class="category-description">6.2 Dataset bindings (<code>dataset</code> / <code>dataset.*</code>)</h4>
+
+  <ul class="category-content">
+    <li><code>null</code> / <code>undefined</code> → delete <code>node.dataset[k]</code></li>
+    <li>otherwise → <code>node.dataset[k] = String(value)</code></li>
+    <li>whole-map form diffing:
+      <ul>
+        <li>keys missing from the new map are removed</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h4 class="category-description">6.3 ARIA bindings (<code>aria</code> / <code>aria.*</code>)</h4>
+
+  <ul class="category-content">
+    <li>camelCase keys become kebab-case:
+      <ul>
+        <li><code>aria({ labelledBy: "x" })</code> → <code>aria-labelled-by="x"</code></li>
+      </ul>
+    </li>
+    <li>boolean values become <code>"true"</code> / <code>"false"</code> (strings)</li>
+    <li>nullish removes the attribute</li>
+  </ul>
+
+  <p class="category-content"><strong>✅ Confirmed</strong>: <code>aria()</code> behaves differently than <code>attr("aria-*")</code> on booleans:
+    <br>• <code>aria({ expanded: false })</code> sets <code>aria-expanded="false"</code>
+    <br>• <code>attr(el, "aria-expanded", false)</code> removes the attribute entirely
+  </p>
+</div>
+
+<div class="category-info" id="caret-preservation">
+  <h3 class="category-title">
+    7. Input &amp; Value Safety: Caret Preservation
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#caret-preservation">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">Text-like inputs are special:</p>
+
+  <ul class="category-content">
+    <li><code>&lt;input type="text"&gt;</code> (and most non-checkbox/radio/file types)</li>
+    <li><code>&lt;textarea&gt;</code></li>
+  </ul>
+
+  <p class="category-content">For these, <code>prop(el, "value", ...)</code> uses the internal helper:</p>
+
+  <h4 class="category-description"><code>setInputValueSafely(el, next)</code></h4>
+
+  <p class="category-content">It checks:</p>
+
+  <ul class="category-content">
+    <li>is this element the <code>document.activeElement</code>?</li>
+    <li>does it have a selection range?</li>
+  </ul>
+
+  <p class="category-content">If yes, it preserves:</p>
+
+  <ul class="category-content">
+    <li><code>selectionStart</code></li>
+    <li><code>selectionEnd</code></li>
+    <li><code>selectionDirection</code></li>
+  </ul>
+
+  <p class="category-content">…and restores them after setting <code>.value</code>.</p>
+
+  <h4 class="category-description">Example: typing without cursor jumps</h4>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-html js-code">&lt;input id="q" placeholder="Type…" /&gt;
+&lt;pre id="out"&gt;&lt;/pre&gt;
+
+&lt;script type="module"&gt;
+  import { prop, text } from "./bindings.js";
+  import { signal } from "./effect-shim.js";
+
+  const q = signal("");
+
+  const input = document.querySelector("#q");
+  const out = document.querySelector("#out");
+
+  // Two-way binding is typically directives' job (r-model),
+  // but here's the one-way "state → view" part:
+  prop(input, "value", q);
+
+  // Show live state
+  text(out, () =&gt; q());
+
+  // Minimal "view → state"
+  input.addEventListener("input", () =&gt; q.set(input.value));
+&lt;/script&gt;</code></pre>
+  </div>
+
+  <p class="category-content"><strong>✅ Confirmed</strong>: caret preservation logic only runs when the element is focused and supports selection APIs.</p>
+
+  <h4 class="category-description">7.1 Important edge case: <code>&lt;select multiple&gt;</code> arrays</h4>
+
+  <p class="category-content">There is a comment suggesting that <code>&lt;select multiple&gt;</code> should accept an array of values.</p>
+
+  <p class="category-content">However, in the current <code>prop()</code> implementation:</p>
+
+  <ul class="category-content">
+    <li>the <code>name === "value"</code> branch returns early</li>
+    <li>which makes the multi-select array block <strong>unreachable</strong></li>
+  </ul>
+
+  <p class="category-content"><strong>✅ Confirmed (as-coded)</strong>: passing an array to <code>prop(el, "value", () =&gt; ["a","b"])</code> will be stringified and assigned to <code>.value</code>, not mapped to option <code>.selected</code>.</p>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description">If your project relies on <code>&lt;select multiple&gt;</code>, prefer the directives layer’s <code>r-model</code> (which <strong>does</strong> implement array selection) or override <code>prop:value</code> via <code>registerBinder()</code>.</p>
+  </div>
+</div>
+
+<div class="category-info" id="cleanup-disposal">
+  <h3 class="category-title">
+    8. Cleanup &amp; Disposal Semantics
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#cleanup-disposal">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">What the disposer guarantees</h4>
+
+  <p class="category-content"><strong>✅ Confirmed</strong>:</p>
+
+  <ul class="category-content">
+    <li>Calling the disposer will attempt to stop the underlying reactive effect.</li>
+  </ul>
+
+  <h4 class="category-description">What it does <em>not</em> guarantee</h4>
+
+  <ul class="category-content">
+    <li>It <strong>does not</strong> cancel DOM work already enqueued in the scheduler.</li>
+    <li>If an update was queued right before disposal, it may still run once.</li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Tip</h4>
+    <p class="note-description">If you need “hard cancellation”, wrap your binder in a guard flag.</p>
+  </div>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { text } from "./bindings.js";
+
+function cancellableText(el, get) {
+  let alive = true;
+  const off = text(el, () =&gt; (alive ? get() : ""), { priority: "high" });
+  return () =&gt; { alive = false; off(); };
+}</code></pre>
+  </div>
+
+  <p class="category-content">In framework-level code, disposers are often attached to cleanup systems (for example, directives layer node tracking). <code>bindings.js</code> stays minimal and does not auto-dispose on DOM removal.</p>
+</div>
+
+<div class="category-info" id="observability-hooks">
+  <h3 class="category-title">
+    9. Observability: The Bindings Plugin Hooks
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#observability-hooks">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">Bindings expose a small plugin interface:</p>
+
+  <ul class="category-content">
+    <li><code>onBindCreate({ el, key })</code></li>
+    <li><code>onBindUpdate({ el, key, next, prev, durationMs })</code></li>
+    <li><code>onBindError(payload)</code></li>
+    <li><code>onIdle({ ts })</code></li>
+  </ul>
+
+  <h4 class="category-description">9.1 Error hook nuance</h4>
+
+  <p class="category-content"><strong>✅ Confirmed</strong>: <code>onBindError</code> receives only <strong>one argument</strong> — the payload passed to the hook.</p>
+
+  <p class="category-content">Even though the module attempts to pass extra metadata, the internal <code>_plugCall()</code> forwards only a single payload value.</p>
+
+  <h4 class="category-description">Practical implication</h4>
+
+  <p class="category-content">If you want element/key context on errors, you must infer it via:</p>
+
+  <ul class="category-content">
+    <li>wrapping binders yourself</li>
+    <li>correlating with prior <code>onBindCreate</code> / <code>onBindUpdate</code> events</li>
+  </ul>
+
+  <h4 class="category-description">9.2 Example: a debug plugin</h4>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { useBindingsPlugin } from "./bindings.js";
+
+const off = useBindingsPlugin({
+  onBindCreate({ el, key }) {
+    console.log("[bind:create]", key, el);
+  },
+  onBindUpdate({ key, prev, next, durationMs }) {
+    console.log("[bind:update]", key, { prev, next, durationMs });
+  },
+  onBindError(err) {
+    console.error("[bind:error]", err);
+  },
+  onIdle({ ts }) {
+    // Useful for overlays / devtools timing
+    // ts is Date.now() (epoch ms)
+  }
+});
+
+// Later: off();</code></pre>
+  </div>
+
+  <div class="note js-note">
+    <h4 class="note-title">Tip</h4>
+    <p class="note-description">Use <code>onIdle</code> as a “frame boundary”: it marks the moment when the bindings queue has drained for that wave.</p>
+  </div>
+</div>
+
+<div class="category-info" id="chapter-summary">
+  <h3 class="category-title">
+    10. Chapter Summary
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-summary">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">In <code>bindings.js</code>, the architecture is intentionally compact but powerful:</p>
+
+  <ul class="category-content">
+    <li><strong>Bindings are async-by-design</strong>: reactive reads occur immediately, DOM writes are scheduled.</li>
+    <li>A <strong>lane-based scheduler</strong> time-slices DOM work to keep the UI responsive.</li>
+    <li>Scheduler defaults mirror directives policy <strong>at import time</strong>, but can be changed later.</li>
+    <li><code>bind()</code> is a <strong>router</strong>:
+      <ul>
+        <li>local overrides first</li>
+        <li>built-in shorthands next</li>
+        <li>prefixed routes (<code>attr:</code> / <code>prop:</code>) next</li>
+        <li>smart fallback (property if possible, else attribute)</li>
+      </ul>
+    </li>
+    <li><code>classMap()</code> is intentionally <strong>chunked</strong>, preventing large diffs from freezing the UI.</li>
+    <li>Input <code>.value</code> updates preserve caret when the user is typing.</li>
+    <li>All binding functions return a disposer — queued DOM work may still run once after disposal.</li>
+    <li>Plugin hooks provide observability for tooling &amp; debugging.</li>
+  </ul>
+</div>
+
+<div class="category-info" id="primary-sources">
+  <h3 class="category-title">
+    Primary module sources
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#primary-sources">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <ul class="category-content">
+    <li><code>resources/assets/js/reactive/libs/bindings.js</code></li>
+    <li><code>resources/assets/js/reactive/libs/effect-shim.js</code></li>
+    <li><code>resources/assets/js/reactive/libs/directives.js</code></li>
+  </ul>
+</div>

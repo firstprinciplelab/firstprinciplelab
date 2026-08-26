@@ -1,0 +1,33 @@
+<article
+  class="rn-signal-publisher"
+  data-rn-key="nested-rnv-publisher"
+>
+  <h3>Publisher</h3>
+  <p>Messages published: {{ published }}</p>
+
+  <label for="nested-rnv-message-{{ $component.cid }}">
+    Message
+  </label>
+
+  <input
+    id="nested-rnv-message-{{ $component.cid }}"
+    type="text"
+    rn-model.defer="message"
+    value="{{ message }}"
+    maxlength="500"
+  />
+
+  @if($errors?.message)
+    <p role="alert">
+      {{ $errors.message }}
+    </p>
+  @endif
+
+  <button
+    type="button"
+    rn-click="publish"
+    rn-loading.attr="disabled"
+  >
+    Publish room signal
+  </button>
+</article>

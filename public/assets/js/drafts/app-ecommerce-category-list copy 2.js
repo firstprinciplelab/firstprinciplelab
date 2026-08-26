@@ -1,0 +1,542 @@
+/**
+ * App eCommerce Category List - RawMongo backed
+ */
+'use strict';
+
+(function () {
+  const page = document.querySelector('#category-list-page') || document.querySelector('.app-ecommerce-category');
+  const tableEl = document.querySelector('.datatables-category-list');
+  const form = document.getElementById('eCommerceCategoryListForm');
+  const offcanvasEl = document.getElementById('offcanvasEcommerceCategoryList');
+  const alertEl = document.getElementById('category-list-alert');
+  const titleEl = document.getElementById('ecommerce-category-title');
+  const slugEl = document.getElementById('ecommerce-category-slug');
+  const fileEl = document.getElementById('ecommerce-category-image');
+  const imageUrlEl = document.getElementById('ecommerce-category-image-url');
+  const parentEl = document.getElementById('ecommerce-category-parent-category');
+  const statusEl = document.getElementById('ecommerce-category-status');
+  const categoryIdEl = document.getElementById('ecommerce-category-id');
+
+  const categoriesUrl = page?.dataset.categoriesUrl || '/admin/categories/datatable';
+  const storeUrl = page?.dataset.storeUrl || '/admin/categories';
+  const showTemplate = page?.dataset.showUrl || '/admin/categories/:id';
+  const updateTemplate = page?.dataset.updateUrl || '/admin/categories/:id';
+  const statusTemplate = page?.dataset.statusUrl || '/admin/categories/:id/status';
+  const deleteTemplate = page?.dataset.deleteUrl || '/admin/categories/:id';
+  const uploadUrl = page?.dataset.uploadUrl || '/admin/categories/media';
+
+  let categoryEditor = null;
+  let dtCategory = null;
+
+  function route(template, id) {
+    return String(template).replace(':id', encodeURIComponent(id));
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[<>&"]/g, function (c) {
+      return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c];
+    });
+  }
+
+  function stripHtml(value) {
+    const div = document.createElement('div');
+    div.innerHTML = String(value || '');
+    return (div.textContent || div.innerText || '').trim();
+  }
+
+  function slugify(value) {
+    return String(value || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
+  function categoryInitials(name) {
+    return String(name || 'Category')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join('') || 'CA';
+  }
+
+  function imageUrl(value) {
+    const img = String(value || '').trim();
+    if (!img) return '';
+    if (/^https?:\/\//i.test(img) || img.startsWith('/')) return img;
+    return `${window.assetsPath || '/assets/'}img/ecommerce-images/${img}`;
+  }
+
+  function showAlert(type, message) {
+    if (!alertEl) return;
+    alertEl.innerHTML = `<div class="alert alert-${type} alert-dismissible" role="alert">
+      ${escapeHtml(message || '')}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>`;
+  }
+
+  function clearAlert() {
+    if (alertEl) alertEl.innerHTML = '';
+  }
+
+  function parseJsonMaybe(value) {
+    if (!value) return {};
+    if (typeof value === 'object') return value;
+    try { return JSON.parse(String(value)); } catch { return {}; }
+  }
+
+  async function requestJson(url, options = {}) {
+    const response = await fetch(url, {
+      credentials: 'same-origin',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        ...(options.headers || {})
+      },
+      ...options
+    });
+
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.ok === false) {
+      const err = new Error(result.message || `Request failed with ${response.status}`);
+      err.response = response;
+      err.result = result;
+      throw err;
+    }
+
+    return result;
+  }
+
+  async function uploadImageIfNeeded() {
+    if (!fileEl || !fileEl.files || !fileEl.files.length) return imageUrlEl?.value || '';
+
+    const formData = new FormData();
+    formData.append('file', fileEl.files[0]);
+
+    const response = await fetch(uploadUrl, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        Accept: 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: formData
+    });
+
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.ok === false) {
+      throw new Error(result.message || 'Category image upload failed.');
+    }
+
+    const url = result.url || result.location || result.data?.url || result.file?.url || '';
+    if (!url) throw new Error('Category image uploaded, but the server did not return a URL.');
+
+    if (imageUrlEl) imageUrlEl.value = url;
+    return url;
+  }
+
+  function formPayload(statusOverride = null) {
+    const status = statusOverride || (statusEl?.value || 'active');
+    const name = titleEl?.value?.trim() || '';
+    const description = categoryEditor ? categoryEditor.root.innerHTML : '';
+
+    return {
+      name,
+      categoryTitle: name,
+      slug: slugEl?.value?.trim() || slugify(name),
+      description,
+      status,
+      active: ['active', 'publish', 'published'].includes(String(status).toLowerCase()),
+      parent_category_id: parentEl?.value || '',
+      image: imageUrlEl?.value || ''
+    };
+  }
+
+  function resetForm() {
+    if (!form) return;
+    form.reset();
+    if (categoryIdEl) categoryIdEl.value = '';
+    if (imageUrlEl) imageUrlEl.value = '';
+    if (categoryEditor) categoryEditor.setContents([]);
+    if (statusEl) statusEl.value = 'active';
+    if (window.$) $('.select2').trigger('change');
+    const label = document.getElementById('offcanvasEcommerceCategoryListLabel');
+    if (label) label.textContent = 'Add Category';
+  }
+
+  function setFormFromRow(row) {
+    if (!row) return;
+    if (categoryIdEl) categoryIdEl.value = row.id || '';
+    if (titleEl) titleEl.value = row.name || row.categories || '';
+    if (slugEl) slugEl.value = row.slug || slugify(row.name || row.categories || '');
+    if (imageUrlEl) imageUrlEl.value = row.image || row.cat_image || '';
+    if (parentEl) parentEl.value = row.parent_category_id || '';
+    if (statusEl) statusEl.value = row.active ? 'active' : 'inactive';
+    if (categoryEditor) categoryEditor.root.innerHTML = row.description || row.category_detail || '';
+    if (window.$) $('.select2').trigger('change');
+    const label = document.getElementById('offcanvasEcommerceCategoryListLabel');
+    if (label) label.textContent = 'Edit Category';
+  }
+
+  function fillParentOptions(rows) {
+    if (!parentEl) return;
+    const current = parentEl.value;
+    const options = ['<option value="">No parent category</option>'];
+    for (const row of rows || []) {
+      options.push(`<option value="${escapeHtml(row.id)}">${escapeHtml(row.name || row.categories)}</option>`);
+    }
+    parentEl.innerHTML = options.join('');
+    parentEl.value = current;
+    if (window.$) $(parentEl).trigger('change');
+  }
+
+  function renderCategoryCell(full) {
+    const name = full.categories || full.name || 'Untitled Category';
+    const detail = stripHtml(full.category_detail || full.description || 'No description yet.');
+    const img = imageUrl(full.cat_image || full.image);
+    const output = img
+      ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(name)}" class="rounded">`
+      : `<span class="avatar-initial rounded-2 bg-label-primary">${escapeHtml(categoryInitials(name))}</span>`;
+
+    return `<div class="d-flex align-items-center">
+      <div class="avatar-wrapper me-3 rounded-2 bg-label-secondary">
+        <div class="avatar">${output}</div>
+      </div>
+      <div class="d-flex flex-column justify-content-center">
+        <span class="text-heading text-wrap fw-medium">${escapeHtml(name)}</span>
+        <span class="text-truncate mb-0 d-none d-sm-block"><small>${escapeHtml(detail)}</small></span>
+      </div>
+    </div>`;
+  }
+
+  function renderStatus(row) {
+    if (row.active) return '<span class="badge bg-label-success">Published</span>';
+    return '<span class="badge bg-label-secondary">Inactive</span>';
+  }
+
+  function reloadTable() {
+    if (dtCategory?.ajax?.reload) dtCategory.ajax.reload(null, false);
+  }
+
+  function initEditor() {
+    const commentEditor = document.querySelector('.comment-editor');
+    if (commentEditor && window.Quill) {
+      categoryEditor = new Quill(commentEditor, {
+        modules: { toolbar: '.comment-toolbar' },
+        placeholder: 'Write a category description...',
+        theme: 'snow'
+      });
+    }
+  }
+
+  function initSelect2() {
+    if (!window.$) return;
+    const select2 = $('.select2');
+    if (select2.length) {
+      select2.each(function () {
+        const $this = $(this);
+        if (!$this.parent().hasClass('position-relative')) {
+          $this.wrap('<div class="position-relative"></div>');
+        }
+        $this.select2({ dropdownParent: $this.parent(), placeholder: $this.data('placeholder') });
+      });
+    }
+  }
+
+  function initTable() {
+    if (!tableEl || !window.DataTable) return;
+
+    dtCategory = new DataTable(tableEl, {
+      ajax: {
+        url: categoriesUrl,
+        dataSrc: function (json) {
+          fillParentOptions(json.data || []);
+          updateSummary(json.summary || {});
+          return json.data || [];
+        }
+      },
+      columns: [
+        { data: 'id' },
+        { data: 'id', orderable: false, render: DataTable.render.select() },
+        { data: 'categories' },
+        { data: 'total_products' },
+        { data: 'total_earnings' },
+        { data: 'active' },
+        { data: 'id' }
+      ],
+      columnDefs: [
+        {
+          className: 'control',
+          searchable: false,
+          orderable: false,
+          responsivePriority: 1,
+          targets: 0,
+          render: function () { return ''; }
+        },
+        {
+          targets: 1,
+          orderable: false,
+          searchable: false,
+          responsivePriority: 4,
+          checkboxes: true,
+          render: function () { return '<input type="checkbox" class="dt-checkboxes form-check-input">'; },
+          checkboxes: { selectAllRender: '<input type="checkbox" class="form-check-input">' }
+        },
+        {
+          targets: 2,
+          responsivePriority: 2,
+          render: function (data, type, full) { return renderCategoryCell(full); }
+        },
+        {
+          targets: 3,
+          responsivePriority: 3,
+          render: function (data, type, full) {
+            return `<div class="text-sm-end"><span class="fw-medium">${Number(full.total_products || 0).toLocaleString()}</span><div class="small text-muted">Stock ${Number(full.total_stock || 0).toLocaleString()}</div></div>`;
+          }
+        },
+        {
+          targets: 4,
+          orderable: false,
+          render: function (data, type, full) {
+            return `<div class="text-sm-end"><span class="fw-medium">${escapeHtml(full.total_earnings || 'RWF 0')}</span><div class="small text-muted">Inventory ${escapeHtml(full.inventory_value_label || 'RWF 0')}</div></div>`;
+          }
+        },
+        {
+          targets: 5,
+          render: function (data, type, full) { return renderStatus(full); }
+        },
+        {
+          targets: -1,
+          title: 'Actions',
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full) {
+            return `<div class="d-flex align-items-sm-center justify-content-sm-center">
+              <button class="btn btn-text-secondary rounded-pill waves-effect btn-icon btn-edit-category" data-id="${escapeHtml(full.id)}" title="Edit">
+                <i class="icon-base ti tabler-edit icon-22px"></i>
+              </button>
+              <button class="btn btn-text-secondary rounded-pill waves-effect btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                <i class="icon-base ti tabler-dots-vertical icon-22px"></i>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end m-0">
+                <a href="/app-ecommerce-product-list?category=${encodeURIComponent(full.id)}" class="dropdown-item">View Products</a>
+                <a href="javascript:void(0);" class="dropdown-item btn-toggle-category" data-id="${escapeHtml(full.id)}" data-active="${full.active ? '0' : '1'}">${full.active ? 'Disable' : 'Publish'}</a>
+                <a href="javascript:void(0);" class="dropdown-item text-danger btn-delete-category" data-id="${escapeHtml(full.id)}">Delete</a>
+              </div>
+            </div>`;
+          }
+        }
+      ],
+      select: { style: 'multi', selector: 'td:nth-child(2)' },
+      order: [[2, 'asc']],
+      displayLength: 7,
+      layout: {
+        topStart: {
+          rowClass: 'row m-3 my-0 justify-content-between',
+          features: [{ search: { placeholder: 'Search Category', text: '_INPUT_' } }]
+        },
+        topEnd: {
+          rowClass: 'row m-3 my-0 justify-content-between',
+          features: {
+            pageLength: { menu: [7, 10, 25, 50, 100], text: '_MENU_' },
+            buttons: [
+              {
+                text: `<i class="icon-base ti tabler-plus icon-16px me-0 me-sm-2"></i><span class="d-none d-sm-inline-block">Add Category</span>`,
+                className: 'add-new btn btn-primary',
+                attr: { 'data-bs-toggle': 'offcanvas', 'data-bs-target': '#offcanvasEcommerceCategoryList' },
+                action: function () { resetForm(); clearAlert(); }
+              }
+            ]
+          }
+        },
+        bottomStart: { rowClass: 'row mx-3 justify-content-between', features: ['info'] },
+        bottomEnd: 'paging'
+      },
+      language: {
+        paginate: {
+          next: '<i class="icon-base ti tabler-chevron-right scaleX-n1-rtl icon-18px"></i>',
+          previous: '<i class="icon-base ti tabler-chevron-left scaleX-n1-rtl icon-18px"></i>',
+          first: '<i class="icon-base ti tabler-chevrons-left scaleX-n1-rtl icon-18px"></i>',
+          last: '<i class="icon-base ti tabler-chevrons-right scaleX-n1-rtl icon-18px"></i>'
+        }
+      },
+      responsive: {
+        details: {
+          display: DataTable.Responsive.display.modal({
+            header: function (row) { return 'Details of ' + (row.data().categories || row.data().name || 'Category'); }
+          }),
+          type: 'column',
+          renderer: function (api, rowIdx, columns) {
+            const data = columns.map(function (col) {
+              return col.title !== '' ? `<tr data-dt-row="${col.rowIndex}" data-dt-column="${col.columnIndex}"><td>${col.title}:</td><td>${col.data}</td></tr>` : '';
+            }).join('');
+            if (!data) return false;
+            const div = document.createElement('div');
+            div.classList.add('table-responsive');
+            const table = document.createElement('table');
+            table.classList.add('table');
+            table.innerHTML = `<tbody>${data}</tbody>`;
+            div.appendChild(table);
+            return div;
+          }
+        }
+      }
+    });
+
+    setTimeout(cleanupDataTableClasses, 100);
+  }
+
+  function updateSummary(summary) {
+    const set = (id, value) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    };
+    set('category-summary-total', Number(summary.total || 0).toLocaleString());
+    set('category-summary-active', Number(summary.active || 0).toLocaleString());
+    set('category-summary-products', Number(summary.products || 0).toLocaleString());
+    set('category-summary-revenue', new Intl.NumberFormat('en-RW', { style: 'currency', currency: 'RWF', maximumFractionDigits: 0 }).format(Number(summary.revenue || 0)));
+  }
+
+  function cleanupDataTableClasses() {
+    const elementsToModify = [
+      { selector: '.dt-buttons .btn', classToRemove: 'btn-secondary' },
+      { selector: '.dt-buttons.btn-group', classToAdd: 'mb-md-0 mb-6' },
+      { selector: '.dt-search .form-control', classToRemove: 'form-control-sm', classToAdd: 'ms-0' },
+      { selector: '.dt-search', classToAdd: 'mb-0 mb-md-6' },
+      { selector: '.dt-length .form-select', classToRemove: 'form-select-sm' },
+      { selector: '.dt-layout-table', classToRemove: 'row mt-2', classToAdd: 'border-top' },
+      { selector: '.dt-layout-end', classToAdd: 'gap-md-2 gap-0 mt-0' },
+      { selector: '.dt-layout-start', classToAdd: 'mt-0' },
+      { selector: '.dt-layout-full', classToRemove: 'col-md col-12', classToAdd: 'table-responsive' }
+    ];
+
+    elementsToModify.forEach(({ selector, classToRemove, classToAdd }) => {
+      document.querySelectorAll(selector).forEach(element => {
+        if (classToRemove) classToRemove.split(' ').forEach(className => element.classList.remove(className));
+        if (classToAdd) classToAdd.split(' ').forEach(className => element.classList.add(className));
+      });
+    });
+  }
+
+  function bindActions() {
+    document.addEventListener('click', async function (event) {
+      const edit = event.target.closest('.btn-edit-category');
+      const toggle = event.target.closest('.btn-toggle-category');
+      const del = event.target.closest('.btn-delete-category');
+
+      if (edit) {
+        const id = edit.dataset.id;
+        try {
+          const result = await requestJson(route(showTemplate, id));
+          setFormFromRow(result.row || result.category);
+          clearAlert();
+          window.bootstrap?.Offcanvas?.getOrCreateInstance(offcanvasEl)?.show();
+        } catch (err) {
+          showAlert('danger', err.message || 'Could not load category.');
+        }
+      }
+
+      if (toggle) {
+        const id = toggle.dataset.id;
+        const active = toggle.dataset.active === '1';
+        try {
+          await requestJson(route(statusTemplate, id), { method: 'PATCH', body: JSON.stringify({ active }) });
+          showAlert('success', active ? 'Category published.' : 'Category disabled.');
+          reloadTable();
+        } catch (err) {
+          showAlert('danger', err.message || 'Could not update category.');
+        }
+      }
+
+      if (del) {
+        const id = del.dataset.id;
+        if (!window.confirm('Disable this category? Products stay untouched.')) return;
+        try {
+          await requestJson(route(deleteTemplate, id), { method: 'DELETE' });
+          showAlert('success', 'Category disabled.');
+          reloadTable();
+        } catch (err) {
+          showAlert('danger', err.message || 'Could not delete category.');
+        }
+      }
+    });
+
+    if (titleEl && slugEl) {
+      titleEl.addEventListener('input', function () {
+        if (!slugEl.value || slugEl.dataset.touched !== '1') slugEl.value = slugify(titleEl.value);
+      });
+      slugEl.addEventListener('input', function () {
+        slugEl.dataset.touched = '1';
+        slugEl.value = slugify(slugEl.value);
+      });
+    }
+  }
+
+  function initValidation() {
+    if (!form || !window.FormValidation) return;
+
+    const fv = FormValidation.formValidation(form, {
+      fields: {
+        categoryTitle: { validators: { notEmpty: { message: 'Please enter category title' } } },
+        slug: { validators: { notEmpty: { message: 'Please enter slug' } } }
+      },
+      plugins: {
+        trigger: new FormValidation.plugins.Trigger(),
+        bootstrap5: new FormValidation.plugins.Bootstrap5({
+          eleValidClass: 'is-valid',
+          rowSelector: function () { return '.form-control-validation'; }
+        }),
+        submitButton: new FormValidation.plugins.SubmitButton(),
+        autoFocus: new FormValidation.plugins.AutoFocus()
+      }
+    });
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      clearAlert();
+
+      const status = await fv.validate();
+      if (status !== 'Valid') return;
+
+      const submit = form.querySelector('[type="submit"]');
+      const original = submit?.innerHTML;
+      if (submit) {
+        submit.disabled = true;
+        submit.innerHTML = 'Saving...';
+      }
+
+      try {
+        const image = await uploadImageIfNeeded();
+        if (imageUrlEl) imageUrlEl.value = image;
+
+        const id = categoryIdEl?.value || '';
+        const url = id ? route(updateTemplate, id) : storeUrl;
+        const method = id ? 'PATCH' : 'POST';
+        const result = await requestJson(url, { method, body: JSON.stringify(formPayload()) });
+
+        showAlert('success', result.message || (id ? 'Category updated.' : 'Category created.'));
+        window.bootstrap?.Offcanvas?.getOrCreateInstance(offcanvasEl)?.hide();
+        resetForm();
+        reloadTable();
+      } catch (err) {
+        console.error('[RawNode Category] save failed:', err.result || err);
+        showAlert('danger', err.message || 'Could not save category.');
+      } finally {
+        if (submit) {
+          submit.disabled = false;
+          submit.innerHTML = original;
+        }
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    initEditor();
+    initSelect2();
+    initTable();
+    bindActions();
+    initValidation();
+  });
+})();

@@ -1,0 +1,2 @@
+export { Model, QueryBuilder, ModelDefinition, ModelIdentityPlanner, QueryAst, QuerySpecification, RawMongoManager, FieldProtector, WritePlan, RelationBatchRegistry, RawMongoTypeGenerator, DestructiveIntent, RawMongoAuditChain, RawMongoAuditLedger, DomainEvent, AuditTrail, UnitOfWork, OutboxDispatcher } from './index.js';
+export type { AnyDocument, Filter, QueryExecutionPolicy, DestructiveIntentOptions, ModelDefinitionJson } from './index.js';

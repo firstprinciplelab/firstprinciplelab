@@ -1,0 +1,5 @@
+'use strict';
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { LiveClientTransport,liveConnectionPoolSnapshot } from '../../../../vendor/app/resources/assets/js/live/transport/LiveClientTransport.js';
+class FakeWebSocket { static OPEN=1; constructor(){this.readyState=0;this.bufferedAmount=0;} addEventListener(){} removeEventListener(){} send(){} close(){this.readyState=3;} }
+test('transport pools by endpoint namespace and complete authentication identity',()=>{ const a=new LiveClientTransport('ws://local.test/ws',{WebSocket:FakeWebSocket,namespace:'/live',auth:{token:'one'}}); const b=new LiveClientTransport('ws://local.test/ws',{WebSocket:FakeWebSocket,namespace:'/live',auth:{token:'one'}}); const c=new LiveClientTransport('ws://local.test/ws',{WebSocket:FakeWebSocket,namespace:'/live',auth:{token:'two'}}); assert.equal(a.socket,b.socket);assert.notEqual(a.socket,c.socket);assert.equal(liveConnectionPoolSnapshot().length,2);a.close();assert.equal(liveConnectionPoolSnapshot()[0].owners,1);b.close();c.close();assert.equal(liveConnectionPoolSnapshot().length,0); });

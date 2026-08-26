@@ -1,0 +1,615 @@
+{
+  "schemaVersion": 1,
+  "uniqueEventCount": 48,
+  "emissionCount": 62,
+  "uniqueEvents": [
+    "backpressure",
+    "batch:after",
+    "batch:before",
+    "browser:closed",
+    "browser:started",
+    "capability:failed",
+    "capability:loaded",
+    "close",
+    "command:after",
+    "command:before",
+    "component:adopted",
+    "component:removed",
+    "connected",
+    "disconnected",
+    "error",
+    "form:submit:after",
+    "form:submit:before",
+    "live:hello",
+    "live:ready",
+    "live:stopped",
+    "offline:offline",
+    "offline:online",
+    "offline:queued",
+    "offline:reconciled",
+    "open",
+    "optimistic:began",
+    "optimistic:committed",
+    "optimistic:rolled-back",
+    "patch:after",
+    "patch:before",
+    "patch:dom:after",
+    "patch:dom:before",
+    "queued",
+    "raw:after-update",
+    "raw:before-update",
+    "raw:connected",
+    "raw:disconnected",
+    "raw:live-page:stopped",
+    "raw:page",
+    "raw:updated",
+    "reactive:attached",
+    "reactive:detached",
+    "stream:after",
+    "stream:before",
+    "tabs:event",
+    "upload:complete",
+    "upload:created",
+    "upload:failed"
+  ],
+  "emissions": [
+    {
+      "event": "backpressure",
+      "layer": "transport",
+      "phase": "state-change",
+      "delivery": "local-adapter-listener",
+      "source": "vendor/app/resources/assets/js/live/transport/LiveClientTransport.js",
+      "line": 192,
+      "expression": "else if (event === 'backpressure' || event === 'queue:drop' || event === 'packet:dropped') this._emit('backpressure', args[0]);"
+    },
+    {
+      "event": "batch:after",
+      "layer": "browser-control-plane",
+      "phase": "after",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/batching/LiveRequestBundler.js",
+      "line": 115,
+      "expression": "await this.lifecycle?.emit?.('batch:after', { size: records.length, ok: true });"
+    },
+    {
+      "event": "batch:after",
+      "layer": "browser-control-plane",
+      "phase": "after",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/batching/LiveRequestBundler.js",
+      "line": 120,
+      "expression": "await this.lifecycle?.emit?.('batch:after', { size: records.length, ok: false, error: error?.message || String(error) });"
+    },
+    {
+      "event": "batch:before",
+      "layer": "browser-control-plane",
+      "phase": "before",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/batching/LiveRequestBundler.js",
+      "line": 98,
+      "expression": "await this.lifecycle?.emit?.('batch:before', { size: records.length });"
+    },
+    {
+      "event": "browser:closed",
+      "layer": "browser-control-plane",
+      "phase": "teardown",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/browser/LiveBrowserControlPlane.js",
+      "line": 214,
+      "expression": "await this.lifecycle.emit('browser:closed', { reason });"
+    },
+    {
+      "event": "browser:started",
+      "layer": "browser-control-plane",
+      "phase": "startup",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/browser/LiveBrowserControlPlane.js",
+      "line": 90,
+      "expression": "void this.lifecycle.emit('browser:started', { id: this.id, version: RAWNODE_LIVE_BROWSER_VERSION });"
+    },
+    {
+      "event": "capability:failed",
+      "layer": "browser-control-plane",
+      "phase": "failure",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/runtime/LiveCapabilityRegistry.js",
+      "line": 46,
+      "expression": "void this.lifecycle?.emit?.('capability:failed', { name: key, error: error?.message || String(error) });"
+    },
+    {
+      "event": "capability:loaded",
+      "layer": "browser-control-plane",
+      "phase": "startup",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/runtime/LiveCapabilityRegistry.js",
+      "line": 41,
+      "expression": "void this.lifecycle?.emit?.('capability:loaded', { name: key });"
+    },
+    {
+      "event": "close",
+      "layer": "transport",
+      "phase": "state-change",
+      "delivery": "local-adapter-listener",
+      "source": "vendor/app/resources/assets/js/live/transport/LiveClientTransport.js",
+      "line": 185,
+      "expression": "this._emit('close', event);"
+    },
+    {
+      "event": "command:after",
+      "layer": "browser-control-plane",
+      "phase": "after",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/commands/LiveCommandExecutor.js",
+      "line": 50,
+      "expression": "await this.lifecycle?.emit?.('command:after', { name: command.name, componentId: context.componentId || null, ok: true });"
+    },
+    {
+      "event": "command:after",
+      "layer": "browser-control-plane",
+      "phase": "after",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/commands/LiveCommandExecutor.js",
+      "line": 55,
+      "expression": "await this.lifecycle?.emit?.('command:after', { name: command.name, componentId: context.componentId || null, ok: false, error: error?.message || String(error) });"
+    },
+    {
+      "event": "command:before",
+      "layer": "browser-control-plane",
+      "phase": "before",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/commands/LiveCommandExecutor.js",
+      "line": 41,
+      "expression": "await this.lifecycle?.emit?.('command:before', { name: command.name, componentId: context.componentId || null });"
+    },
+    {
+      "event": "component:adopted",
+      "layer": "browser-control-plane",
+      "phase": "startup",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/ownership/LiveComponentGraph.js",
+      "line": 62,
+      "expression": "void this.lifecycle?.emit?.('component:adopted', { componentId: id, name: record.name });"
+    },
+    {
+      "event": "component:removed",
+      "layer": "browser-control-plane",
+      "phase": "teardown",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/ownership/LiveComponentGraph.js",
+      "line": 108,
+      "expression": "void this.lifecycle?.emit?.('component:removed', { componentId: record.id, reason });"
+    },
+    {
+      "event": "connected",
+      "layer": "browser-control-plane",
+      "phase": "startup",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/live.js",
+      "line": 1078,
+      "expression": "this._dispatch(\"connected\");"
+    },
+    {
+      "event": "disconnected",
+      "layer": "browser-control-plane",
+      "phase": "state-change",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/live.js",
+      "line": 1090,
+      "expression": "this._dispatch(\"disconnected\");"
+    },
+    {
+      "event": "error",
+      "layer": "browser-control-plane",
+      "phase": "failure",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/live.js",
+      "line": 1099,
+      "expression": "this._dispatch(\"error\", err);"
+    },
+    {
+      "event": "error",
+      "layer": "transport",
+      "phase": "failure",
+      "delivery": "local-adapter-listener",
+      "source": "vendor/app/resources/assets/js/live/transport/LiveClientTransport.js",
+      "line": 187,
+      "expression": "_handleError(event) { this._emit('error', event); }"
+    },
+    {
+      "event": "error",
+      "layer": "browser-control-plane",
+      "phase": "failure",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js",
+      "line": 102,
+      "expression": "this.emit('error', error);"
+    },
+    {
+      "event": "form:submit:after",
+      "layer": "browser-control-plane",
+      "phase": "after",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/forms/LiveFormController.js",
+      "line": 100,
+      "expression": "await this.lifecycle?.emit?.('form:submit:after', { formId: record.id, ok: true });"
+    },
+    {
+      "event": "form:submit:after",
+      "layer": "browser-control-plane",
+      "phase": "after",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/forms/LiveFormController.js",
+      "line": 104,
+      "expression": "await this.lifecycle?.emit?.('form:submit:after', { formId: record.id, ok: false, error: error?.message || String(error) });"
+    },
+    {
+      "event": "form:submit:before",
+      "layer": "browser-control-plane",
+      "phase": "before",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/forms/LiveFormController.js",
+      "line": 94,
+      "expression": "await this.lifecycle?.emit?.('form:submit:before', { formId: record.id, componentId: record.componentId });"
+    },
+    {
+      "event": "live:hello",
+      "layer": "transport",
+      "phase": "state-change",
+      "delivery": "local-adapter-listener",
+      "source": "vendor/app/resources/assets/js/live/transport/LiveClientTransport.js",
+      "line": 216,
+      "expression": "this.emit('live:hello', helloPayload({"
+    },
+    {
+      "event": "live:ready",
+      "layer": "server",
+      "phase": "startup",
+      "delivery": "application-event-dispatcher-best-effort",
+      "source": "vendor/rawnode-live/server/src/LiveServiceProvider.js",
+      "line": 407,
+      "expression": "safeResolve(app, 'events')?.dispatch?.('live:ready', runtime.health());"
+    },
+    {
+      "event": "live:stopped",
+      "layer": "server",
+      "phase": "teardown",
+      "delivery": "application-event-dispatcher-best-effort",
+      "source": "vendor/rawnode-live/server/src/LiveServiceProvider.js",
+      "line": 465,
+      "expression": "safeResolve(this.app, 'events')?.dispatch?.('live:stopped');"
+    },
+    {
+      "event": "offline:offline",
+      "layer": "browser-control-plane",
+      "phase": "state-change",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/offline/LiveOfflineCoordinator.js",
+      "line": 31,
+      "expression": "const offline = () => { this.online = false; void this.lifecycle?.emit?.('offline:offline', { queued: this.entries.size }); };"
+    },
+    {
+      "event": "offline:online",
+      "layer": "browser-control-plane",
+      "phase": "state-change",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/offline/LiveOfflineCoordinator.js",
+      "line": 30,
+      "expression": "const online = () => { this.online = true; void this.lifecycle?.emit?.('offline:online', { queued: this.entries.size }); };"
+    },
+    {
+      "event": "offline:queued",
+      "layer": "browser-control-plane",
+      "phase": "state-change",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/offline/LiveOfflineCoordinator.js",
+      "line": 66,
+      "expression": "void this.lifecycle?.emit?.('offline:queued', record);"
+    },
+    {
+      "event": "offline:reconciled",
+      "layer": "browser-control-plane",
+      "phase": "state-change",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/offline/LiveOfflineCoordinator.js",
+      "line": 108,
+      "expression": "void this.lifecycle?.emit?.('offline:reconciled', { replayed, retained: this.entries.size });"
+    },
+    {
+      "event": "open",
+      "layer": "transport",
+      "phase": "startup",
+      "delivery": "local-adapter-listener",
+      "source": "vendor/app/resources/assets/js/live/transport/LiveClientTransport.js",
+      "line": 180,
+      "expression": "this._emit('open');"
+    },
+    {
+      "event": "optimistic:began",
+      "layer": "browser-control-plane",
+      "phase": "state-change",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/optimistic/LiveOptimisticManager.js",
+      "line": 41,
+      "expression": "await this.lifecycle?.emit?.('optimistic:began', publicRecord(transaction));"
+    },
+    {
+      "event": "optimistic:committed",
+      "layer": "browser-control-plane",
+      "phase": "state-change",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/optimistic/LiveOptimisticManager.js",
+      "line": 57,
+      "expression": "await this.lifecycle?.emit?.('optimistic:committed', publicRecord(transaction));"
+    },
+    {
+      "event": "optimistic:rolled-back",
+      "layer": "browser-control-plane",
+      "phase": "state-change",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/optimistic/LiveOptimisticManager.js",
+      "line": 71,
+      "expression": "await this.lifecycle?.emit?.('optimistic:rolled-back', publicRecord(transaction));"
+    },
+    {
+      "event": "patch:after",
+      "layer": "browser-control-plane",
+      "phase": "after",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/patches/LivePatchPipeline.js",
+      "line": 86,
+      "expression": "await this.lifecycle?.emit?.('patch:after', { componentId: record.id, revision: record.revision, sequence, durationMs, bytes }, { clone: false });"
+    },
+    {
+      "event": "patch:before",
+      "layer": "browser-control-plane",
+      "phase": "before",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/patches/LivePatchPipeline.js",
+      "line": 59,
+      "expression": "await this.lifecycle?.emit?.('patch:before', { componentId: record.id, revision: record.revision, sequence, bytes }, { clone: false });"
+    },
+    {
+      "event": "patch:dom:after",
+      "layer": "browser-control-plane",
+      "phase": "after",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/patches/LiveMorphAdapter.js",
+      "line": 94,
+      "expression": "await this.lifecycle?.emit?.('patch:dom:after', { root, componentId: options.componentId || null, durationMs: now() - started }, { clone: false });"
+    },
+    {
+      "event": "patch:dom:before",
+      "layer": "browser-control-plane",
+      "phase": "before",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/patches/LiveMorphAdapter.js",
+      "line": 51,
+      "expression": "await this.lifecycle?.emit?.('patch:dom:before', { root, componentId: options.componentId || null }, { clone: false });"
+    },
+    {
+      "event": "queued",
+      "layer": "transport",
+      "phase": "state-change",
+      "delivery": "local-adapter-listener",
+      "source": "vendor/app/resources/assets/js/live/transport/LiveClientTransport.js",
+      "line": 190,
+      "expression": "if (event === 'queue') this._emit('queued', args[0]);"
+    },
+    {
+      "event": "raw:after-update",
+      "layer": "document",
+      "phase": "state-change",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/live.js",
+      "line": 2349,
+      "expression": "document.dispatchEvent(new CustomEvent(\"raw:after-update\", { detail: { component: updated, response, cid } }));"
+    },
+    {
+      "event": "raw:after-update",
+      "layer": "document",
+      "phase": "state-change",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/live.js",
+      "line": 2376,
+      "expression": "document.dispatchEvent(new CustomEvent(\"raw:after-update\", { detail: { component: next, response, cid } }));"
+    },
+    {
+      "event": "raw:before-update",
+      "layer": "document",
+      "phase": "state-change",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/live.js",
+      "line": 2267,
+      "expression": "document.dispatchEvent(new CustomEvent(\"raw:before-update\", { detail: { component, response, cid } }));"
+    },
+    {
+      "event": "raw:connected",
+      "layer": "document",
+      "phase": "state-change",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/live.js",
+      "line": 1079,
+      "expression": "document.dispatchEvent(new CustomEvent(\"raw:connected\"));"
+    },
+    {
+      "event": "raw:disconnected",
+      "layer": "document",
+      "phase": "state-change",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/live.js",
+      "line": 1091,
+      "expression": "document.dispatchEvent(new CustomEvent(\"raw:disconnected\"));"
+    },
+    {
+      "event": "raw:live-page:stopped",
+      "layer": "document",
+      "phase": "teardown",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/rawnode-live-page.js",
+      "line": 83,
+      "expression": "D.dispatchEvent(new CustomEvent('raw:live-page:stopped', {"
+    },
+    {
+      "event": "raw:live-page:stopped",
+      "layer": "server",
+      "phase": "teardown",
+      "delivery": "synchronous-local-document",
+      "source": "vendor/rawnode-live/server/src/console/LivePageInstallCommand.js",
+      "line": 205,
+      "expression": "D.dispatchEvent(new CustomEvent('raw:live-page:stopped', {"
+    },
+    {
+      "event": "raw:page",
+      "layer": "document",
+      "phase": "state-change",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/live.js",
+      "line": 2184,
+      "expression": "// new CustomEvent(\"raw:page\", { detail: { url: window.location.href, container: target } })"
+    },
+    {
+      "event": "raw:page",
+      "layer": "document",
+      "phase": "state-change",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/live.js",
+      "line": 2197,
+      "expression": "new CustomEvent(\"raw:page\", { detail: { url: window.location.href, container: target } })"
+    },
+    {
+      "event": "raw:updated",
+      "layer": "document",
+      "phase": "state-change",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/live.js",
+      "line": 2175,
+      "expression": "document.dispatchEvent(new CustomEvent(\"raw:updated\", { detail: { component: regionEl } }));"
+    },
+    {
+      "event": "raw:updated",
+      "layer": "document",
+      "phase": "state-change",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/live.js",
+      "line": 2180,
+      "expression": "// document.dispatchEvent(new CustomEvent(\"raw:updated\", { detail: { component: target } }));"
+    },
+    {
+      "event": "raw:updated",
+      "layer": "document",
+      "phase": "state-change",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/live.js",
+      "line": 2193,
+      "expression": "document.dispatchEvent(new CustomEvent(\"raw:updated\", { detail: { component: target } }));"
+    },
+    {
+      "event": "raw:updated",
+      "layer": "document",
+      "phase": "state-change",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/live.js",
+      "line": 2348,
+      "expression": "document.dispatchEvent(new CustomEvent(\"raw:updated\", { detail: { component: updated } }));"
+    },
+    {
+      "event": "raw:updated",
+      "layer": "document",
+      "phase": "state-change",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/live.js",
+      "line": 2375,
+      "expression": "document.dispatchEvent(new CustomEvent(\"raw:updated\", { detail: { component: next } }));"
+    },
+    {
+      "event": "raw:updated",
+      "layer": "document",
+      "phase": "state-change",
+      "delivery": "synchronous-local-document",
+      "source": "reference/browser/rawnode-live-page.js",
+      "line": 47,
+      "expression": "D.dispatchEvent(new CustomEvent('raw:updated', {"
+    },
+    {
+      "event": "raw:updated",
+      "layer": "server",
+      "phase": "state-change",
+      "delivery": "synchronous-local-document",
+      "source": "vendor/rawnode-live/server/src/console/LivePageInstallCommand.js",
+      "line": 169,
+      "expression": "D.dispatchEvent(new CustomEvent('raw:updated', {"
+    },
+    {
+      "event": "reactive:attached",
+      "layer": "browser-control-plane",
+      "phase": "state-change",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/reactive/LiveReactiveAdapter.js",
+      "line": 56,
+      "expression": "await this.lifecycle?.emit?.('reactive:attached', { componentId });"
+    },
+    {
+      "event": "reactive:detached",
+      "layer": "browser-control-plane",
+      "phase": "teardown",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/reactive/LiveReactiveAdapter.js",
+      "line": 87,
+      "expression": "void this.lifecycle?.emit?.('reactive:detached', { componentId: id });"
+    },
+    {
+      "event": "stream:after",
+      "layer": "browser-control-plane",
+      "phase": "after",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/streams/LiveStreamController.js",
+      "line": 61,
+      "expression": "await this.lifecycle?.emit?.('stream:after', { name, componentId: record.componentId, count: operations.length });"
+    },
+    {
+      "event": "stream:before",
+      "layer": "browser-control-plane",
+      "phase": "before",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/streams/LiveStreamController.js",
+      "line": 56,
+      "expression": "await this.lifecycle?.emit?.('stream:before', { name, componentId: record.componentId, count: operations.length });"
+    },
+    {
+      "event": "tabs:event",
+      "layer": "browser-control-plane",
+      "phase": "state-change",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/tabs/LiveTabCoordinator.js",
+      "line": 56,
+      "expression": "if (message.type === 'event') void this.lifecycle?.emit?.('tabs:event', message.payload || {});"
+    },
+    {
+      "event": "upload:complete",
+      "layer": "browser-control-plane",
+      "phase": "state-change",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js",
+      "line": 95,
+      "expression": "await this.manager.lifecycle?.emit?.('upload:complete', this.snapshot());"
+    },
+    {
+      "event": "upload:created",
+      "layer": "browser-control-plane",
+      "phase": "startup",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js",
+      "line": 35,
+      "expression": "void this.lifecycle?.emit?.('upload:created', task.snapshot());"
+    },
+    {
+      "event": "upload:failed",
+      "layer": "browser-control-plane",
+      "phase": "failure",
+      "delivery": "in-process-lifecycle-bus",
+      "source": "vendor/app/resources/assets/js/live/uploads/LiveUploadManager.js",
+      "line": 104,
+      "expression": "await this.manager.lifecycle?.emit?.('upload:failed', { ...this.snapshot(), error: error?.message || String(error) });"
+    }
+  ]
+}

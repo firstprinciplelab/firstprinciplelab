@@ -1,0 +1,31 @@
+{
+  "name": "rawnode-fs-complete-cookbook",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Authoritative zero-dependency RawNode FS handbook, runnable examples, applications, tests, and production operations guide",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "imports": {
+    "#fs": "./vendor/rawnode-fs/src/fs/index.js",
+    "#fs/*": "./vendor/rawnode-fs/src/fs/*",
+    "#faker": "./vendor/rawnode-faker/src/index.js",
+    "#faker/*": "./vendor/rawnode-faker/src/*",
+    "#cookbook/*": "./examples/fs/_shared/*"
+  },
+  "scripts": {
+    "check": "node tools/check-source.mjs && node tools/check-imports.mjs && node tools/check-exports.mjs && node tools/check-zero-deps.mjs && node tools/check-portable-paths.mjs",
+    "test": "node tools/run-tests.mjs",
+    "test:vendor": "npm --prefix vendor/rawnode-fs test",
+    "examples": "node tools/run-examples.mjs",
+    "apps:test": "node --test applications/*/tests/*.test.js",
+    "bench": "node benchmarks/run.mjs",
+    "manifest": "node tools/build-manifest.mjs",
+    "validate": "node tools/validate.mjs",
+    "verify": "node tools/verify-manifest.mjs && node tools/check-portable-paths.mjs"
+  },
+  "dependencies": {},
+  "optionalDependencies": {},
+  "peerDependencies": {}
+}

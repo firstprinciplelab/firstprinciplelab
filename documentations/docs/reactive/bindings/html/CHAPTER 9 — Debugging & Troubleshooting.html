@@ -1,0 +1,514 @@
+<div class="category-info helper pt0" id="chapter-9-debugging-and-troubleshooting">
+  <h3 class="category-title">
+    <strong>CHAPTER 9 — Debugging &amp; Troubleshooting</strong>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-9-debugging-and-troubleshooting">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+  <h4 class="category-description"><em>(Production-Grade, Enterprise-Level Documentation)</em></h4>
+</div>
+
+<hr>
+
+<div class="category-info" id="debugging-philosophy">
+  <h3 class="category-title">
+    1. Debugging Philosophy (What Makes bindings.js “Different”)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#debugging-philosophy">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content"><code>bindings.js</code> is intentionally designed to be:</p>
+
+  <ul class="category-content">
+    <li><strong>Non-blocking</strong> (DOM writes are queued and time-sliced)</li>
+    <li><strong>Lane-aware</strong> (high → normal → low priority)</li>
+    <li><strong>Never-throw by default</strong> (errors are swallowed so UI work doesn’t crash the app)</li>
+  </ul>
+
+  <p class="category-content">That combination is fantastic for UX… but it changes how debugging feels:</p>
+
+  <ul class="category-content">
+    <li>A binding may be <strong>correct</strong> but <strong>delayed</strong> (because it’s queued behind other work).</li>
+    <li>A binding may <strong>fail silently</strong> (because the scheduler and apply pipeline swallow exceptions).</li>
+    <li>A binding may still be <strong>running after the element is removed</strong> (because disposal is explicit).</li>
+  </ul>
+
+  <p class="category-content">So the primary debugging strategy is:</p>
+
+  <blockquote>
+    <p><strong>Instrument the system (plugins) + verify scheduling + verify binder routing + verify disposal.</strong></p>
+  </blockquote>
+
+  <p class="category-content">This chapter shows exactly how to do that using <strong>only confirmed APIs from <code>bindings.js</code></strong>:</p>
+
+  <ul class="category-content">
+    <li><code>useBindingsPlugin()</code> instrumentation hooks</li>
+    <li>scheduler tuning via <code>setBindingScheduler()</code></li>
+    <li>binder routing/override behavior via <code>registerBinder()</code> and <code>bind()</code></li>
+  </ul>
+</div>
+
+<div class="category-info" id="observability-surfaces">
+  <h3 class="category-title">
+    2. Observability Surfaces (What You Can “See”)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#observability-surfaces">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="category-subsection" id="bindings-plugin-hooks">
+    <h4 class="category-description">2.1 Bindings Plugin Hooks (The Main Debug Interface)</h4>
+
+    <p class="category-content"><code>bindings.js</code> exposes a <strong>bindings-local plugin system</strong>:</p>
+
+    <ul class="category-content">
+      <li><code>useBindingsPlugin(plugin)</code> registers an object that may implement:
+        <ul>
+          <li><code>onBindCreate(payload)</code></li>
+          <li><code>onBindUpdate(payload)</code></li>
+          <li><code>onBindError(payload)</code></li>
+          <li><code>onIdle(payload)</code></li>
+        </ul>
+      </li>
+    </ul>
+
+    <p class="category-content">Important characteristics:</p>
+
+    <ul class="category-content">
+      <li>Hooks are invoked via an internal <code>_plugCall()</code> that <strong>swallows plugin errors</strong> (plugins can’t crash bindings)</li>
+      <li><code>onIdle</code> is emitted when all binding work queues are drained</li>
+    </ul>
+
+    <div class="note js-note">
+      <h4 class="note-title">Note</h4>
+      <p class="note-description">Because errors are swallowed in multiple places (scheduler + apply), <code>onBindError</code> is the practical way to surface binding failures in production.</p>
+    </div>
+  </div>
+
+  <div class="category-subsection" id="umd-global-access">
+    <h4 class="category-description">2.2 UMD/Global Access (For DevTools Console Debugging)</h4>
+
+    <p class="category-content">If you include <code>bindings.js</code> via a <code>&lt;script&gt;</code> workflow (no build), it publishes:</p>
+
+    <div class="code-highlight empty-code" data-label=""><span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-text js-code">globalThis.rawnodeReactiveBindings</code></pre>
+    </div>
+
+    <p class="category-content">or</p>
+
+    <div class="code-highlight empty-code" data-label=""><span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-text js-code">window.rawnodeReactiveBindings</code></pre>
+    </div>
+
+    <p class="category-content">containing:</p>
+
+    <ul class="category-content">
+      <li><code>bind</code>, <code>classMap</code>, <code>styleMap</code>, <code>text</code>, <code>attr</code>, <code>prop</code>, <code>dataset</code>, <code>aria</code>,</li>
+      <li><code>registerBinder</code>, <code>setBindingScheduler</code>, <code>useBindingsPlugin</code>, <code>postMeasure</code></li>
+    </ul>
+
+    <p class="category-content">This is ideal for quick console-driven debugging.</p>
+  </div>
+</div>
+
+<div class="category-info" id="debug-plugin">
+  <h3 class="category-title">
+    3. Install a Debug Plugin (Copy/Paste Instrumentation)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#debug-plugin">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="category-subsection" id="minimal-console-probe-plugin">
+    <h4 class="category-description">3.1 Minimal “Console Probe” Plugin</h4>
+
+    <div class="code-highlight" data-label="">
+      <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { useBindingsPlugin } from "./bindings.js";
+
+export const disposeProbe = useBindingsPlugin({
+  onBindCreate({ el, key }) {
+    console.debug("[bind:create]", key, el);
+  },
+  onBindUpdate({ el, key, next, prev, durationMs }) {
+    console.debug("[bind:update]", key, { prev, next, durationMs, el });
+  },
+  onBindError(err) {
+    console.error("[bind:error]", err);
+  },
+  onIdle({ ts }) {
+    console.debug("[bind:idle]", new Date(ts).toISOString());
+  },
+});</code></pre>
+    </div>
+
+    <p class="category-content">What each hook actually receives (confirmed by code):</p>
+
+    <ul class="category-content">
+      <li><strong><code>onBindCreate({ el, key })</code></strong> — emitted once per <code>mountReactive()</code> call</li>
+      <li><strong><code>onBindUpdate({ el, key, next, prev, durationMs })</code></strong> — emitted after each apply wave</li>
+      <li><strong><code>onIdle({ ts })</code></strong> — emitted when queues become empty</li>
+      <li><strong><code>onBindError(error)</code></strong> — emitted when apply throws, but <strong>payload is the error object</strong></li>
+    </ul>
+
+    <div class="note js-note">
+      <h4 class="note-title">Warning — <code>onBindError</code> context gotcha (confirmed)</h4>
+      <p class="note-description"><code>mountReactive()</code> calls <code>_plugCall("onBindError", err, { el, key })</code>, but <code>_plugCall</code> only accepts <code>(hookName, payload)</code> — extra args are ignored.  
+      So <code>onBindError</code> receives <strong>only the error</strong>, not <code>{ el, key }</code>.</p>
+    </div>
+  </div>
+
+  <div class="category-subsection" id="durationMs-semantics">
+    <h4 class="category-description">3.2 Understanding <code>durationMs</code> Correctly</h4>
+
+    <p class="category-content"><code>durationMs</code> is computed like:</p>
+
+    <ul class="category-content">
+      <li>capture <code>t0 = now()</code> inside reactive effect</li>
+      <li>compute <code>next = get()</code></li>
+      <li>schedule DOM work</li>
+      <li>inside scheduled task: <code>dt = now() - t0</code> and emit update</li>
+    </ul>
+
+    <p class="category-content">So <code>durationMs</code> includes:</p>
+
+    <ul class="category-content">
+      <li>getter computation time</li>
+      <li><strong>queue delay</strong> until scheduled task runs</li>
+      <li>DOM apply time</li>
+    </ul>
+
+    <div class="note js-note">
+      <h4 class="note-title">Tip</h4>
+      <p class="note-description">If <code>durationMs</code> spikes, you’re likely seeing <strong>scheduler backlog</strong>, not slow DOM.</p>
+    </div>
+  </div>
+</div>
+
+<div class="category-info" id="troubleshooting-matrix">
+  <h3 class="category-title">
+    4. Troubleshooting Matrix (Symptom → Cause → Fix)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#troubleshooting-matrix">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Symptom</th>
+          <th>Likely Cause (Code-Truth)</th>
+          <th>How to Verify</th>
+          <th>Fix</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Binding never updates after initial set</td>
+          <td>You passed a <strong>non-function value</strong> (constant), so it’s wrapped into a constant getter and never re-tracks</td>
+          <td>Check call site: <code>bind(el,"text",count())</code> vs <code>bind(el,"text",()=&gt;count())</code></td>
+          <td>Pass a signal/getter function. <code>toGetter()</code> only reacts when src is a function</td>
+        </tr>
+
+        <tr>
+          <td>Updates feel delayed / “chunky”</td>
+          <td>Scheduler is time-sliced, may be in <code>raf</code> or <code>idle</code>, lane priority may deprioritize your work</td>
+          <td>Use plugin: inspect <code>durationMs</code> + <code>onIdle</code> cadence</td>
+          <td>Use <code>setBindingScheduler({mode:"microtask",sliceMs:7})</code>; or pass <code>{priority:"high"}</code></td>
+        </tr>
+
+        <tr>
+          <td><code>setBindingScheduler({mode:"idle"})</code> doesn't change behavior</td>
+          <td><code>idle</code> scheduling requires <code>requestIdleCallback</code>; silently ignored otherwise</td>
+          <td>Check in console: <code>typeof requestIdleCallback</code></td>
+          <td>Use <code>raf</code> or <code>microtask</code>; or polyfill RIC</td>
+        </tr>
+
+        <tr>
+          <td>You never see errors, but DOM doesn't update</td>
+          <td>Errors swallowed by scheduler + apply pipeline</td>
+          <td>Install plugin and listen to <code>onBindError</code></td>
+          <td>Use <code>useBindingsPlugin</code> to surface errors</td>
+        </tr>
+
+        <tr>
+          <td>Plugin doesn’t log <code>onBindCreate</code></td>
+          <td>Plugin installed after binding was created</td>
+          <td>Create a new binding and see if it logs</td>
+          <td>Install plugin before creating bindings</td>
+        </tr>
+
+        <tr>
+          <td>“Built-in binder didn’t run”</td>
+          <td><code>bind()</code> checks local binder registry first; last registered wins</td>
+          <td>Add probe binder for same key</td>
+          <td>Remove conflicting custom binder</td>
+        </tr>
+
+        <tr>
+          <td>Memory leaks after navigation / DOM replacement</td>
+          <td>Bindings do not auto-dispose when node is removed</td>
+          <td>Plugin will show updates firing on removed nodes</td>
+          <td>Store & call returned disposer from <code>bind/text/prop/attr</code></td>
+        </tr>
+
+        <tr>
+          <td>Caret jumps while typing</td>
+          <td>Bound <code>value</code> via attr/property fallback, not caret-safe <code>prop:value</code></td>
+          <td>Check: did you use <code>"value"</code> instead of <code>"prop:value"</code>?</td>
+          <td>Use <code>prop(input,"value",src)</code> or <code>bind("prop:value")</code></td>
+        </tr>
+
+        <tr>
+          <td>Boolean attr reflects wrong (<code>disabled</code>,<code>checked</code>)</td>
+          <td>Default fallback assigns property only; <code>prop()</code> syncs attribute too</td>
+          <td>Try <code>bind("prop:disabled")</code></td>
+          <td>Prefer <code>prop()</code> for boolean semantics</td>
+        </tr>
+
+        <tr>
+          <td>SVG <code>xlink:*</code> attribute doesn’t apply</td>
+          <td>Namespaced attributes require NS setter</td>
+          <td>Verify <code>attr(el,"xlink:href")</code></td>
+          <td>Use <code>attr()</code> or <code>bind("attr:xlink:href")</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="category-info" id="debugging-scheduling">
+  <h3 class="category-title">
+    5. Debugging Scheduling (Starvation, Jank, and Priority)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#debugging-scheduling">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="category-subsection" id="scheduler-mode-budget">
+    <h4 class="category-description">5.1 Confirm Scheduler Mode + Budget</h4>
+
+    <p class="category-content">Scheduler defaults originate from <code>directives.js</code>:</p>
+
+    <ul class="category-content">
+      <li><code>mode: pol.mode || "microtask"</code></li>
+      <li><code>sliceMs: (pol.budgetMs)|0 || 7</code></li>
+      <li><code>defaultPriority: "normal"</code></li>
+    </ul>
+
+    <p class="category-content">Example override:</p>
+
+    <div class="code-highlight" data-label="">
+      <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { setBindingScheduler } from "./bindings.js";
+
+setBindingScheduler({
+  mode: "raf",
+  sliceMs: 5,
+  defaultPriority: "normal",
+});</code></pre>
+    </div>
+
+    <p class="category-content">Confirmed by code:</p>
+
+    <ul class="category-content">
+      <li><code>raf</code> → <code>requestAnimationFrame(runSlice)</code></li>
+      <li><code>idle</code> → <code>requestIdleCallback(runSlice, { timeout: Math.max(8, sliceMs) })</code></li>
+      <li>otherwise → microtask via <code>queueMicrotask</code></li>
+    </ul>
+  </div>
+
+  <div class="category-subsection" id="scheduling-priorities">
+    <h4 class="category-description">5.2 Use Priorities Strategically</h4>
+
+    <ul class="category-content">
+      <li><code>text()</code> → <code>{priority:"high"}</code> by default</li>
+      <li><code>classMap()</code> → <code>{priority:"low"}</code> by default</li>
+      <li><code>styleMap()</code> → <code>{priority:"low"}</code> by default</li>
+    </ul>
+
+    <p class="category-content"><strong>Practical rule:</strong></p>
+
+    <ul class="category-content">
+      <li><strong>High priority:</strong> user-visible, time-sensitive UI (<code>text</code>, <code>prop:value</code>)</li>
+      <li><strong>Low priority:</strong> cosmetic churn (<code>classMap</code>, <code>styleMap</code>)</li>
+    </ul>
+
+    <h5 class="category-description">Example</h5>
+
+    <div class="code-highlight" data-label="">
+      <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { bind } from "./bindings.js";
+
+bind(document.querySelector("#title"), "text",
+  () =&gt; state.title(), { priority:"high" }
+);
+
+bind(document.querySelector("#panel"), "class",
+  () =&gt; state.panelClasses(), { priority:"low" }
+);</code></pre>
+    </div>
+  </div>
+
+  <div class="category-subsection" id="interpret-onidle">
+    <h4 class="category-description">5.3 Interpret <code>onIdle</code> Correctly</h4>
+
+    <p class="category-content"><code>onIdle</code> fires when all three lane queues empty and scheduler becomes unscheduled.</p>
+
+    <p class="category-content">Useful for:</p>
+
+    <ul class="category-content">
+      <li>“Did this wave of updates finish?”</li>
+      <li>“Can I measure layout now?”</li>
+    </ul>
+
+    <div class="note js-note">
+      <h4 class="note-title">Note</h4>
+      <p class="note-description">If signals update continuously (typing, animations),  
+      <code>onIdle</code> may rarely fire since the queue doesn't empty.</p>
+    </div>
+  </div>
+</div>
+
+<div class="category-info" id="debugging-binder-routing">
+  <h3 class="category-title">
+    6. Debugging Binder Routing (Why “bind” Might Not Do What You Think)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#debugging-binder-routing">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">6.1 <code>bind()</code> Resolution Order</h4>
+
+  <p class="category-content">Resolution order:</p>
+
+  <ol class="category-content">
+    <li>Legacy overload: <code>bind(fn)</code> → Text node + effect (browser only)</li>
+    <li>Local binder override: <code>findLocalBinder(key)</code> (last registered wins)</li>
+    <li>Shorthands:
+      <ul>
+        <li><code>"text"</code> / <code>"textContent"</code> → <code>text()</code></li>
+        <li><code>"class"</code> / <code>"className"</code> → <code>classMap()</code></li>
+        <li><code>"style"</code> → <code>styleMap()</code></li>
+      </ul>
+    </li>
+    <li>Prefixes:
+      <ul>
+        <li><code>"attr:*"</code> → <code>attr()</code></li>
+        <li><code>"prop:*"</code> → <code>prop()</code></li>
+      </ul>
+    </li>
+    <li>Special handling:
+      <ul>
+        <li><code>dataset.*</code></li>
+        <li><code>aria.*</code> / <code>aria-*</code></li>
+      </ul>
+    </li>
+    <li>Fallback → property if exists, else attribute</li>
+  </ol>
+
+  <h4 class="category-description">6.2 Detect Which Binder Actually Mounted</h4>
+
+  <p class="category-content">Built-ins call <code>mountReactive()</code> with their own logical keys.  
+  So plugin logs give you the truth.</p>
+
+  <div class="note js-note">
+    <h4 class="note-title">Example</h4>
+    <p class="note-description">Calling <code>bind(el,"text",...)</code> usually logs:<br>
+    <code>key = "textContent"</code><br>
+    — because <code>text()</code> is implemented via <code>mountReactive(el,"textContent",...)</code>.</p>
+  </div>
+</div>
+
+<div class="category-info" id="debugging-form-values">
+  <h3 class="category-title">
+    7. Debugging Form Value Issues (Caret, Boolean Semantics, and “value”)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#debugging-form-values">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="category-subsection" id="caret-preservation">
+    <h4 class="category-description">7.1 Caret Preservation for Text Inputs</h4>
+
+    <p class="category-content">If you see cursor jumps:</p>
+
+    <ul class="category-content">
+      <li>Ensure you're not using <code>attr("value")</code></li>
+      <li>Ensure you're not using fallback <code>bind(el,"value",...)</code></li>
+      <li>Use <code>prop("value")</code> or <code>bind("prop:value")</code></li>
+    </ul>
+  </div>
+
+  <div class="category-subsection" id="boolean-semantics">
+    <h4 class="category-description">7.2 Boolean <code>disabled</code> / <code>checked</code> Semantics</h4>
+
+    <p class="category-content"><code>prop()</code> sets:</p>
+
+    <ul class="category-content">
+      <li>boolean property</li>
+      <li>attribute added/removed to match property</li>
+    </ul>
+
+    <p class="category-content">If your CSS depends on the boolean attribute, use:</p>
+
+    <div class="code-highlight" data-label="">
+      <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">bind(el, "prop:disabled", () =&gt; isDisabled());</code></pre>
+    </div>
+  </div>
+</div>
+
+<div class="category-info" id="common-mistakes">
+  <h3 class="category-title">
+    8. Common Mistakes (Fast Checks Before You Dive Deep)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#common-mistakes">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <ul class="category-content">
+    <li><strong>Passing <code>signal()</code> value instead of getter</strong>  
+      <br>❌ <code>bind(el,"text", count())</code>  
+      <br>✅ <code>bind(el,"text", () =&gt; count())</code>
+    </li>
+
+    <li><strong>Forgetting to store & dispose</strong>  
+      <br>Bindings remain active until disposer is called.
+    </li>
+
+    <li><strong>Installing plugins too late</strong>  
+      <br>You'll miss <code>onBindCreate</code> for existing bindings.
+    </li>
+
+    <li><strong>Expecting errors in console</strong>  
+      <br>Errors are swallowed unless surfaced with <code>onBindError</code>.
+    </li>
+
+    <li><strong>Assuming “idle” always works</strong>  
+      <br>Requires <code>requestIdleCallback</code>.
+    </li>
+  </ul>
+</div>
+
+<div class="category-info" id="debugging-summary-checklist">
+  <h3 class="category-title">
+    9. Summary (Debugging Checklist)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#debugging-summary-checklist">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">When a binding looks “wrong”, check:</p>
+
+  <ol class="category-content">
+    <li><strong>Is your source reactive?</strong> (function getter/signal)</li>
+    <li><strong>Is the correct binder mounted?</strong> (use <code>onBindCreate</code>)</li>
+    <li><strong>Is scheduling delaying you?</strong> (inspect <code>durationMs</code>)</li>
+    <li><strong>Are errors swallowed?</strong> (add <code>onBindError</code>)</li>
+    <li><strong>Did you dispose?</strong> (bindings never auto-dispose)</li>
+  </ol>
+</div>
+

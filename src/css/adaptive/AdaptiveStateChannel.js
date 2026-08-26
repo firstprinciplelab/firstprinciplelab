@@ -1,0 +1,5 @@
+'use strict';
+import { EventEmitter } from 'node:events';
+export class AdaptiveStateChannel extends EventEmitter { constructor(initial = {}) { super(); this.state = { ...initial }; this.version = 0; } get(key = null) { return key == null ? { ...this.state } : key.split('.').reduce((value, part) => value?.[part], this.state); } set(patch = {}, options = {}) { const previous = this.state; this.state = merge(previous, patch); this.version++; const event = Object.freeze({ version: this.version, previous, current: this.state, reason: options.reason || null }); this.emit('change', event); return event; } subscribe(listener) { this.on('change', listener); return () => this.off('change', listener); } snapshot() { return { version: this.version, state: structuredClone(this.state), listeners: this.listenerCount('change') }; } }
+function merge(base, patch) { const output = { ...(base || {}) }; for (const [key, value] of Object.entries(patch || {})) output[key] = value && typeof value === 'object' && !Array.isArray(value) ? merge(output[key], value) : value; return output; }
+export default AdaptiveStateChannel;

@@ -1,0 +1,56 @@
+<form id="gallery-form">
+  <input
+    id="gallery-files"
+    type="file"
+    accept="image/png,image/jpeg,image/webp,image/gif"
+    multiple
+    required
+  />
+
+  <button type="submit">Upload gallery</button>
+</form>
+
+<ul id="gallery-output"></ul>
+
+<script type="module">
+  const form = document.querySelector('#gallery-form');
+  const input = document.querySelector('#gallery-files');
+  const output = document.querySelector('#gallery-output');
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    output.textContent = '';
+
+    for (const file of input.files || []) {
+      const item = document.createElement('li');
+      item.textContent = `Uploading ${file.name}...`;
+      output.appendChild(item);
+
+      try {
+        const response = await fetch('/api/uploads/gallery', {
+          method: 'PUT',
+          headers: {
+            'content-type': file.type || 'application/octet-stream',
+            'x-file-name': encodeURIComponent(file.name),
+            'x-file-size': String(file.size),
+          },
+          body: file,
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || data.error || 'Upload failed.');
+        }
+
+        item.innerHTML = `
+          Uploaded:
+          <a href="${data.url}" target="_blank" rel="noopener noreferrer">${file.name}</a>
+        `;
+      } catch (error) {
+        item.textContent = `${file.name}: ${error.message}`;
+      }
+    }
+  });
+</script>

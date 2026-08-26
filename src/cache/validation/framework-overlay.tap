@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: cache configuration exposes provider orchestration without changing compatibility defaults
+ok 1 - cache configuration exposes provider orchestration without changing compatibility defaults
+  ---
+  duration_ms: 14.379649
+  type: 'test'
+  ...
+# Subtest: production provider settings are bounded and fail-fast when selected
+ok 2 - production provider settings are bounded and fail-fast when selected
+  ---
+  duration_ms: 7.885043
+  type: 'test'
+  ...
+# Subtest: register preserves the primitive cache contract and adds the fluent enterprise surface
+ok 3 - register preserves the primitive cache contract and adds the fluent enterprise surface
+  ---
+  duration_ms: 9.849018
+  type: 'test'
+  ...
+# Subtest: boot is idempotent, starts required memory stores, wires integrations and restores owned helpers on shutdown
+ok 4 - boot is idempotent, starts required memory stores, wires integrations and restores owned helpers on shutdown
+  ---
+  duration_ms: 5.062323
+  type: 'test'
+  ...
+# Subtest: env overrides are compiled into the same effective configuration used by CacheManager and stores
+ok 5 - env overrides are compiled into the same effective configuration used by CacheManager and stores
+  ---
+  duration_ms: 2.680082
+  type: 'test'
+  ...
+# Subtest: required boot stores may be memory-only, while Redis-required consistency is rejected
+ok 6 - required boot stores may be memory-only, while Redis-required consistency is rejected
+  ---
+  duration_ms: 6.547734
+  type: 'test'
+  ...
+# Subtest: preflight failures remain fatal even when global failFast is false
+ok 7 - preflight failures remain fatal even when global failFast is false
+  ---
+  duration_ms: 2.331703
+  type: 'test'
+  ...
+# Subtest: shared Redis clients are injected into L2 and invalidation without provider-owned shutdown
+ok 8 - shared Redis clients are injected into L2 and invalidation without provider-owned shutdown
+  ---
+  duration_ms: 11.772766
+  type: 'test'
+  ...
+# Subtest: optional integration failures degrade boot without destroying the cache manager
+ok 9 - optional integration failures degrade boot without destroying the cache manager
+  ---
+  duration_ms: 1.908705
+  type: 'test'
+  ...
+# Subtest: CacheServiceProvider integrates with the current enterprise ServiceContainer
+ok 10 - CacheServiceProvider integrates with the current enterprise ServiceContainer
+  ---
+  duration_ms: 14.47756
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 147.84915

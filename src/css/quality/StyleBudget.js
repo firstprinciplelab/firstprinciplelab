@@ -1,0 +1,4 @@
+'use strict';
+import { deepFreeze } from '../intelligence/support.js';
+export class StyleBudget { constructor(input = {}) { this.maximums = Object.freeze({ bytes: Number(input.bytes ?? Infinity), rules: Number(input.rules ?? Infinity), selectors: Number(input.selectors ?? Infinity), specificityId: Number(input.specificityId ?? Infinity), important: Number(input.important ?? Infinity), zIndex: Number(input.zIndex ?? Infinity), animationMs: Number(input.animationMs ?? Infinity) }); } evaluate(metrics = {}) { const issues = []; for (const [name, maximum] of Object.entries(this.maximums)) if (Number(metrics[name] || 0) > maximum) issues.push({ level: 'error', code: `CSS_STYLE_BUDGET_${name.toUpperCase()}_EXCEEDED`, metric: name, value: Number(metrics[name] || 0), maximum }); return deepFreeze({ ok: issues.length === 0, metrics: { ...metrics }, maximums: { ...this.maximums }, issues }); } }
+export default StyleBudget;

@@ -1,0 +1,8 @@
+@extends('layouts.media')
+@section('content')
+<section class="media-grid" data-product="{{ productId }}">
+  @foreach(items as item)
+    <figure><img src="{{ item.url }}" alt=""><figcaption>{{ item.name }}</figcaption></figure>
+  @endforeach
+</section>
+@endsection

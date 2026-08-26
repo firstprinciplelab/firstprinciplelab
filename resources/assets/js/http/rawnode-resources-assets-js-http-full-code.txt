@@ -1,0 +1,246 @@
+
+
+================================================
+FILE PATH: ./generated/http.routes.manifest.js
+================================================
+
+'use strict';
+export default Object.freeze({
+  schemaVersion: 1,
+  protocol: 'http',
+  routes: Object.freeze([]),
+  fingerprint: 'build-with-node-raw-http-client-manifest-build',
+});
+
+
+================================================
+FILE PATH: ./studio/HttpSecurityInspector.js
+================================================
+
+'use strict';
+export class HttpSecurityInspector {
+  constructor(runtime = null) { this.runtime = runtime || globalThis.RawNode?.httpStudio || null; }
+  snapshot() { const value = this.runtime?.snapshot?.() || {}; return Object.freeze({ area: 'security', value: value['security'] || value }); }
+}
+export default HttpSecurityInspector;
+
+
+================================================
+FILE PATH: ./studio/HttpCacheInspector.js
+================================================
+
+'use strict';
+export class HttpCacheInspector {
+  constructor(runtime = null) { this.runtime = runtime || globalThis.RawNode?.httpStudio || null; }
+  snapshot() { const value = this.runtime?.snapshot?.() || {}; return Object.freeze({ area: 'cache', value: value['cache'] || value }); }
+}
+export default HttpCacheInspector;
+
+
+================================================
+FILE PATH: ./studio/HttpClientInspector.js
+================================================
+
+'use strict';
+export class HttpClientInspector {
+  constructor(runtime = null) { this.runtime = runtime || globalThis.RawNode?.httpStudio || null; }
+  snapshot() { const value = this.runtime?.snapshot?.() || {}; return Object.freeze({ area: 'clients', value: value['clients'] || value }); }
+}
+export default HttpClientInspector;
+
+
+================================================
+FILE PATH: ./studio/HttpUploadInspector.js
+================================================
+
+'use strict';
+export class HttpUploadInspector {
+  constructor(runtime = null) { this.runtime = runtime || globalThis.RawNode?.httpStudio || null; }
+  snapshot() { const value = this.runtime?.snapshot?.() || {}; return Object.freeze({ area: 'uploads', value: value['uploads'] || value }); }
+}
+export default HttpUploadInspector;
+
+
+================================================
+FILE PATH: ./studio/HttpParityInspector.js
+================================================
+
+'use strict';
+export class HttpParityInspector {
+  constructor(runtime = null) { this.runtime = runtime || globalThis.RawNode?.httpStudio || null; }
+  snapshot() { const value = this.runtime?.snapshot?.() || {}; return Object.freeze({ area: 'parity', value: value['parity'] || value }); }
+}
+export default HttpParityInspector;
+
+
+================================================
+FILE PATH: ./studio/HttpOpenApiInspector.js
+================================================
+
+'use strict';
+export class HttpOpenApiInspector {
+  constructor(runtime = null) { this.runtime = runtime || globalThis.RawNode?.httpStudio || null; }
+  snapshot() { const value = this.runtime?.snapshot?.() || {}; return Object.freeze({ area: 'openapi', value: value['openapi'] || value }); }
+}
+export default HttpOpenApiInspector;
+
+
+================================================
+FILE PATH: ./studio/HttpContractInspector.js
+================================================
+
+'use strict';
+export class HttpContractInspector {
+  constructor(runtime = null) { this.runtime = runtime || globalThis.RawNode?.httpStudio || null; }
+  snapshot() { const value = this.runtime?.snapshot?.() || {}; return Object.freeze({ area: 'contracts', value: value['contracts'] || value }); }
+}
+export default HttpContractInspector;
+
+
+================================================
+FILE PATH: ./studio/index.js
+================================================
+
+'use strict';
+export * from './HttpStudioRuntime.js';
+export * from './HttpContractInspector.js';
+export * from './HttpRouteInspector.js';
+export * from './HttpClientInspector.js';
+export * from './HttpSecurityInspector.js';
+export * from './HttpCacheInspector.js';
+export * from './HttpStreamInspector.js';
+export * from './HttpUploadInspector.js';
+export * from './HttpWebhookInspector.js';
+export * from './HttpParityInspector.js';
+export * from './HttpOpenApiInspector.js';
+
+
+================================================
+FILE PATH: ./studio/HttpRouteInspector.js
+================================================
+
+'use strict';
+export class HttpRouteInspector {
+  constructor(runtime = null) { this.runtime = runtime || globalThis.RawNode?.httpStudio || null; }
+  snapshot() { const value = this.runtime?.snapshot?.() || {}; return Object.freeze({ area: 'routes', value: value['routes'] || value }); }
+}
+export default HttpRouteInspector;
+
+
+================================================
+FILE PATH: ./studio/HttpStreamInspector.js
+================================================
+
+'use strict';
+export class HttpStreamInspector {
+  constructor(runtime = null) { this.runtime = runtime || globalThis.RawNode?.httpStudio || null; }
+  snapshot() { const value = this.runtime?.snapshot?.() || {}; return Object.freeze({ area: 'streaming', value: value['streaming'] || value }); }
+}
+export default HttpStreamInspector;
+
+
+================================================
+FILE PATH: ./studio/HttpStudioRuntime.js
+================================================
+
+'use strict';
+
+const KEY = Symbol.for('RawNode.HttpStudio.Runtime');
+
+export class HttpStudioRuntime {
+  constructor(options = {}) {
+    this.manifest = options.manifest || null;
+    this.openapi = options.openapi || null;
+    this.client = options.client || null;
+    this.started = false;
+    this.destroyed = false;
+    this.history = [];
+    this.maxHistory = Math.max(1, Number(options.maxHistory) || 128);
+  }
+
+  start() {
+    if (this.destroyed) throw new Error('HTTP Studio browser runtime was destroyed.');
+    this.started = true;
+    globalThis.RawNode = globalThis.RawNode && typeof globalThis.RawNode === 'object' ? globalThis.RawNode : {};
+    globalThis.RawNode.httpStudio = this;
+    return this;
+  }
+
+  record(type, value = {}) {
+    this.history.push(Object.freeze({ type: String(type), at: Date.now(), value }));
+    if (this.history.length > this.maxHistory) this.history.splice(0, this.history.length - this.maxHistory);
+    return this;
+  }
+
+  snapshot() {
+    return Object.freeze({
+      started: this.started,
+      destroyed: this.destroyed,
+      listenerOwned: false,
+      transportOwned: false,
+      manifest: this.manifest,
+      openapi: this.openapi,
+      client: this.client?.snapshot?.() || null,
+      history: Object.freeze([...this.history]),
+    });
+  }
+
+  destroy() {
+    this.destroyed = true;
+    this.started = false;
+    if (globalThis.RawNode?.httpStudio === this) delete globalThis.RawNode.httpStudio;
+  }
+}
+
+export function installHttpStudioRuntime(options = {}) {
+  if (globalThis[KEY] && !globalThis[KEY].destroyed) return globalThis[KEY];
+  const runtime = new HttpStudioRuntime(options).start();
+  Object.defineProperty(globalThis, KEY, { configurable: true, value: runtime });
+  return runtime;
+}
+
+export default HttpStudioRuntime;
+
+
+================================================
+FILE PATH: ./studio/HttpWebhookInspector.js
+================================================
+
+'use strict';
+export class HttpWebhookInspector {
+  constructor(runtime = null) { this.runtime = runtime || globalThis.RawNode?.httpStudio || null; }
+  snapshot() { const value = this.runtime?.snapshot?.() || {}; return Object.freeze({ area: 'webhooks', value: value['webhooks'] || value }); }
+}
+export default HttpWebhookInspector;
+
+
+================================================
+FILE PATH: ./applications/StudioUsersClientApplication.js
+================================================
+
+'use strict';
+import { ClientHttpRouter } from '#routes/client/http/index.js';
+import manifest from '../generated/http.routes.manifest.js';
+export default function createStudioUsersClientApplication(options = {}) {
+  const router = new ClientHttpRouter({
+    baseUrl: options.baseUrl || '',
+    fetch: options.fetch || globalThis.fetch,
+    defaults: { credentials: 'same-origin', ...(options.defaults || {}) },
+    manifest,
+    strictManifest: true,
+    middlewareTimeoutMs: 5_000,
+  });
+  router.mount(() => {}, { manifest, strictManifest: true });
+  return Object.freeze({
+    router,
+    async create(data, { idempotencyKey, signal, headers = {} } = {}) {
+      if (!idempotencyKey) throw new TypeError('idempotencyKey is required.');
+      return router.route('api.studio.users.store')
+        .idempotencyKey(idempotencyKey)
+        .signal(signal)
+        .request({ body: data }, { headers: { ...headers, 'idempotency-key': idempotencyKey } });
+    },
+    health: () => router.health(),
+    close: () => router.close(),
+  });
+}

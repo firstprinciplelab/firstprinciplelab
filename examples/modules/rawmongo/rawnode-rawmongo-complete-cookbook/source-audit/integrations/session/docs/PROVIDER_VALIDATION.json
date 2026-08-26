@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-07-27T05:17:03.598040Z",
+  "package": {
+    "name": "@rawnode/session",
+    "version": "3.1.0"
+  },
+  "sourceOfTruth": {
+    "uploadedSessionBundle": "rawnode-src-session-full-code(3).txt",
+    "uploadedFoundationProvider": "SessionServiceProvider.js",
+    "uploadedConfiguration": "session.js",
+    "uploadedEnvironment": "Pasted text(55).txt",
+    "unchangedRuntimeFilesCompared": 53,
+    "unchangedRuntimeFilesMatched": 53
+  },
+  "providerContract": {
+    "tests": 7,
+    "passed": 7,
+    "failed": 0,
+    "coverage": [
+      "legacy aliases and application helpers",
+      "CSRF disabled no-op middleware",
+      "compat flushConfig behavior",
+      "legacy SessionStoreManager(provider) constructor",
+      "production placeholder secret rejection",
+      "authenticated Redis invalidation and external client ownership",
+      "Mongo durable store, registry, revocation, and production token v3"
+    ]
+  },
+  "publicSurfaceCorrection": {
+    "rootExportsSessionProviderBindings": true,
+    "providerSubpathIdentityMatchesRoot": true,
+    "declarationsMatchRuntime": true
+  },
+  "completeValidation": {
+    "completed": 8,
+    "expected": 8,
+    "passed": 8,
+    "failed": 0,
+    "tests": {
+      "tests": 61,
+      "passed": 61,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "zeroRuntimeDependencies": true,
+    "typeDeclarations": true,
+    "installedPackageConsumer": true,
+    "unchangedSessionZeroWriteInvariant": true
+  },
+  "rawNodeFoundationServiceContainer": {
+    "ok": true,
+    "profile": "v1",
+    "manager": "SessionManager",
+    "canonicalAliases": true,
+    "callableHealth": true,
+    "commandsTagged": 7,
+    "applicationHelpers": true,
+    "idempotentRegisterBootTeardown": true,
+    "finalState": "stopped"
+  },
+  "environmentAudit": {
+    "recommendedImmediateTopology": "RawMongo store + RawMongo registry + RawMongo revocation; Redis invalidation disabled for the current single-process development environment",
+    "redisCurrentlyEnabled": false,
+    "mongoCurrentlyEnabled": true,
+    "placeholderSessionSecretDetected": true,
+    "secretsReproducedInArtifacts": false
+  },
+  "liveInfrastructure": {
+    "redisServerContacted": false,
+    "rawMongoDeploymentContacted": false,
+    "note": "Deterministic API-compatible adapters and the actual RawNode Foundation ServiceContainer were validated. Live infrastructure probes remain deployment gates."
+  }
+}

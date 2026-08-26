@@ -1,0 +1,143 @@
+---
+id: "rawmongo-mongo-select-a-database"
+title: "Select a Database"
+description: "Select a Database module hub: capabilities, lifecycle, guarantees, examples, operations, and reference."
+format: docs
+layout: layouts/docs
+modules: ["/assets/js/docs/rawmongo-page.js"]
+assets: ["/assets/css/docs/rawmongo.css"]
+book: "driver"
+group: "mongo"
+pageType: "module"
+layer: "driver"
+stability: "public"
+contentStatus: published
+topology: ["standalone", "replica-set", "sharded", "load-balanced"]
+capabilities: []
+imports: ["#rawmongo", "#rawmongo/orm"]
+sourceRevision: "f8c8c8d59c1630d0abc54c0892c65a4bb0df5f29a8eb722c09001af88c83c0f1"
+bsonRevision: "7ee534038a561b31ad9837f0dad5389d630d087fde908d3ce6f47c0815ba7d24"
+lastVerified: "2026-08-12T17:19:37+00:00"
+---
+# Select a Database
+
+Select a Database module hub: capabilities, lifecycle, guarantees, examples, operations, and reference.
+
+> **Book:** Native Driver  
+> **Section:** Mongo  
+> **Layer:** native MongoDB driver  
+> **Page type:** `module`  
+> **Stability:** `public`
+
+## What it is
+
+The native driver exposes MongoClient, Db, Collection, cursors, sessions, change streams, GridFS, topology, pooling, authentication, TLS, and OP_MSG. It is the correct layer when the application needs direct MongoDB control rather than model-oriented conventions.
+
+Within that architecture, **Select a Database** is the focused contract documented by this page. The source map below is authoritative for the exact implementation names; the surrounding guidance explains ownership, topology, failure, and production consequences.
+
+## When to use it
+
+Use this module hub to choose the correct public surface, lifecycle, examples, operations guidance, and reference pages.
+
+Use this page when the application or operator needs to make a deliberate decision about select a database. Prefer the linked higher-level public entrypoint over importing an internal implementation file directly.
+
+## Requirements and topology
+
+This page is catalogued for `standalone`, `replica-set`, `sharded`, `load-balanced`. A listed topology is an environment boundary, not a promise that every optional MongoDB feature is available. Capability requirements: No additional named capability is declared by the catalog for this page.
+
+The caller must also own or borrow the required RawMongo client, database, collection, model, session, cursor, stream, migration lease, or Studio manager according to the layer. Cleanup responsibility remains explicit even when an application service provider performs it during teardown.
+
+## Smallest correct entry point
+
+```js
+import { Mongo, RAW_DB, createShellDbProxy, RawMongoManager, Factory, FactoryRegistry } from '#rawmongo';
+```
+
+This import block is derived from the mapped source files. Choose the narrowest public subpath that contains the required symbol in the application’s current import map.
+
+## Source-derived implementation shape
+
+The following excerpt comes from `orm/mongo.js` and is included to show the current contract shape without inventing an API.
+
+````js
+return {
+      connection: [
+        'Mongo.connect(uri, options)',
+        'Mongo.client()',
+        'Mongo.close()',
+      ],
+      database: [
+        'Mongo.db(name).users.find({...})',
+        'Mongo.rawDb(name).collection("users")',
+        'Mongo.use(name)',
+        'Mongo.command({ ping: 1 })',
+      ],
+      collection: [
+        'Mongo.collection("users")',
+        'Mongo.getCollection("users")',
+        'Mongo.table("users")',
+      ],
+      sessions: [
+        'Mongo.withSession(async (session) => { ... })',
+        'Mongo.transaction(async (session) => { ... })',
+      ],
+      bson: [
+        'Mongo.ObjectId',
+        'Mongo.objectId(value)',
+        'Mongo.isObjectId(value)',
+        'Mongo.BSON',
+      ],
+    };
+  }
+}
+
+export { createShellDbProxy as createMongoShellDbProxy, RAW_DB as RAW_MONGO_DB_SYMBOL };
+````
+
+## How it works
+
+The mapped implementation exposes or defines these relevant symbols: `Mongo`, `RAW_DB`, `createShellDbProxy`, `RawMongoManager`, `Factory`, `FactoryRegistry`, `FieldProtector`, `Model`, `ModelDefinition`, `ModelFactory`, `ModelIdentityPlanner`, `MongoRepository`, `QueryAst`, `QueryBuilder`, `QueryCacheCoordinator`, `QuerySpecification`, `RawMongoTypeGenerator`, `RawNodeValidatorAdapter`.
+
+RawMongo carries operation context, deadlines, topology selection, resource admission, and observability through the lower layers. Higher layers add model, transaction, schema, or Studio semantics without discarding the underlying MongoDB result and failure model.
+
+## Correctness guarantees
+
+- Public entrypoint and cleanup contracts remain explicit.
+- Topology capabilities are verified rather than inferred from profile names.
+- Queues, byte buffers, registries, cursors, and background work remain bounded in production profiles.
+
+## Failure and delivery semantics
+
+Reads, metadata operations, and local compilation can still fail because of cancellation, deadlines, selection, checkout, network, server, decode, validation, configuration, or policy errors. Preserve the RawMongo error code, phase, topology evidence, and cause when translating errors at an application boundary.
+
+## Production considerations
+
+- Set explicit deadlines and propagate `AbortSignal` where the public API accepts it.
+- Bound pool, queue, in-flight request, message, cursor, cache, registry, and diagnostic capacities.
+- Redact credentials, URIs, commands, protected fields, and tenant-sensitive values before logs or diagnostics leave the process.
+- Keep discovery, manifest compilation, source scanning, and file I/O out of request hot paths.
+- Close owned clients, sessions, cursors, streams, workers, Studio servers, and change streams during graceful teardown.
+- Relevant source-read environment keys: `MONGODB_URI`, `MONGO_SCHEMA_PATH`, `MONGO_URI`.
+
+## Source-derived operational names
+
+- **Errors:** `RAWMONGO_CONNECTION_NOT_READY`, `RAWMONGO_CONNECTION_REGISTRY_FULL`, `RAWMONGO_CONNECTION_UNDEFINED`, `RAWMONGO_SCHEMA_NAME_REQUIRED`
+- **Events:** `closed`, `connectionCloseFailed`, `connectionReady`, `connectionRegistered`
+
+## Testing
+
+Validate the public import, execute the smallest behavior against the required topology, assert result/error metadata, and close all owned resources. Offline tests may verify parsing, planning, manifests, and in-memory adapters; live connectivity, transactions, change streams, TLS, authentication, and topology failover require the matching MongoDB deployment.
+
+## Source map
+
+| Canonical source | Detected contract surface | Revision |
+| --- | --- | --- |
+| `rawmongo:orm/mongo.js` | `Mongo`, `RAW_DB`, `createShellDbProxy` | `1dec1422be5b` |
+| `rawmongo:orm/connection-manager.js` | `RawMongoManager` | `ed452f69fcbf` |
+| `rawmongo:public/orm.js` | `Factory`, `FactoryRegistry`, `FieldProtector`, `Model`, `ModelDefinition`, `ModelFactory`, `ModelIdentityPlanner`, `Mongo` | `435a3dc0cf9d` |
+| `rawmongo:generation/SchemaGenerator.js` | `SchemaGenerator`, `collection`, `connection`, `database`, `define`, `id`, `name`, `renderSchemaSource` | `2a6f012adc67` |
+
+## Related pages
+
+- [Named Connections](/docs/1.x/rawmongo/mongo/named-connections)
+- [Resolve a Collection](/docs/1.x/rawmongo/mongo/resolve-a-collection)

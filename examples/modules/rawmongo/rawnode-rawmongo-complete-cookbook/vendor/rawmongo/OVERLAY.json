@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "name": "RawMongo Enterprise vNext",
+  "version": "2026.08.04-enterprise-vnext",
+  "baseline": "uploaded-known-good-rawmongo",
+  "upgradePolicy": "additive-and-compatibility-preserving",
+  "deleteFiles": false,
+  "externalRuntimeDependencies": 0,
+  "installer": {
+    "artifact": "rawmongo-enterprise-overlay.zip",
+    "dryRun": "node install.mjs /absolute/path/to/src/rawmongo --dry-run",
+    "apply": "node install.mjs /absolute/path/to/src/rawmongo",
+    "conflictPolicy": "reject-locally-modified-baseline-by-default",
+    "backupBeforeReplace": true,
+    "atomicWrites": true
+  },
+  "validation": "validation/VALIDATION.enterprise.json",
+  "report": "UPGRADE_REPORT.md"
+}

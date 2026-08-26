@@ -1,0 +1,35 @@
+# Frontend CLI Commands
+
+- `frontend:install` — Install the production RawNode frontend architecture.
+- `frontend:doctor` — Diagnose the frontend runtime, aliases, commands and architecture.
+- `frontend:manifest` — Build the deterministic frontend manifest.
+- `frontend:routes` — Inspect frontend route modules and manifest entries.
+- `frontend:list` — List supported frontend artifacts and generators.
+- `frontend:optimize` — Generate optimized deterministic frontend metadata.
+- `frontend:clean` — Remove generated frontend cache and manifest state.
+- `make:frontend-app` — Scaffold a complete RawNode frontend application.
+- `make:frontend-feature` — Generate a vertical frontend feature slice.
+- `make:frontend-controller` — Generate a frontend MVC controller.
+- `make:frontend-model` — Generate a frontend ActiveRecord model.
+- `make:frontend-store` — Generate an application store.
+- `make:frontend-router` — Generate a frontend Router factory.
+- `make:frontend-route` — Generate a frontend route module.
+- `make:frontend-view` — Generate a browser DOM view module.
+- `make:frontend-page` — Generate a frontend page definition.
+- `make:frontend-layout` — Generate an import-map-ready .rnv frontend layout.
+- `make:frontend-component` — Generate a class-based ReactiveComponent by default.
+- `make:frontend-create-component` — Generate a createComponent() definition.
+- `make:frontend-functional-component` — Generate a functional component() definition.
+- `make:frontend-web-component` — Generate a standards-based Web Component adapter.
+- `make:frontend-realtime-component` — Generate a standalone browser-owned realtime component.
+- `make:frontend-companion` — Generate a distinct client companion for a server LiveComponent.
+- `make:frontend-island` — Generate an abortable hydration island.
+- `make:frontend-resource` — Generate a reactive resource module.
+- `make:frontend-service` — Generate a frontend application service.
+- `make:frontend-repository` — Generate a frontend repository.
+- `make:frontend-middleware` — Generate abort-aware router middleware.
+- `make:frontend-policy` — Generate a frontend authorization policy.
+- `make:frontend-form` — Generate a frontend form object.
+- `make:frontend-transport` — Generate a transport abstraction.
+- `make:frontend-plugin` — Generate a runtime plugin.
+- `make:frontend-test` — Generate a node:test frontend contract.

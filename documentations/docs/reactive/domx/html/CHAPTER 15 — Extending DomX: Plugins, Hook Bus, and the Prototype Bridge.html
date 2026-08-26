@@ -1,0 +1,991 @@
+<!-- ========================================================= -->
+<!-- CHAPTER 15 — Extending DomX: Plugins, Hook Bus, Prototype Bridge (PART 1) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Sections 15.1 and 15.2                           -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="chapter-15">
+    <h3 class="category-title">
+        CHAPTER 15 — Extending DomX: Plugins, Hook Bus, and the Prototype Bridge
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-15">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+    <p class="category-description">
+        <em>(Production-Grade, Enterprise-Level Documentation)</em>
+    </p>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 15.1 Extension Philosophy     -->
+<!-- ============================= -->
+
+<div class="category-info" id="extension-philosophy">
+    <h3 class="category-title">
+        15.1 Extension Philosophy
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#extension-philosophy">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX is designed to be extended without forking the core file.  
+        Instead of relying on a heavy plugin runtime, DomX exposes <strong>small, deterministic extension points</strong> that keep the core fast, predictable, and developer-friendly:
+    </p>
+
+    <ul>
+        <li><strong>Plugin hooks</strong> — an ultra-light “hook bus” invoked via <code>plug(...)</code></li>
+        <li><strong>Internal event bus</strong> — instrumentation surface exposed via <code>on/off/emit</code></li>
+        <li><strong>Prototype bridge</strong> — <code>globalThis.__DX__</code> for safely adding chainable methods</li>
+        <li><strong>Namespace object</strong> — the exported <code>domx</code> object, which plugins may extend</li>
+    </ul>
+
+    <p class="category-content">
+        Collectively, these extension surfaces allow you to build:
+    </p>
+
+    <ul>
+        <li>logging and analytics tools</li>
+        <li>devtools integrations</li>
+        <li>transitions and animation helpers</li>
+        <li>local quality-of-life helpers</li>
+        <li>custom chain APIs and DSL-like patterns</li>
+    </ul>
+
+    <p class="category-content">
+        DomX’s extensibility philosophy is minimalistic by design: provide exactly the hooks that matter,
+        while preserving performance guarantees and predictable behavior.
+    </p>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 15.2 Extension Surface Map    -->
+<!-- ============================= -->
+
+<div class="category-info" id="extension-surface-map">
+    <h3 class="category-title">
+        15.2 Extension Surface Map
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#extension-surface-map">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        This table summarizes all extension mechanisms available in DomX and when to use each one.
+    </p>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Extension Mechanism</th>
+                    <th>Primary Use</th>
+                    <th>When to Choose It</th>
+                    <th>What It Can Touch</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                <tr>
+                    <td><code>use(plugin)</code> plugin bus</td>
+                    <td>Observe/act on DomX operations</td>
+                    <td>You want tap points (update hooks, HTML hooks, event-bind hooks)</td>
+                    <td>Hook methods like <code>onUpdate</code>, <code>beforeHtml</code>, etc.</td>
+                </tr>
+
+                <tr>
+                    <td><code>on(event, handler)</code> event bus</td>
+                    <td>Instrumentation &amp; tooling</td>
+                    <td>You want timings, counts, lifecycle or directive monitoring</td>
+                    <td>Events like <code>mutate:start/end</code>, <code>insert:start/end</code>, <code>plugin:install</code>, etc.</td>
+                </tr>
+
+                <tr>
+                    <td><code>__DX__.proto</code> bridge</td>
+                    <td>Add fluent chain methods</td>
+                    <td>You want <code>$(".x").myMethod()</code> available globally</td>
+                    <td>Extends <code>DomX.prototype</code> safely (queueable, race-safe)</td>
+                </tr>
+
+                <tr>
+                    <td><code>domx</code> namespace augmentation</td>
+                    <td>Add global utilities</td>
+                    <td>You want <code>domx.myUtil(...)</code> or <code>domx.myFeature = ...</code></td>
+                    <td>Augments the exported <code>domx</code> object</td>
+                </tr>
+
+                <tr>
+                    <td>Functional composition: <code>.pipe(fn)</code></td>
+                    <td>Local, non-global extension</td>
+                    <td>You want one-off composition without touching global API</td>
+                    <td>Calls <code>fn(this)</code> and returns the same <code>DomX</code> instance</td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<hr />
+
+<!-- END PART 1 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 15 — Extending DomX: Plugins, Hook Bus, Prototype Bridge (PART 2) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Section 15.3 — The Plugin Bus                     -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="plugin-bus">
+    <h3 class="category-title">
+        15.3 The Plugin Bus: <code>use(plugin)</code>
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#plugin-bus">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX’s plugin system is deliberately minimal, relying on plain objects and deterministic hook calls.
+        Plugins can observe DomX operations, react to them, or add capabilities without modifying core code.
+    </p>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 15.3.1 What use(plugin) Accepts -->
+<!-- ============================= -->
+
+<div class="category-info" id="plugin-definition">
+    <h3 class="category-title">
+        15.3.1 What <code>use()</code> Accepts
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#plugin-definition">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        A plugin is any <strong>plain object</strong>.  
+        If it defines <code>install(domx)</code>, DomX calls it once when registered.  
+        If it defines <code>uninstall(domx)</code>, DomX calls it when deregistered (with important nuances below).
+    </p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { use } from "./domx.js";
+
+const myPlugin = {
+  install(domx) {
+    // Called once when first installed
+  },
+  uninstall(domx) {
+    // Called when removed (see idempotency rules)
+  },
+  onUpdate(el) {
+    // Optional: hook fired after many DomX updates
+  }
+};
+
+const off = use(myPlugin);
+// later...
+off(); // triggers uninstall path
+</code></pre>
+    </div>
+</div>
+
+<hr />
+
+<!-- =========================================== -->
+<!-- 15.3.2 Idempotency + Disposer Semantics     -->
+<!-- =========================================== -->
+
+<div class="category-info" id="plugin-idempotency">
+    <h3 class="category-title">
+        15.3.2 Idempotency + Disposer Semantics (Important Nuance)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#plugin-idempotency">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX stores plugins inside an internal <code>Set</code>.  
+        If you call <code>use(plugin)</code> multiple times with the <strong>same plugin object identity</strong>,
+        DomX treats it as already installed.
+    </p>
+
+    <h4 class="category-description">Detailed behavior:</h4>
+
+    <ul>
+        <li>
+            <strong>First</strong> call to <code>use(plugin)</code>:
+            <ul>
+                <li>Plugin added to the internal Set</li>
+                <li><code>plugin.install(domx)</code> is called (if present)</li>
+                <li>If <code>install()</code> returns a function, it is stored as an uninstall helper</li>
+                <li>DomX emits <code>plugin:install</code></li>
+                <li><code>use()</code> returns a disposer that:
+                    <ul>
+                        <li>runs the returned <code>install()</code>-cleanup (if any)</li>
+                        <li>calls <code>plugin.uninstall(domx)</code> (if present)</li>
+                        <li>removes plugin from internal Set</li>
+                        <li>emits <code>plugin:uninstall</code></li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+
+        <li>
+            <strong>Second</strong> (or later) call to <code>use(plugin)</code> with the same object:
+            <ul>
+                <li><strong>No</strong> second install</li>
+                <li><strong>No</strong> <code>plugin:install</code> event</li>
+                <li><strong>No</strong> invocation of <code>install()</code></li>
+                <li>Returned disposer only calls <code>PLUGS.delete(plugin)</code></li>
+                <li><strong>No</strong> <code>plugin.uninstall()</code></li>
+                <li><strong>No</strong> <code>plugin:uninstall</code> event</li>
+            </ul>
+        </li>
+    </ul>
+
+    <p class="category-content"><strong>Best Practice:</strong>  
+        Treat <code>use(plugin)</code> as a “register once” API and store the disposer returned by the first call.
+    </p>
+</div>
+
+<hr />
+
+<!-- ================================================== -->
+<!-- 15.3.3 Install Return Value: “Uninstall From Install” -->
+<!-- ================================================== -->
+
+<div class="category-info" id="plugin-install-return">
+    <h3 class="category-title">
+        15.3.3 Install Return Value: “Uninstall From Install”
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#plugin-install-return">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        If <code>plugin.install(domx)</code> returns a function, DomX stores it as an additional uninstall hook.  
+        When the plugin is removed, DomX calls:
+    </p>
+
+    <ol>
+        <li>The function returned by <code>install()</code> (if any)</li>
+        <li><code>plugin.uninstall(domx)</code> (if present)</li>
+        <li>Emits <code>plugin:uninstall</code></li>
+    </ol>
+
+    <p class="category-content">This allows plugins to encapsulate setup/teardown cleanly:</p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+const plugin = {
+  install(domx) {
+    const off = domx.on("mutate:end", (ctx) =>
+      console.log("mutate done", ctx)
+    );
+    return () => off();   // Uninstall returned by install()
+  },
+  uninstall(domx) {
+    console.log("plugin uninstall called");
+  }
+};
+
+const stop = use(plugin);
+stop(); // runs the returned disposer AND plugin.uninstall(domx)
+</code></pre>
+    </div>
+</div>
+
+<hr />
+
+<!-- END PART 2 -->
+
+
+<!-- ========================================================= -->
+<!-- CHAPTER 15 — Extending DomX: Plugins, Hook Bus, Prototype Bridge (PART 3) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Section 15.4 — Plugin Hooks                      -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="plugin-hooks">
+    <h3 class="category-title">
+        15.4 Plugin Hooks: What Exists and When They Fire
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#plugin-hooks">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Internally, DomX invokes plugin hooks via <code>plug(name, ...args)</code>.  
+        For each installed plugin, DomX checks whether <code>plugin[name]</code> exists and, if so, calls it.
+        All plugin hook errors are swallowed to prevent accidental UI breakage.
+    </p>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 15.4.1 Hook Reference Table   -->
+<!-- ============================= -->
+
+<div class="category-info" id="plugin-hook-table">
+    <h3 class="category-title">
+        15.4.1 Hook Reference Table
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#plugin-hook-table">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">These hook names are <strong>confirmed in DomX’s internal calls</strong>:</p>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Hook</th>
+                    <th>Trigger</th>
+                    <th>Parameters</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                <tr>
+                    <td><code>onUpdate(el)</code></td>
+                    <td>After many DOM updates &amp; reactive binds</td>
+                    <td><code>(Element el)</code></td>
+                    <td>
+                        Fired after operations like <code>.text()</code>, 
+                        <code>.html()</code>, <code>.empty()</code>, and  
+                        reactive bindings (<code>.bindText()</code>, <code>.bindHtml()</code>, <code>.bindAttr()</code>, etc.).
+                    </td>
+                </tr>
+
+                <tr>
+                    <td><code>beforeHtml(el, html)</code></td>
+                    <td>Before <strong>unsafe</strong> HTML injection</td>
+                    <td><code>(Element el, any html)</code></td>
+                    <td>
+                        Triggered only when <code>.html(...,{ unsafe:true })</code> or 
+                        <code>.bindHtml(...,{ unsafe:true })</code> is used.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td><code>afterHtml(el)</code></td>
+                    <td>After <strong>unsafe</strong> HTML injection</td>
+                    <td><code>(Element el)</code></td>
+                    <td>Useful for cleanup, mutation patches, or DOM post-processing.</td>
+                </tr>
+
+                <tr>
+                    <td><code>onEventBind(el, eventName)</code></td>
+                    <td>When <code>.on()</code> binds a DOM listener</td>
+                    <td><code>(Element el, string eventName)</code></td>
+                    <td>
+                        Fired once per event type (supports space-separated event binding like 
+                        <code>".on('click change', fn)"</code>).
+                    </td>
+                </tr>
+
+                <tr>
+                    <td><code>onDelegateBind(root, selector, eventType)</code></td>
+                    <td>When <code>.delegate()</code> registers a delegated listener</td>
+                    <td><code>(Element root, string selector, string eventType)</code></td>
+                    <td>
+                        Delegated listeners use <strong>capture:true</strong> by default unless overridden.
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 15.4.2 Hooks Are Observational -->
+<!-- ============================= -->
+
+<div class="category-info" id="plugin-hook-nontransform">
+    <h3 class="category-title">
+        15.4.2 Hooks Are Observational (Not Transformational)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#plugin-hook-nontransform">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Plugin hooks cannot modify the underlying DomX operation.  
+        Their return values are <strong>ignored</strong>.  
+        This is especially important for <code>beforeHtml</code>: it cannot return a sanitized HTML string
+        to override the incoming value.
+    </p>
+
+    <p class="category-content">
+        If you need controlled unsafe HTML behavior, use:
+    </p>
+
+    <ul>
+        <li><code>.bindHtml(getter, { unsafe:true, sanitize })</code> — built-in sanitization hook</li>
+        <li>Perform your own sanitization prior to calling <code>htmlUnsafe</code></li>
+        <li>Post-process the DOM via <code>afterHtml()</code> if you must enforce rules</li>
+    </ul>
+</div>
+
+<hr />
+
+<!-- END PART 3 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 15 — Extending DomX: Plugins, Hook Bus, Prototype Bridge (PART 4) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Sections 15.5, 15.6, 15.7                         -->
+<!-- ========================================================= -->
+
+<!-- =============================== -->
+<!-- 15.5 Writing Robust Plugins     -->
+<!-- =============================== -->
+
+<div class="category-info" id="writing-robust-plugins">
+    <h3 class="category-title">
+        15.5 Writing Robust Plugins
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#writing-robust-plugins">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Plugins should be lightweight, predictable, and tolerant of errors.
+        Hooks fire frequently (especially <code>onUpdate</code>), so they must not introduce jank or memory leaks.
+    </p>
+</div>
+
+<!-- 15.5.1 Example: Update Highlighter Plugin -->
+
+<div class="category-info" id="example-update-highlighter">
+    <h3 class="category-title">
+        15.5.1 Example: Update Highlighter Plugin
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#example-update-highlighter">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { use } from "./domx.js";
+
+const highlightUpdates = {
+  onUpdate(el) {
+    // Keep it light: onUpdate can fire often.
+    el.classList.add("dx-updated");
+    queueMicrotask(() => el.classList.remove("dx-updated"));
+  }
+};
+
+use(highlightUpdates);
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        This plugin visually marks DOM nodes as they are updated by DomX.
+        Because <code>onUpdate</code> fires frequently, work must be minimal.
+    </p>
+</div>
+
+<!-- 15.5.2 Example: HTML Post-Processing Plugin -->
+
+<div class="category-info" id="example-html-postprocessing">
+    <h3 class="category-title">
+        15.5.2 Example: HTML Post-Processing Plugin (After Unsafe HTML)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#example-html-postprocessing">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Because <code>beforeHtml</code> cannot modify incoming HTML (return values are ignored),
+        the recommended pattern for applying sanitization logic inside plugins
+        is to post-process the DOM after unsafe HTML is inserted.
+    </p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { use } from "./domx.js";
+
+use({
+  afterHtml(el) {
+    // Example only. This is NOT a safe or complete sanitizer.
+    el.querySelectorAll("script").forEach(s => s.remove());
+  }
+});
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        Proper sanitization should be done before calling <code>htmlUnsafe</code>, or by using
+        <code>bindHtml(..., { unsafe:true, sanitize })</code>.
+    </p>
+</div>
+
+<!-- 15.5.3 Example: Telemetry Plugin -->
+
+<div class="category-info" id="example-telemetry">
+    <h3 class="category-title">
+        15.5.3 Example: Telemetry for Event Binding
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#example-telemetry">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+import { use } from "./domx.js";
+
+use({
+  onEventBind(el, type) {
+    // Track only certain events if needed.
+    if (type === "click") {
+      // Analytics or instrumentation logic.
+    }
+  },
+  onDelegateBind(root, selector, type) {
+    // Delegated listener registered.
+  }
+});
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        These hooks provide visibility into event wiring, which is useful for debugging duplicate listeners,
+        analytics, or performance instrumentation.
+    </p>
+</div>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 15.6 The Event Bus              -->
+<!-- =============================== -->
+
+<div class="category-info" id="event-bus">
+    <h3 class="category-title">
+        15.6 The Event Bus: <code>on/off/emit</code> for Instrumentation
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#event-bus">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX exposes a lightweight event bus that provides deep visibility without modifying the execution flow.
+        Event bus errors are swallowed, making it safe to use for tooling.
+    </p>
+</div>
+
+<!-- 15.6.1 Phase Events -->
+
+<div class="category-info" id="phase-events">
+    <h3 class="category-title">
+        15.6.1 Phase Events: <code>name:start</code> / <code>name:end</code>
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#phase-events">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX wraps many operations in <code>phase(name, ctx, fn)</code>, emitting:
+    </p>
+
+    <ul>
+        <li><code>name:start</code></li>
+        <li><code>name:end</code></li>
+    </ul>
+
+    <p class="category-content">
+        Examples include:
+    </p>
+
+    <ul>
+        <li><code>mutate:start/end</code></li>
+        <li><code>remove:start/end</code></li>
+        <li><code>htmlUnsafe:start/end</code></li>
+        <li><code>pipeline:measure:start/end</code></li>
+        <li><code>pipeline:mutate:start/end</code></li>
+    </ul>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { on } from "./domx.js";
+
+on("mutate:start", (ctx) => performance.mark("dx-mutate-start"));
+on("mutate:end",   (ctx) => {
+  performance.mark("dx-mutate-end");
+  performance.measure("dx mutate", "dx-mutate-start", "dx-mutate-end");
+});
+</code></pre>
+    </div>
+</div>
+
+<!-- 15.6.2 Insert Events -->
+
+<div class="category-info" id="insert-events">
+    <h3 class="category-title">
+        15.6.2 Insert Lifecycle Events: <code>insert:start</code> / <code>insert:end</code>
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#insert-events">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Insert operations emit:
+    </p>
+
+    <ul>
+        <li><code>insert:start</code></li>
+        <li><code>insert:end</code></li>
+    </ul>
+
+    <p class="category-content">
+        Payload shape:
+    </p>
+
+    <pre><code>{ el: Element, parent: Node|null, op: string }</code></pre>
+
+    <p class="category-content">
+        Insert events fire only for <strong>Elements</strong>.  
+        Strings and arrays often become DocumentFragments → no insert events emitted.
+    </p>
+
+    <div class="note js-note">
+        <h4 class="note-title">Gotcha</h4>
+        <p class="note-description">
+            To animate/transition on insertion, append actual Elements or post-process fragment content manually.
+        </p>
+    </div>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+import { on } from "./domx.js";
+
+on("insert:end", ({ el, op }) => {
+  el.classList.add("just-inserted");
+  requestAnimationFrame(() => el.classList.remove("just-inserted"));
+});
+</code></pre>
+    </div>
+</div>
+
+<!-- 15.6.3 Plugin Lifecycle Events -->
+
+<div class="category-info" id="plugin-lifecycle-events">
+    <h3 class="category-title">
+        15.6.3 Plugin Lifecycle Events
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#plugin-lifecycle-events">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">DomX emits:</p>
+
+    <ul>
+        <li><code>plugin:install</code> — when a plugin is registered</li>
+        <li><code>plugin:uninstall</code> — when a plugin is deregistered</li>
+    </ul>
+
+    <p class="category-content">
+        Useful for building devtools that show which plugins are currently active.
+    </p>
+</div>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 15.7 Directive Lifecycle Events -->
+<!-- =============================== -->
+
+<div class="category-info" id="directive-lifecycle-events">
+    <h3 class="category-title">
+        15.7 Directive Lifecycle Events (Integration Point)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#directive-lifecycle-events">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        If using the directives layer (<code>directives.js</code>), it emits events through DomX's event bus:
+    </p>
+
+    <ul>
+        <li><code>directive:${phase}</code></li>
+    </ul>
+
+    <p class="category-content">
+        Examples include:
+    </p>
+
+    <ul>
+        <li><code>directive:mount:start</code></li>
+        <li><code>directive:mount:end</code></li>
+        <li><code>directive:update:start</code></li>
+        <li><code>directive:update:end</code></li>
+        <li><code>directive:unmount:start</code></li>
+        <li><code>directive:unmount:end</code></li>
+        <li><code>directive:error</code></li>
+    </ul>
+
+    <p class="category-content">
+        These signals allow devtools and instrumentation layers to integrate with the directive runtime
+        without coupling to internal directive implementation details.
+    </p>
+</div>
+
+<hr />
+
+<!-- END PART 4 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 15 — Extending DomX: Plugins, Hook Bus, Prototype Bridge (PART 5) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Sections 15.8 – 15.12                             -->
+<!-- ========================================================= -->
+
+<!-- =============================== -->
+<!-- 15.8 Extending the DomX Namespace -->
+<!-- =============================== -->
+
+<div class="category-info" id="extend-domx-namespace">
+    <h3 class="category-title">
+        15.8 Extending the DomX Namespace: <code>domx.*</code>
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#extend-domx-namespace">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX exports a plain namespace object called <code>domx</code> and attaches core APIs to it.  
+        Plugins may augment this namespace inside <code>install(domx)</code>.
+    </p>
+
+    <p class="category-content">
+        This is ideal for utilities that should not be chainable methods, but still belong to the DomX ecosystem.
+    </p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { use } from "./domx.js";
+
+use({
+  install(domx) {
+    domx.flash = (el, ms = 150) => {
+      el.classList.add("flash");
+      setTimeout(() => el.classList.remove("flash"), ms);
+    };
+  },
+  uninstall(domx) {
+    delete domx.flash;
+  }
+});
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        Utilities added here become globally accessible via <code>domx.myUtil()</code> and
+        do not interfere with the DomX prototype chain.
+    </p>
+</div>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 15.9 Prototype Extension Bridge -->
+<!-- =============================== -->
+
+<div class="category-info" id="prototype-extension-bridge">
+    <h3 class="category-title">
+        15.9 Prototype Extension Bridge: <code>globalThis.__DX__</code> &amp; <code>__DX__.proto</code>
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#prototype-extension-bridge">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX provides a safe, race-free global mechanism to extend the fluent API via
+        <code>DomX.prototype</code>.  
+        This is useful for custom chain methods (e.g., <code>$(".x").flash()</code>).
+    </p>
+
+    <p class="category-content">
+        The bridge ensures extensions work whether loaded <strong>before or after</strong> DomX itself.
+    </p>
+</div>
+
+<h4 class="category-description" id="proto-safe-pattern">
+    15.9.1 Safe “Before or After Load” Extension Pattern
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#proto-safe-pattern">
+        <i class="fa fa-link"></i>
+    </a>
+</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+// extension-flash.js
+const G = globalThis;
+
+// Ensure bridge shape exists:
+G.__DX__ = G.__DX__ || { proto: null, wait: [], domx: null };
+
+// Extension callback:
+function extend(proto) {
+  if (proto.flash) return; // avoid collisions
+  proto.flash = function flash(className = "flash", ms = 150) {
+    return this.each(el => {
+      el.classList.add(className);
+      setTimeout(() => el.classList.remove(className), ms);
+    });
+  };
+}
+
+// If DomX already loaded, proto is ready:
+if (G.__DX__.proto) extend(G.__DX__.proto);
+else G.__DX__.wait.push(extend);
+</code></pre>
+</div>
+
+<p class="category-content">
+    Once DomX loads, it sets <code>__DX__.proto = DomX.prototype</code> and drains <code>__DX__.wait</code>,
+    applying queued extensions automatically.
+</p>
+
+<h4 class="category-description">
+    15.9.2 When to Prefer Prototype Extensions
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#prototype-extension-bridge">
+        <i class="fa fa-link"></i>
+    </a>
+</h4>
+
+<ul>
+    <li>You want <code>$(".x").myMethod()</code> to be globally available</li>
+    <li>You want chainable APIs that integrate with DomX patterns (<code>cleanup()</code>, <code>each()</code>, etc.)</li>
+    <li>You understand that prototype modifications are global and permanent</li>
+</ul>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 15.10 Functional Extensions     -->
+<!-- =============================== -->
+
+<div class="category-info" id="functional-extensions">
+    <h3 class="category-title">
+        15.10 Functional Extensions: <code>.pipe(fn)</code>
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#functional-extensions">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        For extension-like behavior without registering globals, DomX provides <code>.pipe(fn)</code>.
+        It runs <code>fn(this)</code> and returns the same collection, enabling composable local logic.
+    </p>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+import $ from "./domx.js";
+
+$(".card")
+  .pipe(dx => dx.addClass("ready"))
+  .pipe(dx => dx.find(".title").text("Hello"));
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        This pattern is ideal for local DSLs, “micro-plugins”, and fluent compositional code
+        without touching global state, <code>domx</code>, or the DomX prototype.
+    </p>
+</div>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 15.11 Performance Guidance      -->
+<!-- =============================== -->
+
+<div class="category-info" id="performance-guidance">
+    <h3 class="category-title">
+        15.11 Performance Guidance for Extensions
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#performance-guidance">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <h4 class="category-description">
+        15.11.1 Keep Hot Hooks Lightweight
+    </h4>
+
+    <p class="category-content">
+        <code>onUpdate</code> fires often.  
+        Heavy work should be deferred via <code>queueMicrotask</code>,
+        <code>requestAnimationFrame</code>, or the <code>domx.measure/mutate</code> pipeline.
+    </p>
+
+    <h4 class="category-description">
+        15.11.2 Prefer the Event Bus for Profiling
+    </h4>
+
+    <p class="category-content">
+        Phase events (<code>mutate:start</code>, <code>pipeline:*</code>, etc.) only emit when listeners exist.
+        This keeps overhead negligible in production and makes the bus ideal for profiling/instrumentation builds.
+    </p>
+
+    <h4 class="category-description">
+        15.11.3 Plugin Errors Are Swallowed
+    </h4>
+
+    <p class="category-content">
+        DomX intentionally isolates plugin exceptions.  
+        This prevents UI breakage but requires explicit logging if visibility is required.
+    </p>
+</div>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 15.12 Chapter Summary           -->
+<!-- =============================== -->
+
+<div class="category-info" id="chapter-15-summary">
+    <h3 class="category-title">
+        15.12 Chapter Summary
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-15-summary">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <ul>
+        <li>Extend DomX through <strong>plugins</strong> (<code>use(plugin)</code>) and deterministic hook points (<code>onUpdate</code>, <code>beforeHtml</code>, etc.).</li>
+        <li>Use the <strong>event bus</strong> (<code>on/off/emit</code>) for instrumentation and profiling.</li>
+        <li>Use the <strong>prototype bridge</strong> (<code>__DX__.proto</code>) for global chain methods.</li>
+        <li>Augment the <strong>domx namespace</strong> for shared utilities that don't belong on the prototype.</li>
+        <li>Use <strong>.pipe(fn)</strong> for local functional extensions without modifying global APIs.</li>
+        <li>Design plugins to be <strong>lightweight and error-tolerant</strong>, as they run inside frequently-triggered operations.</li>
+    </ul>
+</div>
+
+<hr />
+
+<!-- END CHAPTER 15 — PART 5 -->

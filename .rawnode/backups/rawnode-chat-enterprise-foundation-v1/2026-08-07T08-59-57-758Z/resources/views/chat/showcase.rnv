@@ -1,0 +1,26 @@
+@extends('layouts.chat-showcase')
+
+@section('title')
+{{ title }}
+@endsection
+
+@section('content')
+<main class="rn-showcase container-xxl py-5">
+  <header class="rn-showcase-hero mb-5">
+    <span>RawNode flagship reference application</span>
+    <h1>Chat Enterprise Foundation</h1>
+    <p>One live application demonstrating Unified, WsRouter, ClientWsRouter, sessions, Auth, RawMongo, Redis-ready presence, durable delivery, metrics, audit, and Reactive UI.</p>
+    <div class="d-flex gap-2 flex-wrap">
+      <a class="btn btn-success" href="/chat">Open Chat</a>
+      <a class="btn btn-outline-light" href="/chat/protocol">Protocol JSON</a>
+    </div>
+  </header>
+
+  <section class="rn-showcase-grid" aria-label="Chat Enterprise architecture">
+    <article><h2>Dual route graphs</h2><p>Backend commands and outbound contracts mirror browser event routes and controllers without mixing runtime responsibilities.</p><pre data-showcase="protocol">Loading protocol…</pre></article>
+    <article><h2>Runtime topology</h2><p>The application reuses the provider-owned WebSocket engine and can activate RawNode Redis rooms and distributed presence.</p><pre data-showcase="topology">Loading topology…</pre></article>
+    <article><h2>Durable delivery</h2><p>Per-room sequences, idempotent persistence, a RawMongo outbox, retry leases, and browser delivery journals protect uncertain outcomes.</p><pre data-showcase="delivery">Loading delivery…</pre></article>
+    <article><h2>Service objectives</h2><p>Bounded metrics and SLO checks make the demo useful as a production acceptance suite.</p><pre data-showcase="slo">Loading SLOs…</pre></article>
+  </section>
+</main>
+@endsection

@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RawNode Live Browser Validation Harness</title></head>
+<body>
+<main id="app"><h1>RawNode Live browser validation</h1><p id="status" role="status">Load this page through a RawNode Live application route.</p><button id="snapshot" type="button">Capture diagnostics</button><pre id="output"></pre></main>
+<script type="module">
+const button=document.getElementById('snapshot');const output=document.getElementById('output');
+button.addEventListener('click',()=>{const RawNode=globalThis.RawNode||{};output.textContent=JSON.stringify({connection:RawNode.connectionState?.()||null,live:RawNode.stats?.({includePending:true})||null,browser:RawNode.browserStats?.({includeHistory:true})||null},null,2);});
+</script>
+</body>
+</html>

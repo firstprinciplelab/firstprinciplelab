@@ -1,0 +1,87 @@
+:root {
+  --rn-docs-sidebar-width: 18rem;
+  --rn-docs-toc-width: 18rem;
+  --rn-docs-radius: 1rem;
+}
+
+.rn-brand-mark svg { display: block; }
+
+.rn-docs-search { min-width: min(42vw, 34rem); }
+.rn-docs-search-input { min-width: 16rem; }
+
+.rn-docs-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--rn-docs-toc-width);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.rn-docs-article-shell {
+  min-width: 0;
+  outline: none;
+}
+
+.rn-docs-article-shell > article,
+.rn-docs-article-shell > section,
+.rn-docs-article {
+  background: var(--bs-paper-bg, var(--bs-body-bg));
+  border-radius: var(--rn-docs-radius);
+  padding: clamp(1.25rem, 2.5vw, 2.5rem);
+  box-shadow: var(--bs-box-shadow-sm, 0 0.125rem 0.5rem rgba(15, 23, 42, 0.08));
+}
+
+.rn-docs-article-shell h1,
+.rn-docs-article-shell h2,
+.rn-docs-article-shell h3 {
+  scroll-margin-top: 7.5rem;
+}
+
+.rn-docs-article-shell pre {
+  position: relative;
+  border-radius: 0.85rem;
+  padding: 1rem;
+  overflow: auto;
+}
+
+.rn-docs-copy-button {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  z-index: 2;
+}
+
+.rn-docs-toc {
+  position: sticky;
+  top: 6.5rem;
+  max-height: calc(100dvh - 8rem);
+  overflow: auto;
+}
+
+.rn-docs-toc-card { border-radius: var(--rn-docs-radius); }
+.rn-docs-toc nav a {
+  display: block;
+  padding: 0.35rem 0;
+  color: var(--bs-body-color);
+  opacity: 0.76;
+  font-size: 0.875rem;
+}
+.rn-docs-toc nav a.active { color: var(--bs-primary); opacity: 1; font-weight: 600; }
+.rn-docs-toc nav a[data-level="3"] { padding-inline-start: 1rem; }
+.rn-docs-toc nav a[data-level="4"] { padding-inline-start: 2rem; }
+
+.rn-docs-breadcrumb .breadcrumb { margin-bottom: 0; }
+
+.menu-item .menu-link[aria-current="page"] { color: var(--bs-primary); }
+.menu-item.active > .menu-link { color: var(--bs-primary); }
+
+@media (max-width: 1399.98px) {
+  .rn-docs-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 767.98px) {
+  .rn-docs-search { min-width: 0; width: 100%; }
+  .rn-docs-search-input { min-width: 0; }
+  .rn-docs-article-shell > article,
+  .rn-docs-article-shell > section,
+  .rn-docs-article { padding: 1rem; border-radius: 0.75rem; }
+}

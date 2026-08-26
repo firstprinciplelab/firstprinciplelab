@@ -1,0 +1,114 @@
+<!-- resources/views/docs/partials/nav-tree.rnv -->
+@props({
+  items: [],
+  level: 0,
+  maxDepth: 24,
+  docsBasePath: '/docs/1.x',
+  docsCurrentPath: null,
+  docsSection: null,
+  docsNode: null
+})
+
+@if((level ?? 0) <= (maxDepth ?? 24))
+  <ul
+    class="{{ (level ?? 0) > 0 ? 'menu-sub' : 'menu-inner py-1' }}"
+    data-docs-nav-level="{{ level ?? 0 }}"
+    @if((level ?? 0) === 0) data-docs-sidebar-menu @endif
+  >
+    @foreach((items ?? []) as item)
+      @if(!(item.hidden ?? false))
+        @if((item.type ?? item.kind ?? '') === 'header')
+          <li class="menu-header small mt-2 {{ item.className ?? '' }}">
+            @if(item.icon)
+              <i class="icon-base ti {{ item.icon }} me-1"></i>
+            @endif
+            <span class="menu-header-text">{{ item.label ?? item.title ?? item.name ?? 'Documentation' }}</span>
+          </li>
+        @elseif((item.type ?? item.kind ?? '') === 'divider')
+          <li class="px-4 py-2" role="separator"><hr class="my-0" /></li>
+        @elseif((item.type ?? item.kind ?? '') === 'component' && item.component)
+          <li class="menu-item docs-nav-component {{ item.className ?? '' }}">
+            @component(item.component, {
+              item: item,
+              level: level,
+              docsBasePath: docsBasePath,
+              docsCurrentPath: docsCurrentPath,
+              docsSection: docsSection,
+              docsNode: docsNode
+            })
+            @endcomponent
+          </li>
+        @else
+          <li
+            class="menu-item {{ (item.isActive ?? item.active ?? false) ? 'active' : '' }} {{ (item.isOpen ?? item.open ?? false) ? 'open' : '' }} {{ (item.disabled ?? false) ? 'disabled' : '' }} {{ item.className ?? item.class ?? '' }}"
+            data-docs-nav-key="{{ item.key ?? item.id ?? item.docKey ?? '' }}"
+            data-docs-nav-depth="{{ level ?? 0 }}"
+          >
+            @if(item.children && item.children.length)
+              <a
+                href="javascript:void(0);"
+                class="menu-link menu-toggle"
+                data-rn-no-sdspa
+                aria-expanded="{{ (item.isOpen ?? item.open ?? false) ? 'true' : 'false' }}"
+              >
+                @if(item.icon)
+                  <i class="menu-icon icon-base ti {{ item.icon }}"></i>
+                @endif
+
+                <div class="min-w-0 flex-grow-1">
+                  <div class="text-truncate">{{ item.label ?? item.title ?? item.name ?? 'Section' }}</div>
+                  @if(item.description)
+                    <small class="docs-nav-description text-body-secondary">{{ item.description }}</small>
+                  @endif
+                </div>
+
+                @if(item.badge)
+                  <span class="badge bg-label-{{ item.badgeTone ?? 'primary' }} ms-auto">{{ item.badge }}</span>
+                @endif
+              </a>
+
+              @component('docs.partials.nav-tree', {
+                items: item.children,
+                level: (level ?? 0) + 1,
+                maxDepth: maxDepth,
+                docsBasePath: docsBasePath,
+                docsCurrentPath: docsCurrentPath,
+                docsSection: docsSection,
+                docsNode: docsNode
+              })
+              @endcomponent
+            @else
+              <a
+                href="{{ item.href ?? item.url ?? item.path ?? '#' }}"
+                class="menu-link"
+                @if(item.target) target="{{ item.target }}" @endif
+                @if(item.rel) rel="{{ item.rel }}" @endif
+                @if(item.disabled ?? false) aria-disabled="true" tabindex="-1" @endif
+                @if(item.isActive ?? item.active ?? false) aria-current="page" @endif
+              >
+                @if(item.icon)
+                  <i class="menu-icon icon-base ti {{ item.icon }}"></i>
+                @endif
+
+                <div class="min-w-0 flex-grow-1">
+                  <div class="text-truncate">{{ item.label ?? item.title ?? item.name ?? 'Documentation' }}</div>
+                  @if(item.description)
+                    <small class="docs-nav-description text-body-secondary">{{ item.description }}</small>
+                  @endif
+                </div>
+
+                @if(item.badge)
+                  <span class="badge bg-label-{{ item.badgeTone ?? 'primary' }} ms-auto">{{ item.badge }}</span>
+                @endif
+
+                @if(item.target === '_blank')
+                  <i class="icon-base ti tabler-external-link icon-xs ms-1"></i>
+                @endif
+              </a>
+            @endif
+          </li>
+        @endif
+      @endif
+    @endforeach
+  </ul>
+@endif

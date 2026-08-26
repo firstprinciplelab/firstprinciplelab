@@ -1,0 +1,32 @@
+import type { ConsoleProfileName, ConsoleOutputFormat } from './index.js';
+export interface ConsoleConfig {
+  enabled?: boolean;
+  profile?: ConsoleProfileName;
+  env?: string;
+  failFast?: boolean;
+  bootSummary?: boolean;
+  strict?: boolean;
+  exposeAppHelpers?: boolean;
+  discover?: Record<string, unknown>;
+  commands?: Record<string, unknown>;
+  execution?: Record<string, unknown>;
+  io?: { format?: ConsoleOutputFormat; [key: string]: unknown };
+  audit?: Record<string, unknown>;
+  metrics?: Record<string, unknown>;
+  flightRecorder?: Record<string, unknown>;
+  health?: Record<string, unknown>;
+  signals?: Record<string, unknown>;
+  security?: Record<string, unknown>;
+  manifest?: Record<string, unknown>;
+  schedule?: Record<string, unknown>;
+  extensions?: Record<string, unknown>;
+  recipes?: Record<string, unknown>;
+  progress?: Record<string, unknown>;
+  generation?: Record<string, unknown>;
+  tenancy?: Record<string, unknown>;
+  i18n?: Record<string, unknown>;
+  controlPlane?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+declare const config: ConsoleConfig;
+export default config;

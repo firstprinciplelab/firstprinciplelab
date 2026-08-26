@@ -1,0 +1,75 @@
+--- a/src/sdspa/integrations/SdspaServiceProvider.js	2026-08-07 13:08:25.882589987 +0000
++++ b/src/sdspa/integrations/SdspaServiceProvider.js	2026-08-07 13:22:41.377435350 +0000
+@@ -13,6 +13,12 @@
+ import { SdspaDiagnostics } from '../observability/SdspaDiagnostics.js';
+ import { SDSPA_COMMANDS } from '../console/index.js';
+ import { installSdspaStudio } from '../studio/index.js';
++import {
++  SdspaApplicationRegistry,
++  SdspaConventionResolver,
++  SdspaDescriptorCompiler,
++  SdspaExperienceManager,
++} from '../application/index.js';
+ import { configGet, safeHas, safeResolve, sanitizeObject } from '../support.js';
+ 
+ const COMMAND_TAG = 'console.command';
+@@ -20,6 +26,7 @@
+   'sdspa', 'sdspa.manager', 'sdspa.config', 'sdspa.settings', 'sdspa.manifest',
+   'sdspa.middleware', 'sdspa.protocol', 'sdspa.assets', 'sdspa.security',
+   'sdspa.metrics', 'sdspa.trace', 'sdspa.health', 'sdspa.diagnostics',
++  'sdspa.applications', 'sdspa.conventions', 'sdspa.compiler', 'sdspa.experience',
+ ]);
+ 
+ export class SdspaServiceProvider {
+@@ -46,6 +53,27 @@
+     }));
+     this._singleton('sdspa.metrics', () => new SdspaMetrics(this.configuration.value.metrics));
+     this._singleton('sdspa.trace', () => new SdspaTrace(this.configuration.value.trace));
++    this._singleton('sdspa.applications', () => new SdspaApplicationRegistry(
++      this.configuration.value.authoring?.limits || {},
++    ));
++    this._singleton('sdspa.conventions', () => new SdspaConventionResolver({
++      viewRoot: this.configuration.value.authoring?.viewRoot,
++      defaultApplication: this.configuration.value.authoring?.defaultApplication,
++    }));
++    this._singleton('sdspa.compiler', () => new SdspaDescriptorCompiler({
++      app,
++      configuration: this.configuration,
++      registry: safeResolve(app, 'sdspa.applications'),
++      conventions: safeResolve(app, 'sdspa.conventions'),
++      exposeOrigins: this.configuration.value.authoring?.exposeOrigins === true,
++    }));
++    this._singleton('sdspa.experience', () => new SdspaExperienceManager({
++      app,
++      configuration: this.configuration,
++      registry: safeResolve(app, 'sdspa.applications'),
++      conventions: safeResolve(app, 'sdspa.conventions'),
++      compiler: safeResolve(app, 'sdspa.compiler'),
++    }));
+     this._singleton('sdspa.manager', () => {
+       this.manager = new SdspaManager(app, {
+         configuration: this.configuration,
+@@ -55,6 +83,7 @@
+         security: safeResolve(app, 'sdspa.security'),
+         metrics: safeResolve(app, 'sdspa.metrics'),
+         trace: safeResolve(app, 'sdspa.trace'),
++        experience: safeResolve(app, 'sdspa.experience'),
+       });
+       return this.manager;
+     });
+@@ -86,11 +115,15 @@
+     this._registerCommands();
+     installSdspaStudio(app, { provider: this, configuration: this.configuration });
+     if (typeof app.sdspa !== 'function') app.sdspa = () => app.resolve('sdspa');
++    if (typeof app.sdspaExperience !== 'function') app.sdspaExperience = () => app.resolve('sdspa.experience');
+     return this;
+   }
+ 
+   async boot() {
+     if (this.booted || this.closed || this.configuration.value.enabled === false) return this;
++    await safeResolve(this.app, 'sdspa.experience')?.boot?.({
++      router: safeResolve(this.app, 'router'),
++    });
+     this._registerRouteAliases();
+     this._installGlobalMiddleware();
+     this._registerDiagnosticsRoutes();

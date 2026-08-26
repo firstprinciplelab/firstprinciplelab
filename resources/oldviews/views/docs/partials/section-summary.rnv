@@ -1,0 +1,48 @@
+@props({
+  docsSection: null,
+  docsNode: null,
+  docsShell: null,
+  docsChrome: null,
+  docsTrail: []
+})
+
+@if((docsChrome?.sectionSummary?.enabled ?? true) !== false && (docsNode?.title ?? docsSection?.title))
+  <div class="docs-sidebar-section" data-docs-section-summary>
+    <div class="d-flex align-items-start gap-2">
+      @if(docsChrome?.sectionSummary?.icon ?? docsNode?.icon ?? docsChrome?.logo?.icon)
+        <span class="docs-sidebar-section-icon bg-label-{{ docsChrome?.sectionSummary?.tone ?? docsChrome?.logo?.tone ?? 'primary' }}">
+          <i class="icon-base ti {{ docsChrome?.sectionSummary?.icon ?? docsNode?.icon ?? docsChrome?.logo?.icon }}"></i>
+        </span>
+      @endif
+
+      <div class="min-w-0 flex-grow-1">
+        <div class="docs-sidebar-section-title text-truncate">
+          {{ docsChrome?.sectionSummary?.title ?? docsNode?.title ?? docsSection?.title }}
+        </div>
+
+        @if(docsChrome?.sectionSummary?.subtitle ?? docsNode?.subtitle ?? docsSection?.subtitle)
+          <div class="docs-sidebar-section-subtitle">
+            {{ docsChrome?.sectionSummary?.subtitle ?? docsNode?.subtitle ?? docsSection?.subtitle }}
+          </div>
+        @endif
+      </div>
+
+      @if(docsChrome?.sectionSummary?.badge)
+        <span class="badge bg-label-{{ docsChrome?.sectionSummary?.badgeTone ?? 'primary' }}">
+          {{ docsChrome.sectionSummary.badge }}
+        </span>
+      @endif
+    </div>
+
+    @if((docsChrome?.sectionSummary?.showTrail ?? false) && Array.isArray(docsTrail) && docsTrail.length > 1)
+      <div class="docs-sidebar-section-trail mt-2">
+        @foreach(docsTrail as node)
+          <a href="{{ node.home ?? '#' }}" class="small text-body-secondary">{{ node.title ?? node.key }}</a>
+          @if(!node.current)
+            <span class="text-body-secondary">/</span>
+          @endif
+        @endforeach
+      </div>
+    @endif
+  </div>
+@endif

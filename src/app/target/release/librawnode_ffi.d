@@ -1,0 +1,1 @@
+/Users/ericsonweah/Local\ Sites/raw-press/app/public/wp-content/plugins/rawpress/resources/assets/js/apps/src/rawpress-http/target/release/librawnode_ffi.dylib: /Users/ericsonweah/Local\ Sites/raw-press/app/public/wp-content/plugins/rawpress/resources/assets/js/apps/src/rawpress-http/src/lib.rs

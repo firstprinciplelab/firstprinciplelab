@@ -1,0 +1,32 @@
+@extends('layouts.app')
+
+@section('title')
+{{ title ?? 'Course Unavailable' }}
+@endsection
+
+@section('content')
+<section class="container-xxl py-8" aria-labelledby="learn-course-error-title">
+  <div class="card border-0 shadow-sm mx-auto" style="max-width: 48rem">
+    <div class="card-body p-6 p-lg-8 text-center">
+      <span class="avatar avatar-xl mx-auto mb-5">
+        <span class="avatar-initial rounded-circle bg-label-danger">
+          <i class="icon-base ti tabler-alert-triangle icon-xl"></i>
+        </span>
+      </span>
+
+      <h1 id="learn-course-error-title" class="h3 mb-3">
+        {{ title ?? 'Course Unavailable' }}
+      </h1>
+
+      <p class="text-body-secondary mb-6">
+        {{ message ?? 'The requested course could not be loaded.' }}
+      </p>
+
+      <a href="/learn/courses" class="btn btn-primary">
+        <i class="icon-base ti tabler-arrow-left me-2"></i>
+        Back to Courses
+      </a>
+    </div>
+  </div>
+</section>
+@endsection

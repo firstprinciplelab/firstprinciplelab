@@ -1,0 +1,1 @@
+'use strict'; export default Object.freeze({subject:'product-catalog',story:'lock-contention',value:Object.freeze({state:'lock-contention',expected:Object.freeze({staleServed:true,duplicateFill:false})})});

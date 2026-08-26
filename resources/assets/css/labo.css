@@ -1,0 +1,18 @@
+ .fakeimg {
+    height: 200px;
+    background: #aaa;
+  }
+  /* Add this to your <style> or external CSS */
+footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+/* Important: prevent content from being hidden under fixed footer */
+body {
+  padding-bottom: 100px;   /* ≈ footer height + margin */
+  min-height: 100vh;
+}

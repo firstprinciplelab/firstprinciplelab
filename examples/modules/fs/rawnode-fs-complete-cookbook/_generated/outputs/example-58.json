@@ -1,0 +1,7 @@
+{
+  "example": 58,
+  "source": "examples/fs/24-testing/example-58-memory-tests.mjs",
+  "exitCode": 0,
+  "stdout": "{\n  \"ok\": true,\n  \"isolated\": true,\n  \"memory\": true,\n  \"metadata\": \"MemoryMetadata\",\n  \"helpers\": [\n    \"createTestRNFS\",\n    \"collectStream\",\n    \"readableFrom\"\n  ],\n  \"sourceGap\": \"collectStream currently passes an options object to readStreamBuffer where the current utility expects maxBytes as its second positional argument; this example verifies the defect and uses RNFS.getBuffer() as the bounded public workaround\",\n  \"externalProvider\": false\n}\n",
+  "stderr": ""
+}

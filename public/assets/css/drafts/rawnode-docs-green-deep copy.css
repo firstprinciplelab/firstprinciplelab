@@ -1,0 +1,423 @@
+/**
+ * RawNode Official Documentation — Deep Forest Green Override
+ *
+ * Load this file AFTER rawnode-docs-green.css.
+ * It intentionally keeps the same skin selector:
+ *   <html data-rn-docs-skin="rawnode-green">
+ *
+ * Comment out only this stylesheet to return to the brighter green skin.
+ */
+
+/* --------------------------------------------------------------------------
+ * Deeper, lower-luminance brand tokens
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'] {
+  --rn-green-50: #edf5ee;
+  --rn-green-100: #d6e8d8;
+  --rn-green-200: #aecfb3;
+  --rn-green-300: #82b58a;
+  --rn-green-400: #5a9b64;
+  --rn-green-500: #3f8250;
+  --rn-green-600: #326d40;
+  --rn-green-700: #285934;
+  --rn-green-800: #21492a;
+  --rn-green-900: #1a3f1d;
+  --rn-green-950: #061208;
+
+  --rn-lime-300: #8fa957;
+  --rn-lime-400: #708c3f;
+  --rn-mint-400: #3f8c67;
+
+  --rn-brand-primary: var(--rn-green-500);
+  --rn-brand-primary-rgb: 63, 130, 80;
+  --rn-brand-secondary: var(--rn-green-700);
+
+  --rn-brand-gradient: linear-gradient(
+    135deg,
+    #102c16 0%,
+    #1a3f1d 38%,
+    #255b2d 70%,
+    #3d743e 100%
+  );
+
+  --rn-brand-gradient-soft: linear-gradient(
+    135deg,
+    rgba(63, 130, 80, .11),
+    rgba(112, 140, 63, .035)
+  );
+
+  --rn-brand-glow: 0 14px 42px rgba(12, 58, 27, .18);
+  --rn-brand-focus: 0 0 0 .22rem rgba(63, 130, 80, .18);
+}
+
+/* --------------------------------------------------------------------------
+ * Softer light mode: sage rather than bright white
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='light'] {
+  --bs-primary: #2f7643;
+  --bs-primary-rgb: 47, 118, 67;
+  --bs-primary-text-emphasis: #173c23;
+  --bs-primary-bg-subtle: #dcecdf;
+  --bs-primary-border-subtle: #98c3a0;
+
+  --bs-link-color: #28663a;
+  --bs-link-color-rgb: 40, 102, 58;
+  --bs-link-hover-color: #1d4e2c;
+  --bs-link-hover-color-rgb: 29, 78, 44;
+
+  --bs-body-bg: #edf4ee;
+  --bs-body-bg-rgb: 237, 244, 238;
+  --bs-body-color: #3a4e3f;
+  --bs-body-color-rgb: 58, 78, 63;
+  --bs-heading-color: #15301d;
+  --bs-emphasis-color: #0d2415;
+
+  --bs-paper-bg: #f8fbf8;
+  --bs-paper-bg-rgb: 248, 251, 248;
+  --bs-base-color: #14301d;
+  --bs-base-color-rgb: 20, 48, 29;
+
+  --bs-secondary-color: #687b6d;
+  --bs-secondary-color-rgb: 104, 123, 109;
+  --bs-secondary-bg: #dce7de;
+  --bs-secondary-bg-rgb: 220, 231, 222;
+  --bs-tertiary-bg: #d1e0d4;
+  --bs-tertiary-bg-rgb: 209, 224, 212;
+
+  --bs-border-color: #cadbcd;
+  --bs-border-color-translucent: rgba(18, 57, 31, .11);
+  --bs-focus-ring-color: rgba(47, 118, 67, .22);
+
+  --bs-menu-bg: #f3f8f4;
+  --bs-menu-bg-rgb: 243, 248, 244;
+  --bs-menu-color: #294b32;
+  --bs-menu-color-rgb: 41, 75, 50;
+  --bs-menu-hover-color: #1c5a30;
+  --bs-menu-hover-bg: rgba(47, 118, 67, .075);
+  --bs-menu-sub-active-bg: rgba(47, 118, 67, .105);
+  --bs-menu-sub-active-color: #164f29;
+
+  --rn-docs-code-bg: #06100a;
+  --rn-docs-code-header: #0a1a0f;
+  --rn-docs-code-text: #dcecdf;
+  --rn-docs-code-muted: #829887;
+  --rn-docs-border: rgba(25, 77, 42, .16);
+  --rn-docs-border-strong: rgba(25, 77, 42, .27);
+  --rn-docs-muted-surface: rgba(47, 118, 67, .045);
+}
+
+/* --------------------------------------------------------------------------
+ * Deep forest dark mode
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] {
+  --bs-primary: #55a568;
+  --bs-primary-rgb: 85, 165, 104;
+  --bs-primary-text-emphasis: #91c99d;
+  --bs-primary-bg-subtle: #102a16;
+  --bs-primary-border-subtle: #255231;
+  --bs-primary-contrast: #edf7ef;
+
+  --bs-link-color: #74b983;
+  --bs-link-color-rgb: 116, 185, 131;
+  --bs-link-hover-color: #92cda0;
+  --bs-link-hover-color-rgb: 146, 205, 160;
+
+  --bs-body-bg: #06100a;
+  --bs-body-bg-rgb: 6, 16, 10;
+  --bs-body-color: #a8bdaa;
+  --bs-body-color-rgb: 168, 189, 170;
+  --bs-heading-color: #dcecdf;
+  --bs-emphasis-color: #f0f8f2;
+
+  --bs-paper-bg: #0b1a0f;
+  --bs-paper-bg-rgb: 11, 26, 15;
+  --bs-base-color: #d3e5d7;
+  --bs-base-color-rgb: 211, 229, 215;
+
+  --bs-secondary-color: #718a77;
+  --bs-secondary-color-rgb: 113, 138, 119;
+  --bs-secondary-bg: #102a17;
+  --bs-secondary-bg-rgb: 16, 42, 23;
+  --bs-tertiary-bg: #1a3f1d;
+  --bs-tertiary-bg-rgb: 26, 63, 29;
+
+  --bs-border-color: #1d4025;
+  --bs-border-color-translucent: rgba(171, 211, 179, .105);
+  --bs-focus-ring-color: rgba(85, 165, 104, .24);
+
+  --bs-box-shadow: 0 .3rem 1.2rem rgba(0, 0, 0, .34);
+  --bs-box-shadow-sm: 0 .15rem .75rem rgba(0, 0, 0, .3);
+  --bs-box-shadow-lg: 0 1rem 2.8rem rgba(0, 0, 0, .44);
+  --bs-floating-component-shadow: 0 1.1rem 3.2rem rgba(0, 0, 0, .5);
+
+  --bs-menu-bg: #07140a;
+  --bs-menu-bg-rgb: 7, 20, 10;
+  --bs-menu-color: #9fb3a3;
+  --bs-menu-color-rgb: 159, 179, 163;
+  --bs-menu-hover-color: #dcecdf;
+  --bs-menu-hover-bg: rgba(85, 165, 104, .055);
+  --bs-menu-sub-active-bg: rgba(85, 165, 104, .085);
+  --bs-menu-sub-active-color: #c5ddca;
+  --bs-menu-divider-color: rgba(167, 207, 176, .06);
+
+  --rn-docs-code-bg: #020604;
+  --rn-docs-code-header: #07100a;
+  --rn-docs-code-text: #d9eadc;
+  --rn-docs-code-muted: #718777;
+  --rn-docs-border: rgba(126, 177, 138, .11);
+  --rn-docs-border-strong: rgba(126, 177, 138, .2);
+  --rn-docs-muted-surface: rgba(85, 165, 104, .035);
+}
+
+/* --------------------------------------------------------------------------
+ * Darker canvas and lower-intensity ambient glow
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'] body.rawnode-docs-body {
+  background-image:
+    radial-gradient(
+      circle at 10% -8%,
+      rgba(var(--bs-primary-rgb), .075),
+      transparent 34rem
+    ),
+    radial-gradient(
+      circle at 92% 12%,
+      rgba(42, 89, 52, .04),
+      transparent 30rem
+    );
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] body.rawnode-docs-body {
+  background-color: #06100a;
+}
+
+/* --------------------------------------------------------------------------
+ * Sidebar, navbar and elevated surfaces
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-sidebar {
+  background:
+    linear-gradient(
+      180deg,
+      #0a1b0e 0%,
+      #07140a 26%,
+      #061108 100%
+    );
+  box-shadow: .8rem 0 3.2rem rgba(0, 0, 0, .34);
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-brand {
+  background: linear-gradient(
+    135deg,
+    rgba(26, 63, 29, .54),
+    rgba(7, 20, 10, .18)
+  );
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-navbar.navbar-detached {
+  border-color: rgba(126, 177, 138, .12);
+  background: rgba(7, 19, 10, .92);
+  box-shadow: 0 .85rem 2.8rem rgba(0, 0, 0, .38);
+  backdrop-filter: saturate(125%) blur(16px);
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .dropdown-menu,
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .modal-content,
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .offcanvas,
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .card {
+  background-color: #0b1a0f;
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-search-trigger {
+  background: rgba(85, 165, 104, .028);
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-search-trigger:hover,
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-search-trigger:focus-visible {
+  background: rgba(85, 165, 104, .065);
+}
+
+/* --------------------------------------------------------------------------
+ * Tone down active navigation and gradients
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'] .docs-sidebar .menu-item.active > .menu-link:not(.menu-toggle) {
+  border-color: rgba(139, 193, 151, .14);
+  background: linear-gradient(
+    135deg,
+    #17391b 0%,
+    #1a3f1d 52%,
+    #2c5f31 100%
+  );
+  box-shadow: 0 .45rem 1.15rem rgba(5, 34, 14, .32);
+  color: #edf7ef;
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-sidebar .menu-item.active > .menu-link:not(.menu-toggle) {
+  color: #edf7ef;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-sidebar .menu-item.open > .menu-link.menu-toggle,
+html[data-rn-docs-skin='rawnode-green'] .docs-sidebar .menu-item.active > .menu-link.menu-toggle {
+  border-color: rgba(var(--bs-primary-rgb), .1);
+  background: rgba(var(--bs-primary-rgb), .075);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-sidebar .menu-item:not(.active) > .menu-link:hover {
+  background: rgba(var(--bs-primary-rgb), .052);
+}
+
+/* --------------------------------------------------------------------------
+ * Brand and article headings
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'] .docs-brand-text,
+html[data-rn-docs-skin='rawnode-green'] .app-brand-text {
+  background: linear-gradient(
+    115deg,
+    #7fb78a 0%,
+    #579663 48%,
+    #335f39 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-page-header .display-5,
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-page-header h1 {
+  background: linear-gradient(
+    115deg,
+    #dcecdf 0%,
+    #dcecdf 55%,
+    #7eb58a 82%,
+    #4f7e55 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+/* --------------------------------------------------------------------------
+ * Buttons, badges and interactive accents
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'] .btn-primary {
+  background: linear-gradient(
+    135deg,
+    #17391b 0%,
+    #1a3f1d 45%,
+    #2d6434 100%
+  );
+  box-shadow: 0 .45rem 1rem rgba(5, 34, 14, .3);
+  color: #f0f8f2;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .btn-primary:hover,
+html[data-rn-docs-skin='rawnode-green'] .btn-primary:focus-visible {
+  filter: brightness(1.08) saturate(1.02);
+  box-shadow: 0 .6rem 1.35rem rgba(5, 34, 14, .36);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .bg-label-primary,
+html[data-rn-docs-skin='rawnode-green'] .badge.bg-label-primary {
+  border-color: rgba(var(--bs-primary-rgb), .15);
+  background-color: rgba(var(--bs-primary-rgb), .085) !important;
+}
+
+/* --------------------------------------------------------------------------
+ * Reading surfaces, TOC and page navigation
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-page-nav-card {
+  background: #0b1a0f;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-page-nav-card:hover {
+  border-color: rgba(var(--bs-primary-rgb), .28);
+  background: linear-gradient(
+    135deg,
+    rgba(26, 63, 29, .34),
+    rgba(11, 26, 15, .86)
+  );
+  box-shadow: 0 .75rem 1.8rem rgba(0, 0, 0, .2);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-toc-nav a.active,
+html[data-rn-docs-skin='rawnode-green'] [data-docs-toc] a.active,
+html[data-rn-docs-skin='rawnode-green'] .docs-toc-nav a[aria-current='true'] {
+  background: linear-gradient(
+    90deg,
+    rgba(var(--bs-primary-rgb), .075),
+    transparent
+  );
+}
+
+/* --------------------------------------------------------------------------
+ * Code, tables and callouts
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'] .docs-code,
+html[data-rn-docs-skin='rawnode-green'] .docs-code-block,
+html[data-rn-docs-skin='rawnode-green'] .docs-article-content pre {
+  border-color: rgba(var(--bs-primary-rgb), .12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .018),
+    0 .8rem 2.2rem rgba(0, 0, 0, .22);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-code-header,
+html[data-rn-docs-skin='rawnode-green'] .docs-code-block-header {
+  border-bottom-color: rgba(var(--bs-primary-rgb), .11);
+  background:
+    linear-gradient(
+      90deg,
+      rgba(var(--bs-primary-rgb), .055),
+      transparent 58%
+    ),
+    var(--rn-docs-code-header);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-article-content :not(pre) > code,
+html[data-rn-docs-skin='rawnode-green'] .markdown-body :not(pre) > code {
+  border-color: rgba(var(--bs-primary-rgb), .12);
+  background: rgba(var(--bs-primary-rgb), .055);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-article-content table thead,
+html[data-rn-docs-skin='rawnode-green'] .markdown-body table thead {
+  background: rgba(var(--bs-primary-rgb), .05);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-callout,
+html[data-rn-docs-skin='rawnode-green'] .markdown-alert {
+  background: linear-gradient(
+    90deg,
+    rgba(var(--bs-primary-rgb), .065),
+    rgba(var(--bs-primary-rgb), .018) 44%,
+    transparent
+  );
+}
+
+/* --------------------------------------------------------------------------
+ * Scrollbar and SDSPA progress: deep green rather than lime
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    var(--rn-green-600),
+    var(--rn-green-800)
+  );
+  background-clip: padding-box;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .rn-sdspa-progress > span,
+html[data-rn-docs-skin='rawnode-green'] #rn-sdspa-progress > span {
+  background: linear-gradient(
+    90deg,
+    #1a3f1d,
+    #3f8250
+  );
+  box-shadow: 0 0 .75rem rgba(63, 130, 80, .32);
+}

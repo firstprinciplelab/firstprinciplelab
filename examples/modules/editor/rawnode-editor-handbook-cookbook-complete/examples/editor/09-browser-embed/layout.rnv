@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>@yield('title', 'RawNode Editor')</title>
+  @importmapPreload(['#editor-client'])
+  @importmap
+  <link rel="stylesheet" href="/assets/css/editor-example.css">
+  @stack('head')
+</head>
+<body>
+  <main id="app">@yield('content')</main>
+  @stack('scripts')
+</body>
+</html>

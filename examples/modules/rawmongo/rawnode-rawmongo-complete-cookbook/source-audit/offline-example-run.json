@@ -1,0 +1,710 @@
+{
+  "total": 88,
+  "failed": 39,
+  "results": [
+    {
+      "n": 1,
+      "dir": "001-public-api-and-package-surface",
+      "code": 0,
+      "ms": 168,
+      "stdout": "{\n  \"example\": \"public-api-and-package-surface\",\n  \"value\": {\n    \"root\": 303,\n    \"driver\": 19,\n    \"orm\": 59,\n    \"enterprise\": 47\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 2,
+      "dir": "002-bson-primitives",
+      "code": 0,
+      "ms": 170,
+      "stdout": "{\n  \"example\": \"bson-primitives\",\n  \"value\": {\n    \"_id\": \"ObjectId\",\n    \"total\": \"Decimal128\",\n    \"counter\": \"Long\",\n    \"sequence\": \"number\",\n    \"ratio\": \"number\",\n    \"stamp\": \"Timestamp\",\n    \"token\": \"Binary\",\n    \"bytes\": \"Binary\",\n    \"low\": \"MinKey\",\n    \"high\": \"MaxKey\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 3,
+      "dir": "003-bson-serialize-and-deserialize",
+      "code": 0,
+      "ms": 142,
+      "stdout": "{\n  \"example\": \"bson-serialize-deserialize\",\n  \"value\": {\n    \"bytes\": 99,\n    \"decoded\": {\n      \"name\": \"RawMongo\",\n      \"nested\": {\n        \"active\": true\n      },\n      \"values\": [\n        1,\n        2,\n        3\n      ],\n      \"createdAt\": \"2026-08-05T00:00:00.000Z\"\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 4,
+      "dir": "004-ejson",
+      "code": 0,
+      "ms": 143,
+      "stdout": "{\n  \"example\": \"ejson\",\n  \"value\": {\n    \"canonical\": \"{\\\"_id\\\":{\\\"$oid\\\":\\\"64b64c76f1c2c6a42fd6f002\\\"},\\\"amount\\\":{\\\"$numberDecimal\\\":\\\"9.99\\\"},\\\"at\\\":{\\\"$date\\\":{\\\"$numberLong\\\":\\\"1785931200000\\\"}}}\",\n    \"relaxed\": \"{\\\"_id\\\":{\\\"$oid\\\":\\\"64b64c76f1c2c6a42fd6f002\\\"},\\\"amount\\\":{\\\"$numberDecimal\\\":\\\"9.99\\\"},\\\"at\\\":{\\\"$date\\\":\\\"2026-08-05T12:00:00Z\\\"}}\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 5,
+      "dir": "005-bson-security-budgets",
+      "code": 0,
+      "ms": 167,
+      "stdout": "{\n  \"example\": \"bson-security-budgets\",\n  \"value\": {\n    \"keys\": 3,\n    \"arrayItems\": 1,\n    \"workUnits\": 3\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 6,
+      "dir": "006-bson-document-views",
+      "code": 0,
+      "ms": 188,
+      "stdout": "{\n  \"example\": \"bson-document-views\",\n  \"value\": {\n    \"lazy\": true,\n    \"released\": true\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 7,
+      "dir": "007-bson-streaming",
+      "code": 0,
+      "ms": 144,
+      "stdout": "{\n  \"example\": \"bson-streaming\",\n  \"value\": {\n    \"documents\": 2\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 8,
+      "dir": "008-bson-rawmongo-codec",
+      "code": 1,
+      "ms": 131,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 2013\n\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/008-bson-rawmongo-codec/index.js:11:8)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/008-bson-rawmongo-codec/index.js:20:38\n    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: undefined,\n  expected: 2013,\n  operator: 'strictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 10,
+      "dir": "010-application-service-provider",
+      "code": 0,
+      "ms": 153,
+      "stdout": "dit.chain\",\n      \"rawmongo.audit.ledger\",\n      \"rawmongo.client\",\n      \"rawmongo.connection\",\n      \"rawmongo.db\",\n      \"rawmongo.descriptors\",\n      \"rawmongo.diagnostics\",\n      \"rawmongo.fieldProtector\",\n      \"rawmongo.flight\",\n      \"rawmongo.health\",\n      \"rawmongo.manager\",\n      \"rawmongo.metrics\",\n      \"rawmongo.model\",\n      \"rawmongo.outbox.dispatcher\",\n      \"rawmongo.resources\",\n      \"rawmongo.tracer\",\n      \"rawmongo.types.generator\",\n      \"rawmongo.unitOfWork\"\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 11,
+      "dir": "011-uri-resolution-and-redaction",
+      "code": 0,
+      "ms": 140,
+      "stdout": "{\n  \"example\": \"uri-resolution-and-redaction\",\n  \"value\": {\n    \"hosts\": [\n      {\n        \"host\": \"127.0.0.1\",\n        \"port\": 27017,\n        \"address\": \"127.0.0.1:27017\"\n      }\n    ],\n    \"redacted\": \"mongodb://%5Bredacted%5D:%5Bredacted%5D@127.0.0.1:27017/cookbook?authSource=admin\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 14,
+      "dir": "014-connection-pool",
+      "code": 1,
+      "ms": 142,
+      "stdout": "",
+      "stderr": "-rawmongo-complete-cookbook/vendor/rawmongo/core/pool.js:210:66)\n      at Socket.emit (node:events:518:28)\n      at emitErrorNT (node:internal/streams/destroy:170:8)\n      at emitErrorCloseNT (node:internal/streams/destroy:129:3)\n      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {\n    code: 'RAWMONGO_NETWORK_ERROR',\n    mongoCode: 'ECONNREFUSED',\n    codeName: null,\n    labels: [],\n    errorLabels: [],\n    retryable: true,\n    commandName: null,\n    dbName: null,\n    collectionName: null,\n    requestId: null,\n    wireRequestId: null,\n    operationId: null,\n    correlationId: null,\n    traceId: null,\n    spanId: null,\n    tenantId: null,\n    status: null,\n    phase: 'connecting',\n    delivery: 'notAdmitted',\n    committed: false,\n    postCommit: false,\n    remediation: null,\n    server: 'scripted:27017',\n    topologyVersion: null,\n    retryHistory: [],\n    details: null,\n    [cause]: Error: connect ECONNREFUSED 127.0.0.1:27017\n        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1636:16) {\n      errno: -111,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '127.0.0.1',\n      port: 27017\n    }\n  }\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 15,
+      "dir": "015-topology-and-server-selection",
+      "code": 0,
+      "ms": 133,
+      "stdout": "ableRead\": true,\n      \"retryableWrite\": false,\n      \"supportsSession\": true,\n      \"requiresPrimary\": false,\n      \"idempotent\": true,\n      \"outcomeSensitive\": false,\n      \"minimumWireVersion\": null,\n      \"maximumWireVersion\": null,\n      \"cache\": {\n        \"readable\": true,\n        \"invalidate\": [],\n        \"tags\": [\n          \"namespace\"\n        ]\n      },\n      \"metrics\": {\n        \"name\": \"find\",\n        \"class\": \"read\"\n      },\n      \"queryBudget\": {},\n      \"metadata\": {}\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 16,
+      "dir": "016-operation-context",
+      "code": 1,
+      "ms": 131,
+      "stdout": "",
+      "stderr": "file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/_shared.mjs:10\n  process.stdout.write(`${JSON.stringify({ example: label, value }, null, 2)}\\n`);\n                               ^\n\nTypeError: Converting circular structure to JSON\n    --> starting at object with constructor 'Object'\n    |     property 'execution' -> object with constructor 'OperationExecutionRecord'\n    --- property 'context' closes the circle\n    at JSON.stringify (<anonymous>)\n    at print (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/_shared.mjs:10:32)\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/016-operation-context/index.js:11:1)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/016-operation-context/index.js:14:38\n    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 17,
+      "dir": "017-deadlines-and-cancellation",
+      "code": 13,
+      "ms": 148,
+      "stdout": "",
+      "stderr": "Warning: Detected unsettled top-level await at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/017-deadlines-and-cancellation/index.js:18\n  if (isMain(import.meta.url)) await main();\n                               ^\n\n\n\n"
+    },
+    {
+      "n": 18,
+      "dir": "018-delivery-states",
+      "code": 0,
+      "ms": 128,
+      "stdout": "{\n  \"example\": \"delivery-states\",\n  \"value\": {\n    \"states\": [\n      \"notAdmitted\",\n      \"queued\",\n      \"written\",\n      \"possiblyExecuted\",\n      \"serverRejected\",\n      \"acknowledged\",\n      \"outcomeUnknown\"\n    ],\n    \"attempted\": [\n      \"written\",\n      \"possiblyExecuted\",\n      \"serverRejected\",\n      \"acknowledged\",\n      \"outcomeUnknown\"\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 19,
+      "dir": "019-retries",
+      "code": 1,
+      "ms": 133,
+      "stdout": "",
+      "stderr": "file:///mnt/data/rawnode-rawmongo-complete-cookbook/vendor/rawmongo/retry.js:41\n  get exhausted() { return this.attempt >= this.maxAttempts || this.deadline?.expired?.() === true; }\n                                                                                       ^\n\nTypeError: this.deadline?.expired is not a function\n    at get exhausted (file:///mnt/data/rawnode-rawmongo-complete-cookbook/vendor/rawmongo/retry.js:41:88)\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/019-retries/index.js:11:26)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/019-retries/index.js:19:38\n    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 20,
+      "dir": "020-database-and-collection-basics",
+      "code": 0,
+      "ms": 137,
+      "stdout": "{\n  \"example\": \"database-and-collection-basics\",\n  \"value\": {\n    \"database\": \"rawmongo_cookbook\",\n    \"count\": 1\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 21,
+      "dir": "021-insert-operations",
+      "code": 0,
+      "ms": 130,
+      "stdout": "{\n  \"example\": \"insert-operations\",\n  \"value\": {\n    \"insertedId\": \"memory-000000000001\",\n    \"insertedCount\": 2\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 22,
+      "dir": "022-read-operations",
+      "code": 0,
+      "ms": 138,
+      "stdout": "{\n  \"example\": \"read-operations\",\n  \"value\": {\n    \"one\": {\n      \"name\": \"Ada\",\n      \"active\": true,\n      \"_id\": \"memory-000000000001\"\n    },\n    \"active\": [\n      {\n        \"name\": \"Ada\"\n      },\n      {\n        \"name\": \"Linus\"\n      }\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 23,
+      "dir": "023-update-operations",
+      "code": 0,
+      "ms": 134,
+      "stdout": "{\n  \"example\": \"update-operations\",\n  \"value\": {\n    \"one\": {\n      \"acknowledged\": true,\n      \"matchedCount\": 1,\n      \"modifiedCount\": 1,\n      \"upsertedCount\": 0,\n      \"upsertedId\": null\n    },\n    \"many\": {\n      \"acknowledged\": true,\n      \"matchedCount\": 2,\n      \"modifiedCount\": 2,\n      \"upsertedCount\": 0,\n      \"upsertedId\": null\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 24,
+      "dir": "024-delete-operations",
+      "code": 0,
+      "ms": 144,
+      "stdout": "{\n  \"example\": \"delete-operations\",\n  \"value\": {\n    \"one\": {\n      \"acknowledged\": true,\n      \"deletedCount\": 1\n    },\n    \"many\": {\n      \"acknowledged\": true,\n      \"deletedCount\": 1\n    },\n    \"remaining\": 1\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 25,
+      "dir": "025-find-and-modify-operations",
+      "code": 0,
+      "ms": 139,
+      "stdout": "{\n  \"example\": \"find-and-modify-operations\",\n  \"value\": {\n    \"after\": {\n      \"key\": \"counter\",\n      \"value\": 2,\n      \"_id\": \"memory-000000000001\"\n    },\n    \"replaced\": {\n      \"key\": \"counter\",\n      \"value\": 10,\n      \"_id\": \"memory-000000000001\"\n    },\n    \"deleted\": {\n      \"key\": \"counter\",\n      \"value\": 10,\n      \"_id\": \"memory-000000000001\"\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 27,
+      "dir": "027-cursors",
+      "code": 0,
+      "ms": 140,
+      "stdout": "{\n  \"example\": \"cursors\",\n  \"value\": {\n    \"values\": [\n      0,\n      1,\n      2,\n      3,\n      4\n    ],\n    \"closed\": true\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 28,
+      "dir": "028-bounded-array-collection",
+      "code": 0,
+      "ms": 144,
+      "stdout": "{\n  \"example\": \"bounded-array-collection\",\n  \"value\": {\n    \"rejected\": true,\n    \"limit\": 5\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 29,
+      "dir": "029-cursor-streaming",
+      "code": 1,
+      "ms": 141,
+      "stdout": "",
+      "stderr": "file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/029-cursor-streaming/index.js:9\n  const stream = collection.find({}).sort({ index: 1 }).stream();\n                                                        ^\n\nTypeError: collection.find(...).sort(...).stream is not a function\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/029-cursor-streaming/index.js:9:57\n    at async withMemory (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/_shared.mjs:22:12)\n    at async main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/029-cursor-streaming/index.js:6:5)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/029-cursor-streaming/index.js:17:32\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 30,
+      "dir": "030-pagination",
+      "code": 1,
+      "ms": 138,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0 !== 2\n\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/030-pagination/index.js:28:12\n    at async withMemory (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/_shared.mjs:22:12)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/030-pagination/index.js:33:34 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 0,\n  expected: 2,\n  operator: 'strictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 31,
+      "dir": "031-aggregation",
+      "code": 0,
+      "ms": 140,
+      "stdout": "{\n  \"example\": \"aggregation\",\n  \"value\": [\n    {\n      \"team\": \"a\"\n    },\n    {\n      \"team\": \"b\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 32,
+      "dir": "032-query-plan-guarding",
+      "code": 0,
+      "ms": 178,
+      "stdout": "d\\\",[\\\"number\\\",\\\"0\\\"]],[\\\"parent\\\",[\\\"null\\\"]],[\\\"path\\\",[\\\"string\\\",\\\"$root[0]\\\"]],[\\\"relation\\\",[\\\"null\\\"]],[\\\"stage\\\",[\\\"string\\\",\\\"COLLSCAN\\\"]]]]]]]]]\",\n    \"evidence\": {\n      \"collectionScans\": [\n        {\n          \"id\": 0,\n          \"stage\": \"COLLSCAN\",\n          \"path\": \"$root[0]\",\n          \"parent\": null,\n          \"relation\": null,\n          \"details\": {}\n        }\n      ],\n      \"blockingSorts\": [],\n      \"indexScans\": [],\n      \"fetches\": [],\n      \"intersections\": []\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 33,
+      "dir": "033-index-management",
+      "code": 0,
+      "ms": 133,
+      "stdout": "ment\",\n  \"value\": {\n    \"one\": \"tenant_email_unique\",\n    \"many\": [\n      \"created_timeline\"\n    ],\n    \"indexes\": [\n      {\n        \"name\": \"_id_\",\n        \"key\": {\n          \"_id\": 1\n        },\n        \"unique\": true\n      },\n      {\n        \"name\": \"tenant_email_unique\",\n        \"key\": {\n          \"tenant_id\": 1,\n          \"email\": 1\n        },\n        \"unique\": true\n      },\n      {\n        \"name\": \"created_timeline\",\n        \"key\": {\n          \"created_at\": -1\n        }\n      }\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 34,
+      "dir": "034-search-index-apis",
+      "code": 0,
+      "ms": 130,
+      "stdout": "{\n  \"example\": \"search-index-apis\",\n  \"value\": {\n    \"methods\": [\n      \"createSearchIndex\",\n      \"createSearchIndexes\",\n      \"listSearchIndexes\",\n      \"updateSearchIndex\",\n      \"dropSearchIndex\"\n    ],\n    \"topology\": \"MongoDB deployment supporting search-index commands\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 35,
+      "dir": "035-admin-api",
+      "code": 0,
+      "ms": 126,
+      "stdout": "{\n  \"example\": \"admin-api\",\n  \"value\": {\n    \"admin\": [\n      \"ping\",\n      \"serverStatus\",\n      \"replSetGetStatus\",\n      \"listDatabases\"\n    ],\n    \"db\": [\n      \"listCommands\",\n      \"stats\",\n      \"getProfilingStatus\"\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 36,
+      "dir": "036-sessions",
+      "code": 0,
+      "ms": 131,
+      "stdout": "{\n  \"example\": \"sessions\",\n  \"value\": {\n    \"sessions\": true\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 43,
+      "dir": "043-basic-model",
+      "code": 0,
+      "ms": 138,
+      "stdout": "\": null,\n      \"version\": null\n    },\n    \"scopes\": {\n      \"local\": [],\n      \"global\": []\n    },\n    \"relations\": {},\n    \"hooks\": {\n      \"pre\": {},\n      \"post\": {}\n    },\n    \"validation\": {\n      \"strategy\": null,\n      \"strict\": false\n    },\n    \"indexes\": [],\n    \"cache\": {},\n    \"audit\": {},\n    \"events\": {},\n    \"protection\": {},\n    \"policies\": {},\n    \"compiledAt\": \"2026-08-05T02:02:49.072Z\",\n    \"fingerprint\": \"96f9a5102871966f8f0d2f1414bd19f6e720f1e426c83bed73a8b0b21d768ff3\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 44,
+      "dir": "044-model-creation-and-persistence",
+      "code": 1,
+      "ms": 126,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nundefined !== 'Ada'\n\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/044-model-creation-and-persistence/index.js:26:12\n    at async withMemory (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/_shared.mjs:22:12)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/044-model-creation-and-persistence/index.js:32:34 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: undefined,\n  expected: 'Ada',\n  operator: 'strictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 45,
+      "dir": "045-model-schema-casts-and-defaults",
+      "code": 1,
+      "ms": 141,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nundefined !== 4\n\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/045-model-schema-casts-and-defaults/index.js:25:12\n    at async withMemory (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/_shared.mjs:22:12)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/045-model-schema-casts-and-defaults/index.js:32:34 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: undefined,\n  expected: 4,\n  operator: 'strictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 46,
+      "dir": "046-mass-assignment",
+      "code": 1,
+      "ms": 138,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nundefined !== 'Ada'\n\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/046-mass-assignment/index.js:26:12\n    at withMemory (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/_shared.mjs:22:18) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: undefined,\n  expected: 'Ada',\n  operator: 'strictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 47,
+      "dir": "047-model-attributes-and-serialization",
+      "code": 1,
+      "ms": 126,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'Ada <ada@example.test>'\n\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/047-model-attributes-and-serialization/index.js:29:12\n    at async withMemory (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/_shared.mjs:22:12)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/047-model-attributes-and-serialization/index.js:34:34 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: undefined,\n  expected: 'Ada <ada@example.test>',\n  operator: 'strictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 48,
+      "dir": "048-model-dirty-tracking",
+      "code": 0,
+      "ms": 155,
+      "stdout": "{\n  \"example\": \"model-dirty-tracking\",\n  \"value\": {\n    \"modified\": [\n      \"name\"\n    ],\n    \"original\": {\n      \"name\": \"Ada\",\n      \"email\": \"ada@example.test\"\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 49,
+      "dir": "049-atomic-model-mutations",
+      "code": 1,
+      "ms": 186,
+      "stdout": "",
+      "stderr": "file:///mnt/data/rawnode-rawmongo-complete-cookbook/vendor/rawmongo/orm/model.js:2348\n        const doc = await this._collection().findById(id, options);\n                                             ^\n\nTypeError: this._collection(...).findById is not a function\n    at CookbookUser.findById (file:///mnt/data/rawnode-rawmongo-complete-cookbook/vendor/rawmongo/orm/model.js:2348:46)\n    at CookbookUser.refresh (file:///mnt/data/rawnode-rawmongo-complete-cookbook/vendor/rawmongo/orm/model.js:1977:46)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/049-atomic-model-mutations/index.js:27:34\n    at async withMemory (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/_shared.mjs:22:12)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/049-atomic-model-mutations/index.js:34:34\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 50,
+      "dir": "050-model-hooks",
+      "code": 13,
+      "ms": 133,
+      "stdout": "",
+      "stderr": "Warning: Detected unsettled top-level await at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/050-model-hooks/index.js:33\n    if (isMain(import.meta.url)) await main();\n                                 ^\n\n\n\n"
+    },
+    {
+      "n": 51,
+      "dir": "051-model-plugins-and-extensions",
+      "code": 1,
+      "ms": 123,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'Ada:true'\n\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/051-model-plugins-and-extensions/index.js:31:12\n    at async withMemory (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/_shared.mjs:22:12)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/051-model-plugins-and-extensions/index.js:36:34 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: undefined,\n  expected: 'Ada:true',\n  operator: 'strictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 52,
+      "dir": "052-querybuilder-quick-start",
+      "code": 1,
+      "ms": 128,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nundefined !== 'Ada'\n\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/052-querybuilder-quick-start/index.js:26:12\n    at async withMemory (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/_shared.mjs:22:12)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/052-querybuilder-quick-start/index.js:31:34 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: undefined,\n  expected: 'Ada',\n  operator: 'strictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 53,
+      "dir": "053-advanced-query-conditions",
+      "code": 0,
+      "ms": 141,
+      "stdout": "{\n  \"example\": \"advanced-query-conditions\",\n  \"value\": [\n    {\n      \"name\": \"Ada\",\n      \"email\": \"ada@example.test\",\n      \"active\": true,\n      \"visits\": 5,\n      \"tags\": [\n        \"core\"\n      ],\n      \"_id\": \"memory-000000000001\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 54,
+      "dir": "054-query-builder-mutation",
+      "code": 1,
+      "ms": 132,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nundefined !== 3\n\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/054-query-builder-mutation/index.js:28:12\n    at async withMemory (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/_shared.mjs:22:12)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/054-query-builder-mutation/index.js:33:34 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: undefined,\n  expected: 3,\n  operator: 'strictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 55,
+      "dir": "055-scopes",
+      "code": 1,
+      "ms": 149,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   undefined\n-   'Ada'\n  ]\n\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/055-scopes/index.js:28:12\n    at async withMemory (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/_shared.mjs:22:12)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/055-scopes/index.js:33:34 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [ undefined ],\n  expected: [ 'Ada' ],\n  operator: 'deepStrictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 56,
+      "dir": "056-query-macros",
+      "code": 1,
+      "ms": 146,
+      "stdout": "",
+      "stderr": "file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/056-query-macros/index.js:27\n    assert.equal(user.name, 'Ada');\n                      ^\n\nTypeError: Cannot read properties of null (reading 'name')\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/056-query-macros/index.js:27:23\n    at async withMemory (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/_shared.mjs:22:12)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/056-query-macros/index.js:33:34\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 57,
+      "dir": "057-immutable-query-builders",
+      "code": 1,
+      "ms": 128,
+      "stdout": "",
+      "stderr": "],\n            email: [Object],\n            active: [Object],\n            visits: [Object],\n            tags: [Object],\n            tenant_id: [Object]\n          },\n          pathSet: Set(6) {\n            'name',\n            'email',\n            'active',\n            'visits',\n            'tags',\n            'tenant_id'\n          },\n          queryCasters: [Object: null prototype] {\n            name: [Function (anonymous)],\n            email: [Function (anonymous)],\n            active: [Function (anonymous)],\n            visits: [Function (anonymous)],\n            tags: [Function (anonymous)],\n            tenant_id: [Function (anonymous)]\n          }\n        }\n      }\n    },\n    cacheEngine: null,\n    _filter: { active: true, visits: { '$gt': 1, '$lte': 1 } },\n    _options: {},\n    _pipeline: [],\n    _isAggregation: false,\n    _cacheTTL: 0,\n    _lean: false,\n    _populates: null,\n    _relationAggregates: null,\n    _projectionMode: 0,\n    _globalScopes: Map(0) {},\n    _disabledScopes: Set(0) {},\n    _softDeleteField: null,\n    _tenantScopeName: null,\n    _immutableMode: true,\n    _immutableTerminals: true,\n    _queryBudget: null\n  },\n  operator: 'notStrictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 58,
+      "dir": "058-query-caching",
+      "code": 0,
+      "ms": 135,
+      "stdout": "{\n  \"example\": \"query-caching\",\n  \"value\": {\n    \"hits\": 1,\n    \"misses\": 1,\n    \"staleHits\": 0,\n    \"loads\": 1,\n    \"coalesced\": 0,\n    \"invalidations\": 1,\n    \"deferredInvalidations\": 0,\n    \"rolledBackInvalidations\": 0,\n    \"errors\": 0,\n    \"inflight\": 0,\n    \"pendingTransactions\": 0,\n    \"generations\": {\n      \"collection:users\": 1\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 59,
+      "dir": "059-cache-stampede-protection",
+      "code": 0,
+      "ms": 141,
+      "stdout": "{\n  \"example\": \"cache-stampede-protection\",\n  \"value\": {\n    \"loads\": 1,\n    \"callers\": 20\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 60,
+      "dir": "060-one-to-one-and-one-to-many-relationships",
+      "code": 0,
+      "ms": 145,
+      "stdout": "{\n  \"example\": \"one-to-one-and-one-to-many-relationships\",\n  \"value\": {\n    \"relations\": [\n      \"hasOne\",\n      \"hasMany\",\n      \"belongsTo\"\n    ],\n    \"loading\": [\n      \"load\",\n      \"loadMissing\",\n      \"populate\"\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 61,
+      "dir": "061-many-to-many-relationships",
+      "code": 0,
+      "ms": 136,
+      "stdout": "{\n  \"example\": \"many-to-many-relationships\",\n  \"value\": {\n    \"relations\": [\n      \"belongsToMany\",\n      \"belongsToManyRelation\",\n      \"belongsToManyInverse\"\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 62,
+      "dir": "062-through-and-polymorphic-relationships",
+      "code": 0,
+      "ms": 134,
+      "stdout": "{\n  \"example\": \"through-and-polymorphic-relationships\",\n  \"value\": {\n    \"relations\": [\n      \"hasManyThrough\",\n      \"morphMany\",\n      \"morphTo\"\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 63,
+      "dir": "063-relation-counts-and-existence",
+      "code": 0,
+      "ms": 146,
+      "stdout": "{\n  \"example\": \"relation-counts-and-existence\",\n  \"value\": [\n    {\n      \"type\": \"count\",\n      \"path\": \"posts\",\n      \"as\": \"posts_count\",\n      \"options\": {}\n    },\n    {\n      \"type\": \"exists\",\n      \"path\": \"profile\",\n      \"as\": \"profile_exists\",\n      \"options\": {}\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 64,
+      "dir": "064-n-1-avoidance",
+      "code": 0,
+      "ms": 144,
+      "stdout": "\n        \"requests\": 2,\n        \"batches\": 1,\n        \"fetchedKeys\": 3,\n        \"cacheHits\": 0,\n        \"deduplicatedKeys\": 1,\n        \"rejected\": 0,\n        \"nPlusOne\": 0\n      },\n      \"entries\": [\n        {\n          \"signature\": \"posts-by-owner\",\n          \"cacheKeys\": 3,\n          \"pendingKeys\": 0,\n          \"pendingBytes\": 0,\n          \"waiters\": 0,\n          \"flushes\": 1,\n          \"shape\": {\n            \"relation\": \"posts\"\n          }\n        }\n      ]\n    },\n    \"diagnostics\": []\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 65,
+      "dir": "065-repositories",
+      "code": 1,
+      "ms": 145,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nundefined !== 'Ada'\n\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/065-repositories/index.js:27:12\n    at async withMemory (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/_shared.mjs:22:12)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/065-repositories/index.js:33:34 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: undefined,\n  expected: 'Ada',\n  operator: 'strictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 66,
+      "dir": "066-tenant-repository",
+      "code": 1,
+      "ms": 137,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/066-tenant-repository/index.js:28:12\n    at async withMemory (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/_shared.mjs:22:12)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/066-tenant-repository/index.js:33:34 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: 'strictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 67,
+      "dir": "067-tenant-context",
+      "code": 0,
+      "ms": 133,
+      "stdout": "{\n  \"example\": \"tenant-context\",\n  \"value\": [\n    \"tenant-a\",\n    \"user-1\"\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 68,
+      "dir": "068-model-factories",
+      "code": 1,
+      "ms": 130,
+      "stdout": "",
+      "stderr": "file:///mnt/data/rawnode-rawmongo-complete-cookbook/vendor/rawmongo/orm/factory.js:30\n    let model = new this.modelClass(data);\n                ^\n\nTypeError: this.modelClass is not a constructor\n    at ModelFactory.makeOne (file:///mnt/data/rawnode-rawmongo-complete-cookbook/vendor/rawmongo/orm/factory.js:30:17)\n    at async ModelFactory.make (file:///mnt/data/rawnode-rawmongo-complete-cookbook/vendor/rawmongo/orm/factory.js:41:52)\n    at async main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/068-model-factories/index.js:10:14)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/068-model-factories/index.js:17:32\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 69,
+      "dir": "069-faker-integration",
+      "code": 1,
+      "ms": 170,
+      "stdout": "",
+      "stderr": "file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/069-faker-integration/index.js:12\nconst value = bridge.value({ id: 'uuid', name: 'name.fullName', email: 'internet.email' });\n                     ^\n\nTypeError: bridge.value is not a function\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/069-faker-integration/index.js:12:22)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/069-faker-integration/index.js:17:38\n    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 70,
+      "dir": "070-rawnode-validator-integration",
+      "code": 1,
+      "ms": 137,
+      "stdout": "",
+      "stderr": "ngo/orm/validation-strategy.js:308:31)\n    at RawNodeValidatorAdapter.validate (file:///mnt/data/rawnode-rawmongo-complete-cookbook/vendor/rawmongo/orm/validation-strategy.js:369:17)\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/070-rawnode-validator-integration/index.js:14:30)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/070-rawnode-validator-integration/index.js:20:38\n    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {\n  code: 'RAWMONGO_CONFIGURATION_ERROR',\n  mongoCode: null,\n  codeName: null,\n  labels: [],\n  errorLabels: [],\n  retryable: false,\n  commandName: null,\n  dbName: null,\n  collectionName: null,\n  requestId: null,\n  wireRequestId: null,\n  operationId: null,\n  correlationId: null,\n  traceId: null,\n  spanId: null,\n  tenantId: null,\n  status: null,\n  phase: null,\n  delivery: null,\n  committed: false,\n  postCommit: false,\n  remediation: null,\n  server: null,\n  topologyVersion: null,\n  retryHistory: [],\n  details: null\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 71,
+      "dir": "071-unit-of-work",
+      "code": 1,
+      "ms": 134,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'a1'\n- ]\n\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/071-unit-of-work/index.js:15:8)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/071-unit-of-work/index.js:21:32 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [],\n  expected: [ 'a1' ],\n  operator: 'deepStrictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 72,
+      "dir": "072-domain-events",
+      "code": 1,
+      "ms": 140,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nundefined !== 'a1'\n\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/072-domain-events/index.js:10:8)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/072-domain-events/index.js:14:38\n    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: undefined,\n  expected: 'a1',\n  operator: 'strictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 73,
+      "dir": "073-transactional-outbox",
+      "code": 0,
+      "ms": 137,
+      "stdout": "{\n  \"example\": \"transactional-outbox\",\n  \"value\": {\n    \"result\": {\n      \"ok\": true,\n      \"id\": \"e1\"\n    },\n    \"snapshot\": {\n      \"owner\": \"cookbook\",\n      \"leaseMS\": 1000,\n      \"renewEveryMS\": 333,\n      \"maxAttempts\": 3,\n      \"maxPayloadBytes\": 1048576,\n      \"maxConcurrency\": 8,\n      \"stats\": {\n        \"claimed\": 1,\n        \"delivered\": 1,\n        \"retried\": 0,\n        \"deadLettered\": 0,\n        \"leaseLost\": 0,\n        \"renewed\": 0,\n        \"handlerErrors\": 0\n      }\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 74,
+      "dir": "074-audit-trail",
+      "code": 1,
+      "ms": 140,
+      "stdout": "",
+      "stderr": "5)\n      at Function.throws (node:assert:677:24)\n      at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/074-audit-trail/index.js:12:8)\n      at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/074-audit-trail/index.js:17:38\n      at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {\n    code: 'RAWMONGO_AUDIT_CHAIN_INVALID',\n    mongoCode: null,\n    codeName: null,\n    labels: [],\n    errorLabels: [],\n    retryable: false,\n    commandName: null,\n    dbName: null,\n    collectionName: null,\n    requestId: null,\n    wireRequestId: null,\n    operationId: null,\n    correlationId: null,\n    traceId: null,\n    spanId: null,\n    tenantId: null,\n    status: null,\n    phase: null,\n    delivery: null,\n    committed: false,\n    postCommit: false,\n    remediation: null,\n    server: null,\n    topologyVersion: null,\n    retryHistory: [],\n    details: { stream: 'articles', sequence: 2, recordId: 'a2' }\n  },\n  expected: [Function (anonymous)],\n  operator: 'throws'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 75,
+      "dir": "075-desired-state-schema",
+      "code": 1,
+      "ms": 142,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'users'\n\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/075-desired-state-schema/index.js:13:8)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/075-desired-state-schema/index.js:18:38\n    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: undefined,\n  expected: 'users',\n  operator: 'strictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 76,
+      "dir": "076-schema-inspection",
+      "code": 0,
+      "ms": 139,
+      "stdout": "{\n  \"example\": \"schema-inspection\",\n  \"value\": {\n    \"collection\": \"users\",\n    \"database\": \"cookbook\",\n    \"exists\": true,\n    \"type\": \"collection\",\n    \"options\": {},\n    \"info\": null,\n    \"indexes\": [\n      {\n        \"name\": \"_id_\",\n        \"key\": {\n          \"_id\": 1\n        },\n        \"unique\": true\n      },\n      {\n        \"name\": \"users_email\",\n        \"key\": {\n          \"email\": 1\n        }\n      }\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 77,
+      "dir": "077-schema-planning",
+      "code": 0,
+      "ms": 145,
+      "stdout": "          \"name\": \"tenant_email\",\n            \"unique\": true\n          }\n        },\n        \"safety\": \"online\"\n      },\n      {\n        \"type\": \"dropIndex\",\n        \"collection\": \"users\",\n        \"index\": {\n          \"key\": {\n            \"email\": 1\n          },\n          \"keyEntries\": [\n            [\n              \"email\",\n              1\n            ]\n          ],\n          \"options\": {\n            \"name\": \"users_email\"\n          }\n        },\n        \"safety\": \"destructive\"\n      }\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 78,
+      "dir": "078-safe-schema-synchronization",
+      "code": 1,
+      "ms": 169,
+      "stdout": "",
+      "stderr": "file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/078-safe-schema-synchronization/index.js:9\nconst approved = guard.authorize(safePlan, { reason: 'add tenant index', actor: 'migration-bot', dryRun: false });\n                       ^\n\nTypeError: guard.authorize is not a function\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/078-safe-schema-synchronization/index.js:9:24)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/078-safe-schema-synchronization/index.js:15:38\n    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 79,
+      "dir": "079-creating-a-migration",
+      "code": 0,
+      "ms": 130,
+      "stdout": "{\n  \"example\": \"creating-a-migration\",\n  \"value\": {\n    \"signature\": \"make:migration {name} {--create=} {--table=} {--collection=} {--schema=} {--retarget-schema} {--path=} {--schemas-path=} {--filename=} {--database=} {--connection=} {--lock-timeout-ms=} {--dry-run} {--diff} {--force}\",\n    \"description\": \"Create an immutable, self-contained RawMongo migration.\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 80,
+      "dir": "080-running-migrations",
+      "code": 0,
+      "ms": 142,
+      "stdout": "{\n  \"example\": \"running-migrations\",\n  \"value\": {\n    \"methods\": [\n      \"run\",\n      \"status\",\n      \"rollback\",\n      \"refresh\",\n      \"reset\",\n      \"validateChecksums\"\n    ],\n    \"lock\": \"MigrationLease\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 81,
+      "dir": "081-fenced-migration-lease",
+      "code": 1,
+      "ms": 137,
+      "stdout": "",
+      "stderr": "file:///mnt/data/rawnode-rawmongo-complete-cookbook/vendor/rawmongo/migration/migrator.js:91\n      const result = await this.migrator.lockRepo().updateOne(\n                                         ^\n\nTypeError: this.migrator.lockRepo is not a function\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/vendor/rawmongo/migration/migrator.js:91:42\n    at MigrationLease.renew (file:///mnt/data/rawnode-rawmongo-complete-cookbook/vendor/rawmongo/migration/migrator.js:104:7)\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/081-fenced-migration-lease/index.js:16:27)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/081-fenced-migration-lease/index.js:22:38\n    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 82,
+      "dir": "082-migration-checksum-divergence",
+      "code": 0,
+      "ms": 134,
+      "stdout": "ample\": \"migration-checksum-divergence\",\n  \"value\": {\n    \"expected\": \"aad650a6ec3187871dfc36a880e05b958b98837add028becf8cbd96a0d650f1c\",\n    \"actual\": \"969070a8601ead75de2e684c61febabb1334033bb423a36e13816208e30472e0\",\n    \"report\": {\n      \"ok\": false,\n      \"changed\": [\n        {\n          \"migration\": \"create_users\",\n          \"ran\": true,\n          \"checksum\": \"969070a8601ead75de2e684c61febabb1334033bb423a36e13816208e30472e0\",\n          \"checksumChanged\": true\n        }\n      ]\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 83,
+      "dir": "083-schema-generation",
+      "code": 0,
+      "ms": 129,
+      "stdout": "{\n  \"example\": \"schema-generation\",\n  \"value\": {\n    \"signature\": \"make:schema {name} {--collection=} {--path=} {--connection=} {--database=} {--empty} {--no-timestamps} {--dry-run} {--diff} {--force}\",\n    \"description\": \"Create a MongoDB-native desired-state schema definition.\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 84,
+      "dir": "084-rawmongo-doctor",
+      "code": 1,
+      "ms": 142,
+      "stdout": "",
+      "stderr": "file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/084-rawmongo-doctor/index.js:11\nconst report = await doctor.inspect();\n                            ^\n\nTypeError: doctor.inspect is not a function\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/084-rawmongo-doctor/index.js:11:29)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/084-rawmongo-doctor/index.js:17:32\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 85,
+      "dir": "085-metrics",
+      "code": 1,
+      "ms": 162,
+      "stdout": "",
+      "stderr": "file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/085-metrics/index.js:11\nconst prometheus = metrics.toPrometheus();\n                           ^\n\nTypeError: metrics.toPrometheus is not a function\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/085-metrics/index.js:11:28)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/085-metrics/index.js:16:38\n    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 86,
+      "dir": "086-health-and-readiness",
+      "code": 0,
+      "ms": 188,
+      "stdout": "{\n  \"example\": \"health-and-readiness\",\n  \"value\": {\n    \"liveness\": {\n      \"ok\": true,\n      \"state\": \"ready\"\n    },\n    \"readiness\": {\n      \"ok\": true,\n      \"topology\": \"Memory\"\n    },\n    \"distinction\": \"liveness is process/runtime state; readiness is ability to accept the configured workload\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 87,
+      "dir": "087-structured-errors",
+      "code": 0,
+      "ms": 146,
+      "stdout": "awMongoTimeoutError\",\n      \"code\": \"RAWMONGO_TIMEOUT\",\n      \"phase\": \"serverSelection\",\n      \"delivery\": null,\n      \"committed\": false\n    },\n    {\n      \"name\": \"RawMongoValidationError\",\n      \"code\": \"RAWMONGO_VALIDATION_ERROR\",\n      \"phase\": null,\n      \"delivery\": null,\n      \"committed\": false\n    },\n    {\n      \"name\": \"RawMongoPostCommitError\",\n      \"code\": \"RAWMONGO_POST_COMMIT_ERROR\",\n      \"phase\": \"postAck\",\n      \"delivery\": \"acknowledged\",\n      \"committed\": true\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 88,
+      "dir": "088-extension-registries",
+      "code": 0,
+      "ms": 136,
+      "stdout": "true,\n      \"names\": []\n    },\n    \"resultCodecs\": {\n      \"name\": \"resultCodecs\",\n      \"size\": 1,\n      \"maxEntries\": 128,\n      \"frozen\": true,\n      \"names\": [\n        \"uuid-view\"\n      ]\n    },\n    \"cacheStrategies\": {\n      \"name\": \"cacheStrategies\",\n      \"size\": 0,\n      \"maxEntries\": 64,\n      \"frozen\": true,\n      \"names\": []\n    },\n    \"topologyObservers\": {\n      \"name\": \"topologyObservers\",\n      \"size\": 0,\n      \"maxEntries\": 64,\n      \"frozen\": true,\n      \"names\": []\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 89,
+      "dir": "089-data-studio-installation",
+      "code": 1,
+      "ms": 176,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/089-data-studio-installation/index.js:10:8)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/089-data-studio-installation/index.js:16:38\n    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 'undefined',\n  expected: 'function',\n  operator: 'strictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 90,
+      "dir": "090-data-studio-model-contract",
+      "code": 0,
+      "ms": 169,
+      "stdout": "     \"name\": 1,\n          \"tenant_id\": 1\n        },\n        \"options\": {\n          \"name\": \"tenant_name\"\n        }\n      }\n    ],\n    \"relations\": {},\n    \"cache\": {\n      \"enabled\": false\n    },\n    \"tenancy\": {\n      \"enabled\": true,\n      \"field\": \"tenant_id\",\n      \"required\": true\n    },\n    \"events\": {},\n    \"security\": {\n      \"exportable\": true,\n      \"sensitive\": []\n    },\n    \"factory\": null,\n    \"seeder\": null,\n    \"observer\": null,\n    \"validator\": null,\n    \"repository\": null\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 91,
+      "dir": "091-data-studio-linting",
+      "code": 0,
+      "ms": 165,
+      "stdout": "{\n  \"example\": \"data-studio-linting\",\n  \"value\": {\n    \"ok\": true,\n    \"subject\": \"model:users\",\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"issues\": []\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 92,
+      "dir": "092-schema-drift-and-index-coverage",
+      "code": 1,
+      "ms": 173,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/092-schema-drift-and-index-coverage/index.js:9:8)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/092-schema-drift-and-index-coverage/index.js:14:38\n    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: true,\n  expected: false,\n  operator: 'strictEqual'\n}\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 93,
+      "dir": "093-query-plan-analysis",
+      "code": 0,
+      "ms": 161,
+      "stdout": "ns\": [\n        {\n          \"id\": 1,\n          \"stage\": \"IXSCAN\",\n          \"path\": \"$root[0].inputStage\",\n          \"parent\": 0,\n          \"relation\": \"inputStage\",\n          \"details\": {\n            \"indexName\": \"tenant_email\"\n          }\n        }\n      ],\n      \"fetches\": [\n        {\n          \"id\": 0,\n          \"stage\": \"FETCH\",\n          \"path\": \"$root[0]\",\n          \"parent\": null,\n          \"relation\": null,\n          \"details\": {}\n        }\n      ],\n      \"intersections\": []\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 94,
+      "dir": "094-factory-preview-and-deterministic-seeds",
+      "code": 1,
+      "ms": 165,
+      "stdout": "",
+      "stderr": "ue, factory: typeof factory === 'string' ? factory : factory?.name || null, records: await this.bridge.preview(factory, { ...options, max: this.max }) }); } }\n                                                                                                                                                                                                                                                                                                            ^\n\nTypeError: Cannot read properties of undefined (reading 'preview')\n    at FactoryPreviewManager.preview (file:///mnt/data/rawnode-rawmongo-complete-cookbook/vendor/rawmongo/studio/factories/FactoryPreviewManager.js:2:301)\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/094-factory-preview-and-deterministic-seeds/index.js:9:29)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/094-factory-preview-and-deterministic-seeds/index.js:15:38\n    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 95,
+      "dir": "095-data-stories-and-snapshots",
+      "code": 1,
+      "ms": 178,
+      "stdout": "",
+      "stderr": "file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/095-data-stories-and-snapshots/index.js:10\nconst normalized = manager.normalize({ definition, output: definition.data });\n                           ^\n\nTypeError: manager.normalize is not a function\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/095-data-stories-and-snapshots/index.js:10:28)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/095-data-stories-and-snapshots/index.js:15:38\n    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 96,
+      "dir": "096-data-studio-manifest",
+      "code": 1,
+      "ms": 171,
+      "stdout": "",
+      "stderr": "file:///mnt/data/rawnode-rawmongo-complete-cookbook/vendor/rawmongo/studio/compiler/DataManifestCompiler.js:10\n    const definitions = records.map((record) => record.definition || (typeof record?.describe === 'function' ? record.describe() : record));\n                                ^\n\nTypeError: records.map is not a function\n    at DataManifestCompiler.compile (file:///mnt/data/rawnode-rawmongo-complete-cookbook/vendor/rawmongo/studio/compiler/DataManifestCompiler.js:10:33)\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/096-data-studio-manifest/index.js:8:27)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/096-data-studio-manifest/index.js:14:38\n    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 97,
+      "dir": "097-data-studio-cache-and-outbox-diagnostics",
+      "code": 1,
+      "ms": 173,
+      "stdout": "",
+      "stderr": "file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/097-data-studio-cache-and-outbox-diagnostics/index.js:10\nconst outboxReport = await outbox.inspect();\n                                  ^\n\nTypeError: outbox.inspect is not a function\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/097-data-studio-cache-and-outbox-diagnostics/index.js:10:35)\n    at async file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/097-data-studio-cache-and-outbox-diagnostics/index.js:16:32\n\nNode.js v22.16.0\n"
+    },
+    {
+      "n": 98,
+      "dir": "098-local-data-studio",
+      "code": 1,
+      "ms": 158,
+      "stdout": "",
+      "stderr": "file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/098-local-data-studio/index.js:8\nassert.equal(server.options.host, '127.0.0.1');\n                            ^\n\nTypeError: Cannot read properties of undefined (reading 'host')\n    at main (file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/098-local-data-studio/index.js:8:29)\n    at file:///mnt/data/rawnode-rawmongo-complete-cookbook/examples/098-local-data-studio/index.js:15:38\n    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v22.16.0\n"
+    }
+  ]
+}

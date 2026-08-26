@@ -1,0 +1,217 @@
+@extends('layouts.app')
+
+@section('title', 'Users | Mama Africa VIP')
+@endsection
+
+@section('pagestyle')
+@endsection
+
+@section('vendorstyle')
+    <link rel="stylesheet" href="{{asset('vendor/libs/perfect-scrollbar/perfect-scrollbar.css')}}" data-rn-head />
+    <link rel="stylesheet" href="{{asset('vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}" data-rn-head />
+    <link rel="stylesheet" href="{{asset('vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}" data-rn-head />
+    <link rel="stylesheet" href="{{asset('vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}" data-rn-head />
+    <link rel="stylesheet" href="{{asset('vendor/libs/select2/select2.css')}}" data-rn-head />
+    <link rel="stylesheet" href="{{asset('vendor/libs/@form-validation/form-validation.css')}}" data-rn-head />
+@endsection
+
+@section('content')
+<div
+    id="user-list-page"
+    data-users-url="/admin/users/datatable"
+    data-store-url="/admin/users"
+    data-show-url="/admin/users/:id"
+    data-update-url="/admin/users/:id"
+    data-status-url="/admin/users/:id/status"
+    data-verify-url="/admin/users/:id/verify-email"
+    data-delete-url="/admin/users/:id"
+    data-view-url="/app-user-view-account?id=:id"
+>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-6 row-gap-4">
+        <div>
+            <h4 class="mb-1">Users</h4>
+            <p class="mb-0">Manage bar staff, admins, and customer accounts.</p>
+        </div>
+        <div class="d-flex gap-3">
+            <a href="/auth-register-cover" class="btn btn-label-secondary">
+                <i class="icon-base ti tabler-user-plus me-1"></i> Public Signup
+            </a>
+            <button class="btn btn-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasAddUser">
+                <i class="icon-base ti tabler-plus me-1"></i> Add User
+            </button>
+        </div>
+    </div>
+
+    <div id="user-list-alert"></div>
+
+    <div class="row g-6 mb-6">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div class="content-left">
+                        <span class="text-heading">Total Users</span>
+                        <h4 class="my-1" id="users-total">0</h4>
+                        <small class="mb-0">All registered accounts</small>
+                    </div>
+                    <div class="avatar"><span class="avatar-initial rounded bg-label-primary"><i class="icon-base ti tabler-users icon-26px"></i></span></div>
+                </div>
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div class="content-left">
+                        <span class="text-heading">Team Members</span>
+                        <h4 class="my-1" id="users-staff">0</h4>
+                        <small class="mb-0">Admins and staff</small>
+                    </div>
+                    <div class="avatar"><span class="avatar-initial rounded bg-label-info"><i class="icon-base ti tabler-user-star icon-26px"></i></span></div>
+                </div>
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div class="content-left">
+                        <span class="text-heading">Active Users</span>
+                        <h4 class="my-1" id="users-active">0</h4>
+                        <small class="mb-0"><span id="users-verified">0</span> email verified</small>
+                    </div>
+                    <div class="avatar"><span class="avatar-initial rounded bg-label-success"><i class="icon-base ti tabler-user-check icon-26px"></i></span></div>
+                </div>
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div class="content-left">
+                        <span class="text-heading">Needs Attention</span>
+                        <h4 class="my-1"><span id="users-pending">0</span> / <span id="users-disabled">0</span></h4>
+                        <small class="mb-0">Pending / disabled</small>
+                    </div>
+                    <div class="avatar"><span class="avatar-initial rounded bg-label-warning"><i class="icon-base ti tabler-user-question icon-26px"></i></span></div>
+                </div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header border-bottom">
+            <h5 class="card-title mb-0">Filters</h5>
+            <div class="d-flex justify-content-between align-items-center row pt-4 gap-4 gap-md-0">
+                <div class="col-md-4">
+                    <select id="user-role-filter" class="form-select text-capitalize">
+                        <option value="">Select Role</option>
+                        <option value="admin">Admin</option>
+                        <option value="staff">Staff</option>
+                        <option value="customer">Customer</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select id="user-verified-filter" class="form-select text-capitalize">
+                        <option value="">Select Verification</option>
+                        <option value="verified">Verified</option>
+                        <option value="unverified">Unverified</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select id="user-status-filter" class="form-select text-capitalize">
+                        <option value="">Select Status</option>
+                        <option value="active">Active</option>
+                        <option value="pending">Pending</option>
+                        <option value="disabled">Disabled</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-datatable">
+            <table class="datatables-users table">
+                <thead class="border-top">
+                    <tr>
+                        <th></th>
+                        <th></th>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+
+        <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasAddUser" aria-labelledby="offcanvasAddUserLabel">
+            <div class="offcanvas-header border-bottom">
+                <h5 id="offcanvasAddUserLabel" class="offcanvas-title">Add User</h5>
+                <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body mx-0 flex-grow-0 p-6 h-100">
+                <form class="add-new-user pt-0" id="addNewUserForm" autocomplete="off">
+                    <div class="mb-6 form-control-validation">
+                        <label class="form-label" for="add-user-first-name">First Name</label>
+                        <input type="text" class="form-control" id="add-user-first-name" name="first_name" placeholder="Aline" required />
+                    </div>
+                    <div class="mb-6 form-control-validation">
+                        <label class="form-label" for="add-user-last-name">Last Name</label>
+                        <input type="text" class="form-control" id="add-user-last-name" name="last_name" placeholder="Uwase" required />
+                    </div>
+                    <div class="mb-6 form-control-validation">
+                        <label class="form-label" for="add-user-username">Username</label>
+                        <input type="text" id="add-user-username" class="form-control" placeholder="aline.uwase" name="username" required />
+                    </div>
+                    <div class="mb-6 form-control-validation">
+                        <label class="form-label" for="add-user-email">Email</label>
+                        <input type="email" id="add-user-email" class="form-control" placeholder="aline@example.com" name="email" required />
+                    </div>
+                    <div class="mb-6 form-control-validation">
+                        <label class="form-label" for="add-user-contact">Phone</label>
+                        <input type="text" id="add-user-contact" class="form-control phone-mask" placeholder="+250 7xx xxx xxx" name="phone" />
+                    </div>
+                    <div class="mb-6 form-control-validation">
+                        <label class="form-label" for="add-user-password">Password</label>
+                        <input type="password" id="add-user-password" class="form-control" name="password" placeholder="At least 8 characters" required />
+                    </div>
+                    <div class="mb-6">
+                        <label class="form-label" for="user-role">User Role</label>
+                        <select id="user-role" class="form-select" name="role">
+                            <option value="staff">Staff</option>
+                            <option value="admin">Admin</option>
+                            <option value="customer">Customer</option>
+                        </select>
+                    </div>
+                    <div class="mb-6">
+                        <label class="form-label" for="user-status">Status</label>
+                        <select id="user-status" class="form-select" name="status">
+                            <option value="active">Active</option>
+                            <option value="pending">Pending</option>
+                            <option value="disabled">Disabled</option>
+                        </select>
+                    </div>
+                    <div class="form-check mb-6">
+                        <input class="form-check-input" type="checkbox" id="add-user-email-verified" name="email_verified" checked />
+                        <label class="form-check-label" for="add-user-email-verified">Mark email as verified</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary me-3 data-submit">Submit</button>
+                    <button type="reset" class="btn btn-label-danger" data-bs-dismiss="offcanvas">Cancel</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@section('vendorscript')
+    <script src="{{asset('vendor/libs/moment/moment.js')}}" data-rn-page-script></script>
+    <script src="{{asset('vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}" data-rn-page-script></script>
+    <script src="{{asset('vendor/libs/select2/select2.js')}}" data-rn-page-script></script>
+    <script src="{{asset('vendor/libs/@form-validation/popular.js')}}" data-rn-page-script></script>
+    <script src="{{asset('vendor/libs/@form-validation/bootstrap5.js')}}" data-rn-page-script></script>
+    <script src="{{asset('vendor/libs/@form-validation/auto-focus.js')}}" data-rn-page-script></script>
+    <script src="{{asset('vendor/libs/cleave-zen/cleave-zen.js')}}" data-rn-page-script></script>
+@endsection
+
+@section('pagescript')
+    <script src="{{asset('js/app-user-list.js?v=rawnode-users-1')}}" data-rn-page-script></script>
+@endsection

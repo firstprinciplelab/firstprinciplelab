@@ -1,0 +1,1 @@
+'use strict';export class RecoveryInspector{constructor(runtime){this.runtime=runtime;}snapshot(){const socket=this.runtime?.socket;return Object.freeze({reconnection:socket?.options?.reconnection!==false,attempts:socket?.reconnectAttempts||socket?.snapshot?.()?.reconnectAttempts||0,offlineQueue:socket?.snapshot?.()?.queue||null});}}export default RecoveryInspector;

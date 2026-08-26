@@ -1,0 +1,7 @@
+'use strict';
+import path from 'node:path';
+import { atomicWrite, kebab, rootOf, stableJson } from '../support/index.js';
+export class CachePreviewManager { constructor(options={}){this.app=options.app||null;this.root=rootOf(this.app,options.root);this.path=options.path||'storage/framework/cache-studio/previews';this.stories=options.stories;this.registry=options.registry;} async preview(subject,story='default',options={}){await this.registry.discover();const definition=this.registry.require(subject,'cache');const record=await this.stories.get(subject,story);const report=Object.freeze({ok:true,subject:definition.id,story,definition:definition.definition,scenario:record.value,valuesRedacted:true});if(options.write){const dir=path.resolve(this.root,this.path,kebab(subject),kebab(story));await Promise.all([atomicWrite(path.join(dir,'report.json'),stableJson(report,2)+'\n',{mode:0o600}),atomicWrite(path.join(dir,'preview.html'),html(report),{mode:0o600})]);return Object.freeze({...report,path:path.relative(this.root,dir).split(path.sep).join('/')});}return report;} }
+function escape(v){return String(v??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function html(report){return `<!doctype html><html><head><meta charset="utf-8"><title>Cache Preview</title></head><body><h1>${escape(report.subject)}</h1><p>Story: ${escape(report.story)}</p><pre>${escape(stableJson(report,2))}</pre></body></html>`;}
+export default CachePreviewManager;

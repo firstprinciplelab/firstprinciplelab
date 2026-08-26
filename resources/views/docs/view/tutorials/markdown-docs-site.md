@@ -1,0 +1,125 @@
+---
+title: "Build a Markdown Documentation Site"
+description: "Build a Markdown Documentation Site end to end through supported, production-aware RawNode View contracts."
+section: view
+docsSection: view
+pageId: view-tutorials-markdown-docs-site
+chapter: 141
+book: tutorials
+group: tutorials
+status: stable
+contentStatus: published
+since: 1.0.0
+toc: true
+tocDepth: 4
+layout: layouts.docs
+regions: [#layout-menu, #docs-toc-nav, #docs-mobile-toc-nav]
+canonical: /docs/1.x/view/tutorials/markdown-docs-site
+morph: true
+preserveScroll: true
+titleStrategy: server
+audiences: [application, documentation, universal, operator]
+tags: [rawnode view, rnv, tutorials, complete tutorials, tutorial, application, build, example]
+sourceFile: resources/views/docs/view/tutorials/markdown-docs-site.md
+---
+
+# Build a Markdown Documentation Site
+
+Build a Markdown Documentation Site end to end through supported, production-aware RawNode View contracts.
+
+This tutorial combines the contracts introduced earlier into a runnable application. It deliberately starts with the smallest complete vertical slice and then adds production controls, tests, and operational verification rather than presenting disconnected snippets.
+
+## Why this matters
+
+Build a Markdown Documentation Site affects more than template syntax. It determines which RawNode subsystem owns the work, what data may cross the rendering boundary, how cancellation and failure propagate, and what must be frozen or verified before production. The canonical documentation keeps those concerns together so a developer does not learn a convenient API while missing its security, cache, or lifecycle contract.
+
+Within the documentation progression, this page follows **Complete Tutorials** and belongs to **Complete Tutorials**. Its stable URL is `/docs/1.x/view/tutorials/markdown-docs-site`, and the same catalogue entry drives route registration, navigation, search, sitemap output, warming, and previous/next links.
+
+## Core contract
+
+- Markdown stays a source format under the configured View root.
+- The parser produces metadata, stable headings, HTML, and TOC information.
+- Transforms and components share the View security policy.
+
+Markdown stays a source format under the configured View root. This boundary is important because it keeps the framework composable and prevents application code from duplicating internal lifecycle work.
+
+The parser produces metadata, stable headings, HTML, and TOC information. The implementation is designed so the same contract can be inspected, tested, and verified before a production deployment.
+
+Transforms and components share the View security policy. Treat this as part of the public behavior of the feature, not merely an implementation detail hidden behind a convenience method.
+
+## Smallest working example
+
+The following example uses the canonical complete tutorials surface. It is intentionally small enough to copy, but it keeps the ownership boundary visible.
+
+```text
+app/
+├── Http/Controllers/
+├── Services/
+└── Providers/
+resources/
+├── views/
+│   ├── layouts/
+│   └── docs/
+└── assets/
+    ├── css/
+    └── js/
+routes/
+tests/
+storage/framework/
+```
+
+```bash
+node raw view:lint --strict
+node raw view:manifest:verify --production
+node raw view:release:gate --strict
+```
+
+## How the runtime handles it
+
+When `docs.view.tutorials.markdown-docs-site` is requested, RawNode resolves the logical source `resources/views/docs/view/tutorials/markdown-docs-site.md` inside the configured View root. The selected compatibility profile supplies default security, cache, manifest, and budget behavior. The compiler or Markdown pipeline produces the rendering result, and the owning transport decides whether that result becomes an HTML response, a structured Universal result, a bounded stream, or an SDSPA page descriptor.
+
+The render execution carries one cancellation signal and one bounded context. Includes, components, layouts, callbacks, Markdown transforms, and browser descriptors do not create independent request state. This is how RawNode keeps errors attributable, prevents duplicate work, and makes teardown deterministic.
+
+## Production guidance
+
+Finish with tests, manifests, CSP, accessibility, cancellation, and rollback. The tutorial should remain runnable without hidden setup and should name every production assumption.
+
+Use the production profile only after precompilation and verification have succeeded. A locked deployment should use immutable build identities, reject stale or unauthorized artifacts, keep dynamic registration disabled, and retain a known-good generation for rollback. Operational commands should emit machine-readable evidence so CI can fail the release before traffic reaches an invalid page.
+
+## Security considerations
+
+Examples use public DTOs, CSRF-protected forms, explicit authorization, safe URLs, and no embedded secrets.
+
+Do not solve a policy failure by bypassing escaping, widening roots, disabling integrity, serializing more state, or creating another runtime. Correct the owning contract: construct a trusted value, register an allowed root, publish the missing artifact, reduce public state, or attach to the existing lifecycle owner.
+
+## Failure modes and diagnosis
+
+- A logical view name resolves to the wrong or missing source because namespace, tenant, theme, locale, or base precedence is misunderstood.
+- A request-aware API is replaced by a lower-level engine call, so Auth, Session, cancellation, CSP, or SDSPA metadata is missing.
+- A production artifact, browser module, or manifest build ID does not match the running server.
+- A callback, include, component, iteration, Markdown source, output, or public-state envelope exceeds its configured budget.
+
+Start diagnosis with the most specific available command, then inspect `RawViewError` details, the active profile, manifest status, cache identity, and request or SDSPA trace. In production, prefer a clear failure and rollback over an unverified lazy fallback.
+
+## Verification checklist
+
+- [ ] The example compiles or executes against the current source.
+- [ ] Direct HTTP loading and SDSPA navigation produce equivalent page meaning.
+- [ ] No sensitive server data appears in HTML, public state, diagnostics, or cache keys.
+- [ ] Abort, timeout, error, and disposal paths are covered by tests.
+- [ ] The relevant View, Universal, or Studio manifest verifies before release.
+- [ ] The page remains keyboard accessible and preserves focus semantics after navigation.
+
+## Source contracts
+
+This page is grounded in the following current source areas:
+
+- `src/view/index.js`
+- `resources/views`
+
+The source defines the contract; this guide explains how to apply it. When a method, command, profile, or status changes, the documentation catalogue and generated reference inventories must be regenerated and the release gate rerun.
+
+## Related pages
+
+- [Build an Authenticated Form Application](/docs/1.x/view/tutorials/authenticated-form)
+- [Build a Multi-Tenant Themed Application](/docs/1.x/view/tutorials/multi-tenant-theme)

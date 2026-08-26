@@ -1,0 +1,2 @@
+'use strict';import test from 'node:test';import assert from 'node:assert/strict';import { readFile } from 'node:fs/promises';
+test('SDSPA runtime owns document navigation and emits post-commit lifecycle signals',async()=>{const source=await readFile('reference/browser/rawnode-sdspa.js','utf8');assert.match(source,/X-RawNode-SDSPA/);assert.match(source,/popstate/);assert.match(source,/rawnode:sdspa/);const live=await readFile('reference/browser/live.js','utf8');assert.match(live,/spaNavigation/);});

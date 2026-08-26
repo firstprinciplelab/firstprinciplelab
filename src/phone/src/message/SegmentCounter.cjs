@@ -1,0 +1,1 @@
+"use strict";const {detectEncoding}=require('./EncodingDetector.cjs');function countSegments(t){const i=detectEncoding(t),single=i.unicode?70:160,multi=i.unicode?67:153;return{...i,segments:i.units<=single?1:Math.ceil(i.units/multi),singleLimit:single,multipartLimit:multi}}module.exports={countSegments};

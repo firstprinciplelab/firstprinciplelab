@@ -1,0 +1,690 @@
+
+
+================================================
+FILE PATH: ./demo-faker.js
+================================================
+
+// scripts/demo-faker.js
+
+import { createFaker, defineSchema, field, MemoryPersistenceAdapter } from '#faker';
+
+const persistence = new MemoryPersistenceAdapter();
+
+const faker = createFaker({
+  seed: 'complete-demo',
+  locale: 'en',
+  persistence,
+});
+
+try {
+  faker.extend('billing.invoiceNumber', ({ faker, tenant }, prefix = 'INV') => {
+    return `${prefix}-${tenant || 'global'}-${faker.random.string(8).toUpperCase()}`;
+  });
+
+  const UserSchema = defineSchema('DemoUserSchema', {
+    id: field.uuid(),
+    name: field.string(({ faker }) => faker.name.fullName()),
+    email: field.email(({ faker }) => faker.internet.email()).unique('demo:user:email'),
+    role: field.enum(['customer', 'admin']).default('customer'),
+    synthetic: field.boolean().default(true),
+  });
+
+  const PostFactory = faker.factory.define('DemoPost', ({ faker }) => ({
+    id: faker.uuid(),
+    title: faker.lorem.sentence(),
+    body: faker.lorem.paragraph(),
+    synthetic: true,
+  }));
+
+  const UserFactory = faker.factory.define(
+    'DemoUser',
+    ({ faker }) => {
+      const user = UserSchema.generate(faker);
+
+      return {
+        ...user,
+        invoiceNumber: faker.custom.generate('billing.invoiceNumber', 'RN'),
+        created_at: new Date(),
+      };
+    },
+    {
+      persistence,
+      states: {
+        admin: {
+          role: 'admin',
+          permissions: ['users.read', 'users.write'],
+        },
+      },
+      override: true,
+    },
+  );
+
+  const result = await UserFactory
+    .state('admin')
+    .has(PostFactory, 'posts', { count: 2, foreignKey: 'userId' })
+    .createChunked({
+      count: 10,
+      chunkSize: 5,
+      collect: true,
+      onProgress: ({ created }) => console.log(`created ${created}`),
+    });
+
+  const scenario = await faker.scenario.run('commerce.checkout', {
+    itemCount: 3,
+    status: 'paid',
+  });
+
+  await faker.export('commerce.product', {
+    count: 25,
+    format: 'jsonl',
+    path: './storage/faker/demo-products.jsonl',
+  });
+
+  console.log(JSON.stringify({
+    usersCreated: result.count,
+    sampleUser: result.records[0],
+    scenario,
+    metrics: faker.metrics.snapshot(),
+    health: faker.health(),
+  }, null, 2));
+} finally {
+  faker.close();
+}
+
+================================================
+FILE PATH: ./sync-access-user-roles.js
+================================================
+
+// scripts/sync-access-user-roles.js
+
+import { Application } from '../src/foundation/Application.js';
+import { User } from '../app/Models/User.js';
+
+function normalizeRole(value) {
+  const role = String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[_\s]+/g, '-');
+
+  if (role === 'employee') return 'staff';
+  if (role === 'cashier') return 'staff';
+  if (role === 'server') return 'staff';
+  if (role === 'bartender') return 'staff';
+
+  return role || 'customer';
+}
+
+const app = new Application(process.cwd());
+
+await app.boot();
+await app.mongo().ready();
+
+try {
+  const access = app.resolve('access');
+
+  if (!access || typeof access.syncRoles !== 'function') {
+    throw new Error('Access manager is not available or does not expose syncRoles().');
+  }
+
+  const users = await User.query().get();
+
+  let synced = 0;
+  let skipped = 0;
+
+  for (const user of users) {
+    const email = user.get?.('email') || String(user.get?.('_id') || '');
+    const role = normalizeRole(user.get?.('role'));
+
+    if (!role) {
+      skipped++;
+      console.log(`[skip] ${email}: missing role`);
+      continue;
+    }
+
+    await access.syncRoles(user, [role], { guard: 'web' });
+    synced++;
+
+    console.log(`[sync] ${email} -> ${role}`);
+  }
+
+  console.log(JSON.stringify({ ok: true, synced, skipped }, null, 2));
+} finally {
+  await app.shutdown?.();
+}
+
+================================================
+FILE PATH: ./seed-products.js
+================================================
+
+
+
+================================================
+FILE PATH: ./mailgun-diagnostics.js
+================================================
+
+import { dotenv } from '#dotenv';
+
+dotenv.cascadeConfigSync();
+
+const RawNodeMail = (await import('#mail')).default;
+const { Email } = RawNodeMail;
+
+const mg = Email.providers.mailgun;
+
+mg.on('error', (err) => {
+  console.error('[mailgun provider event]', {
+    message: err.message,
+    name: err.name,
+    code: err.code,
+    endpoint: err.endpoint,
+    providerMessage: err.providerMessage,
+    body: err.body,
+  });
+});
+
+console.log('Mail defaults:', Email.stats().defaults);
+console.log('Mailgun diagnostics:', mg.diagnostics?.() || {
+  domain: mg._domain,
+  base: mg._base,
+  region: mg._region,
+  apiKeyLoaded: Boolean(mg._apiKey),
+  endpoint: `${mg._base}/${encodeURIComponent(mg._domain)}/messages`,
+});
+
+const rawKey = process.env.MAILGUN_API_KEY || process.env.MG_KEY || '';
+const trimmedKey = rawKey.trim();
+
+console.log('Mailgun credential shape:', {
+  domain: process.env.MAILGUN_DOMAIN || process.env.MG_DOMAIN || '',
+  region: process.env.MAILGUN_REGION || process.env.MG_REGION || 'us',
+  keyPresent: Boolean(rawKey),
+  keyLength: rawKey.length,
+  trimmedKeyLength: trimmedKey.length,
+  hasOuterQuotes:
+    (rawKey.startsWith('"') && rawKey.endsWith('"')) ||
+    (rawKey.startsWith("'") && rawKey.endsWith("'")),
+  hasWhitespaceMismatch: rawKey !== trimmedKey,
+});
+
+const to = process.argv[2] || process.env.MAIL_TEST_TO;
+
+if (!to) {
+  console.error('Usage: node scripts/mailgun-diagnostics.js you@example.com');
+  process.exit(1);
+}
+
+try {
+  const result = await Email
+    .using('mailgun')
+    .from(process.env.MAIL_FROM_ADDRESS || 'no-reply@localhost', process.env.MAIL_FROM_NAME || 'RawNode')
+    .to(to, { name: 'RawNode Tester' })
+    .subject('RawNode Mailgun diagnostics')
+    .text('Mailgun is working through RawNode Mail.')
+    .send();
+
+  console.log(result);
+} catch (err) {
+  console.error('Mailgun send failed:', {
+    message: err.message,
+    name: err.name,
+    code: err.code,
+    transient: err.transient,
+    endpoint: err.endpoint,
+    domain: err.domain,
+    region: err.region,
+    base: err.base,
+    providerMessage: err.providerMessage,
+    body: err.body,
+  });
+
+  throw err;
+}
+
+================================================
+FILE PATH: ./access-bootstrap-admin.js
+================================================
+
+// scripts/access-bootstrap-admin.js
+
+import { Application } from '../src/foundation/Application.js';
+import { User } from '../app/Models/User.js';
+
+function arg(name, fallback = null) {
+  const prefix = `--${name}=`;
+  const found = process.argv.find((item) => item.startsWith(prefix));
+  return found ? found.slice(prefix.length).trim() : fallback;
+}
+
+const email = arg('email', process.env.ADMIN_EMAIL);
+const role = arg('role', 'admin');
+
+if (!email) {
+  console.error('Usage: node scripts/access-bootstrap-admin.js --email=you@example.com --role=admin');
+  process.exit(1);
+}
+
+const app = new Application(process.cwd());
+
+await app.boot();
+await app.mongo().ready();
+
+try {
+  const access = app.resolve('access');
+
+  if (!access) {
+    throw new Error('Access manager is not registered. Make sure src/foundation/providers/AccessServiceProvider.js is in your app providers.');
+  }
+
+  if (typeof access.syncDefaults === 'function') {
+    console.log('[access] syncing default roles/permissions...');
+    await access.syncDefaults();
+  }
+
+  const user = await User.query()
+    .where('email', User.normalizeEmail ? User.normalizeEmail(email) : String(email).trim().toLowerCase())
+    .first();
+
+  if (!user) {
+    throw new Error(`No user found for email: ${email}`);
+  }
+
+  user
+    .set('role', role)
+    .set('status', 'active')
+    .set('email_verified_at', user.get('email_verified_at') || new Date());
+
+  await user.save();
+
+  if (typeof access.syncRoles === 'function') {
+    await access.syncRoles(user, [role], { guard: 'web' });
+  }
+
+  console.log({
+    ok: true,
+    email,
+    userId: String(user.get('_id')),
+    userRoleField: user.get('role'),
+    accessRoleSynced: role,
+  });
+} finally {
+  await app.shutdown?.();
+}
+
+================================================
+FILE PATH: ./env-doctor.js
+================================================
+
+// scripts/env-doctor.js
+
+import fs from 'node:fs/promises';
+
+const file = process.argv[2] || '.env';
+const text = await fs.readFile(file, 'utf8');
+
+const seen = new Map();
+const duplicates = [];
+const values = new Map();
+
+for (const [index, rawLine] of text.split(/\r?\n/).entries()) {
+  const line = rawLine.trim();
+
+  if (!line || line.startsWith('#')) continue;
+
+  const eq = line.indexOf('=');
+  if (eq <= 0) continue;
+
+  const key = line.slice(0, eq).trim();
+  const value = line.slice(eq + 1).trim();
+
+  if (seen.has(key)) {
+    duplicates.push({
+      key,
+      firstOccurrence: seen.get(key),
+      repeatedOccurrence: index + 1,
+    });
+  } else {
+    seen.set(key, index + 1);
+  }
+
+  values.set(key, value);
+}
+
+const required = [
+  'APP_KEY',
+  'DB_NAME',
+  'SESSION_SECRET',
+  'HASH_PEPPER',
+  'AUTH_PASSWORD_PEPPER',
+  'JWT_SECRET',
+  'ACCESS_ENABLED',
+  'ACCESS_GUARD',
+];
+
+const missing = required.filter((key) => !values.get(key));
+
+const weak = [];
+for (const key of ['APP_KEY', 'SESSION_SECRET', 'JWT_SECRET']) {
+  const value = String(values.get(key) || '');
+  if (!value || value.includes('change_me') || value.includes('rawnode-dev-secret')) {
+    weak.push(key);
+  }
+}
+
+const contradictory = [];
+
+if (values.get('APP_ENV') === 'production' && values.get('APP_DEBUG') === 'true') {
+  contradictory.push('APP_ENV=production with APP_DEBUG=true');
+}
+
+if (values.get('APP_ENV') === 'production' && values.get('SESSION_SECURE') !== 'true') {
+  contradictory.push('APP_ENV=production with SESSION_SECURE not true');
+}
+
+if (values.get('APP_ENV') === 'production' && values.get('AUTH_EXPOSE_DEV_RESET_URL') === 'true') {
+  contradictory.push('APP_ENV=production with AUTH_EXPOSE_DEV_RESET_URL=true');
+}
+
+console.log(JSON.stringify({
+  file,
+  ok: duplicates.length === 0 && missing.length === 0 && weak.length === 0 && contradictory.length === 0,
+  duplicates,
+  missing,
+  weak,
+  contradictory,
+}, null, 2));
+
+if (duplicates.length || missing.length || weak.length || contradictory.length) {
+  process.exitCode = 1;
+}
+
+================================================
+FILE PATH: ./products-crud.js
+================================================
+
+// scripts/products-crud.js
+
+import { Product } from '../app/Models/Product.js';
+import { Category } from '../app/Models/Category.js';
+
+const DB_NAME =
+  process.env.DB_NAME ||
+  process.env.MONGO_DATABASE ||
+  process.env.MONGO_DB_NAME ||
+  'mama_africa_vip';
+
+const MONGO_URL =
+  process.env.MONGO_URL ||
+  process.env.MONGODB_URI ||
+  'mongodb://127.0.0.1:27017';
+
+function plain(value) {
+  if (Array.isArray(value)) return value.map(plain);
+  if (value && typeof value.toJSON === 'function') return value.toJSON();
+  return value;
+}
+
+function log(label, value) {
+  console.log(`\n${label}`);
+  console.dir(plain(value), { depth: 12, colors: true });
+}
+
+async function ensureCategory() {
+  const existing = await Category.bySlug('laptops');
+
+  if (existing) return existing;
+
+  return Category.create({
+    name: 'Laptops',
+    description: 'Portable computers and accessories',
+  });
+}
+
+async function main() {
+  await Product.use(DB_NAME, MONGO_URL, {
+    minPoolSize: 1,
+    maxPoolSize: 10,
+  }).ready();
+
+  // Product.use() owns the client and sets the global ORM DB. This line makes
+  // the category model's DB intent explicit without opening a second client.
+  Category.useDatabase(DB_NAME);
+
+  console.log(`[RawMongo] Connected to ${DB_NAME}`);
+
+  const category = await ensureCategory();
+  log('Category', category);
+
+  const token = Date.now().toString(36).toUpperCase();
+  const sku = `RAWBOOK-${token}`;
+
+  const product = await Product.create({
+    name: `RawBook Pro 14 ${token}`,
+    sku,
+    description: 'A fast developer laptop.',
+    price: '1499.99',
+    compareAtPrice: '1699.99',
+    currency: 'usd',
+    stock: '25',
+    status: 'active',
+    featured: true,
+    category_id: category.get('_id'),
+    tags: ['Laptop', 'developer', 'rawnode', 'developer'],
+    images: [
+      {
+        url: 'https://example.test/products/rawbook-pro-14.png',
+        alt: 'RawBook Pro 14',
+      },
+    ],
+    metadata: {
+      cpu: 'RawChip X1',
+      ram: '32GB',
+    },
+  });
+
+  log('Created product', product);
+
+  const found = await Product.find(product.id);
+  if (!found) throw new Error(`Product ${product.id} was not found after create().`);
+  log('Found by ID', found);
+
+  const bySku = await Product.bySku(sku);
+  log('Found by SKU', bySku);
+
+  const activeProducts = await Product
+    .active()
+    .where('price', '<=', 2000)
+    .whereIn('tags', ['developer', 'laptop'])
+    .latest('createdAt')
+    .take(10)
+    .get();
+
+  log('Active products <= $2,000', activeProducts);
+
+  const productCategory = await found.category().first();
+  log('Product category via belongsTo()', productCategory);
+
+  const categoryProducts = await category.products().where('sku', sku).get();
+  log('Category products via hasMany()', categoryProducts);
+
+  const populated = await Product
+    .query()
+    .where('_id', found.id)
+    .populate({
+      path: 'category',
+      model: Category,
+      localField: 'category_id',
+      foreignField: '_id',
+      as: 'category',
+      justOne: true,
+      select: 'name slug active',
+    })
+    .first();
+
+  log('Populated product', populated);
+
+  found
+    .set('price', 1399.99)
+    .set('compareAtPrice', 1599.99)
+    .addTag('sale')
+    .adjustStock(5)
+    .unmarkFeatured();
+
+  await found.save();
+  log('Updated product', found);
+
+  await Product
+    .query()
+    .where('category_id', category.get('_id'))
+    .where('status', 'draft')
+    .update({ status: 'active' });
+
+  const page = await Product
+    .active()
+    .select('name slug sku price currency stock status createdAt')
+    .latest('createdAt')
+    .paginate(15, 1);
+
+  log('Paginated active products', {
+    meta: page.meta,
+    data: page.data,
+  });
+
+  const leanProducts = await Product
+    .active()
+    .select('name sku price currency')
+    .lean()
+    .take(5)
+    .get();
+
+  log('Lean active products', leanProducts);
+
+  //await found.delete();
+
+  const afterDelete = await Product.find(found.id);
+  log('After soft delete, normal find()', afterDelete);
+
+  const trashed = await Product.query().onlyTrashed().find(found.id);
+  if (!trashed) throw new Error(`Soft-deleted product ${found.id} was not found.`);
+  log('Only trashed product', trashed);
+
+  await trashed.restore();
+
+  const restored = await Product.find(found.id);
+  if (!restored) throw new Error(`Restored product ${found.id} was not found.`);
+  log('Restored product', restored);
+
+  await restored.forceDelete();
+
+  const gone = await Product.query().withTrashed().find(found.id);
+  log('After force delete', gone);
+}
+
+try {
+  await main();
+} catch (err) {
+  console.error('\n[products-crud] Failed:', err);
+  process.exitCode = 1;
+} finally {
+  await Product.closeConnection();
+}
+
+================================================
+FILE PATH: ./make-admin.js
+================================================
+
+// scripts/make-admin.js
+
+import { Application } from '../src/foundation/Application.js';
+import { User } from '../app/Models/User.js';
+
+const email = process.argv[2];
+
+if (!email) {
+  console.error('Usage: node scripts/make-admin.js you@example.com');
+  process.exit(1);
+}
+
+const app = new Application(process.cwd());
+
+await app.boot();
+await app.mongo().ready();
+
+try {
+  const access = app.resolve('access');
+  const user = await User.byEmail(email);
+
+  if (!user) {
+    throw new Error(`User not found: ${email}`);
+  }
+
+  user
+    .set('role', 'admin')
+    .set('status', 'active');
+
+  if (!user.get('email_verified_at')) {
+    user.set('email_verified_at', new Date());
+  }
+
+  await user.save();
+
+  await access.syncRoles(user, ['admin'], { guard: 'web' });
+
+  console.log(JSON.stringify({
+    ok: true,
+    email,
+    user_id: String(user.get('_id')),
+    role: 'admin',
+    access_synced: true,
+  }, null, 2));
+} finally {
+  await app.shutdown?.();
+}
+
+================================================
+FILE PATH: ./access-sync-user-roles.js
+================================================
+
+// scripts/access-sync-user-roles.js
+
+import { Application } from '../src/foundation/Application.js';
+import { User } from '../app/Models/User.js';
+
+const app = new Application(process.cwd());
+
+await app.boot();
+await app.mongo().ready();
+
+try {
+  const access = app.resolve('access');
+
+  if (!access || typeof access.syncRoles !== 'function') {
+    throw new Error('Access manager is unavailable or does not expose syncRoles().');
+  }
+
+  if (typeof access.syncDefaults === 'function') {
+    await access.syncDefaults();
+  }
+
+  const users = await User.query().get();
+
+  let synced = 0;
+  let skipped = 0;
+
+  for (const user of users) {
+    const role = String(user.get('role') || '').trim().toLowerCase();
+
+    if (!role) {
+      skipped++;
+      continue;
+    }
+
+    await access.syncRoles(user, [role], { guard: 'web' });
+    synced++;
+
+    console.log(`Synced ${user.get('email') || user.get('_id')} → ${role}`);
+  }
+
+  console.log({ ok: true, synced, skipped });
+} finally {
+  await app.shutdown?.();
+}

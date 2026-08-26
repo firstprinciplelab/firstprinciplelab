@@ -1,0 +1,2387 @@
+{
+  "schemaVersion": 1,
+  "package": "phone",
+  "version": "1.1.0",
+  "generatedAt": "2026-07-16T15:06:05.210Z",
+  "zeroDependencies": true,
+  "fileCount": 396,
+  "totalBytes": 912059,
+  "files": [
+    {
+      "path": "benchmarks/run.cjs",
+      "bytes": 5631,
+      "mode": "0755",
+      "sha256": "20313104ac0d60194c286497d3987d4e0e8ae1ba5b7e4cb3ba249e12ed8d579a"
+    },
+    {
+      "path": "bin/index.js",
+      "bytes": 65,
+      "mode": "0755",
+      "sha256": "2309d892eee16f799d972be291ad52eab524eb5294ab7ce359a72255f3b261e9"
+    },
+    {
+      "path": "bin/rawnode-phone.js",
+      "bytes": 2222,
+      "mode": "0755",
+      "sha256": "327c45813023736e58cead100f243f3678f59623ea8df1384c9fa4874d1bb40a"
+    },
+    {
+      "path": "bin/rawnode-phone.mjs",
+      "bytes": 2271,
+      "mode": "0755",
+      "sha256": "f919167334add28d50275fe92e6c6cb24df5069da7374d0b057993fd7d2e68d5"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 4108,
+      "mode": "0644",
+      "sha256": "6f94b1aa81425a947862d529f06fbd62a9dac38b17b12d975c4133cac011d421"
+    },
+    {
+      "path": "COMPATIBILITY.md",
+      "bytes": 2828,
+      "mode": "0644",
+      "sha256": "2db1a6b18e7e95b9590aab7c2c706e77d31cc3374f5b6a30adea377ddc549183"
+    },
+    {
+      "path": "config/phone.cjs",
+      "bytes": 5722,
+      "mode": "0644",
+      "sha256": "4b21f778261c40b6975062f2c67154989b87a795b54ff0fbaa278e230f50ea1e"
+    },
+    {
+      "path": "config/phone.mjs",
+      "bytes": 8298,
+      "mode": "0644",
+      "sha256": "ad243c9e7ec02eb7113eed4d34d5682de59efc65bc28877130ab6d5edb69dfdd"
+    },
+    {
+      "path": "config.mjs",
+      "bytes": 47,
+      "mode": "0644",
+      "sha256": "9c4c0f5c9eb6bcd48d247c5126f2235e53c422a484f9e24c38125c3e416c4134"
+    },
+    {
+      "path": "database/migrations/_resolve-schema.js",
+      "bytes": 684,
+      "mode": "0644",
+      "sha256": "cd0b013272dda62746c7891b3501b3780e206fe6ffc57c3ee1e9c9d498dbbc00"
+    },
+    {
+      "path": "database/migrations/20260716000000_upgrade_phone_delivery_records.js",
+      "bytes": 3586,
+      "mode": "0644",
+      "sha256": "de1cb032ee110a7c71a20c2df032cc4ca7d90e2476845629f5a460b65809e803"
+    },
+    {
+      "path": "database/migrations/20260716000100_create_phone_messages_collection.js",
+      "bytes": 1227,
+      "mode": "0644",
+      "sha256": "e3125965563c2ac99b1835d5f718cd80dcbe8de0d52d2375141943e7baea2cfa"
+    },
+    {
+      "path": "database/migrations/20260716000100_upgrade_phone_queue_and_outbox.js",
+      "bytes": 2721,
+      "mode": "0644",
+      "sha256": "fb9e6fd9f6e303248e038fb2d8dfe523009a414654a90d1f7274441daafa5bdb"
+    },
+    {
+      "path": "database/migrations/20260716000200_create_phone_receipts_collection.js",
+      "bytes": 1072,
+      "mode": "0644",
+      "sha256": "eb7e1fcb87a794632526c0ed76dbb6754b01ea1b26592ec1bb26674f9760efc1"
+    },
+    {
+      "path": "database/migrations/20260716000200_upgrade_phone_security_and_audit.js",
+      "bytes": 2681,
+      "mode": "0644",
+      "sha256": "aa9378bd8f77a8c492c8772d9af54075982fd25d51ecc74a5b706fb1a10b95a7"
+    },
+    {
+      "path": "database/migrations/20260716000300_create_phone_outbox_collection.js",
+      "bytes": 1007,
+      "mode": "0644",
+      "sha256": "395b66937b39cc9cf0e6df546dd3649d905240ce5be9b8ac5fe9dc7c60a23fb8"
+    },
+    {
+      "path": "database/migrations/20260716000400_create_phone_suppressions_collection.js",
+      "bytes": 859,
+      "mode": "0644",
+      "sha256": "aa98f883945ff066f023ddf8e86752ba5c7984525f69d0531e82af38908e3701"
+    },
+    {
+      "path": "database/migrations/20260716000500_create_phone_verifications_collection.js",
+      "bytes": 946,
+      "mode": "0644",
+      "sha256": "bc31a2c04dae54075181955b906fd814ff675f9863be5c296128a1defbef4285"
+    },
+    {
+      "path": "database/migrations/20260716000600_create_phone_idempotency_collection.js",
+      "bytes": 839,
+      "mode": "0644",
+      "sha256": "f72a32da341cc72b4503fce957de61f811a921a99707688a84e346caf0d1c6d7"
+    },
+    {
+      "path": "database/migrations/package.json",
+      "bytes": 23,
+      "mode": "0644",
+      "sha256": "3ca9d4afd21425087cf31893b8f9f63c81b0b8408db5e343ca76e5f8aa26ab9a"
+    },
+    {
+      "path": "docs/architecture.md",
+      "bytes": 3122,
+      "mode": "0644",
+      "sha256": "5cbe74facf999918b528385a921b4cb020cee3ec87a07d920416f5a820853a51"
+    },
+    {
+      "path": "docs/configuration.md",
+      "bytes": 4278,
+      "mode": "0644",
+      "sha256": "ff862cd3ec8b84a6078582c0e9cb1f40c0e5b0b28620831866fbf2f533f7c69f"
+    },
+    {
+      "path": "docs/operations.md",
+      "bytes": 2476,
+      "mode": "0644",
+      "sha256": "655e6f1a87b392b3beab92a8079c876d04cef90d930481bc4647f9b829180cad"
+    },
+    {
+      "path": "docs/providers.md",
+      "bytes": 1993,
+      "mode": "0644",
+      "sha256": "0b6761d453783f23dd0e0fcf5be08d7308477dac8f1096fe35e98a9afdaacf32"
+    },
+    {
+      "path": "docs/queues-and-outbox.md",
+      "bytes": 718,
+      "mode": "0644",
+      "sha256": "d680506c5f098d35af59c8406eca588286a5ff3ca89771dcae6e250514b47846"
+    },
+    {
+      "path": "docs/queues-outbox.md",
+      "bytes": 1882,
+      "mode": "0644",
+      "sha256": "112083b94ac3fa0017dc90764cc26fc17c3d10539b88cec5c21fdb509f770abd"
+    },
+    {
+      "path": "docs/quick-start.md",
+      "bytes": 1515,
+      "mode": "0644",
+      "sha256": "daf86a37bd60c294d759a63c734e992ca9457c62df1d16390ad630f082cf9ee2"
+    },
+    {
+      "path": "docs/rawnode-integration.md",
+      "bytes": 1383,
+      "mode": "0644",
+      "sha256": "348b074a0a736f5ba800a6bf53b6ca533a2da61531373951d54d49c7b72e6ad2"
+    },
+    {
+      "path": "docs/reliability.md",
+      "bytes": 2985,
+      "mode": "0644",
+      "sha256": "51db4dc762dc959c46df28fad17129621742082a2cbb68c336de606e7a274de1"
+    },
+    {
+      "path": "docs/security.md",
+      "bytes": 1572,
+      "mode": "0644",
+      "sha256": "77ea787e21397feb87e2263f0ee283d5e61a21a07ec0ccc125cbf80aff3db55d"
+    },
+    {
+      "path": "docs/testing.md",
+      "bytes": 1209,
+      "mode": "0644",
+      "sha256": "deaa733d318eea83bf230bb8af6fc6c244beb56eb1f0ff915f032c8e3e0c71c2"
+    },
+    {
+      "path": "docs/verification.md",
+      "bytes": 1179,
+      "mode": "0644",
+      "sha256": "b20870d4ecac665392d2541da1ea4e7238bae294db77be1cc241838a83c49324"
+    },
+    {
+      "path": "docs/webhooks-and-inbound.md",
+      "bytes": 721,
+      "mode": "0644",
+      "sha256": "75b0cc9af03ee03019436920600c4dc814cb79f2e9c3b4cd5908717e0f041b15"
+    },
+    {
+      "path": "docs/webhooks-inbound.md",
+      "bytes": 1760,
+      "mode": "0644",
+      "sha256": "eefa47c943b0cd939afd68c06fbdb13ed184827c46a2ee89b41a166db26e0d5c"
+    },
+    {
+      "path": "errors.cjs",
+      "bytes": 66,
+      "mode": "0644",
+      "sha256": "09342934570976b4f728721b4bd07a0a11e2980fe26c175555bcbb1d40350ed3"
+    },
+    {
+      "path": "errors.mjs",
+      "bytes": 49,
+      "mode": "0644",
+      "sha256": "3fa42575c7b02b9b3ebee8131d54407de5b30f5737d826638d3511dd448244db"
+    },
+    {
+      "path": "inbound.cjs",
+      "bytes": 67,
+      "mode": "0644",
+      "sha256": "28484dfda4e1a67708bde466a78a2c1fa0175f64937a4261ec971a72d12d638b"
+    },
+    {
+      "path": "inbound.mjs",
+      "bytes": 107,
+      "mode": "0644",
+      "sha256": "0e3b99008d195906d5aed530a2b575431fb9a788ea3d933f0d4f6f6d3da9b5aa"
+    },
+    {
+      "path": "index.cjs",
+      "bytes": 59,
+      "mode": "0644",
+      "sha256": "792e117452190020d0b5a9cc4a7b0e0caec08a9889606bb2d6e7edfb50bbfb75"
+    },
+    {
+      "path": "index.js",
+      "bytes": 55,
+      "mode": "0644",
+      "sha256": "2715007a28cf26d18381466966335fcb8f7214b79024a9400395817c6fb31762"
+    },
+    {
+      "path": "index.mjs",
+      "bytes": 84,
+      "mode": "0644",
+      "sha256": "07cfcf1452ad7188249725d5394a37ecfdab18cd4129d5c84a3a4db2461e9389"
+    },
+    {
+      "path": "integration.cjs",
+      "bytes": 331,
+      "mode": "0644",
+      "sha256": "16ed42123bf136ef6d969c13505efc7f5dd6c0dff37274becdb6cb1e394f940e"
+    },
+    {
+      "path": "integration.mjs",
+      "bytes": 167,
+      "mode": "0644",
+      "sha256": "77b339a470504ddc9180c7f5531548ef44f50d84cfbf0b5b29d102bf157d9995"
+    },
+    {
+      "path": "integrations.cjs",
+      "bytes": 331,
+      "mode": "0644",
+      "sha256": "16ed42123bf136ef6d969c13505efc7f5dd6c0dff37274becdb6cb1e394f940e"
+    },
+    {
+      "path": "integrations.mjs",
+      "bytes": 35,
+      "mode": "0644",
+      "sha256": "fe54934858e534c6695d9b80d380ee20f025363cb257f4a70c033b54eac36f09"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 436,
+      "mode": "0644",
+      "sha256": "352e7bdb8e4a19fa70df25990d4b83225de64fcdc3035383d6eefb0431a80385"
+    },
+    {
+      "path": "observability.cjs",
+      "bytes": 195,
+      "mode": "0644",
+      "sha256": "34d7f48cce8cf6db995fe16314935d191bb7986b40e28dc6ab66a294976db4b0"
+    },
+    {
+      "path": "observability.mjs",
+      "bytes": 146,
+      "mode": "0644",
+      "sha256": "84ce803e761ab523d8473b08df782bab472f19fd953c479e26bcc10d8a2796ca"
+    },
+    {
+      "path": "outbox.cjs",
+      "bytes": 66,
+      "mode": "0644",
+      "sha256": "dba454e96aad4b176612710236bdfc824494764502c1227b020437eaca9251e6"
+    },
+    {
+      "path": "outbox.mjs",
+      "bytes": 91,
+      "mode": "0644",
+      "sha256": "67588b62b1db073652d08f684efb3187b112d5cf298a4e2a13702969ffe2cbc7"
+    },
+    {
+      "path": "package.json",
+      "bytes": 4411,
+      "mode": "0644",
+      "sha256": "4bc50a7ac4e91a76dc76ce62ff40b35216329fc13573d7f657d1a9d25c896862"
+    },
+    {
+      "path": "providers.cjs",
+      "bytes": 564,
+      "mode": "0644",
+      "sha256": "5588c8c7eeb662c4af9e92511963afad1ef2f365f9c7273d14f047720429a35c"
+    },
+    {
+      "path": "providers.mjs",
+      "bytes": 251,
+      "mode": "0644",
+      "sha256": "288f019505564245dc56ac21022903f6bce60986adaa0cca100a794c845114a7"
+    },
+    {
+      "path": "queue.cjs",
+      "bytes": 65,
+      "mode": "0644",
+      "sha256": "a859d8209cd5517ee715e2baa8048078590ecca993882fcc12bcb66fb1a20e94"
+    },
+    {
+      "path": "queue.mjs",
+      "bytes": 357,
+      "mode": "0644",
+      "sha256": "abfb5c8f78487af5614e580659da4b8b8c84e185bca5c96cec466c62298ca6e8"
+    },
+    {
+      "path": "README.md",
+      "bytes": 7950,
+      "mode": "0644",
+      "sha256": "973485e570f9cc6b80a17bf9a996e37ea23c3a4658b4d789815655daebb20bb8"
+    },
+    {
+      "path": "reliability.cjs",
+      "bytes": 478,
+      "mode": "0644",
+      "sha256": "4891f05c96145dacc1f3c940724d28720d39adeb60c594517c262506a3a42988"
+    },
+    {
+      "path": "reliability.mjs",
+      "bytes": 701,
+      "mode": "0644",
+      "sha256": "4de01c10ad4377e9a2d706e150d01c620ee14da6b5fc17c21be0426ec9f329a5"
+    },
+    {
+      "path": "src/compat/v1/ConfigValidator.cjs",
+      "bytes": 2121,
+      "mode": "0644",
+      "sha256": "b8167f6d5d5eeb4b32b654c04892e7aa3658da843a6dcae4fe5b9c5adebe6f82"
+    },
+    {
+      "path": "src/compat/v1/createProviderBridge.cjs",
+      "bytes": 1215,
+      "mode": "0644",
+      "sha256": "9ba1f5dc2532c0fb051bd530645263f8ed8c4b2b48b5bee5790c0a6b73cad0fc"
+    },
+    {
+      "path": "src/compat/v1/index.cjs",
+      "bytes": 9433,
+      "mode": "0644",
+      "sha256": "53526d08b35754e4dd367a1b0513806d340f2330eff9769202f70d8971b3125e"
+    },
+    {
+      "path": "src/compat/v1/LegacyMessageBuilder.cjs",
+      "bytes": 1831,
+      "mode": "0644",
+      "sha256": "37dd90bcc1f1e9b270dcec99e2a4819dca68e1360ea4adac80e440283188df24"
+    },
+    {
+      "path": "src/compat/v1/Logger.cjs",
+      "bytes": 1000,
+      "mode": "0644",
+      "sha256": "a7f06e7dbe3c732f15f679268a615104dff1b57417cb48c112dc9e4533040ef8"
+    },
+    {
+      "path": "src/compat/v1/MetricsCollector.cjs",
+      "bytes": 832,
+      "mode": "0644",
+      "sha256": "34eb07b4a4871c283d0d852447176d13d26dbbfe730dc03cc3b26b24b695ed5e"
+    },
+    {
+      "path": "src/compat/v1/Phone.cjs",
+      "bytes": 6897,
+      "mode": "0644",
+      "sha256": "5567d1bb01b32626982d037f87ac6258ae05582ec3749fe9f7e2725623018f0b"
+    },
+    {
+      "path": "src/compat/v1/providers.cjs",
+      "bytes": 2727,
+      "mode": "0644",
+      "sha256": "4ecd3a41d6e8170b9e4c8815e80a4ee49e9ecdbf8f5031c509461837015299a1"
+    },
+    {
+      "path": "src/compat/v1/RateLimiter.cjs",
+      "bytes": 1220,
+      "mode": "0644",
+      "sha256": "a05ff4efe58bb75bc6c10579157aad9cac984e0a10a68ecd58f72d79ea61e9db"
+    },
+    {
+      "path": "src/console/PhoneDoctorCommand.cjs",
+      "bytes": 319,
+      "mode": "0644",
+      "sha256": "3653cd304e0100eed975eb527a0613563050dfe636dfef42b484f51f09ef7387"
+    },
+    {
+      "path": "src/console/PhoneProvidersCommand.cjs",
+      "bytes": 444,
+      "mode": "0644",
+      "sha256": "6b19f2bf825093c84cf7dc843bffca6269f7729feacd6cf7b62fd850f9b27e2f"
+    },
+    {
+      "path": "src/contracts/index.mjs",
+      "bytes": 939,
+      "mode": "0644",
+      "sha256": "ba5588d68027de3a38ace64f11277e912dd712230caa3d4464f7eaa40f817b56"
+    },
+    {
+      "path": "src/errors/index.cjs",
+      "bytes": 2622,
+      "mode": "0644",
+      "sha256": "bdc6dd1f2700d59a4e28d95caeac3c4187db5016886dfe4858e809fd48e42dd4"
+    },
+    {
+      "path": "src/errors/index.mjs",
+      "bytes": 3781,
+      "mode": "0644",
+      "sha256": "f64b790f15be89d2d098a9be81b8a0716c1f66e93b4abee9bd3668e8ed1ca3a8"
+    },
+    {
+      "path": "src/errors/PhoneError.cjs",
+      "bytes": 792,
+      "mode": "0644",
+      "sha256": "7ea7b01b621fe129f8ed18408907f3c758be826fb7d6612b74c8a9fd1c0852f9"
+    },
+    {
+      "path": "src/esm/compatibility/CompatibilityProfile.mjs",
+      "bytes": 1940,
+      "mode": "0644",
+      "sha256": "0b47e3d5214ee315b6f7478c727cda15502eb97086bfeabd9466cbdf2f1d3bf1"
+    },
+    {
+      "path": "src/esm/config/Configuration.mjs",
+      "bytes": 593,
+      "mode": "0644",
+      "sha256": "2d0557fe881c65b43f4006e4ef9f586f1dbcc93fc4520d12db318b034ceccd7e"
+    },
+    {
+      "path": "src/esm/config/ConfigValidator.mjs",
+      "bytes": 2645,
+      "mode": "0644",
+      "sha256": "d4557d1e1b6a8a89501913eaa11a4406b51da51d15c46125127d3934b0acb06c"
+    },
+    {
+      "path": "src/esm/console/commands.mjs",
+      "bytes": 1747,
+      "mode": "0644",
+      "sha256": "5f4995acd01f253e304ca4a9bbb86aab400115f780af48b0bd07c18393431fc2"
+    },
+    {
+      "path": "src/esm/errors/PhoneError.mjs",
+      "bytes": 5318,
+      "mode": "0644",
+      "sha256": "010ef6ec06ea55b9d61e6441ef6a0d47578c75dae12094ccd16e75afbdc04724"
+    },
+    {
+      "path": "src/esm/events/PhoneEvents.mjs",
+      "bytes": 2181,
+      "mode": "0644",
+      "sha256": "41b4c8485c67324df4ae1dffc3ac0d992020379a38311638bd688875d221ec09"
+    },
+    {
+      "path": "src/esm/inbound/InboundMessage.mjs",
+      "bytes": 1342,
+      "mode": "0644",
+      "sha256": "09263e47622f5c6cb7a94afdc6e9d5f85eb9c35912c8e14006acb8665ed2e720"
+    },
+    {
+      "path": "src/esm/inbound/InboundProcessor.mjs",
+      "bytes": 3972,
+      "mode": "0644",
+      "sha256": "5f717b38c481549ee934f3447ae762e12bb418ca79f8a46fbe242d5bf6f89d56"
+    },
+    {
+      "path": "src/esm/inbound/KeywordRouter.mjs",
+      "bytes": 1989,
+      "mode": "0644",
+      "sha256": "f8efa4ef456d045c381f876fc946a32fb8b706da9f7e547d3ff03a752a3aaed1"
+    },
+    {
+      "path": "src/esm/index.mjs",
+      "bytes": 4326,
+      "mode": "0644",
+      "sha256": "573f2a524639a6c3f5d709d41e67b1ef9786105f9fbe49a6be2060dc607e2808"
+    },
+    {
+      "path": "src/esm/message/EncodingDetector.mjs",
+      "bytes": 758,
+      "mode": "0644",
+      "sha256": "961d59d20af200558c89a8629567d556a54753c4a450e058d7b820796893e883"
+    },
+    {
+      "path": "src/esm/message/MessageBuilder.mjs",
+      "bytes": 2414,
+      "mode": "0644",
+      "sha256": "e713009d0f2468de92168479a11ca3c0de59300bc80cbd3bfb8d887ec6d06823"
+    },
+    {
+      "path": "src/esm/message/MessageNormalizer.mjs",
+      "bytes": 2522,
+      "mode": "0644",
+      "sha256": "856849e90ddabed02359206e473f39b29736b09afd257affcc30f8216f9d8baa"
+    },
+    {
+      "path": "src/esm/message/MessageResult.mjs",
+      "bytes": 2796,
+      "mode": "0644",
+      "sha256": "0aa145c5f478b83ef05eacbd200a5c5cf3f8d5b53663ffc951c2eb7b11c8a2e0"
+    },
+    {
+      "path": "src/esm/message/PhoneAddress.mjs",
+      "bytes": 331,
+      "mode": "0644",
+      "sha256": "a663e0ceb2d2a71f0b5608febf59b6db3f99524ede84be64b315ab7f6d971374"
+    },
+    {
+      "path": "src/esm/message/PhoneMessage.mjs",
+      "bytes": 2712,
+      "mode": "0644",
+      "sha256": "35e50681a839d76af6f0e5304f0502bbf9fb159f6afad1c8c3e51eaf72a8b10f"
+    },
+    {
+      "path": "src/esm/message/SegmentCounter.mjs",
+      "bytes": 516,
+      "mode": "0644",
+      "sha256": "4b73a2731c5d74d4840e4f4e597f61df76296fa912ca507d515edc2b38918eb4"
+    },
+    {
+      "path": "src/esm/observability/PhoneAudit.mjs",
+      "bytes": 751,
+      "mode": "0644",
+      "sha256": "1788e12ba37903154fef798305594ed9b06870d9e6f1469d20bea1487f56e1ef"
+    },
+    {
+      "path": "src/esm/observability/PhoneHealth.mjs",
+      "bytes": 1542,
+      "mode": "0644",
+      "sha256": "bf2531b9f5d170dba887a38fadc1723ce909f603a7eb1f45c08bcad340a4a7f9"
+    },
+    {
+      "path": "src/esm/observability/PhoneLogger.mjs",
+      "bytes": 1843,
+      "mode": "0644",
+      "sha256": "2fce0a5e744fbf0f6b82c3b498a5129a23e2f4914e5463e473978b951b65ce6e"
+    },
+    {
+      "path": "src/esm/observability/PhoneMetrics.mjs",
+      "bytes": 5143,
+      "mode": "0644",
+      "sha256": "935393eb6fa6a5d59a77c890a49d191302f130b8ff28c0ec9d24b7b76ad396c7"
+    },
+    {
+      "path": "src/esm/outbox/PhoneOutbox.mjs",
+      "bytes": 7614,
+      "mode": "0644",
+      "sha256": "05f86aa9e549d53886a49981677438ee0ab70fc55960c3df391c43df849acd4b"
+    },
+    {
+      "path": "src/esm/Phone.mjs",
+      "bytes": 4239,
+      "mode": "0644",
+      "sha256": "928986210ab33c941b1a4b8360a622543f5cf7497d292cd68c9ee63baaa44e1e"
+    },
+    {
+      "path": "src/esm/PhoneFacade.mjs",
+      "bytes": 710,
+      "mode": "0644",
+      "sha256": "aebaac27af29363bd5984ab5d993d4d80f58090e945a5b8b5b8af3a0998b7437"
+    },
+    {
+      "path": "src/esm/PhoneManager.mjs",
+      "bytes": 17061,
+      "mode": "0644",
+      "sha256": "66c7cbbf6474feb6add42b63943e220160212588cd728aeb84ea03d6e56a3887"
+    },
+    {
+      "path": "src/esm/PhoneServiceProvider.mjs",
+      "bytes": 3541,
+      "mode": "0644",
+      "sha256": "cd3f6a0e01e4bb40a5ee1e5dfb7ba9f6abfe5769000690917a76c41d280926be"
+    },
+    {
+      "path": "src/esm/policy/DeliveryPolicy.mjs",
+      "bytes": 8030,
+      "mode": "0644",
+      "sha256": "e789b96fb5d0d5593127143e784355c15d7c8141a478d3afef45ba2f7e70d1ec"
+    },
+    {
+      "path": "src/esm/providers/BaseProvider.mjs",
+      "bytes": 6020,
+      "mode": "0644",
+      "sha256": "2ef6f3d3cd4f21f23feaad90e0d478a6c2a028ebcf1152e488aad3e76c34975d"
+    },
+    {
+      "path": "src/esm/providers/builtin.mjs",
+      "bytes": 17667,
+      "mode": "0644",
+      "sha256": "11ea66a9d24c35a116e3901b79d9b4bc4a5e02d81ba8501bc4666c2649aff289"
+    },
+    {
+      "path": "src/esm/providers/LegacyProviderAdapter.mjs",
+      "bytes": 1929,
+      "mode": "0644",
+      "sha256": "90fcacb34e9535a647b426b6550a41b71125554a7ad24c0ea33e788d4658d6b9"
+    },
+    {
+      "path": "src/esm/providers/ProviderRegistry.mjs",
+      "bytes": 4106,
+      "mode": "0644",
+      "sha256": "fa817edd1a1d482c690bbf06691c447e8fc11597c4e6773f14f9771dca33af53"
+    },
+    {
+      "path": "src/esm/queue/MemoryQueueStore.mjs",
+      "bytes": 5229,
+      "mode": "0644",
+      "sha256": "8f1dd92d2ef965ae157af552395afb752a0b7213cf6d4f98ca5eb54a14c4e680"
+    },
+    {
+      "path": "src/esm/queue/PhoneQueue.mjs",
+      "bytes": 1515,
+      "mode": "0644",
+      "sha256": "3ba1f9db7579770092657f44e8113baeb93d4897b10dc22be5f127d8bc4f1c99"
+    },
+    {
+      "path": "src/esm/queue/PhoneWorker.mjs",
+      "bytes": 2645,
+      "mode": "0644",
+      "sha256": "a7a78326335dc7a533126e04abbb9d4a1237d0ee1a86d037f4249e0909b214bb"
+    },
+    {
+      "path": "src/esm/queue/RawMongoQueueStore.mjs",
+      "bytes": 2793,
+      "mode": "0644",
+      "sha256": "f32cfa968ef771e2e07ebc03876914300dc6671895c7dcb78a4198578f5e9268"
+    },
+    {
+      "path": "src/esm/queue/RedisStreamQueueStore.mjs",
+      "bytes": 17413,
+      "mode": "0644",
+      "sha256": "02cfb87f6ffbe586ce2b728dc29e7d45fde16ed929d9fb641f443c6f9e66ca6f"
+    },
+    {
+      "path": "src/esm/receipts/ReceiptProcessor.mjs",
+      "bytes": 6332,
+      "mode": "0644",
+      "sha256": "eb41a67580b59f18ba4b9ecb631ee21345d9957faadb30f9221425c91d146ab6"
+    },
+    {
+      "path": "src/esm/receipts/ReceiptStateMachine.mjs",
+      "bytes": 1891,
+      "mode": "0644",
+      "sha256": "533b7a3cdc6ed90db6ee3cd48abab50e2908804e114c610e599df518bf90ad14"
+    },
+    {
+      "path": "src/esm/reliability/Bulkhead.mjs",
+      "bytes": 2235,
+      "mode": "0644",
+      "sha256": "629cd63e0f0d56550641258afb77b9b757b728172e353fc0c9eda36c60d7add2"
+    },
+    {
+      "path": "src/esm/reliability/CircuitBreaker.mjs",
+      "bytes": 2690,
+      "mode": "0644",
+      "sha256": "9379a414c57acf39d70ba1dd8bd9eb91c21451f08d64695fa7e81257ae8cfc45"
+    },
+    {
+      "path": "src/esm/reliability/DeliveryPipeline.mjs",
+      "bytes": 5666,
+      "mode": "0644",
+      "sha256": "ead4bc464e23f096f1891c5e516eb8b96f99895e98d4b07f2d6a9f58959e9673"
+    },
+    {
+      "path": "src/esm/reliability/ErrorClassifier.mjs",
+      "bytes": 1024,
+      "mode": "0644",
+      "sha256": "a74f1bf743670994ff8dc60c9cf73c425602c003c000eb6a4e27b7debe548c45"
+    },
+    {
+      "path": "src/esm/reliability/IdempotencyManager.mjs",
+      "bytes": 8651,
+      "mode": "0644",
+      "sha256": "6dd5490e45c501f40e08a2a0495bb7db70163e4788b1d180b7dec3178df1833b"
+    },
+    {
+      "path": "src/esm/reliability/RateLimiter.mjs",
+      "bytes": 9382,
+      "mode": "0644",
+      "sha256": "3b3aab477e9797a247d4a63c89b5f959accef34c8ab1439c6651f80b7580cf4b"
+    },
+    {
+      "path": "src/esm/reliability/RawMongoIdempotencyStore.mjs",
+      "bytes": 4631,
+      "mode": "0644",
+      "sha256": "c36e48be24f963951b5fc644a99976aa73b8c5418b275e4a86047414ddf11ff0"
+    },
+    {
+      "path": "src/esm/reliability/RedisIdempotencyStore.mjs",
+      "bytes": 6864,
+      "mode": "0644",
+      "sha256": "ee8909eee26b15fc756c9cd754f83a45abb4635aadb93c765040c62ec02ae2ff"
+    },
+    {
+      "path": "src/esm/reliability/RetryPolicy.mjs",
+      "bytes": 1968,
+      "mode": "0644",
+      "sha256": "5ecc2d831d31979739125322c8d85c49f94f15b195f4e491f95fde8fa62fde65"
+    },
+    {
+      "path": "src/esm/routing/ProviderRouter.mjs",
+      "bytes": 5726,
+      "mode": "0644",
+      "sha256": "2c5c77631fe56820a226a24c6f1b9bbc4871c622573c2b692b06c59ae206d083"
+    },
+    {
+      "path": "src/esm/security/PhoneNumberValidator.mjs",
+      "bytes": 1744,
+      "mode": "0644",
+      "sha256": "d7b461f98c597e122f51ef96d96f16b6a66b328a4f90185c3c7586f7f4d5bca5"
+    },
+    {
+      "path": "src/esm/security/Redactor.mjs",
+      "bytes": 1704,
+      "mode": "0644",
+      "sha256": "16742879e52bb8a6982cec936f8acd7ef62e3a56c1ad9edb3a560abac31ea34f"
+    },
+    {
+      "path": "src/esm/support/HookRunner.mjs",
+      "bytes": 643,
+      "mode": "0644",
+      "sha256": "9e07091f563259b24247078d27eabc624c465dbd4e2ae47d5d1004c9f8b12986"
+    },
+    {
+      "path": "src/esm/support/utilities.mjs",
+      "bytes": 6365,
+      "mode": "0644",
+      "sha256": "2211ae7201ad6ef0efde6c482133ac9826d84736bee412f219c0e0536740f2c4"
+    },
+    {
+      "path": "src/esm/testing/FakeProvider.mjs",
+      "bytes": 1999,
+      "mode": "0644",
+      "sha256": "3a41b2be61c56ce1341f3c6911dee24b9017696a0865201acf5d0da8097db1ef"
+    },
+    {
+      "path": "src/esm/testing/PhoneFake.mjs",
+      "bytes": 1705,
+      "mode": "0644",
+      "sha256": "c86d1c0d5ac035b4f0ee59bbceeee8b52ede3b298cd0daa31306aa32d199f387"
+    },
+    {
+      "path": "src/esm/transport/HttpTransport.mjs",
+      "bytes": 6624,
+      "mode": "0644",
+      "sha256": "47f66cf3559733f66bcf9a4ed15a55da2f948719c04036af0fb1ae7e4e91d40b"
+    },
+    {
+      "path": "src/esm/verification/VerificationManager.mjs",
+      "bytes": 5254,
+      "mode": "0644",
+      "sha256": "90070f9b2ec8ff38661214ec0248e4d603fd9fc0c870b97210a2d94c59c86d1f"
+    },
+    {
+      "path": "src/esm/webhooks/SignatureVerifier.mjs",
+      "bytes": 5212,
+      "mode": "0644",
+      "sha256": "7303c2817176902075cb78f242af104a15458259149736a1c27f53ecda1e1b97"
+    },
+    {
+      "path": "src/events/index.mjs",
+      "bytes": 1003,
+      "mode": "0644",
+      "sha256": "12ad2c3c7dda550dd1e9d38705beee26c92be9c6eb5797c31f6a9774bea68835"
+    },
+    {
+      "path": "src/events/PhoneEventBus.cjs",
+      "bytes": 1617,
+      "mode": "0644",
+      "sha256": "09c5dbd8a3160b6b997cdb37f0afc09e3ebc58424408a90812391d4356b196ed"
+    },
+    {
+      "path": "src/events/PhoneEventBus.mjs",
+      "bytes": 1702,
+      "mode": "0644",
+      "sha256": "7a0663774895c3271cbb84e9e50b681e738b64518841f2210f2e226350f35bd8"
+    },
+    {
+      "path": "src/inbound/InboundMessage.cjs",
+      "bytes": 1443,
+      "mode": "0644",
+      "sha256": "0e39add2e577d125730b5fa9b8a818cc2cf21208f1d0441b81a3740d4f5b24b7"
+    },
+    {
+      "path": "src/inbound/InboundMessage.mjs",
+      "bytes": 542,
+      "mode": "0644",
+      "sha256": "d036675c7b8e1649b28366f1a8bf93e228d0d209f8e44f861a8476264d4210aa"
+    },
+    {
+      "path": "src/inbound/InboundProcessor.cjs",
+      "bytes": 7341,
+      "mode": "0644",
+      "sha256": "2144d4e9d189bcda3ab498542c629b9874231ddf73c49f9d87ac5e1938d8ef04"
+    },
+    {
+      "path": "src/inbound/InboundProcessor.mjs",
+      "bytes": 1348,
+      "mode": "0644",
+      "sha256": "3ad9c6e15796115263a69e9f9f585af722515d047f138ddedb99ef628dc8057b"
+    },
+    {
+      "path": "src/inbound/index.cjs",
+      "bytes": 306,
+      "mode": "0644",
+      "sha256": "09129c727bf85a2bd3a4f7ca777285359c8f141fdc73f00442aecedf28a05fb9"
+    },
+    {
+      "path": "src/inbound/index.mjs",
+      "bytes": 167,
+      "mode": "0644",
+      "sha256": "70e5b09f36c01933bf312efdb36d5369220c652b51c8b641673ec869a38c34b8"
+    },
+    {
+      "path": "src/inbound/KeywordRouter.cjs",
+      "bytes": 2410,
+      "mode": "0644",
+      "sha256": "0e78fc22dd92139d3435378856564676fb6c42ffed483ed48cb96bf993fdf9e9"
+    },
+    {
+      "path": "src/inbound/KeywordRouter.mjs",
+      "bytes": 500,
+      "mode": "0644",
+      "sha256": "7c8308707c4b7f8939e5885236b56fb6272ab8dbb51545c6fa6522021aac8dca"
+    },
+    {
+      "path": "src/index.cjs",
+      "bytes": 3425,
+      "mode": "0644",
+      "sha256": "4f7026d75d51f81baaf6e3105041d4b136d2e7e035044f85b6df0d474f83d629"
+    },
+    {
+      "path": "src/index.js",
+      "bytes": 57,
+      "mode": "0644",
+      "sha256": "2d8421f965d0544eee46190b8197e255c88b9e80286bdf8738c0f6fc2f690e5e"
+    },
+    {
+      "path": "src/index.mjs",
+      "bytes": 91,
+      "mode": "0644",
+      "sha256": "eab182675d3cb7b5909734cff9dc3583349665dac978d28045a9c67cbdbb15f9"
+    },
+    {
+      "path": "src/message/EncodingDetector.cjs",
+      "bytes": 569,
+      "mode": "0644",
+      "sha256": "e91e148e9ad56d362fd6a4b7e6aa1dc6bff5be93e161c56521278931cd449b08"
+    },
+    {
+      "path": "src/message/EncodingDetector.mjs",
+      "bytes": 657,
+      "mode": "0644",
+      "sha256": "fea91d7d04bc4cfc5fd15f099e0490e532be4ce6232be7d303247475a990bc06"
+    },
+    {
+      "path": "src/message/MediaAttachment.mjs",
+      "bytes": 446,
+      "mode": "0644",
+      "sha256": "dd7a6447e949070ae66cc6bc09b95804bf9d4a4903df5621e4ec036db8f08e0a"
+    },
+    {
+      "path": "src/message/MessageBuilder.cjs",
+      "bytes": 1881,
+      "mode": "0644",
+      "sha256": "bc813426b82c512a35fb47e2ce886fdd48883783d2021821780fa2aa8da3a2b4"
+    },
+    {
+      "path": "src/message/MessageBuilder.mjs",
+      "bytes": 1951,
+      "mode": "0644",
+      "sha256": "533133df7db2e7816e469a266c06e5bfc0b921db31fdbcc934164b0d56b6cc4d"
+    },
+    {
+      "path": "src/message/MessageNormalizer.mjs",
+      "bytes": 3733,
+      "mode": "0644",
+      "sha256": "afdb6f177dd83229f8016584ea5711127faefdd022eb6b18fb7736ed6810c982"
+    },
+    {
+      "path": "src/message/MessageResult.cjs",
+      "bytes": 1165,
+      "mode": "0644",
+      "sha256": "bb6dd808c4e46ed46a8a23de9c96d70187261d0b482bd8c5ead52aba7de867e0"
+    },
+    {
+      "path": "src/message/MessageResult.mjs",
+      "bytes": 1422,
+      "mode": "0644",
+      "sha256": "48d0eefb66cee7e8f2e183e801028065113e4891cfd52d83ee91a86bfdfcce1b"
+    },
+    {
+      "path": "src/message/PhoneAddress.mjs",
+      "bytes": 421,
+      "mode": "0644",
+      "sha256": "28f063401d305d4b25e40e6b0930ff268e8684b72e6ab9b9844ffa062fa650a2"
+    },
+    {
+      "path": "src/message/PhoneMessage.cjs",
+      "bytes": 3742,
+      "mode": "0644",
+      "sha256": "3d4a1361a6ea35578b4f7d253a09f5a058281e445b7afc0a31f0dd1a33fd974f"
+    },
+    {
+      "path": "src/message/PhoneMessage.mjs",
+      "bytes": 1929,
+      "mode": "0644",
+      "sha256": "7ece7a6f2cc10d8df61d60fbf45073b31c7ab5158a6b569e88b0db9422eaf7fc"
+    },
+    {
+      "path": "src/message/SegmentCounter.cjs",
+      "bytes": 306,
+      "mode": "0644",
+      "sha256": "14d8f797ccec368c6b227630d821bbfc65a4aae44e8b2ee2f022008d613aaccf"
+    },
+    {
+      "path": "src/message/SegmentCounter.mjs",
+      "bytes": 712,
+      "mode": "0644",
+      "sha256": "5f46c29e63a9675342a55390c525e1d48af28268ad3a7afa1c64d33e6d86e45d"
+    },
+    {
+      "path": "src/observability/Logger.cjs",
+      "bytes": 2418,
+      "mode": "0644",
+      "sha256": "efbab9175866e60e4693b97d2b376db413034b75fb8920230ba08b57d7c9723e"
+    },
+    {
+      "path": "src/observability/LoggerAdapter.mjs",
+      "bytes": 946,
+      "mode": "0644",
+      "sha256": "9446e9939b07779403a4acf4d0c72bc45e9f205b7545522199e4566a105f1040"
+    },
+    {
+      "path": "src/observability/MetricsCollector.cjs",
+      "bytes": 5877,
+      "mode": "0644",
+      "sha256": "4ec71b78574c91d87b57c433d9e4f8e4f4f8990115d85f2952054c2e8a758774"
+    },
+    {
+      "path": "src/observability/PhoneAudit.mjs",
+      "bytes": 976,
+      "mode": "0644",
+      "sha256": "ab27b6117bab41dc59a29ce942c38d3a000f2b6e40a592b2315fdd586c518765"
+    },
+    {
+      "path": "src/observability/PhoneHealth.cjs",
+      "bytes": 2608,
+      "mode": "0644",
+      "sha256": "5e2cdbb4cb9028361e545671c08f54d1bceefb296a2a43c6c702d12b7c9ee7ea"
+    },
+    {
+      "path": "src/observability/PhoneHealth.mjs",
+      "bytes": 1091,
+      "mode": "0644",
+      "sha256": "60ad6a2aad72c511c640bbc8b93eae5e2d4647810af13a16d4cb88d00c05c21f"
+    },
+    {
+      "path": "src/observability/PhoneMetrics.mjs",
+      "bytes": 4244,
+      "mode": "0644",
+      "sha256": "da6295689076b0b79cb8d07650037a3049152e34ba525ee9fb4da2a9f20926e4"
+    },
+    {
+      "path": "src/observability/PhoneTracer.mjs",
+      "bytes": 425,
+      "mode": "0644",
+      "sha256": "5fcec27964a44fce7f38a431af4edff4f8972597a819987a16f7b6af263fd922"
+    },
+    {
+      "path": "src/observability/Redactor.cjs",
+      "bytes": 1348,
+      "mode": "0644",
+      "sha256": "5a284da0f575feb370f587f5316891a88d24f9f619ef121ed4d07ebd4ba3cef8"
+    },
+    {
+      "path": "src/observability/Redactor.mjs",
+      "bytes": 1213,
+      "mode": "0644",
+      "sha256": "1fc3871c7a91b4feecf1a2f4137260f167020af94c0a44ccff692a3b8ef97446"
+    },
+    {
+      "path": "src/outbox/index.cjs",
+      "bytes": 155,
+      "mode": "0644",
+      "sha256": "301af9179d4519fd0abf7f73195c96c45cd69ba22c732cb603113aef0cd9b702"
+    },
+    {
+      "path": "src/outbox/index.mjs",
+      "bytes": 175,
+      "mode": "0644",
+      "sha256": "62c9ce85182e5280ba856e6e09ad227d54f64af7fa6ce286baad06f78b01c392"
+    },
+    {
+      "path": "src/outbox/MemoryOutboxStore.cjs",
+      "bytes": 3231,
+      "mode": "0644",
+      "sha256": "2b4db693e97857b2f02526aba78c1ed06c74e28df8bbe87dc3764b6b1813d8dc"
+    },
+    {
+      "path": "src/outbox/MemoryOutboxStore.mjs",
+      "bytes": 173,
+      "mode": "0644",
+      "sha256": "20fe5d0dba7c59ee369d9bd7f06111bf3c13275e274327b7b9b4d79921a58fc9"
+    },
+    {
+      "path": "src/outbox/PhoneOutbox.cjs",
+      "bytes": 4150,
+      "mode": "0644",
+      "sha256": "bce7667219ff6706cfcebb7fb5b02f123f8762c365c0f6b33eb73f277c7e71fb"
+    },
+    {
+      "path": "src/outbox/PhoneOutbox.mjs",
+      "bytes": 1083,
+      "mode": "0644",
+      "sha256": "e3b3f9e754c43020125f5634c7464b79e0b278335c35e47e9e2a1212eb1a7c55"
+    },
+    {
+      "path": "src/outbox/RawMongoOutboxStore.cjs",
+      "bytes": 2841,
+      "mode": "0644",
+      "sha256": "6840f5025fdc05e19c0edd0562ff1b6d965511bc054fc1facfaa5efd80065f74"
+    },
+    {
+      "path": "src/outbox/RawMongoOutboxStore.mjs",
+      "bytes": 183,
+      "mode": "0644",
+      "sha256": "61024460e81072cfff3e6f7269267452eb53a953927923fd30c48fb49534ba6e"
+    },
+    {
+      "path": "src/Phone.cjs",
+      "bytes": 4560,
+      "mode": "0644",
+      "sha256": "8adf1b0bffcc4ea203f6928eb81b6c08ce7dad1c9e711b4604181577a976db15"
+    },
+    {
+      "path": "src/Phone.mjs",
+      "bytes": 2903,
+      "mode": "0644",
+      "sha256": "42f893092b074f04a28a6d9f0d39d7f7ae0d51f6cbf67e2bb0a245c2da4d7f4f"
+    },
+    {
+      "path": "src/PhoneFacade.cjs",
+      "bytes": 811,
+      "mode": "0644",
+      "sha256": "bd752861a3f65cc47b4b0a0ca6e07768e09b929f1731d9b8c8fba01fd4cb6ec0"
+    },
+    {
+      "path": "src/PhoneManager.cjs",
+      "bytes": 13208,
+      "mode": "0644",
+      "sha256": "5144b309df50eebb95cdf470e3183737dd1142e4b774fe2c0f0cda798348ed2b"
+    },
+    {
+      "path": "src/PhoneManager.mjs",
+      "bytes": 15810,
+      "mode": "0644",
+      "sha256": "09fc973e0c4c3d96391238179e20a216cf3f19b15d18a32eded28b0d8898014c"
+    },
+    {
+      "path": "src/PhoneServiceProvider.cjs",
+      "bytes": 4058,
+      "mode": "0644",
+      "sha256": "132202fd49429970fb047bc607add19e4594987512a8dd1a011c75221ca6254a"
+    },
+    {
+      "path": "src/policy/ConsentPolicy.mjs",
+      "bytes": 645,
+      "mode": "0644",
+      "sha256": "7759c0d76f7cc2f6ad581d582982acf64691f269d789e393b99d1e54223f8613"
+    },
+    {
+      "path": "src/policy/DeliveryPolicy.mjs",
+      "bytes": 511,
+      "mode": "0644",
+      "sha256": "d5f555e3a76863ec11a9ad27df3b04ae201f234360d4fba16d7ecd78db475acb"
+    },
+    {
+      "path": "src/policy/DestinationPolicy.mjs",
+      "bytes": 1143,
+      "mode": "0644",
+      "sha256": "3e2d85a048b024da3efe86fb4c319385748743edb4af0b75aa0eca68c1ed61a2"
+    },
+    {
+      "path": "src/policy/index.mjs",
+      "bytes": 376,
+      "mode": "0644",
+      "sha256": "373e876b806d192469ce839b6abd699b28a56511afa1415a10f43560eecdd43a"
+    },
+    {
+      "path": "src/policy/QuietHoursPolicy.cjs",
+      "bytes": 1126,
+      "mode": "0644",
+      "sha256": "fd239e40d9e9b0105809abb745b8b78295a69a749f4419368140077049523a82"
+    },
+    {
+      "path": "src/policy/QuietHoursPolicy.mjs",
+      "bytes": 1280,
+      "mode": "0644",
+      "sha256": "59d79bb0546c9b88bdfd738bd03bcf063ae128b8875944ec8a345c9c004e7318"
+    },
+    {
+      "path": "src/policy/SuppressionManager.cjs",
+      "bytes": 1808,
+      "mode": "0644",
+      "sha256": "5615ba9b9b1027ce082208e1e82a7b7de580b9c7ac84972ffd5c1ab7b19e01f1"
+    },
+    {
+      "path": "src/policy/SuppressionManager.mjs",
+      "bytes": 1529,
+      "mode": "0644",
+      "sha256": "d3e9fa17672b2d1fb0e7af3aa7f3310f52e11984921f9adee0bdda6c4f89a322"
+    },
+    {
+      "path": "src/policy/TenantQuotaPolicy.mjs",
+      "bytes": 892,
+      "mode": "0644",
+      "sha256": "efbe642008cd5d8aefcea9571609f914fb213802d86cc550571b180139f7c57f"
+    },
+    {
+      "path": "src/providers/bandwidth/BandwidthProvider.mjs",
+      "bytes": 1811,
+      "mode": "0644",
+      "sha256": "2581f92b2bd550c092a78bb5fb18c53e56dcf402a4d2a8dc64baca662101b46b"
+    },
+    {
+      "path": "src/providers/BandwidthProvider.cjs",
+      "bytes": 2412,
+      "mode": "0644",
+      "sha256": "6d51ef8b576e0b6bd58c9075e0160fac549f7456cf0c997b9fe7b568fa570ac4"
+    },
+    {
+      "path": "src/providers/BaseProvider.cjs",
+      "bytes": 2670,
+      "mode": "0644",
+      "sha256": "45abc03033bd21b32f8338f98f8515694c7238c361c121fee61f6af68a3340ec"
+    },
+    {
+      "path": "src/providers/BaseProvider.mjs",
+      "bytes": 3618,
+      "mode": "0644",
+      "sha256": "62eca0dba200895534243199cd5ce227beee2e38617fe6af954a3eb300bcf43b"
+    },
+    {
+      "path": "src/providers/capabilities.mjs",
+      "bytes": 600,
+      "mode": "0644",
+      "sha256": "58b3378c1ef60b43d85013c2fd0ef7c2801576276d1f8ea72ff2b070155b21f2"
+    },
+    {
+      "path": "src/providers/index.cjs",
+      "bytes": 1043,
+      "mode": "0644",
+      "sha256": "d27eabdeeb94af4fe3bf60b2d5bf0f12eb6f9a4f28a0b1ba1b8c37f85cf33aa7"
+    },
+    {
+      "path": "src/providers/index.mjs",
+      "bytes": 920,
+      "mode": "0644",
+      "sha256": "467288afa8751faf7fe4ab0fee25fac04acb4f4aaa904581b0915e1b0d669887"
+    },
+    {
+      "path": "src/providers/infobip/InfobipProvider.mjs",
+      "bytes": 1897,
+      "mode": "0644",
+      "sha256": "21cd73c2c5ab392a4bf4a505c677d067058fab6709707611e939e69287f086f8"
+    },
+    {
+      "path": "src/providers/InfobipProvider.cjs",
+      "bytes": 2656,
+      "mode": "0644",
+      "sha256": "bac6d7f38eb9886ef472caa464299fd19453e3fc82720ae9e19ee51789b2868e"
+    },
+    {
+      "path": "src/providers/LegacyProviderAdapter.cjs",
+      "bytes": 1808,
+      "mode": "0644",
+      "sha256": "ac487500c6562751a7f029444232ee1f5fd98d482d1f3feaf385d7c3ef952c8f"
+    },
+    {
+      "path": "src/providers/LegacyProviderAdapter.mjs",
+      "bytes": 2168,
+      "mode": "0644",
+      "sha256": "7f8bec64567780608ef2466da95277243590d15f53ab4dfb997caf996f42aa5d"
+    },
+    {
+      "path": "src/providers/log/LogProvider.mjs",
+      "bytes": 862,
+      "mode": "0644",
+      "sha256": "eafc4470fea14808888d750bac61c27f4b67811893894a466de669cdb37f4821"
+    },
+    {
+      "path": "src/providers/LogProvider.cjs",
+      "bytes": 906,
+      "mode": "0644",
+      "sha256": "af4bf8e427766078b11fdd1646925f42262c7e450f29ff814cf7979ef4f86d7c"
+    },
+    {
+      "path": "src/providers/message-bird/MessageBirdProvider.mjs",
+      "bytes": 1683,
+      "mode": "0644",
+      "sha256": "cde127b35d548b94085b5123efcecdf27e0a3d4214ead421c8d8093a29289002"
+    },
+    {
+      "path": "src/providers/MessageBirdProvider.cjs",
+      "bytes": 2166,
+      "mode": "0644",
+      "sha256": "3e8946c5491501702445d985afd1c540954fa8777df1f5c7df7de856771648be"
+    },
+    {
+      "path": "src/providers/null/NullProvider.mjs",
+      "bytes": 458,
+      "mode": "0644",
+      "sha256": "2fc7baf3bbd413c50d16411f25f6aebbd5cabb9eb270b277bb240bf119ec3f2b"
+    },
+    {
+      "path": "src/providers/NullProvider.cjs",
+      "bytes": 552,
+      "mode": "0644",
+      "sha256": "e67801b234cdc750a22c26db5dc949b9955c372febeed6eed50585b92bec9093"
+    },
+    {
+      "path": "src/providers/plivo/PlivoProvider.mjs",
+      "bytes": 1760,
+      "mode": "0644",
+      "sha256": "8898904a4fd8c723632a821317fafc1f77fc49340e05e800412c1f40a0c75913"
+    },
+    {
+      "path": "src/providers/PlivoProvider.cjs",
+      "bytes": 2157,
+      "mode": "0644",
+      "sha256": "dfd6e3841687f8bc0401dec0c73d85016ed6519a0a3e0e2fe65422da57da0f4f"
+    },
+    {
+      "path": "src/providers/ProviderRegistry.cjs",
+      "bytes": 3778,
+      "mode": "0644",
+      "sha256": "2780590561f2843f80f16f67a5bd67941c7d0a1cf9e88fbf5d1d02665a69b3bb"
+    },
+    {
+      "path": "src/providers/ProviderRegistry.mjs",
+      "bytes": 5331,
+      "mode": "0644",
+      "sha256": "a4cef681a1472bbe043475844d8eace9d12825f5d9d521341719668fb0115e16"
+    },
+    {
+      "path": "src/providers/telnyx/TelnyxProvider.mjs",
+      "bytes": 2596,
+      "mode": "0644",
+      "sha256": "9c51ded84a000b2ae477549d404ba3c2bbefcdb47563cbdcb8378a46b06bde06"
+    },
+    {
+      "path": "src/providers/TelnyxProvider.cjs",
+      "bytes": 2403,
+      "mode": "0644",
+      "sha256": "800fed5a35e5490c9dc417232c71acc38f0e38475ce6067a1a39de993484881c"
+    },
+    {
+      "path": "src/providers/twilio/TwilioProvider.mjs",
+      "bytes": 2985,
+      "mode": "0644",
+      "sha256": "9727b992da1c91694b000e9618e6f49f8bbc1d135fe3f22b660640e2d0dcd812"
+    },
+    {
+      "path": "src/providers/TwilioProvider.cjs",
+      "bytes": 2648,
+      "mode": "0644",
+      "sha256": "0ec1117f391143025809034e0ba5e91b11ced3d5a5abaf7cae58d62edbe7314f"
+    },
+    {
+      "path": "src/providers/vonage/VonageProvider.mjs",
+      "bytes": 2224,
+      "mode": "0644",
+      "sha256": "ca77003e42ee01da4b4245bb50d56cae9ea74f69cd4149fc99ea7ff0ce46ad69"
+    },
+    {
+      "path": "src/providers/VonageProvider.cjs",
+      "bytes": 2633,
+      "mode": "0644",
+      "sha256": "e935226d5cb89574da69b179edb1bb6b9e7d1debc2f013efb0d4a7c1a2ee2c6d"
+    },
+    {
+      "path": "src/queue/DeadLetterQueue.mjs",
+      "bytes": 244,
+      "mode": "0644",
+      "sha256": "0484f15e739207ed1fa334a9e6a970917ba5892f46f427aec9dd9ab0157f3646"
+    },
+    {
+      "path": "src/queue/index.cjs",
+      "bytes": 232,
+      "mode": "0644",
+      "sha256": "280fc13daf015393534c2911f9398bb17f9a6065d423140de8e18881dfde344f"
+    },
+    {
+      "path": "src/queue/index.mjs",
+      "bytes": 387,
+      "mode": "0644",
+      "sha256": "1ccbc7d7e66bbbfeb89269f7facaa7568d43b6cf758efa21f30e9f0f72f6c443"
+    },
+    {
+      "path": "src/queue/MemoryQueueStore.cjs",
+      "bytes": 4474,
+      "mode": "0644",
+      "sha256": "910cde7b8c39f127b96989af72f0e0645f46010a47893c427ebabb45dc8c690c"
+    },
+    {
+      "path": "src/queue/MemoryQueueStore.mjs",
+      "bytes": 4036,
+      "mode": "0644",
+      "sha256": "f99223f53465bc524b972c435a99e1f1991c1f16fbce11c8b6ac5336ed8e1744"
+    },
+    {
+      "path": "src/queue/PhoneJob.mjs",
+      "bytes": 1332,
+      "mode": "0644",
+      "sha256": "47461602cce3b9464fb75ac8beab35d8760aa8deb74df806b44f55cce8137627"
+    },
+    {
+      "path": "src/queue/PhoneQueue.cjs",
+      "bytes": 1504,
+      "mode": "0644",
+      "sha256": "fb52407e45be8e5749a0dfd8b75821762db266279dcbe48beb31b745ec7c6da3"
+    },
+    {
+      "path": "src/queue/PhoneQueue.mjs",
+      "bytes": 1582,
+      "mode": "0644",
+      "sha256": "704e7fc04a9bec644336af20e95baccdb3b9f76179e6f570bb754d2c56b61bf1"
+    },
+    {
+      "path": "src/queue/PhoneWorker.cjs",
+      "bytes": 2027,
+      "mode": "0644",
+      "sha256": "3e7884bb33b489992f936f1ee24b4e4312916b956d9626a7f1d257af799faf6a"
+    },
+    {
+      "path": "src/queue/PhoneWorker.mjs",
+      "bytes": 2215,
+      "mode": "0644",
+      "sha256": "512106fa7119e65557b1636da333b2d230bae9097eb7dc5a529f182eaf978930"
+    },
+    {
+      "path": "src/queue/RawMongoQueueStore.cjs",
+      "bytes": 3324,
+      "mode": "0644",
+      "sha256": "294a446d61ae991cb1b239834a91adae8a5041e5341c56524c1bec8aff0be6f1"
+    },
+    {
+      "path": "src/queue/RawMongoQueueStore.mjs",
+      "bytes": 3399,
+      "mode": "0644",
+      "sha256": "e3b804e3a06be30be5edbba7f35c3ac7adfd405b6eb637ed86c5f95f97c0e08a"
+    },
+    {
+      "path": "src/queue/RedisStreamQueueStore.cjs",
+      "bytes": 18557,
+      "mode": "0644",
+      "sha256": "44c0a1815cf49429520bcbf9390dec215a6472a1a008ced3df1bb27bb010b29a"
+    },
+    {
+      "path": "src/queue/RedisStreamQueueStore.mjs",
+      "bytes": 128,
+      "mode": "0644",
+      "sha256": "0224bf05f8cd9818970fb38677f5e21e9aa7b1a5b714760e8cf16db9837f9a0e"
+    },
+    {
+      "path": "src/receipts/DeliveryStatus.cjs",
+      "bytes": 648,
+      "mode": "0644",
+      "sha256": "b486a7dcb8cc6bfdf60a5a54904a847562d7d7aa84abeb7a7fa96a5ebada4d23"
+    },
+    {
+      "path": "src/receipts/DeliveryStatus.mjs",
+      "bytes": 1181,
+      "mode": "0644",
+      "sha256": "2c0694ea8f43b0a818ff589a095c0d0e0840baea5b49e7cf90327c9f30725a62"
+    },
+    {
+      "path": "src/receipts/index.cjs",
+      "bytes": 199,
+      "mode": "0644",
+      "sha256": "04f5138a5d76ef605c0e3ecd69cb61c7e32fd991754cad2588c858942700e615"
+    },
+    {
+      "path": "src/receipts/index.mjs",
+      "bytes": 363,
+      "mode": "0644",
+      "sha256": "b7899adb672553ffb2a4eab01913f3084a697d261f53f77d7e62a8e9f634bd7f"
+    },
+    {
+      "path": "src/receipts/MemoryReceiptStore.cjs",
+      "bytes": 1161,
+      "mode": "0644",
+      "sha256": "1e463965e44ef65223f869e1bd1dcce5ec65862cf8a71a3401861ecd59a3ab63"
+    },
+    {
+      "path": "src/receipts/MemoryReceiptStore.mjs",
+      "bytes": 1013,
+      "mode": "0644",
+      "sha256": "92bed1dc74ebcbbe2d80dee2d802add55b27d38fc169b2991ae475262ab931f6"
+    },
+    {
+      "path": "src/receipts/ReceiptDeduplicator.mjs",
+      "bytes": 940,
+      "mode": "0644",
+      "sha256": "6384369b75ee20b45e2431d29c7e271d3226aae2c4b805fd72c54b1c805683a4"
+    },
+    {
+      "path": "src/receipts/ReceiptProcessor.cjs",
+      "bytes": 3025,
+      "mode": "0644",
+      "sha256": "1ee69688771d82ca48bbedb3b6feab4ce70d56c3a20ecc329699d5b071773694"
+    },
+    {
+      "path": "src/receipts/ReceiptProcessor.mjs",
+      "bytes": 3293,
+      "mode": "0644",
+      "sha256": "8792601506a8c82fd88fcbe81f4481b63268bbc3c1aec49c5f43f005bd9e7c41"
+    },
+    {
+      "path": "src/receipts/ReceiptStateMachine.cjs",
+      "bytes": 700,
+      "mode": "0644",
+      "sha256": "ec7ffa04cd29b3e4ad6c24ec6d5ce42a74f765ad4a3e8ca2a15ec2eb76930a53"
+    },
+    {
+      "path": "src/receipts/ReceiptStateMachine.mjs",
+      "bytes": 696,
+      "mode": "0644",
+      "sha256": "f0c8640d1c4a1026ac6ea7035ae5118595e85bddc3d56164caa596c4743c20a1"
+    },
+    {
+      "path": "src/reliability/AmbiguousDeliveryResolver.mjs",
+      "bytes": 669,
+      "mode": "0644",
+      "sha256": "54827ed51debc486f0a5bacea647d9ced63a78356b310957ad1c1dd7c530c337"
+    },
+    {
+      "path": "src/reliability/Bulkhead.cjs",
+      "bytes": 2622,
+      "mode": "0644",
+      "sha256": "da77446f4881bef45cedde47466780a8ba56735b2c53cbfde92c6e15a85651aa"
+    },
+    {
+      "path": "src/reliability/Bulkhead.mjs",
+      "bytes": 2055,
+      "mode": "0644",
+      "sha256": "dd873b49f9902b3c9747a6a01e34e48539686e7adf71373f02f0b5a3b9fda83a"
+    },
+    {
+      "path": "src/reliability/CircuitBreaker.cjs",
+      "bytes": 1838,
+      "mode": "0644",
+      "sha256": "ed3e4d531e37f5a23cc34f6700a8223c01a8a95f87b3bb50cf38515df7280f5c"
+    },
+    {
+      "path": "src/reliability/CircuitBreaker.mjs",
+      "bytes": 1921,
+      "mode": "0644",
+      "sha256": "40fbacd74e3f940895fcc64030a6c783590de12c6a6e8838965012921af7efc3"
+    },
+    {
+      "path": "src/reliability/DeliveryDeadline.mjs",
+      "bytes": 658,
+      "mode": "0644",
+      "sha256": "2ba4cfb9a1b9298703b7db19430ccfaf8d5beba2ad5a1a25a7b391b2ddc17183"
+    },
+    {
+      "path": "src/reliability/DeliveryPipeline.cjs",
+      "bytes": 11776,
+      "mode": "0644",
+      "sha256": "3f5d1e4774b782cb197bf40fb59d5aacb8bfcb942b5d5bc00d7666b7e0d0d936"
+    },
+    {
+      "path": "src/reliability/DeliveryPipeline.mjs",
+      "bytes": 7930,
+      "mode": "0644",
+      "sha256": "37ed381f81d76dda6a0039974edf84b59a6d8d03aa62c58a0fcd1e288a7d3d08"
+    },
+    {
+      "path": "src/reliability/ErrorClassifier.cjs",
+      "bytes": 1979,
+      "mode": "0644",
+      "sha256": "f39498e6e893781dba32c7f20c3de9eb779fc4ebe9f2c038b9db6662b8c78d33"
+    },
+    {
+      "path": "src/reliability/ErrorClassifier.mjs",
+      "bytes": 2289,
+      "mode": "0644",
+      "sha256": "77ac8d025c25ed6238d36eab8869d726ce63c2451cc14324547c018bd9937706"
+    },
+    {
+      "path": "src/reliability/IdempotencyManager.cjs",
+      "bytes": 9008,
+      "mode": "0644",
+      "sha256": "790e1b96f24c32c92b861a409f11a5bccca239d08582e906a033e0379b02c64a"
+    },
+    {
+      "path": "src/reliability/IdempotencyManager.mjs",
+      "bytes": 1924,
+      "mode": "0644",
+      "sha256": "3d7aa3aaede96c6e37d281db21379d0a5e3de9a312cadda4e47124aacd6dc07a"
+    },
+    {
+      "path": "src/reliability/index.mjs",
+      "bytes": 608,
+      "mode": "0644",
+      "sha256": "54c31d10c4185efd7c442f5aec845190aa68d6e00564e24196c885f347164fd7"
+    },
+    {
+      "path": "src/reliability/MemoryRateLimitStore.mjs",
+      "bytes": 1232,
+      "mode": "0644",
+      "sha256": "612f184881e328a2c991665e43f79ae38a39464d2379393209aa69671b81d7bd"
+    },
+    {
+      "path": "src/reliability/RateLimiter.cjs",
+      "bytes": 9749,
+      "mode": "0644",
+      "sha256": "23ca163f767f4364e2850218a658a22440a27ba2f947de15bbbb1d6e953226a1"
+    },
+    {
+      "path": "src/reliability/RateLimiter.mjs",
+      "bytes": 2114,
+      "mode": "0644",
+      "sha256": "06035dc0e24b73ca02c739f1e4b3c7e2a19b893f932a4cfc0674f68b3d05db7c"
+    },
+    {
+      "path": "src/reliability/RawMongoIdempotencyStore.cjs",
+      "bytes": 4935,
+      "mode": "0644",
+      "sha256": "c6ad6dfd232327b90ab4cd23d95ff639c09add694dddce32b64accd53aa96a87"
+    },
+    {
+      "path": "src/reliability/RedisIdempotencyStore.cjs",
+      "bytes": 6535,
+      "mode": "0644",
+      "sha256": "3b08f364fa9322bd9964fee631f85a3ddf140ba63aa3375da973f2a9971c4638"
+    },
+    {
+      "path": "src/reliability/RedisRateLimitStore.mjs",
+      "bytes": 2277,
+      "mode": "0644",
+      "sha256": "f574bc05c9d41193294d3bafcbcfca3cb94055ab03a70e6f5d56e9e3d7bd1f93"
+    },
+    {
+      "path": "src/reliability/RetryPolicy.cjs",
+      "bytes": 2673,
+      "mode": "0644",
+      "sha256": "75d8e9cd4735faf0c1876f52a19dfd7d3054672dcaeac3c9002e54444520a3d0"
+    },
+    {
+      "path": "src/reliability/RetryPolicy.mjs",
+      "bytes": 2896,
+      "mode": "0644",
+      "sha256": "aca061302d9e2a5c36887e4841a401ed4642783d3783ed6c50925eb23d747a43"
+    },
+    {
+      "path": "src/routing/CostAwareStrategy.mjs",
+      "bytes": 484,
+      "mode": "0644",
+      "sha256": "7c47a9162abd50383ea9b3992bdc2777ac8a92ad46a41983f3c317e8eca8ca1c"
+    },
+    {
+      "path": "src/routing/GeoStrategy.mjs",
+      "bytes": 682,
+      "mode": "0644",
+      "sha256": "98fcbd910c993c345a35147b0d6d017125caf71f8c8669764d12f50644bd3cb6"
+    },
+    {
+      "path": "src/routing/index.mjs",
+      "bytes": 411,
+      "mode": "0644",
+      "sha256": "a22f69b54d8b5d7ec11636c5ddaf51cd997425eb419fcbde0aaf428337f07df2"
+    },
+    {
+      "path": "src/routing/LeastLatencyStrategy.mjs",
+      "bytes": 329,
+      "mode": "0644",
+      "sha256": "f05c4f0a333482a50bdc2e70440d477d8da5f58e2c8206701429c7adc8dccbaf"
+    },
+    {
+      "path": "src/routing/OrderedStrategy.mjs",
+      "bytes": 125,
+      "mode": "0644",
+      "sha256": "370feb0b6eb9ccd19efdd8dc9f6ce55270981447fde1a3841f871473fe7aaaad"
+    },
+    {
+      "path": "src/routing/ProviderRouter.cjs",
+      "bytes": 2014,
+      "mode": "0644",
+      "sha256": "37a8a85120ec8dd708dd9efb74ea4d99976eb3cf1586dd16c71dcae5acd461f8"
+    },
+    {
+      "path": "src/routing/ProviderRouter.mjs",
+      "bytes": 3571,
+      "mode": "0644",
+      "sha256": "692734dfd958ab45e37a78661eb20d8520534ca40714d73df92a556ce31c1707"
+    },
+    {
+      "path": "src/routing/StickyRoutingStore.mjs",
+      "bytes": 885,
+      "mode": "0644",
+      "sha256": "ee70c27d24e2eae772e9f9b212b0ac5676ad5193348bf140d828ef9f64dbb17e"
+    },
+    {
+      "path": "src/routing/WeightedStrategy.mjs",
+      "bytes": 731,
+      "mode": "0644",
+      "sha256": "725b3372d52debd6472d114d6fa254bc95d301299b2a66ba2124be8235ca7fbb"
+    },
+    {
+      "path": "src/security/MediaUrlPolicy.cjs",
+      "bytes": 1385,
+      "mode": "0644",
+      "sha256": "931feaec8361f9b8991cae3ce5328f4bf23cb0799be1a6a33bc6f69862a248d5"
+    },
+    {
+      "path": "src/security/MediaUrlPolicy.mjs",
+      "bytes": 2250,
+      "mode": "0644",
+      "sha256": "0e6244ae99ef39a6e7f8f530ac3784b4a1c4f81bee5870d8ac33fa95ee43fcc8"
+    },
+    {
+      "path": "src/security/PayloadLimits.mjs",
+      "bytes": 1334,
+      "mode": "0644",
+      "sha256": "2af3f83f2ac6a4a3086ca9d48ef7b4d0d39892045ab624287a78efe40977f9fa"
+    },
+    {
+      "path": "src/security/PhoneNumberValidator.mjs",
+      "bytes": 1704,
+      "mode": "0644",
+      "sha256": "b32606bebe2b6711c71a13a9d1e6e275fa25480ec8d200377167210d6bc39581"
+    },
+    {
+      "path": "src/security/SecretResolver.mjs",
+      "bytes": 948,
+      "mode": "0644",
+      "sha256": "5edbc5442df39ef33862f0a868b9abae8e9078253ff994ec25b219371a173d3a"
+    },
+    {
+      "path": "src/security/SensitiveValue.mjs",
+      "bytes": 304,
+      "mode": "0644",
+      "sha256": "6e0a48db30ba57d929e89bcf20fb5958aff9ba0b3cf6d82de55a91a3c524ebd4"
+    },
+    {
+      "path": "src/submodules/app/index.js",
+      "bytes": 51,
+      "mode": "0644",
+      "sha256": "a65f615c4bb92cb9a5bc68392341bd273fa27b8ae63750fa17a76dfe29fe1fef"
+    },
+    {
+      "path": "src/submodules/config/index.js",
+      "bytes": 79,
+      "mode": "0644",
+      "sha256": "a3e4c1e82a44a8fbde5bcea9275e2b112e8adb76bd0fa42796018b1c46ee20ba"
+    },
+    {
+      "path": "src/submodules/logger/index.js",
+      "bytes": 877,
+      "mode": "0644",
+      "sha256": "2096ee994e7531abb7389019b591bf68b061278c66c5a67febd84f753279dc09"
+    },
+    {
+      "path": "src/submodules/metrics/index.js",
+      "bytes": 949,
+      "mode": "0644",
+      "sha256": "b71bc092449efee8182717332a8d8b370465b9a735c1131ccb5a7c298aa8a704"
+    },
+    {
+      "path": "src/submodules/middleware/RateLimiter.js",
+      "bytes": 1428,
+      "mode": "0644",
+      "sha256": "2f60a3b29c93dc0362a2958a8ba2f6487b839df8bfb0c90e1f5dde519b257bf9"
+    },
+    {
+      "path": "src/submodules/providers/bandwidth/index.js",
+      "bytes": 321,
+      "mode": "0644",
+      "sha256": "0dc38646beed1b9fc35b99d9de014f6007004b9397f869b30c4beadb2a3bbadf"
+    },
+    {
+      "path": "src/submodules/providers/index.js",
+      "bytes": 62,
+      "mode": "0644",
+      "sha256": "51ba62ba12893e64bd3a996a9a4b9bf5b97312bc53b1666b9e3965913d430882"
+    },
+    {
+      "path": "src/submodules/providers/infobip/index.js",
+      "bytes": 299,
+      "mode": "0644",
+      "sha256": "0c71ab9e0d9fb7d95b3c351c9c0ab73fed6217e54949736f0b774b923a605dc5"
+    },
+    {
+      "path": "src/submodules/providers/Infobip/index.js",
+      "bytes": 299,
+      "mode": "0644",
+      "sha256": "0c71ab9e0d9fb7d95b3c351c9c0ab73fed6217e54949736f0b774b923a605dc5"
+    },
+    {
+      "path": "src/submodules/providers/message-bird/index.js",
+      "bytes": 309,
+      "mode": "0644",
+      "sha256": "daad4c48cb701282a47fee0462efb57e5876cd320ed502da7603e88e41b0de5e"
+    },
+    {
+      "path": "src/submodules/providers/plivo/index.js",
+      "bytes": 293,
+      "mode": "0644",
+      "sha256": "9d36aa112de6f1346e7aa015d2a85fef3fe200460869fa28b94e731bd100a6d1"
+    },
+    {
+      "path": "src/submodules/providers/telnyx/index.js",
+      "bytes": 284,
+      "mode": "0644",
+      "sha256": "9c310a0b165ca2331de1528298d0c124d2225ce67454c818aa004ae6da238d73"
+    },
+    {
+      "path": "src/submodules/providers/twilio/index.js",
+      "bytes": 301,
+      "mode": "0644",
+      "sha256": "4b9b2ec60281b9b3e6edcf2b1e64c14502ba5c9b4ada50408a284370b69f76db"
+    },
+    {
+      "path": "src/submodules/providers/vonage/index.js",
+      "bytes": 297,
+      "mode": "0644",
+      "sha256": "c3d83246c5351785a80ecdcaab563ecb17a3bf98f7db15361f6b3a56792c5d43"
+    },
+    {
+      "path": "src/support/CompatibilityProfile.cjs",
+      "bytes": 1010,
+      "mode": "0644",
+      "sha256": "4a833ab3d4bc0f432ca95a21cdc466b623b9619dda32c2eb7459cb898b5e21ed"
+    },
+    {
+      "path": "src/support/CompatibilityProfile.mjs",
+      "bytes": 1674,
+      "mode": "0644",
+      "sha256": "318415cec7bc4f7f96065b01fd1df3c8b42ce8d657f5983d33c9bf432812fe67"
+    },
+    {
+      "path": "src/support/Configuration.cjs",
+      "bytes": 3592,
+      "mode": "0644",
+      "sha256": "7ad03fa20bb059e21a43830d752a195e270c2463f2f0fdd5274200d12d1a95ac"
+    },
+    {
+      "path": "src/support/Configuration.mjs",
+      "bytes": 5496,
+      "mode": "0644",
+      "sha256": "a4eb4f3701d5ecc7f5f17c73bf88af2f0dd079a7a0d57ca8c04fb0479a641b51"
+    },
+    {
+      "path": "src/support/utilities.cjs",
+      "bytes": 3541,
+      "mode": "0644",
+      "sha256": "3288c686f22a9da454d46541e3ddd0dc50d948a95da03425c969315f22fc7b91"
+    },
+    {
+      "path": "src/support/utilities.mjs",
+      "bytes": 4619,
+      "mode": "0644",
+      "sha256": "ca2b6bf4fa47d24ca3ecacee695987d625bbe4749e006dca579be95c59a697f6"
+    },
+    {
+      "path": "src/testing/FakeProvider.cjs",
+      "bytes": 2382,
+      "mode": "0644",
+      "sha256": "0ad0112b46c607d6d4e53bb04faf3b42123a2cb730f2c1b30490113537b3fe1c"
+    },
+    {
+      "path": "src/testing/index.cjs",
+      "bytes": 257,
+      "mode": "0644",
+      "sha256": "fb20123685e3ea7c7fcda886df7f23cd272d748340df1ffde6d3ab7d87a4a862"
+    },
+    {
+      "path": "src/testing/index.mjs",
+      "bytes": 137,
+      "mode": "0644",
+      "sha256": "47c85c0611751f456c3f77d8ed830c4f27fbac5bc3799f196dee5164522a8513"
+    },
+    {
+      "path": "src/testing/PhoneFake.cjs",
+      "bytes": 1511,
+      "mode": "0644",
+      "sha256": "cd5455f9a4a2e66b2ec581c28f56b421f93a80d2a1cb78cf195c5c9df0330e3a"
+    },
+    {
+      "path": "src/transport/AgentPool.mjs",
+      "bytes": 911,
+      "mode": "0644",
+      "sha256": "c5f3b85a3d4b27e92dd0d999ad7912a7ed97ba40ae067cefa347af34d93d0dda"
+    },
+    {
+      "path": "src/transport/HttpResponse.mjs",
+      "bytes": 608,
+      "mode": "0644",
+      "sha256": "26400c6317626762d2956c6f9d9f038fd7d67d63e9bdf0af228b46225e25ca3f"
+    },
+    {
+      "path": "src/transport/HttpTransport.cjs",
+      "bytes": 6855,
+      "mode": "0644",
+      "sha256": "6d9f7b75bc5dfbab3601d0baf79bbe87136a4088fee4c38e03e9574694eb9aaa"
+    },
+    {
+      "path": "src/transport/HttpTransport.mjs",
+      "bytes": 6854,
+      "mode": "0644",
+      "sha256": "93f816eee32a45f0ee52fa994fa64c9435a6100fab0df127d9814309749a5b5b"
+    },
+    {
+      "path": "src/transport/index.mjs",
+      "bytes": 229,
+      "mode": "0644",
+      "sha256": "eb5868357e596eed0b530b13f37a47fb3ccce7fe0230b0514b392655b0e9752e"
+    },
+    {
+      "path": "src/transport/ResponseBodyReader.mjs",
+      "bytes": 1261,
+      "mode": "0644",
+      "sha256": "3c37d542b5f711681a5227b25b105b6990bc7326d8af98012fe868cb547deedb"
+    },
+    {
+      "path": "src/verification/index.cjs",
+      "bytes": 126,
+      "mode": "0644",
+      "sha256": "94cad58c715c27966c20412a77151f4d8c2f4be78ce8c4ef496219700647c16c"
+    },
+    {
+      "path": "src/verification/index.mjs",
+      "bytes": 347,
+      "mode": "0644",
+      "sha256": "a58f801fd6d48f64b578a98ad5082f2ccf5f4892afc3a6b7d830f7c3c651eef1"
+    },
+    {
+      "path": "src/verification/MemoryVerificationRepository.cjs",
+      "bytes": 986,
+      "mode": "0644",
+      "sha256": "e7cf6a7fe3d3f7c144291c0f72027376315a1e16c42fa855fbb18ed70d4cd113"
+    },
+    {
+      "path": "src/verification/RecoveryCodeManager.mjs",
+      "bytes": 542,
+      "mode": "0644",
+      "sha256": "97693310c05534508e7557852b5e9698b8dd84b2805e91a031e6d04af44eb836"
+    },
+    {
+      "path": "src/verification/VerificationChallenge.mjs",
+      "bytes": 203,
+      "mode": "0644",
+      "sha256": "ef88c1d5a806316ba7282b35cb8fbb3ae56f48bc9e8940e3328f4049fb51fb38"
+    },
+    {
+      "path": "src/verification/VerificationCodeGenerator.mjs",
+      "bytes": 343,
+      "mode": "0644",
+      "sha256": "ed362a3e22d473becc2d85fc41e5c9a573f4dbe2c7ab57a1b3cb04418005298f"
+    },
+    {
+      "path": "src/verification/VerificationManager.cjs",
+      "bytes": 4847,
+      "mode": "0644",
+      "sha256": "7d3f2311151fcdc9547f5a8f990148a5d59a61b09d65d12348a0c1b91e321a39"
+    },
+    {
+      "path": "src/verification/VerificationManager.mjs",
+      "bytes": 3972,
+      "mode": "0644",
+      "sha256": "48a18cf179988e1998c61f420fbd0dd0f473002eb465bc6d3c08367100a71952"
+    },
+    {
+      "path": "src/verification/VerificationRepository.mjs",
+      "bytes": 814,
+      "mode": "0644",
+      "sha256": "5897a4638a1ab4d6bf1e16badcad662ff39ae594b25ae39a198ab2b08f9435ce"
+    },
+    {
+      "path": "src/webhooks/index.mjs",
+      "bytes": 279,
+      "mode": "0644",
+      "sha256": "6926a3e0de130b2c0b57a4355597a3297cc1d9318d1d0cfe2a42f87c097b9d09"
+    },
+    {
+      "path": "src/webhooks/ReplayGuard.cjs",
+      "bytes": 1083,
+      "mode": "0644",
+      "sha256": "2fa985e72e9e8259b77f65cc9db8007d0d0a7df68767ab86508db5eaa22c1f6a"
+    },
+    {
+      "path": "src/webhooks/ReplayGuard.mjs",
+      "bytes": 971,
+      "mode": "0644",
+      "sha256": "50cf14aa47f6e2d17ded8cbe87ab27690c3a7304c555f9466c1540b760ead0cd"
+    },
+    {
+      "path": "src/webhooks/SignatureVerifier.cjs",
+      "bytes": 2839,
+      "mode": "0644",
+      "sha256": "1152b6a2c59bc91c5b5a1875c95dc754b1d7245b6f8a5285035d4445f746b44f"
+    },
+    {
+      "path": "src/webhooks/SignatureVerifier.mjs",
+      "bytes": 608,
+      "mode": "0644",
+      "sha256": "c91222843319da3daaa87f332d4a55cce5a2125c9fe1f6853df758bc1d25ee27"
+    },
+    {
+      "path": "src/webhooks/WebhookController.mjs",
+      "bytes": 521,
+      "mode": "0644",
+      "sha256": "5eb8ca4669eb5230582fc9cd86cd567feead2c65df8175e0926b16a42222963c"
+    },
+    {
+      "path": "src/webhooks/WebhookProcessor.cjs",
+      "bytes": 3040,
+      "mode": "0644",
+      "sha256": "325b594297eee4287c5bb5ebb91d987d26feddbdf025a210d0e5298a4018f44d"
+    },
+    {
+      "path": "src/webhooks/WebhookRequest.mjs",
+      "bytes": 788,
+      "mode": "0644",
+      "sha256": "42fee7530230da25d26fa175e0a60afd338fe339c12307c70e2fa6557f550cbc"
+    },
+    {
+      "path": "src/webhooks/WebhookRouter.mjs",
+      "bytes": 826,
+      "mode": "0644",
+      "sha256": "b3d0af46fdc2e13ba7aeaded4dbf4732b21d408342dacd11339a8c914c52d50f"
+    },
+    {
+      "path": "testing.cjs",
+      "bytes": 67,
+      "mode": "0644",
+      "sha256": "9d38ab63ba8dc26c1b566952907bc194ecd98e34d5ff9007e9d040345e328f07"
+    },
+    {
+      "path": "testing.mjs",
+      "bytes": 73,
+      "mode": "0644",
+      "sha256": "9ca214e260e8bf9996a6e47f3a67f61f0239e464f52ab54708958b7712c40e58"
+    },
+    {
+      "path": "tests/contract/custom-provider.test.cjs",
+      "bytes": 1130,
+      "mode": "0644",
+      "sha256": "9e9d3abf06752ff847b1717a5bd0b1aaf50fe1fb20bb8c0aee7c3ded658f4aa2"
+    },
+    {
+      "path": "tests/contract/default-config-cjs.test.cjs",
+      "bytes": 884,
+      "mode": "0644",
+      "sha256": "c558591d9a65505a98cfb0ca3987dd4e92ece19e8c2ff7b7608a2b3f1cf780da"
+    },
+    {
+      "path": "tests/contract/default-config.test.mjs",
+      "bytes": 860,
+      "mode": "0644",
+      "sha256": "75c11ae25c742efa4c47ea7e76089f1801e88285c2c0e219c229a1d15dabbc3b"
+    },
+    {
+      "path": "tests/contract/duplicate-delivery-safety.test.cjs",
+      "bytes": 1496,
+      "mode": "0644",
+      "sha256": "7fc81d0f6e293e5041ac699653ea5d932c621f63b4a713fc6f01bfb4c9c94273"
+    },
+    {
+      "path": "tests/contract/failure-semantics.test.cjs",
+      "bytes": 1438,
+      "mode": "0644",
+      "sha256": "0369183489d57e6136e4b96d034cf2a1c766fb3c0c76d09caf7bdecb35190ed4"
+    },
+    {
+      "path": "tests/contract/idempotency.test.cjs",
+      "bytes": 923,
+      "mode": "0644",
+      "sha256": "c04b0e25a348bb0c65166166d985d7f6d89816f06e5bdd85eee5fe43c8840669"
+    },
+    {
+      "path": "tests/contract/legacy-api.test.cjs",
+      "bytes": 2597,
+      "mode": "0644",
+      "sha256": "96cf4209c4cfab37e46c59b00220b641d808943f0f178e3e52bbd3bd4c9451fc"
+    },
+    {
+      "path": "tests/contract/null-provider-parity.test.mjs",
+      "bytes": 1298,
+      "mode": "0644",
+      "sha256": "1b474e1dfdaf38192e68212f7c031ddb36bc92f12f82bcfc42236000c5c1e1fa"
+    },
+    {
+      "path": "tests/contract/package-exports-esm.test.mjs",
+      "bytes": 1861,
+      "mode": "0644",
+      "sha256": "8b9ae4a505cab0743851f9d4eba9e28eb9be4c091d2d8de92e01ce28036690e7"
+    },
+    {
+      "path": "tests/contract/package-exports.test.cjs",
+      "bytes": 1794,
+      "mode": "0644",
+      "sha256": "07d65d2eead8c7715cd3f5d3a4de55ef0581aa4ff8cc236226a473f1820e0700"
+    },
+    {
+      "path": "tests/contract/provider-exports.test.cjs",
+      "bytes": 1168,
+      "mode": "0644",
+      "sha256": "3c839085b77f1b00a792f4243330079729b3765116dbd8f52f1e5541501ae843"
+    },
+    {
+      "path": "tests/e2e/enterprise-flow.test.cjs",
+      "bytes": 2053,
+      "mode": "0644",
+      "sha256": "1d3d9578f409d61d5f5068c6fb982b9db9d411150560a585c98e0b7fb3144be2"
+    },
+    {
+      "path": "tests/e2e/esm-api.test.mjs",
+      "bytes": 1152,
+      "mode": "0644",
+      "sha256": "3c54ec1c1f56f48c0f8dae30c7232f3cba9a1e852608a90fad7767ff02a70aa9"
+    },
+    {
+      "path": "tests/fixtures/FakeRawMongoCollection.cjs",
+      "bytes": 3579,
+      "mode": "0644",
+      "sha256": "cd91406e0e613d170a5247fe118682794a46991291cee14ec688ac0ad0220b44"
+    },
+    {
+      "path": "tests/fixtures/FakeRedis.cjs",
+      "bytes": 10336,
+      "mode": "0644",
+      "sha256": "21bcb6719060b81746e737d400b78268492b171e5d6f530aa515f7b2b927f549"
+    },
+    {
+      "path": "tests/helpers.cjs",
+      "bytes": 3492,
+      "mode": "0644",
+      "sha256": "f7078116f971490a2549e15c7b2dc16a0123e13be30d505d78a82bace86acbc2"
+    },
+    {
+      "path": "tests/helpers.mjs",
+      "bytes": 542,
+      "mode": "0644",
+      "sha256": "2b92e61fb97e01e993f1183605dd8d99773d9df4fe3d3991d28311b37257faa5"
+    },
+    {
+      "path": "tests/integration/distributed-idempotency-esm.test.mjs",
+      "bytes": 2758,
+      "mode": "0644",
+      "sha256": "659d8033257c5866d75584eaddddfd25c1faf564711e7f714860376ec93bfae7"
+    },
+    {
+      "path": "tests/integration/distributed-idempotency.test.cjs",
+      "bytes": 3023,
+      "mode": "0644",
+      "sha256": "8653b17f91a585c63468f718a74e4b73f448c08fc75a5b0d9cedb5f5506862f6"
+    },
+    {
+      "path": "tests/integration/http-provider.test.mjs",
+      "bytes": 2159,
+      "mode": "0644",
+      "sha256": "98be3395019387e841c31eaeaf0d3c62b4298f241c17b9a79f3cfee61a82f8d0"
+    },
+    {
+      "path": "tests/integration/http-transport.test.cjs",
+      "bytes": 2098,
+      "mode": "0644",
+      "sha256": "850fb6e10189d23400a5ce842713d0b02a2bd657bfd2710526fb998c0c5b910e"
+    },
+    {
+      "path": "tests/integration/redis-queue-esm.test.mjs",
+      "bytes": 1091,
+      "mode": "0644",
+      "sha256": "74c2c658b22d84796e11cd1010c31c6cdf9fda4dea04d0bfbf75f16d2471f06b"
+    },
+    {
+      "path": "tests/integration/redis-queue.test.cjs",
+      "bytes": 3090,
+      "mode": "0644",
+      "sha256": "56eaa6a38ce7c499cfa3e242a5706ed1543b0c1d2c4cc453d87f02eeb6193bec"
+    },
+    {
+      "path": "tests/integration/scheduling-worker.test.cjs",
+      "bytes": 1092,
+      "mode": "0644",
+      "sha256": "45d67a636dc7b5833b8b04117d46ba8c73946dd5f8a8aef876413345a0d365f4"
+    },
+    {
+      "path": "tests/integration/service-provider-esm.test.mjs",
+      "bytes": 2868,
+      "mode": "0644",
+      "sha256": "d9d669881395f56c7d1b4781f7c3411476f5e87cbf9e2388685f4c89ec530989"
+    },
+    {
+      "path": "tests/integration/service-provider.test.cjs",
+      "bytes": 2276,
+      "mode": "0644",
+      "sha256": "9eda44309099d5b51918ff039d2565d2cdc187745e46e363d6993a066650e8c9"
+    },
+    {
+      "path": "tests/smoke/cli.test.cjs",
+      "bytes": 1316,
+      "mode": "0644",
+      "sha256": "6ab152e5a16bb1600afe317d9356fc7ec7da58b76f598bc07626fc4ecb4cb214"
+    },
+    {
+      "path": "tests/types/consumer.ts",
+      "bytes": 1962,
+      "mode": "0644",
+      "sha256": "5463bb2d17614689e4a16b189235ecb51216fbbb55cd10034752185778a46c2d"
+    },
+    {
+      "path": "tests/unit/fluent-builder.test.cjs",
+      "bytes": 1150,
+      "mode": "0644",
+      "sha256": "c0e64ab96dc1ae7ab26978351c46294f68f3757ac75fd74e64d12e736fb9e8f3"
+    },
+    {
+      "path": "tests/unit/inbound-outbox-cjs.test.cjs",
+      "bytes": 2240,
+      "mode": "0644",
+      "sha256": "e1cee01af7bd5fa1e692a5ed664034afa89ae140467f7d6a539cb1ed503bc34e"
+    },
+    {
+      "path": "tests/unit/inbound-outbox.test.mjs",
+      "bytes": 2770,
+      "mode": "0644",
+      "sha256": "a8b2c8bb2cd3b526b2077d19a528698438df95b04777027278a4fcb9ddc666d5"
+    },
+    {
+      "path": "tests/unit/message.test.cjs",
+      "bytes": 1930,
+      "mode": "0644",
+      "sha256": "5beee58922d07d58940a538eeb786fe7f03b2e9114e5d01f42ac9e0fbdf86bb8"
+    },
+    {
+      "path": "tests/unit/policies-routing.test.mjs",
+      "bytes": 1936,
+      "mode": "0644",
+      "sha256": "fa765c3f46b2737003eb1e5f9defd2bc4a388a0aa159b53f1aec462538aca8bb"
+    },
+    {
+      "path": "tests/unit/providers-esm.test.mjs",
+      "bytes": 1368,
+      "mode": "0644",
+      "sha256": "cd70e05a19370c53937e89218d3fe6365898539a452b9e7a65a1fe07e7314001"
+    },
+    {
+      "path": "tests/unit/queue.test.cjs",
+      "bytes": 1998,
+      "mode": "0644",
+      "sha256": "3a1e978cb0fb428b8271a540546c258b39d8a1bd393db6032fb150aedbde4b47"
+    },
+    {
+      "path": "tests/unit/receipts.test.cjs",
+      "bytes": 1223,
+      "mode": "0644",
+      "sha256": "ff0521b85b6b910ee44ae4999cdeb4f38ded813dcd378f0d0fea0800419a0fb3"
+    },
+    {
+      "path": "tests/unit/retry.test.cjs",
+      "bytes": 1748,
+      "mode": "0644",
+      "sha256": "1e43ff61e43b6f04878487a6bae91bde6177a26444c9b8d6d671ce9d1a7025e3"
+    },
+    {
+      "path": "tests/unit/testing-fake.test.cjs",
+      "bytes": 887,
+      "mode": "0644",
+      "sha256": "b8b5315fb0c1098b60a6f421bb0e5c5260f64f691618b244aac6efed7b3fed78"
+    },
+    {
+      "path": "tests/unit/verification.test.cjs",
+      "bytes": 1167,
+      "mode": "0644",
+      "sha256": "9df11e53b6ae3c4011b516a732b39ab07eeaafe9c597cb71cdd6308beddf6bc6"
+    },
+    {
+      "path": "tests/unit/webhooks-esm.test.mjs",
+      "bytes": 2638,
+      "mode": "0644",
+      "sha256": "e96b268cb14a521158fa88ead870535bf9a0875d1cf11333431dd3bd2ce562a8"
+    },
+    {
+      "path": "tests/unit/webhooks.test.cjs",
+      "bytes": 1264,
+      "mode": "0644",
+      "sha256": "83033b2617c70c66c8c0f7243962b9501771b97fced45160bd7699f70cfc939d"
+    },
+    {
+      "path": "tools/build-manifest.cjs",
+      "bytes": 2037,
+      "mode": "0755",
+      "sha256": "f2a65513432dab069c1e4faa95b34ec537f2a314b4f782a736de67b927c770d1"
+    },
+    {
+      "path": "tools/build-source-bundle.cjs",
+      "bytes": 1409,
+      "mode": "0755",
+      "sha256": "17fab316554f7f9868839d8c686a0f8b46743db4e5fa5cee82948dbb01dccc33"
+    },
+    {
+      "path": "tools/check-exports.cjs",
+      "bytes": 3132,
+      "mode": "0755",
+      "sha256": "cd12c37ff11dfcd25dfaf19d211298931093dcfa4bdb9c68788db1ea0d5cda63"
+    },
+    {
+      "path": "tools/check-imports.cjs",
+      "bytes": 2304,
+      "mode": "0755",
+      "sha256": "0b7bf514e1b937937504ed5bffbcb1006b5cbbb2e7074f1f54fb841a034ca282"
+    },
+    {
+      "path": "tools/check-source.cjs",
+      "bytes": 1739,
+      "mode": "0755",
+      "sha256": "71aee1abea3351f5431cdcaf7284b26a6de347cbe67b3147a20e801f8d013846"
+    },
+    {
+      "path": "tools/check-types.cjs",
+      "bytes": 1400,
+      "mode": "0755",
+      "sha256": "bbc76d66964b97c3078d9954b8d6b4efa22440864c47f2a23151e9d5a42190ed"
+    },
+    {
+      "path": "tools/run-tests.cjs",
+      "bytes": 1518,
+      "mode": "0755",
+      "sha256": "4c7065e51a0b9a443d490a2471dd67c9d0e5d80b1d345c0439f1bba5eb81d5b2"
+    },
+    {
+      "path": "tools/verify-zero-dependencies.cjs",
+      "bytes": 756,
+      "mode": "0755",
+      "sha256": "478888b66e29ce917a579bd2a2f7c37ef2f48aa6a5d1173a1b8caedcb173a4d7"
+    },
+    {
+      "path": "tsconfig.types.json",
+      "bytes": 1257,
+      "mode": "0644",
+      "sha256": "952e7561deb1d67fde7ef105bd4ab61350756c45a04ddb98b2ce32289ef6d1c9"
+    },
+    {
+      "path": "types/config.d.ts",
+      "bytes": 133,
+      "mode": "0644",
+      "sha256": "56f92c518de28459713c63abb6377a450c46537a0d2369accf08459f91cdde75"
+    },
+    {
+      "path": "types/errors.d.ts",
+      "bytes": 337,
+      "mode": "0644",
+      "sha256": "c272b9f94bbff965d4c0682daff884bd168fae38ce667b22fa506d1281c842f4"
+    },
+    {
+      "path": "types/inbound.d.ts",
+      "bytes": 98,
+      "mode": "0644",
+      "sha256": "fc6f9eff00cb96c2ea9bd3f534b8eb3d2f8d0eb908f66acd268f94cf7f37970c"
+    },
+    {
+      "path": "types/index.d.ts",
+      "bytes": 42736,
+      "mode": "0644",
+      "sha256": "3272228866b6ef8cd8d23474d0e3dea14edaff1861f84303d3a89aae87f2561d"
+    },
+    {
+      "path": "types/integrations.d.ts",
+      "bytes": 168,
+      "mode": "0644",
+      "sha256": "473b013067fd22d77ade023329ddda409548c898e33141d301ea4d49f82a41b7"
+    },
+    {
+      "path": "types/observability.d.ts",
+      "bytes": 138,
+      "mode": "0644",
+      "sha256": "ccc9447cd51cb65eb8609bff8237aef80b5783a2734295d2575c7e4e7035e9fe"
+    },
+    {
+      "path": "types/outbox.d.ts",
+      "bytes": 96,
+      "mode": "0644",
+      "sha256": "57d3fe5dc583f9237f6be06b2b9b6ad143cf9b87ac84ff7cc678b82dbea09068"
+    },
+    {
+      "path": "types/providers.d.ts",
+      "bytes": 387,
+      "mode": "0644",
+      "sha256": "93362d84bcede6ccb0f6fa95a21cb061df25328cad5fd4c4b2192ffe3bd14fb7"
+    },
+    {
+      "path": "types/queue.d.ts",
+      "bytes": 145,
+      "mode": "0644",
+      "sha256": "e2228d0ee206939139c14c1bfa708dd40150efbc538400a51e0cf9d30fe9491b"
+    },
+    {
+      "path": "types/reliability.d.ts",
+      "bytes": 318,
+      "mode": "0644",
+      "sha256": "48442975ec4752b37f2c7fff387d0493b040dafabe3c13a5e2b051a62540e6af"
+    },
+    {
+      "path": "types/testing.d.ts",
+      "bytes": 89,
+      "mode": "0644",
+      "sha256": "9ba1048c7b7e199bba2aabe4c99d2bef21e976e26f3a6258d3b76af83672ac6c"
+    },
+    {
+      "path": "types/verification.d.ts",
+      "bytes": 105,
+      "mode": "0644",
+      "sha256": "828aac0dcf7f9cf8780fee5b265262ed039eef9e59c0805b8d8d7a2268b1b42b"
+    },
+    {
+      "path": "types/webhooks.d.ts",
+      "bytes": 104,
+      "mode": "0644",
+      "sha256": "a5f9d8ed514274db4d734c078bdcfbbf8f446790f10b50419b157372623c4802"
+    },
+    {
+      "path": "UPGRADE.md",
+      "bytes": 2476,
+      "mode": "0644",
+      "sha256": "83d4f903812ff4dd17d866132d061451235f39ad9dab0477f958549a8a107da8"
+    },
+    {
+      "path": "verification.cjs",
+      "bytes": 72,
+      "mode": "0644",
+      "sha256": "3ad33adfc31b15b8d0629646b1703c65ebcdeea422bf5066bf1d18a96ba04ec3"
+    },
+    {
+      "path": "verification.mjs",
+      "bytes": 84,
+      "mode": "0644",
+      "sha256": "324062db031abed76e0160e382196190b76c2772f64c67500ee90038a3c905ad"
+    },
+    {
+      "path": "webhooks.cjs",
+      "bytes": 191,
+      "mode": "0644",
+      "sha256": "69ffc82e72d0afcfb96711304512a740de0825a266c21489f503481e9fcd749b"
+    },
+    {
+      "path": "webhooks.mjs",
+      "bytes": 113,
+      "mode": "0644",
+      "sha256": "75a1f5b06264ddc5a8910f2ba1f4506dbb7dcaedcd0c8cb98fa2c9adb7ae2e2d"
+    }
+  ]
+}

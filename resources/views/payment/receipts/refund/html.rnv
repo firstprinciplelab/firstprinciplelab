@@ -1,0 +1,7 @@
+@extends('payment::layouts.receipt')
+@section('content')
+<h1>Refund receipt</h1>
+<p>Receipt <strong>{{ receipt.number }}</strong></p>
+<p>Refunded: {{ display.refunded }}</p>
+<p>Original transaction: {{ receipt.transactionId }}</p>
+@endsection

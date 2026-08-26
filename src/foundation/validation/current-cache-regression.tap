@@ -1,0 +1,365 @@
+TAP version 13
+# Subtest: CacheServiceProvider integrates with the current enterprise ServiceContainer
+ok 1 - CacheServiceProvider integrates with the current enterprise ServiceContainer
+  ---
+  duration_ms: 19.585869
+  type: 'test'
+  ...
+# Subtest: register preserves the primitive cache contract and adds the fluent enterprise surface
+ok 2 - register preserves the primitive cache contract and adds the fluent enterprise surface
+  ---
+  duration_ms: 14.572523
+  type: 'test'
+  ...
+# Subtest: boot is idempotent, starts required memory stores, wires integrations and restores owned helpers on shutdown
+ok 3 - boot is idempotent, starts required memory stores, wires integrations and restores owned helpers on shutdown
+  ---
+  duration_ms: 7.802347
+  type: 'test'
+  ...
+# Subtest: env overrides are compiled into the same effective configuration used by CacheManager and stores
+ok 4 - env overrides are compiled into the same effective configuration used by CacheManager and stores
+  ---
+  duration_ms: 3.570918
+  type: 'test'
+  ...
+# Subtest: required boot stores may be memory-only, while Redis-required consistency is rejected
+ok 5 - required boot stores may be memory-only, while Redis-required consistency is rejected
+  ---
+  duration_ms: 8.29483
+  type: 'test'
+  ...
+# Subtest: preflight failures remain fatal even when global failFast is false
+ok 6 - preflight failures remain fatal even when global failFast is false
+  ---
+  duration_ms: 3.131191
+  type: 'test'
+  ...
+# Subtest: shared Redis clients are injected into L2 and invalidation without provider-owned shutdown
+ok 7 - shared Redis clients are injected into L2 and invalidation without provider-owned shutdown
+  ---
+  duration_ms: 16.251937
+  type: 'test'
+  ...
+# Subtest: optional integration failures degrade boot without destroying the cache manager
+ok 8 - optional integration failures degrade boot without destroying the cache manager
+  ---
+  duration_ms: 2.995448
+  type: 'test'
+  ...
+# Subtest: the complete V1 cache export and own-prototype surface remains available
+ok 9 - the complete V1 cache export and own-prototype surface remains available
+  ---
+  duration_ms: 0.981043
+  type: 'test'
+  ...
+# Subtest: root and canonical cache entrypoints share the same default constructor
+ok 10 - root and canonical cache entrypoints share the same default constructor
+  ---
+  duration_ms: 0.237555
+  type: 'test'
+  ...
+# Subtest: V1 synchronous L1 behavior and legacy return values remain stable
+ok 11 - V1 synchronous L1 behavior and legacy return values remain stable
+  ---
+  duration_ms: 5.928301
+  type: 'test'
+  ...
+# Subtest: repository contexts remain immutable and preserve V1 fluent semantics
+ok 12 - repository contexts remain immutable and preserve V1 fluent semantics
+  ---
+  duration_ms: 4.894759
+  type: 'test'
+  ...
+# Subtest: compatibility profile matches a deterministic reference model across generated mutation sequences
+ok 13 - compatibility profile matches a deterministic reference model across generated mutation sequences
+  ---
+  duration_ms: 70.800193
+  type: 'test'
+  ...
+# Subtest: configuration deep-normalizes durations without losing nested L2 defaults
+ok 14 - configuration deep-normalizes durations without losing nested L2 defaults
+  ---
+  duration_ms: 2.856354
+  type: 'test'
+  ...
+# Subtest: stable key serialization is deterministic and bounded for cycles/getters
+ok 15 - stable key serialization is deterministic and bounded for cycles/getters
+  ---
+  duration_ms: 0.812716
+  type: 'test'
+  ...
+# Subtest: LFU and memory bounds remain valid after removals and frequency changes
+ok 16 - LFU and memory bounds remain valid after removals and frequency changes
+  ---
+  duration_ms: 1.182363
+  type: 'test'
+  ...
+# Subtest: timing-wheel due entries can be unscheduled before their budgeted drain
+ok 17 - timing-wheel due entries can be unscheduled before their budgeted drain
+  ---
+  duration_ms: 0.991588
+  type: 'test'
+  ...
+# Subtest: timing-wheel event-loop catch-up is capped per scheduler turn
+ok 18 - timing-wheel event-loop catch-up is capped per scheduler turn
+  ---
+  duration_ms: 1.079991
+  type: 'test'
+  ...
+# Subtest: Redis tag initialization makes the first flush advance generation to two
+ok 19 - Redis tag initialization makes the first flush advance generation to two
+  ---
+  duration_ms: 7.307695
+  type: 'test'
+  ...
+# Subtest: store epochs prevent old Redis values from resurrecting after a logical clear
+ok 20 - store epochs prevent old Redis values from resurrecting after a logical clear
+  ---
+  duration_ms: 9.114906
+  type: 'test'
+  ...
+# Subtest: versioned repository keys can read and repair legacy physical keys
+ok 21 - versioned repository keys can read and repair legacy physical keys
+  ---
+  duration_ms: 14.567821
+  type: 'test'
+  ...
+# Subtest: L2 envelope preserves a stale window across process-local L1 caches
+ok 22 - L2 envelope preserves a stale window across process-local L1 caches
+  ---
+  duration_ms: 4.067446
+  type: 'test'
+  ...
+# Subtest: versioned envelope detects checksum corruption and decodes legacy envelopes
+ok 23 - versioned envelope detects checksum corruption and decodes legacy envelopes
+  ---
+  duration_ms: 1.970262
+  type: 'test'
+  ...
+# Subtest: L2 write buffer coalesces same-key mutations and preserves final delete
+ok 24 - L2 write buffer coalesces same-key mutations and preserves final delete
+  ---
+  duration_ms: 1.398985
+  type: 'test'
+  ...
+# Subtest: producer invalidation aborts and prevents a late cache resurrection
+ok 25 - producer invalidation aborts and prevents a late cache resurrection
+  ---
+  duration_ms: 2.975344
+  type: 'test'
+  ...
+# Subtest: distributed leases expose fencing, renewal, ownership and safe release
+ok 26 - distributed leases expose fencing, renewal, ownership and safe release
+  ---
+  duration_ms: 1.375452
+  type: 'test'
+  ...
+# Subtest: external Redis clients remain caller-owned during cache shutdown
+ok 27 - external Redis clients remain caller-owned during cache shutdown
+  ---
+  duration_ms: 0.843244
+  type: 'test'
+  ...
+# Subtest: route cache captures and replays binary bodies without delaying response completion
+ok 28 - route cache captures and replays binary bodies without delaying response completion
+  ---
+  duration_ms: 7.792733
+  type: 'test'
+  ...
+# Subtest: route cache bypasses cookie-bearing requests by default
+ok 29 - route cache bypasses cookie-bearing requests by default
+  ---
+  duration_ms: 0.620689
+  type: 'test'
+  ...
+# [CacheManager] Background task [route-cache-write] failed. CacheClosedError: Cache is closed; [manager.store] cannot be performed.
+#     at CacheManager.store (file:///mnt/data/cache-provider-enterprise-work/test-runtime/src/cache/manager.js:372:68)
+#     at get cache (file:///mnt/data/cache-provider-enterprise-work/test-runtime/src/cache/repository.js:102:37)
+#     at CacheRepository._compileScope (file:///mnt/data/cache-provider-enterprise-work/test-runtime/src/cache/repository.js:198:25)
+#     at async CacheRepository.put (file:///mnt/data/cache-provider-enterprise-work/test-runtime/src/cache/repository.js:287:19) {
+#   code: 'CACHE_CLOSED',
+#   store: undefined,
+#   operation: 'manager.store',
+#   retryable: false,
+#   stage: undefined,
+#   committed: undefined,
+#   details: undefined
+# }
+# Subtest: a HEAD miss cannot poison the corresponding GET response cache
+ok 30 - a HEAD miss cannot poison the corresponding GET response cache
+  ---
+  duration_ms: 4.299174
+  type: 'test'
+  ...
+# Subtest: route-cache hits honor conditional ETag requests with a bodyless 304
+ok 31 - route-cache hits honor conditional ETag requests with a bodyless 304
+  ---
+  duration_ms: 3.676947
+  type: 'test'
+  ...
+# Subtest: route cache rejects response Vary fields that are absent from the cache key
+ok 32 - route cache rejects response Vary fields that are absent from the cache key
+  ---
+  duration_ms: 2.006336
+  type: 'test'
+  ...
+# Subtest: model adapter caches positive and missing records and invalidates record generations
+ok 33 - model adapter caches positive and missing records and invalidates record generations
+  ---
+  duration_ms: 4.352583
+  type: 'test'
+  ...
+# Subtest: view integration registers executable fragment helpers and structural directives
+ok 34 - view integration registers executable fragment helpers and structural directives
+  ---
+  duration_ms: 1.920562
+  type: 'test'
+  ...
+# Subtest: AsyncLocalStorage cache context scopes tenants without mutating the base repository
+ok 35 - AsyncLocalStorage cache context scopes tenants without mutating the base repository
+  ---
+  duration_ms: 1.652074
+  type: 'test'
+  ...
+# Subtest: memory-pressure trimming is cooperative, bounded and never invokes forced GC
+ok 36 - memory-pressure trimming is cooperative, bounded and never invokes forced GC
+  ---
+  duration_ms: 2.648937
+  type: 'test'
+  ...
+# Subtest: codec worker pool offloads large async L2 encode/decode with bounded lifecycle
+ok 37 - codec worker pool offloads large async L2 encode/decode with bounded lifecycle
+  ---
+  duration_ms: 72.598725
+  type: 'test'
+  ...
+# Subtest: L2 encryption authenticates envelopes and never stores plaintext values
+ok 38 - L2 encryption authenticates envelopes and never stores plaintext values
+  ---
+  duration_ms: 4.904494
+  type: 'test'
+  ...
+# Subtest: L2 encryption supports key rotation and read-repairs with the primary key
+ok 39 - L2 encryption supports key rotation and read-repairs with the primary key
+  ---
+  duration_ms: 6.217604
+  type: 'test'
+  ...
+# Subtest: L2 encryption migrates plaintext entries and preserves entries when a rotation key is unavailable
+ok 40 - L2 encryption migrates plaintext entries and preserves entries when a rotation key is unavailable
+  ---
+  duration_ms: 2.83405
+  type: 'test'
+  ...
+# Subtest: manager propagates encryption, worker and memory policies without freezing secret buffers
+ok 41 - manager propagates encryption, worker and memory policies without freezing secret buffers
+  ---
+  duration_ms: 1.721844
+  type: 'test'
+  ...
+# Subtest: configuration redacts key material and store policy toggles can disable inherited enterprise services
+ok 42 - configuration redacts key material and store policy toggles can disable inherited enterprise services
+  ---
+  duration_ms: 0.853514
+  type: 'test'
+  ...
+# Subtest: encryption rejects duplicate rotation key identities
+ok 43 - encryption rejects duplicate rotation key identities
+  ---
+  duration_ms: 0.296388
+  type: 'test'
+  ...
+# Subtest: first-party cache harness advances deterministic TTLs and records lifecycle events
+ok 44 - first-party cache harness advances deterministic TTLs and records lifecycle events
+  ---
+  duration_ms: 3.462974
+  type: 'test'
+  ...
+# Subtest: fault injector preserves synchronous dependency methods and injects bounded command failures
+ok 45 - fault injector preserves synchronous dependency methods and injects bounded command failures
+  ---
+  duration_ms: 0.50494
+  type: 'test'
+  ...
+# Subtest: L2 write-buffer rejection preserves the older coalesced mutation
+ok 46 - L2 write-buffer rejection preserves the older coalesced mutation
+  ---
+  duration_ms: 0.287865
+  type: 'test'
+  ...
+# Subtest: L2 open-circuit scheduling uses a delayed timer instead of an immediate spin loop
+ok 47 - L2 open-circuit scheduling uses a delayed timer instead of an immediate spin loop
+  ---
+  duration_ms: 0.22021
+  type: 'test'
+  ...
+# Subtest: CacheManager shutdown drains registered background work before closing stores
+ok 48 - CacheManager shutdown drains registered background work before closing stores
+  ---
+  duration_ms: 1.910687
+  type: 'test'
+  ...
+# Subtest: invalidation envelopes protect reserved transport identity fields from payload spoofing
+ok 49 - invalidation envelopes protect reserved transport identity fields from payload spoofing
+  ---
+  duration_ms: 1.216268
+  type: 'test'
+  ...
+# Subtest: invalidation receive backlog is bounded and serial handlers are isolated
+ok 50 - invalidation receive backlog is bounded and serial handlers are isolated
+  ---
+  duration_ms: 0.27675
+  type: 'test'
+  ...
+# Subtest: explicit L1 pruning is cooperative, preserves invariants, and does not require memory-pressure mode
+ok 51 - explicit L1 pruning is cooperative, preserves invariants, and does not require memory-pressure mode
+  ---
+  duration_ms: 3.343774
+  type: 'test'
+  ...
+# Subtest: durable invalidation journal replays the latest bounded window in chronological order
+ok 52 - durable invalidation journal replays the latest bounded window in chronological order
+  ---
+  duration_ms: 0.667336
+  type: 'test'
+  ...
+# Subtest: CacheManager can reconcile recent durable invalidations during bus startup
+ok 53 - CacheManager can reconcile recent durable invalidations during bus startup
+  ---
+  duration_ms: 1.301156
+  type: 'test'
+  ...
+# Subtest: heap expiry timer re-arms when earlier key is inserted
+ok 54 - heap expiry timer re-arms when earlier key is inserted
+  ---
+  duration_ms: 7.476615
+  type: 'test'
+  ...
+# Subtest: cloneOnGet prevents caller mutation from corrupting cached object
+ok 55 - cloneOnGet prevents caller mutation from corrupting cached object
+  ---
+  duration_ms: 2.250562
+  type: 'test'
+  ...
+# Subtest: repository generational tags invalidate without scanning keys
+ok 56 - repository generational tags invalidate without scanning keys
+  ---
+  duration_ms: 9.778721
+  type: 'test'
+  ...
+# Subtest: bulk putMany/many/delMany works through the enterprise repository
+ok 57 - bulk putMany/many/delMany works through the enterprise repository
+  ---
+  duration_ms: 4.064446
+  type: 'test'
+  ...
+1..57
+# tests 57
+# suites 0
+# pass 57
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 413.305467

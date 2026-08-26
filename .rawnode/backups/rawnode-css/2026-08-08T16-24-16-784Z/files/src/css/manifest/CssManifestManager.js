@@ -1,0 +1,17 @@
+'use strict';
+
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { CssManifestCompiler, sha256, stableStringify } from './CssManifestCompiler.js';
+
+export class CssManifestManager {
+  constructor(options = {}) { this.root = path.resolve(options.root || process.cwd()); this.path = path.resolve(this.root, options.path || 'storage/framework/css/css-manifest.json'); this.compiler = options.compiler || new CssManifestCompiler(options); this.required = options.required === true; }
+  build(context = {}) { return this.compiler.compile(context); }
+  async write(manifest = null) { const value = manifest || this.build(); await mkdir(path.dirname(this.path), { recursive:true }); const temporary = `${this.path}.${randomUUID()}.tmp`; await writeFile(temporary, `${stableStringify(value, 2)}\n`, { mode:0o600 }); await rename(temporary, this.path); return Object.freeze({ ok:true, path:this.path, buildId:value.buildId, bytes:value.bytes }); }
+  async load() { try { return JSON.parse(await readFile(this.path, 'utf8')); } catch (error) { if (error?.code === 'ENOENT') return null; throw error; } }
+  validate(manifest) { const issues=[]; if (!manifest || typeof manifest !== 'object') return { ok:false, issues:[{ code:'CSS_MANIFEST_INVALID', level:'error' }] }; if (manifest.schemaVersion !== 2) issues.push({ code:'CSS_MANIFEST_SCHEMA', level:'error', expected:2, actual:manifest.schemaVersion }); const identity={...manifest}; delete identity.buildId; delete identity.bytes; delete identity.generatedAt; const expected=sha256(identity); if (manifest.buildId !== expected) issues.push({ code:'CSS_MANIFEST_INTEGRITY', level:'error', expected, actual:manifest.buildId }); return Object.freeze({ ok:!issues.length, issues:Object.freeze(issues) }); }
+  async verify(options = {}) { const stored=await this.load(); if (!stored) return Object.freeze({ ok:!this.required && options.required !== true, missing:true, path:this.path, issues:Object.freeze((this.required||options.required===true)?[{code:'CSS_MANIFEST_MISSING',level:'error'}]:[]) }); const validation=this.validate(stored); const issues=[...validation.issues]; let current=null; if (options.compareCurrent !== false) { current=this.build(); if (current.buildId !== stored.buildId) issues.push({ code:'CSS_MANIFEST_DRIFT', level:'error', stored:stored.buildId, current:current.buildId }); } return Object.freeze({ ok:!issues.some((entry)=>entry.level==='error'), missing:false, path:this.path, buildId:stored.buildId, currentBuildId:current?.buildId||null, issues:Object.freeze(issues) }); }
+  async diff() { const stored=await this.load(); const current=this.build(); const storedSheets=new Map((stored?.sheets||[]).map((entry)=>[entry.id,entry])); const currentSheets=new Map((current.sheets||[]).map((entry)=>[entry.id,entry])); const added=[], removed=[], changed=[]; for (const [id,entry] of currentSheets) { if (!storedSheets.has(id)) added.push(id); else if (storedSheets.get(id).hash !== entry.hash) changed.push(id); } for (const id of storedSheets.keys()) if (!currentSheets.has(id)) removed.push(id); return Object.freeze({ ok:Boolean(stored)&&stored.buildId===current.buildId, stored:stored?.buildId||null, current:current.buildId, added:Object.freeze(added), removed:Object.freeze(removed), changed:Object.freeze(changed) }); }
+}
+export default CssManifestManager;

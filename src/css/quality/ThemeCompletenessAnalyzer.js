@@ -1,0 +1,4 @@
+'use strict';
+import { deepFreeze } from '../intelligence/support.js';
+export class ThemeCompletenessAnalyzer { analyze(base = {}, theme = {}, options = {}) { const required = options.required || Object.keys(flatten(base)); const values = flatten(theme); const missing = required.filter((name) => !(name in values)); return deepFreeze({ ok: missing.length === 0, required, missing, coverage: required.length ? Number((((required.length - missing.length) / required.length) * 100).toFixed(2)) : 100 }); } }
+function flatten(input, prefix = '', output = {}) { for (const [key, value] of Object.entries(input || {})) { const name = prefix ? `${prefix}.${key}` : key; if (value && typeof value === 'object' && !Array.isArray(value)) flatten(value, name, output); else output[name] = value; } return output; } export default ThemeCompletenessAnalyzer;

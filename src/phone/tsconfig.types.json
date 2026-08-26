@@ -1,0 +1,62 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "allowJs": false,
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "phone": [
+        "./types/index.d.ts"
+      ],
+      "phone/providers": [
+        "./types/providers.d.ts"
+      ],
+      "phone/testing": [
+        "./types/testing.d.ts"
+      ],
+      "phone/config": [
+        "./types/config.d.ts"
+      ],
+      "phone/integrations": [
+        "./types/integrations.d.ts"
+      ],
+      "phone/queue": [
+        "./types/queue.d.ts"
+      ],
+      "phone/errors": [
+        "./types/errors.d.ts"
+      ],
+      "phone/integration": [
+        "./types/integrations.d.ts"
+      ],
+      "phone/inbound": [
+        "./types/inbound.d.ts"
+      ],
+      "phone/outbox": [
+        "./types/outbox.d.ts"
+      ],
+      "phone/webhooks": [
+        "./types/webhooks.d.ts"
+      ],
+      "phone/verification": [
+        "./types/verification.d.ts"
+      ],
+      "phone/observability": [
+        "./types/observability.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "tests/types/**/*.ts",
+    "types/**/*.d.ts"
+  ]
+}

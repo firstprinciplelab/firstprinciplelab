@@ -1,0 +1,907 @@
+<!-- ========================================================= -->
+<!-- CHAPTER 16 — DomX & RawNode Reactive Integration Patterns (PART 1) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Sections 1 and 2                                 -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="chapter-16">
+    <h3 class="category-title">
+        CHAPTER 16 — DomX &amp; RawNode Reactive Integration Patterns
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-16">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+    <p class="category-description"><em>(Production-Grade, Enterprise-Level Documentation)</em></p>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 1. What “Integration” Means   -->
+<!-- ============================= -->
+
+<div class="category-info" id="integration-definition">
+    <h3 class="category-title">
+        1. What “Integration” Means in DomX
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#integration-definition">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX is intentionally <strong>low-level</strong> within the RawNode Reactive stack:
+    </p>
+
+    <ul>
+        <li>It <strong>does not</strong> own application state.</li>
+        <li>It <strong>does not</strong> define a template language.</li>
+        <li>It <strong>does</strong> provide:
+            <ul>
+                <li>a chainable DOM wrapper (<code>$()</code> / <code>DomX</code>)</li>
+                <li>a small event bus (<code>on/off/emit</code>)</li>
+                <li>cooperative schedulers (policy + time slicing)</li>
+                <li>cleanup semantics (manual + auto-dispose)</li>
+                <li>bindings that are “effect-driven” using <code>effect</code></li>
+            </ul>
+        </li>
+    </ul>
+
+    <p class="category-content">
+        Integration, in practical terms, means:
+    </p>
+
+    <ol>
+        <li><strong>Reactive runtime → DomX</strong>: effects write to DOM through DomX bindings.</li>
+        <li><strong>Directives layer ↔ DomX</strong>:
+            <ul>
+                <li>Directives emit lifecycle events into the DomX bus.</li>
+                <li>DomX adopts directive scheduler policy when present.</li>
+                <li>Directive cleanups flow through DomX cleanup buckets.</li>
+            </ul>
+        </li>
+        <li><strong>Other subsystems (router, morph, devtools, transitions)</strong> communicate via:
+            <ul>
+                <li>DomX bus (<code>emit</code>)</li>
+                <li>Plugin hooks (<code>use(plugin)</code>)</li>
+                <li>Prototype bridge (<code>__DX__</code>) for build-free loading</li>
+            </ul>
+        </li>
+    </ol>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 2. The Integration Map        -->
+<!-- ============================= -->
+
+<div class="category-info" id="integration-map">
+    <h3 class="category-title">
+        2. The Integration Map (Who Talks to Whom)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#integration-map">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX connects several RawNode Reactive subsystems.  
+        The following map outlines the key edges of communication.
+    </p>
+</div>
+
+<!-- 2.1 DomX ↔ Helpers -->
+
+<div class="category-info" id="domx-helpers">
+    <h3 class="category-title">
+        2.1 DomX ↔ Helpers: Shared scheduling policy
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#domx-helpers">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX imports <code>getHelpersPolicy</code>, <code>setHelpersPolicy</code>, and <code>timeSlice</code>.  
+        When you configure DomX scheduler policy, DomX pushes settings into helpers so that cooperative work
+        (cleanup, list reconciliation, pipeline slicing) remains consistent across subsystems.
+    </p>
+
+    <ul>
+        <li>Helpers default: <code>{ mode: "microtask", sliceMs: 7 }</code></li>
+        <li><code>timeSlice()</code> yields between chunks of heavy work</li>
+        <li>DomX aligns its policy with helpers whenever <code>configureDomxScheduler()</code> is called</li>
+    </ul>
+</div>
+
+<!-- 2.2 DomX ↔ Directives -->
+
+<div class="category-info" id="domx-directives">
+    <h3 class="category-title">
+        2.2 DomX ↔ Directives: Lifecycle + cleanup + scheduler adoption
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#domx-directives">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        The directives layer integrates with DomX in three major ways:
+    </p>
+
+    <ol>
+        <li><strong>Lifecycle events → DomX bus</strong>  
+            Directives call <code>domxEmit("directive:&lt;phase&gt;", payload)</code>
+            so that tooling/devtools can observe directive mount/update/unmount flows.</li>
+
+        <li><strong>Directive disposal → DomX cleanup</strong>  
+            Directives register disposers using <code>$(target).cleanup(fn)</code>, enabling DomX cleanup and auto-dispose to tear down directive-owned effects and listeners.</li>
+
+        <li><strong>Scheduler adoption</strong>  
+            DomX performs an optional dynamic import of <code>directives.js</code>.  
+            If <code>getDirectiveSchedulerPolicy()</code> exists, DomX adopts its <code>{ mode, budgetMs }</code>
+            and maps it to <code>{ mode, sliceMs }</code> internally, then updates helpers policy.</li>
+    </ol>
+</div>
+
+<!-- 2.3 DomX ↔ Reactive runtime -->
+
+<div class="category-info" id="domx-reactive">
+    <h3 class="category-title">
+        2.3 DomX ↔ Reactive runtime: “effect-driven DOM writes”
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#domx-reactive">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX bindings such as <code>.bindText()</code>, <code>.bindHtml()</code>, <code>.bindAttr()</code>, 
+        <code>.bindClass()</code>, <code>.model()</code>, and <code>.bindList()</code> rely on the imported
+        <code>effect</code> function.
+    </p>
+
+    <ul>
+        <li>The getter passed to each binding is executed inside an effect.</li>
+        <li>Effects track dependencies and re-run when reactive state changes.</li>
+        <li>Effect disposers are registered with DomX cleanup buckets.</li>
+        <li>DomX ensures effects stop when nodes are removed or disposed (manual or auto-dispose).</li>
+    </ul>
+</div>
+
+<hr />
+
+<!-- END PART 1 -->
+<!-- ========================================================= -->
+<!-- CHAPTER 16 — DomX & RawNode Reactive Integration Patterns (PART 2) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Sections 3 and 4                                 -->
+<!-- ========================================================= -->
+
+<!-- =============================== -->
+<!-- 3. Bootstrapping Patterns       -->
+<!-- =============================== -->
+
+<div class="category-info" id="bootstrapping-patterns">
+    <h3 class="category-title">
+        3. Bootstrapping Patterns
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#bootstrapping-patterns">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        These patterns define how DomX should be initialized and prepared inside a RawNode Reactive application.
+        They ensure cleanup integrity, coherence with external DOM manipulators, and stable app-wide scheduling.
+    </p>
+</div>
+
+<!-- 3.1 DOM-ready startup -->
+
+<div class="category-info" id="dom-ready-startup">
+    <h3 class="category-title">
+        3.1 DOM-ready startup: <code>$(fn)</code>
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#dom-ready-startup">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX treats <code>$(function)</code> as a dom-ready callback and returns an empty collection.
+        This allows build-free apps to initialize logic as soon as the DOM is available.
+    </p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-html">
+&lt;script type="module"&gt;
+  import $ from "./domx.js";
+
+  $(() => {
+    console.log("App booted");
+  });
+&lt;/script&gt;
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        This is a safe and lightweight alternative to <code>DOMContentLoaded</code> with the added guarantee that
+        DomX is already available in the callback.
+    </p>
+</div>
+
+<!-- 3.2 Enable auto-dispose early -->
+
+<div class="category-info" id="enable-auto-dispose-early">
+    <h3 class="category-title">
+        3.2 Enable auto-dispose early
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#enable-auto-dispose-early">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        If DOM nodes may be removed by something other than DomX (router swaps, morphing engines,
+        direct <code>innerHTML</code> writes, SSR hydration overrides, etc.), enabling auto-dispose early prevents leaks.
+    </p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { configureDomxAutoDispose } from "./domx.js";
+
+// Most apps should enable this at startup.
+configureDomxAutoDispose({ enabled: true });
+
+// Optional: scope to a container instead of <html>
+configureDomxAutoDispose({
+  enabled: true,
+  root: document.getElementById("app"),
+  subtree: true
+});
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        Auto-dispose observes removed nodes via <code>MutationObserver</code> and performs time-sliced cleanup
+        when necessary. This allows safe cleanup even when the DOM is manipulated externally.
+    </p>
+</div>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 4. Unifying Scheduling Across Subsystems -->
+<!-- =============================== -->
+
+<div class="category-info" id="unifying-scheduling">
+    <h3 class="category-title">
+        4. Unifying Scheduling Across DomX, Helpers, and Directives
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#unifying-scheduling">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Scheduling consistency is crucial for performance, especially in large or highly reactive UIs.
+        RawNode Reactive provides several scheduling layers, and DomX attempts to unify them.
+    </p>
+</div>
+
+<!-- 4.1 The three policy sources -->
+
+<div class="category-info" id="policy-sources">
+    <h3 class="category-title">
+        4.1 The three policy sources
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#policy-sources">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">Three subsystems expose scheduling configuration:</p>
+
+    <ol>
+        <li><strong>Helpers policy</strong>: <code>{ mode, sliceMs }</code></li>
+        <li><strong>DomX policy</strong>: <code>POLICY</code> configured via <code>configureDomxScheduler()</code></li>
+        <li><strong>Directives policy</strong>: <code>{ mode, budgetMs }</code></li>
+    </ol>
+
+    <p class="category-content">
+        These need to be synchronized to avoid long tasks or unpredictable yielding.
+    </p>
+</div>
+
+<!-- 4.2 DomX adoption of directive policy -->
+
+<div class="category-info" id="domx-adopts-directive-policy">
+    <h3 class="category-title">
+        4.2 DomX will “adopt” directive policy (best-effort, one-time read)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#domx-adopts-directive-policy">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        On module initialization, DomX attempts a dynamic <code>import("./directives.js")</code>.  
+        If <code>getDirectiveSchedulerPolicy()</code> exists, DomX maps:
+    </p>
+
+    <ul>
+        <li><code>budgetMs → sliceMs</code></li>
+        <li><code>mode → mode</code> (same string union)</li>
+    </ul>
+
+    <p class="category-content">
+        Then DomX pushes the adopted policy into helpers via <code>setHelpersPolicy()</code>.  
+        This ensures consistent time slicing behavior across DomX, directives, and helpers.
+    </p>
+
+    <p class="category-content">
+        Adoption is <strong>best-effort</strong> and <strong>one-time</strong>:  
+        DomX does not re-check directive settings later.
+    </p>
+</div>
+
+<!-- 4.3 Recommended strategies -->
+
+<div class="category-info" id="recommended-scheduling-strategies">
+    <h3 class="category-title">
+        4.3 Recommended strategies
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recommended-scheduling-strategies">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Depending on the app’s architecture, choose one of the following approaches:
+    </p>
+
+    <h4 class="category-description">Strategy A — “DomX is the source of truth” (simplest)</h4>
+    <p class="category-content">
+        Configure DomX once. Helpers are kept in sync automatically.
+    </p>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+import { configureDomxScheduler } from "./domx.js";
+
+configureDomxScheduler({ mode: "raf", sliceMs: 8 });
+</code></pre>
+    </div>
+
+    <h4 class="category-description">Strategy B — “Directives is the source of truth” (directive-heavy apps)</h4>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+import { setDirectiveSchedulerPolicy } from "./directives.js";
+import { configureDomxScheduler } from "./domx.js";
+
+setDirectiveSchedulerPolicy({ mode: "idle", budgetMs: 10 });
+
+configureDomxScheduler({ mode: "idle", sliceMs: 10 });
+</code></pre>
+    </div>
+
+    <h4 class="category-description">Strategy C — “Let DomX adopt directives” (no manual sync)</h4>
+
+    <p class="category-content">
+        DomX will automatically align its scheduler policy with directives if the policy exists at import time.
+        This is sufficient for many applications, but policy changes after module load will not propagate.
+    </p>
+</div>
+
+<hr />
+
+<!-- END PART 2 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 16 — DomX & RawNode Reactive Integration Patterns (PART 3) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Sections 5 and 6                                 -->
+<!-- ========================================================= -->
+
+<!-- =============================== -->
+<!-- 5. Directive Lifecycle Events   -->
+<!-- =============================== -->
+
+<div class="category-info" id="directive-lifecycle-integration">
+    <h3 class="category-title">
+        5. Directive Lifecycle Events as a First-Class Integration Surface
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#directive-lifecycle-integration">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        The directives layer emits lifecycle events into DomX’s event bus using:
+    </p>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+domxEmit(`directive:${phase}`, payload)
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        DomX exposes the same mechanism via:
+    </p>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+domx.directive("mount:start", meta);
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        These events allow tooling, devtools, and debugging utilities to observe directive mount/update/unmount flows
+        without coupling to directive internals.
+    </p>
+</div>
+
+<!-- 5.1 What you can listen for -->
+
+<div class="category-info" id="directive-events-list">
+    <h3 class="category-title">
+        5.1 What you can listen for
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#directive-events-list">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Typical directive lifecycle phases include:
+    </p>
+
+    <ul>
+        <li><code>directive:mount:start</code></li>
+        <li><code>directive:mount:end</code></li>
+        <li><code>directive:update:start</code></li>
+        <li><code>directive:update:end</code></li>
+        <li><code>directive:unmount:start</code></li>
+        <li><code>directive:unmount:end</code></li>
+        <li><code>directive:error</code></li>
+    </ul>
+
+    <p class="category-content">
+        The binder used for directive attachment (e.g., <code>r-on:click</code>, <code>x-model</code>)
+        emits these events using <code>dxEmit()</code>.
+    </p>
+</div>
+
+<!-- 5.2 Observability / devtools pattern -->
+
+<div class="category-info" id="directive-devtools-pattern">
+    <h3 class="category-title">
+        5.2 Observability / devtools pattern
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#directive-devtools-pattern">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        A lightweight “directive profiler” can be assembled using DomX’s event bus:
+    </p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { on } from "./domx.js";
+
+const offMount = on("directive:mount:start", (meta) => {
+  console.debug("[directive mount]", meta.name, meta.arg, meta.el);
+});
+
+const offError = on("directive:error", (meta) => {
+  console.warn("[directive error]", meta.phase, meta.error);
+});
+
+// Later:
+// offMount(); offError();
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        Observing all directive phases is invaluable for debugging hydration, reactivity wiring,
+        and transition or animation hooks.
+    </p>
+</div>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 6. Cleanup Bridging             -->
+<!-- =============================== -->
+
+<div class="category-info" id="cleanup-bridging">
+    <h3 class="category-title">
+        6. Cleanup Bridging: The “Golden Rule” for Cross-Module Safety
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#cleanup-bridging">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Cleanup management is the most important integration surface between DomX and other RawNode subsystems.
+        If you allocate resources (effects, listeners, observers), you must register them for teardown.
+    </p>
+
+    <blockquote class="note js-note">
+        <h4 class="note-title">Golden Rule</h4>
+        <p class="note-description">
+            <strong>Every piece of work associated with an element should be disposed when that element is removed.</strong>
+            DomX ensures this automatically <em>only if</em> the cleanup is registered through it.
+        </p>
+    </blockquote>
+</div>
+
+<!-- 6.1 Pattern for custom modules -->
+
+<div class="category-info" id="cleanup-pattern-custom-modules">
+    <h3 class="category-title">
+        6.1 Pattern for custom modules (“component-like” code)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#cleanup-pattern-custom-modules">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        A custom module should always register cleanup via <code>$(el).cleanup(fn)</code>.
+        This ensures proper teardown regardless of which subsystem removes the element.
+    </p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $, { configureDomxAutoDispose } from "./domx.js";
+import { signal } from "./reactivity.js";
+
+// Recommended for cross-module safety:
+configureDomxAutoDispose({ enabled: true });
+
+export function mountCounter(el) {
+  const count = signal(0);
+
+  const stop = count.effect
+    ? count.effect(() => { el.textContent = String(count()); })
+    : null;
+
+  const onClick = () => count.set(count() + 1);
+  el.addEventListener("click", onClick);
+
+  // Unify disposal:
+  $(el).cleanup(() => {
+    try { stop && stop(); } catch {}
+    try { el.removeEventListener("click", onClick); } catch {}
+  });
+
+  return el;
+}
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        Even without directives, this pattern ensures safe lifecycle management for every module that binds reactive state + DOM.
+    </p>
+</div>
+
+<!-- 6.2 Why cleanup bridging matters -->
+
+<div class="category-info" id="cleanup-importance">
+    <h3 class="category-title">
+        6.2 Why this matters in integrated systems
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#cleanup-importance">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Many external DOM operations can bypass DomX:
+    </p>
+
+    <ul>
+        <li>Routers swapping DOM containers</li>
+        <li>Directives removing/mounting nodes</li>
+        <li>Morph engines replacing nodes or subtrees</li>
+        <li>Third-party widgets calling <code>element.remove()</code></li>
+    </ul>
+
+    <p class="category-content">
+        If cleanup has been registered through DomX, these operations will still trigger teardown via:
+    </p>
+
+    <ul>
+        <li>manual <code>.remove()</code> / <code>.dispose()</code></li>
+        <li>descendant cleanup via <code>.text()</code> / <code>.html()</code></li>
+        <li>auto-dispose detection through <code>MutationObserver</code></li>
+    </ul>
+
+    <p class="category-content">
+        This makes DomX a reliable “cleanup arbiter” across the entire RawNode Reactive toolchain.
+    </p>
+</div>
+
+<hr />
+
+<!-- END PART 3 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 16 — DomX & RawNode Reactive Integration Patterns (PART 4) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Sections 7, 8, 9, and 10                         -->
+<!-- ========================================================= -->
+
+<!-- =============================== -->
+<!-- 7. Measure/Mutate Pipeline      -->
+<!-- =============================== -->
+
+<div class="category-info" id="pipeline-integration">
+    <h3 class="category-title">
+        7. Integrating with the Measure/Mutate Pipeline (Layout-Safe Composition)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#pipeline-integration">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX includes a FastDOM-like pipeline that separates layout reads from layout writes,
+        preventing layout thrashing and ensuring high-performance DOM manipulation.
+    </p>
+
+    <ul>
+        <li><code>domx.measure(fn)</code> → queues layout <strong>reads</strong></li>
+        <li><code>domx.mutate(fn)</code> → queues layout <strong>writes</strong></li>
+        <li><code>flushDomxPipeline()</code> → drains reads then writes (time-sliced when needed)</li>
+    </ul>
+
+    <p class="category-content">
+        Many RawNode Reactive subsystems — transitions, morphing engines, router scroll handling,
+        virtualization — depend on this pipeline for deterministic layout behavior.
+    </p>
+</div>
+
+<!-- 7.1 Pattern: animate based on measured layout -->
+
+<div class="category-info" id="pipeline-pattern-animate">
+    <h3 class="category-title">
+        7.1 Pattern: animate based on measured layout
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#pipeline-pattern-animate">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">Example usage:</p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { measure, mutate } from "./domx.js";
+
+async function moveToTop(el) {
+  const rect = await measure(() => el.getBoundingClientRect());
+  await mutate(() => {
+    el.style.transform = `translateY(${-rect.top}px)`;
+  });
+}
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        This layout-measure → layout-write pattern is foundational for
+        high-fidelity animations, morph transitions, and reactive UI updates.
+    </p>
+</div>
+
+<!-- 7.2 Pipeline policy control -->
+
+<div class="category-info" id="pipeline-policy-control">
+    <h3 class="category-title">
+        7.2 Pipeline policy control
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#pipeline-policy-control">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Use <code>configureDomxPipeline({ mode, sliceMs })</code> to control whether the pipeline flushes via:
+    </p>
+
+    <ul>
+        <li><strong>microtask</strong></li>
+        <li><strong>requestAnimationFrame</strong> (default when available)</li>
+        <li><strong>idle</strong></li>
+    </ul>
+
+    <p class="category-content">
+        Large batches are time-sliced automatically using <code>timeSlice()</code>.
+    </p>
+</div>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 8. Plugins as Adapters          -->
+<!-- =============================== -->
+
+<div class="category-info" id="plugins-as-adapters">
+    <h3 class="category-title">
+        8. Plugins as “Adapters” Between Subsystems
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#plugins-as-adapters">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Even if a system never imports directives, the plugin interface lets subsystems communicate with DomX
+        through stable hook points and event bus observability.
+    </p>
+
+    <ul>
+        <li>instrumentation</li>
+        <li>DOM safety/validation checks</li>
+        <li>enter/leave transitions</li>
+        <li>analytics &amp; telemetry</li>
+        <li>standardized policy enforcement</li>
+    </ul>
+
+    <p class="category-content">
+        A plugin lives outside DomX’s core, but DomX <strong>calls plugin hooks deterministically</strong> 
+        through its mutation/binding and event systems.
+    </p>
+</div>
+
+<!-- 8.1 Example plugin: mutation tracer -->
+
+<div class="category-info" id="plugin-mutation-tracer">
+    <h3 class="category-title">
+        8.1 Example plugin: mutation tracer
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#plugin-mutation-tracer">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { use, on } from "./domx.js";
+
+use({
+  install() {
+    const off1 = on("mutate:start", (ctx) => console.time(`domx:mutate:${ctx.op || "?"}`));
+    const off2 = on("mutate:end",   (ctx) => console.timeEnd(`domx:mutate:${ctx.op || "?"}`));
+
+    return () => { off1(); off2(); };
+  },
+});
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        This plugin provides low-overhead profiling by listening to DomX mutation phase events.
+        Because DomX suppresses event bus overhead when there are no listeners,
+        this pattern is safe to use in development and staging without penalizing production.
+    </p>
+</div>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 9. Build-Free Interop           -->
+<!-- =============================== -->
+
+<div class="category-info" id="global-bridge">
+    <h3 class="category-title">
+        9. Build-Free Interop: the Global Bridge (<code>__DX__</code>, <code>__DOMX__</code>)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#global-bridge">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX publishes a small global bridge so that extensions and plugins can register  
+        <strong>before DomX loads</strong> (queued) or <strong>after DomX loads</strong> (applied immediately).
+    </p>
+
+    <ul>
+        <li><code>__DX__.proto</code> → reference to <code>DomX.prototype</code></li>
+        <li><code>__DX__.wait</code> → queue for pre-load prototype extensions</li>
+        <li><code>__DX__.domx</code> → namespace object</li>
+        <li><code>__DOMX__</code> → alias to <code>__DX__</code></li>
+    </ul>
+
+    <p class="category-content">
+        This is crucial for CMS environments, progressive enhancement, or script-based widget systems.
+    </p>
+</div>
+
+<!-- 9.1 Pattern: extend DomX before it loads -->
+
+<div class="category-info" id="extend-before-load">
+    <h3 class="category-title">
+        9.1 Pattern: extend DomX before it loads
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#extend-before-load">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-html">
+&lt;script&gt;
+  // Runs before domx.js loads
+  window.__DX__ = window.__DX__ || { proto: null, wait: [], domx: null };
+
+  // Queue a prototype extension
+  window.__DX__.wait.push((proto) => {
+    proto.flash = function () {
+      return this.addClass("flash");
+    };
+  });
+&lt;/script&gt;
+
+&lt;script type="module" src="/resources/assets/js/reactive/libs/domx.js"&gt;&lt;/script&gt;
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        Once DomX loads, it sets <code>__DX__.proto</code> and flushes <code>wait</code>,
+        applying all queued extensions safely.
+    </p>
+</div>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 10. Worked Integration Example  -->
+<!-- =============================== -->
+
+<div class="category-info" id="worked-example">
+    <h3 class="category-title">
+        10. Worked Integration Example: Directives + DomX Events + Auto-Dispose
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#worked-example">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        A fully integrated setup combining directives, DomX cleanup bridging, lifecycle events, and auto-dispose.
+    </p>
+</div>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+import { configureDomxAutoDispose, on } from "./domx.js";
+import { compile } from "./directives.js";
+import { signal } from "./reactivity.js";
+
+// 1) Robust cleanup across the app
+configureDomxAutoDispose({ enabled: true });
+
+// 2) Observe directive lifecycle
+on("directive:mount:start", (meta) =>
+  console.debug("mount", meta.name, meta.arg, meta.el)
+);
+on("directive:error", (meta) =>
+  console.warn("directive error", meta.phase, meta.error)
+);
+
+// 3) App state
+const name = signal("Ada");
+const ctx = {
+  name,
+  onClick() { name.set("Grace"); },
+};
+
+// 4) Boot + compile directives
+$(() => {
+  compile(document.body, ctx);
+});
+</code></pre>
+</div>
+
+<p class="category-content">
+    This example demonstrates coordinated cleanup, reactive state handling, directive instrumentation,
+    and auto-dispose integration — a complete interop environment for RawNode Reactive.
+</p>
+
+<hr />
+
+<!-- END PART 4 -->
+

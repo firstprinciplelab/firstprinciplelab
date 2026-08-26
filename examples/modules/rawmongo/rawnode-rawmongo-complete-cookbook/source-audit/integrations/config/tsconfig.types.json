@@ -1,0 +1,76 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "rawnode-config": [
+        "./types/index.d.ts"
+      ],
+      "rawnode-config/core": [
+        "./types/core.d.ts"
+      ],
+      "rawnode-config/enterprise": [
+        "./types/enterprise.d.ts"
+      ],
+      "rawnode-config/schema": [
+        "./types/schema.d.ts"
+      ],
+      "rawnode-config/security": [
+        "./types/security.d.ts"
+      ],
+      "rawnode-config/testing": [
+        "./types/testing.d.ts"
+      ],
+      "rawnode-config/manager": [
+        "./types/manager.d.ts"
+      ],
+      "rawnode-config/http": [
+        "./types/http.d.ts"
+      ],
+      "rawnode-config/pubsub": [
+        "./types/pubsub.d.ts"
+      ],
+      "rawnode-config/plugins": [
+        "./types/plugins.d.ts"
+      ],
+      "rawnode-config/advanced": [
+        "./types/advanced.d.ts"
+      ],
+      "rawnode-config/kernel": [
+        "./types/kernel.d.ts"
+      ],
+      "rawnode-config/env": [
+        "./types/env.d.ts"
+      ],
+      "rawnode-config/observability": [
+        "./types/observability.d.ts"
+      ],
+      "rawnode-config/control-plane": [
+        "./types/control-plane.d.ts"
+      ],
+      "rawnode-config/compatibility": [
+        "./types/compatibility.d.ts"
+      ],
+      "rawnode-config/console": [
+        "./types/console.d.ts"
+      ],
+      "rawnode-config/config": [
+        "./types/config.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "tests/types/**/*.ts",
+    "types/**/*.d.ts"
+  ]
+}

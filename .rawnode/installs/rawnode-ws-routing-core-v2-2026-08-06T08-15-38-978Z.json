@@ -1,0 +1,759 @@
+{
+  "schemaVersion": 1,
+  "package": "rawnode-ws-routing-core-v2",
+  "version": "2.0.0",
+  "installedAt": "2026-08-06T08:15:39.292Z",
+  "root": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org",
+  "backupRoot": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z",
+  "manifestSha256": "8d9a2a6e22c7745d708b0ccda2824e5a2cf89e7fbd27841410d3bb1303c3751d",
+  "summary": {
+    "total": 106,
+    "created": 1,
+    "replaced": 102,
+    "unchanged": 3
+  },
+  "files": [
+    {
+      "path": "config/routes.js",
+      "status": "replaced",
+      "previousSha256": "d3d54f6eeb3664f10aa751e815ea2e8c7bd706d9739fba6b1f4fe7aaf28e2d1a",
+      "installedSha256": "ce4ba603e49df5a013d3183bf4b2d08f427a95d3755762508064b2186e38eb14",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/config/routes.js"
+    },
+    {
+      "path": "src/foundation/providers/RouteServerServiceProvider.js",
+      "status": "unchanged",
+      "previousSha256": "4a8d65618faffb9d4f2c1b398350411d1f4c71cbaec704a27949c3501bf6b6e7",
+      "installedSha256": "4a8d65618faffb9d4f2c1b398350411d1f4c71cbaec704a27949c3501bf6b6e7",
+      "backupPath": null
+    },
+    {
+      "path": "src/foundation/providers/RouteServiceProvider.js",
+      "status": "unchanged",
+      "previousSha256": "350a7c52e0fbc04d23bc946be4f752869d39b14e4109d647d3cc300cec054645",
+      "installedSha256": "350a7c52e0fbc04d23bc946be4f752869d39b14e4109d647d3cc300cec054645",
+      "backupPath": null
+    },
+    {
+      "path": "src/foundation/providers/UnifiedServerServiceProvider.js",
+      "status": "replaced",
+      "previousSha256": "7f798cfa24ad8725dd1f6097cf0cf7d66b7c9d2de569e8a418fd0860d86d5eb4",
+      "installedSha256": "cb4a7ce794c467ca0c731b5e2bc9d86190abcada97341f7077d750c409ddd9c3",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/foundation/providers/UnifiedServerServiceProvider.js"
+    },
+    {
+      "path": "src/foundation/providers/WebSocketServiceProvider.js",
+      "status": "replaced",
+      "previousSha256": "87e5916d0fdc48b0f8bf743bd8f9bffe50bc14c6a88bcadd577941d5bf176e93",
+      "installedSha256": "cc5077d245c0e9d4566947496e2d7b27c562a10ffcaa4027b00d91ef0592dfce",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/foundation/providers/WebSocketServiceProvider.js"
+    },
+    {
+      "path": "src/routes/ProtocolRouteManager.js",
+      "status": "replaced",
+      "previousSha256": "e3940edbf08f84611bbbd2f7e9d5e20601c200e00929108993ed6e7e3a00774d",
+      "installedSha256": "f342c2a50e0f8c7a6f179694c5f0536753fb54882c51f2249d7e1ec48e4625ab",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/ProtocolRouteManager.js"
+    },
+    {
+      "path": "src/routes/console/GeneratorSupport.js",
+      "status": "replaced",
+      "previousSha256": "379359f2ce723c24a345a6f2c103d16e607cade51ebf24b8738afe061130afc1",
+      "installedSha256": "0af0912080536368509f65c8008f62e0e03c7e85ac29996b26a2bf029579fe1c",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/console/GeneratorSupport.js"
+    },
+    {
+      "path": "src/routes/console/MakeProtocolControllerCommand.js",
+      "status": "unchanged",
+      "previousSha256": "2f092299647a25581a5ebf21c9935e2c53dd6c0e915d17078dfe03cf3effd19e",
+      "installedSha256": "2f092299647a25581a5ebf21c9935e2c53dd6c0e915d17078dfe03cf3effd19e",
+      "backupPath": null
+    },
+    {
+      "path": "src/routes/console/MakeProtocolMiddlewareCommand.js",
+      "status": "replaced",
+      "previousSha256": "dbebe3c42c0b18bf56b726954a714086bbeccd5f8d136a2a2047fd9e4638a0c7",
+      "installedSha256": "9a86ca5f716cef98e329736ad59ef2c4d1cc3f32fa7bea54338213e9065a0354",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/console/MakeProtocolMiddlewareCommand.js"
+    },
+    {
+      "path": "src/routes/console/ProtocolRoutesCommand.js",
+      "status": "replaced",
+      "previousSha256": "c1dc0f0128fa0369075bed36e5ba86095a26b6f24a540f1b8c09a8921a9a8b5b",
+      "installedSha256": "fe2bb51fa27551b7997c46cd53626515ed4fa9328cbfca655beaacf371404023",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/console/ProtocolRoutesCommand.js"
+    },
+    {
+      "path": "src/routes/console/RouteDoctorCommand.js",
+      "status": "replaced",
+      "previousSha256": "32c0634d69a16d0ae3b85ac00e90f0e738b7982ae3a7267432a7e2524944b16b",
+      "installedSha256": "c8efda4394c502d16b7c5f3f3fc632386dcd7b69bc7b8fe572a66e522f1dc752",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/console/RouteDoctorCommand.js"
+    },
+    {
+      "path": "src/routes/console/RouteListCommand.js",
+      "status": "replaced",
+      "previousSha256": "8d2fcff2cb72cb9c19a9c97d551e5eb8c6de9afbe413da7e2bb8471546231c88",
+      "installedSha256": "f35a818886a959ba7121980cf7d589af85816fc64864c21acc403b731a10c42c",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/console/RouteListCommand.js"
+    },
+    {
+      "path": "src/routes/console/WsClientRoutesCommand.js",
+      "status": "replaced",
+      "previousSha256": "d7f0a1732ec186fc501ca3a84853b069846664046957edb92feb1bc9cf09b4f1",
+      "installedSha256": "3c59cf8748273c4b5793a3bdb58272c80ba9c3c012e11456d273988a9575c7f4",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/console/WsClientRoutesCommand.js"
+    },
+    {
+      "path": "src/routes/console/index.js",
+      "status": "replaced",
+      "previousSha256": "c684c708d7c79b9f87d851fa2d389151ade45782a2ae652164e96a7ab5eaa768",
+      "installedSha256": "98ffcc1254550801442e835cd18013a9cebb15974907d36c881148050ff04948",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/console/index.js"
+    },
+    {
+      "path": "src/routes/console/registerRouteCommands.js",
+      "status": "replaced",
+      "previousSha256": "c3644761862742d2baad0209a679a7afc08c2d5f533468815bf492820562ccdc",
+      "installedSha256": "bc2d8f2d36c96dbf995e388339bf994ec62f349a074674d68c0159c75fa0422a",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/console/registerRouteCommands.js"
+    },
+    {
+      "path": "src/routes/core/ControllerActionResolver.js",
+      "status": "replaced",
+      "previousSha256": "f71030cb46d8051d46a4880bd4a16009863b4253eab372cd6165c614de6171ad",
+      "installedSha256": "9e49f54ea4b65c25343bf3e04673d6e656906277b20cbf0b92a78b859f0e2d7f",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/ControllerActionResolver.js"
+    },
+    {
+      "path": "src/routes/core/MiddlewarePipeline.js",
+      "status": "replaced",
+      "previousSha256": "d366b2d3edbbe7d47fdf2a07ca24c8692b891cc7c88d530104f7cbbac09d3061",
+      "installedSha256": "b40624bcfc19b74a4891a06fda5bad1cf061a512bbaec7762d764c5474c54e5e",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/MiddlewarePipeline.js"
+    },
+    {
+      "path": "src/routes/core/MiddlewareResolver.js",
+      "status": "replaced",
+      "previousSha256": "796395c8d70c884cf4fac625a29c23dd088270116538337f4e7e9c079c066f19",
+      "installedSha256": "a5e7185805816e2a9dbbfa67f47631e13ad97c3ce1ad06072de00ebb11adb8e9",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/MiddlewareResolver.js"
+    },
+    {
+      "path": "src/routes/core/ProtocolController.js",
+      "status": "replaced",
+      "previousSha256": "0d53b4377081fdd8db3385a296e175557c97d76ef3339430e304532644386474",
+      "installedSha256": "a7c01d1c4ae0b1b97be2033d1fcc488d41f95c4bd4c72b44c0419ce8149a471e",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/ProtocolController.js"
+    },
+    {
+      "path": "src/routes/core/ProtocolRoute.js",
+      "status": "replaced",
+      "previousSha256": "721cbb5f95cbc0bf74a752cecc23778859eefbc397d60d63f15157a920e07d20",
+      "installedSha256": "e52c761dfc4cd35c393415dc7dfd5a25e3fa54d2244b7a5f5c17aa83ffd02a1a",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/ProtocolRoute.js"
+    },
+    {
+      "path": "src/routes/core/ProtocolRouteCollection.js",
+      "status": "replaced",
+      "previousSha256": "fd5feecede248a2ed2ab2c1fe4fde500c4b71d84a92284465906f3f556798f39",
+      "installedSha256": "4a7593dea9623942c79b6b25d473d2feca7deac0e5ae5e382d3764c3cc908964",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/ProtocolRouteCollection.js"
+    },
+    {
+      "path": "src/routes/core/ProtocolRouteGroup.js",
+      "status": "replaced",
+      "previousSha256": "5e9987200928ae7d57a39c811e8d837f5abfb9271d098b7acd02d3dfeb0405e2",
+      "installedSha256": "8e40e4ebbbb119e075bcafcecd5897c4bfee7f4b6ed9ec5ed80e0dc92733f6a1",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/ProtocolRouteGroup.js"
+    },
+    {
+      "path": "src/routes/core/RouteCompiler.js",
+      "status": "replaced",
+      "previousSha256": "630a69ed4f1f7fcaef262371cff6aacebc398c185336631a004f4547cb6eec32",
+      "installedSha256": "bb62364d08c2927755a5455ab9454c69993cb814d4e88af6c04a9f14cb3947a9",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/RouteCompiler.js"
+    },
+    {
+      "path": "src/routes/core/RouteConcurrencyGate.js",
+      "status": "replaced",
+      "previousSha256": "3dae773290b42bf1c00496dcb6e38f231de771b531a6992ab720ab5af0c2434b",
+      "installedSha256": "b743ac804fa02842f54e7af397d4893fe9c90235a19b17c5a5a244e53b5769b9",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/RouteConcurrencyGate.js"
+    },
+    {
+      "path": "src/routes/core/RouteFileLoader.js",
+      "status": "replaced",
+      "previousSha256": "651552cea37811f362a0ecd179f44ebf162632be592728ad41ada7fd7afceff2",
+      "installedSha256": "40df2593e9b740d42acaea2940f77fee92b162f1f65325433f3a4b75b6c2af91",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/RouteFileLoader.js"
+    },
+    {
+      "path": "src/routes/core/RouteManifest.js",
+      "status": "replaced",
+      "previousSha256": "de579d2cec61f9e891f4f50de6803ab69b06ea31385f871f10e2d703548097bb",
+      "installedSha256": "c135550d7c849d8d6baf612f826bd47cf26e21794078455aa09a171b14d243da",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/RouteManifest.js"
+    },
+    {
+      "path": "src/routes/core/RouteMetrics.js",
+      "status": "replaced",
+      "previousSha256": "6e1d6ceecc071bd1caa163a63b540158ec55cdfa004f65c8b59c439edd7b9f5e",
+      "installedSha256": "ed8444327f0a24ee89ac00d7fcfca48e9ae1c539d61024d374862d2ce510de5e",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/RouteMetrics.js"
+    },
+    {
+      "path": "src/routes/core/RouteModule.js",
+      "status": "replaced",
+      "previousSha256": "fba27cfd4e2210fb1b0b01f0c6544b78ea57de87ec5814bf118bdb15cd105fbf",
+      "installedSha256": "8f2c2ef75ba17c9c1ee430e3039a1ed7cd9932a15454cbf64729190b942e7067",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/RouteModule.js"
+    },
+    {
+      "path": "src/routes/core/RouteNameRegistry.js",
+      "status": "replaced",
+      "previousSha256": "b542871cb6e97abceef250a5a7abbc4982e1d77e5983b00c5f6546e66086ba48",
+      "installedSha256": "6fdd29d086e25b97ce165a5d339a2e74163309880182140eafd1e5bc1600b125",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/RouteNameRegistry.js"
+    },
+    {
+      "path": "src/routes/core/RouteSourceContext.js",
+      "status": "replaced",
+      "previousSha256": "b26d75cd6c1846278e1bd46716d98e90e5ae8c5f7b670f068ffe4fc1f502fbc6",
+      "installedSha256": "012c8bd99e0500c119cd7a8fa0520f5a1525e5cb2db5119863234b51f0ff1bad",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/RouteSourceContext.js"
+    },
+    {
+      "path": "src/routes/core/errors/RouteError.js",
+      "status": "replaced",
+      "previousSha256": "f069e4c16ab947d86142eabbb246492541212ded10b0f5f9ba6113650eb0331a",
+      "installedSha256": "da90613ff059f99f97f8b0838acd0a25a5c117ce0a0c618887947d17f984dc7b",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/errors/RouteError.js"
+    },
+    {
+      "path": "src/routes/core/errors/index.js",
+      "status": "replaced",
+      "previousSha256": "2ef4dbae17a545d1656c55178a662787aadd8e8d7f8e14860444ad36b00a1126",
+      "installedSha256": "d00a61d9d62f722b1889118c8860d3b0bcad61274e2666a00a0c4426a5cc1d8d",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/errors/index.js"
+    },
+    {
+      "path": "src/routes/core/index.js",
+      "status": "replaced",
+      "previousSha256": "26d3f50578e9fcbc0979a1cb2cb36c5c2a67bf7bc81f912b955bb893840df239",
+      "installedSha256": "97cbd38e250386883514f415314b2de05a24fd9ff5e8dde69f77384429e7bcd9",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/core/index.js"
+    },
+    {
+      "path": "src/routes/facade.js",
+      "status": "replaced",
+      "previousSha256": "ee87f78e5587f764d1fb9fd3f47c1fb2bf770e847c0570f02cef01e0b0c10831",
+      "installedSha256": "9283ae9da26a9d174a23bf4d4f5ec9c1b9a9c35e5b593e74dcfe1204ed8cedde",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/facade.js"
+    },
+    {
+      "path": "src/routes/http/Kernel.js",
+      "status": "replaced",
+      "previousSha256": "5bfbf665d992f20656bccfbb5727ff2301471f15b0cf1b4a303bdcec7911848f",
+      "installedSha256": "dcbda2ef22df658dc069155efb7b94acc75dd04974c9e6beb2b46d0dba868ca6",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/Kernel.js"
+    },
+    {
+      "path": "src/routes/http/Request.js",
+      "status": "replaced",
+      "previousSha256": "d9fe1e73fca2b159b02def7ed2968f37b97b62a725050159baf0259af86b6b4e",
+      "installedSha256": "b0fe34c594a776bad311dad49402178d5a35024e262a4a8dd292c42e54be3fa5",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/Request.js"
+    },
+    {
+      "path": "src/routes/http/Response.js",
+      "status": "replaced",
+      "previousSha256": "863ca61d84242902aa3fdd9927e7d009fc98b6ab00b4ecdefcce7da8ac5aa365",
+      "installedSha256": "f40cbd01c7913db70c22e7a738cffff6eb399435bb77addebfa71332de215aa6",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/Response.js"
+    },
+    {
+      "path": "src/routes/http/Router.js",
+      "status": "replaced",
+      "previousSha256": "4de43e23aa960cda16fa6685680e94b87307f80dace6f9065dfbfd26a7aeb152",
+      "installedSha256": "d415e59a48d8c9db1246da799c66f02658950633996cb9fac008dadbaff1871e",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/Router.js"
+    },
+    {
+      "path": "src/routes/http/WebSocketServer.js",
+      "status": "replaced",
+      "previousSha256": "84d348d6ddfcc76cd786cddf2ea8d009c0516d6ea8e274543e7f7a0be650847b",
+      "installedSha256": "5141ce59e2337ebb52fa4f6dab7460bc091ec63e6269ce0120f73c5e37548171",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/WebSocketServer.js"
+    },
+    {
+      "path": "src/routes/http/body/BodyParser.js",
+      "status": "replaced",
+      "previousSha256": "beef9252f038ee1cc998e39aa93929fee213c3c2117e1bd2be8902a2d01b3ae3",
+      "installedSha256": "5ee3150ec647920251a64bca73beb0d0121ae46c2f17e80ff64a021827cf0db5",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/body/BodyParser.js"
+    },
+    {
+      "path": "src/routes/http/config/http.js",
+      "status": "replaced",
+      "previousSha256": "d71cb0ccf70688d29d44cf2c8d810e50dbf0f47f7114a2e8eaf3d46225d35aaf",
+      "installedSha256": "6c4bb383cf3f6269f9038240bd14def8fdf64253eed1f14a4d8cdc2f35b71216",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/config/http.js"
+    },
+    {
+      "path": "src/routes/http/context/RequestContext.js",
+      "status": "replaced",
+      "previousSha256": "aaaa0e2078bf6813e78f30f4a054977a375c8135e6c544403283f44aba7af36c",
+      "installedSha256": "1e9cfd7c7334590c56e711d72c33faa255e829544832887896198175b9ad1130",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/context/RequestContext.js"
+    },
+    {
+      "path": "src/routes/http/contracts/RoutePolicy.js",
+      "status": "replaced",
+      "previousSha256": "3d2177a74c931c1494c3f320a79a338203aa75cdfb6fdf84732a80a83dc11c79",
+      "installedSha256": "dcc5d5dd283f0942a7e395178c86e297685715c871ebf7853f5e78658aa53a22",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/contracts/RoutePolicy.js"
+    },
+    {
+      "path": "src/routes/http/controller/Controller.js",
+      "status": "replaced",
+      "previousSha256": "77c1ad4344edcbbdacb7621972578a23aec2986f76fd3e3cf6b0e678af7535cf",
+      "installedSha256": "59434c020a9d4134da13b52fdda8fcccd19246dddbc8c7bbf16c6b9c8ef595e7",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/controller/Controller.js"
+    },
+    {
+      "path": "src/routes/http/exceptions/ExceptionHandler.js",
+      "status": "replaced",
+      "previousSha256": "309b6d57507006877fce819b1d4d64ffdf73e7d403395e231c3aff404b0f7981",
+      "installedSha256": "bfb7082521e8581f8846d0a9f7ea80fbeed196d6f68e25c706aeaf27e2e89b09",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/exceptions/ExceptionHandler.js"
+    },
+    {
+      "path": "src/routes/http/exceptions/HttpException.js",
+      "status": "replaced",
+      "previousSha256": "2716926d51279ad72be462654e0e2ae31e7da30e62b753301193a0bb1896e5f4",
+      "installedSha256": "8907355f882bf79622e4620aa1fc76e981efb76cbf9132f6190877d140e28a77",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/exceptions/HttpException.js"
+    },
+    {
+      "path": "src/routes/http/index.js",
+      "status": "replaced",
+      "previousSha256": "91082eb65c23c0a0c63f934e4acf32c1c89e06522a2d34af00eba1e954dd1084",
+      "installedSha256": "01ef19e416731a9b74268a7af561f5ad338db5e53e02847dc600c1fa799b0872",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/index.js"
+    },
+    {
+      "path": "src/routes/http/middleware/AuthMiddleware.js",
+      "status": "replaced",
+      "previousSha256": "bdaa7d61ee6f497f898b03f8cf2c1326353c53bdd3bf5750327d0c01d9c2b651",
+      "installedSha256": "1680931dae18b608e89fc73372fffd54adf9ea15627b5097019f81b7e1c16814",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/middleware/AuthMiddleware.js"
+    },
+    {
+      "path": "src/routes/http/middleware/ContentSecurityPolicy.js",
+      "status": "replaced",
+      "previousSha256": "afa83d6a9fc4ab1a50b04fc893b68464dd9692e0e2d1bacf88848527738623a9",
+      "installedSha256": "3937880e9a0e281b35aba4f31548d4970c9ebdfdbeb41d4b55dca6df18988873",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/middleware/ContentSecurityPolicy.js"
+    },
+    {
+      "path": "src/routes/http/middleware/CorsMiddleware.js",
+      "status": "replaced",
+      "previousSha256": "123d85268360f9a61f3c907d9ca9f6efe1a932bd93024d34864b0f9168884910",
+      "installedSha256": "be0c80944e702f3ae7233d6587ebb68adb8f520325068f246e940cf8edf8b215",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/middleware/CorsMiddleware.js"
+    },
+    {
+      "path": "src/routes/http/middleware/HandleErrors.js",
+      "status": "replaced",
+      "previousSha256": "ba774f13c9b40909453f012be9a3cf039a1a63422024bad9b2af9e719b5ab67d",
+      "installedSha256": "7a31ccc121825fe1012c2a8fe26d2ee72cbe4bb99339e24eda2cd3d8aae49131",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/middleware/HandleErrors.js"
+    },
+    {
+      "path": "src/routes/http/middleware/JsonParsePool.js",
+      "status": "replaced",
+      "previousSha256": "03b783c80930b9e2c712d896f3a9164dfb6c9df218d5211913bd023932bba61f",
+      "installedSha256": "b4668f181aca8f1bcf260a4b2141a843a9ba18d5370a7db0e1654dc59afe3939",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/middleware/JsonParsePool.js"
+    },
+    {
+      "path": "src/routes/http/middleware/JsonParser.js",
+      "status": "replaced",
+      "previousSha256": "7c0eeb93cb68224ea701fc3d0f2fc0b2d81016c8acf3b7ec5b12a77d392df238",
+      "installedSha256": "52fb0ba37cde4488c1f8d6c41d5497d6f4a3d100dde77ac522bc6c20b9ae1cda",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/middleware/JsonParser.js"
+    },
+    {
+      "path": "src/routes/http/middleware/JwtMiddleware.js",
+      "status": "replaced",
+      "previousSha256": "56ee3945dd3d31d19f992c8c46548a174e34761e987baf07c6393fa30082b709",
+      "installedSha256": "3e192cb4d2ebdfe5b1a699c7dcc7c832df9f03bd4cfa5195ffd5db380e94f06d",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/middleware/JwtMiddleware.js"
+    },
+    {
+      "path": "src/routes/http/middleware/RateLimitMiddleware.js",
+      "status": "replaced",
+      "previousSha256": "971a96999eaf825fe2abff30984d4539978b9af093119f2376687e663e50aea8",
+      "installedSha256": "6d5266b32461187921a4c4dd5787fb9729a3e8db201c5b11166e20d7f098f0bf",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/middleware/RateLimitMiddleware.js"
+    },
+    {
+      "path": "src/routes/http/middleware/RequestIdMiddleware.js",
+      "status": "replaced",
+      "previousSha256": "6682f049d317ad9f7c028fa4cfa2a4940ce446b2e500f7f56a7b8cf5b98689af",
+      "installedSha256": "e97d2cc553897642007bfa7cb0682dfc6fd979d00aab94a704425ae22f707b75",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/middleware/RequestIdMiddleware.js"
+    },
+    {
+      "path": "src/routes/http/middleware/SecurityHeadersMiddleware.js",
+      "status": "replaced",
+      "previousSha256": "afa733e2ad0571da9a9bd23d7c2d843fe8ba9776315b9822b5ce06a1e6f82b18",
+      "installedSha256": "db30bfd17aa09acf62cb4d3224b5249b21335957394c1a028935b57bdaf4daf2",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/middleware/SecurityHeadersMiddleware.js"
+    },
+    {
+      "path": "src/routes/http/middleware/StaticFileMiddleware.js",
+      "status": "replaced",
+      "previousSha256": "4dad8c1f52c46cfa9781311fbfc5096c95cc6b5f79e0cca653b05c981f7862e0",
+      "installedSha256": "554754f4616aac98d52323ac2ad854b457915b863dd99d3b31cc0c0b631c19d1",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/middleware/StaticFileMiddleware.js"
+    },
+    {
+      "path": "src/routes/http/middleware/TrustedProxyMiddleware.js",
+      "status": "replaced",
+      "previousSha256": "02f83566e95535cf4e2b688fd40c5bdf38749d5196e6acd218bcc46d1cd0d917",
+      "installedSha256": "e4650e1889e2634f2311f19fd6ebb35d784fae59e18c0be682e82839e23c88a6",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/middleware/TrustedProxyMiddleware.js"
+    },
+    {
+      "path": "src/routes/http/middleware/getAuthenticatedUser.js",
+      "status": "replaced",
+      "previousSha256": "d68137763a6ba54c03421647eca39bcbc5d5ff426dd132228474411fb236ac25",
+      "installedSha256": "9fe6ebc74dd3923a87b377839f2c1c8b8200de4175091904b614b70a339313e9",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/middleware/getAuthenticatedUser.js"
+    },
+    {
+      "path": "src/routes/http/middleware/json-parse-worker.js",
+      "status": "replaced",
+      "previousSha256": "eea2590659273f41d2f505a8eae5b9fb12406ffc66749304fdb9b5b204f7e06f",
+      "installedSha256": "81b2baa24320706f107b043fc487135e381da62eb26f041497198ee3f2b5d8b6",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/middleware/json-parse-worker.js"
+    },
+    {
+      "path": "src/routes/http/observability/HealthCheck.js",
+      "status": "replaced",
+      "previousSha256": "461f2c6384af3eb53407dfe757c257428ae01a3ed0e7da51d1adbf0312463545",
+      "installedSha256": "12ef86c5185f9635edb44f4c5232bf1afccfe71104aa5ea3cd3a0e93013c601e",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/observability/HealthCheck.js"
+    },
+    {
+      "path": "src/routes/http/observability/HttpMetrics.js",
+      "status": "replaced",
+      "previousSha256": "3dbd03d1e39e3dc40959fa7e506f9fec3906d87b59c0657ae8f9bde5e36f3844",
+      "installedSha256": "779b35a674153efc2dbc57be7293e59873a4d21aa8ab2b79334e3aceabe8bdcd",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/observability/HttpMetrics.js"
+    },
+    {
+      "path": "src/routes/http/providers/HttpServiceProvider.js",
+      "status": "replaced",
+      "previousSha256": "1d887ebd673836f656e6f298df143458f31e7f7be48cc4a41d85030ef35de6f9",
+      "installedSha256": "875c43c63df76cd8f3b0020a74dc3d31f0db3eb316703399da58ad57f567b968",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/providers/HttpServiceProvider.js"
+    },
+    {
+      "path": "src/routes/http/routing/Node.js",
+      "status": "replaced",
+      "previousSha256": "3cdb05a8c4252b50ed2bef5e6c62d0aa1fb695c492374d6cdd0b34403882c6b3",
+      "installedSha256": "9924006f1eaa60916d4a34ddea84c73c8d5f71438ca476ee52eafb0a683a5d76",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/routing/Node.js"
+    },
+    {
+      "path": "src/routes/http/routing/RouteRegistrar.js",
+      "status": "replaced",
+      "previousSha256": "86ac7e20981e0361772de0f083cdf012fbdd170ec8e0873ad15861b2c73653a9",
+      "installedSha256": "bd6ea21003c5146f58d5920489841019f77565a63afac210c2de338053118130",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/routing/RouteRegistrar.js"
+    },
+    {
+      "path": "src/routes/http/routing/Trie.js",
+      "status": "replaced",
+      "previousSha256": "2f1ea58234071787efa79d157758f43e5742ed299021dc8400676793d440b22c",
+      "installedSha256": "bd923c02f0aba008313561f333bc4c6957249887b9de26d91789094ce21d846e",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/routing/Trie.js"
+    },
+    {
+      "path": "src/routes/http/sdspa/SdspaManager.js",
+      "status": "replaced",
+      "previousSha256": "89eea11ea5ce73518066108c0d7415282355b153a5a507bd4d9a2ce11dcde010",
+      "installedSha256": "ea319f87a3b2bf6d6b4627943f4edf3da38babe1b9f23d8989f376e16a4523b3",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/sdspa/SdspaManager.js"
+    },
+    {
+      "path": "src/routes/http/sdspa/SdspaManifest.js",
+      "status": "replaced",
+      "previousSha256": "98f459f1346bee60648f4e145768bdfb207734c7e258eae4cddf79e220661d87",
+      "installedSha256": "d75a7045bac1cffa78004fa7ad26970a37820f2e2a3a74da2898d0d9c0f63983",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/sdspa/SdspaManifest.js"
+    },
+    {
+      "path": "src/routes/http/sdspa/SdspaMiddleware.js",
+      "status": "replaced",
+      "previousSha256": "a3ab3247d6136dd2d4db17c2b49a3360f92cbcf72df09b4b8927cc64ab27a72d",
+      "installedSha256": "d7ecaf85352eea12f7935cdbb50ccc750fc5aaa48fbfa8841600d6192a034024",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/sdspa/SdspaMiddleware.js"
+    },
+    {
+      "path": "src/routes/http/sdspa/SdspaProtocol.js",
+      "status": "replaced",
+      "previousSha256": "069d0aa287e6093dd2c77110963aa368713199eb11ae8b26e672e99ca379c5a1",
+      "installedSha256": "298a97695a58ebc22decce39f8e717e76a70a8ba9effb62368ec7bd5e476b725",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/sdspa/SdspaProtocol.js"
+    },
+    {
+      "path": "src/routes/http/sdspa/index.js",
+      "status": "replaced",
+      "previousSha256": "8731f41aa5d8ab13f8239f51cfe5909bc3d4d9a63cea07bb6300972de88446c3",
+      "installedSha256": "dc5a2706ad104a1ee6f3fad9632162163cf478d4005995c941af218efa6587d5",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/sdspa/index.js"
+    },
+    {
+      "path": "src/routes/http/server/HttpServerManager.js",
+      "status": "replaced",
+      "previousSha256": "ebcba7fce68c06e2d0e0be71a5fa7488136f0ad83ada091d55edcdaf05a47e4c",
+      "installedSha256": "65c977fe4ae413e7e5a44c3d373c02e299d9371da821630b2d0e816fd58f97d3",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/server/HttpServerManager.js"
+    },
+    {
+      "path": "src/routes/http/support/ResponseListenerBudget.js",
+      "status": "replaced",
+      "previousSha256": "6116c15357f6517c4da760bc26fbd67af2ca09278db5f4ed4b9c6f12bca05560",
+      "installedSha256": "e861bef7f6e422eb022c1ecfc952a5b60d9e63dfda7f0bf06ff844af6b137737",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/support/ResponseListenerBudget.js"
+    },
+    {
+      "path": "src/routes/http/support/config.js",
+      "status": "replaced",
+      "previousSha256": "8d4d5b9e19c06ad46d0a15f947369e6e636dc533943865251803785a264abe8b",
+      "installedSha256": "041448831015f2db7635a0891e8262eebb3a328d781d1c789283e18b9bc1fd37",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/http/support/config.js"
+    },
+    {
+      "path": "src/routes/index.js",
+      "status": "replaced",
+      "previousSha256": "60d065d9d222afd63af97157e8e767c51d967e08be4c521e4d902e23a5355f63",
+      "installedSha256": "aad2042b986ca3766fa5800c6c36e404eed15fe33b4b19da386f2cbb8fe81181",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/index.js"
+    },
+    {
+      "path": "src/routes/providers/ProtocolRouteServiceProvider.js",
+      "status": "replaced",
+      "previousSha256": "04eee43c1f1a81626212a7e4c38e73baa50d5444ca0b284e3093207ebab419a0",
+      "installedSha256": "1e439afaa2dfc75e1f7d8a11782c45cc12f9529f79373df7507b35a81a703a9c",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/providers/ProtocolRouteServiceProvider.js"
+    },
+    {
+      "path": "src/routes/providers/index.js",
+      "status": "replaced",
+      "previousSha256": "9782c34ddcc3a0d313cd913b74e8ae800cf6eb4eadf21454cbb73c74ff854904",
+      "installedSha256": "36e3f60ca434695f0cd82edf5888359093b2b4bd38c5c9650843f6239ba558b9",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/providers/index.js"
+    },
+    {
+      "path": "src/routes/support/RoutePattern.js",
+      "status": "replaced",
+      "previousSha256": "5df0ddc43cb9fa1095aa33125472aee8660512953b7bf9b1569bfad2b00462de",
+      "installedSha256": "28bc723d37bfcb2ec4fcc07e9695d5158e10a31dcd84de18bfb371d4d05e28e6",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/support/RoutePattern.js"
+    },
+    {
+      "path": "src/routes/support/safe.js",
+      "status": "replaced",
+      "previousSha256": "5d760a4f056b4a50aa657ddad330b9cf119dc5fd17d9ec9c8ae53e34f869147c",
+      "installedSha256": "5e7cceaf3ae5e31ff1e64f3d7955219e544ca1006cc1fd535eccdb4890584d62",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/support/safe.js"
+    },
+    {
+      "path": "src/routes/tcp/TcpCompositeBridge.js",
+      "status": "replaced",
+      "previousSha256": "2dd0f428b0e37736e214fdd91d7504e39924b92631c66b355e8eff228eab96df",
+      "installedSha256": "c992a6f30f5b1037727d6a63c6daad5c80e512aa37d0bfc0fc73924c1c349362",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/tcp/TcpCompositeBridge.js"
+    },
+    {
+      "path": "src/routes/tcp/TcpControllerDispatcher.js",
+      "status": "replaced",
+      "previousSha256": "db9b0bfe29b16be81cc29bf833dff862a83b1da26570caa660a577dae6ae09e8",
+      "installedSha256": "14ae609a8b971e4889c2539cfe40a8e650992543b5a8561cb90437659027b625",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/tcp/TcpControllerDispatcher.js"
+    },
+    {
+      "path": "src/routes/tcp/TcpEventRequest.js",
+      "status": "replaced",
+      "previousSha256": "30e8d594fb22443880c8edf71f8aed14fa75118b29ed8bb30fe82a6af57e0392",
+      "installedSha256": "1cb9f8d17aa8a162de06a28a3e88c633d83fe89d1811026157d327aa61a78b1a",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/tcp/TcpEventRequest.js"
+    },
+    {
+      "path": "src/routes/tcp/TcpEventResponse.js",
+      "status": "replaced",
+      "previousSha256": "0244b6f704a49978772c4e2c45aef1011d970a8b9fa71320715ef4887a844223",
+      "installedSha256": "ab8b535d779f8a2085d3c37b5c103c131f257e986ca646255bcef35417a50043",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/tcp/TcpEventResponse.js"
+    },
+    {
+      "path": "src/routes/tcp/TcpRoute.js",
+      "status": "replaced",
+      "previousSha256": "0dd0b76163052e0780cdb1a946738a04cf325184ffc71940db54ca3d9ae4c44d",
+      "installedSha256": "87c3b5438669be46e649768e3950814903d85661ff14ba3d5ff2afee75bbd4b0",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/tcp/TcpRoute.js"
+    },
+    {
+      "path": "src/routes/tcp/TcpRouteFacade.js",
+      "status": "replaced",
+      "previousSha256": "5b0e59b91a95ee19e38cd11c1971ea62883160052db721faa0f2d2d96bf38396",
+      "installedSha256": "c3285894dfe682ae98880d5e14f57fc8d0079d512ef06eb6df2b4a2b1dafd36f",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/tcp/TcpRouteFacade.js"
+    },
+    {
+      "path": "src/routes/tcp/TcpRouterAdapter.js",
+      "status": "replaced",
+      "previousSha256": "1cac17f254899d9f0a8868fe635574e6a8785aef66b2f5ce87b6987b47f2c1f5",
+      "installedSha256": "f7ffe19a9ff652be42149439c3ab77bb26e138161d375868af96398180848178",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/tcp/TcpRouterAdapter.js"
+    },
+    {
+      "path": "src/routes/tcp/TcpRpcRequest.js",
+      "status": "replaced",
+      "previousSha256": "ed87e66abbe7a33913d796ba2db7558137991209e7156f1a385c4ecb477f0fcc",
+      "installedSha256": "18da4dbaa33d77e36271848f66c1e22fd386f136f128501698882fa2ca670fdf",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/tcp/TcpRpcRequest.js"
+    },
+    {
+      "path": "src/routes/tcp/TcpRpcResponse.js",
+      "status": "replaced",
+      "previousSha256": "a0c1999a7be90ccc08ca9a5b9141d7c83e16f9a886072446423f72164e66b567",
+      "installedSha256": "dfc3f1b16448c5e6359f1a90069ea7ecda5a62acc26c7af5ae28f90bed113bb0",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/tcp/TcpRpcResponse.js"
+    },
+    {
+      "path": "src/routes/tcp/index.js",
+      "status": "replaced",
+      "previousSha256": "c97f3c56e5865fd97f62e28af276d875312f979bf9ef8d2a8953f96a6519acab",
+      "installedSha256": "4e1dd88ec3a25a7e0d5dc84f67a5ce8e1a38d266ef6d980079c2926fff6ff0d6",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/tcp/index.js"
+    },
+    {
+      "path": "src/routes/udp/UdpControllerDispatcher.js",
+      "status": "replaced",
+      "previousSha256": "2ecf3f5b5a66857608ff5037270f6eb7c5ec8daccd6c74cc1c1a20c6e1f14be2",
+      "installedSha256": "6f9f66a1396ca68eda4e9895b33090382221e55781f60fef14309514dbdb74d8",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/udp/UdpControllerDispatcher.js"
+    },
+    {
+      "path": "src/routes/udp/UdpRequest.js",
+      "status": "replaced",
+      "previousSha256": "32b9dea50dcd65017c3af5199e6d30ed499f9318e4c631f9b832411d90689314",
+      "installedSha256": "9715bfc68681b1cb2a9661440f93070d0f177362180ab810ee60cdadf641be9b",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/udp/UdpRequest.js"
+    },
+    {
+      "path": "src/routes/udp/UdpResponse.js",
+      "status": "replaced",
+      "previousSha256": "40e1df28b382bc0148f9ceb8067dc72ec72682758383c6133e3fe0c2cc79847e",
+      "installedSha256": "8e59b296635349f9d438f315484dabee5e520fe379dab1da5a9e032e5b8225b3",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/udp/UdpResponse.js"
+    },
+    {
+      "path": "src/routes/udp/UdpRoute.js",
+      "status": "replaced",
+      "previousSha256": "80d61bc674e1e3cf83b71d5cb21bae7752b433038ae77185a50e2231ff7245bd",
+      "installedSha256": "dba36b7cd6c9720c67a1539dca6184167e352a4c7b2bf6f883d5733fbc2e8a25",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/udp/UdpRoute.js"
+    },
+    {
+      "path": "src/routes/udp/UdpRouteFacade.js",
+      "status": "replaced",
+      "previousSha256": "1f033585536e2439c1a30988d56a2610a892bb2c07573fa4a6d7d81d57eb8ec7",
+      "installedSha256": "ee287f7cad093881a6c1c24f70c9ca3f8198ea3db5cab372f5f3969787aebe4f",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/udp/UdpRouteFacade.js"
+    },
+    {
+      "path": "src/routes/udp/UdpRouter.js",
+      "status": "replaced",
+      "previousSha256": "23391d595168fbc146bf65112ef439ca6c0765f16258769c620920b0735db773",
+      "installedSha256": "2400b9e29cc39c7c65df6795df993320384cb9ed1dc26fdfa1d2ea57407a4140",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/udp/UdpRouter.js"
+    },
+    {
+      "path": "src/routes/udp/index.js",
+      "status": "replaced",
+      "previousSha256": "7c385ce918d123dd4a490fe20a973bcf4776d9e82dbc52fde8552177a7de2ded",
+      "installedSha256": "90ca0880c52799edcdf2c3a417b3a0f2fb15832057b9d4377e24994fb4b8930f",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/udp/index.js"
+    },
+    {
+      "path": "src/routes/ws/WebSocketRouteRuntimeCoordinator.js",
+      "status": "created",
+      "previousSha256": null,
+      "installedSha256": "967d50318177c5e3d7cb7e43e3bc876ba331e2ab9cc36c44756efb67a5c5a9e2",
+      "backupPath": null
+    },
+    {
+      "path": "src/routes/ws/WsClientManifest.js",
+      "status": "replaced",
+      "previousSha256": "0ed477c5fa69408980120abba84bc0e1b702d6436cd173c29372741430cfc5c3",
+      "installedSha256": "b52df485830ab9c1c31b47da2daea69ea65c279a5802d80938b7cdb246001f23",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/ws/WsClientManifest.js"
+    },
+    {
+      "path": "src/routes/ws/WsControllerDispatcher.js",
+      "status": "replaced",
+      "previousSha256": "7dab4b73cbdf66dba92cdde99059ef64240833b3082e9b133c577ab6bd562c9c",
+      "installedSha256": "69410c4c6073b2c1025aabfb46ae655b37c5de95e7054df03eabb3e44b4a90aa",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/ws/WsControllerDispatcher.js"
+    },
+    {
+      "path": "src/routes/ws/WsRequest.js",
+      "status": "replaced",
+      "previousSha256": "c6804e87943471eaef20f32a12770ec562308d68fb3d890fe4e304fce69cceb0",
+      "installedSha256": "9bab0685b08be42dc68b22ba02292834973c3f8541999c64d117294cb76454ea",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/ws/WsRequest.js"
+    },
+    {
+      "path": "src/routes/ws/WsResponse.js",
+      "status": "replaced",
+      "previousSha256": "8642c5bd4fccec64833592932b62ed7d21a5e9928cd273fe11d8d9e1573127c1",
+      "installedSha256": "4a4c3909fb58b454c58c48ea1a691f351c1db93e3ac0f077c8e1bf3c04d3df9d",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/ws/WsResponse.js"
+    },
+    {
+      "path": "src/routes/ws/WsRoute.js",
+      "status": "replaced",
+      "previousSha256": "2a21d1d65a1d9fb645b1aeba52e032b53a6e39b90eabf9def871524b645540f1",
+      "installedSha256": "b410a2d612954c62cca3cafa8b05985162ddf0b99fa5a91be78b154e6acace8d",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/ws/WsRoute.js"
+    },
+    {
+      "path": "src/routes/ws/WsRouteFacade.js",
+      "status": "replaced",
+      "previousSha256": "713daa1737613eab138d15c175d7281e38df302ca717bcc7978954b844326e18",
+      "installedSha256": "a0e3e11aec83ccba9ce954359350e9f605b039c21b7c2b229f9aaf111136fed0",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/ws/WsRouteFacade.js"
+    },
+    {
+      "path": "src/routes/ws/WsRouter.js",
+      "status": "replaced",
+      "previousSha256": "0b822cdc8e6a3893497e7ce2a3fc6dcb41facdfc7ec918f5036dc960b6e9427d",
+      "installedSha256": "c83abd3535c3c2ec21419794ba8d7abdbe2eade28d801e7cc31f53528c1bb256",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/ws/WsRouter.js"
+    },
+    {
+      "path": "src/routes/ws/index.js",
+      "status": "replaced",
+      "previousSha256": "4b4e968e8d364bcbbb9f7e78e8b625d9aa33834d0d5fb68c84a4105453a74cb6",
+      "installedSha256": "43876e9d91f71b054451244ab76527f7405d7eb83bec50708d9406fc438d80f4",
+      "backupPath": ".rawnode/backups/rawnode-ws-routing-core-v2/2026-08-06T08-15-38-978Z/src/routes/ws/index.js"
+    }
+  ]
+}

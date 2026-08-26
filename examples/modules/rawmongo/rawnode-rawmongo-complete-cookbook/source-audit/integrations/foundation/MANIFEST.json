@@ -1,0 +1,602 @@
+{
+  "schemaVersion": 1,
+  "name": "RawNode Foundation Enterprise Upgrade",
+  "generatedAt": "2026-07-14T10:39:40.837309Z",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 1810,
+      "sha256": "5f5120848e526eec74d62af82cb78947bd5e292725b6aeef65174ff03440aa12"
+    },
+    {
+      "path": "README.md",
+      "bytes": 8309,
+      "sha256": "abcf8087195319c5daa67d73f9ff3295cbc6579a341c91ad1c62c5089d01a026"
+    },
+    {
+      "path": "benchmarks/container-bench.mjs",
+      "bytes": 4648,
+      "sha256": "151496d7ce698105f4cf983ba925708284abe0b241c95acc9533a9ab49623749"
+    },
+    {
+      "path": "contracts/v1-public-manifest.json",
+      "bytes": 2262,
+      "sha256": "8d00da4217901d665cd19337eea26f373cad72feeb5704f13b53ae7e72776670"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "bytes": 6094,
+      "sha256": "83f4af0aaa9743653b2dd7a061533ff47c26e184cc5fabb71b60ea0d7e33fe19"
+    },
+    {
+      "path": "docs/BENCHMARKS.md",
+      "bytes": 2944,
+      "sha256": "d071d1e437ab999614558f0f92f8ff0f5a7a4949d11728d3cc3623aa8e3d9d8a"
+    },
+    {
+      "path": "docs/COMPATIBILITY.md",
+      "bytes": 3692,
+      "sha256": "33df357dacc52982c4a24242c8d34a80c5030b30614e9add3372a73246e32eb6"
+    },
+    {
+      "path": "docs/INTEGRATION-GUIDE.md",
+      "bytes": 5021,
+      "sha256": "5983a71be6492cf74bb0861970fa8c1f0649755f9796a8ec35f75943acfdadb0"
+    },
+    {
+      "path": "docs/OPERATIONS.md",
+      "bytes": 3026,
+      "sha256": "8b1b428dd4ea8a21c025d65b4bf45ce4ba302157750e60d6baced5c986ceaafe"
+    },
+    {
+      "path": "docs/SECURITY.md",
+      "bytes": 2877,
+      "sha256": "ff688f7e36f3a58f55e5d2f13a5c67f934164e880c6cd5a2219c9b0d363aaee8"
+    },
+    {
+      "path": "docs/VERIFICATION.md",
+      "bytes": 2761,
+      "sha256": "97b216b549e7354757d3e3276ab24e8e214d64a2f6f4a2849b7d4cb107cd66a1"
+    },
+    {
+      "path": "overlay/src/foundation/Application.js",
+      "bytes": 19080,
+      "sha256": "425fe3373a812a9dd44ce3c98e91d0a2efec16dd9526ce28d3e62ed567458bf6"
+    },
+    {
+      "path": "overlay/src/foundation/Bootstrapper.js",
+      "bytes": 11340,
+      "sha256": "180bf229c439709fd64af0d27dae01ce45a74312be285a67ca9e19674756f55b"
+    },
+    {
+      "path": "overlay/src/foundation/Config.js",
+      "bytes": 6072,
+      "sha256": "35fdfb480997d7f1397efaac895055e520372166b66ca35f58b74906e64bcd9c"
+    },
+    {
+      "path": "overlay/src/foundation/Container.js",
+      "bytes": 4505,
+      "sha256": "adfdb3f3757358f7b7adf371f874003399b530d1fac5d88362426ecea91d2fb1"
+    },
+    {
+      "path": "overlay/src/foundation/ServiceContainer.js",
+      "bytes": 112266,
+      "sha256": "5516da4fe9725e2a67c5a423aeca72459403d16bf6d74185d7e849c9acdb41e7"
+    },
+    {
+      "path": "overlay/src/foundation/ServiceProviderManager.js",
+      "bytes": 36326,
+      "sha256": "09420746a814764d37116d3a54839e32bcfd687f2e347755ce27d27249d9757b"
+    },
+    {
+      "path": "overlay/src/foundation/compatibility/CompatibilityProfile.js",
+      "bytes": 2425,
+      "sha256": "6b2e3dbbd3305aea62f2ac310ae23cc180ae98eefb751005e1f06936736a4659"
+    },
+    {
+      "path": "overlay/src/foundation/console/FoundationCommands.js",
+      "bytes": 9515,
+      "sha256": "2d56b322cdee5ce2e1cf10bdfe311ab462552197adcf0b1afa4ff4eb21db4416"
+    },
+    {
+      "path": "overlay/src/foundation/container/BindingBuilder.js",
+      "bytes": 2593,
+      "sha256": "3ce4c871322d5e6390e4bb576a703b701884feff9d1c040c82f16bdbff209024"
+    },
+    {
+      "path": "overlay/src/foundation/container/DependencyDescriptor.js",
+      "bytes": 1410,
+      "sha256": "4cd7351a86a3c1919f56e7fda39ba3ebf7e5f69ba227b2f927dc4acc107b3e20"
+    },
+    {
+      "path": "overlay/src/foundation/container/InjectionToken.js",
+      "bytes": 1051,
+      "sha256": "8ddf8f7391edd84b25c93cc368793d5499020779517b4baadb30d0108ed3f28a"
+    },
+    {
+      "path": "overlay/src/foundation/container/ScopeContext.js",
+      "bytes": 3186,
+      "sha256": "c57344fa6e95c539ad46d29ebc60adbe0ef83dc405cd85ab9149ac7e7792ace9"
+    },
+    {
+      "path": "overlay/src/foundation/container/errors.js",
+      "bytes": 5732,
+      "sha256": "91d3eb63415562623b4e5731dabe354b454c8ebe1b4ee8831e9de34aad1ddca7"
+    },
+    {
+      "path": "overlay/src/foundation/diagnostics/ContainerInspector.js",
+      "bytes": 7385,
+      "sha256": "a5deec3b75a320dfea5654ff8b6d4ca902db8d4caff8a5214c9508a7a1d0b12e"
+    },
+    {
+      "path": "overlay/src/foundation/diagnostics/MetricsRegistry.js",
+      "bytes": 5057,
+      "sha256": "9742c6257b9314a292653d65b4f1498ffa86102f7e0ad834b46dfa21a2cbae37"
+    },
+    {
+      "path": "overlay/src/foundation/diagnostics/ReadinessRegistry.js",
+      "bytes": 3501,
+      "sha256": "8abbbf30b7586ef422febb850e7cd60a6509fa85b80a944004e2a7a5c0ac3111"
+    },
+    {
+      "path": "overlay/src/foundation/index.js",
+      "bytes": 1011,
+      "sha256": "25c67c09b4a5322b1b434a0b6bd2d35652f452485a951c89dd33da8173656b9a"
+    },
+    {
+      "path": "overlay/src/foundation/lifecycle/ApplicationState.js",
+      "bytes": 613,
+      "sha256": "fde9ab129505202875ac8f909e3793b869dd76df1722f5bfe4310a6a7f536c06"
+    },
+    {
+      "path": "overlay/src/foundation/providers/FoundationServiceProvider.js",
+      "bytes": 1494,
+      "sha256": "8799e6da0ea267d3eddebebe09b7c74ec839cbd8e508364deeeaba5933938748"
+    },
+    {
+      "path": "overlay/src/foundation/providers/ProviderManifest.js",
+      "bytes": 5882,
+      "sha256": "83f7da7da05744b785a5d69cdfae783615828601ea04fecb3c0d7bfca97bbb16"
+    },
+    {
+      "path": "overlay/src/foundation/providers/ServiceProvider.js",
+      "bytes": 1773,
+      "sha256": "8908252efcc5388ad1cb43018b25cb09543d11863e809b37756c4fc7487b6918"
+    },
+    {
+      "path": "overlay/src/support/Facade.js",
+      "bytes": 2424,
+      "sha256": "199483e4f6f2f546fef63a833ce984049ced32444fc36ab91180c4bb73734a0e"
+    },
+    {
+      "path": "overlay/types/foundation.d.ts",
+      "bytes": 17713,
+      "sha256": "fc0939b1252117a14da21a32c2ab52f09c409dee26cd356520842c4994a8fbb1"
+    },
+    {
+      "path": "overlay/types/support.d.ts",
+      "bytes": 676,
+      "sha256": "1ba4a3942411a766b8fd9ff50e5c399c35e443a5edc80c313082e255d0b8342e"
+    },
+    {
+      "path": "package.json",
+      "bytes": 762,
+      "sha256": "98095c3065b5ba6bd17398a56c94f4c836179e9abe0275c66988a7e19bafcd57"
+    },
+    {
+      "path": "patch/rawnode-foundation-enterprise.patch",
+      "bytes": 319943,
+      "sha256": "f676cccf1212508c6becdc2b732707f53773b28dff66b692c6c3a9f0a40c5380"
+    },
+    {
+      "path": "reports/check-source.txt",
+      "bytes": 32,
+      "sha256": "4846f91c3855ba3060659d808d86aa2b6f7dfba916a4b4cbcc0623c63b7d33ca"
+    },
+    {
+      "path": "reports/container-benchmark.json",
+      "bytes": 5049,
+      "sha256": "d75a6870d7f30e744cf13adb1cbc9c31b5f563b58c5558c2330a51450951f4a7"
+    },
+    {
+      "path": "reports/tests.tap",
+      "bytes": 9324,
+      "sha256": "e6bd52f57f3d8180cd9b048c4841e0273ef8e1baa7bd6a31e108d6cefbcde6f9"
+    },
+    {
+      "path": "reports/types.txt",
+      "bytes": 22,
+      "sha256": "05898c65cebdc97ab8cb373f38fbf091e4dbbde2823f658049a0179765d467b7"
+    },
+    {
+      "path": "reports/verification.json",
+      "bytes": 5389,
+      "sha256": "0a970ad31c058a4afc962436d4f32d0e29aa4ca02c347d636d5cb125d7c53537"
+    },
+    {
+      "path": "src/foundation/Application.js",
+      "bytes": 19080,
+      "sha256": "425fe3373a812a9dd44ce3c98e91d0a2efec16dd9526ce28d3e62ed567458bf6"
+    },
+    {
+      "path": "src/foundation/Bootstrapper.js",
+      "bytes": 11340,
+      "sha256": "180bf229c439709fd64af0d27dae01ce45a74312be285a67ca9e19674756f55b"
+    },
+    {
+      "path": "src/foundation/Config.js",
+      "bytes": 6072,
+      "sha256": "35fdfb480997d7f1397efaac895055e520372166b66ca35f58b74906e64bcd9c"
+    },
+    {
+      "path": "src/foundation/Container.js",
+      "bytes": 4505,
+      "sha256": "adfdb3f3757358f7b7adf371f874003399b530d1fac5d88362426ecea91d2fb1"
+    },
+    {
+      "path": "src/foundation/ServiceContainer.js",
+      "bytes": 112266,
+      "sha256": "5516da4fe9725e2a67c5a423aeca72459403d16bf6d74185d7e849c9acdb41e7"
+    },
+    {
+      "path": "src/foundation/ServiceProviderManager.js",
+      "bytes": 36326,
+      "sha256": "09420746a814764d37116d3a54839e32bcfd687f2e347755ce27d27249d9757b"
+    },
+    {
+      "path": "src/foundation/compatibility/CompatibilityProfile.js",
+      "bytes": 2425,
+      "sha256": "6b2e3dbbd3305aea62f2ac310ae23cc180ae98eefb751005e1f06936736a4659"
+    },
+    {
+      "path": "src/foundation/console/FoundationCommands.js",
+      "bytes": 9515,
+      "sha256": "2d56b322cdee5ce2e1cf10bdfe311ab462552197adcf0b1afa4ff4eb21db4416"
+    },
+    {
+      "path": "src/foundation/container/BindingBuilder.js",
+      "bytes": 2593,
+      "sha256": "3ce4c871322d5e6390e4bb576a703b701884feff9d1c040c82f16bdbff209024"
+    },
+    {
+      "path": "src/foundation/container/DependencyDescriptor.js",
+      "bytes": 1410,
+      "sha256": "4cd7351a86a3c1919f56e7fda39ba3ebf7e5f69ba227b2f927dc4acc107b3e20"
+    },
+    {
+      "path": "src/foundation/container/InjectionToken.js",
+      "bytes": 1051,
+      "sha256": "8ddf8f7391edd84b25c93cc368793d5499020779517b4baadb30d0108ed3f28a"
+    },
+    {
+      "path": "src/foundation/container/ScopeContext.js",
+      "bytes": 3186,
+      "sha256": "c57344fa6e95c539ad46d29ebc60adbe0ef83dc405cd85ab9149ac7e7792ace9"
+    },
+    {
+      "path": "src/foundation/container/errors.js",
+      "bytes": 5732,
+      "sha256": "91d3eb63415562623b4e5731dabe354b454c8ebe1b4ee8831e9de34aad1ddca7"
+    },
+    {
+      "path": "src/foundation/diagnostics/ContainerInspector.js",
+      "bytes": 7385,
+      "sha256": "a5deec3b75a320dfea5654ff8b6d4ca902db8d4caff8a5214c9508a7a1d0b12e"
+    },
+    {
+      "path": "src/foundation/diagnostics/MetricsRegistry.js",
+      "bytes": 5057,
+      "sha256": "9742c6257b9314a292653d65b4f1498ffa86102f7e0ad834b46dfa21a2cbae37"
+    },
+    {
+      "path": "src/foundation/diagnostics/ReadinessRegistry.js",
+      "bytes": 3501,
+      "sha256": "8abbbf30b7586ef422febb850e7cd60a6509fa85b80a944004e2a7a5c0ac3111"
+    },
+    {
+      "path": "src/foundation/index.js",
+      "bytes": 1011,
+      "sha256": "25c67c09b4a5322b1b434a0b6bd2d35652f452485a951c89dd33da8173656b9a"
+    },
+    {
+      "path": "src/foundation/lifecycle/ApplicationState.js",
+      "bytes": 613,
+      "sha256": "fde9ab129505202875ac8f909e3793b869dd76df1722f5bfe4310a6a7f536c06"
+    },
+    {
+      "path": "src/foundation/providers/FoundationServiceProvider.js",
+      "bytes": 1494,
+      "sha256": "8799e6da0ea267d3eddebebe09b7c74ec839cbd8e508364deeeaba5933938748"
+    },
+    {
+      "path": "src/foundation/providers/ProviderManifest.js",
+      "bytes": 5882,
+      "sha256": "83f7da7da05744b785a5d69cdfae783615828601ea04fecb3c0d7bfca97bbb16"
+    },
+    {
+      "path": "src/foundation/providers/ServiceProvider.js",
+      "bytes": 1773,
+      "sha256": "8908252efcc5388ad1cb43018b25cb09543d11863e809b37756c4fc7487b6918"
+    },
+    {
+      "path": "src/support/Facade.js",
+      "bytes": 2424,
+      "sha256": "199483e4f6f2f546fef63a833ce984049ced32444fc36ab91180c4bb73734a0e"
+    },
+    {
+      "path": "src/validator/ValidatorServiceProvider.js",
+      "bytes": 147,
+      "sha256": "1a551e7dfd0cfb57687590493a7ee347c5916366c35a3f472e6a6f2ae09effa1"
+    },
+    {
+      "path": "tests/application-lifecycle.test.js",
+      "bytes": 2050,
+      "sha256": "3c8d8074401e22b1c25209c54898ed9421c92b7a4e5b4a267f93f45d711b4f74"
+    },
+    {
+      "path": "tests/async-resolution.test.js",
+      "bytes": 3415,
+      "sha256": "bb3e7678b78fbdd619ed773aa2863dee1fbbd2ede03d9b62331289c51091a716"
+    },
+    {
+      "path": "tests/compile-inspection.test.js",
+      "bytes": 2616,
+      "sha256": "8b6386c9a124db2537ffe3a46d278f9767c4c5c971edfe6a807c937dd077b507"
+    },
+    {
+      "path": "tests/enterprise-extensions.test.js",
+      "bytes": 4136,
+      "sha256": "7a4f3a4aa0e5da6da6ab28abba94ef015bb68d9f25bd9819b05b2014791b36a9"
+    },
+    {
+      "path": "tests/facade-context.test.js",
+      "bytes": 938,
+      "sha256": "3654873d2aa92fcb8de606cc3e00f7f6b01579e2d481d1ecf6da692cc4757e8a"
+    },
+    {
+      "path": "tests/fixtures/config/index.js",
+      "bytes": 1044,
+      "sha256": "8750fc0b015bb12d2892aa0ddcce1d44633efad003629765b55aea2b100e2479"
+    },
+    {
+      "path": "tests/fixtures/console/ConsoleServiceProvider.js",
+      "bytes": 135,
+      "sha256": "6b5686a3b318a9ab9a2b35aee3e4f8cc9d99a206d550776c5820b627c7319173"
+    },
+    {
+      "path": "tests/fixtures/editor/index.js",
+      "bytes": 126,
+      "sha256": "6b8e33632f57aa517bf2a4fec0bafc3fc454b384bc88a125a5eb3f97e138d15e"
+    },
+    {
+      "path": "tests/fixtures/http/Kernel.js",
+      "bytes": 107,
+      "sha256": "7add8a7b39ff4fcde8a94bbe1b6f555be4f553815d1aa053fdfa9ae5d0fb0b8e"
+    },
+    {
+      "path": "tests/fixtures/http/Router.js",
+      "bytes": 54,
+      "sha256": "ab60e8864b294649f650eacb75d0d51b207f52d997794e27650a78495da77db0"
+    },
+    {
+      "path": "tests/fixtures/live/src/LiveServiceProvider.js",
+      "bytes": 135,
+      "sha256": "cab6132323371ed956d0daf6aaf15331239188f4206f4de634e1e6e6afc805d3"
+    },
+    {
+      "path": "tests/fixtures/providers/AccessServiceProvider.js",
+      "bytes": 153,
+      "sha256": "9695e652e51c07fe2d7c0e9515cff21159d4ba737ce875af02f568d3f29eccbb"
+    },
+    {
+      "path": "tests/fixtures/providers/AuthServiceProvider.js",
+      "bytes": 113,
+      "sha256": "fff9135b449f429cff306cd809834788286f26aaff0061d15918d75498913819"
+    },
+    {
+      "path": "tests/fixtures/providers/CacheServiceProvider.js",
+      "bytes": 114,
+      "sha256": "e04b10c25bd404a8e6f80f6d35f5475a872310587e1cc66d82571decf45a01a4"
+    },
+    {
+      "path": "tests/fixtures/providers/ColorServiceProvider.js",
+      "bytes": 114,
+      "sha256": "7b85ca3f58bee645e31cd7570ef8a17c45cea4240c66ac8acaad1c7a45d93472"
+    },
+    {
+      "path": "tests/fixtures/providers/ConfigServiceProvider.js",
+      "bytes": 115,
+      "sha256": "b963b45e2fd75132dce8bd02e505a3ccbe68471e0545b793f0f7bc20711b6f93"
+    },
+    {
+      "path": "tests/fixtures/providers/DotenvServiceProvider.js",
+      "bytes": 115,
+      "sha256": "54f8406c70dca76c4c883e6faacd282f91b931ad933d435f69d255f0a31fd7cf"
+    },
+    {
+      "path": "tests/fixtures/providers/EventServiceProvider.js",
+      "bytes": 114,
+      "sha256": "c3f39ae82a31f6d4fe02fe7ec29b37da33133aa0c6d022e1c02e93c5d398c307"
+    },
+    {
+      "path": "tests/fixtures/providers/FakerServiceProvider.js",
+      "bytes": 114,
+      "sha256": "9e17139bf2c4d1df35adc3b469580c1d3fea7003b9af64cdafe6879a4ffce61b"
+    },
+    {
+      "path": "tests/fixtures/providers/HashServiceProvider.js",
+      "bytes": 113,
+      "sha256": "e7601db2f83cb69bc3d61ecea7181bfdf2eabf32a1df479bbe68821dd6f81f33"
+    },
+    {
+      "path": "tests/fixtures/providers/HttpServerServiceProvider.js",
+      "bytes": 119,
+      "sha256": "80bbb83955bd0d0409bfa63a0ad4415f751bdba9f4dfc6c4de091f3ed98083a8"
+    },
+    {
+      "path": "tests/fixtures/providers/HttpServiceProvider.js",
+      "bytes": 149,
+      "sha256": "8804efe290a500b3a56fc3cc670860409c1260b77f99acd6e0d92d75a3c2c5d8"
+    },
+    {
+      "path": "tests/fixtures/providers/JwtServiceProvider.js",
+      "bytes": 112,
+      "sha256": "d8617580c740145ef5faeeaa54c2855520e5ccad8fe0beafc59418c9f173b45c"
+    },
+    {
+      "path": "tests/fixtures/providers/LoggerServiceProvider.js",
+      "bytes": 115,
+      "sha256": "57167641036b80681352c10d0714146935182155adf3ea8d80a36e119aad3fd8"
+    },
+    {
+      "path": "tests/fixtures/providers/MailServiceProvider.js",
+      "bytes": 113,
+      "sha256": "16ed2c854aaedf51eb0a99b8dd8bdbff6d723093aab1ceea3764188ba20a67c0"
+    },
+    {
+      "path": "tests/fixtures/providers/MongoServiceProvider.js",
+      "bytes": 114,
+      "sha256": "d77237d7aba3b4f8e0ec37ffecb6ec2cfd3f7bbb9777f247a242504724d2f75f"
+    },
+    {
+      "path": "tests/fixtures/providers/RNFSServiceProvider.js",
+      "bytes": 113,
+      "sha256": "fd9cf35cfae3231b09669b8842d8e5f79428aa9a9f6d8d7e64aee8341c6670c4"
+    },
+    {
+      "path": "tests/fixtures/providers/RedisServiceProvider.js",
+      "bytes": 114,
+      "sha256": "c5752587ddbbf55a5958f1407f4fd78377369c81d31c0edc81920d66aeb585db"
+    },
+    {
+      "path": "tests/fixtures/providers/RouteServiceProvider.js",
+      "bytes": 114,
+      "sha256": "74846667ee0f4916c7cb48b7b05ffdd4015f3ba256d18872cd3bdc53bd92b07e"
+    },
+    {
+      "path": "tests/fixtures/providers/SdspaServiceProvider.js",
+      "bytes": 151,
+      "sha256": "661f033d73c9dff88d4578ef2cb9bcc471f3fa0ae3f37b12f1cfa78d59ad8451"
+    },
+    {
+      "path": "tests/fixtures/providers/SessionServiceProvider.js",
+      "bytes": 116,
+      "sha256": "1b704635d76a7ad7a903c65f766f9b2ed3271f30380137ff30067ffaefc65362"
+    },
+    {
+      "path": "tests/fixtures/providers/TcpServiceProvider.js",
+      "bytes": 112,
+      "sha256": "8b60eff2c64c9d2acba035cabb9da92de24aa34a11550d47f75dacee79bd94a0"
+    },
+    {
+      "path": "tests/fixtures/providers/TestServiceProvider.js",
+      "bytes": 149,
+      "sha256": "4b013d6eb3111db9ed18a6e506d38b762fc2ebbc37dd01600521cda7f7c67aca"
+    },
+    {
+      "path": "tests/fixtures/providers/UdpServiceProvider.js",
+      "bytes": 112,
+      "sha256": "e5a3c6b6e62b8bb194a101b8606e8b32a5a0f6f7f28ba179f387291c7075da76"
+    },
+    {
+      "path": "tests/fixtures/providers/ValidatorServiceProvider.js",
+      "bytes": 118,
+      "sha256": "71d32088775097b033bf098b8475c45d07ae295d6881ca96bf516724f4a452fe"
+    },
+    {
+      "path": "tests/fixtures/providers/ViewServiceProvider.js",
+      "bytes": 113,
+      "sha256": "03ed207c1e4f1f66a21d3af44eb6db659f28e5282db7066520d2e7d619d5c71b"
+    },
+    {
+      "path": "tests/fixtures/providers/WebSocketServiceProvider.js",
+      "bytes": 118,
+      "sha256": "214137f16f75f7ecc561b1e43efa13eecfe832fbda1f443865f5b2faa6c9d976"
+    },
+    {
+      "path": "tests/fixtures/providers/base.js",
+      "bytes": 190,
+      "sha256": "04f54c75c9bd730809b6239b62878801cf42ed9881b79bdb783b4d8a52f7de8c"
+    },
+    {
+      "path": "tests/installer.test.js",
+      "bytes": 3170,
+      "sha256": "a8ec6aba5acc8ab2b8cd9088b65fff05b0cb8ca26dc287ea61bc0405ca82c84f"
+    },
+    {
+      "path": "tests/legacy-container.test.js",
+      "bytes": 1078,
+      "sha256": "04c30bfa642f98b3cc298ad84c627526fdf3c3e395ae29d0eb4566228c98573a"
+    },
+    {
+      "path": "tests/lifecycle-deferred.test.js",
+      "bytes": 9323,
+      "sha256": "87c974a37c6d716de1e54c8a8b54acdab937f582da887415faef04ed30d706ed"
+    },
+    {
+      "path": "tests/metrics-registry.test.js",
+      "bytes": 2208,
+      "sha256": "09ad7ed71c0c36c2a292e756bbf8028f0a7ccbe082f9c27e321b101a65d7d2c2"
+    },
+    {
+      "path": "tests/provider-manifest.test.js",
+      "bytes": 2786,
+      "sha256": "4a7d1a26f41f28f81732640373473532a392510f52ecca9ce4dfad829a450d28"
+    },
+    {
+      "path": "tests/scopes-disposal.test.js",
+      "bytes": 4577,
+      "sha256": "71c17ddcd8cfdc549a0461971c6ddd2116f3dbcedb6012610537efb6a0b6c281"
+    },
+    {
+      "path": "tests/service-container.contract.test.js",
+      "bytes": 4845,
+      "sha256": "46e2a757ffb78332f71f4d60011307fc5ddade5472dace47bd989cb55dec743a"
+    },
+    {
+      "path": "tests/types/consumer.ts",
+      "bytes": 767,
+      "sha256": "8d36c75c4cf663394c295272995c9d1e44a056b4745942cfaa5c3c40be2c5051"
+    },
+    {
+      "path": "tests/v1-public-manifest.test.js",
+      "bytes": 1698,
+      "sha256": "3ad5e929b8634c3b05447a0c0cf4da4187885ab780a3d078b86c81c516ec8dea"
+    },
+    {
+      "path": "tools/check-source.js",
+      "bytes": 1252,
+      "sha256": "8803b71bd47b2480c99b699c4507d81b8f32118e1f259b15cbbac37e6e80573f"
+    },
+    {
+      "path": "tools/install-upgrade.mjs",
+      "bytes": 10782,
+      "sha256": "de7242a5a357be301179d058542dfbb44e9f6fc333b56f3a9b868d91d23c0d17"
+    },
+    {
+      "path": "tools/verify-release.mjs",
+      "bytes": 5442,
+      "sha256": "391e3155c25c3e27a298968f9f08dd0373244205e39c783deaed1eff3fc971ed"
+    },
+    {
+      "path": "tsconfig.types.json",
+      "bytes": 286,
+      "sha256": "8e450d216516b8eef57ce7e66040e4b4471983468e0f8e61e4435634a105bf92"
+    },
+    {
+      "path": "types/foundation.d.ts",
+      "bytes": 17713,
+      "sha256": "fc0939b1252117a14da21a32c2ab52f09c409dee26cd356520842c4994a8fbb1"
+    },
+    {
+      "path": "types/support.d.ts",
+      "bytes": 676,
+      "sha256": "1ba4a3942411a766b8fd9ff50e5c399c35e443a5edc80c313082e255d0b8342e"
+    }
+  ],
+  "summary": {
+    "fileCount": 118,
+    "bytes": 976449,
+    "overlayFiles": 24
+  }
+}

@@ -1,0 +1,759 @@
+<div class="category-info helper pt0" id="chapter-7-recipes-real-world-patterns">
+  <h3 class="category-title">
+    <strong>CHAPTER 7 — Recipes (Real-World Patterns)</strong>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-7-recipes-real-world-patterns">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+  <h4 class="category-description"><em>(Production-Grade, Enterprise-Level Documentation)</em></h4>
+</div>
+
+<hr>
+
+<div class="category-info" id="recipes-at-a-glance">
+  <h3 class="category-title">
+    1. Recipes at a Glance
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipes-at-a-glance">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">These recipes are designed to be <strong>copy/paste runnable</strong> and reflect the <strong>actual behavior</strong> of <code>resources/assets/js/reactive/libs/bindings.js</code>.</p>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description">All “reactive” examples assume you’re using <strong>signals/getters</strong> compatible with <code>effect-shim.js</code> (because bindings internally use <code>effect()</code> from <code>effect-shim.js</code>). You can still bind static values.</p>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th style="text-align:right;">#</th>
+          <th>Recipe</th>
+          <th>What you’ll learn</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="text-align:right;">1</td>
+          <td>Legacy Text Node binding</td>
+          <td><code>bind(getter)</code> → <code>Text</code> node (legacy overload)</td>
+        </tr>
+        <tr>
+          <td style="text-align:right;">2</td>
+          <td>Element text binding + teardown</td>
+          <td><code>text()</code> / <code>bind(el, "text", …)</code> + disposer lifecycle</td>
+        </tr>
+        <tr>
+          <td style="text-align:right;">3</td>
+          <td>Attributes + ARIA done right</td>
+          <td><code>attr()</code> vs <code>aria()</code> + safe URL pattern + namespaced attrs</td>
+        </tr>
+        <tr>
+          <td style="text-align:right;">4</td>
+          <td>Text input “value-like” binding</td>
+          <td>Caret preservation via <code>prop("value", …)</code> + manual two-way</td>
+        </tr>
+        <tr>
+          <td style="text-align:right;">5</td>
+          <td>Checkbox + disabled semantics</td>
+          <td>Correct boolean behavior (<code>checked</code> / <code>disabled</code>)</td>
+        </tr>
+        <tr>
+          <td style="text-align:right;">6</td>
+          <td>Heavy class churn without jank</td>
+          <td><code>classMap()</code> diffing + chunking + scheduler tuning</td>
+        </tr>
+        <tr>
+          <td style="text-align:right;">7</td>
+          <td>Style diffing + post-measure</td>
+          <td><code>styleMap()</code> diff rules + <code>postMeasure()</code></td>
+        </tr>
+        <tr>
+          <td style="text-align:right;">8</td>
+          <td>Custom bind keys + instrumentation</td>
+          <td><code>registerBinder()</code> + <code>useBindingsPlugin()</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="category-info" id="recipe-1-legacy-text-node">
+  <h3 class="category-title">
+    2. Recipe 1 — Legacy Inline Text Node Binding (<code>bind(getter) → Text</code>)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-1-legacy-text-node">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">Scenario</h4>
+
+  <p class="category-content">You need a <strong>Text node</strong> that stays in sync with a signal/getter, so you can insert it directly into the DOM—useful for “build-free templating” patterns.</p>
+
+  <h4 class="category-description">Code (ESM)</h4>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-html js-code">&lt;div id="app"&gt;&lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import { bind } from "/resources/assets/js/reactive/libs/bindings.js";
+  import { signal } from "/resources/assets/js/reactive/libs/effect-shim.js";
+
+  const name = signal("Ada");
+
+  const app = document.getElementById("app");
+  app.append("Hello, ", bind(name), "!"); // ✅ legacy overload: bind(fn) returns a Text node
+
+  // Update later:
+  setTimeout(() =&gt; name.set("Grace"), 1200);
+&lt;/script&gt;</code></pre>
+  </div>
+
+  <h4 class="category-description">Explanation</h4>
+
+  <p class="category-content">When <code>bind()</code> is called with <strong>exactly one argument</strong> and that argument is a <strong>function</strong>, <code>bindings.js</code> enters the <strong>legacy overload</strong>:</p>
+
+  <ul class="category-content">
+    <li>Creates <code>document.createTextNode("")</code></li>
+    <li>Starts a reactive <code>effect()</code> that assigns <code>node.nodeValue = String(getter())</code></li>
+    <li>Returns the <strong>Text node</strong> (not a disposer)</li>
+  </ul>
+
+  <h4 class="category-description">Gotchas + Best Practices</h4>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description">This legacy overload <strong>does not return a disposer</strong>. If you insert the returned Text node into a subtree that gets torn down frequently, you can create a “dangling effect” (the effect remains active even if the node is removed). Prefer the modern binding APIs for teardown control.</p>
+  </div>
+
+  <ul class="category-content">
+    <li>✅ Use this overload for <strong>long-lived</strong> UI (app shell text, stable header labels, etc.).</li>
+    <li>✅ For teardown-able UI, prefer <code>text(el, …)</code> or <code>bind(el, key, …)</code> which <strong>returns a disposer</strong>.</li>
+  </ul>
+</div>
+
+<div class="category-info" id="recipe-2-text-binding-teardown">
+  <h3 class="category-title">
+    3. Recipe 2 — High-Priority Text Binding With Explicit Teardown
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-2-text-binding-teardown">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">Scenario</h4>
+
+  <p class="category-content">You want a <strong>safe, reactive text</strong> binding on an element, and you want to be able to <strong>stop</strong> it when a view unmounts.</p>
+
+  <h4 class="category-description">Code</h4>
+
+  <div class="code-highlight" data-label=""><span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-html js-code">&lt;div&gt;
+  &lt;strong&gt;Count:&lt;/strong&gt; &lt;span id="count"&gt;&lt;/span&gt;
+  &lt;button id="stop"&gt;Stop binding&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import { text } from "/resources/assets/js/reactive/libs/bindings.js";
+  import { signal } from "/resources/assets/js/reactive/libs/effect-shim.js";
+
+  const count = signal(0);
+  const span = document.getElementById("count");
+
+  // text() binds textContent with high priority by default
+  const dispose = text(span, count);
+
+  const id = setInterval(() =&gt; count.set(c =&gt; c + 1), 250);
+
+  document.getElementById("stop").addEventListener("click", () =&gt; {
+    dispose();          // ✅ stop the reactive effect
+    clearInterval(id);  // stop updates
+  });
+&lt;/script&gt;</code></pre>
+  </div>
+
+  <h4 class="category-description">Explanation</h4>
+
+  <p class="category-content"><code>text(el, src, opts?)</code> is a thin wrapper around the internal reactive mount:</p>
+
+  <ul class="category-content">
+    <li>Binds to <code>textContent</code></li>
+    <li>Forces <code>{ priority: "high" }</code> unless overridden</li>
+    <li>Returns a <strong>disposer</strong> that stops the underlying reactive effect</li>
+  </ul>
+    <h4 class="category-description">Gotchas + Best Practices</h4>
+
+  <ul class="category-content">
+    <li>✅ Use <code>text()</code> (or <code>bind(el, "text", …)</code>) for UI-critical updates (labels, counters, state badges).</li>
+    <li>✅ If you want lower priority (e.g. non-critical text in huge tables), override:
+      <div class="code-highlight" data-label="">
+        <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">text(span, count, { priority: "normal" });</code></pre>
+      </div>
+    </li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Tip</h4>
+    <p class="note-description">Even if you don’t manually dispose, bindings guard against applying to non-elements by checking <code>nodeType === 1</code> at apply-time.  
+    This prevents crashes if an element is removed — but <strong>disposing is still best</strong> to avoid wasted scheduled work.</p>
+  </div>
+</div>
+
+<div class="category-info" id="recipe-3-attr-aria">
+  <h3 class="category-title">
+    4. Recipe 3 — Attribute Binding + ARIA Binding (Accessible, Correct Semantics)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-3-attr-aria">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">Scenario</h4>
+
+  <p class="category-content">You need:</p>
+
+  <ul class="category-content">
+    <li>A reactive <code>href</code> attribute (ideally sanitized),</li>
+    <li>Reactive ARIA state (e.g. <code>aria-pressed</code>) with correct <code>"true"/"false"</code> values,</li>
+    <li>Optionally a namespaced SVG attribute like <code>xlink:href</code>.</li>
+  </ul>
+
+  <h4 class="category-description">Code</h4>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-html js-code">&lt;a id="link"&gt;Go&lt;/a&gt;
+&lt;button id="toggle" type="button"&gt;Toggle&lt;/button&gt;
+
+&lt;svg width="24" height="24" viewBox="0 0 24 24"&gt;
+  &lt;!-- example only; your sprite setup may differ --&gt;
+  &lt;use id="icon" xlink:href="#icon-play"&gt;&lt;/use&gt;
+&lt;/svg&gt;
+
+&lt;script type="module"&gt;
+  import { attr, aria } from "/resources/assets/js/reactive/libs/bindings.js";
+  import { signal } from "/resources/assets/js/reactive/libs/effect-shim.js";
+
+  // Minimal URL allow-list sanitizer (userland)
+  function safeUrl(url, fallback = "about:blank") {
+    const s = String(url ?? "").trim();
+    const m = s.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
+    const scheme = m ? m[1].toLowerCase() : "relative";
+    const ok = scheme === "relative" || scheme === "http" || scheme === "https" || scheme === "mailto" || scheme === "tel";
+    return ok ? s : fallback;
+  }
+
+  const url = signal("https://example.com");
+  const pressed = signal(false);
+
+  const a = document.getElementById("link");
+  const btn = document.getElementById("toggle");
+  const iconUse = document.getElementById("icon");
+
+  // ✅ Attribute binding (removes attribute when value is null/undefined/false)
+  const offHref = attr(a, "href", () =&gt; safeUrl(url()));
+
+  // ✅ ARIA map binding (booleans become "true"/"false")
+  const offAria = aria(btn, () =&gt; ({
+    pressed: pressed(),       // -&gt; aria-pressed="true"/"false"
+    disabled: false,          // -&gt; aria-disabled="false"
+  }));
+
+  // ✅ Namespaced attribute (xlink:href) supported by attr()
+  const offIcon = attr(iconUse, "xlink:href", () =&gt; (pressed() ? "#icon-pause" : "#icon-play"));
+
+  btn.addEventListener("click", () =&gt; pressed.set(v =&gt; !v));
+&lt;/script&gt;</code></pre>
+  </div>
+
+  <h4 class="category-description">Explanation</h4>
+
+  <p class="category-content"><code>attr(el, name, src)</code> implements:</p>
+
+  <ul class="category-content">
+    <li><code>null/undefined/false</code> → remove attribute</li>
+    <li><code>true</code> → set empty-string attribute (except ARIA attributes)</li>
+    <li>minimal namespace support for <code>xlink:*</code>, <code>xml:*</code></li>
+  </ul>
+
+  <p class="category-content"><code>aria(el, mapOrGetter)</code> is the recommended way to manage ARIA:</p>
+
+  <ul class="category-content">
+    <li>boolean values become <code>"true"</code> / <code>"false"</code></li>
+    <li>nullish removes the attribute</li>
+    <li>map keys are converted from camelCase to kebab-case</li>
+  </ul>
+
+  <h4 class="category-description">Gotchas + Best Practices</h4>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description"><code>bind(el, "aria.pressed", ...)</code> routes through <code>attr("aria-pressed")</code>, which <strong>removes</strong> the attribute on <code>false</code>.  
+    But <code>aria()</code> sets <code>"false"</code> (string) instead.  
+    For correct ARIA semantics, prefer <code>aria()</code> for boolean ARIA states.</p>
+  </div>
+
+  <ul class="category-content">
+    <li>✅ Sanitize URLs in userland before binding.</li>
+    <li>✅ Use <code>aria()</code> for ARIA state, not <code>attr()</code>.</li>
+  </ul>
+</div>
+
+<div class="category-info" id="recipe-4-text-input-binding">
+  <h3 class="category-title">
+    5. Recipe 4 — Text Input Value Binding With Caret Preservation (Manual Two-Way)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-4-text-input-binding">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">Scenario</h4>
+
+  <p class="category-content">You want a text input whose:</p>
+
+  <ul class="category-content">
+    <li>UI value updates when state changes,</li>
+    <li>state updates when the user types,</li>
+    <li>caret/selection is preserved while typing.</li>
+  </ul>
+
+  <h4 class="category-description">Code</h4>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-html js-code">&lt;label&gt;
+  Name:
+  &lt;input id="name" type="text" autocomplete="off" /&gt;
+&lt;/label&gt;
+&lt;p id="preview"&gt;&lt;/p&gt;
+
+&lt;script type="module"&gt;
+  import { prop, text } from "/resources/assets/js/reactive/libs/bindings.js";
+  import { signal } from "/resources/assets/js/reactive/libs/effect-shim.js";
+
+  const name = signal("Ada");
+
+  const input = document.getElementById("name");
+  const preview = document.getElementById("preview");
+
+  // ✅ One-way: State -&gt; Input (caret-safe for text inputs/textarea)
+  const offValue = prop(input, "value", name);
+
+  // ✅ One-way: State -&gt; Preview
+  const offPreview = text(preview, () =&gt; `Hello, ${name()}!`);
+
+  // ✅ Manual other-way: Input -&gt; State
+  input.addEventListener("input", () =&gt; {
+    name.set(input.value);
+  });
+&lt;/script&gt;</code></pre>
+  </div>
+
+  <h4 class="category-description">Explanation</h4>
+
+  <p class="category-content"><code>prop(el, "value", src)</code> uses a special safe path for text-like elements:</p>
+
+  <ul class="category-content">
+    <li>captures selection when focused</li>
+    <li>updates <code>el.value</code></li>
+    <li>restores selection after update</li>
+  </ul>
+
+  <p class="category-content">This prevents cursor jumps during reactive refreshes.</p>
+
+  <h4 class="category-description">Gotchas + Best Practices</h4>
+
+  <div class="note js-note">
+    <h4 class="note-title">Tip</h4>
+    <p class="note-description">For text inputs, prefer <code>prop("value")</code> or <code>bind(el, "prop:value")</code> instead of <code>bind(el, "value")</code>.  
+    Default fallback routing for <code>"value"</code> sets the property but does <strong>not</strong> preserve caret.</p>
+  </div>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description">`prop()` contains code suggesting it should support <code>&lt;select multiple&gt;</code> arrays, but due to an early return in the <code>"value"</code> branch, array logic is not reached.  
+    Arrays become strings like <code>"a,b"</code>. Use `directives.js`’s <code>r-model</code> for multi-select today.</p>
+  </div>
+</div>
+
+<div class="category-info" id="recipe-5-checkbox-disabled">
+  <h3 class="category-title">
+    6. Recipe 5 — Checkbox <code>checked</code> + Button <code>disabled</code> (Correct Boolean Semantics)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-5-checkbox-disabled">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">Scenario</h4>
+
+  <p class="category-content">You need boolean UI state where:</p>
+
+  <ul class="category-content">
+    <li>the DOM <strong>property</strong> must reflect the state (<code>checked</code>, <code>disabled</code>),</li>
+    <li>the corresponding <strong>boolean attribute</strong> should exist only when true.</li>
+  </ul>
+
+  <h4 class="category-description">Code</h4>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-html js-code">&lt;label&gt;
+  &lt;input id="agree" type="checkbox" /&gt;
+  I agree
+&lt;/label&gt;
+
+&lt;button id="submit" type="button"&gt;Submit&lt;/button&gt;
+
+&lt;script type="module"&gt;
+  import { prop } from "/resources/assets/js/reactive/libs/bindings.js";
+  import { signal } from "/resources/assets/js/reactive/libs/effect-shim.js";
+
+  const agreed = signal(false);
+
+  const chk = document.getElementById("agree");
+  const btn = document.getElementById("submit");
+
+  // ✅ State -&gt; checkbox property + attribute
+  const offChecked = prop(chk, "checked", agreed);
+
+  // ✅ Disable submit when not agreed
+  const offDisabled = prop(btn, "disabled", () =&gt; !agreed());
+
+  // Manual UI -&gt; state
+  chk.addEventListener("change", () =&gt; agreed.set(chk.checked));
+
+  btn.addEventListener("click", () =&gt; {
+    alert("Submitted!");
+  });
+&lt;/script&gt;</code></pre>
+  </div>
+
+  <h4 class="category-description">Explanation</h4>
+
+  <p class="category-content">When <code>name</code> is <code>"checked"</code> or <code>"disabled"</code>, <code>prop()</code> does:</p>
+
+  <ul class="category-content">
+    <li><code>node[name] = !!v</code></li>
+    <li>If true → <code>setAttribute(name, "")</code></li>
+    <li>If false → <code>removeAttribute(name)</code></li>
+  </ul>
+
+  <p class="category-content">This ensures:</p>
+
+  <ul class="category-content">
+    <li>DOM logic sees the correct boolean property</li>
+    <li>HTML reflects proper boolean attribute semantics</li>
+  </ul>
+
+  </div>
+
+<div class="category-info" id="recipe-6-class-churn">
+  <h3 class="category-title">
+    7. Recipe 6 — Massive Class Churn Without Long Tasks (Chunked <code>classMap</code> + Scheduler Tuning)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-6-class-churn">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">Scenario</h4>
+
+  <p class="category-content">You have a component that may apply <strong>dozens or hundreds of classes</strong> reactively (utility CSS, state flags, tokenized tags).  
+  You want to avoid blocking the main thread.</p>
+
+  <h4 class="category-description">Code</h4>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-html js-code">&lt;div id="card" class="card"&gt;Card&lt;/div&gt;
+&lt;button id="shuffle"&gt;Shuffle classes&lt;/button&gt;
+
+&lt;script type="module"&gt;
+  import { classMap, setBindingScheduler } from "/resources/assets/js/reactive/libs/bindings.js";
+  import { signal } from "/resources/assets/js/reactive/libs/effect-shim.js";
+
+  // Tune bindings scheduler for UI smoothness:
+  setBindingScheduler({
+    mode: "raf",         // "microtask" | "raf" | "idle"(if supported)
+    sliceMs: 7,
+    defaultPriority: "low"
+  });
+
+  const classes = signal([]);
+
+  const el = document.getElementById("card");
+  const btn = document.getElementById("shuffle");
+
+  // classMap supports: string | array | Set | { name:boolean }
+  const off = classMap(el, classes, { priority: "low" });
+
+  function randomClasses(n = 200) {
+    const out = [];
+    for (let i = 0; i < n; i++) out.push("c" + ((Math.random() * 400) | 0));
+    return out;
+  }
+
+  btn.addEventListener("click", () => {
+    classes.set(randomClasses());
+  });
+&lt;/script&gt;</code></pre>
+  </div>
+
+  <h4 class="category-description">Explanation</h4>
+
+  <p class="category-content"><code>classMap()</code> is intentionally designed for heavy churn:</p>
+
+  <ul class="category-content">
+    <li>Normalizes your input into a <code>Set</code> (supports string/array/Set/object-map)</li>
+    <li>Diffs <code>prev</code> vs <code>next</code></li>
+    <li><strong>Chunks</strong> removals and additions into steps</li>
+    <li>Schedules each step in the <strong>low priority</strong> lane</li>
+  </ul>
+
+  <p class="category-content">This prevents a 400-class update from becoming one huge blocking loop.</p>
+
+  <h4 class="category-description">Gotchas + Best Practices</h4>
+
+  <div class="note js-note">
+    <h4 class="note-title">Tip</h4>
+    <p class="note-description">If you are binding UI-critical text/values and also doing heavy class work:<br>
+    • Keep text/value bindings <code>priority: "high"</code> / <code>"normal"</code><br>
+    • Keep class/style bindings <code>priority: "low"</code></p>
+  </div>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description">Scheduler’s <code>sliceMs</code> is in milliseconds, but <code>classMap()</code> chunks by <strong>count</strong> (<code>slice = max(32, sliceMs * 4)</code>).  
+    Increasing <code>sliceMs</code> increases operations per slice — good for throughput, but can reduce responsiveness if class lists are huge.</p>
+  </div>
+</div>
+
+<div class="category-info" id="recipe-7-style-diffing">
+  <h3 class="category-title">
+    8. Recipe 7 — Style Diffing Patterns + Layout Measurement (<code>styleMap</code> + <code>postMeasure</code>)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-7-style-diffing">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">Scenario</h4>
+
+  <p class="category-content">You want to:</p>
+
+  <ul class="category-content">
+    <li>Bind reactive inline styles efficiently</li>
+    <li>Clear styles cleanly when state becomes null</li>
+    <li>Sometimes switch to “string mode” (<code>cssText</code>)</li>
+    <li>Measure layout <strong>after</strong> styles apply</li>
+  </ul>
+
+  <h4 class="category-description">Code</h4>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-html js-code">&lt;div id="box" style="width:120px;height:60px;border:1px solid #ccc;"&gt;Box&lt;/div&gt;
+&lt;button id="toggle"&gt;Toggle&lt;/button&gt;
+&lt;pre id="out"&gt;&lt;/pre&gt;
+
+&lt;script type="module"&gt;
+  import { styleMap, postMeasure, text } from "/resources/assets/js/reactive/libs/bindings.js";
+  import { signal } from "/resources/assets/js/reactive/libs/effect-shim.js";
+
+  const on = signal(false);
+
+  const box = document.getElementById("box");
+  const out = document.getElementById("out");
+  const btn = document.getElementById("toggle");
+
+  // styleMap supports: object map | string cssText | null to clear previous
+  const offStyle = styleMap(box, () =&gt; {
+    if (!on()) return null; // clears previously set properties
+    return {
+      transform: "translateX(24px)",
+      opacity: 0.85,
+      background: "rgba(0,0,0,0.06)"
+    };
+  });
+
+  // Measure after the next rAF tick (after style application wave)
+  function report() {
+    postMeasure(() =&gt; {
+      const r = box.getBoundingClientRect();
+      out.textContent = `left=${r.left.toFixed(1)} top=${r.top.toFixed(1)} width=${r.width.toFixed(1)}`;
+    });
+  }
+
+  btn.addEventListener("click", () =&gt; {
+    on.set(v =&gt; !v);
+    report();
+  });
+&lt;/script&gt;</code></pre>
+  </div>
+
+  <h4 class="category-description">Explanation</h4>
+
+  <p class="category-content"><code>styleMap()</code> keeps a <code>prev</code> object and diffs individual style keys:</p>
+
+  <ul class="category-content">
+    <li><code>null</code> → remove all previously set properties</li>
+    <li><code>string</code> → assigns <code>node.style.cssText</code> and resets <code>prev</code></li>
+    <li><code>object</code> → sets/removes per-key differences</li>
+  </ul>
+
+  <p class="category-content"><code>postMeasure(fn)</code> runs your measurement on the next animation frame, after the browser has applied queued DOM work.</p>
+
+  <h4 class="category-description">Gotchas + Best Practices</h4>
+
+  <div class="note js-note">
+    <h4 class="note-title">Tip</h4>
+    <p class="note-description"><code>postMeasure()</code> is best-effort and advisory. Use it for tooltips/overlays/position tracking, not correctness-critical logic.</p>
+  </div>
+
+  <ul class="category-content">
+    <li>✅ Prefer object-map styles for diff-friendliness.</li>
+    <li>✅ Use <code>cssText</code> only when replacing the entire style string.</li>
+  </ul>
+</div>
+
+<div class="category-info" id="recipe-8-custom-binders">
+  <h3 class="category-title">
+    9. Recipe 8 — Extend Bind Keys + Add Performance Instrumentation (Advanced)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-8-custom-binders">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">Scenario</h4>
+
+  <p class="category-content">You want:</p>
+
+  <ol class="category-content">
+    <li>A custom binding key (e.g. <code>"money"</code>) that formats values consistently</li>
+    <li>Lightweight instrumentation for binding lifecycle events</li>
+  </ol>
+
+  <p class="category-content">This is where <code>registerBinder()</code> + <code>useBindingsPlugin()</code> shine.</p>
+
+  <h4 class="category-description">Code</h4>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-html js-code">&lt;div&gt;
+  Balance: &lt;span id="bal"&gt;&lt;/span&gt;
+&lt;/div&gt;
+&lt;button id="add"&gt;+ $12.50&lt;/button&gt;
+
+&lt;script type="module"&gt;
+  import {
+    bind,
+    registerBinder,
+    text,
+    useBindingsPlugin,
+    setBindingScheduler
+  } from "/resources/assets/js/reactive/libs/bindings.js";
+
+  import { signal } from "/resources/assets/js/reactive/libs/effect-shim.js";
+
+  // Optional: make non-critical work low priority
+  setBindingScheduler({ mode: "microtask", sliceMs: 7, defaultPriority: "normal" });
+
+  // 1) Install a bindings-local plugin
+  const removePlugin = useBindingsPlugin({
+    onBindCreate({ el, key }) {
+      console.log("[bind:create]", key, el);
+    },
+    onBindUpdate({ key, durationMs, next, prev }) {
+      console.log("[bind:update]", key, {
+        durationMs: Math.round(durationMs),
+        prev,
+        next
+      });
+    },
+    onBindError(err) {
+      console.warn("[bind:error]", err);
+    },
+    onIdle({ ts }) {
+      // queue drained
+      // console.log("[bind:idle]", ts);
+    }
+  });
+
+  // 2) Define a custom bind key: "money"
+  const unregisterMoney = registerBinder("money", (el, _key, get, opts) =&gt; {
+    const fmt = (n) =&gt; {
+      const x = Number(n);
+      if (!Number.isFinite(x)) return "$0.00";
+      return `$${x.toFixed(2)}`;
+    };
+    return text(el, () =&gt; fmt(get()), opts);
+  });
+
+  // Demo state
+  const balance = signal(10);
+
+  // Use the custom key
+  const span = document.getElementById("bal");
+  const off = bind(span, "money", balance);
+
+  document.getElementById("add").addEventListener("click", () =&gt; {
+    balance.set(v =&gt; v + 12.5);
+  });
+
+  // Optional teardown
+  setTimeout(() =&gt; {
+    off();              // stop binding
+    unregisterMoney();  // unregister override
+    removePlugin();     // uninstall plugin
+  }, 10_000);
+&lt;/script&gt;</code></pre>
+  </div>
+
+  <h4 class="category-description">Explanation</h4>
+
+  <p class="category-content"><code>registerBinder(matcher, binderFn)</code> registers an override where:</p>
+
+  <ul class="category-content">
+    <li><code>matcher</code> may be string / RegExp / predicate</li>
+    <li>“last registered wins”</li>
+    <li><code>binderFn</code> receives <code>(el, key, get, opts)</code> and must return a disposer</li>
+  </ul>
+
+  <p class="category-content"><code>useBindingsPlugin(plugin)</code> installs non-breaking lifecycle instrumentation.</p>
+
+  <h4 class="category-description">Gotchas + Best Practices</h4>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description"><code>onBindError</code> currently receives <strong>only</strong> the error object.  
+    Extra metadata (<code>{ el, key }</code>) is <strong>not</strong> forwarded by the dispatcher.  
+    If you need element/key context, capture it in <code>onBindCreate</code> and correlate manually.</p>
+  </div>
+
+  <ul class="category-content">
+    <li>✅ Compose existing binders (<code>text</code>, <code>attr</code>, <code>dataset</code>, <code>aria</code>, <code>prop</code>, <code>classMap</code>, <code>styleMap</code>) inside custom binders.</li>
+    <li>✅ Use <code>RegExp</code> matchers for families of keys (e.g. <code>/^attr:data-/</code>).</li>
+  </ul>
+</div>
+
+<div class="category-info" id="chapter-summary-recipes">
+  <h3 class="category-title">
+    10. Summary
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-summary-recipes">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">By combining:</p>
+
+  <ul class="category-content">
+    <li><strong>unified binding</strong> (<code>bind</code>)</li>
+    <li><strong>specialized binders</strong> (<code>text</code>, <code>prop</code>, <code>attr</code>, <code>classMap</code>, <code>styleMap</code>, <code>dataset</code>, <code>aria</code>)</li>
+    <li><strong>scheduler tuning</strong> (<code>setBindingScheduler</code>)</li>
+    <li><strong>post-layout hooks</strong> (<code>postMeasure</code>)</li>
+    <li><strong>extensibility</strong> (<code>registerBinder</code>)</li>
+    <li><strong>instrumentation</strong> (<code>useBindingsPlugin</code>)</li>
+  </ul>
+
+  <p class="category-content">…you can build <strong>fully reactive, non-blocking DOM updates</strong> with predictable teardown and without a build step.</p>
+</div>

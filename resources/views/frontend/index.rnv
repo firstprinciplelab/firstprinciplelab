@@ -1,0 +1,13 @@
+@extends('layouts.app')
+
+@section('title', 'RawNode Frontend')
+
+@section('content')
+  <main id="app" data-router-outlet tabindex="-1">
+    <noscript>RawNode Frontend requires JavaScript for client-side MVC navigation.</noscript>
+  </main>
+@endsection
+
+@section('pagescript')
+  <script type="module" src="{{ asset('js/app/index.js') }}"></script>
+@endsection

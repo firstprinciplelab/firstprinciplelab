@@ -1,0 +1,79 @@
+@extends('layouts.live.app')
+
+@section('content')
+<section
+  class="card p-4"
+  data-rn-live-component
+  data-rn-component="browser-power-demo"
+  data-rn-component-id="{{ $id || id || 'browser-power-demo' }}"
+  data-rn-owner="hybrid"
+  data-rn-revision="{{ revision || 0 }}">
+  <header class="mb-4">
+    <p class="text-uppercase text-primary fw-semibold mb-1">RawNode Live v4</p>
+    <h1 class="h3 mb-2">Browser Control Plane</h1>
+    <p class="text-body-secondary mb-0">Live owns canonical state. Reactive owns immediate local interaction.</p>
+  </header>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <article class="border rounded p-3" data-rn-owner="live">
+        <h2 class="h5">Server-authoritative counter</h2>
+        <div class="display-4 mb-3" data-demo-count>{{ count }}</div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" rn:click="increment(1)">Increment</button>
+          <button class="btn btn-outline-primary" rn:click.batch="increment(5)">Batch +5</button>
+          <button class="btn btn-outline-secondary" rn:click.latest="refresh">Refresh</button>
+        </div>
+        <small class="d-block mt-3 text-body-secondary">{{ revisionNote }}</small>
+      </article>
+    </div>
+
+    <div class="col-lg-6">
+      <article class="border rounded p-3" data-rn-owner="reactive" data-demo-reactive>
+        <h2 class="h5">Reactive-owned local island</h2>
+        <p data-local-preview>Local draft is immediate and is preserved across Live patches.</p>
+        <input class="form-control" data-local-draft placeholder="Type without a server round trip" />
+      </article>
+    </div>
+
+    <div class="col-lg-6">
+      <article class="border rounded p-3" data-rn-owner="live">
+        <h2 class="h5">Keyed streaming collection</h2>
+        <ul data-rn-live-stream="capabilities" class="mb-3">
+          @foreach(items as item)
+            <li data-rn-stream-key="{{ item.id }}" class="d-flex justify-content-between py-1">
+              <span>{{ item.title }}</span>
+              <button class="btn btn-sm btn-link" rn:click="removeItem('{{ item.id }}')">Remove</button>
+            </li>
+          @endforeach
+        </ul>
+        <button class="btn btn-sm btn-outline-primary" rn:click="addItem('Streamed at ' + Date.now())">Append item</button>
+      </article>
+    </div>
+
+    <div class="col-lg-6">
+      <form class="border rounded p-3" data-profile-form data-rn-live-form="profile" rn:submit="saveProfile">
+        <h2 class="h5">Live form controller</h2>
+        <label class="form-label" for="profile-name">Name</label>
+        <input id="profile-name" class="form-control mb-2" name="name" rn:model="profile.name" value="{{ profile.name }}" />
+        <div data-rn-form-error="name" class="text-danger small"></div>
+        <label class="form-label mt-2" for="profile-email">Email</label>
+        <input id="profile-email" class="form-control mb-2" name="email" rn:model="profile.email" value="{{ profile.email }}" />
+        <div data-rn-form-error="email" class="text-danger small"></div>
+        <button class="btn btn-success mt-3" type="submit">Save profile</button>
+      </form>
+    </div>
+
+    <div class="col-12">
+      <div class="border rounded p-3" data-rn-owner="client" data-rn-permanent data-rn-key="browser-diagnostics">
+        <h2 class="h5">Client-owned permanent diagnostics</h2>
+        <pre class="small mb-0" data-browser-diagnostics>Waiting for control-plane diagnostics…</pre>
+      </div>
+    </div>
+  </div>
+</section>
+@endsection
+
+@section('pagescript')
+<script type="module" src="{{asset('js/live-browser-power-demo.js')}}"></script>
+@endsection

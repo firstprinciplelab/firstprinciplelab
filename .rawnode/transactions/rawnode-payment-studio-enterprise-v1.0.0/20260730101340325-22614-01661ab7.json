@@ -1,0 +1,1831 @@
+{
+  "schemaVersion": 1,
+  "release": "rawnode-payment-studio-enterprise-v1.0.0",
+  "transactionId": "20260730101340325-22614-01661ab7",
+  "root": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org",
+  "installedAt": "2026-07-30T10:13:40.344Z",
+  "groups": [
+    "core",
+    "config",
+    "examples"
+  ],
+  "force": false,
+  "preexistingDirectories": [
+    "",
+    ".env.d",
+    "app",
+    "app/Listeners",
+    "config",
+    "database",
+    "database/migrations",
+    "resources",
+    "resources/views",
+    "src",
+    "src/foundation",
+    "src/foundation/providers",
+    "src/payment",
+    "tests"
+  ],
+  "entries": [
+    {
+      "group": "config",
+      "target": ".env.d/51-payment-studio.env.example",
+      "source": "overlay/optional-config/.env.d/51-payment-studio.env.example",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "87b85998e37cd0a378fc2471a79d23ca0ce7f46233487dc4c500c5faf90551d4",
+        "mode": 420
+      }
+    },
+    {
+      "group": "config",
+      "target": "config/payment.studio.enterprise.example.js",
+      "source": "overlay/optional-config/config/payment.studio.enterprise.example.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c8909091db2ce23121d78efe017ce0fee486d0437846e7ad1eb8a99b17bd0841",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "config/payment.js",
+      "source": "overlay/core/config/payment.js",
+      "action": "replace",
+      "backup": ".rawnode/backups/rawnode-payment-studio-enterprise-v1.0.0/20260730101340325-22614-01661ab7/config/payment.js",
+      "before": {
+        "exists": true,
+        "sha256": "7899ccc0b5cff5fee3a77f7080091f7100d2b37edcba2581d2a07889a6141da1",
+        "mode": 420,
+        "bytes": 13814
+      },
+      "after": {
+        "exists": true,
+        "sha256": "646d49f1a277fd13fd9d4b2d25a941dd7a79a40851174d67ab971f79d3f44caa",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "database/migrations/20260730000000_create_payment_studio_collections.js",
+      "source": "overlay/core/database/migrations/20260730000000_create_payment_studio_collections.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "516a1e6840ecc60e974b842d6f01fdbc2022e76df2aabc14b7c5922c367ca0cd",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/foundation/providers/PaymentServiceProvider.js",
+      "source": "overlay/core/src/foundation/providers/PaymentServiceProvider.js",
+      "action": "replace",
+      "backup": ".rawnode/backups/rawnode-payment-studio-enterprise-v1.0.0/20260730101340325-22614-01661ab7/src/foundation/providers/PaymentServiceProvider.js",
+      "before": {
+        "exists": true,
+        "sha256": "13b46df304eb82cd2c10e403ad6230a9a1e84660c46b8b91ce18c5aa8d115380",
+        "mode": 420,
+        "bytes": 65422
+      },
+      "after": {
+        "exists": true,
+        "sha256": "bcc9d639b951777a64fdeee87eb4b2c29caff87e01da78f5bb6ca6e5b464df12",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/console/index.js",
+      "source": "overlay/core/src/payment/studio/console/index.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "de46145568b3b3b90de0af1834c274a684af87e13b3f0bef8a1e556fb5d12119",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/console/PaymentStudioCommands.js",
+      "source": "overlay/core/src/payment/studio/console/PaymentStudioCommands.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "348a02decc278b83211cd063375169971849aede095b3c7d2a3794c17062dbed",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/contracts/PaymentDefinition.js",
+      "source": "overlay/core/src/payment/studio/contracts/PaymentDefinition.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "811755dc2d30de3e10ec28ffe33ff1b9a5871d11d9531fd1ce046cd6855035fa",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/contracts/PaymentEnvelope.js",
+      "source": "overlay/core/src/payment/studio/contracts/PaymentEnvelope.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "298a6b6b286cbf77497b39b3668fe4f0327094dbf51a728fe18575ff6e7aa896",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/contracts/PaymentOperationPolicy.js",
+      "source": "overlay/core/src/payment/studio/contracts/PaymentOperationPolicy.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8472a151512db450bf8f5ffb93282d50dd66ab0a101190efc7a01846ee7e5369",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/contracts/PaymentVariableContract.js",
+      "source": "overlay/core/src/payment/studio/contracts/PaymentVariableContract.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "35032a94249a53d77a93e7898d07d7ccfd056c934fc9ffc338e71a65b4682855",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/contracts/ReceiptDefinition.js",
+      "source": "overlay/core/src/payment/studio/contracts/ReceiptDefinition.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "682120ea22a891447e7ee6aec57c0a2a55e8d3ab21bd7cf0f9c63ee99bcd9731",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/contracts/ReceiptSnapshot.js",
+      "source": "overlay/core/src/payment/studio/contracts/ReceiptSnapshot.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "b24e310fc9a5a341cb9d665ad47fc6f883eaefc7b91e6748502ae8d89c481bce",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/errors/PaymentStudioError.js",
+      "source": "overlay/core/src/payment/studio/errors/PaymentStudioError.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "4a8fe31529376e837650716807c1856efe5b724f5189a865f3a73adf375fd5aa",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/events/PaymentStudioEventBridge.js",
+      "source": "overlay/core/src/payment/studio/events/PaymentStudioEventBridge.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "ce47a5a1fae26e4c9613642bf6627b0897b189820cb6267221a621ba0c10ab0f",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/generation/PaymentGenerator.js",
+      "source": "overlay/core/src/payment/studio/generation/PaymentGenerator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "dc50d3d942711362e0227353395d123d2dc3e2101498b0d777526f8d7caf8463",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/index.d.ts",
+      "source": "overlay/core/src/payment/studio/index.d.ts",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "0556d57b336de09f419bf6226278e489a8c0f9d13b7f8677b3c57f14f5823da1",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/index.js",
+      "source": "overlay/core/src/payment/studio/index.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "b87273f5319a56dd8bf650e70e571fd0290ac8c02e65234213884587b38ba041",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/index.mjs",
+      "source": "overlay/core/src/payment/studio/index.mjs",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "485d6aef26f53e98b05ce52a7b2397d43d4ab7f9f822f96204f6a714d41184d6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/operations/DisputeInspector.js",
+      "source": "overlay/core/src/payment/studio/operations/DisputeInspector.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "27801dec8886ad8eb37b0d5c3cae0668068350d9e5a64a3bb36a6192e606c74f",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/operations/PaymentApprovalService.js",
+      "source": "overlay/core/src/payment/studio/operations/PaymentApprovalService.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c8dcb486c842cb3826577ba399559f198a42d2a7715f3672c7bc80762297f599",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/operations/PaymentCommandGuard.js",
+      "source": "overlay/core/src/payment/studio/operations/PaymentCommandGuard.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "b3a4675579ceb809efca0b417d7d54477fa50795ea8242958deead417a39cf3b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/operations/PaymentExecutionAdapter.js",
+      "source": "overlay/core/src/payment/studio/operations/PaymentExecutionAdapter.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "bb04271519b029bc20d984f96ea5071b15e5bbd11758691cbfe3041cf238a452",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/operations/PaymentQueueOperations.js",
+      "source": "overlay/core/src/payment/studio/operations/PaymentQueueOperations.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "18116ff2ac3c50420e09ff99f9d6aae9de645cdaef13313743364f7122095f1e",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/operations/PaymentTimelineService.js",
+      "source": "overlay/core/src/payment/studio/operations/PaymentTimelineService.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "78e16a551bf2f2777bf5d3f2d61f46344ae8d6761e063abfdda72af7d2a30297",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/operations/ReconciliationPlanner.js",
+      "source": "overlay/core/src/payment/studio/operations/ReconciliationPlanner.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "91b8a7f2e9b63ed1ee8156941e50ba758671239560b1cf428dfcaa5da41a389d",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/operations/SettlementInspector.js",
+      "source": "overlay/core/src/payment/studio/operations/SettlementInspector.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "1d8a1c1ff23358467936bb1a94f16e02be5fb4fc9f1592cd65ae58698f232f4e",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/package.json",
+      "source": "overlay/core/src/payment/studio/package.json",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/PaymentStudioManager.js",
+      "source": "overlay/core/src/payment/studio/PaymentStudioManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e4ef7214d8fac6d6bd1b11aab234522c61963d648e7d23ddbf088d36ab1851c6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/preview/PaymentPreviewManager.js",
+      "source": "overlay/core/src/payment/studio/preview/PaymentPreviewManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3e5aff50d6311993d264fa7ad8990010d7bb7768bf699422aee5b6df4f4bcd7f",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/preview/PaymentStudioServer.js",
+      "source": "overlay/core/src/payment/studio/preview/PaymentStudioServer.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "928d39ddd67c83633d1f7c970865d126f7c13fcc9a33ed90a0316e886dfa2e8d",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/receipts/ReceiptDeliveryService.js",
+      "source": "overlay/core/src/payment/studio/receipts/ReceiptDeliveryService.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "eab5a4ed9879e6db98d6545d824666bf5f1074cdd3fe106c97f250745c3142aa",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/receipts/ReceiptIntegrity.js",
+      "source": "overlay/core/src/payment/studio/receipts/ReceiptIntegrity.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "82880bd0ddaa44ebc60da24909120c80cda585d799474fd4265b5292606c4454",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/receipts/ReceiptNumberGenerator.js",
+      "source": "overlay/core/src/payment/studio/receipts/ReceiptNumberGenerator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "82b4c059ea505584aeae2fe36e5ab165703335f142980196245f55872a94e757",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/receipts/ReceiptProjector.js",
+      "source": "overlay/core/src/payment/studio/receipts/ReceiptProjector.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "b2e1d6ae6f32d9c8b8cd86796751b08abf3f7b3f4a9719de569386bb882af36b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/receipts/ReceiptRepository.js",
+      "source": "overlay/core/src/payment/studio/receipts/ReceiptRepository.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "51d4451d958bcd98f2225f90296dccd0a4476fdb552372df700c92d93c196a8d",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/registry/PaymentDefinitionRegistry.js",
+      "source": "overlay/core/src/payment/studio/registry/PaymentDefinitionRegistry.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e044fea4aea0347d59f609d5f32689d92c53a6342fd25151ab04d544724b0534",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/registry/PaymentManifestManager.js",
+      "source": "overlay/core/src/payment/studio/registry/PaymentManifestManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "5cc79d463191d5547e8a506160e4b13b1a4006a5af5acf0203a63d2c79f32f2b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/registry/PaymentStoryLoader.js",
+      "source": "overlay/core/src/payment/studio/registry/PaymentStoryLoader.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "b28c127176a74abb931aeab112acf2e520a8e51696875888129673b8c9550258",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/rendering/PaymentRenderResult.js",
+      "source": "overlay/core/src/payment/studio/rendering/PaymentRenderResult.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "735bc2ba87d3b46069c8ebdf5a8a2b3944cd93433fe03224e81e66767d3e3fb5",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/rendering/PaymentTextRenderer.js",
+      "source": "overlay/core/src/payment/studio/rendering/PaymentTextRenderer.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a691787bac28da6e24dc42d152fa0da54886eea830bb6a3788dbca2b9821e864",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/rendering/PaymentViewRenderer.js",
+      "source": "overlay/core/src/payment/studio/rendering/PaymentViewRenderer.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d76e5d000c5feb664092ec15aa52596a1ea520da8693957e027a010878253dd5",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/support/index.js",
+      "source": "overlay/core/src/payment/studio/support/index.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "27ab4e147708e3bf2056c6503c4abbb8a88873c6eb374c752bf4742e5a5c3eff",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/testing/PaymentScenario.js",
+      "source": "overlay/core/src/payment/studio/testing/PaymentScenario.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "27bf4c9ea1c71fe211e58882ebe7a510684f61ab9314504cb3f6644544fff63f",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/testing/PaymentScenarioRunner.js",
+      "source": "overlay/core/src/payment/studio/testing/PaymentScenarioRunner.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8f8ab0586479d33c972f8589dda135811831e8bfb06c88bdcf96e90c73219d53",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/testing/PaymentSnapshotManager.js",
+      "source": "overlay/core/src/payment/studio/testing/PaymentSnapshotManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "0b6e7b3598289718bd26f2fb84eec503ed7fd447ea7beeea8ecf51ac1aef70d1",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/validation/PaymentDefinitionValidator.js",
+      "source": "overlay/core/src/payment/studio/validation/PaymentDefinitionValidator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "1192ceef9b311aca1df06f80fdeffc0240fc632a4c0ec2d6c62726d032075247",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/validation/PaymentLintReport.js",
+      "source": "overlay/core/src/payment/studio/validation/PaymentLintReport.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8047ca85562001fb4a6fbb97370c4d3b54d98dbcb69c5992c0bad902ffc8ada0",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/validation/PaymentOperationValidator.js",
+      "source": "overlay/core/src/payment/studio/validation/PaymentOperationValidator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f0cd69a0d3f2178219c7ad280da547792683303aa774a0169dccf7f084ee2366",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/validation/PaymentVariableValidator.js",
+      "source": "overlay/core/src/payment/studio/validation/PaymentVariableValidator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "b29e6442b092a4dc9df97c54673c6ca2a0a83da7a324aa0e4dc0d6d4be094987",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/payment/studio/validation/PaymentViewValidator.js",
+      "source": "overlay/core/src/payment/studio/validation/PaymentViewValidator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a021d3a1be842245438d6c12dcee496d894ce0cd1721eb335c2d80fc5fb3ab49",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Listeners/EmailOrderReceipt.js",
+      "source": "overlay/examples/app/Listeners/EmailOrderReceipt.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3376508a52d4d70d53d76de1fe1c9efb6c03de987267ef35e75d01738cfbb10e",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Listeners/GenerateOrderReceipt.js",
+      "source": "overlay/examples/app/Listeners/GenerateOrderReceipt.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "5aa703065eb20abc268aa0f94a2306d0cca473d8ae25d073647503601602e5b9",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Listeners/HandlePaymentFailure.js",
+      "source": "overlay/examples/app/Listeners/HandlePaymentFailure.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "bfe728e2cf3ba8e6e4df186f134084fca98cceb1d845d92f17c4a4086ca9b20b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Listeners/NotifyPaymentDispute.js",
+      "source": "overlay/examples/app/Listeners/NotifyPaymentDispute.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6e72d09366d23e1bf427e16c98b46f3d8e139cac7269664b4349c73715266a6e",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Payments/Charges/OrderPayment.js",
+      "source": "overlay/examples/app/Payments/Charges/OrderPayment.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c672dbb8e8fde807b9d5c855f5bd0855ec5a54ffc6c90917b98767abdfdc0db3",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Payments/Policies/OrderPaymentPolicy.js",
+      "source": "overlay/examples/app/Payments/Policies/OrderPaymentPolicy.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "1cb8151d8968ae0b2852411112f93f0e8bed092fd37e3b2ec42519b88980d091",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Payments/Policies/RefundPolicy.js",
+      "source": "overlay/examples/app/Payments/Policies/RefundPolicy.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c5c21261e33dc5f1de9a42720b7d46befbacd8aa4013fdd5d4cecb9be16b1a01",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Payments/Receipts/OrderReceipt.js",
+      "source": "overlay/examples/app/Payments/Receipts/OrderReceipt.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "5bcb4c9bd34986e3e1c939e5e54bdd6dcf224586252d0504e8ec76d573f70009",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Payments/Receipts/RefundReceipt.js",
+      "source": "overlay/examples/app/Payments/Receipts/RefundReceipt.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "7472bef708ab6d24d3df6925eac7fc77c11da0250a308fa349ba91bf2f8247f4",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Payments/Refunds/PartialOrderRefund.js",
+      "source": "overlay/examples/app/Payments/Refunds/PartialOrderRefund.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "03e2de60e51020e332cb92e5880f7658a695cef52cea332e3d8b1eea49ba6ab6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/payment/stories/order-refund/partial.js",
+      "source": "overlay/examples/resources/payment/stories/order-refund/partial.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "0e15bd0e08359cd30d228b4075dd7e4fb43c5eabeced31b8ca7ac4f3a7b1e49c",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/payment/stories/order/action-required.js",
+      "source": "overlay/examples/resources/payment/stories/order/action-required.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "4a6b03198f1f2e891e0a68c53a4a71efd1704994b4c8e10af10e536b93a59f10",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/payment/stories/order/declined.js",
+      "source": "overlay/examples/resources/payment/stories/order/declined.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "5f937178b80e39fa680e1cb39854e2b5c84e7d11629c1e04da62749bca5a25bd",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/payment/stories/order/duplicate-idempotency.js",
+      "source": "overlay/examples/resources/payment/stories/order/duplicate-idempotency.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "7ae6ceb2147e278b274e2fcbbafc6858c44bcf5c99606e2ab7d634952bc086f2",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/payment/stories/order/french.js",
+      "source": "overlay/examples/resources/payment/stories/order/french.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "159d2b48aa8585cb3207e0ffad7130a6f8fe4105424ed0f05991316435389d31",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/payment/stories/order/many-items.js",
+      "source": "overlay/examples/resources/payment/stories/order/many-items.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "9af3956859b3340c6489793ba2b8a8433ca50a589cad9bc4595c54a7ad3251e4",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/payment/stories/order/partial-refund.js",
+      "source": "overlay/examples/resources/payment/stories/order/partial-refund.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "0a679740257e56fbc565cc0f8a4f431bf5cac34bd8c289b796a387ba8d9bbd3f",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/payment/stories/order/provider-timeout.js",
+      "source": "overlay/examples/resources/payment/stories/order/provider-timeout.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d5e7547b5d9ff4f35154493c545ed6f1e740ab4e24e0ae96f169d2b5758ba368",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/payment/stories/order/successful.js",
+      "source": "overlay/examples/resources/payment/stories/order/successful.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "fe14321db8db1f703a606e3347661d86f4249bf3cb8d2ce799619f61eea4320a",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/checkout/action-required.rnv",
+      "source": "overlay/examples/resources/views/payment/checkout/action-required.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "423c829b2160b6ecba496cfd7843af01f5f0c75c1cf56f5c0d286f74a4bb96a2",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/checkout/failure.rnv",
+      "source": "overlay/examples/resources/views/payment/checkout/failure.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "baecc9f047968258635716e4d6948d36616aba568d156cd0eaabbcda6a5c64cf",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/checkout/processing.rnv",
+      "source": "overlay/examples/resources/views/payment/checkout/processing.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "b10148382392e7ea6b4d472984623b5d7e57598a130553073cd9ca44d091bc08",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/checkout/review.rnv",
+      "source": "overlay/examples/resources/views/payment/checkout/review.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e2e7d8afc21b07190f126ed418741ce63307b1f0bdc30a83c6d5c714f5c0ee5b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/checkout/success.rnv",
+      "source": "overlay/examples/resources/views/payment/checkout/success.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c0a183678ba458b061ad38195ed91f6682615df2ab4fb4e1aa4f6d91a1983033",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/components/amount.rnv",
+      "source": "overlay/examples/resources/views/payment/components/amount.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "dc6c2d737ea6b171f6edda40d68b447de60efee07d3d25fb1d2ac261676f5e13",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/components/footer.rnv",
+      "source": "overlay/examples/resources/views/payment/components/footer.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c06ff1e1678ee4913ba7821c6df3e936b0cd73cf5dcb4f3aec8c830c2fcb5ba3",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/components/merchant.rnv",
+      "source": "overlay/examples/resources/views/payment/components/merchant.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "48d3a1bf9032aabe1c9e122102cd90291c2a204bb7f486e54f9a3c34f3b6caf7",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/components/payment-method.rnv",
+      "source": "overlay/examples/resources/views/payment/components/payment-method.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "51cf41d0dc7a5ddcbf7bab03c4e531f8417d41dad83c7fe30f6387501eddfd31",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/components/refund-summary.rnv",
+      "source": "overlay/examples/resources/views/payment/components/refund-summary.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "303a595bc9530efb11f559be226956ae95d9d4322f78ea2c7886e40a81d5811e",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/components/status-badge.rnv",
+      "source": "overlay/examples/resources/views/payment/components/status-badge.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "ae497c3aed3defa54678ca5c2476da6cce6fe3570abe626bdd1a76f1ed8e195b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/components/timeline.rnv",
+      "source": "overlay/examples/resources/views/payment/components/timeline.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "fcb432ea01e3133268d8929ecaa55f0de80518cbc8af12f9dc94cee2f09eab52",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/components/transaction-table.rnv",
+      "source": "overlay/examples/resources/views/payment/components/transaction-table.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "b6c6207debe1072683f4d6e83741566d5695e408104af63a392305f02db7e073",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/components/verification-mark.rnv",
+      "source": "overlay/examples/resources/views/payment/components/verification-mark.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "aecd794464cd1e90d9ec81f70fcb1cfcfe7a05651d9941e32b4885f395ff0e9d",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/layouts/receipt.rnv",
+      "source": "overlay/examples/resources/views/payment/layouts/receipt.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "0d477384e509295a88faae755ea79535ddf4f1ccfdcf60d5b728df55bd3ab0c4",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/operations/dispute.rnv",
+      "source": "overlay/examples/resources/views/payment/operations/dispute.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3cc350bc34000a054808a979eb5895db1644ed558f9856a4a1be8552a9993c9b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/operations/reconciliation.rnv",
+      "source": "overlay/examples/resources/views/payment/operations/reconciliation.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c1dd274133ec975919acb1c56a9d86485dfc9c25eec49cecf68703b194b63265",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/operations/webhook-timeline.rnv",
+      "source": "overlay/examples/resources/views/payment/operations/webhook-timeline.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "828f0570afae3da36df3f1af63d5b5fcb00bf868418f70d1a415c310438e317f",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/receipts/order/html.rnv",
+      "source": "overlay/examples/resources/views/payment/receipts/order/html.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "36032bfa50a47f24c67d4a19ff3e29f5284419ea3ff17745b90103287771dc72",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/receipts/order/markdown.md",
+      "source": "overlay/examples/resources/views/payment/receipts/order/markdown.md",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "25533da4c52af7d12398665da889920045b9fa243f03a1d801e5593af24464bb",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/receipts/order/text.rnv",
+      "source": "overlay/examples/resources/views/payment/receipts/order/text.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "38532a12090ab0f874bd526f12e42f7d717f6996ff279766c9248ab915e54d32",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/receipts/order/title.rnv",
+      "source": "overlay/examples/resources/views/payment/receipts/order/title.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "fb58aeefd4738d2c76c93075d5b1379a64b3aae93de5e34a14d260e990a7d215",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/receipts/refund/html.rnv",
+      "source": "overlay/examples/resources/views/payment/receipts/refund/html.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "812533e33a0229be5281945e096670d2c2641aab1a419fa204bfb61471468913",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/receipts/refund/markdown.md",
+      "source": "overlay/examples/resources/views/payment/receipts/refund/markdown.md",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "faee9d748cd9b0b12a6600f01759f2f697095b30955d6031814ba91a02875552",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/receipts/refund/text.rnv",
+      "source": "overlay/examples/resources/views/payment/receipts/refund/text.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "7914429b7a45d361bfc3660c1db427fbcf4c689d9dc7c0c4844bfbad18673389",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/receipts/refund/title.rnv",
+      "source": "overlay/examples/resources/views/payment/receipts/refund/title.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "77a133a6f33e5c1f044ec27eddf3bdd509a43b95468bb7d141800df4e1d5a9db",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/statements/customer.rnv",
+      "source": "overlay/examples/resources/views/payment/statements/customer.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f1becbbd877dfac1268120d72bd0fece94d318029cd226540aa643e9138daff3",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/payment/statements/settlement.rnv",
+      "source": "overlay/examples/resources/views/payment/statements/settlement.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "fcf3225bf9df8bcb7a04a77dcebad097ca7d0cb5cd33b9a781215ad63fe334fd",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "tests/Payment/OrderPayment.test.js",
+      "source": "overlay/examples/tests/Payment/OrderPayment.test.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "60f1f6d3caec19c73006ab46723b4ec9a9433fe8046080a922bbbe04354a4662",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "tests/Payment/OrderReceipt.test.js",
+      "source": "overlay/examples/tests/Payment/OrderReceipt.test.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c350cf8f2ee7d0a46fa10d93f1774ee2f0ae90b3826ec97354196855902fd2ce",
+        "mode": 420
+      }
+    }
+  ]
+}

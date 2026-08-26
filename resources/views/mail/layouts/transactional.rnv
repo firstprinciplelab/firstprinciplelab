@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ subject }}</title>
+<style>
+body{margin:0;background:#f3f4f6;color:#111827} .mail-shell{width:100%;background:#f3f4f6} .mail-card{width:100%;max-width:600px;background:#fff} @media(max-width:620px){.mail-content{padding:24px!important}}
+</style>
+</head>
+<body>
+<table role="presentation" class="mail-shell" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" class="mail-card" width="600" cellspacing="0" cellpadding="0"><tr><td class="mail-content" style="padding:36px;font-family:Arial,Helvetica,sans-serif;line-height:1.6">
+{!! content !!}
+</td></tr></table>
+</td></tr></table>
+</body>
+</html>

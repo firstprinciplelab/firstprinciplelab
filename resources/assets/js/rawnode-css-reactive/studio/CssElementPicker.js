@@ -1,0 +1,8 @@
+'use strict';
+export class CssElementPicker {
+  constructor(options={}){this.document=options.document||globalThis.document||null;this.onPick=options.onPick||null;this.active=false;this.overlay=null;this.current=null;this.listeners=[];}
+  start(){if(this.active||!this.document)return this;this.active=true;this.overlay=this.document.createElement('div');Object.assign(this.overlay.style,{position:'fixed',zIndex:'2147483646',pointerEvents:'none',border:'2px solid #56a8ff',background:'rgba(86,168,255,.12)',boxSizing:'border-box',display:'none'});this.document.documentElement.appendChild(this.overlay);const move=(event)=>this.highlight(this.document.elementFromPoint(event.clientX,event.clientY));const click=(event)=>{if(!this.active)return;event.preventDefault();event.stopPropagation();const target=this.current;this.stop();if(target)this.onPick?.(target);};const key=(event)=>{if(event.key==='Escape')this.stop();};this.document.addEventListener('pointermove',move,true);this.document.addEventListener('click',click,true);this.document.addEventListener('keydown',key,true);this.listeners=[[this.document,'pointermove',move,true],[this.document,'click',click,true],[this.document,'keydown',key,true]];return this;}
+  highlight(element){if(!element||element===this.overlay)return;this.current=element;const rect=element.getBoundingClientRect();Object.assign(this.overlay.style,{display:'block',left:`${rect.left}px`,top:`${rect.top}px`,width:`${rect.width}px`,height:`${rect.height}px`});}
+  stop(){for(const [target,name,handler,capture]of this.listeners)target.removeEventListener(name,handler,capture);this.listeners=[];this.overlay?.remove?.();this.overlay=null;this.active=false;return this;}
+}
+export default CssElementPicker;

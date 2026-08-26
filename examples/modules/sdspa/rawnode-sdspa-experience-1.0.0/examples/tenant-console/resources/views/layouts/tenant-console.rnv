@@ -1,0 +1,35 @@
+<!doctype html>
+<html
+  lang="{{ locale || 'en' }}"
+  data-rn-sdspa="enabled"
+  data-rn-sdspa-target="#app"
+  data-rn-sdspa-layout-target="#rn-tenant-layout">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ title || tenantName || 'Tenant Console' }}</title>
+  @importmap
+  @yield('head')
+</head>
+<body>
+  <div id="rn-sdspa-progress" data-rn-sdspa-progress aria-hidden="true"></div>
+  <div
+    id="rn-tenant-layout"
+    data-rn-layout="layouts.tenant-console"
+    data-rn-layout-version="3"
+    data-rn-layout-key="rawnode.tenant-console:v3"
+    data-rn-build="{{ appBuildId || 'tenant-console-development' }}"
+    data-rn-sdspa-shell>
+    <aside>
+      <h2>{{ tenantName }}</h2>
+      @foreach((appMenu || []) as item)
+        <a href="{{ item.href }}">{{ item.label }}</a>
+      @endforeach
+    </aside>
+    <main id="app" data-rn-sdspa-target tabindex="-1">
+      @yield('content')
+      {!! slot || $slot || '' !!}
+    </main>
+  </div>
+</body>
+</html>

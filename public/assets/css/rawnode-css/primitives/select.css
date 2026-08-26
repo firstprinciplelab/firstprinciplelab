@@ -1,0 +1,109 @@
+
+/* resources/assets/css/rawnode-css/primitives/select.css */
+
+.rn-select {
+  width: 100%;
+  min-height: var(--rn-control-h, 2.5rem);
+  -webkit-appearance: none;
+
+  padding: var(--rn-control-py, 0.55rem) 2rem var(--rn-control-py, 0.55rem) var(--rn-control-px, 0.7rem);
+
+  border-radius: var(--rn-radius-md);
+  border: 1px solid var(--rn-border);
+  background: var(--rn-bg);
+  color: var(--rn-fg);
+
+  font: inherit;
+  line-height: var(--rn-line, 1.4);
+
+  appearance: none;
+  cursor: pointer;
+
+  transition:
+    border-color var(--rn-motion-fast),
+    box-shadow var(--rn-motion-fast),
+    background var(--rn-motion-fast);
+}
+
+.rn-select:hover {
+  border-color: var(--rn-border-hover, var(--rn-border));
+}
+
+
+/* Dropdown arrow (pure CSS) */
+.rn-select {
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--rn-muted) 50%),
+    linear-gradient(135deg, var(--rn-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.1rem) calc(50% - 3px),
+    calc(100% - 0.9rem) calc(50% - 3px);
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+/* Focus */
+.rn-select:focus {
+  outline: none;
+  border-color: var(--rn-focus, #3b82f6);
+  box-shadow: var(--rn-ring);
+}
+
+@supports selector(:focus-visible) {
+  .rn-select:focus { box-shadow: none; }
+  .rn-select:focus-visible {
+    outline: none;
+    border-color: var(--rn-focus, #3b82f6);
+    box-shadow: var(--rn-ring);
+  }
+}
+
+
+
+/* Disabled */
+.rn-select:disabled,
+.rn-select[rn-disabled],
+.rn-select[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: var(--rn-disabled-bg, #f3f4f6);
+}
+
+
+/* Error */
+.rn-select[rn-error],
+.rn-select[aria-invalid="true"] {
+  border-color: var(--rn-error, #dc2626);
+}
+
+.rn-select[rn-error]:focus,
+.rn-select[aria-invalid="true"]:focus {
+  border-color: var(--rn-error, #dc2626);
+  box-shadow: var(--rn-ring-error);
+}
+
+@supports selector(:focus-visible) {
+  .rn-select[rn-error]:focus,
+  .rn-select[aria-invalid="true"]:focus {
+    box-shadow: none;
+  }
+  .rn-select[rn-error]:focus-visible,
+  .rn-select[aria-invalid="true"]:focus-visible {
+    box-shadow: var(--rn-ring-error);
+  }
+}
+
+.rn-select[rn-success] {
+  border-color: var(--rn-success, #059669);
+}
+
+.rn-select[rn-success]:focus {
+  border-color: var(--rn-success, #059669);
+  box-shadow: var(--rn-ring-success);
+}
+
+@supports selector(:focus-visible) {
+  .rn-select[rn-success]:focus { box-shadow: none; }
+  .rn-select[rn-success]:focus-visible { box-shadow: var(--rn-ring-success); }
+}
+

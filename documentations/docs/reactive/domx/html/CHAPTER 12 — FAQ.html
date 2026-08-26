@@ -1,0 +1,700 @@
+<!-- ========================================================= -->
+<!-- CHAPTER 12 — FAQ (PART 1)                                -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Section 1                                         -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="chapter-12-faq">
+    <h3 class="category-title">
+        CHAPTER 12 — FAQ
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-12-faq">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+    <p class="category-description">
+        <em>(Production-Grade, Enterprise-Level Documentation)</em>
+    </p>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 1. FAQ Overview               -->
+<!-- ============================= -->
+
+<div class="category-info" id="faq-overview">
+    <h3 class="category-title">
+        1. FAQ Overview
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#faq-overview">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        This chapter answers the “I’m building something real” questions you’ll hit when DomX becomes 
+        the glue between your UI, your reactive state, and your DOM lifecycle.
+    </p>
+
+    <p class="category-content">
+        You’ll find clarifications on:
+    </p>
+
+    <ul>
+        <li><strong>Safety defaults</strong> (text vs HTML)</li>
+        <li><strong>Cleanup &amp; disposal</strong> (what gets cleaned, when, and why)</li>
+        <li><strong>Reactive bindings</strong> (what DomX expects from “signals”)</li>
+        <li><strong>Scheduling &amp; performance</strong> (pipelines, time-slicing, large lists)</li>
+        <li><strong>Plugins &amp; instrumentation</strong> (event bus vs plugin hooks)</li>
+        <li><strong>SSR &amp; environment constraints</strong></li>
+    </ul>
+
+    <p class="category-content">
+        All answers below are <strong>✅ Confirmed</strong> by the module source code unless explicitly noted otherwise.
+    </p>
+</div>
+
+<hr />
+
+<!-- END PART 1 -->
+
+
+<!-- ========================================================= -->
+<!-- CHAPTER 12 — FAQ (PART 2)                                -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Q1, Q2, Q3                                        -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="faq-q1">
+    <h3 class="category-title">
+        Q1 — Is DomX basically jQuery?
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#faq-q1">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        <strong>✅ Confirmed:</strong> DomX intentionally <em>resembles</em> jQuery ergonomics (chainable collections, 
+        <code>$()</code> selector helper), but it is <strong>not</strong> a jQuery clone.
+    </p>
+
+    <p class="category-content">Key differences:</p>
+
+    <ul>
+        <li><strong>Safe-by-default HTML handling</strong>: strings become Text nodes unless explicitly unsafe.</li>
+        <li><strong>Reactive bindings built-in</strong>: <code>.bindText()</code>, <code>.bindAttr()</code>, <code>.model()</code>, <code>.bindList()</code>.</li>
+        <li><strong>Cooperative scheduling</strong>: large work uses <code>timeSlice()</code> and the measure/mutate pipeline.</li>
+        <li><strong>Deterministic cleanup bucket</strong>: event listeners + effect disposers stored per element.</li>
+    </ul>
+</div>
+
+<hr />
+
+<div class="category-info" id="faq-q2">
+    <h3 class="category-title">
+        Q2 — When I pass a string to insertion APIs, is it inserted as HTML?
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#faq-q2">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        <strong>✅ Confirmed:</strong> No. Strings are inserted as <strong>Text nodes</strong> by default.
+    </p>
+
+    <p class="category-content">
+        DomX converts insertion values through <code>toNode()</code>:
+    </p>
+
+    <ul>
+        <li><code>"hello"</code> → <code>document.createTextNode("hello")</code></li>
+        <li>Only when <code>{ unsafe:true }</code> is passed does DomX treat a string as HTML.</li>
+    </ul>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+
+$("#out").append("&lt;b&gt;not bold&lt;/b&gt;");              // literal text
+$("#out").append("&lt;b&gt;BOLD&lt;/b&gt;", { unsafe:true }); // HTML fragment
+</code></pre>
+    </div>
+
+    <div class="note js-note">
+        <h4 class="note-title">Warning</h4>
+        <p class="note-description">
+            <code>{ unsafe:true }</code> is a deliberate trust boundary. DomX does not sanitize for you.
+        </p>
+    </div>
+</div>
+
+<hr />
+
+<div class="category-info" id="faq-q3">
+    <h3 class="category-title">
+        Q3 — What’s the difference between <code>.html()</code>, <code>.htmlUnsafe()</code>, and <code>.bindHtml()</code>?
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#faq-q3">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content"><strong>✅ Confirmed:</strong> These are intentionally distinct.</p>
+
+    <!-- .html() -->
+    <h4 class="category-description"><code>.html(v, { unsafe })</code></h4>
+    <ul>
+        <li>Default: safe — writes <code>textContent</code>.</li>
+        <li><code>{ unsafe:true }</code>: writes <code>innerHTML</code>.</li>
+        <li>Triggers plugin hooks <code>beforeHtml</code> and <code>afterHtml</code> when unsafe.</li>
+    </ul>
+
+    <!-- .htmlUnsafe() -->
+    <h4 class="category-description"><code>.htmlUnsafe(v)</code></h4>
+    <p class="category-content">
+        Convenience equivalent of <code>.html(v, { unsafe:true })</code>.
+    </p>
+
+    <!-- .bindHtml() -->
+    <h4 class="category-description"><code>.bindHtml(getter, { unsafe, sanitize })</code></h4>
+
+    <ul>
+        <li>Safe mode → writes <code>textContent</code>.</li>
+        <li>Unsafe mode → writes <code>innerHTML</code>.</li>
+        <li>If <code>sanitize</code> provided, it is run before injection.</li>
+        <li>Reactive effect disposer registered via <code>keepCleanup</code>.</li>
+    </ul>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+import { signal } from "./effect-shim.js";
+
+const msg = signal("&lt;b&gt;hi&lt;/b&gt;");
+$("#out").bindHtml(msg); // safe: writes textContent
+</code></pre>
+    </div>
+
+    <p class="category-content"><strong>Unsafe + sanitize:</strong></p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+const html = signal("&lt;b&gt;Hello&lt;/b&gt; &lt;script&gt;alert(1)&lt;/script&gt;");
+
+$("#out").bindHtml(
+  html,
+  {
+    unsafe: true,
+    sanitize: (s) => String(s).replace(/&lt;script[\\s\\S]*?&gt;[\\s\\S]*?&lt;\\/script&gt;/gi, "")
+  }
+);
+</code></pre>
+    </div>
+
+    <div class="note js-note">
+        <h4 class="note-title">Note</h4>
+        <p class="note-description">
+            DomX does <strong>not</strong> include a sanitizer.  
+            The <code>sanitize()</code> hook is your extension point.
+        </p>
+    </div>
+</div>
+
+<hr />
+
+<!-- END PART 2 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 12 — FAQ (PART 3)                                -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Q4, Q5, Q6, Q7                                    -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="faq-q4">
+    <h3 class="category-title">
+        Q4 — Do I need to call <code>.dispose()</code> manually?
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#faq-q4">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content"><strong>✅ Confirmed:</strong> Sometimes.</p>
+
+    <p class="category-content">
+        DomX maintains a <strong>per-element cleanup registry</strong> (WeakMap) for disposers such as:
+    </p>
+
+    <ul>
+        <li>event listener removers (<code>.on()</code>, <code>.delegate()</code>, <code>.onClickOutside()</code>, <code>.onIntersect()</code>)</li>
+        <li>reactive effect disposers (<code>.bindText()</code>, <code>.bindAttr()</code>, <code>.model()</code>, <code>.bindList()</code>, <code>.bindHtml()</code>)</li>
+    </ul>
+
+    <p class="category-content">
+        Cleanup runs automatically during DomX operations that overwrite/remove content, including:
+    </p>
+
+    <ul>
+        <li><code>.text(v)</code> — cleans descendants when replacing children</li>
+        <li><code>.html(...)</code> — cleans descendants before unsafe replacement</li>
+        <li><code>.empty()</code> — cleans descendants and root cleanups</li>
+        <li><code>.remove()</code> — deep-disposes subtree, then removes node</li>
+        <li><code>.replaceWith()</code> — cleans descendants before replacement</li>
+    </ul>
+
+    <p class="category-content">
+        You should call <code>.dispose()</code> manually when:
+    </p>
+
+    <ul>
+        <li>A node is removed by <strong>non-DomX code</strong> (native <code>removeChild</code>, external renderer, <code>innerHTML=...</code>)</li>
+        <li>You want to stop reactive effects without removing the element</li>
+    </ul>
+</div>
+
+<hr />
+
+<div class="category-info" id="faq-q5">
+    <h3 class="category-title">
+        Q5 — What’s the difference between <code>.dispose()</code>, <code>.remove()</code>, and auto-dispose?
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#faq-q5">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content"><strong>✅ Confirmed:</strong></p>
+
+    <h4 class="category-description"><code>.dispose()</code></h4>
+    <ul>
+        <li>Runs cleanups for <strong>the element and all descendants</strong></li>
+        <li>Does <strong>not</strong> remove the element from the DOM</li>
+    </ul>
+
+    <h4 class="category-description"><code>.remove()</code></h4>
+    <ul>
+        <li>Runs deep cleanup (<code>runTreeCleanups</code>)</li>
+        <li>Then removes the element physically from its parent</li>
+    </ul>
+
+    <h4 class="category-description">Auto-dispose (<code>configureDomxAutoDispose</code>)</h4>
+    <ul>
+        <li>MutationObserver-based cleanup for nodes removed <strong>outside</strong> DomX</li>
+        <li>Skips elements that become reconnected (supports moves)</li>
+        <li>Best-effort, browser-only, safe for morphing/template engines</li>
+    </ul>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { domx } from "./domx.js";
+
+domx.configureAutoDispose({ enabled: true });
+</code></pre>
+    </div>
+</div>
+
+<hr />
+
+<div class="category-info" id="faq-q6">
+    <h3 class="category-title">
+        Q6 — Why did my scheduler policy change “by itself” after startup?
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#faq-q6">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        <strong>✅ Confirmed:</strong> DomX can auto-sync scheduler policy with the directives layer.
+    </p>
+
+    <p class="category-content">
+        At module load, DomX performs a <strong>dynamic import</strong> of <code>./directives.js</code> and if found:
+    </p>
+
+    <ul>
+        <li>Calls <code>getDirectiveSchedulerPolicy()</code></li>
+        <li>Reads <code>{ mode, budgetMs }</code></li>
+        <li>Updates <code>POLICY.mode</code> and <code>POLICY.sliceMs = budgetMs | 0</code></li>
+        <li>Attempts to sync helpers policy via <code>setHelpersPolicy()</code></li>
+    </ul>
+
+    <p class="category-content">
+        If you want DomX's policy to “win,” explicitly configure it:
+    </p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { configureDomxScheduler } from "./domx.js";
+
+configureDomxScheduler({ mode: "raf", sliceMs: 10 });
+</code></pre>
+    </div>
+
+    <div class="note js-note">
+        <h4 class="note-title">Note</h4>
+        <p class="note-description">
+            Auto-sync is best-effort and never throws — errors are swallowed.
+        </p>
+    </div>
+</div>
+
+<hr />
+
+<div class="category-info" id="faq-q7">
+    <h3 class="category-title">
+        Q7 — What does DomX consider a “signal” for <code>.model()</code>?
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#faq-q7">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content"><strong>✅ Confirmed:</strong></p>
+
+    <p class="category-content">
+        <code>.model(sig, ...)</code> requires a <strong>callable</strong> value with a <code>.set</code> method:
+    </p>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+const isSig = sig && typeof sig === "function" && typeof sig.set === "function";
+</code></pre>
+    </div>
+
+    <p class="category-content">Valid:</p>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+import { signal } from "./effect-shim.js";
+const name = signal("");
+
+$("input").model(name);
+</code></pre>
+    </div>
+
+    <p class="category-content">Invalid (ignored):</p>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+$("input").model({ value: "" }); // not a signal
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        DomX then uses <code>effect()</code> to sync DOM → state and state → DOM, storing all disposers in cleanup buckets.
+    </p>
+</div>
+
+<hr />
+
+<!-- END PART 3 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 12 — FAQ (PART 4)                                -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Q8, Q9, Q10, Q11                                  -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="faq-q8">
+    <h3 class="category-title">
+        Q8 — Why does <code>.appendTo()</code> (and <code>.prependTo()</code>) clone nodes? Where do the “real” nodes end up?
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#faq-q8">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content"><strong>✅ Confirmed:</strong>  
+        When inserting into multiple targets, DomX must clone nodes to avoid repeatedly moving the same DOM elements.
+    </p>
+
+    <p class="category-content">
+        Behavior:
+    </p>
+
+    <ul>
+        <li>For every target <strong>except the last</strong>, DomX inserts <code>cloneNode(true)</code>.</li>
+        <li>For the <strong>last target</strong>, DomX inserts the original node(s).</li>
+    </ul>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+const items = $(".item");      // 3 nodes
+items.appendTo(["#a", "#b"]);  // clones go into #a, originals end up in #b
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        This mirrors jQuery’s semantics and prevents surprising “only the last parent gets content” behavior.
+    </p>
+</div>
+
+<hr />
+
+<div class="category-info" id="faq-q9">
+    <h3 class="category-title">
+        Q9 — How do I prevent layout thrash when I need to measure DOM then mutate DOM?
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#faq-q9">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content"><strong>✅ Confirmed:</strong> Use the <strong>measure/mutate pipeline</strong>.</p>
+
+    <ul>
+        <li><code>measure(fn)</code> queues all layout reads</li>
+        <li><code>mutate(fn)</code> queues DOM writes</li>
+        <li><code>flushDomxPipeline()</code> drains reads first, then writes</li>
+    </ul>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { measure, mutate } from "./domx.js";
+
+const box = document.querySelector("#box");
+
+await measure(() => {
+  return box.getBoundingClientRect().width; // layout read
+}).then((w) => mutate(() => {
+  box.style.width = (w + 20) + "px";        // layout write
+}));
+</code></pre>
+    </div>
+
+    <p class="category-content">Configure scheduling mode if needed:</p>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { configureDomxPipeline } from "./domx.js";
+
+configureDomxPipeline({ mode: "raf", sliceMs: 7 });
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        Each <code>measure/mutate</code> task returns a Promise resolving to the callback’s return value.
+    </p>
+</div>
+
+<hr />
+
+<div class="category-info" id="faq-q10">
+    <h3 class="category-title">
+        Q10 — Does <code>.bindList()</code> diff efficiently? Can it handle huge lists?
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#faq-q10">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content"><strong>✅ Confirmed:</strong>  
+        <code>.bindList()</code> is a <strong>keyed reconciler</strong> with time-slicing for large lists.
+    </p>
+
+    <ul>
+        <li>Keeps a <code>Map</code> of <code>key → element</code>.</li>
+        <li>Mounts missing nodes using <code>render(item, i)</code>.</li>
+        <li>Reuses existing nodes and calls <code>update(el, item, i, isMount)</code> as needed.</li>
+        <li>Removes stale nodes with <code>runTreeCleanups(node)</code> before detaching.</li>
+        <li>If list length ≥ <strong>400</strong>, reordering uses <code>timeSlice()</code> for responsiveness.</li>
+    </ul>
+
+    <h4 class="category-description">Important caveat</h4>
+
+    <p class="category-content">
+        <code>reconcile(next)</code> is <strong>async</strong>, but the internal effect does not <code>await</code> it.  
+        There is <strong>no cancellation</strong> if another update arrives mid-process.
+    </p>
+
+    <p class="category-content">
+        Recommended strategies for massive lists:
+    </p>
+
+    <ul>
+        <li>Use stable keys (<code>keyOf</code>)</li>
+        <li>Use <code>batch()</code> from <code>effect-shim.js</code> to group upstream updates</li>
+        <li>Throttle list updates if needed</li>
+    </ul>
+</div>
+
+<hr />
+
+<div class="category-info" id="faq-q11">
+    <h3 class="category-title">
+        Q11 — Difference between DomX event bus (<code>on/off/emit</code>) and plugin hooks (<code>use(plugin)</code>)?
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#faq-q11">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content"><strong>✅ Confirmed:</strong> They serve distinct purposes.</p>
+
+    <h4 class="category-description">Event bus (<code>on/off/emit</code>)</h4>
+    <ul>
+        <li>Best for <strong>instrumentation</strong>, tracing, devtools.</li>
+        <li>Handlers receive payload objects.</li>
+        <li>They never throw — wrapped in <code>try/catch</code>.</li>
+    </ul>
+
+    <h4 class="category-description">Events you can subscribe to</h4>
+
+    <ul>
+        <li><code>mutate:start</code> / <code>mutate:end</code></li>
+        <li><code>remove:start</code> / <code>remove:end</code></li>
+        <li><code>insert:start</code> / <code>insert:end</code> (Elements only)</li>
+        <li><code>pipeline:measure:start</code> / <code>pipeline:measure:end</code></li>
+        <li><code>pipeline:mutate:start</code> / <code>pipeline:mutate:end</code></li>
+        <li><code>plugin:install</code> / <code>plugin:uninstall</code></li>
+        <li><code>dispose:auto</code></li>
+        <li><code>directive:* </code> via the directives lifecycle bridge</li>
+    </ul>
+
+    <h4 class="category-description">Plugin hooks (<code>use(plugin)</code>)</h4>
+
+    <p class="category-content">
+        Plugins extend behavior, not observe phases. Hook calls include:
+    </p>
+
+    <ul>
+        <li><code>onUpdate(el)</code></li>
+        <li><code>beforeHtml(el, html)</code></li>
+        <li><code>afterHtml(el)</code></li>
+        <li><code>onEventBind(el, type)</code></li>
+        <li><code>onDelegateBind(root, selector, type)</code></li>
+    </ul>
+
+    <p class="category-content">
+        All plugin hook calls are wrapped in <code>try/catch</code> (never throw).
+    </p>
+</div>
+
+<hr />
+
+<!-- END PART 4 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 12 — FAQ (PART 5)                                -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Q12, Q13 and Chapter Summary                     -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="faq-q12">
+    <h3 class="category-title">
+        Q12 — I used <code>.onClickOutside()</code> and removed the element immediately… why does the handler still run?
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#faq-q12">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        <strong>✅ Confirmed:</strong> There is a timing edge case due to how <code>.onClickOutside()</code> attaches its global listener.
+    </p>
+
+    <p class="category-content">
+        Implementation detail:
+    </p>
+
+    <ul>
+        <li>The document click listener is attached inside <code>setTimeout(..., 0)</code>.</li>
+        <li>Cleanup removes the listener immediately if the element is disposed first.</li>
+        <li>But if cleanup runs <strong>before the timeout fires</strong>, removal happens before the add — and the add still happens later.</li>
+    </ul>
+
+    <p class="category-content"><strong>Practical implication:</strong></p>
+
+    <ul>
+        <li>If you mount and remove the element within the same tick, the outside-click handler may survive.</li>
+    </ul>
+
+    <p class="category-content"><strong>Workarounds:</strong></p>
+
+    <ul>
+        <li>Avoid instant-create-then-remove patterns in the same tick.</li>
+        <li>Guard inside the handler (e.g., check <code>el.isConnected</code>).</li>
+    </ul>
+
+    <div class="note js-note">
+        <h4 class="note-title">Note</h4>
+        <p class="note-description">
+            This edge case is not a bug — it supports typical UX flows — but test suites or animated mount/unmount flows should be aware.
+        </p>
+    </div>
+</div>
+
+<hr />
+
+<div class="category-info" id="faq-q13">
+    <h3 class="category-title">
+        Q13 — Can I use DomX on the server (SSR)?
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#faq-q13">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        <strong>✅ Confirmed (with nuance):</strong> DomX can be <em>imported</em> safely in SSR, but DOM-touching methods cannot run without a DOM.
+    </p>
+
+    <p class="category-content">
+        DomX provides guards:
+    </p>
+
+    <ul>
+        <li><code>$()</code> returns an empty collection when <code>document</code> isn’t available.</li>
+        <li>Scheduler config functions do nothing harmful without DOM.</li>
+        <li>Auto-dispose configuration returns <code>false</code> when DOM features are missing.</li>
+    </ul>
+
+    <p class="category-content">
+        <strong>❌ Not SSR-safe:</strong> calling DOM-mutation APIs without a DOM, such as:
+    </p>
+
+    <ul>
+        <li><code>.append()</code>, <code>.prepend()</code>, <code>.htmlUnsafe()</code></li>
+        <li><code>.bindList()</code>, <code>.model()</code></li>
+        <li>Anything that relies on <code>document.createElement</code> or <code>document.createTextNode</code></li>
+    </ul>
+
+    <p class="category-content"><strong>SSR guidance:</strong></p>
+
+    <ul>
+        <li>Use DomX during browser hydration, after SSR markup has loaded.</li>
+        <li>Avoid using DomX to generate HTML strings for SSR; it is not a templating engine.</li>
+    </ul>
+
+    <div class="note js-note">
+        <h4 class="note-title">Tip</h4>
+        <p class="note-description">
+            The safest pattern: import DomX in SSR entry points, but only <strong>invoke</strong> it in the browser.
+        </p>
+    </div>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- Chapter Summary               -->
+<!-- ============================= -->
+
+<div class="category-info" id="chapter-12-summary">
+    <h3 class="category-title">
+        3. Chapter Summary
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-12-summary">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <ul>
+        <li>DomX is <strong>safe-by-default</strong>: strings → Text nodes unless unsafe is requested.</li>
+        <li>Cleanup is a <strong>first-class lifecycle feature</strong>: explicit <code>.dispose()</code>, automatic via many DomX mutations, optional auto-dispose.</li>
+        <li>Reactive bindings assume callable signals (<code>effect()</code>-driven) and store disposers correctly.</li>
+        <li>Performance-critical flows should use the <strong>measure/mutate pipeline</strong> and cooperative scheduling.</li>
+        <li>Instrumentation = <code>on/off/emit</code>; behavior extension = <code>use(plugin)</code>.</li>
+        <li>SSR import is safe, but <strong>DOM operations are browser-only</strong>.</li>
+    </ul>
+</div>
+
+<hr />
+
+<!-- END CHAPTER 12 — PART 5 -->

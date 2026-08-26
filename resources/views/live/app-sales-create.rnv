@@ -1,0 +1,166 @@
+<div class="rn-pos-live" data-live-pos="app-sales-create">
+  <style>
+    .rn-pos-live .rn-pos-card {
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: 0 .75rem 1.5rem rgba(0,0,0,.12);
+    }
+    .rn-pos-live .rn-pos-summary {
+      top: 90px;
+    }
+    .rn-pos-live .rn-pos-table td,
+    .rn-pos-live .rn-pos-table th {
+      vertical-align: middle;
+    }
+    .rn-pos-live .rn-live-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      font-size: .8125rem;
+      color: var(--bs-secondary-color);
+    }
+    .rn-pos-live .rn-live-dot {
+      width: .5rem;
+      height: .5rem;
+      border-radius: 999px;
+      background: var(--bs-success);
+      box-shadow: 0 0 0 .25rem rgba(var(--bs-success-rgb), .12);
+    }
+    .rn-pos-live[aria-busy="true"] {
+      opacity: .72;
+    }
+  </style>
+
+  @if(alertMessage)
+  <div class="alert alert-{{ alertType || 'info' }} mb-4" role="alert">
+    {{ alertMessage }}
+  </div>
+  @endif
+
+  <div class="row">
+    <div class="col-12 col-xl-8">
+      <div class="card rn-pos-card mb-6">
+        <div class="card-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+          <div>
+            <h5 class="mb-0">Order items</h5>
+            <small class="text-muted">Live draft. Prices and stock are still verified server-side when recording the sale.</small>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="rn-live-hint"><span class="rn-live-dot"></span> Live</span>
+            <button type="button" class="btn btn-sm btn-label-secondary" rn:click="reloadProducts">
+              <i class="icon-base ti tabler-refresh me-1"></i> Refresh
+            </button>
+            <button type="button" class="btn btn-sm btn-primary" rn:click="addLine">
+              <i class="icon-base ti tabler-plus me-1"></i> Add Item
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table align-middle rn-pos-table" id="live-pos-lines-table">
+              <thead>
+                <tr>
+                  <th style="min-width: 300px;">Product</th>
+                  <th class="text-end text-nowrap">Unit price</th>
+                  <th style="width: 140px;">Qty</th>
+                  <th class="text-end text-nowrap">Line total</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {!! linesHtml || '' !!}
+              </tbody>
+            </table>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-4">
+            <small class="text-muted">{{ summaryNote }}</small>
+            <button type="button" class="btn btn-sm btn-label-danger" rn:click="clearDraft">
+              Clear draft
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card rn-pos-card mb-6">
+        <div class="card-header">
+          <h5 class="mb-0">Customer / table details</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-4">
+            <div class="col-md-6">
+              <label class="form-label" for="live-pos-customer-name">Customer name (optional)</label>
+              <input id="live-pos-customer-name" class="form-control" type="text" placeholder="Walk-in customer" value="{{ customer_name }}" rn:model.lazy="customer_name" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="live-pos-customer-phone">Phone (optional)</label>
+              <input id="live-pos-customer-phone" class="form-control" type="text" placeholder="+250 ..." value="{{ customer_phone }}" rn:model.lazy="customer_phone" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="live-pos-table-number">Table / seat</label>
+              <input id="live-pos-table-number" class="form-control" type="text" placeholder="Table 4" value="{{ table_number }}" rn:model.lazy="table_number" />
+            </div>
+            <div class="col-md-8">
+              <label class="form-label" for="live-pos-notes">Notes</label>
+              <input id="live-pos-notes" class="form-control" type="text" placeholder="Optional notes for this sale" value="{{ notes }}" rn:model.lazy="notes" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+      <div class="card rn-pos-card rn-pos-summary sticky-top">
+        <div class="card-header">
+          <h5 class="mb-0">Payment summary</h5>
+        </div>
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-2">
+            <span>Subtotal</span>
+            <strong>{{ subtotalDisplay }}</strong>
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="live-pos-discount">Discount</label>
+            <input id="live-pos-discount" class="form-control" type="number" min="0" step="1" value="{{ discount_amount }}" rn:model.lazy="discount_amount" />
+          </div>
+          <div class="d-flex justify-content-between border-top pt-4 mb-4">
+            <span class="fw-medium">Total</span>
+            <h4 class="mb-0">{{ totalDisplay }}</h4>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label" for="live-pos-payment-type">Payment</label>
+            <select id="live-pos-payment-type" class="form-select" rn:model.lazy="payment_type">
+              {!! paymentTypeOptionsHtml || '' !!}
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label" for="live-pos-payment-method">Payment method</label>
+            <select id="live-pos-payment-method" class="form-select" rn:model.lazy="payment_method">
+              {!! paymentMethodOptionsHtml || '' !!}
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label" for="live-pos-amount-paid">Amount paid</label>
+            <input id="live-pos-amount-paid" class="form-control" type="number" min="0" step="1" value="{{ amount_paid }}" {{ amountPaidReadonly }} rn:model.lazy="amount_paid" />
+          </div>
+
+          <div class="d-flex justify-content-between mb-4">
+            <span>Balance due</span>
+            <strong>{{ balanceDueDisplay }}</strong>
+          </div>
+
+          <button type="button" class="btn btn-primary d-grid w-100" rn:click="placeOrder">
+            <i class="icon-base ti tabler-receipt me-1"></i> Record sale
+          </button>
+
+          @if(lastOrderNumber)
+          <a class="btn btn-label-success d-grid w-100 mt-3" href="/app-ecommerce-order-list?created={{ lastOrderId }}">
+            View last order {{ lastOrderNumber }}
+          </a>
+          @endif
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

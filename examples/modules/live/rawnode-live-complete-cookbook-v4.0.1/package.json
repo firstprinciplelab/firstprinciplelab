@@ -1,0 +1,42 @@
+{
+  "name": "rawnode-live-complete-cookbook",
+  "version": "4.0.1-cookbook.1",
+  "private": true,
+  "type": "module",
+  "description": "Source-verified RawNode Live v4 handbook, cookbook, examples, tests, and operations manual.",
+  "scripts": {
+    "check": "node tools/verify.mjs",
+    "test": "node tools/run-tests.mjs",
+    "manifest": "node tools/build-manifest.mjs",
+    "verify-manifest": "node tools/verify-manifest.mjs",
+    "bench": "node benchmarks/run.mjs",
+    "verify": "node tools/verify.mjs",
+    "types": "node tools/check-types.mjs",
+    "bench:record": "node --expose-gc benchmarks/run.mjs > validation/benchmarks.json",
+    "validate:record": "node tools/record-validation.mjs"
+  },
+  "imports": {
+    "#live": "./vendor/rawnode-live/server/src/index.js",
+    "#live/*": "./vendor/rawnode-live/server/*",
+    "#foundation/*": "./vendor/foundation/*",
+    "#rawnode-live/browser": "./vendor/app/resources/assets/js/live/browser/index.js",
+    "#rawnode-live-browser": "./vendor/app/resources/assets/js/live/browser/index.js",
+    "#rawnode-live/": "./vendor/app/resources/assets/js/live/",
+    "#rawnode-live-protocol": "./vendor/app/resources/assets/js/live/protocol/LiveProtocolClient.js",
+    "#ws": "./vendor/app/resources/assets/js/rawnode-ws/client/index.js",
+    "#rawsocket-client": "./vendor/app/resources/assets/js/rawnode-ws/client/index.js",
+    "#reactivity": "./vendor/app/resources/assets/js/reactive/libs/reactivity.js",
+    "#dom": "./vendor/app/resources/assets/js/reactive/libs/dom.js",
+    "#domx": "./vendor/app/resources/assets/js/reactive/libs/domx.js",
+    "#directives": "./vendor/app/resources/assets/js/reactive/libs/directives.js",
+    "#create-cache": "./vendor/app/resources/assets/js/reactive/libs/create-cache.js",
+    "#cache-observer": "./vendor/app/resources/assets/js/reactive/libs/cache-observer.js",
+    "#offline-queue": "./vendor/app/resources/assets/js/reactive/libs/offline-queue.js",
+    "#persistenceidb": "./vendor/app/resources/assets/js/reactive/libs/persistenceidb.js",
+    "#reactive-live-dom": "./vendor/app/resources/assets/js/reactive/live/liveDomAdapter.js",
+    "#reactive/live": "./vendor/app/resources/assets/js/reactive/live/index.js",
+    "#Router": "./tests/support/FakeRouter.js",
+    "#cookbook-tests/*": "./tests/support/*",
+    "#live-testing/*": "./vendor/rawnode-live/server/src/testing/*"
+  }
+}

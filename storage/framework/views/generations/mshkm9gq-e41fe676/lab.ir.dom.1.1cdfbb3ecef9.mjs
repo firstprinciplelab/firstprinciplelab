@@ -1,0 +1,17 @@
+"use strict";
+export const bindings = {};
+const __rv_esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const __rv_raw = (ctx, value, context = "html") => (ctx && ctx.$security && typeof ctx.$security.raw === "function") ? ctx.$security.raw(value, { context }) : (value ?? "");
+bindings.textExprs = Object.create(null);
+bindings.htmlExprs = Object.create(null);
+bindings.eventFns = Object.create(null);
+bindings.bindFns = Object.create(null);
+bindings.modelFns = Object.create(null);
+bindings.textExprs[0] = (ctx) => (ctx.pageTitle ?? 'Documentation Page');
+bindings.textExprs[1] = (ctx) => (ctx.pageDescription ?? 'RawNode framework documentation.');
+bindings.bindFns["__rv_p2"] = (ctx) => (__rv_esc(ctx.sectionUrl));
+bindings.textExprs[3] = (ctx) => (ctx.sectionName);
+bindings.textExprs[4] = (ctx) => (ctx.pageTitle);
+bindings.textExprs[5] = (ctx) => (ctx.docsVersion ?? '1.x');
+bindings.textExprs[6] = (ctx) => (ctx.pageTitle);
+bindings.textExprs[7] = (ctx) => (ctx.pageDescription);

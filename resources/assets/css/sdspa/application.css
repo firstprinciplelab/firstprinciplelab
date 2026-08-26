@@ -1,0 +1,5 @@
+:root { color-scheme: light dark; --sdspa-space: 1rem; --sdspa-border: color-mix(in srgb, currentColor 18%, transparent); }
+[data-sdspa-layout] { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+[data-sdspa-layout] > #app { min-width: 0; padding: var(--sdspa-space); }
+.sdspa-page { max-width: 80rem; margin-inline: auto; }
+[aria-busy="true"] { cursor: progress; }

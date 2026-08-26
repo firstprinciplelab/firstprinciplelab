@@ -1,0 +1,4 @@
+'use strict';
+import { redact } from '../support/index.js';
+export class CollectionInspector { constructor(options = {}) { this.manager = options.manager || null; } async inspect(name, options = {}) { const manager = this.manager; if (!manager) return { ok: false, collection: name, error: 'mongo-manager-unavailable' }; if (typeof manager.schemaManager === 'function') { const schema = manager.schemaManager(options.connection); if (typeof schema?.inspect === 'function') return redact(await schema.inspect(name, options)); } const db = manager.db?.(options.connection); if (!db) return { ok: false, collection: name, error: 'database-unavailable' }; const collections = await db.listCollections?.({ name }, { nameOnly: false }).toArray?.(); return Object.freeze({ ok: true, collection: name, collections: redact(collections || []) }); } }
+export default CollectionInspector;

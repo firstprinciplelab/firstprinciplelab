@@ -1,0 +1,18 @@
+import VaultUploadRequest from '../Http/Requests/VaultUploadRequest.js';
+export class VaultStorageService {
+ constructor(app,options={}){this.app=app;this.storage=app.storage();this.fs=app.fs();this.request=options.request||new VaultUploadRequest({maxBytes:options.maxBytes});this.privateDisk=options.privateDisk||'private';this.archiveDisk=options.archiveDisk||'archive';}
+ tenant(tenantId){return this.storage.forTenant(tenantId,{strategy:'hashed'});}
+ context(input={}){return{tenantId:input.tenantId,correlationId:input.correlationId,requestId:input.requestId,idempotencyKey:input.idempotencyKey,authContext:{userId:input.userId,roles:input.roles||[],tenantId:input.tenantId},timeoutMs:input.timeoutMs,signal:input.signal};}
+ async put(input){const valid=this.request.validate(input);const disk=this.tenant(valid.tenantId).disk(this.privateDisk);const result=await disk.put(valid.path,valid.stream,{contentLength:valid.contentLength,contentType:valid.contentType||'application/octet-stream',encrypt:true,ifNoneMatch:valid.createOnly?'*':undefined,metadata:{classification:valid.classification||'confidential',tenantId:valid.tenantId},ownerId:valid.userId},this.context(valid));return{uri:disk.uri(valid.path),result};}
+ async get(input){const disk=this.tenant(input.tenantId).disk(this.privateDisk);return disk.read(input.path,{range:input.range,signal:input.signal,timeoutMs:input.timeoutMs},this.context(input));}
+ async text(input){const disk=this.tenant(input.tenantId).disk(this.privateDisk);return disk.getText(input.path,{maxBytes:input.maxBytes||1024*1024,signal:input.signal,timeoutMs:input.timeoutMs},this.context(input));}
+ async verify(input){const disk=this.tenant(input.tenantId).disk(this.privateDisk);return disk.verify(input.path,{expectedSha256:input.expectedSha256},this.context(input));}
+ async presignDownload(input){const disk=this.tenant(input.tenantId).disk(this.privateDisk);return disk.temporaryUrl(input.path,{expiresIn:Math.min(900,Number(input.expiresIn)||300)},this.context(input));}
+ async multipartCreate(input){const disk=this.tenant(input.tenantId).disk(this.privateDisk);return this.fs.createMultipart(disk.uri(input.path),{contentType:input.contentType},this.context(input));}
+ async multipartPart(input){const disk=this.tenant(input.tenantId).disk(this.privateDisk);return this.fs.uploadPart(disk.uri(input.path),{uploadId:input.uploadId,partNumber:input.partNumber,stream:input.stream,contentLength:input.contentLength},{},this.context(input));}
+ async multipartComplete(input){const disk=this.tenant(input.tenantId).disk(this.privateDisk);return this.fs.completeMultipart(disk.uri(input.path),{uploadId:input.uploadId,parts:input.parts},this.context(input));}
+ async archive(input){const tenant=this.tenant(input.tenantId);const source=tenant.disk(this.privateDisk).uri(input.path);const destination=tenant.disk(this.archiveDisk).uri(input.path);const copied=await this.fs.copy(source,destination,{verify:true},this.context(input));const expectedSha256=(await this.fs.getMetadata(source,{},this.context(input)))?.hashes?.sha256;const verified=await this.fs.verify(destination,{expectedSha256},this.context(input));if(input.removeSource)await this.fs.remove(source,{},this.context(input));return{source,destination,copied,verified,atomic:false};}
+ async search(input){return this.fs.search({tenantId:input.tenantId,tags:input.tags},{limit:Math.min(100,Number(input.limit)||25),cursor:input.cursor},this.context(input));}
+ diagnostics(){return{health:()=>this.fs.health(),metrics:this.fs.snapshotMetrics(),execution:this.fs.executionSnapshot(),reconciliation:this.fs.reconciliationStatus({limit:100}),capabilities:this.fs.capabilities()};}
+}
+export default VaultStorageService;

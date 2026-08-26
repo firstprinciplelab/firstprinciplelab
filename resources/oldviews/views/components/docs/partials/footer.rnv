@@ -1,0 +1,42 @@
+@props({
+  docsSection: null,
+  docsNode: null,
+  docsShell: null,
+  docsChrome: null
+})
+
+<div class="d-grid gap-2">
+  @if(Array.isArray(docsChrome?.sidebarFooter?.links) && docsChrome.sidebarFooter.links.length)
+    @foreach(docsChrome.sidebarFooter.links as link)
+      <a
+        class="btn btn-sm btn-{{ link.variant ?? 'label-secondary' }} {{ link.className ?? '' }}"
+        href="{{ link.href ?? '#' }}"
+        @if(link.target) target="{{ link.target }}" @endif
+        @if(link.rel) rel="{{ link.rel }}" @elseif(link.target === '_blank') rel="noopener noreferrer" @endif
+      >
+        @if(link.icon)
+          <i class="icon-base ti {{ link.icon }} me-1"></i>
+        @endif
+        {{ link.label ?? link.title ?? 'Link' }}
+        @if(link.badge)
+          <span class="badge bg-label-{{ link.badgeTone ?? 'primary' }} ms-auto">{{ link.badge }}</span>
+        @endif
+      </a>
+    @endforeach
+  @else
+    <a
+      class="btn btn-sm btn-label-secondary"
+      href="{{ docsSection?.github ?? docsShell?.github ?? 'https://github.com/rawnode' }}"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <i class="icon-base ti tabler-brand-github me-1"></i>
+      GitHub
+    </a>
+
+    <a class="btn btn-sm btn-text-secondary" href="{{ docsSection?.support ?? docsShell?.support ?? '/docs/support' }}">
+      <i class="icon-base ti tabler-lifebuoy me-1"></i>
+      Get help
+    </a>
+  @endif
+</div>

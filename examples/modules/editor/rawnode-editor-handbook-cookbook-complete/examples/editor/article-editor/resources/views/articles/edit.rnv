@@ -1,0 +1,30 @@
+@extends('layouts.editor')
+
+@section('title')Edit {{ article.title }}@endsection
+
+@section('content')
+<header class="article-header">
+  <div>
+    <p class="eyebrow">Article Editor</p>
+    <h1>{{ article.title }}</h1>
+  </div>
+  <nav aria-label="Article actions">
+    <a href="/articles/{{ article.id }}">Preview</a>
+    <button type="button" data-article-publish>Publish</button>
+  </nav>
+</header>
+
+<p data-article-status role="status" aria-live="polite">Loading editor…</p>
+
+<raw-editor
+  document-id="{{ article.id }}"
+  endpoint="{{ endpoint }}"
+  realtime
+  realtime-url="{{ realtimeUrl }}"
+  actor-id="{{ article.meta.lastActorId }}"
+></raw-editor>
+@endsection
+
+@push('scripts')
+<script type="module" src="/assets/js/article-editor.js"></script>
+@endpush

@@ -1,0 +1,13 @@
+{{-- resources/views/layouts/live/docs.rnv --}}
+{{--
+  Semantic full-page RawNode Live documentation layout.
+
+  The complete Vuexy documentation shell remains owned by layouts.docs.
+  LivePageRenderer supplies livePageConfigJson, livePage, slot, and $slot;
+  layouts.docs detects this flag and enables only the Live page adapter.
+--}}
+@props({
+  liveDocsPage: true,
+  liveDocsMode: 'page'
+})
+@extends('layouts.docs')

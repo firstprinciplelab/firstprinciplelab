@@ -1,0 +1,16 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const api = require('./index.js');
+export default api;
+export const Mail = api.Mail;
+export const Provider = api.Provider;
+export const Mailer = api.Mailer;
+export const MailJobQueue = api.MailJobQueue;
+export const MetricsTracker = api.MetricsTracker;
+export const Enterprise = api.Enterprise;
+export const MailServiceProvider = api.MailServiceProvider;
+export const DeliverabilityManager = api.DeliverabilityManager;
+export const SuppressionStore = api.SuppressionStore;
+export const FSSuppressionStore = api.FSSuppressionStore;
+export const WebhookPipeline = api.WebhookPipeline;
+export const MailOps = api.MailOps;

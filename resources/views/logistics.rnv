@@ -1,0 +1,411 @@
+@extends('layouts.sdspa')
+
+@section('title')
+@endsection
+
+@section('description')
+@endsection
+
+@push('styles')
+<link rel="stylesheet" href="{{asset('vendor/libs/perfect-scrollbar/perfect-scrollbar.css')}}" />
+<link rel="stylesheet" href="{{asset('vendor/libs/apex-charts/apex-charts.css')}}" />
+<link rel="stylesheet" href="{{asset('vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}" />
+<link rel="stylesheet" href="{{asset('vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}" />
+
+
+<link rel="stylesheet" href="{{asset('vendor/css/pages/app-logistics-dashboard.css')}}" />
+<style>
+  .mav-order-flow-card .card-body {
+    min-height: 260px;
+  }
+
+  .mav-flow-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .875rem;
+  }
+
+  .mav-flow-summary-item {
+    border: 1px solid var(--bs-border-color);
+    border-radius: .875rem;
+    padding: .875rem;
+    background: var(--bs-card-bg);
+    min-width: 0;
+  }
+
+  .mav-flow-summary-item .mav-flow-label {
+    font-size: .8125rem;
+    color: var(--bs-secondary-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mav-flow-summary-item .mav-flow-value {
+    font-size: 1.35rem;
+    line-height: 1.1;
+    font-weight: 700;
+    color: var(--bs-heading-color);
+  }
+
+  .mav-flow-progress-shell {
+    position: relative;
+    width: 100%;
+    min-height: 56px;
+    padding: .35rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 1rem;
+    background: rgba(var(--bs-primary-rgb), .06);
+    overflow: hidden;
+  }
+
+  .mav-flow-progress {
+    display: flex;
+    width: 100%;
+    height: 44px;
+    border-radius: .75rem;
+    overflow: hidden;
+    background: rgba(var(--bs-secondary-rgb), .08);
+  }
+
+  .mav-flow-segment {
+    min-width: 8px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: width .25s ease;
+  }
+
+  .mav-flow-segment-content {
+    color: #fff;
+    font-weight: 700;
+    font-size: .8125rem;
+    white-space: nowrap;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, .2);
+  }
+
+  .mav-flow-empty {
+    width: 100%;
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mav-flow-legend-card {
+    border: 1px solid var(--bs-border-color);
+    border-radius: .875rem;
+    padding: .875rem;
+    height: 100%;
+    background: var(--bs-card-bg);
+  }
+
+  .mav-flow-dot {
+    width: .75rem;
+    height: .75rem;
+    border-radius: 999px;
+    display: inline-flex;
+    flex: 0 0 .75rem;
+  }
+
+  @media (max-width: 991.98px) {
+    .mav-flow-summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mav-flow-segment-content {
+      display: none;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .mav-flow-summary {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+@endpush
+
+@section('content')
+<div
+  id="mama-africa-logistics-dashboard"
+  class="row g-6"
+  data-logistics-url="{{logisticsUrl || '/admin/logistics/summary'}}"
+  data-sell-url="/app-sales-create"
+  data-orders-url="/app-ecommerce-order-list"
+  data-products-url="/app-ecommerce-product-list"
+>
+  <div class="col-12">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-4">
+      <div>
+        <h4 class="mb-1">Logistics & Operations</h4>
+        <p class="mb-0 text-body-secondary">Track order flow, product movement, low stock, and operational exceptions.</p>
+      </div>
+      <div class="d-flex gap-3">
+        <a href="/app-sales-create" class="btn btn-success" data-logistics-sell>
+          <i class="icon-base ti tabler-cash-register me-1"></i> Sell / Place Order
+        </a>
+        <a href="/app-ecommerce-order-list" class="btn btn-label-primary" data-logistics-orders>
+          <i class="icon-base ti tabler-list-details me-1"></i> Orders
+        </a>
+        <button type="button" class="btn btn-label-secondary" data-logistics-refresh>
+          <i class="icon-base ti tabler-refresh me-1"></i> Refresh
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12" id="logistics-dashboard-alert"></div>
+
+  <!-- Card Border Shadow -->
+  <div class="col-lg-3 col-sm-6">
+    <div class="card card-border-shadow-primary h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+          <div class="avatar me-4">
+            <span class="avatar-initial rounded bg-label-primary"><i class="icon-base ti tabler-truck-delivery icon-28px"></i></span>
+          </div>
+          <h4 class="mb-0" data-log-card="onRoute">0</h4>
+        </div>
+        <p class="mb-1">Today orders in flow</p>
+        <p class="mb-0"><span class="text-heading fw-medium me-2" data-log-card-trend="onRoute">0 completed</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-sm-6">
+    <div class="card card-border-shadow-warning h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+          <div class="avatar me-4">
+            <span class="avatar-initial rounded bg-label-warning"><i class="icon-base ti tabler-alert-triangle icon-28px"></i></span>
+          </div>
+          <h4 class="mb-0" data-log-card="exceptions">0</h4>
+        </div>
+        <p class="mb-1">Operational warnings</p>
+        <p class="mb-0"><span class="text-heading fw-medium me-2" data-log-card-trend="exceptions">No active warnings</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-sm-6">
+    <div class="card card-border-shadow-danger h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+          <div class="avatar me-4">
+            <span class="avatar-initial rounded bg-label-danger"><i class="icon-base ti tabler-package-off icon-28px"></i></span>
+          </div>
+          <h4 class="mb-0" data-log-card="deviated">0</h4>
+        </div>
+        <p class="mb-1">Low-stock products</p>
+        <p class="mb-0"><span class="text-heading fw-medium me-2" data-log-card-trend="deviated">0 out of stock</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-sm-6">
+    <div class="card card-border-shadow-info h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+          <div class="avatar me-4">
+            <span class="avatar-initial rounded bg-label-info"><i class="icon-base ti tabler-clock icon-28px"></i></span>
+          </div>
+          <h4 class="mb-0" data-log-card="late">0</h4>
+        </div>
+        <p class="mb-1">Late open orders</p>
+        <p class="mb-0"><span class="text-heading fw-medium me-2" data-log-card-trend="late">No late orders</span></p>
+      </div>
+    </div>
+  </div>
+  <!--/ Card Border Shadow -->
+
+  <!-- Order Flow Overview -->
+  <div class="col-xxl-6">
+    <div class="card h-100 mav-order-flow-card">
+      <div class="card-header d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2">
+        <div class="card-title mb-0">
+          <h5 class="m-0 me-2">Order Flow Overview</h5>
+          <small class="text-body-secondary">Live status mix for today’s POS operations</small>
+        </div>
+        <span class="badge bg-label-primary" id="logistics-overview-total">0 orders today</span>
+      </div>
+      <div class="card-body">
+        <div class="mav-flow-summary mb-4" id="logistics-overview-labels"></div>
+
+        <div class="mav-flow-progress-shell mb-4">
+          <div class="mav-flow-progress" id="logistics-overview-progress">
+            <div class="mav-flow-empty">Loading order flow…</div>
+          </div>
+        </div>
+
+        <div class="row g-3" id="logistics-overview-legend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shipment statistics -->
+  <div class="col-xxl-6">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <div class="card-title mb-0">
+          <h5 class="m-0 me-2">Order Flow Statistics</h5>
+          <small class="text-body-secondary">Orders and completed sales over the last 10 days</small>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="shipmentStatisticsChart"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Business numbers -->
+  <div class="col-lg-4 col-sm-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center mb-3">
+          <span class="avatar-initial rounded bg-label-success me-3"><i class="icon-base ti tabler-cash icon-28px"></i></span>
+          <div>
+            <h5 class="mb-0" data-log-card="todayRevenue">RWF 0</h5>
+            <small class="text-body-secondary">Today revenue</small>
+          </div>
+        </div>
+        <a href="/app-ecommerce-order-list" class="btn btn-sm btn-label-success" data-logistics-orders>View orders</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 col-sm-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center mb-3">
+          <span class="avatar-initial rounded bg-label-primary me-3"><i class="icon-base ti tabler-packages icon-28px"></i></span>
+          <div>
+            <h5 class="mb-0" data-log-card="inventoryValue">RWF 0</h5>
+            <small class="text-body-secondary">Inventory value</small>
+          </div>
+        </div>
+        <a href="/app-ecommerce-product-list" class="btn btn-sm btn-label-primary" data-logistics-products>View products</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 col-sm-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center mb-3">
+          <span class="avatar-initial rounded bg-label-warning me-3"><i class="icon-base ti tabler-credit-card-pay icon-28px"></i></span>
+          <div>
+            <h5 class="mb-0" data-log-card="balanceDue">RWF 0</h5>
+            <small class="text-body-secondary">Balance due</small>
+          </div>
+        </div>
+        <a href="/app-ecommerce-order-list" class="btn btn-sm btn-label-warning" data-logistics-orders>Follow up</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exceptions chart -->
+  <div class="col-xxl-4 col-lg-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="mb-0">Operational Exceptions</h5>
+        <small class="text-body-secondary">Stock, payment, and order-flow warnings</small>
+      </div>
+      <div class="card-body">
+        <div id="deliveryExceptionsChart"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xxl-4 col-lg-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="mb-0">Order Types</h5>
+        <small class="text-body-secondary">POS, table, takeaway, and delivery split</small>
+      </div>
+      <div class="card-body">
+        <div id="orderTypeChart"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xxl-4 col-lg-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="mb-0">Product Movement</h5>
+        <small class="text-body-secondary">Fastest moving products in recent orders</small>
+      </div>
+      <div class="card-body">
+        <ul class="p-0 m-0 list-unstyled" id="logistics-product-movement-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-6 col-lg-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="mb-0">Low Stock Watchlist</h5>
+        <small class="text-body-secondary">Products that need restocking soon</small>
+      </div>
+      <div class="card-body">
+        <ul class="p-0 m-0 list-unstyled" id="logistics-low-stock-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-6 col-lg-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="mb-0">Operations Timeline</h5>
+        <small class="text-body-secondary">Recent orders and stock alerts</small>
+      </div>
+      <div class="card-body">
+        <ul class="timeline mb-0" id="logistics-timeline"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- On route orders Table -->
+  <div class="col-12 order-5">
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <div class="card-title mb-0">
+          <h5 class="m-0 me-2">Live Order Routes</h5>
+          <small class="text-body-secondary">Recent orders mapped into logistics flow</small>
+        </div>
+        <button type="button" class="btn btn-sm btn-label-secondary" data-logistics-refresh>
+          <i class="icon-base ti tabler-refresh me-1"></i> Refresh
+        </button>
+      </div>
+      <div class="card-datatable border-top">
+        <table class="dt-route-vehicles table">
+          <thead>
+            <tr>
+              <th></th>
+              <th></th>
+              <th>Order</th>
+              <th>Starting point</th>
+              <th>Destination</th>
+              <th>Warnings</th>
+              <th class="w-20">Progress</th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
+
+@push('vendor-scripts')
+<!-- Vendors JS -->
+<script src="{{asset('vendor/libs/apex-charts/apexcharts.js')}}"></script>
+<script src="{{asset('vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
+@endpush
+
+@push('scripts')
+ <!-- Page JS -->
+  <script src="{{asset('js/app-logistics-dashboard.js')}}?v=rawnode-logistics-2"></script>
+@endpush

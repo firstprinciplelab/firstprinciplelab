@@ -1,0 +1,274 @@
+TAP version 13
+# Subtest: Application boot is single-flight, profile-aware, and shutdown is idempotent
+ok 1 - Application boot is single-flight, profile-aware, and shutdown is idempotent
+  ---
+  duration_ms: 110.762692
+  type: 'test'
+  ...
+# Subtest: Application installs and removes graceful signal handlers without duplicates
+ok 2 - Application installs and removes graceful signal handlers without duplicates
+  ---
+  duration_ms: 1.842866
+  type: 'test'
+  ...
+# Subtest: makeAsync resolves the complete async constructor graph
+ok 3 - makeAsync resolves the complete async constructor graph
+  ---
+  duration_ms: 16.654412
+  type: 'test'
+  ...
+# Subtest: strict synchronous resolution rejects explicitly async bindings
+ok 4 - strict synchronous resolution rejects explicitly async bindings
+  ---
+  duration_ms: 1.783187
+  type: 'test'
+  ...
+# Subtest: async singleton creation is single-flight and retries after rejection
+ok 5 - async singleton creation is single-flight and retries after rejection
+  ---
+  duration_ms: 84.293199
+  type: 'test'
+  ...
+# Subtest: async property injection and decorators run after factory readiness
+ok 6 - async property injection and decorators run after factory readiness
+  ---
+  duration_ms: 12.109843
+  type: 'test'
+  ...
+# Subtest: async resolution honors AbortSignal and deadlines
+ok 7 - async resolution honors AbortSignal and deadlines
+  ---
+  duration_ms: 80.100083
+  type: 'test'
+  ...
+# Subtest: compile validates alias cycles and captive dependencies
+ok 8 - compile validates alias cycles and captive dependencies
+  ---
+  duration_ms: 5.660142
+  type: 'test'
+  ...
+# Subtest: production compile freezes mutations and exposes graph diagnostics
+ok 9 - production compile freezes mutations and exposes graph diagnostics
+  ---
+  duration_ms: 2.642179
+  type: 'test'
+  ...
+# Subtest: container manifests are deterministic, fingerprinted, and DOT-exportable
+ok 10 - container manifests are deterministic, fingerprinted, and DOT-exportable
+  ---
+  duration_ms: 94.189481
+  type: 'test'
+  ...
+# Subtest: child containers inherit parent services and support local overrides
+ok 11 - child containers inherit parent services and support local overrides
+  ---
+  duration_ms: 4.695942
+  type: 'test'
+  ...
+# Subtest: call and callAsync inject descriptors while preserving runtime overrides
+ok 12 - call and callAsync inject descriptors while preserving runtime overrides
+  ---
+  duration_ms: 81.619589
+  type: 'test'
+  ...
+# Subtest: managed plugin lifecycle is deterministic and removable
+ok 13 - managed plugin lifecycle is deterministic and removable
+  ---
+  duration_ms: 1.485768
+  type: 'test'
+  ...
+# Subtest: registration transactions attach ownership and restore the registry on failure
+ok 14 - registration transactions attach ownership and restore the registry on failure
+  ---
+  duration_ms: 3.148009
+  type: 'test'
+  ...
+# Subtest: production hook isolation records hook failures without breaking resolution
+ok 15 - production hook isolation records hook failures without breaking resolution
+  ---
+  duration_ms: 2.119306
+  type: 'test'
+  ...
+# Subtest: facades retain the default app and isolate concurrent application contexts
+ok 16 - facades retain the default app and isolate concurrent application contexts
+  ---
+  duration_ms: 72.964758
+  type: 'test'
+  ...
+# Subtest: installer dry-runs, applies atomically, patches exports, and restores
+ok 17 - installer dry-runs, applies atomically, patches exports, and restores
+  ---
+  duration_ms: 4495.127075
+  type: 'test'
+  ...
+# Subtest: legacy Container preserves inferred constructor injection and return values
+ok 18 - legacy Container preserves inferred constructor injection and return values
+  ---
+  duration_ms: 6.08082
+  type: 'test'
+  ...
+# Subtest: legacy scoped() remains isolated per runScoped()
+ok 19 - legacy scoped() remains isolated per runScoped()
+  ---
+  duration_ms: 2.544848
+  type: 'test'
+  ...
+# Subtest: provider graph honors dependencies before priority and teardown is reverse ordered
+ok 20 - provider graph honors dependencies before priority and teardown is reverse ordered
+  ---
+  duration_ms: 80.381653
+  type: 'test'
+  ...
+# Subtest: failed boot restores registry and tears down providers started by the transaction
+ok 21 - failed boot restores registry and tears down providers started by the transaction
+  ---
+  duration_ms: 6.713093
+  type: 'test'
+  ...
+# Subtest: deferred providers are sync-binding compatible and async readiness aware
+ok 22 - deferred providers are sync-binding compatible and async readiness aware
+  ---
+  duration_ms: 3.714983
+  type: 'test'
+  ...
+# Subtest: async deferred first resolution is single-flight
+ok 23 - async deferred first resolution is single-flight
+  ---
+  duration_ms: 2.929912
+  type: 'test'
+  ...
+# Subtest: failed deferred readiness is sticky until explicit cleanup and retry
+ok 24 - failed deferred readiness is sticky until explicit cleanup and retry
+  ---
+  duration_ms: 3.471334
+  type: 'test'
+  ...
+# Subtest: production freeze permits only declared deferred owners to fill reserved slots
+ok 25 - production freeze permits only declared deferred owners to fill reserved slots
+  ---
+  duration_ms: 3.371026
+  type: 'test'
+  ...
+# Subtest: provider dependency cycles and missing hard dependencies fail before boot
+ok 26 - provider dependency cycles and missing hard dependencies fail before boot
+  ---
+  duration_ms: 67.502417
+  type: 'test'
+  ...
+# Subtest: provider inspection exposes deterministic graph and dependency reasons
+ok 27 - provider inspection exposes deterministic graph and dependency reasons
+  ---
+  duration_ms: 4.05363
+  type: 'test'
+  ...
+# Subtest: metrics registry records bounded histograms and emits Prometheus text
+ok 28 - metrics registry records bounded histograms and emits Prometheus text
+  ---
+  duration_ms: 4.709541
+  type: 'test'
+  ...
+# Subtest: production container metrics include creations and cache hits without changing service behavior
+ok 29 - production container metrics include creations and cache hits without changing service behavior
+  ---
+  duration_ms: 3.357269
+  type: 'test'
+  ...
+# Subtest: provider manifests are atomic, fingerprinted, readable, and reloadable
+ok 30 - provider manifests are atomic, fingerprinted, readable, and reloadable
+  ---
+  duration_ms: 104.235493
+  type: 'test'
+  ...
+# Subtest: provider manifest fingerprint mismatches are rejected
+ok 31 - provider manifest fingerprint mismatches are rejected
+  ---
+  duration_ms: 7.916245
+  type: 'test'
+  ...
+# Subtest: generalized nested scopes isolate values and restore parents
+ok 32 - generalized nested scopes isolate values and restore parents
+  ---
+  duration_ms: 7.868737
+  type: 'test'
+  ...
+# Subtest: scope and singleton resources dispose in reverse creation order
+ok 33 - scope and singleton resources dispose in reverse creation order
+  ---
+  duration_ms: 3.18224
+  type: 'test'
+  ...
+# Subtest: active scopes are observable and graceful drain waits for completion
+ok 34 - active scopes are observable and graceful drain waits for completion
+  ---
+  duration_ms: 69.004889
+  type: 'test'
+  ...
+# Subtest: transient auto-disposables are owned by the active scope
+ok 35 - transient auto-disposables are owned by the active scope
+  ---
+  duration_ms: 1.590694
+  type: 'test'
+  ...
+# Subtest: tenant, connection, message, and job scope helpers propagate context without globals
+ok 36 - tenant, connection, message, and job scope helpers propagate context without globals
+  ---
+  duration_ms: 2.725634
+  type: 'test'
+  ...
+# Subtest: V1 bindings, singleton/transient/request scopes, tags, decorators, and interceptors remain compatible
+ok 37 - V1 bindings, singleton/transient/request scopes, tags, decorators, and interceptors remain compatible
+  ---
+  duration_ms: 7.408214
+  type: 'test'
+  ...
+# Subtest: strict profile canonicalizes aliases and caches finalized singleton identity
+ok 38 - strict profile canonicalizes aliases and caches finalized singleton identity
+  ---
+  duration_ms: 1.165042
+  type: 'test'
+  ...
+# Subtest: contextual bindings and dependency descriptors resolve correctly
+ok 39 - contextual bindings and dependency descriptors resolve correctly
+  ---
+  duration_ms: 3.244501
+  type: 'test'
+  ...
+# Subtest: property and method injection merge inherited metadata
+ok 40 - property and method injection merge inherited metadata
+  ---
+  duration_ms: 1.599827
+  type: 'test'
+  ...
+# Subtest: circular dependency detection retains the full chain
+ok 41 - circular dependency detection retains the full chain
+  ---
+  duration_ms: 1.438844
+  type: 'test'
+  ...
+# Subtest: hot-path finalization caches invalidate when decorators or injection metadata are added later
+ok 42 - hot-path finalization caches invalidate when decorators or injection metadata are added later
+  ---
+  duration_ms: 1.067912
+  type: 'test'
+  ...
+# Subtest: the complete V1 class method surface remains present
+ok 43 - the complete V1 class method surface remains present
+  ---
+  duration_ms: 2.564912
+  type: 'test'
+  ...
+# Subtest: the original named export surface remains additive and type-compatible
+ok 44 - the original named export surface remains additive and type-compatible
+  ---
+  duration_ms: 0.516411
+  type: 'test'
+  ...
+1..44
+# tests 44
+# suites 0
+# pass 44
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5094.214412

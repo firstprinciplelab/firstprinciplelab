@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "package": "rawnode-sdspa-experience-1.0.0",
+  "target": "/tmp/rawnode-sdspa-overlay-TOnenc",
+  "steps": [
+    {
+      "name": "dry-run",
+      "status": "DRY-RUN",
+      "summary": {
+        "update": 16,
+        "create": 25
+      }
+    },
+    {
+      "name": "apply",
+      "status": "APPLIED",
+      "changed": 41
+    },
+    {
+      "name": "reapply",
+      "status": "APPLIED",
+      "changed": 0
+    },
+    {
+      "name": "rollback-dry-run",
+      "status": "DRY-RUN",
+      "summary": {
+        "remove": 25,
+        "restore": 16
+      }
+    },
+    {
+      "name": "rollback",
+      "status": "ROLLED-BACK",
+      "result": {
+        "archivedManifest": ".rawnode/installations/rolled-back/rawnode-sdspa-experience-1.0.0-2026-08-07T14-12-15-228Z.json",
+        "installationManifestRemoved": true,
+        "restored": 16,
+        "removed": 25
+      }
+    }
+  ],
+  "ok": true
+}

@@ -1,0 +1,50 @@
+<section class="rn-live-markdown-contact" data-rn-key="markdown-contact-panel">
+  @if (sent)
+    <div role="status" aria-live="polite" class="alert alert-success">
+      <h2>Message accepted</h2>
+      <p>Thank you, {{ contact?.data?.name || 'friend' }}.</p>
+      <button type="button" rn-click="reset" rn-loading.attr="disabled">
+        Send another message
+      </button>
+    </div>
+  @else
+    <form rn-submit="submit" novalidate>
+      <label for="markdown-contact-name">Name</label>
+      <input
+        id="markdown-contact-name"
+        type="text"
+        rn-model.defer="contact.data.name"
+        value="{{ contact?.data?.name || '' }}"
+        autocomplete="name"
+      />
+      @if (contact?.errors?.name)
+        <p role="alert">{{ contact.errors.name }}</p>
+      @endif
+
+      <label for="markdown-contact-email">Email</label>
+      <input
+        id="markdown-contact-email"
+        type="email"
+        rn-model.defer="contact.data.email"
+        value="{{ contact?.data?.email || '' }}"
+        autocomplete="email"
+      />
+      @if (contact?.errors?.email)
+        <p role="alert">{{ contact.errors.email }}</p>
+      @endif
+
+      <label for="markdown-contact-message">Message</label>
+      <textarea
+        id="markdown-contact-message"
+        rn-model.defer="contact.data.message"
+        rows="6"
+      >{{ contact?.data?.message || '' }}</textarea>
+      @if (contact?.errors?.message)
+        <p role="alert">{{ contact.errors.message }}</p>
+      @endif
+
+      <button type="submit" rn-loading.attr="disabled">Send message</button>
+      <button type="button" rn-click="reset" rn-loading.attr="disabled">Clear</button>
+    </form>
+  @endif
+</section>

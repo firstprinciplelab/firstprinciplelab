@@ -1,0 +1,2749 @@
+{
+  "schemaVersion": 1,
+  "release": "rawnode-phone-studio-enterprise-v1.0.0",
+  "transactionId": "20260730123458990-86816-ebaee17c",
+  "root": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org",
+  "installedAt": "2026-07-30T12:34:59.012Z",
+  "groups": [
+    "core",
+    "config",
+    "examples"
+  ],
+  "force": false,
+  "preexistingDirectories": [
+    "",
+    ".env.d",
+    "app",
+    "app/Listeners",
+    "config",
+    "database",
+    "database/migrations",
+    "resources",
+    "resources/views",
+    "src",
+    "src/foundation",
+    "src/foundation/providers",
+    "src/phone",
+    "tests"
+  ],
+  "entries": [
+    {
+      "group": "config",
+      "target": ".env.d/52-phone-studio.env.example",
+      "source": "overlay/optional-config/.env.d/52-phone-studio.env.example",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "57b3e4173db1fa595ac301422b9b86ec38f4277f397b364ba280488c1925d313",
+        "mode": 420
+      }
+    },
+    {
+      "group": "config",
+      "target": "config/phone.studio.enterprise.example.js",
+      "source": "overlay/optional-config/config/phone.studio.enterprise.example.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8acef5a1523fbc40a7ef8c93936c5a03803d7b7f4b9e46eed134a8acd5c74167",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "database/migrations/20260730000100_create_phone_studio_collections.js",
+      "source": "overlay/core/database/migrations/20260730000100_create_phone_studio_collections.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "cc9f540c4352ece26d1ffde2a0786ac04317b692f19ceef5d61ccf4af68ed4e3",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/foundation/providers/PhoneServiceProvider.js",
+      "source": "overlay/core/src/foundation/providers/PhoneServiceProvider.js",
+      "action": "replace",
+      "backup": ".rawnode/backups/rawnode-phone-studio-enterprise-v1.0.0/20260730123458990-86816-ebaee17c/src/foundation/providers/PhoneServiceProvider.js",
+      "before": {
+        "exists": true,
+        "sha256": "a7f752695862298d8e41e2a4a7050b7c6ffeeb9e71df4d3618a7ad8a81dc696c",
+        "mode": 420,
+        "bytes": 93764
+      },
+      "after": {
+        "exists": true,
+        "sha256": "fc6d6264af8d72958598155ecb637f1d45572d0585a2a297a09aa28d5cbecaf0",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/console/index.js",
+      "source": "overlay/core/src/phone/studio/console/index.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a68be75b7e8db90c8375c288fb7d80ab9555cf195b53369003ca1adeadd9a301",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/console/PhoneStudioCommands.js",
+      "source": "overlay/core/src/phone/studio/console/PhoneStudioCommands.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "9d16400469d9445edcf0fc4da1e0fe43c772dc9f71c79cc02451b93828726873",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/contracts/PhoneContent.js",
+      "source": "overlay/core/src/phone/studio/contracts/PhoneContent.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c207b6ccd3922d9acb8f2d340b23107ae714f2b62124596ed7088ee5928bbfce",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/contracts/PhoneEnvelope.js",
+      "source": "overlay/core/src/phone/studio/contracts/PhoneEnvelope.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "35676be4d435169e6162bc39c99bd5ecdb77c67d490015fab2d1de12eb121344",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/contracts/PhoneMessageDefinition.js",
+      "source": "overlay/core/src/phone/studio/contracts/PhoneMessageDefinition.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "43d2feb94dc4ff6418c5aa3344f6c00cdee4c085e5403ab1c8f16558b169f396",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/contracts/PhoneMessagePolicy.js",
+      "source": "overlay/core/src/phone/studio/contracts/PhoneMessagePolicy.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "dd3ea8cb6c647ffbad19d8c75297c84dc8e1c5f118424f63b56a758c179aaa5c",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/contracts/PhoneMessageSnapshot.js",
+      "source": "overlay/core/src/phone/studio/contracts/PhoneMessageSnapshot.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6ab160288efb2caf5f5188aa683f4128ad425dc0fc94959dafc77057c755bc49",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/contracts/PhoneVariableContract.js",
+      "source": "overlay/core/src/phone/studio/contracts/PhoneVariableContract.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "fef879523776251ca32e47db4feb25e4540df15b8483d0ab72187c5b3d8f6694",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/errors/PhoneStudioError.js",
+      "source": "overlay/core/src/phone/studio/errors/PhoneStudioError.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f722a79ae7e75699a47c75fde8b6f7c7018855927a06e46a78475252916d4880",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/events/PhoneStudioEventBridge.js",
+      "source": "overlay/core/src/phone/studio/events/PhoneStudioEventBridge.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "485104d363354881349a0c5d817f8792c436204779c8e1267c86334b1b2a1cd6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/generation/PhoneMessageGenerator.js",
+      "source": "overlay/core/src/phone/studio/generation/PhoneMessageGenerator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f7c8d99537492b0c44b5608b80255544f312eced627ed2bab0fca4aa551f1688",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/index.d.ts",
+      "source": "overlay/core/src/phone/studio/index.d.ts",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "93be2eb62b3ac900891bc5432a3e07caf5baf3ed21004001f19115f3583a4a95",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/index.js",
+      "source": "overlay/core/src/phone/studio/index.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "661318a630ef00f159f59c8e4dfa28cc80dddbaed74718651fb85a3d62d877ad",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/index.mjs",
+      "source": "overlay/core/src/phone/studio/index.mjs",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "485d6aef26f53e98b05ce52a7b2397d43d4ab7f9f822f96204f6a714d41184d6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/operations/PhoneCommandGuard.js",
+      "source": "overlay/core/src/phone/studio/operations/PhoneCommandGuard.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "bfea6565541e8753896a94ef75b2bd9bf76f37eaf741940d634f66cdc2f85179",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/operations/PhoneDeliveryInspector.js",
+      "source": "overlay/core/src/phone/studio/operations/PhoneDeliveryInspector.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f76fca55762529dd5a2659aba948f3465df6cf8e5737237bd1c0f919c9115bb5",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/operations/PhoneInboundOperations.js",
+      "source": "overlay/core/src/phone/studio/operations/PhoneInboundOperations.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3fbdb0c02b3fe69dbd1e77ce85494ab6cb60a74fe24204fb35a7267446133e90",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/operations/PhoneMessageSnapshotRepository.js",
+      "source": "overlay/core/src/phone/studio/operations/PhoneMessageSnapshotRepository.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8136932ea422df52108960cb854608679d7bcde384c44db790ea1d1e479a5065",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/operations/PhoneMessageTimeline.js",
+      "source": "overlay/core/src/phone/studio/operations/PhoneMessageTimeline.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "75fc2c4078e19e1bde268c6e8aa0d30398a447a6a68e4f4e03fd769b1d8fcf8a",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/operations/PhoneOutboxOperations.js",
+      "source": "overlay/core/src/phone/studio/operations/PhoneOutboxOperations.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "ac57c2a693dd942c10d5c60d9fdf60880903536f6e170972d0f0fd96da2c4a60",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/operations/PhoneQueueOperations.js",
+      "source": "overlay/core/src/phone/studio/operations/PhoneQueueOperations.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "5c063ff47b175b1850f4d848d521867b875f57f3fec5b9761bf645411e2c7f9d",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/operations/PhoneSuppressionOperations.js",
+      "source": "overlay/core/src/phone/studio/operations/PhoneSuppressionOperations.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "02af974c1a81261733e592fec8b2f6d15542eb1418838abd268f7bc6e9e9265a",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/operations/PhoneVerificationOperations.js",
+      "source": "overlay/core/src/phone/studio/operations/PhoneVerificationOperations.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d872e1bbc30ac332ccd492839f82ca9f6fad4e601c862616b4d92669d42d2aa8",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/package.json",
+      "source": "overlay/core/src/phone/studio/package.json",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c54d05eb2a7e258209ec908a0fd11c8106339104b67e6485f65766db6483e746",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/PhoneStudioManager.js",
+      "source": "overlay/core/src/phone/studio/PhoneStudioManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "889ea63573751a04e0e5ddf4fe625c307aa8830ef1d3efc587f2c975e1e813f5",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/preview/PhonePreviewManager.js",
+      "source": "overlay/core/src/phone/studio/preview/PhonePreviewManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "91a4558a5849f522f014e31436f67ca98c82a9fe2152eba2ec8d428b9e221520",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/preview/PhoneStudioServer.js",
+      "source": "overlay/core/src/phone/studio/preview/PhoneStudioServer.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "4ad23bbecb8cdaff96835add255bba806c198aead2a0e563ae434af7ada9ecb2",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/registry/PhoneManifestManager.js",
+      "source": "overlay/core/src/phone/studio/registry/PhoneManifestManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "7e7411c74563d65713bcd0ef18f6e7f5bb6eb4da366a2e6bfc8df94e505e7e0b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/registry/PhoneMessageRegistry.js",
+      "source": "overlay/core/src/phone/studio/registry/PhoneMessageRegistry.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "67d0093fe6091028bd3c785c8f6a2e100a246e819328a1a346184ecfa4ad6aca",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/registry/PhoneStoryLoader.js",
+      "source": "overlay/core/src/phone/studio/registry/PhoneStoryLoader.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "333304048b37c63c72fa0d211d8b2a7df677dab6c987ba0d66d728ab40123120",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/rendering/MmsCaptionRenderer.js",
+      "source": "overlay/core/src/phone/studio/rendering/MmsCaptionRenderer.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "23a8077bde73bb52e150b0e3ef9a147f332c224f82c86afdd576c9239aa9178c",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/rendering/PhoneMarkdownTextRenderer.js",
+      "source": "overlay/core/src/phone/studio/rendering/PhoneMarkdownTextRenderer.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "7da8bd524155832932fc2547443032c037d8cd576af78d5261abb8348af6a5ad",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/rendering/PhoneRenderResult.js",
+      "source": "overlay/core/src/phone/studio/rendering/PhoneRenderResult.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "2df3672c44de193108a36355d2e98511691e7c2a285c515ae9eef448f193386e",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/rendering/PhoneSegmentAnalyzer.js",
+      "source": "overlay/core/src/phone/studio/rendering/PhoneSegmentAnalyzer.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "27f21f714c5c902feccca730d0fad318f8094de3fbd9c80ea658477345d6fb95",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/rendering/PhoneTextNormalizer.js",
+      "source": "overlay/core/src/phone/studio/rendering/PhoneTextNormalizer.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "14d943cba18463c7d6531d2f1991c6ecff7b7ef02a40cf0f4d2a10550b3f395d",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/rendering/PhoneViewRenderer.js",
+      "source": "overlay/core/src/phone/studio/rendering/PhoneViewRenderer.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "bd4c899441144ca16c396db0f3297c2dd075a5c10f673e0cb2fb398b851eb3db",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/rendering/SmsTextRenderer.js",
+      "source": "overlay/core/src/phone/studio/rendering/SmsTextRenderer.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "531b012ca08527ed00495973a7850a3afc0b744d384383347667eae13f8ab493",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/support/index.js",
+      "source": "overlay/core/src/phone/studio/support/index.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "2a01b6330029e9802a7781312b8a896bd7c335cfb19c9a2212a3954a996c4cfb",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/testing/PhoneScenario.js",
+      "source": "overlay/core/src/phone/studio/testing/PhoneScenario.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "fb5a7f327d2b1f09514de4cf0f0a8051de2ae34183cb5a776ea8f9499ef1c3f2",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/testing/PhoneScenarioRunner.js",
+      "source": "overlay/core/src/phone/studio/testing/PhoneScenarioRunner.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "86b1cb15bd1268db585519fc891f73c2b96ad658ee08029275001b9c962b7f37",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/testing/PhoneSnapshotManager.js",
+      "source": "overlay/core/src/phone/studio/testing/PhoneSnapshotManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a6ea02e34d11c61e4a8e97f3000f696ba1eedaf5b3a0c02805d2658c42964af9",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/validation/PhoneDefinitionValidator.js",
+      "source": "overlay/core/src/phone/studio/validation/PhoneDefinitionValidator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6cabe6ecadc8d70b85a9f9201bd37c135adaf91f55a581ac3cbdb47eb959181a",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/validation/PhoneLinkValidator.js",
+      "source": "overlay/core/src/phone/studio/validation/PhoneLinkValidator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "bd20419d496495f80ff92b92ec5a47ebab6d79aa49b626da9a82b6ebd44e92e6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/validation/PhoneLintReport.js",
+      "source": "overlay/core/src/phone/studio/validation/PhoneLintReport.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "bfaae1e16b16eb3e2d1dff99c619be5938baf40c169f8d98a7506e43737a0971",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/validation/PhonePolicyValidator.js",
+      "source": "overlay/core/src/phone/studio/validation/PhonePolicyValidator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6cf7617d8003bb030e215cc4b0559c288380491d0effddd0967f8404e5606a13",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/validation/PhoneTemplateValidator.js",
+      "source": "overlay/core/src/phone/studio/validation/PhoneTemplateValidator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d99591b52046729566cd53a14611a5003ae0a43c306e165bec72de5f4d2584c1",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/phone/studio/validation/PhoneVariableValidator.js",
+      "source": "overlay/core/src/phone/studio/validation/PhoneVariableValidator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "ef0c8c8645ef77d1fc53ef6a6608f09dc43be9a88e28ef7cacb43eabefa35025",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Listeners/HandlePhoneDeliveryFailure.js",
+      "source": "overlay/examples/app/Listeners/HandlePhoneDeliveryFailure.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "792d678ebf581e835ee4c9c5eb1932e644d09b31554794b9fd1f20a876564393",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Listeners/SendLoginCodeMessage.js",
+      "source": "overlay/examples/app/Listeners/SendLoginCodeMessage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c57ac37ddf06ff498cadb24cecab655759d432ab8c87779238a88d721ddf7ae6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Listeners/SendNewLoginMessage.js",
+      "source": "overlay/examples/app/Listeners/SendNewLoginMessage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "1f103c207cdc2b40b29b69c8ae8b1167621cc760681f3525da06ebebf0914e49",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Listeners/SendOrderReadyMessage.js",
+      "source": "overlay/examples/app/Listeners/SendOrderReadyMessage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "137fa4bdc3a1f2c1db6248047b71b18d01838d01b9a18c714053600ff71cb836",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Listeners/SendPaymentReceiptMessage.js",
+      "source": "overlay/examples/app/Listeners/SendPaymentReceiptMessage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d21829013d18d5c4dec0e9ce7a236b5a37d3d21221c361e03c11a83067e9ad2c",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Listeners/SendProductAnnouncementMessage.js",
+      "source": "overlay/examples/app/Listeners/SendProductAnnouncementMessage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "dd6fc728f1a9733f1c5c2bb83105fee44c5a033e187bab2aa58c61f60dfb0ad2",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Listeners/SendSystemIncidentMessage.js",
+      "source": "overlay/examples/app/Listeners/SendSystemIncidentMessage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "1a3d8a708480ff8c9333c031f8b469a96d12f712f814b904d784a1fb14322792",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Listeners/SendWelcomeMessage.js",
+      "source": "overlay/examples/app/Listeners/SendWelcomeMessage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e91beae14541677e816a9c326cb5a4685de27bf7f5cb239d537ab114f1110d44",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Inbound/HelpKeywordHandler.js",
+      "source": "overlay/examples/app/Phone/Inbound/HelpKeywordHandler.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "872a6aa8df7fd58cfd9146ce3c42497719db57c2a17b1b28ccb080a53df7b176",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Inbound/SubscriptionKeywordHandler.js",
+      "source": "overlay/examples/app/Phone/Inbound/SubscriptionKeywordHandler.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "18e5fbbb9be67af4a6682a6ba592c748c327e43f441bdedd2c971421c7a78dd6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Inbound/SupportKeywordHandler.js",
+      "source": "overlay/examples/app/Phone/Inbound/SupportKeywordHandler.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "2afb1ef31f9e80931a5026acd64f5c602e34893bc215000f259f3dd5b7029b69",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Inbound/UnknownKeywordHandler.js",
+      "source": "overlay/examples/app/Phone/Inbound/UnknownKeywordHandler.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a6eec6dee04e1e3a5467b96ade093d86c767ffce4cc7280f605cf0bc67639117",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Messages/Marketing/ProductAnnouncementMessage.js",
+      "source": "overlay/examples/app/Phone/Messages/Marketing/ProductAnnouncementMessage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "05036b9e50ff40f7f4d3bb0d944698f9af174046280e3a5e91e4d43870aebd20",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Messages/Notifications/OrderReadyMessage.js",
+      "source": "overlay/examples/app/Phone/Messages/Notifications/OrderReadyMessage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "04165399d7d0fa5aff0c2d239d2fc87aa250e13eca5f16508cec1ae687d3751e",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Messages/Operational/SystemIncidentMessage.js",
+      "source": "overlay/examples/app/Phone/Messages/Operational/SystemIncidentMessage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e2c3e38dfc3aceabdd28c4f79a2694bbb8b44cf75ac0c05eee8f2149699594c6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Messages/Security/NewLoginMessage.js",
+      "source": "overlay/examples/app/Phone/Messages/Security/NewLoginMessage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "51e6ced719617c28af504d5e85684e84f36eee25caf30ae5f429336d5358935a",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Messages/Transactional/PaymentReceiptMessage.js",
+      "source": "overlay/examples/app/Phone/Messages/Transactional/PaymentReceiptMessage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3210a1be90b5c7d77f02b35987ce4b19e8ffd161c1a6f4f84ec49cc72bf1ac56",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Messages/Transactional/WelcomeMessage.js",
+      "source": "overlay/examples/app/Phone/Messages/Transactional/WelcomeMessage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "4ac7f6e6198f9f3e5c7535b94036df2445aed572dcf504a95ab55f9a39ec23b8",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Messages/Verification/LoginCodeMessage.js",
+      "source": "overlay/examples/app/Phone/Messages/Verification/LoginCodeMessage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6700195c72d67b0ab8bf63dfea03d0d4579e2544d79c2786414566d5a8f73057",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Policies/LoginCodeMessagePolicy.js",
+      "source": "overlay/examples/app/Phone/Policies/LoginCodeMessagePolicy.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f4cb11f281718db84c2baed152ff3947cf0bee33269a55523915180a7cef551e",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Policies/MarketingConsentPolicy.js",
+      "source": "overlay/examples/app/Phone/Policies/MarketingConsentPolicy.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "4a4c45ae3773e58df3045158b0f5c7da21f4f0598ef59f1ac3bf53e15c9eec87",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Policies/NewLoginMessagePolicy.js",
+      "source": "overlay/examples/app/Phone/Policies/NewLoginMessagePolicy.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a08fe67914e87c7a14470c407a76aa563e02b9cf1d2e3ce495a83c4d03e23527",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Policies/OrderReadyMessagePolicy.js",
+      "source": "overlay/examples/app/Phone/Policies/OrderReadyMessagePolicy.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "83832d7692ad9555048673cbcbe388fa533c1a837f0734d98a8691280e19e73f",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Policies/PaymentReceiptMessagePolicy.js",
+      "source": "overlay/examples/app/Phone/Policies/PaymentReceiptMessagePolicy.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "71e21062460ab47654246ae359373d4174cbdc09146db147e0890aad6d27cb72",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Policies/ProductAnnouncementMessagePolicy.js",
+      "source": "overlay/examples/app/Phone/Policies/ProductAnnouncementMessagePolicy.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "9c92d114df66a0a4161058c6738ee88d7604d9e576e812a439eb8a6f15bc82de",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Policies/RecipientConsentPolicy.js",
+      "source": "overlay/examples/app/Phone/Policies/RecipientConsentPolicy.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "1cc645aebd4f7179d2d1dbab729fe9e8f628a71db71eb347c293228a60144737",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Policies/SystemIncidentMessagePolicy.js",
+      "source": "overlay/examples/app/Phone/Policies/SystemIncidentMessagePolicy.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "ade12abb001adc870515d7a167c51807e105dd3a31a02c67ed727abaf5a7f474",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Phone/Policies/WelcomeMessagePolicy.js",
+      "source": "overlay/examples/app/Phone/Policies/WelcomeMessagePolicy.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "5d57ddc136a7e9f0c64019eafca078daba5a86e21df7f4e022254e9814f7ca21",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/delivery/accepted.js",
+      "source": "overlay/examples/resources/phone/stories/delivery/accepted.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "bbf9fe389ed7b75c385208eb4d92595a43eb3e67bf13fdac24125ac33a8566f3",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/delivery/delivered.js",
+      "source": "overlay/examples/resources/phone/stories/delivery/delivered.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "71bb327aea6eab947faa69bccb89b59f03a9c7b9aa4c6e4783ceef8fa1ff0364",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/delivery/failed.js",
+      "source": "overlay/examples/resources/phone/stories/delivery/failed.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "4b2bca9f60717ea234e1adf3233491a8c787afa8cbebefe6fb2fd4d8fa29e2c0",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/delivery/out-of-order-receipt.js",
+      "source": "overlay/examples/resources/phone/stories/delivery/out-of-order-receipt.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8d290d05c0e0019bb0a1a4cb37d41b3fcf68d955d4794edb6e2e189bea7a3f49",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/login-code/default.js",
+      "source": "overlay/examples/resources/phone/stories/login-code/default.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e1444d0ac44cf7949a5bdb86d8318c779d95dd68a2be4844644a6b707f9a265e",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/login-code/expired.js",
+      "source": "overlay/examples/resources/phone/stories/login-code/expired.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "37d5fe8dc95fe1a3a0f33565587a1e3b346c5f2cd530c0211098e4a00733ddbd",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/login-code/expiring.js",
+      "source": "overlay/examples/resources/phone/stories/login-code/expiring.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "617c541c78a1574a4a80df4e375398ebac350dc7d66772a81ce874583dec4ce3",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/new-login/default.js",
+      "source": "overlay/examples/resources/phone/stories/new-login/default.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e20c7675063c1b271b200690f7f60a17eaeb120edd81c2dd7447d973d23447d4",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/new-login/long-name.js",
+      "source": "overlay/examples/resources/phone/stories/new-login/long-name.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c91cc0f505fc6e2474aede5b625b32b21736b7f3e9c60ae25b9aa1e102aaaec8",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/new-login/multiple-segments.js",
+      "source": "overlay/examples/resources/phone/stories/new-login/multiple-segments.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3d8ed15028101391377e3b9bc37bc640d6359a31232c37e492ecd9b4b7d2173b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/new-login/unicode-name.js",
+      "source": "overlay/examples/resources/phone/stories/new-login/unicode-name.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e88155184fac0ee8e1fca156a8b07ff1f6301d4628d746a6619bb32c8aec8a2f",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/order-ready/default.js",
+      "source": "overlay/examples/resources/phone/stories/order-ready/default.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3f0dab95111a43f8a1d5903fc54fbb5dbd2ba4b9367f946149938248d919c8b1",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/order-ready/long-name.js",
+      "source": "overlay/examples/resources/phone/stories/order-ready/long-name.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "765dad0b03368445d56ec16f252792d68c150aae1c3b0fdb85c8ccd5f096d5e3",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/order-ready/long-reference.js",
+      "source": "overlay/examples/resources/phone/stories/order-ready/long-reference.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "7445a03f9d4fc4cdcd032fcd2e47a11bebf72d9665ca81220455e445b6d6ccdb",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/order-ready/multiple-segments.js",
+      "source": "overlay/examples/resources/phone/stories/order-ready/multiple-segments.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "4a43862f5ce9367d8b45e7c28871ed8c60f21e28231fb9417325a694a94a31e2",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/order-ready/unicode-name.js",
+      "source": "overlay/examples/resources/phone/stories/order-ready/unicode-name.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3d08f7e1df6b5cd307bbc0e333a57ffca55571ae8a62dce10c13705514fbbfc6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/payment-receipt/default.js",
+      "source": "overlay/examples/resources/phone/stories/payment-receipt/default.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "de8e4a69f8c7cdec331849813b7eb64592ef943472833f067d04afaa11db8a3f",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/payment-receipt/long-name.js",
+      "source": "overlay/examples/resources/phone/stories/payment-receipt/long-name.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8fc3216154eb7c302d9cb3e5d5c8281ae4f99aabebd603c1fa929736c893d15b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/payment-receipt/multiple-segments.js",
+      "source": "overlay/examples/resources/phone/stories/payment-receipt/multiple-segments.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e6df19905a6d6c832b7356282d972772c3cdd59724bb17d07769366a3fc894aa",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/payment-receipt/unicode-name.js",
+      "source": "overlay/examples/resources/phone/stories/payment-receipt/unicode-name.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "71e2a793d2c9ca4ae9653feece7cf7202cff584002bd00e800bb3628c0fc8464",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/product-announcement/default.js",
+      "source": "overlay/examples/resources/phone/stories/product-announcement/default.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c23045335c31d17a9c13e88c76d37489e301cd5d543dc3a93c2e9bd9ab4d0a7a",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/product-announcement/long-name.js",
+      "source": "overlay/examples/resources/phone/stories/product-announcement/long-name.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "2c81d317e2944a47934cb4551df21aad611db9c2f2c94919aab276ecb159ca07",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/product-announcement/multiple-segments.js",
+      "source": "overlay/examples/resources/phone/stories/product-announcement/multiple-segments.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "aacf632a08cf40e59ef80b8c4cfa3688f202c8d5088d6a5cce8be74ad1d062e7",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/product-announcement/unicode-name.js",
+      "source": "overlay/examples/resources/phone/stories/product-announcement/unicode-name.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "06aa90f42233610add92ffb120aede00d4ad035f65ba72e030dd21f190380c7f",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/system-incident/default.js",
+      "source": "overlay/examples/resources/phone/stories/system-incident/default.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "dbf359af22c8f534adee3f6c84e3f3a770eaafbeda87df65747d44efb32d0e6b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/system-incident/long-name.js",
+      "source": "overlay/examples/resources/phone/stories/system-incident/long-name.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3bfcbbb1fd8f3b394b115cabb63190647e251578a00b437749290b111e6de1c8",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/system-incident/multiple-segments.js",
+      "source": "overlay/examples/resources/phone/stories/system-incident/multiple-segments.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f18871a8b2f92731afa09fe1d711bbb29864a0d9fcb8176aae5fdfa286fe9414",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/system-incident/unicode-name.js",
+      "source": "overlay/examples/resources/phone/stories/system-incident/unicode-name.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "95c4beccc37206e65464a1f769ca6ec3b1c4c5a109707a18aa60cb29faf8c04a",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/welcome/default.js",
+      "source": "overlay/examples/resources/phone/stories/welcome/default.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e7be96c398fc313ad79d2caf6813371d4bb2976550e26c2c7e25a3d199eacf78",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/welcome/french.js",
+      "source": "overlay/examples/resources/phone/stories/welcome/french.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "bda4e1016c22f5439474346eba51d991c88ea9f8e13d227ad241e3808e93fdb2",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/welcome/long-name.js",
+      "source": "overlay/examples/resources/phone/stories/welcome/long-name.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "327cd2bd951227549bcd4d9714dbecdb33592419564b65e8acd31fc0e1b4a8b2",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/welcome/multiple-segments.js",
+      "source": "overlay/examples/resources/phone/stories/welcome/multiple-segments.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3ef344569a1940052a00482d4243f93da87906837b32dda831e65498326bac5a",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/phone/stories/welcome/unicode-name.js",
+      "source": "overlay/examples/resources/phone/stories/welcome/unicode-name.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6e44d8e5a540816a184d4bd5b4637ffb3f5330c4c4c94ddc8f8b5c1e93281774",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/components/opt-out.rnv",
+      "source": "overlay/examples/resources/views/phone/components/opt-out.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d3d2223ff24ffc32023a7aaf609199c88668903e33b611644a7fb6eec0bea7be",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/components/reference-number.rnv",
+      "source": "overlay/examples/resources/views/phone/components/reference-number.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d3d2223ff24ffc32023a7aaf609199c88668903e33b611644a7fb6eec0bea7be",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/components/secure-link.rnv",
+      "source": "overlay/examples/resources/views/phone/components/secure-link.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d3d2223ff24ffc32023a7aaf609199c88668903e33b611644a7fb6eec0bea7be",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/components/support-contact.rnv",
+      "source": "overlay/examples/resources/views/phone/components/support-contact.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d3d2223ff24ffc32023a7aaf609199c88668903e33b611644a7fb6eec0bea7be",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/components/tenant-name.rnv",
+      "source": "overlay/examples/resources/views/phone/components/tenant-name.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d3d2223ff24ffc32023a7aaf609199c88668903e33b611644a7fb6eec0bea7be",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/components/verification-code.rnv",
+      "source": "overlay/examples/resources/views/phone/components/verification-code.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d3d2223ff24ffc32023a7aaf609199c88668903e33b611644a7fb6eec0bea7be",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/layouts/marketing.rnv",
+      "source": "overlay/examples/resources/views/phone/layouts/marketing.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "86d948a5c316883a0fc402fe3ac5f7186063dbdcbe5933a5df4f9f738f9e29f6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/layouts/operational.rnv",
+      "source": "overlay/examples/resources/views/phone/layouts/operational.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8b45c5217718153c7621a5d069a44b77a94af0cbf619dd0ec55af02adf2e5014",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/layouts/security.rnv",
+      "source": "overlay/examples/resources/views/phone/layouts/security.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8b45c5217718153c7621a5d069a44b77a94af0cbf619dd0ec55af02adf2e5014",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/layouts/transactional.rnv",
+      "source": "overlay/examples/resources/views/phone/layouts/transactional.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8b45c5217718153c7621a5d069a44b77a94af0cbf619dd0ec55af02adf2e5014",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/layouts/verification.rnv",
+      "source": "overlay/examples/resources/views/phone/layouts/verification.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8b45c5217718153c7621a5d069a44b77a94af0cbf619dd0ec55af02adf2e5014",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/login-code/mms-caption.rnv",
+      "source": "overlay/examples/resources/views/phone/login-code/mms-caption.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "0ac2a0b3070e09ccbe4bb0f5af1d22507e47af070d17efc89d3a7b0bec38f9ae",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/login-code/sms.md",
+      "source": "overlay/examples/resources/views/phone/login-code/sms.md",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "28df94434907b0b28984a300a767644a8cd17aa6acd8f803bdb39d3db0746716",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/login-code/sms.rnv",
+      "source": "overlay/examples/resources/views/phone/login-code/sms.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "9723b7e3945d6d06d7ff263e5bd0a6ea7d53d6bfe7bb374d0e2312cb751f9b12",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/new-login/mms-caption.rnv",
+      "source": "overlay/examples/resources/views/phone/new-login/mms-caption.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "57246dd332f069bc96165208eea598ed4e77a796d669adc3e0b39b64e80af30b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/new-login/sms.md",
+      "source": "overlay/examples/resources/views/phone/new-login/sms.md",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "66ac53a1cfc536af3a84eeba7a361620ed57fc1f73bb3abb77f8942792e48149",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/new-login/sms.rnv",
+      "source": "overlay/examples/resources/views/phone/new-login/sms.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a8886ba7897121a8d8551072b92836305db0529c8344ad14bc1780991a35845c",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/order-ready/mms-caption.rnv",
+      "source": "overlay/examples/resources/views/phone/order-ready/mms-caption.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "18eb18d930b66caf583cab23d0cc0b55eb0c7e74d35403bf1bd6b82bc574d838",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/order-ready/sms.md",
+      "source": "overlay/examples/resources/views/phone/order-ready/sms.md",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "34190195723ea3a1a5c9a68c8605f49f5ca75bc28aaa0a372084dbefbe793702",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/order-ready/sms.rnv",
+      "source": "overlay/examples/resources/views/phone/order-ready/sms.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d073909c99319fb9f01c6fc947a5dff34de70fb7b72e10481ae093aef8e31410",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/payment-receipt/mms-caption.rnv",
+      "source": "overlay/examples/resources/views/phone/payment-receipt/mms-caption.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "65c66818df757a716a9988d8ab99040cb12614add4fa2ef73e0f1069dc009bd1",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/payment-receipt/sms.md",
+      "source": "overlay/examples/resources/views/phone/payment-receipt/sms.md",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "0b4968a259cb4535eac080af4269220f8052fa27a5153013c6a915cdb8995282",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/payment-receipt/sms.rnv",
+      "source": "overlay/examples/resources/views/phone/payment-receipt/sms.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d989a55205686fd6ea75f0a4374e389c5ef1b4f589f85e2a8fc50a013a866ba5",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/product-announcement/mms-caption.rnv",
+      "source": "overlay/examples/resources/views/phone/product-announcement/mms-caption.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "851fcb8d8cf05eb8e0890cf1ff6330aa20ce5fa9c60a715325264eaa6b6dac74",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/product-announcement/sms.md",
+      "source": "overlay/examples/resources/views/phone/product-announcement/sms.md",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "931d871670cba65bbb5a1b1748d6b1755fe390a81b7eba3acaa32df16d23ebbb",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/product-announcement/sms.rnv",
+      "source": "overlay/examples/resources/views/phone/product-announcement/sms.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "0fbe505565b1204f6f3a6f73d8c4d1c1cfa752e27de7aecac536a8df1e287681",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/system-incident/mms-caption.rnv",
+      "source": "overlay/examples/resources/views/phone/system-incident/mms-caption.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "70d853afa5b49756df0f5e40ee3c41fe4d8001ac56d830dcabdf0bd69c852176",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/system-incident/sms.md",
+      "source": "overlay/examples/resources/views/phone/system-incident/sms.md",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "5545f8d3355655bfc421fd05bd8e61dbbadca52c8b10bbc13dfdf1727458e3d9",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/system-incident/sms.rnv",
+      "source": "overlay/examples/resources/views/phone/system-incident/sms.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "440fb535f302d780c5261a8f54111b80a3b8716d27ac5ebebc0d7b5486e65794",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/welcome/mms-caption.rnv",
+      "source": "overlay/examples/resources/views/phone/welcome/mms-caption.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "7fb01838f6ae694516c1d7dc51f7f2c49986ed0e6d53bd8a8ffc6241cc115920",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/welcome/sms.md",
+      "source": "overlay/examples/resources/views/phone/welcome/sms.md",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "9d10c228d65b40addbc1e8304103f8cdc22ffa8c110b30eb1b80f957731a8624",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/phone/welcome/sms.rnv",
+      "source": "overlay/examples/resources/views/phone/welcome/sms.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "0c5025c958f8b7481ecda68c2b35264cdf4af6787c19636db4ebcaba53618257",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "tests/Phone/LoginCodeMessage.test.js",
+      "source": "overlay/examples/tests/Phone/LoginCodeMessage.test.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "edde7624d824d4a0f591bf36ae7a405ec01194e2f8d48e07c1e85190f5973846",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "tests/Phone/NewLoginMessage.test.js",
+      "source": "overlay/examples/tests/Phone/NewLoginMessage.test.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "28434967758a2af54691360e22590db9ff6efbe86cdbcb4466585a98810ad5d2",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "tests/Phone/OrderReadyMessage.test.js",
+      "source": "overlay/examples/tests/Phone/OrderReadyMessage.test.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "5ef38858118fe27d6920eb4197951b45b79d1b203eb60da238f1fa10d7f3fdc6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "tests/Phone/PaymentReceiptMessage.test.js",
+      "source": "overlay/examples/tests/Phone/PaymentReceiptMessage.test.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6f21ff636a1448014fb165fe75140ed28183c6d94fb315aaf997f07365b16e3f",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "tests/Phone/ProductAnnouncementMessage.test.js",
+      "source": "overlay/examples/tests/Phone/ProductAnnouncementMessage.test.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e5a67c0a6a256e475e16d796e56128f3fa496431a91ad7ce58357661bd369609",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "tests/Phone/SystemIncidentMessage.test.js",
+      "source": "overlay/examples/tests/Phone/SystemIncidentMessage.test.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6480c519b13506d686f783ddb3cc66338b4c8eb5d3e7abc8d93fe7db2154d58a",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "tests/Phone/WelcomeMessage.test.js",
+      "source": "overlay/examples/tests/Phone/WelcomeMessage.test.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "04da6b2d27a4361224cec92e5fb2901191c61d2d3b10367b13cf43d4f79d9deb",
+        "mode": 420
+      }
+    }
+  ]
+}

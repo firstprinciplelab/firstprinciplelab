@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-07-31T04:49:44.605Z",
+  "ok": true,
+  "status": "PASS",
+  "package": {
+    "name": "rawnode",
+    "version": "1.0.0-editor-cookbook.1"
+  },
+  "summary": {
+    "checks": 18,
+    "passed": 18,
+    "failed": 0,
+    "examples": 45,
+    "apiMatrixRows": 72,
+    "javascriptFiles": 398,
+    "testFiles": 88,
+    "tests": 95,
+    "pass": 95,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exitCode": 0,
+    "durationMs": 5630
+  },
+  "checks": [
+    {
+      "name": "catalog-exactly-45-examples",
+      "ok": true,
+      "durationMs": 0,
+      "details": {
+        "json": 45,
+        "markdown": 45
+      }
+    },
+    {
+      "name": "catalog-numbers-1-through-45",
+      "ok": true,
+      "durationMs": 0,
+      "details": {
+        "first": 1,
+        "last": 45
+      }
+    },
+    {
+      "name": "every-example-directory-has-readme",
+      "ok": true,
+      "durationMs": 2,
+      "details": {
+        "directories": 25
+      }
+    },
+    {
+      "name": "catalog-entrypoints-and-tests-exist",
+      "ok": true,
+      "durationMs": 4,
+      "details": {
+        "checked": 135
+      }
+    },
+    {
+      "name": "zero-npm-dependencies",
+      "ok": true,
+      "durationMs": 0,
+      "details": {
+        "dependencyGroups": 3,
+        "violations": 0
+      }
+    },
+    {
+      "name": "javascript-syntax",
+      "ok": true,
+      "durationMs": 1726,
+      "details": {
+        "checked": 398
+      }
+    },
+    {
+      "name": "no-placeholder-code",
+      "ok": true,
+      "durationMs": 25,
+      "details": {
+        "checked": 209
+      }
+    },
+    {
+      "name": "relative-import-contracts",
+      "ok": true,
+      "durationMs": 61,
+      "details": {
+        "checkedFiles": 398
+      }
+    },
+    {
+      "name": "public-package-imports-resolve",
+      "ok": true,
+      "durationMs": 130,
+      "details": {
+        "imports": 8
+      }
+    },
+    {
+      "name": "native-websocket-only-in-explicit-compatibility-adapter",
+      "ok": true,
+      "durationMs": 3,
+      "details": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "application-readmes-contain-complete-file-payloads",
+      "ok": true,
+      "durationMs": 4,
+      "details": {
+        "articleEditor": {
+          "files": 17,
+          "markers": 17
+        },
+        "enterpriseStudio": {
+          "files": 30,
+          "markers": 30
+        }
+      }
+    },
+    {
+      "name": "enterprise-shared-source-has-complete-payloads",
+      "ok": true,
+      "durationMs": 1,
+      "details": {
+        "files": 31
+      }
+    },
+    {
+      "name": "handbook-has-exact-27-section-structure",
+      "ok": true,
+      "durationMs": 0,
+      "details": {
+        "sections": 27
+      }
+    },
+    {
+      "name": "api-matrix-includes-required-surface",
+      "ok": true,
+      "durationMs": 1,
+      "details": {
+        "rows": 72,
+        "requiredSymbols": 6
+      }
+    },
+    {
+      "name": "node-and-contract-tests",
+      "ok": true,
+      "durationMs": 3651,
+      "details": {
+        "testFiles": 88,
+        "tests": 95,
+        "pass": 95,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "article-editor-complete-file-set",
+      "ok": true,
+      "durationMs": 1,
+      "details": {
+        "files": 16
+      }
+    },
+    {
+      "name": "enterprise-studio-complete-file-set",
+      "ok": true,
+      "durationMs": 1,
+      "details": {
+        "files": 28
+      }
+    },
+    {
+      "name": "source-snapshot-and-provider-contract-present",
+      "ok": true,
+      "durationMs": 0,
+      "details": {
+        "files": 6
+      }
+    }
+  ],
+  "externalValidationNotPerformed": [
+    "Real browser caret, selection, IME, clipboard, accessibility, responsive-layout, and mobile testing.",
+    "Real RawMongo transaction, durability, index, backup, restore, replication, and failover testing.",
+    "Real Redis cache, fanout, shared-rate-limit, stream, and multi-node presence testing.",
+    "Live HTTP, WebSocket, RawSocketClient, network-partition, and backpressure testing.",
+    "Multi-node convergence, rolling deployment, and worker failover testing."
+  ]
+}

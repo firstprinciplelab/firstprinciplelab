@@ -1,0 +1,24 @@
+<article
+  class="rn-signal-subscriber"
+  data-rn-key="subscriber-{{ $props.label }}"
+>
+  <h3>{{ $props.label }}</h3>
+  <p>Received: {{ received }}</p>
+
+  @if(lastMessage)
+    <blockquote>{{ lastMessage }}</blockquote>
+    <p>Publisher sequence: {{ lastSequence }}</p>
+  @else
+    <p role="status">
+      No room message received yet.
+    </p>
+  @endif
+
+  <button
+    type="button"
+    rn-click="clear"
+    rn-loading.attr="disabled"
+  >
+    Clear this subscriber only
+  </button>
+</article>

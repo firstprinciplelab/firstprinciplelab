@@ -1,0 +1,42 @@
+/* resources/assets/css/examples/live-counter.css */
+
+.rn-live-counter {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.rn-live-counter__display {
+  padding: 1.5rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  background: color-mix(in srgb, var(--bs-primary) 7%, transparent);
+}
+
+.rn-live-counter button.rn-loading {
+  position: relative;
+  color: transparent !important;
+}
+
+.rn-live-counter button.rn-loading::after {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 1rem;
+  height: 1rem;
+  margin: -.5rem 0 0 -.5rem;
+  content: '';
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  color: var(--bs-primary);
+  animation: rn-live-counter-spin .65s linear infinite;
+}
+
+@keyframes rn-live-counter-spin {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rn-live-counter button.rn-loading::after {
+    animation-duration: 1.4s;
+  }
+}

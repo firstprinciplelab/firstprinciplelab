@@ -1,0 +1,3 @@
+'use strict';
+export class AccessibilityPreferenceResolver { resolve(input = {}) { const values = { reducedMotion: input.reducedMotion === true, highContrast: input.highContrast === true, forcedColors: input.forcedColors === true, largeText: input.largeText === true }; return Object.freeze({ values, attributes: Object.fromEntries(Object.entries(values).map(([key, value]) => [`data-rn-a11y-${dash(key)}`, value ? 'true' : 'false'])), tokens: { ...(values.largeText ? { 'font.scale': 1.125 } : {}), ...(values.highContrast ? { 'contrast.mode': 'high' } : {}), ...(values.reducedMotion ? { 'motion.duration-scale': 0 } : {}) } }); } }
+function dash(value) { return value.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`); } export default AccessibilityPreferenceResolver;

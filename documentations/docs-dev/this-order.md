@@ -1,0 +1,42 @@
+# ORDER
+
+1. UDP
+2. Cache
+3. Redis
+4. DI
+    1. Container
+    2. ServiceContainer
+    3. ServiceProviderManager
+    4. Bootstrapper
+    5. Application
+    6. Config
+    7. bootstrap/app.js
+5. Event Driven: Observer Design Patterns, make everything observable
+    1. TCP
+    2. UDP
+    3. Websocket
+    4. HTTP
+    5. Bus
+6. Reactive
+7. Live
+8. SDSPA
+9. Colors
+10. Loggers
+11. dotenv
+12. config
+13. hash
+14. fileSystem
+15. mail
+16. payment
+17. phone
+18. bson
+19. rawmongo
+20. faker
+21. jwt
+22. session
+23. validator
+24. auth
+25. http-server
+26. unified-server
+27. cli
+28. CI/CD

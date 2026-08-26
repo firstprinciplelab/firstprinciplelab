@@ -1,0 +1,1265 @@
+<!-- ========================================================= -->
+<!-- CHAPTER 17 — Real-World Recipes & Applied DomX Patterns (PART 1) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Intro + Section 17.1                              -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="chapter-17">
+    <h3 class="category-title">
+        CHAPTER 17 — Real-World Recipes &amp; Applied DomX Patterns
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-17">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+    <p class="category-description"><em>(Production-Grade, Enterprise-Level Documentation)</em></p>
+
+    <p class="category-content">
+        This chapter is a <strong>practical cookbook</strong> of real application patterns built strictly on the 
+        <strong>confirmed</strong> <code>domx.js</code> API.
+    </p>
+
+    <p class="category-content">
+        DomX shines when you need:
+    </p>
+
+    <ul>
+        <li><strong>Fine-grained reactive updates</strong> (no virtual DOM)</li>
+        <li><strong>Safe DOM manipulation</strong> (strings → Text nodes by default)</li>
+        <li><strong>Predictable teardown</strong> (cleanup buckets + optional auto-dispose)</li>
+        <li><strong>Non-blocking UI</strong> (cooperative list rendering + measure/mutate pipeline)</li>
+        <li><strong>Small “surgical” enhancements</strong> alongside SSR/hydration, templates, and directives</li>
+    </ul>
+
+    <p class="category-content">
+        Each recipe includes:
+    </p>
+
+    <ul>
+        <li><strong>Scenario</strong></li>
+        <li><strong>Code</strong></li>
+        <li><strong>Explanation</strong></li>
+        <li><strong>Gotchas + best practices</strong></li>
+    </ul>
+</div>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 17.1 Recipe: Reactive Search    -->
+<!-- =============================== -->
+
+<div class="category-info" id="recipe-reactive-search">
+    <h3 class="category-title">
+        17.1 Recipe: Reactive Search Field (Signal + <code>.model()</code> + <code>.bindList()</code>)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-reactive-search">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        A live-filtered list powered by signals and DomX, with <strong>zero template engine required</strong>.
+    </p>
+</div>
+
+<h4 class="category-description">HTML</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-html">
+&lt;input id="search" placeholder="Search fruit..." /&gt;
+&lt;div id="results"&gt;&lt;/div&gt;
+</code></pre>
+</div>
+
+<h4 class="category-description">Code</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+import { signal, computed } from "./effect-shim.js";
+
+// state
+const term = signal("");
+const items = signal(["apple", "banana", "orange", "grape", "pear", "pineapple"]);
+
+const filtered = computed(() => {
+  const t = term().trim().toLowerCase();
+  if (!t) return items();
+  return items().filter((x) => x.toLowerCase().includes(t));
+});
+
+// UI
+$("#search").model(term);
+
+$("#results").bindList(filtered, {
+  keyOf: (x) => x, // stable key (works for unique strings)
+  render: (item) => {
+    const row = document.createElement("div");
+    row.className = "result";
+    row.textContent = item;
+    return row;
+  },
+});
+</code></pre>
+</div>
+
+<h4 class="category-description">Why it works</h4>
+
+<p class="category-content">
+    <code>.model(term)</code> provides <strong>two-way binding</strong>: user input updates <code>term</code>, 
+    and <code>term()</code> updates the DOM.  
+</p>
+
+<p class="category-content">
+    <code>.bindList(filtered, ...)</code> reconciles DOM nodes per <code>keyOf</code>, reusing elements when possible and ensuring smooth, minimal-updating UI.
+</p>
+
+<h4 class="category-description">Gotchas + best practices</h4>
+
+<ul>
+    <li>If your list contains duplicates, <strong>don’t key by value</strong>. Use an ID instead.</li>
+    <li>Prefer <code>computed()</code> for derived lists so they update automatically.</li>
+</ul>
+
+<hr />
+
+<!-- END PART 1 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 17 — Real-World Recipes & Applied DomX Patterns (PART 2) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Section 17.2                                      -->
+<!-- ========================================================= -->
+
+<!-- =============================== -->
+<!-- 17.2 Animated List Add/Remove   -->
+<!-- =============================== -->
+
+<div class="category-info" id="animated-list">
+    <h3 class="category-title">
+        17.2 Recipe: Animated List Add/Remove (CSS Transitions + <code>.bindList()</code>)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#animated-list">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX immediately removes list items when the array changes.
+        For leave animations, you must <strong>delay the signal update</strong> until the animation completes.
+        This pattern cleanly integrates CSS transitions + reactive state + DomX teardown.
+    </p>
+</div>
+
+<h4 class="category-description">CSS</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-css">
+.item {
+  transition: opacity 180ms ease, transform 180ms ease;
+  opacity: 1;
+  transform: translateY(0);
+}
+.item.enter {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.item.leaving {
+  opacity: 0;
+  transform: translateY(6px);
+}
+</code></pre>
+</div>
+
+<h4 class="category-description">HTML</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-html">
+<div id="list"></div>
+<button id="add">Add</button>
+</code></pre>
+</div>
+
+<h4 class="category-description">Code</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+import { signal } from "./effect-shim.js";
+
+const items = signal([
+  { id: 1, name: "Alpha" },
+  { id: 2, name: "Beta" },
+]);
+
+function addOne() {
+  items.set((arr) => [...arr, { id: Date.now(), name: "New" }]);
+}
+
+function removeWithAnimation(id) {
+  // bindList sets data-id automatically when keyOf is provided and render returns an Element
+  const el = $(`#list [data-id="${id}"]`).el;
+  if (!el) {
+    items.set((arr) => arr.filter((x) => x.id !== id));
+    return;
+  }
+
+  el.classList.add("leaving");
+
+  el.addEventListener(
+    "transitionend",
+    () => {
+      items.set((arr) => arr.filter((x) => x.id !== id));
+    },
+    { once: true }
+  );
+}
+
+$("#add").on("click", addOne);
+
+$("#list").bindList(items, {
+  keyOf: (it) => it.id,
+  render: (it) => {
+    const row = document.createElement("div");
+    row.className = "item";
+
+    const label = document.createElement("span");
+    label.textContent = it.name;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "Remove";
+
+    // Attach via DomX so cleanup occurs correctly when removed
+    $(btn).on("click", () => removeWithAnimation(it.id));
+
+    row.append(label, btn);
+    return row;
+  },
+  update: (el, it, index, isNew) => {
+    // Animate “enter”
+    if (isNew) {
+      el.classList.add("enter");
+      requestAnimationFrame(() => el.classList.remove("enter"));
+    }
+  },
+});
+</code></pre>
+</div>
+
+<h4 class="category-description">Why it works</h4>
+
+<ul>
+    <li>New items animate in using the <code>enter</code> class and a single <code>requestAnimationFrame</code> flush.</li>
+    <li>Removed items animate out before the signal update removes them from the DOM.</li>
+    <li><code>.bindList()</code> ensures proper cleanup so removed items don’t leak event listeners.</li>
+</ul>
+
+<h4 class="category-description">Gotchas + best practices</h4>
+
+<ul>
+    <li><code>.bindList()</code> has <strong>no built-in leave hook</strong>. You own the timing of removal.</li>
+    <li>Since DomX runs deep cleanup on removed nodes, always bind item-specific events using <code>$(btn).on(...)</code> so they get cleaned predictably.</li>
+    <li>For heavy enter/leave animations, consider time-slicing updates using the scheduler if list size is large.</li>
+</ul>
+
+<hr />
+
+<!-- END PART 2 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 17 — Real-World Recipes & Applied DomX Patterns (PART 3) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Sections 17.3 and 17.4                            -->
+<!-- ========================================================= -->
+
+<!-- =============================== -->
+<!-- 17.3 Live Form Validation       -->
+<!-- =============================== -->
+
+<div class="category-info" id="recipe-live-validation">
+    <h3 class="category-title">
+        17.3 Recipe: Live Form Validation (Signals + <code>.bindClass()</code> + <code>.bindText()</code>)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-live-validation">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        A minimal pattern for instant, reactive form validation using DomX bindings and signals
+        — no component framework required.
+    </p>
+</div>
+
+<h4 class="category-description">HTML</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-html">
+&lt;input id="email" placeholder="Email" /&gt;
+&lt;div id="error"&gt;&lt;/div&gt;
+</code></pre>
+</div>
+
+<h4 class="category-description">Code</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+import { signal, computed } from "./effect-shim.js";
+
+const email = signal("");
+
+const error = computed(() => {
+  const v = email().trim();
+  if (!v) return "Email is required";
+  if (!v.includes("@")) return "Email must contain @";
+  return "";
+});
+
+$("#email")
+  .model(email)              // two-way binding
+  .bindClass(() => ({        // reactive class toggling
+    invalid: !!error()
+  }));
+
+$("#error").bindText(error);
+</code></pre>
+</div>
+
+<h4 class="category-description">Why it works</h4>
+
+<ul>
+    <li><code>.model()</code> wires DOM ⇄ signal updates in both directions.</li>
+    <li><code>.bindClass()</code> toggles classes based on reactive state.</li>
+    <li><code>.bindText()</code> updates the error message efficiently.</li>
+</ul>
+
+<h4 class="category-description">Gotchas + best practices</h4>
+
+<ul>
+    <li>Ensure your <code>bindClass</code> keys remain stable — DomX toggles only returned keys, it does not “expire” removed keys automatically.</li>
+    <li>Use <code>computed()</code> to avoid duplicating logic in multiple places.</li>
+</ul>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 17.4 Auto-Growing Textarea      -->
+<!-- =============================== -->
+
+<div class="category-info" id="recipe-auto-grow">
+    <h3 class="category-title">
+        17.4 Recipe: Auto-Growing Textarea (Events + Cleanup-Aware Binding)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-auto-grow">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        A classic UX enhancement implemented with cleanup-safe DomX bindings that won’t leak when textareas are removed.
+    </p>
+</div>
+
+<h4 class="category-description">HTML</h4>
+
+<div class="code-highlight">
+<pre><code class="language-html">
+&lt;textarea class="auto-grow"&gt;&lt;/textarea&gt;
+</code></pre>
+</div>
+
+<h4 class="category-description">Code</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+
+$("textarea.auto-grow").each((el) => {
+  const resize = () => {
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + "px";
+  };
+
+  // Bind events through DomX so cleanup occurs when removed
+  $(el).on("input", resize);
+
+  // Initial sizing
+  resize();
+});
+</code></pre>
+</div>
+
+<h4 class="category-description">Gotchas + best practices</h4>
+
+<ul>
+    <li><code>scrollHeight</code> is a layout read — for many frequent updated textareas, consider batching reads/writes using <code>measure()</code> / <code>mutate()</code>.</li>
+    <li>Always bind events via <code>$(el).on(...)</code> so DomX cleanup removes listeners when the element is disposed or replaced.</li>
+</ul>
+
+<hr />
+
+<!-- END PART 3 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 17 — Real-World Recipes & Applied DomX Patterns (PART 4) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Sections 17.5, 17.6, 17.7                         -->
+<!-- ========================================================= -->
+
+<!-- =============================== -->
+<!-- 17.5 Infinite Scroll Feed       -->
+<!-- =============================== -->
+
+<div class="category-info" id="recipe-infinite-scroll">
+    <h3 class="category-title">
+        17.5 Recipe: Infinite Scroll Feed (<code>.onIntersect()</code> + <code>.bindList()</code>)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-infinite-scroll">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Load additional data as the user scrolls near the bottom.  
+        Uses DomX’s <code>.onIntersect()</code> and <code>.bindList()</code> for a 
+        dependency-free infinite scrolling mechanism.
+    </p>
+</div>
+
+<h4 class="category-description">HTML</h4>
+
+<div class="code-highlight">
+<pre><code class="language-html">
+&lt;div id="feed"&gt;&lt;/div&gt;
+&lt;div id="sentinel" style="height: 1px;"&gt;&lt;/div&gt;
+</code></pre>
+</div>
+
+<h4 class="category-description">Code</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+import { signal } from "./effect-shim.js";
+
+const feed = signal([]);
+const loading = signal(false);
+
+async function loadMore() {
+  if (loading()) return;
+  loading.set(true);
+
+  // Fake async fetch
+  await new Promise((r) => setTimeout(r, 250));
+
+  feed.set((arr) => {
+    const base = arr.length;
+    const next = Array.from({ length: 20 }, (_, i) => ({
+      id: base + i + 1,
+      title: \`Item #\${base + i + 1}\`,
+    }));
+    return [...arr, ...next];
+  });
+
+  loading.set(false);
+}
+
+$("#feed").bindList(feed, {
+  keyOf: (x) => x.id,
+  render: (x) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.textContent = x.title;
+    return card;
+  },
+});
+
+// Load more when sentinel enters viewport
+$("#sentinel").onIntersect(
+  (entry) => {
+    if (entry.isIntersecting) loadMore();
+  },
+  { rootMargin: "300px" }
+);
+
+// Initial load
+loadMore();
+</code></pre>
+</div>
+
+<h4 class="category-description">Gotchas + best practices</h4>
+
+<ul>
+    <li><code>.onIntersect()</code> creates one <code>IntersectionObserver</code> per call.  
+        For extremely large numbers of observed elements, consider a manually shared observer.</li>
+    <li>Ensure stable keys for <code>.bindList()</code> (here <code>id</code>).</li>
+</ul>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 17.6 Modal / Dropdown Close-on-Outside -->
+<!-- =============================== -->
+
+<div class="category-info" id="recipe-modal-close">
+    <h3 class="category-title">
+        17.6 Recipe: Modal / Dropdown Close-on-Outside + Escape (<code>.onClickOutside()</code> + <code>.cleanup()</code>)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-modal-close">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        A safe, leak-free modal implementation using DomX cleanup semantics.
+        Listeners are guaranteed to be removed when the modal disappears.
+    </p>
+</div>
+
+<h4 class="category-description">HTML</h4>
+
+<div class="code-highlight">
+<pre><code class="language-html">
+&lt;button id="open"&gt;Open&lt;/button&gt;
+&lt;div id="portal"&gt;&lt;/div&gt;
+</code></pre>
+</div>
+
+<h4 class="category-description">Code</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+import { signal, effect } from "./effect-shim.js";
+
+const open = signal(false);
+
+$("#open").on("click", () => open.set(true));
+
+let modal = null;
+
+effect(() => {
+  if (open()) {
+    modal = document.createElement("div");
+    modal.id = "modal";
+    modal.tabIndex = -1;
+    modal.textContent = "Click outside or press Escape to close";
+
+    $("#portal").append(modal);
+
+    // Close on outside click
+    $(modal).onClickOutside(() => open.set(false));
+
+    // Escape key handling (global listener, but cleaned through DomX)
+    const onKey = (e) => {
+      if (e.key === "Escape") open.set(false);
+    };
+    document.addEventListener("keydown", onKey);
+    $(modal).cleanup(() => document.removeEventListener("keydown", onKey));
+
+    modal.focus();
+  } else if (modal) {
+    $(modal).remove();  // runs cleanup then removes
+    modal = null;
+  }
+});
+</code></pre>
+</div>
+
+<h4 class="category-description">Gotchas + best practices</h4>
+
+<ul>
+    <li><strong>Important:</strong> DomX collections contain only <code>Element</code> nodes, not <code>document</code>.  
+        Use native <code>document.addEventListener</code> and register cleanup on a real element using <code>.cleanup()</code>.</li>
+    <li><code>.onClickOutside()</code> attaches the document listener in a <code>setTimeout</code>;  
+        avoid creating-and-removing a modal in the same microtask.</li>
+</ul>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 17.7 SPA Navigation (Delegated) -->
+<!-- =============================== -->
+
+<div class="category-info" id="recipe-spa-nav">
+    <h3 class="category-title">
+        17.7 Recipe: SPA Navigation (Delegated Link Interception + Router Adapter)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-spa-nav">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX’s <code>.delegate()</code> makes it trivial to implement SPA-style navigation without a framework.
+        This is a pure enhancement: if your router exists, intercept; otherwise, fall back to normal navigation.
+    </p>
+</div>
+
+<h4 class="category-description">HTML</h4>
+
+<div class="code-highlight">
+<pre><code class="language-html">
+&lt;nav id="nav"&gt;
+  &lt;a href="/home" data-spa&gt;Home&lt;/a&gt;
+  &lt;a href="/settings" data-spa&gt;Settings&lt;/a&gt;
+&lt;/nav&gt;
+</code></pre>
+</div>
+
+<h4 class="category-description">Code</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+
+// Example router adapter (just logging here)
+const router = {
+  navigate(href, { replace = false } = {}) {
+    if (replace) history.replaceState({}, "", href);
+    else history.pushState({}, "", href);
+    console.log("[router] navigate:", href);
+  },
+};
+
+$("#nav").delegate("a[data-spa]", "click", function (e, a) {
+  const href = a.getAttribute("href") || "/";
+  if (!router || typeof router.navigate !== "function") return;
+
+  // Respect native browser gestures
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (a.target && a.target !== "_self") return;
+
+  e.preventDefault();
+  router.navigate(href, { replace: a.hasAttribute("data-replace") });
+});
+</code></pre>
+</div>
+
+<h4 class="category-description">Why it works</h4>
+
+<ul>
+    <li><code>.delegate()</code> attaches one listener on the root (<code>#nav</code>) and handles all <code>a[data-spa]</code> descendants.</li>
+    <li>Delegation uses capture by default inside DomX, making it robust when other listeners stop propagation.</li>
+    <li>SPA behavior is opt-in using <code>data-spa</code>.</li>
+</ul>
+
+<hr />
+
+<!-- END PART 4 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 17 — Real-World Recipes & Applied DomX Patterns (PART 5) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Sections 17.8, 17.9, 17.10                        -->
+<!-- ========================================================= -->
+
+<!-- =============================== -->
+<!-- 17.8 SDSPA Fallback             -->
+<!-- =============================== -->
+
+<div class="category-info" id="recipe-sdspa-fallback">
+    <h3 class="category-title">
+        17.8 Recipe: SDSPA Fallback (Router Failure → Full Navigation)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-sdspa-fallback">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        If SPA navigation fails (network/server error), fall back to a traditional hard navigation.
+        This pattern makes SPA navigation <strong>safe-by-default</strong> instead of risky.
+    </p>
+</div>
+
+<h4 class="category-description">Code</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+
+// Example router adapter (not DomX)
+const router = {
+  async navigate(href) {
+    // Example: simulate failure for some paths
+    if (href.includes("settings")) throw new Error("Route fetch failed");
+    history.pushState({}, "", href);
+  },
+};
+
+function hardNavigate(href) {
+  window.location.href = href;
+}
+
+// Delegation on the documentElement root
+$(document.documentElement).delegate("a[data-spa]", "click", async function (e, a) {
+  const href = a.getAttribute("href") || "/";
+  if (!router || typeof router.navigate !== "function") return;
+
+  // Respect browser modifiers
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (a.target && a.target !== "_self") return;
+
+  e.preventDefault();
+
+  try {
+    await router.navigate(href);
+  } catch (err) {
+    console.warn("[router] SPA failed; falling back:", err);
+    hardNavigate(href);
+  }
+});
+</code></pre>
+</div>
+
+<h4 class="category-description">Gotchas + best practices</h4>
+
+<ul>
+    <li>SDSPA = <strong>Same-Document Single-Page App</strong>: SPA by enhancement, not assumption.</li>
+    <li>Fallback should be simple and reliable (<code>window.location.href</code>).</li>
+    <li>Never allow SPA navigation failures to leave the user stuck.</li>
+</ul>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 17.9 Route Guards               -->
+<!-- =============================== -->
+
+<div class="category-info" id="recipe-route-guards">
+    <h3 class="category-title">
+        17.9 Recipe: Route Guard (Unsaved Changes / Auth Check)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-route-guards">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Implement route guards in your delegated SPA navigation handler using signals.
+        This pattern integrates naturally with DomX event delegation.
+    </p>
+</div>
+
+<h4 class="category-description">Code</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+import { signal } from "./effect-shim.js";
+
+const dirty = signal(false);
+
+// Mark dirty when inputs change
+$("form").on("input", () => dirty.set(true));
+
+// Example router adapter
+const router = {
+  navigate(href) {
+    history.pushState({}, "", href);
+    console.log("[router] navigate:", href);
+  },
+};
+
+$(document.documentElement).delegate("a[data-spa]", "click", function (e, a) {
+  const href = a.getAttribute("href") || "/";
+  if (!router || typeof router.navigate !== "function") return;
+
+  // Respect browser navigation modifiers
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (a.target && a.target !== "_self") return;
+
+  // Guard check
+  if (dirty()) {
+    const ok = window.confirm("You have unsaved changes. Leave anyway?");
+    if (!ok) {
+      e.preventDefault();
+      return;
+    }
+    dirty.set(false);
+  }
+
+  e.preventDefault();
+  router.navigate(href);
+});
+</code></pre>
+</div>
+
+<h4 class="category-description">Gotchas + best practices</h4>
+
+<ul>
+    <li>Use <code>signal()</code> to track guard conditions (dirty, authenticated, etc.).</li>
+    <li>Keep guard logic lightweight; heavy async checks should happen at the router level.</li>
+</ul>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 17.10 Prefetching Links         -->
+<!-- =============================== -->
+
+<div class="category-info" id="recipe-prefetch">
+    <h3 class="category-title">
+        17.10 Recipe: Prefetching Links (Hover / Focus / Visible)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-prefetch">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Prefetch navigation targets on hover, focus, or when links become visible.
+        This dramatically improves SPA responsiveness without preloading everything.
+    </p>
+</div>
+
+<h4 class="category-description">HTML</h4>
+
+<div class="code-highlight">
+<pre><code class="language-html">
+&lt;a href="/products" data-prefetch&gt;Products&lt;/a&gt;
+&lt;a href="/pricing" data-prefetch&gt;Pricing&lt;/a&gt;
+</code></pre>
+</div>
+
+<h4 class="category-description">Code</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+
+// Example router adapter
+const router = {
+  prefetch(href) {
+    console.log("[router] prefetch:", href);
+    return Promise.resolve();
+  },
+};
+
+// Hover / focus prefetch
+$('a[data-prefetch]').on("mouseenter focus", (e) => {
+  const a = e.currentTarget;
+  const href = a.getAttribute("href") || "/";
+  if (router.prefetch) router.prefetch(href).catch(() => {});
+});
+
+// Visible prefetch (optional)
+$('a[data-prefetch]').each((a) => {
+  let done = false;
+
+  $(a).onIntersect(
+    (entry) => {
+      if (!entry.isIntersecting || done) return;
+      done = true;
+
+      const href = a.getAttribute("href") || "/";
+      router.prefetch(href).catch(() => {});
+    },
+    { rootMargin: "200px" }
+  );
+});
+</code></pre>
+</div>
+
+<h4 class="category-description">Notes</h4>
+
+<ul>
+    <li>Perfect for progressive enhancement: links still work normally without JavaScript.</li>
+    <li>For directive users: the directive layer includes <code>rprefetch()</code>, which follows a similar pattern.</li>
+</ul>
+
+<hr />
+
+<!-- END PART 5 -->
+
+
+<!-- ========================================================= -->
+<!-- CHAPTER 17 — Real-World Recipes & Applied DomX Patterns (PART 6) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Sections 17.11 and 17.12                          -->
+<!-- ========================================================= -->
+
+<!-- =============================== -->
+<!-- 17.11 Scroll Restoration        -->
+<!-- =============================== -->
+
+<div class="category-info" id="recipe-scroll-restoration">
+    <h3 class="category-title">
+        17.11 Recipe: Scroll Restoration (Measure/Mutate Pipeline)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-scroll-restoration">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Use DomX’s FastDOM-like pipeline to implement scroll restoration without layout thrash.
+        The pattern relies on <code>measure()</code> for layout reads and <code>mutate()</code> for layout writes.
+        State is preserved per-path in a map keyed by URL.
+    </p>
+</div>
+
+<h4 class="category-description">Code</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { measure, mutate } from "./domx.js";
+
+// app-level scroll store
+const scrollByPath = new Map();
+let currentPath = location.pathname + location.search;
+
+// Example router adapter
+async function navigate(nextPath) {
+  // 1) Read current scroll position
+  const readY = measure(() => window.scrollY);
+
+  // 2) Perform navigation (swap content, update URL, etc.)
+  history.pushState({}, "", nextPath);
+
+  // 3) Save scroll for old path
+  const y = await readY;
+  scrollByPath.set(currentPath, y);
+  currentPath = nextPath;
+
+  // 4) Restore scroll for new path
+  const restore = scrollByPath.get(currentPath) ?? 0;
+  await mutate(() => window.scrollTo(0, restore));
+}
+
+// Example usage
+document.getElementById("go")?.addEventListener("click", () => navigate("/somewhere"));
+</code></pre>
+</div>
+
+<h4 class="category-description">Gotchas + best practices</h4>
+
+<ul>
+    <li>Restore scroll <em>after</em> your new content is in the DOM to avoid misalignment.</li>
+    <li>Multiple queued reads/writes are batched automatically by the pipeline.</li>
+    <li>Always <code>await</code> <code>measure()</code> and <code>mutate()</code> in deterministic flows such as routing and hydration.</li>
+</ul>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 17.12 SSR → Hydration          -->
+<!-- =============================== -->
+
+<div class="category-info" id="recipe-hydration">
+    <h3 class="category-title">
+        17.12 Recipe: SSR → Hydration (Safe “DOM Ready” Binding with <code>$(fn)</code>)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-hydration">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX supports a “DOM ready callback” form: <code>$(fn)</code>.
+        This runs <code>fn</code> on <code>DOMContentLoaded</code> or immediately if the DOM is already loaded.
+        <strong>Important:</strong> because <code>$(fn)</code> returns an empty DomX collection, it should never be chained.
+    </p>
+</div>
+
+<h4 class="category-description">Server-rendered HTML</h4>
+
+<div class="code-highlight">
+<pre><code class="language-html">
+&lt;div id="counter"&gt;
+  &lt;button id="inc"&gt;+&lt;/button&gt;
+  &lt;span id="value"&gt;0&lt;/span&gt;
+&lt;/div&gt;
+</code></pre>
+</div>
+
+<h4 class="category-description">Hydration Script</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+import { signal } from "./effect-shim.js";
+
+const count = signal(0);
+
+$(function hydrate() {
+  $("#value").bindText(() => String(count()));
+  $("#inc").on("click", () => count.set((c) => c + 1));
+});
+</code></pre>
+</div>
+
+<h4 class="category-description">Gotchas + best practices</h4>
+
+<ul>
+    <li><code>$(fn)</code> is supported through the <code>toArray()</code> path.  
+        It detects selectors of type <code>function</code> and runs them at DOM ready.</li>
+    <li>Never chain from <code>$(fn)</code> because it returns an <strong>empty collection</strong>.</li>
+    <li>Hydration logic belongs in the callback; avoid referencing DOM nodes until inside it.</li>
+</ul>
+
+<hr />
+
+<!-- END PART 6 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 17 — Real-World Recipes & Applied DomX Patterns (PART 7 — FINAL) -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED           -->
+<!-- Covers: Sections 17.13, 17.14, 17.15, 17.16               -->
+<!-- ========================================================= -->
+
+<!-- =============================== -->
+<!-- 17.13 Auto-Dispose Safety       -->
+<!-- =============================== -->
+
+<div class="category-info" id="recipe-auto-dispose">
+    <h3 class="category-title">
+        17.13 Recipe: Leak-Free Teardown When DOM Is Replaced Externally (Auto-Dispose)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-auto-dispose">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        When DOM nodes are removed <em>outside</em> DomX APIs (e.g. morph engines, direct DOM manipulation, 
+        SSR hydration swaps), DomX’s optional auto-dispose system can detect removed elements and run cleanup
+        automatically.
+    </p>
+
+    <p class="category-content">
+        Auto-dispose is <strong>optional</strong> and requires a real <code>document</code> + 
+        <code>MutationObserver</code>.
+    </p>
+</div>
+
+<h4 class="category-description">Code</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+import { configureDomxAutoDispose } from "./domx.js";
+import { signal } from "./effect-shim.js";
+
+// Enable auto-dispose (browser-only)
+configureDomxAutoDispose({ enabled: true });
+
+const msg = signal("hello");
+
+// Create a node
+const box = document.createElement("div");
+box.id = "box";
+document.body.appendChild(box);
+
+// Bind reactively (effect → cleanup bucket)
+$("#box").bindText(msg);
+
+// Later: removed outside DomX
+box.remove();
+
+// Auto-dispose runs cleanup during its next microtask flush.
+// Subsequent reactive updates will not keep updating the orphaned element.
+msg.set("world");
+</code></pre>
+</div>
+
+<h4 class="category-description">Gotchas + best practices</h4>
+
+<ul>
+    <li>Auto-dispose is &quot;move-safe&quot;—it skips nodes that are still connected.</li>
+    <li>Use auto-dispose if any subsystem modifies DOM trees without DomX involvement.</li>
+    <li>Returns <code>false</code> if <code>document</code> or <code>MutationObserver</code> is unavailable.</li>
+</ul>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 17.14 Drag & Drop Reordering    -->
+<!-- =============================== -->
+
+<div class="category-info" id="recipe-dnd-reorder">
+    <h3 class="category-title">
+        17.14 Recipe: Drag &amp; Drop Reordering (Manual DOM Ops + <code>.bindList()</code>)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-dnd-reorder">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        A dependency-free reorderable list using HTML5 Drag &amp; Drop + reactive signals.
+        DomX ensures event listeners and reactive bindings are safely cleaned.
+    </p>
+</div>
+
+<h4 class="category-description">HTML</h4>
+
+<div class="code-highlight">
+<pre><code class="language-html">
+&lt;div id="list"&gt;&lt;/div&gt;
+</code></pre>
+</div>
+
+<h4 class="category-description">Code</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import $ from "./domx.js";
+import { signal } from "./effect-shim.js";
+
+const items = signal(["A", "B", "C", "D"]);
+
+$("#list").bindList(items, {
+  keyOf: (v) => v,
+  render: (v) => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.textContent = v;
+    row.draggable = true;
+    return row;
+  },
+  update: (el, item, index) => {
+    el.ondragstart = (e) => {
+      e.dataTransfer.setData("text/plain", item);
+    };
+
+    el.ondragover = (e) => e.preventDefault();
+
+    el.ondrop = (e) => {
+      e.preventDefault();
+
+      const dropped = e.dataTransfer.getData("text/plain");
+      const arr = items().slice();
+
+      const from = arr.indexOf(dropped);
+      const to = index;
+
+      if (from < 0 || to < 0 || from === to) return;
+
+      arr.splice(to, 0, arr.splice(from, 1)[0]);
+      items.set(arr);
+    };
+  },
+});
+</code></pre>
+</div>
+
+<h4 class="category-description">Gotchas + best practices</h4>
+
+<ul>
+    <li>Use <strong>stable keys</strong> (here keyed by value since all values are unique).</li>
+    <li>Drag &amp; drop events attach directly to Elements; let DomX handle cleanup via <code>.bindList()</code> removal logic.</li>
+</ul>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 17.15 Pulse-on-Update Plugin    -->
+<!-- =============================== -->
+
+<div class="category-info" id="recipe-pulse-plugin">
+    <h3 class="category-title">
+        17.15 Recipe: Declarative “Pulse on Update” Plugin (<code>use()</code> + Event Bus)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#recipe-pulse-plugin">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX exposes two extension paths:
+    </p>
+
+    <ul>
+        <li><strong>Plugin hooks</strong> (called by DomX internally via <code>plug()</code>)</li>
+        <li><strong>Event bus</strong> (<code>on/off/emit</code>) for instrumentation</li>
+    </ul>
+
+    <p class="category-content">
+        This recipe uses both to animate updated and inserted nodes without touching application code.
+    </p>
+</div>
+
+<h4 class="category-description">Code</h4>
+
+<div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { use } from "./domx.js";
+
+const uninstall = use({
+  install(domx) {
+    // Animate inserted nodes
+    const offInsert = domx.on("insert:end", ({ el }) => {
+      if (el && el.animate) {
+        el.animate({ opacity: [0.6, 1] }, { duration: 120 });
+      }
+    });
+
+    // Dispose insert listener on uninstall
+    return () => offInsert();
+  },
+
+  // Animate updated nodes (bindText, bindHtml, text/html ops, etc.)
+  onUpdate(el) {
+    if (el && el.animate) {
+      el.animate(
+        { transform: ["scale(0.995)", "scale(1)"] },
+        { duration: 90 }
+      );
+    }
+  },
+});
+
+// To disable plugin globally:
+// uninstall();
+</code></pre>
+</div>
+
+<h4 class="category-description">Gotchas + best practices</h4>
+
+<ul>
+    <li>Plugin and bus errors are swallowed by DomX to preserve UI stability — add your own logging inside plugins if debugging.</li>
+    <li>Animation uses the <code>Web Animations API</code> when available; gracefully falls back otherwise.</li>
+</ul>
+
+<hr />
+
+<!-- =============================== -->
+<!-- 17.16 Summary                  -->
+<!-- =============================== -->
+
+<div class="category-info" id="chapter-17-summary">
+    <h3 class="category-title">
+        17.16 Summary
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-17-summary">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        These recipes demonstrate DomX’s core strengths:
+    </p>
+
+    <ul>
+        <li><strong>Reactive UI</strong> with minimal ceremony (<code>bindText</code>, <code>bindClass</code>, <code>model</code>, <code>bindList</code>)</li>
+        <li><strong>Non-blocking performance</strong> via cooperative scheduling + keyed reconciliation</li>
+        <li><strong>Predictable teardown</strong> using cleanup buckets + optional auto-dispose</li>
+        <li><strong>SPA enhancements</strong> without framework lock-in (delegated links, SDSPA fallback, route guards, prefetch)</li>
+        <li><strong>Devtools &amp; plugin extensibility</strong> through hooks + DomX’s event bus</li>
+    </ul>
+
+    <p class="category-content">
+        DomX enables building production-grade, reactive, leak-free UIs <strong>without ever leaving the DOM</strong>.
+    </p>
+</div>
+
+<hr />
+
+<!-- END PART 7 (CHAPTER 17 COMPLETE) -->

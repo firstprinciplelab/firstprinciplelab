@@ -1,0 +1,8 @@
+import type { ReactiveRuntime } from './runtime.js';
+export interface HydrationBoundary { id?: string; selector?: string; module?: string; component?: string; props?: Record<string, unknown>; state?: unknown; policy?: 'immediate' | 'idle' | 'visible' | 'interaction' | 'media' | 'manual' | 'never'; dependencies?: string[]; media?: string; metadata?: Record<string, unknown>; }
+export class HydrationManifest { constructor(options?: Record<string, unknown>); readonly boundaries: Map<string, Readonly<HydrationBoundary>>; add(input?: HydrationBoundary): Readonly<HydrationBoundary>; get(id: string): Readonly<HydrationBoundary> | null; toJSON(): Record<string, unknown>; static from(value?: Record<string, unknown>): HydrationManifest; }
+export class EventReplayBuffer { constructor(options?: Record<string, unknown>); start(root?: Document | Element): this; capture(event: Event): void; replay(boundary: Element): number; close(): void; }
+export class HydrationRuntime { constructor(options?: { runtime?: ReactiveRuntime; manifest?: HydrationManifest | Record<string, unknown>; root?: Document | Element; [key: string]: unknown }); start(): Promise<this>; schedule(boundaryOrId: string | HydrationBoundary): unknown; hydrate(boundaryOrId: string | HydrationBoundary, element?: Element | null): Promise<boolean>; snapshot(): Record<string, unknown>; close(): void; }
+export function hydratePage(options?: Record<string, unknown>): Promise<HydrationRuntime>;
+export function hydrateComponent(options?: Record<string, unknown>): Promise<boolean>;
+export function hydrateIslands(options?: Record<string, unknown>): Promise<HydrationRuntime>;

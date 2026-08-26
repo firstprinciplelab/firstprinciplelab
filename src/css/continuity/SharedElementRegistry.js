@@ -1,0 +1,5 @@
+'use strict';
+import { deepFreeze } from '../intelligence/support.js';
+export class SharedElementRegistry { constructor(options = {}) { this.maxElements = Math.max(1, Number(options.maxElements || 10_000)); this.elements = new Map(); } register(name, descriptor = {}) { const key = String(name); if (!this.elements.has(key) && this.elements.size >= this.maxElements) throw Object.assign(new RangeError('Shared element limit exceeded.'), { code: 'CSS_SHARED_ELEMENT_LIMIT' }); const record = Object.freeze({ name: key, selector: descriptor.selector || `[data-rn-shared-element="${escape(key)}"]`, strategy: descriptor.strategy || 'geometry', metadata: Object.freeze({ ...(descriptor.metadata || {}) }) }); this.elements.set(key, record); return record; } get(name) { return this.elements.get(String(name)) || null; } snapshot() { return deepFreeze({ count: this.elements.size, elements: [...this.elements.values()] }); } }
+function escape(value) { return String(value).replace(/["\\]/g, '\\$&'); }
+export default SharedElementRegistry;

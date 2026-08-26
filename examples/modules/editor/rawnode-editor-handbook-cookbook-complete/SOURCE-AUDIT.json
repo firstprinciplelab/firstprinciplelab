@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "auditedAt": "2026-07-31",
+  "authority": "Latest uploaded Editor server source, browser source, Enterprise config, Foundation provider, framework package, migrations, routes, tests, and related RawNode modules.",
+  "packageExports": {
+    "rawnode/editor": "./src/editor/src/editor/index.js",
+    "rawnode/editor/client": "./src/editor/resources/assets/js/editor/index.js",
+    "rawnode/editor/testing": "./src/editor/src/editor/testing/index.js",
+    "rawnode/editor/config": "./src/editor/config/editor.js",
+    "rawnode/editor/*": "./src/editor/src/editor/*"
+  },
+  "frameworkImports": {
+    "#editor": "./src/editor/src/editor/index.js",
+    "#editor/*": "./src/editor/src/editor/*",
+    "#rawmongo": "./src/rawmongo/index.js",
+    "#ws": "./src/ws/index.js",
+    "#rawsocket-client": "./src/ws/client/index.js",
+    "#cache": "./src/cache/index.js",
+    "#events": "./src/events/src/events/index.js",
+    "#auth": "./src/auth/index.js",
+    "#access": "./src/access/src/access/index.js",
+    "#view": "./src/view/index.js",
+    "#routes": "./src/routes/index.js"
+  },
+  "classifications": [
+    {
+      "surface": "rawnode/editor",
+      "classification": "Preferred public API",
+      "guidance": "Core, repositories, HTTP, security, observability, commands, and compatibility exports."
+    },
+    {
+      "surface": "#editor",
+      "classification": "Framework alias",
+      "guidance": "Use inside the RawNode application when framework aliases are preferred."
+    },
+    {
+      "surface": "rawnode/editor/client",
+      "classification": "Preferred public API",
+      "guidance": "Advanced embeddable browser client."
+    },
+    {
+      "surface": "#editor-client",
+      "classification": "Browser import-map API",
+      "guidance": "Application alias created by View/import-map configuration; not a Node package import."
+    },
+    {
+      "surface": "rawnode/editor/testing",
+      "classification": "Preferred public API",
+      "guidance": "Official deterministic memory/fake utilities."
+    },
+    {
+      "surface": "Core EditorRealtimeClient",
+      "classification": "Compatibility API",
+      "guidance": "Constructs native WebSocket; prefer RawSocket transport in Enterprise applications."
+    },
+    {
+      "surface": "src/editor/enterprise/*",
+      "classification": "Internal API / Application extension",
+      "guidance": "Source exists but current root package does not expose rawnode/editor/enterprise."
+    },
+    {
+      "surface": "resources/assets/js/editor/studio/*",
+      "classification": "Browser import-map API / Application extension",
+      "guidance": "Expose through the Studio provider/import map; not a root Node package export."
+    },
+    {
+      "surface": "pre-editor-enterprise and copied/OLD files",
+      "classification": "Inactive or pre-upgrade copy",
+      "guidance": "Never use as canonical documentation authority."
+    }
+  ],
+  "coreProfiles": [
+    "compat",
+    "production",
+    "collaborative",
+    "readonly",
+    "testing"
+  ],
+  "foundationProfileAlias": {
+    "enterprise": "production"
+  },
+  "coreProtocolVersions": [
+    1,
+    2
+  ],
+  "enterpriseProtocolVersion": 3,
+  "coreOperations": [
+    "insert_block",
+    "update_block",
+    "remove_block",
+    "move_block",
+    "replace_document",
+    "set_meta",
+    "set_title",
+    "batch",
+    "insert_text",
+    "delete_text",
+    "replace_text",
+    "split_block",
+    "merge_block",
+    "apply_mark",
+    "remove_mark"
+  ],
+  "enterpriseOperations": [
+    "block.insert",
+    "block.remove",
+    "block.move",
+    "block.update",
+    "text.replace",
+    "document.meta"
+  ],
+  "defaultBlocks": [
+    "paragraph",
+    "heading",
+    "quote",
+    "code",
+    "image"
+  ],
+  "defaultMarks": [
+    "code",
+    "bold",
+    "italic",
+    "link"
+  ],
+  "providerBindings": [
+    "editor",
+    "editor.provider",
+    "editor.config",
+    "editor.settings",
+    "editor.schema",
+    "editor.repository",
+    "editor.history",
+    "editor.outbox",
+    "editor.cache",
+    "editor.authorizer",
+    "editor.rateLimiter",
+    "editor.metrics",
+    "editor.metrics.snapshot",
+    "editor.audit",
+    "editor.protocol",
+    "editor.unitOfWork",
+    "editor.manager",
+    "editor.realtime",
+    "editor.outbox.worker",
+    "editor.runtime",
+    "editor.startup",
+    "editor.readiness",
+    "editor.liveness",
+    "editor.capabilities",
+    "editor.dependencies",
+    "editor.boot.report",
+    "editor.config.fingerprint",
+    "editor.actions",
+    "editor.errors",
+    "editor.health",
+    "editor.inspect",
+    "editor.diagnostics",
+    "editor.prometheus",
+    "editor.ready",
+    "command.editor.providerDoctor",
+    "command.editor.providerHealth",
+    "command.editor.providerConfig"
+  ],
+  "commands": [
+    "editor:compact {id} {--keep=250} {--tenant=} {--workspace=} {--dry-run}",
+    "editor:doctor {--json}",
+    "editor:export {id} {--format=json} {--path=} {--tenant=} {--workspace=}",
+    "editor:history {id} {--tenant=} {--limit=50}",
+    "editor:import {path} {--id=} {--tenant=} {--workspace=} {--max-bytes=10485760}",
+    "editor:inspect {id} {--tenant=} {--full}",
+    "editor:migrate-schema {--tenant=} {--workspace=} {--limit=1000} {--dry-run}",
+    "editor:prune {id} {--days=365} {--tenant=} {--workspace=} {--operations} {--revisions} {--dry-run}",
+    "editor:restore {id} {version} {--tenant=} {--actor=}",
+    "make:editor-block {name} {--client} {--test}",
+    "make:editor-mark {name}",
+    "make:editor-policy {name=EditorPolicy}",
+    "editor:provider:doctor {--retries=0} {--prometheus}",
+    "editor:provider:health {--retries=0} {--full}",
+    "editor:provider:config {--dependencies}"
+  ],
+  "importantFindings": [
+    "The static framework import map does not expose Editor aliases by default; application fragments or EditorStudioServiceProvider add browser aliases.",
+    "The current root package does not publish rawnode/editor/enterprise or rawnode/editor/studio. This handbook never invents those imports.",
+    "The advanced public client and older copied browser barrels are different surfaces; rawnode/editor/client is preferred.",
+    "Core profiles do not include enterprise or strict; Foundation accepts enterprise only as an alias to production.",
+    "EditorEngine assigns an instance property named history, shadowing the prototype history() convenience method. Use RevisionService or editor.history until Core is corrected.",
+    "FakeClock.now() returns a number; document helpers expect a Date/string. Use { now: () => fakeClock.date() } for deterministic document timestamps.",
+    "Core unsafe URL sanitization falls back to #; Enterprise safe rendering falls back to an empty string.",
+    "New in-memory documents begin at version 0.",
+    "EditorOutboxWorker must be started before drain/processing is active.",
+    "Enterprise gateway services need an application scope adapter to carry authenticated tenant/workspace identity into document/transaction service calls.",
+    "The Studio runtime expects an editor adapter richer than some older RawEditor copies; the complete Studio app supplies the adapter explicitly."
+  ]
+}

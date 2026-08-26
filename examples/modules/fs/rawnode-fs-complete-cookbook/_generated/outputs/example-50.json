@@ -1,0 +1,7 @@
+{
+  "example": 50,
+  "source": "examples/fs/21-observability/example-50-events.mjs",
+  "exitCode": 0,
+  "stdout": "{\n  \"ok\": true,\n  \"exactNames\": [\n    \"fs:ready\",\n    \"fs:operation:start\",\n    \"fs:operation:success\",\n    \"fs:operation:error\",\n    \"fs:object:written\",\n    \"fs:object:removed\",\n    \"fs:multipart:completed\",\n    \"fs:multipart:aborted\",\n    \"fs:reconciliation:required\"\n  ],\n  \"captured\": [\n    \"fs:ready\",\n    \"fs:operation:start\",\n    \"fs:object:written\",\n    \"fs:operation:success\",\n    \"fs:object:removed\"\n  ],\n  \"timing\": {\n    \"operationStart\": \"after admission and before driver call\",\n    \"operationSuccess\": \"after operation completion/stream end\",\n    \"operationError\": \"after normalized failure\",\n    \"objectWritten\": \"after object, metadata, and audit commit\",\n    \"objectRemoved\": \"after delete, metadata delete, and audit\",\n    \"multipart\": \"after driver completion/abort\",\n    \"reconciliation\": \"when dependent state requires repair\"\n  },\n  \"guarantee\": \"in-process best effort; listener failures are isolated unless events.failurePolicy=error\",\n  \"redaction\": \"operation events omit object contents and full subject by default\"\n}\n",
+  "stderr": ""
+}

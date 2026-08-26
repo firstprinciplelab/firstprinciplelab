@@ -1,0 +1,6 @@
+'use strict';
+import { deepFreeze } from '../intelligence/support.js';
+export class CssFederationDoctor {
+  inspect(registry, options = {}) { const issues = []; const namespaces = new Map(); const layers = new Map(); for (const manifest of registry.all()) { for (const contract of manifest.contracts) { const current = namespaces.get(contract.namespace); if (current && current !== manifest.application) issues.push({ level: 'error', code: 'CSS_FEDERATION_NAMESPACE_COLLISION', namespace: contract.namespace, applications: [current, manifest.application] }); else namespaces.set(contract.namespace, manifest.application); } for (const layer of manifest.layers || []) { const owners = layers.get(layer) || []; owners.push(manifest.application); layers.set(layer, owners); } } for (const [layer, owners] of layers) if (owners.length > 1 && options.allowSharedLayers !== true) issues.push({ level: 'warning', code: 'CSS_FEDERATION_SHARED_LAYER', layer, applications: owners }); return deepFreeze({ ok: !issues.some((issue) => issue.level === 'error'), applications: registry.all().length, namespaces: Object.fromEntries(namespaces), layers: Object.fromEntries(layers), issues }); }
+}
+export default CssFederationDoctor;

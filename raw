@@ -1,0 +1,14 @@
+#!/usr/bin/env node
+'use strict';
+
+import app from './bootstrap/app.js';
+import { runConsole } from './src/console/launcher/runConsole.js';
+
+const result = await runConsole({
+  application: app,
+  argv: process.argv,
+});
+
+process.exitCode = Number.isInteger(result?.exitCode)
+  ? result.exitCode
+  : (process.exitCode ?? 0);

@@ -1,0 +1,2 @@
+export class AuthorizeVaultAction{constructor(ability){this.ability=ability;}async handle(req,_res,next){const allowed=await Promise.resolve(req.access?.allows?.(req.user,this.ability,{tenantId:req.tenantId})??req.user?.abilities?.includes?.(this.ability));if(!allowed)throw Object.assign(new Error('Vault action denied.'),{code:'ACCESS_DENIED',status:403});return next();}}
+export default AuthorizeVaultAction;

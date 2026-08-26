@@ -1,0 +1,811 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-08-05T02:40:57.171Z",
+  "node": "22.16.0",
+  "total": 100,
+  "passed": 100,
+  "failed": 0,
+  "topologySkipped": 12,
+  "results": [
+    {
+      "n": 1,
+      "dir": "001-public-api-and-package-surface",
+      "code": 0,
+      "ms": 216,
+      "stdout": "{\n  \"example\": \"public-api-and-package-surface\",\n  \"value\": {\n    \"root\": 303,\n    \"driver\": 19,\n    \"orm\": 59,\n    \"enterprise\": 47\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 2,
+      "dir": "002-bson-primitives",
+      "code": 0,
+      "ms": 246,
+      "stdout": "{\n  \"example\": \"bson-primitives\",\n  \"value\": {\n    \"_id\": \"ObjectId\",\n    \"total\": \"Decimal128\",\n    \"counter\": \"Long\",\n    \"sequence\": \"number\",\n    \"ratio\": \"number\",\n    \"stamp\": \"Timestamp\",\n    \"token\": \"Binary\",\n    \"bytes\": \"Binary\",\n    \"low\": \"MinKey\",\n    \"high\": \"MaxKey\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 3,
+      "dir": "003-bson-serialize-and-deserialize",
+      "code": 0,
+      "ms": 210,
+      "stdout": "{\n  \"example\": \"bson-serialize-deserialize\",\n  \"value\": {\n    \"bytes\": 99,\n    \"decoded\": {\n      \"name\": \"RawMongo\",\n      \"nested\": {\n        \"active\": true\n      },\n      \"values\": [\n        1,\n        2,\n        3\n      ],\n      \"createdAt\": \"2026-08-05T00:00:00.000Z\"\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 4,
+      "dir": "004-ejson",
+      "code": 0,
+      "ms": 270,
+      "stdout": "{\n  \"example\": \"ejson\",\n  \"value\": {\n    \"canonical\": \"{\\\"_id\\\":{\\\"$oid\\\":\\\"64b64c76f1c2c6a42fd6f002\\\"},\\\"amount\\\":{\\\"$numberDecimal\\\":\\\"9.99\\\"},\\\"at\\\":{\\\"$date\\\":{\\\"$numberLong\\\":\\\"1785931200000\\\"}}}\",\n    \"relaxed\": \"{\\\"_id\\\":{\\\"$oid\\\":\\\"64b64c76f1c2c6a42fd6f002\\\"},\\\"amount\\\":{\\\"$numberDecimal\\\":\\\"9.99\\\"},\\\"at\\\":{\\\"$date\\\":\\\"2026-08-05T12:00:00Z\\\"}}\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 5,
+      "dir": "005-bson-security-budgets",
+      "code": 0,
+      "ms": 205,
+      "stdout": "{\n  \"example\": \"bson-security-budgets\",\n  \"value\": {\n    \"keys\": 3,\n    \"arrayItems\": 1,\n    \"workUnits\": 3\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 6,
+      "dir": "006-bson-document-views",
+      "code": 0,
+      "ms": 274,
+      "stdout": "{\n  \"example\": \"bson-document-views\",\n  \"value\": {\n    \"lazy\": true,\n    \"released\": true\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 7,
+      "dir": "007-bson-streaming",
+      "code": 0,
+      "ms": 231,
+      "stdout": "{\n  \"example\": \"bson-streaming\",\n  \"value\": {\n    \"documents\": 2\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 8,
+      "dir": "008-bson-rawmongo-codec",
+      "code": 0,
+      "ms": 224,
+      "stdout": "{\n  \"example\": \"bson-rawmongo-codec\",\n  \"value\": {\n    \"segments\": 3,\n    \"released\": true\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 9,
+      "dir": "009-mongoclient-quick-start",
+      "code": 0,
+      "ms": 268,
+      "stdout": "{\n  \"example\": \"mongo-client-quick-start\",\n  \"value\": {\n    \"skipped\": true,\n    \"reason\": \"Set RAWMONGO_INTEGRATION_URI or MONGO_URI to run this topology-gated example.\",\n    \"topology\": \"standalone-or-better\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 10,
+      "dir": "010-application-service-provider",
+      "code": 0,
+      "ms": 261,
+      "stdout": "[RawMongo] Connected. { connection: 'mongodb', database: 'cookbook', profile: 'testing' }\n{\n  \"example\": \"application-service-provider\",\n  \"value\": {\n    \"bindings\": [\n      \"AuditTrail\",\n      \"BSON\",\n      \"Binary\",\n      \"Collection\",\n      \"Decimal128\",\n      \"Double\",\n      \"FieldProtector\",\n      \"GridFSBucket\",\n      \"Int32\",\n      \"Long\",\n      \"MaxKey\",\n      \"Migrator\",\n      \"MinKey\",\n      \"Model\",\n      \"Mongo\",\n      \"ObjectId\",\n      \"OutboxDispatcher\",\n      \"QueryBuilder\",\n      \"RawMongoAuditChain\",\n      \"RawMongoAuditLedger\",\n      \"RawMongoManager\",\n      \"RawMongoTypeGenerator\",\n      \"Schema\",\n      \"SchemaManager\",\n      \"Timestamp\",\n      \"UUID\",\n      \"UnitOfWork\",\n      \"Validator\",\n      \"database\",\n      \"database.manager\",\n      \"database.schema\",\n      \"db\",\n      \"mongo.admin\",\n      \"mongo.gridfs\",\n      \"mongo.migrator\",\n      \"mongo.schema\",\n      \"mongoClient\",\n      \"rawmongo\",\n      \"rawmongo.audit\",\n      \"rawmongo.audit.chain\",\n      \"rawmongo.audit.ledger\",\n      \"rawmongo.client\",\n      \"rawmongo.connection\",\n      \"rawmongo.db\",\n      \"rawmongo.descriptors\",\n      \"rawmongo.diagnostics\",\n      \"rawmongo.fieldProtector\",\n      \"rawmongo.flight\",\n      \"rawmongo.health\",\n      \"rawmongo.manager\",\n      \"rawmongo.metrics\",\n      \"rawmongo.model\",\n      \"rawmongo.outbox.dispatcher\",\n      \"rawmongo.resources\",\n      \"rawmongo.tracer\",\n      \"rawmongo.types.generator\",\n      \"rawmongo.unitOfWork\"\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 11,
+      "dir": "011-uri-resolution-and-redaction",
+      "code": 0,
+      "ms": 209,
+      "stdout": "{\n  \"example\": \"uri-resolution-and-redaction\",\n  \"value\": {\n    \"hosts\": [\n      {\n        \"host\": \"127.0.0.1\",\n        \"port\": 27017,\n        \"address\": \"127.0.0.1:27017\"\n      }\n    ],\n    \"redacted\": \"mongodb://%5Bredacted%5D:%5Bredacted%5D@127.0.0.1:27017/cookbook?authSource=admin\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 12,
+      "dir": "012-authentication",
+      "code": 0,
+      "ms": 249,
+      "stdout": "{\n  \"example\": \"authentication\",\n  \"value\": {\n    \"skipped\": true,\n    \"reason\": \"Set RAWMONGO_INTEGRATION_URI or MONGO_URI to run this topology-gated example.\",\n    \"topology\": \"authenticated-standalone-or-better\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 13,
+      "dir": "013-tls",
+      "code": 0,
+      "ms": 282,
+      "stdout": "{\n  \"example\": \"tls\",\n  \"value\": {\n    \"skipped\": true,\n    \"reason\": \"Set RAWMONGO_INTEGRATION_URI or MONGO_URI to run this topology-gated example.\",\n    \"topology\": \"tls-enabled-standalone-or-better\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 14,
+      "dir": "014-connection-pool",
+      "code": 0,
+      "ms": 233,
+      "stdout": "{\n  \"example\": \"connection-pool\",\n  \"value\": {\n    \"host\": \"127.0.0.1\",\n    \"port\": 27017,\n    \"socketPath\": null,\n    \"address\": \"scripted:27017\",\n    \"state\": \"ready\",\n    \"minPoolSize\": 0,\n    \"maxPoolSize\": 2,\n    \"maxConnecting\": 2,\n    \"available\": 2,\n    \"inUse\": 0,\n    \"connecting\": 0,\n    \"pending\": 0,\n    \"waitQueue\": {\n      \"length\": 0,\n      \"maxItems\": 1,\n      \"rejected\": 0\n    },\n    \"closed\": false,\n    \"draining\": false,\n    \"ready\": true,\n    \"generation\": 0,\n    \"memoryBudget\": null,\n    \"hello\": {\n      \"maxWireVersion\": 25\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 15,
+      "dir": "015-topology-and-server-selection",
+      "code": 0,
+      "ms": 279,
+      "stdout": "{\n  \"example\": \"topology-and-server-selection\",\n  \"value\": {\n    \"readPreference\": {\n      \"mode\": \"secondaryPreferred\",\n      \"tags\": [\n        {\n          \"region\": \"east\"\n        }\n      ],\n      \"maxStalenessSeconds\": 120,\n      \"hedge\": null\n    },\n    \"descriptor\": {\n      \"name\": \"find\",\n      \"aliases\": [],\n      \"category\": \"read\",\n      \"read\": true,\n      \"write\": false,\n      \"ddl\": false,\n      \"administrative\": false,\n      \"cursor\": false,\n      \"cursorContinuation\": false,\n      \"transactionCommand\": false,\n      \"retryableRead\": true,\n      \"retryableWrite\": false,\n      \"supportsSession\": true,\n      \"requiresPrimary\": false,\n      \"idempotent\": true,\n      \"outcomeSensitive\": false,\n      \"minimumWireVersion\": null,\n      \"maximumWireVersion\": null,\n      \"cache\": {\n        \"readable\": true,\n        \"invalidate\": [],\n        \"tags\": [\n          \"namespace\"\n        ]\n      },\n      \"metrics\": {\n        \"name\": \"find\",\n        \"class\": \"read\"\n      },\n      \"queryBudget\": {},\n      \"metadata\": {}\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 16,
+      "dir": "016-operation-context",
+      "code": 0,
+      "ms": 193,
+      "stdout": "{\n  \"example\": \"operation-context\",\n  \"value\": {\n    \"operationId\": \"mongo:52690:msfhcood:1:5936366d\",\n    \"correlationId\": \"cookbook-operation\",\n    \"dbName\": \"cookbook\",\n    \"commandName\": \"find\",\n    \"deadline\": {\n      \"operationId\": \"mongo:52690:msfhcood:1:5936366d\",\n      \"finite\": true,\n      \"deadlineAt\": 2666.593622,\n      \"elapsedMS\": 0.4349550000000022,\n      \"remainingMS\": 2500,\n      \"aborted\": false\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 17,
+      "dir": "017-deadlines-and-cancellation",
+      "code": 0,
+      "ms": 302,
+      "stdout": "{\n  \"example\": \"deadlines-and-cancellation\",\n  \"value\": {\n    \"operationId\": null,\n    \"finite\": true,\n    \"deadlineAt\": 267.116781,\n    \"elapsedMS\": 64.73220700000002,\n    \"remainingMS\": 0,\n    \"aborted\": false\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 18,
+      "dir": "018-delivery-states",
+      "code": 0,
+      "ms": 238,
+      "stdout": "{\n  \"example\": \"delivery-states\",\n  \"value\": {\n    \"states\": [\n      \"notAdmitted\",\n      \"queued\",\n      \"written\",\n      \"possiblyExecuted\",\n      \"serverRejected\",\n      \"acknowledged\",\n      \"outcomeUnknown\"\n    ],\n    \"attempted\": [\n      \"written\",\n      \"possiblyExecuted\",\n      \"serverRejected\",\n      \"acknowledged\",\n      \"outcomeUnknown\"\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 19,
+      "dir": "019-retries",
+      "code": 0,
+      "ms": 236,
+      "stdout": "{\n  \"example\": \"retries\",\n  \"value\": {\n    \"maxAttempts\": 3,\n    \"retries\": 2,\n    \"attempt\": 3,\n    \"attemptsRemaining\": 0,\n    \"exhausted\": true,\n    \"startedAt\": 1785897653706,\n    \"history\": [\n      {\n        \"reason\": \"network-before-write\",\n        \"delivery\": \"notAdmitted\"\n      },\n      {\n        \"reason\": \"not-primary\",\n        \"delivery\": \"serverRejected\"\n      },\n      {\n        \"reason\": \"third-attempt\",\n        \"delivery\": \"serverRejected\"\n      }\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 20,
+      "dir": "020-database-and-collection-basics",
+      "code": 0,
+      "ms": 197,
+      "stdout": "{\n  \"example\": \"database-and-collection-basics\",\n  \"value\": {\n    \"database\": \"rawmongo_cookbook\",\n    \"count\": 1\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 21,
+      "dir": "021-insert-operations",
+      "code": 0,
+      "ms": 320,
+      "stdout": "{\n  \"example\": \"insert-operations\",\n  \"value\": {\n    \"insertedId\": \"memory-000000000001\",\n    \"insertedCount\": 2\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 22,
+      "dir": "022-read-operations",
+      "code": 0,
+      "ms": 206,
+      "stdout": "{\n  \"example\": \"read-operations\",\n  \"value\": {\n    \"one\": {\n      \"name\": \"Ada\",\n      \"active\": true,\n      \"_id\": \"memory-000000000001\"\n    },\n    \"active\": [\n      {\n        \"name\": \"Ada\"\n      },\n      {\n        \"name\": \"Linus\"\n      }\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 23,
+      "dir": "023-update-operations",
+      "code": 0,
+      "ms": 277,
+      "stdout": "{\n  \"example\": \"update-operations\",\n  \"value\": {\n    \"one\": {\n      \"acknowledged\": true,\n      \"matchedCount\": 1,\n      \"modifiedCount\": 1,\n      \"upsertedCount\": 0,\n      \"upsertedId\": null\n    },\n    \"many\": {\n      \"acknowledged\": true,\n      \"matchedCount\": 2,\n      \"modifiedCount\": 2,\n      \"upsertedCount\": 0,\n      \"upsertedId\": null\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 24,
+      "dir": "024-delete-operations",
+      "code": 0,
+      "ms": 207,
+      "stdout": "{\n  \"example\": \"delete-operations\",\n  \"value\": {\n    \"one\": {\n      \"acknowledged\": true,\n      \"deletedCount\": 1\n    },\n    \"many\": {\n      \"acknowledged\": true,\n      \"deletedCount\": 1\n    },\n    \"remaining\": 1\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 25,
+      "dir": "025-find-and-modify-operations",
+      "code": 0,
+      "ms": 275,
+      "stdout": "{\n  \"example\": \"find-and-modify-operations\",\n  \"value\": {\n    \"after\": {\n      \"key\": \"counter\",\n      \"value\": 2,\n      \"_id\": \"memory-000000000001\"\n    },\n    \"replaced\": {\n      \"key\": \"counter\",\n      \"value\": 10,\n      \"_id\": \"memory-000000000001\"\n    },\n    \"deleted\": {\n      \"key\": \"counter\",\n      \"value\": 10,\n      \"_id\": \"memory-000000000001\"\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 26,
+      "dir": "026-bulk-writes",
+      "code": 0,
+      "ms": 237,
+      "stdout": "{\n  \"example\": \"bulk-writes\",\n  \"value\": {\n    \"skipped\": true,\n    \"reason\": \"Set RAWMONGO_INTEGRATION_URI or MONGO_URI to run this topology-gated example.\",\n    \"topology\": \"standalone-or-better\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 27,
+      "dir": "027-cursors",
+      "code": 0,
+      "ms": 316,
+      "stdout": "{\n  \"example\": \"cursors\",\n  \"value\": {\n    \"values\": [\n      0,\n      1,\n      2,\n      3,\n      4\n    ],\n    \"closed\": true\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 28,
+      "dir": "028-bounded-array-collection",
+      "code": 0,
+      "ms": 245,
+      "stdout": "{\n  \"example\": \"bounded-array-collection\",\n  \"value\": {\n    \"rejected\": true,\n    \"limit\": 5\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 29,
+      "dir": "029-cursor-streaming",
+      "code": 0,
+      "ms": 285,
+      "stdout": "{\n  \"example\": \"cursor-streaming\",\n  \"value\": {\n    \"first\": 0,\n    \"last\": 9,\n    \"count\": 10\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 30,
+      "dir": "030-pagination",
+      "code": 0,
+      "ms": 208,
+      "stdout": "{\n  \"example\": \"pagination\",\n  \"value\": {\n    \"data\": [\n      {\n        \"name\": \"A\",\n        \"email\": \"a@example.test\",\n        \"visits\": 1,\n        \"active\": true,\n        \"tags\": [],\n        \"_id\": \"memory-000000000001\"\n      },\n      {\n        \"name\": \"B\",\n        \"email\": \"b@example.test\",\n        \"visits\": 2,\n        \"active\": true,\n        \"tags\": [],\n        \"_id\": \"memory-000000000002\"\n      }\n    ],\n    \"meta\": {\n      \"per_page\": 2,\n      \"next_cursor\": \"memory-000000000002\",\n      \"has_more\": true,\n      \"cursor\": null\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 31,
+      "dir": "031-aggregation",
+      "code": 0,
+      "ms": 186,
+      "stdout": "{\n  \"example\": \"aggregation\",\n  \"value\": [\n    {\n      \"team\": \"a\"\n    },\n    {\n      \"team\": \"b\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 32,
+      "dir": "032-query-plan-guarding",
+      "code": 0,
+      "ms": 359,
+      "stdout": "{\n  \"example\": \"query-plan-guarding\",\n  \"value\": {\n    \"ok\": false,\n    \"issues\": [\n      {\n        \"level\": \"error\",\n        \"code\": \"DATA_QUERY_COLLECTION_SCAN\",\n        \"message\": \"Query plan contains 1 collection scan.\",\n        \"details\": {\n          \"count\": 1\n        },\n        \"evidence\": [\n          {\n            \"id\": 0,\n            \"stage\": \"COLLSCAN\",\n            \"path\": \"$root[0]\",\n            \"parent\": null,\n            \"relation\": null,\n            \"details\": {}\n          }\n        ]\n      },\n      {\n        \"level\": \"warning\",\n        \"code\": \"DATA_QUERY_EXAMINED_RATIO\",\n        \"message\": \"Documents examined/returned ratio is 250.00.\",\n        \"details\": {\n          \"examined\": 500,\n          \"returned\": 2,\n          \"ratio\": 250,\n          \"maximum\": 20\n        },\n        \"evidence\": null\n      },\n      {\n        \"level\": \"warning\",\n        \"code\": \"DATA_QUERY_SLOW\",\n        \"message\": \"Query took 120ms.\",\n        \"details\": {\n          \"executionTimeMillis\": 120,\n          \"maximum\": 100\n        },\n        \"evidence\": null\n      }\n    ],\n    \"stats\": {\n      \"examined\": 500,\n      \"keysExamined\": 0,\n      \"returned\": 2,\n      \"ratio\": 250,\n      \"keyRatio\": 0,\n      \"executionTimeMillis\": 120,\n      \"spills\": 0,\n      \"usedDisk\": false\n    },\n    \"indexes\": [],\n    \"rejectedPlans\": [],\n    \"recommendations\": [\n      \"Add an index matching equality predicates, sort fields, then range predicates.\",\n      \"Reduce scan selectivity or add a partial/compound index aligned with tenant and soft-delete predicates.\"\n    ],\n    \"ast\": {\n      \"nodes\": [\n        {\n          \"id\": 0,\n          \"stage\": \"COLLSCAN\",\n          \"path\": \"$root[0]\",\n          \"parent\": null,\n          \"relation\": null,\n          \"details\": {}\n        }\n      ],\n      \"roots\": [\n        0\n      ],\n      \"execution\": {\n        \"nReturned\": 2,\n        \"totalDocsExamined\": 500,\n        \"totalKeysExamined\": 0,\n        \"executionTimeMillis\": 120\n      },\n      \"planner\": {\n        \"winningPlan\": {\n          \"stage\": \"COLLSCAN\"\n        }\n      },\n      \"server\": {},\n      \"shards\": {},\n      \"fingerprint\": \"[\\\"object\\\",[[\\\"execution\\\",[\\\"object\\\",[[\\\"executionTimeMillis\\\",[\\\"number\\\",\\\"120\\\"]],[\\\"nReturned\\\",[\\\"number\\\",\\\"2\\\"]],[\\\"totalDocsExamined\\\",[\\\"number\\\",\\\"500\\\"]],[\\\"totalKeysExamined\\\",[\\\"number\\\",\\\"0\\\"]]]]],[\\\"nodes\\\",[\\\"array\\\",[[\\\"object\\\",[[\\\"details\\\",[\\\"object\\\",[]]],[\\\"id\\\",[\\\"number\\\",\\\"0\\\"]],[\\\"parent\\\",[\\\"null\\\"]],[\\\"path\\\",[\\\"string\\\",\\\"$root[0]\\\"]],[\\\"relation\\\",[\\\"null\\\"]],[\\\"stage\\\",[\\\"string\\\",\\\"COLLSCAN\\\"]]]]]]]]]\"\n    },\n    \"planFingerprint\": \"[\\\"object\\\",[[\\\"execution\\\",[\\\"object\\\",[[\\\"executionTimeMillis\\\",[\\\"number\\\",\\\"120\\\"]],[\\\"nReturned\\\",[\\\"number\\\",\\\"2\\\"]],[\\\"totalDocsExamined\\\",[\\\"number\\\",\\\"500\\\"]],[\\\"totalKeysExamined\\\",[\\\"number\\\",\\\"0\\\"]]]]],[\\\"nodes\\\",[\\\"array\\\",[[\\\"object\\\",[[\\\"details\\\",[\\\"object\\\",[]]],[\\\"id\\\",[\\\"number\\\",\\\"0\\\"]],[\\\"parent\\\",[\\\"null\\\"]],[\\\"path\\\",[\\\"string\\\",\\\"$root[0]\\\"]],[\\\"relation\\\",[\\\"null\\\"]],[\\\"stage\\\",[\\\"string\\\",\\\"COLLSCAN\\\"]]]]]]]]]\",\n    \"evidence\": {\n      \"collectionScans\": [\n        {\n          \"id\": 0,\n          \"stage\": \"COLLSCAN\",\n          \"path\": \"$root[0]\",\n          \"parent\": null,\n          \"relation\": null,\n          \"details\": {}\n        }\n      ],\n      \"blockingSorts\": [],\n      \"indexScans\": [],\n      \"fetches\": [],\n      \"intersections\": []\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 33,
+      "dir": "033-index-management",
+      "code": 0,
+      "ms": 286,
+      "stdout": "{\n  \"example\": \"index-management\",\n  \"value\": {\n    \"one\": \"tenant_email_unique\",\n    \"many\": [\n      \"created_timeline\"\n    ],\n    \"indexes\": [\n      {\n        \"name\": \"_id_\",\n        \"key\": {\n          \"_id\": 1\n        },\n        \"unique\": true\n      },\n      {\n        \"name\": \"tenant_email_unique\",\n        \"key\": {\n          \"tenant_id\": 1,\n          \"email\": 1\n        },\n        \"unique\": true\n      },\n      {\n        \"name\": \"created_timeline\",\n        \"key\": {\n          \"created_at\": -1\n        }\n      }\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 34,
+      "dir": "034-search-index-apis",
+      "code": 0,
+      "ms": 299,
+      "stdout": "{\n  \"example\": \"search-index-apis\",\n  \"value\": {\n    \"methods\": [\n      \"createSearchIndex\",\n      \"createSearchIndexes\",\n      \"listSearchIndexes\",\n      \"updateSearchIndex\",\n      \"dropSearchIndex\"\n    ],\n    \"topology\": \"MongoDB deployment supporting search-index commands\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 35,
+      "dir": "035-admin-api",
+      "code": 0,
+      "ms": 238,
+      "stdout": "{\n  \"example\": \"admin-api\",\n  \"value\": {\n    \"admin\": [\n      \"ping\",\n      \"serverStatus\",\n      \"replSetGetStatus\",\n      \"listDatabases\"\n    ],\n    \"db\": [\n      \"listCommands\",\n      \"stats\",\n      \"getProfilingStatus\"\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 36,
+      "dir": "036-sessions",
+      "code": 0,
+      "ms": 288,
+      "stdout": "{\n  \"example\": \"sessions\",\n  \"value\": {\n    \"sessions\": true\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 37,
+      "dir": "037-transactions",
+      "code": 0,
+      "ms": 206,
+      "stdout": "{\n  \"example\": \"transactions\",\n  \"value\": {\n    \"skipped\": true,\n    \"reason\": \"Set RAWMONGO_INTEGRATION_URI or MONGO_URI to run this topology-gated example.\",\n    \"topology\": \"replica-set-or-sharded\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 38,
+      "dir": "038-read-and-write-concerns",
+      "code": 0,
+      "ms": 249,
+      "stdout": "{\n  \"example\": \"read-and-write-concerns\",\n  \"value\": {\n    \"skipped\": true,\n    \"reason\": \"Set RAWMONGO_INTEGRATION_URI or MONGO_URI to run this topology-gated example.\",\n    \"topology\": \"replica-set-or-sharded\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 39,
+      "dir": "039-change-streams",
+      "code": 0,
+      "ms": 225,
+      "stdout": "{\n  \"example\": \"change-streams\",\n  \"value\": {\n    \"skipped\": true,\n    \"reason\": \"Set RAWMONGO_INTEGRATION_URI or MONGO_URI to run this topology-gated example.\",\n    \"topology\": \"replica-set-or-sharded\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 40,
+      "dir": "040-gridfs-upload",
+      "code": 0,
+      "ms": 240,
+      "stdout": "{\n  \"example\": \"gridfs-upload\",\n  \"value\": {\n    \"skipped\": true,\n    \"reason\": \"Set RAWMONGO_INTEGRATION_URI or MONGO_URI to run this topology-gated example.\",\n    \"topology\": \"standalone-or-better\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 41,
+      "dir": "041-gridfs-download",
+      "code": 0,
+      "ms": 302,
+      "stdout": "{\n  \"example\": \"gridfs-download\",\n  \"value\": {\n    \"skipped\": true,\n    \"reason\": \"Set RAWMONGO_INTEGRATION_URI or MONGO_URI to run this topology-gated example.\",\n    \"topology\": \"standalone-or-better\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 42,
+      "dir": "042-gridfs-integrity-and-repair",
+      "code": 0,
+      "ms": 247,
+      "stdout": "{\n  \"example\": \"gridfs-integrity-and-repair\",\n  \"value\": {\n    \"skipped\": true,\n    \"reason\": \"Set RAWMONGO_INTEGRATION_URI or MONGO_URI to run this topology-gated example.\",\n    \"topology\": \"standalone-or-better\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 43,
+      "dir": "043-basic-model",
+      "code": 0,
+      "ms": 330,
+      "stdout": "{\n  \"example\": \"basic-model\",\n  \"value\": {\n    \"kind\": \"rawmongo-model\",\n    \"id\": \"CookbookUser\",\n    \"version\": \"1\",\n    \"collection\": \"cookbook_users\",\n    \"database\": \"rawmongo_cookbook\",\n    \"connection\": null,\n    \"discriminator\": null,\n    \"fields\": {\n      \"name\": {\n        \"path\": \"name\",\n        \"type\": \"String\",\n        \"required\": true,\n        \"nullable\": false,\n        \"immutable\": false,\n        \"encrypted\": false,\n        \"enum\": null,\n        \"arrayOf\": null\n      },\n      \"email\": {\n        \"path\": \"email\",\n        \"type\": \"String\",\n        \"required\": true,\n        \"nullable\": false,\n        \"immutable\": false,\n        \"encrypted\": false,\n        \"enum\": null,\n        \"arrayOf\": null\n      },\n      \"active\": {\n        \"path\": \"active\",\n        \"type\": \"Boolean\",\n        \"required\": false,\n        \"nullable\": false,\n        \"immutable\": false,\n        \"encrypted\": false,\n        \"default\": true,\n        \"enum\": null,\n        \"arrayOf\": null\n      },\n      \"visits\": {\n        \"path\": \"visits\",\n        \"type\": \"Number\",\n        \"required\": false,\n        \"nullable\": false,\n        \"immutable\": false,\n        \"encrypted\": false,\n        \"default\": 0,\n        \"enum\": null,\n        \"arrayOf\": null\n      },\n      \"tags\": {\n        \"path\": \"tags\",\n        \"type\": \"Array\",\n        \"required\": false,\n        \"nullable\": false,\n        \"immutable\": false,\n        \"encrypted\": false,\n        \"default\": \"[function]\",\n        \"enum\": null,\n        \"arrayOf\": {}\n      },\n      \"tenant_id\": {\n        \"path\": \"tenant_id\",\n        \"type\": \"String\",\n        \"required\": false,\n        \"nullable\": false,\n        \"immutable\": false,\n        \"encrypted\": false,\n        \"enum\": null,\n        \"arrayOf\": null\n      }\n    },\n    \"casts\": {},\n    \"defaults\": {},\n    \"assignment\": {\n      \"fillable\": [\n        \"name\",\n        \"email\",\n        \"active\",\n        \"visits\",\n        \"tags\",\n        \"tenant_id\"\n      ],\n      \"guarded\": []\n    },\n    \"serialization\": {\n      \"hidden\": [\n        \"internal_note\"\n      ],\n      \"visible\": null,\n      \"appends\": [],\n      \"virtuals\": [],\n      \"serializeVirtuals\": false\n    },\n    \"timestamps\": {\n      \"enabled\": false,\n      \"createdAt\": \"createdAt\",\n      \"updatedAt\": \"updatedAt\"\n    },\n    \"softDeletes\": {\n      \"enabled\": false,\n      \"field\": \"deletedAt\"\n    },\n    \"tenancy\": {\n      \"enabled\": false,\n      \"required\": false,\n      \"field\": null,\n      \"databasePerTenant\": false\n    },\n    \"concurrency\": {\n      \"enabled\": false,\n      \"versionKey\": null\n    },\n    \"identity\": {\n      \"primaryKey\": \"_id\",\n      \"fields\": [],\n      \"tenant\": null,\n      \"version\": null\n    },\n    \"scopes\": {\n      \"local\": [],\n      \"global\": []\n    },\n    \"relations\": {},\n    \"hooks\": {\n      \"pre\": {},\n      \"post\": {}\n    },\n    \"validation\": {\n      \"strategy\": null,\n      \"strict\": false\n    },\n    \"indexes\": [],\n    \"cache\": {},\n    \"audit\": {},\n    \"events\": {},\n    \"protection\": {},\n    \"policies\": {},\n    \"compiledAt\": \"2026-08-05T02:40:54.733Z\",\n    \"fingerprint\": \"96f9a5102871966f8f0d2f1414bd19f6e720f1e426c83bed73a8b0b21d768ff3\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 44,
+      "dir": "044-model-creation-and-persistence",
+      "code": 0,
+      "ms": 285,
+      "stdout": "{\n  \"example\": \"model-creation-and-persistence\",\n  \"value\": {\n    \"name\": \"Ada\",\n    \"email\": \"ada@example.test\",\n    \"active\": true,\n    \"visits\": 0,\n    \"tags\": [],\n    \"_id\": \"memory-000000000001\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 45,
+      "dir": "045-model-schema-casts-and-defaults",
+      "code": 0,
+      "ms": 276,
+      "stdout": "{\n  \"example\": \"model-schema-casts-defaults\",\n  \"value\": {\n    \"name\": \"Ada\",\n    \"email\": \"ada@example.test\",\n    \"visits\": 4,\n    \"active\": true,\n    \"tags\": [],\n    \"_id\": \"memory-000000000001\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 46,
+      "dir": "046-mass-assignment",
+      "code": 0,
+      "ms": 283,
+      "stdout": "{\n  \"example\": \"mass-assignment\",\n  \"value\": {\n    \"name\": \"Ada\",\n    \"email\": \"ada@example.test\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 47,
+      "dir": "047-model-attributes-and-serialization",
+      "code": 0,
+      "ms": 234,
+      "stdout": "{\n  \"example\": \"model-attributes-and-serialization\",\n  \"value\": {\n    \"name\": \"Ada\",\n    \"email\": \"ada@example.test\",\n    \"active\": true,\n    \"visits\": 0,\n    \"tags\": [],\n    \"_id\": \"memory-000000000001\",\n    \"display_name\": \"Ada <ada@example.test>\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 48,
+      "dir": "048-model-dirty-tracking",
+      "code": 0,
+      "ms": 289,
+      "stdout": "{\n  \"example\": \"model-dirty-tracking\",\n  \"value\": {\n    \"modified\": [\n      \"name\"\n    ],\n    \"original\": {\n      \"name\": \"Ada\",\n      \"email\": \"ada@example.test\"\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 49,
+      "dir": "049-atomic-model-mutations",
+      "code": 0,
+      "ms": 306,
+      "stdout": "{\n  \"example\": \"atomic-model-mutations\",\n  \"value\": {\n    \"name\": \"Ada\",\n    \"email\": \"ada@example.test\",\n    \"visits\": 3,\n    \"tags\": [\n      \"driver\",\n      \"enterprise\"\n    ],\n    \"_id\": \"memory-000000000001\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 50,
+      "dir": "050-model-hooks",
+      "code": 0,
+      "ms": 201,
+      "stdout": "{\n  \"example\": \"model-hooks\",\n  \"value\": [\n    \"pre:Ada\",\n    \"post:Ada\"\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 51,
+      "dir": "051-model-plugins-and-extensions",
+      "code": 0,
+      "ms": 246,
+      "stdout": "{\n  \"example\": \"model-plugins-and-extensions\",\n  \"value\": {\n    \"name\": \"Ada\",\n    \"email\": \"ada@example.test\",\n    \"active\": true,\n    \"visits\": 0,\n    \"tags\": [],\n    \"_id\": \"memory-000000000001\",\n    \"label\": \"Ada:true\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 52,
+      "dir": "052-querybuilder-quick-start",
+      "code": 0,
+      "ms": 211,
+      "stdout": "{\n  \"example\": \"querybuilder-quick-start\",\n  \"value\": {\n    \"name\": \"Ada\",\n    \"email\": \"ada@example.test\",\n    \"active\": true,\n    \"visits\": 5,\n    \"tags\": [],\n    \"_id\": \"memory-000000000001\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 53,
+      "dir": "053-advanced-query-conditions",
+      "code": 0,
+      "ms": 247,
+      "stdout": "{\n  \"example\": \"advanced-query-conditions\",\n  \"value\": [\n    {\n      \"name\": \"Ada\",\n      \"email\": \"ada@example.test\",\n      \"active\": true,\n      \"visits\": 5,\n      \"tags\": [\n        \"core\"\n      ],\n      \"_id\": \"memory-000000000001\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 54,
+      "dir": "054-query-builder-mutation",
+      "code": 0,
+      "ms": 290,
+      "stdout": "{\n  \"example\": \"query-builder-mutation\",\n  \"value\": {\n    \"result\": {\n      \"acknowledged\": true,\n      \"matchedCount\": 1,\n      \"modifiedCount\": 1,\n      \"upsertedCount\": 0,\n      \"upsertedId\": null\n    },\n    \"user\": {\n      \"name\": \"Ada\",\n      \"email\": \"ada@example.test\",\n      \"visits\": 3,\n      \"active\": false,\n      \"tags\": [],\n      \"_id\": \"memory-000000000001\"\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 55,
+      "dir": "055-scopes",
+      "code": 0,
+      "ms": 278,
+      "stdout": "{\n  \"example\": \"scopes\",\n  \"value\": [\n    {\n      \"name\": \"Ada\",\n      \"email\": \"ada@example.test\",\n      \"visits\": 12,\n      \"active\": true,\n      \"tags\": [],\n      \"_id\": \"memory-000000000001\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 56,
+      "dir": "056-query-macros",
+      "code": 0,
+      "ms": 231,
+      "stdout": "{\n  \"example\": \"query-macros\",\n  \"value\": {\n    \"name\": \"Ada\",\n    \"email\": \"ada@example.test\",\n    \"active\": true,\n    \"visits\": 0,\n    \"tags\": [],\n    \"_id\": \"memory-000000000001\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 57,
+      "dir": "057-immutable-query-builders",
+      "code": 0,
+      "ms": 198,
+      "stdout": "{\n  \"example\": \"immutable-query-builders\",\n  \"value\": {\n    \"base\": {\n      \"kind\": \"find\",\n      \"collection\": \"cookbook_users\",\n      \"model\": \"CookbookUser\",\n      \"security\": [],\n      \"predicate\": {\n        \"active\": true\n      },\n      \"pipeline\": [],\n      \"options\": {},\n      \"relations\": [],\n      \"relationAggregates\": [],\n      \"execution\": {},\n      \"cache\": {\n        \"ttl\": 0,\n        \"tags\": [\n          \"db:rawmongo_cookbook\",\n          \"collection:rawmongo_cookbook.cookbook_users\",\n          \"model:CookbookUser\"\n        ]\n      },\n      \"metadata\": {},\n      \"fingerprint\": \"6be808ca392ffa0141e4f34f3e2c0099282793f6ac487e098823ffb3c024ecfb\"\n    },\n    \"one\": {\n      \"kind\": \"find\",\n      \"collection\": \"cookbook_users\",\n      \"model\": \"CookbookUser\",\n      \"security\": [],\n      \"predicate\": {\n        \"active\": true,\n        \"visits\": {\n          \"$gt\": 1\n        }\n      },\n      \"pipeline\": [],\n      \"options\": {},\n      \"relations\": [],\n      \"relationAggregates\": [],\n      \"execution\": {},\n      \"cache\": {\n        \"ttl\": 0,\n        \"tags\": [\n          \"db:rawmongo_cookbook\",\n          \"collection:rawmongo_cookbook.cookbook_users\",\n          \"model:CookbookUser\"\n        ]\n      },\n      \"metadata\": {},\n      \"fingerprint\": \"6df657baf09843f727b428d054d58d42005a0cd3a8f8d03a79f9d004d8afa42f\"\n    },\n    \"two\": {\n      \"kind\": \"find\",\n      \"collection\": \"cookbook_users\",\n      \"model\": \"CookbookUser\",\n      \"security\": [],\n      \"predicate\": {\n        \"active\": true,\n        \"visits\": {\n          \"$lte\": 1\n        }\n      },\n      \"pipeline\": [],\n      \"options\": {},\n      \"relations\": [],\n      \"relationAggregates\": [],\n      \"execution\": {},\n      \"cache\": {\n        \"ttl\": 0,\n        \"tags\": [\n          \"db:rawmongo_cookbook\",\n          \"collection:rawmongo_cookbook.cookbook_users\",\n          \"model:CookbookUser\"\n        ]\n      },\n      \"metadata\": {},\n      \"fingerprint\": \"ff6e3ab78e18980192f105ef8b66b2e485b2a925dc85484b6d3bcae6294cadb3\"\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 58,
+      "dir": "058-query-caching",
+      "code": 0,
+      "ms": 276,
+      "stdout": "{\n  \"example\": \"query-caching\",\n  \"value\": {\n    \"hits\": 1,\n    \"misses\": 1,\n    \"staleHits\": 0,\n    \"loads\": 1,\n    \"coalesced\": 0,\n    \"invalidations\": 1,\n    \"deferredInvalidations\": 0,\n    \"rolledBackInvalidations\": 0,\n    \"errors\": 0,\n    \"inflight\": 0,\n    \"pendingTransactions\": 0,\n    \"generations\": {\n      \"collection:users\": 1\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 59,
+      "dir": "059-cache-stampede-protection",
+      "code": 0,
+      "ms": 251,
+      "stdout": "{\n  \"example\": \"cache-stampede-protection\",\n  \"value\": {\n    \"loads\": 1,\n    \"callers\": 20\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 60,
+      "dir": "060-one-to-one-and-one-to-many-relationships",
+      "code": 0,
+      "ms": 210,
+      "stdout": "{\n  \"example\": \"one-to-one-and-one-to-many-relationships\",\n  \"value\": {\n    \"relations\": [\n      \"hasOne\",\n      \"hasMany\",\n      \"belongsTo\"\n    ],\n    \"loading\": [\n      \"load\",\n      \"loadMissing\",\n      \"populate\"\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 61,
+      "dir": "061-many-to-many-relationships",
+      "code": 0,
+      "ms": 305,
+      "stdout": "{\n  \"example\": \"many-to-many-relationships\",\n  \"value\": {\n    \"relations\": [\n      \"belongsToMany\",\n      \"belongsToManyRelation\",\n      \"belongsToManyInverse\"\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 62,
+      "dir": "062-through-and-polymorphic-relationships",
+      "code": 0,
+      "ms": 210,
+      "stdout": "{\n  \"example\": \"through-and-polymorphic-relationships\",\n  \"value\": {\n    \"relations\": [\n      \"hasManyThrough\",\n      \"morphMany\",\n      \"morphTo\"\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 63,
+      "dir": "063-relation-counts-and-existence",
+      "code": 0,
+      "ms": 239,
+      "stdout": "{\n  \"example\": \"relation-counts-and-existence\",\n  \"value\": [\n    {\n      \"type\": \"count\",\n      \"path\": \"posts\",\n      \"as\": \"posts_count\",\n      \"options\": {}\n    },\n    {\n      \"type\": \"exists\",\n      \"path\": \"profile\",\n      \"as\": \"profile_exists\",\n      \"options\": {}\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 64,
+      "dir": "064-n-1-avoidance",
+      "code": 0,
+      "ms": 254,
+      "stdout": "{\n  \"example\": \"n-plus-one-avoidance\",\n  \"value\": {\n    \"loads\": 1,\n    \"snapshot\": {\n      \"maxGroups\": 256,\n      \"maxKeysPerGroup\": 10000,\n      \"maxPendingBytes\": 8388608,\n      \"groups\": 1,\n      \"stats\": {\n        \"requests\": 2,\n        \"batches\": 1,\n        \"fetchedKeys\": 3,\n        \"cacheHits\": 0,\n        \"deduplicatedKeys\": 1,\n        \"rejected\": 0,\n        \"nPlusOne\": 0\n      },\n      \"entries\": [\n        {\n          \"signature\": \"posts-by-owner\",\n          \"cacheKeys\": 3,\n          \"pendingKeys\": 0,\n          \"pendingBytes\": 0,\n          \"waiters\": 0,\n          \"flushes\": 1,\n          \"shape\": {\n            \"relation\": \"posts\"\n          }\n        }\n      ]\n    },\n    \"diagnostics\": []\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 65,
+      "dir": "065-repositories",
+      "code": 0,
+      "ms": 281,
+      "stdout": "{\n  \"example\": \"repositories\",\n  \"value\": {\n    \"user\": {\n      \"name\": \"Ada\",\n      \"email\": \"ada@example.test\",\n      \"active\": true,\n      \"visits\": 0,\n      \"tags\": [],\n      \"_id\": \"memory-000000000001\"\n    },\n    \"page\": {\n      \"data\": [\n        {\n          \"name\": \"Ada\",\n          \"email\": \"ada@example.test\",\n          \"active\": true,\n          \"visits\": 0,\n          \"tags\": [],\n          \"_id\": \"memory-000000000001\"\n        }\n      ],\n      \"meta\": {\n        \"total\": 1,\n        \"per_page\": 10,\n        \"current_page\": 1,\n        \"last_page\": 1,\n        \"from\": 1,\n        \"to\": 1\n      }\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 66,
+      "dir": "066-tenant-repository",
+      "code": 0,
+      "ms": 230,
+      "stdout": "{\n  \"example\": \"tenant-repository\",\n  \"value\": {\n    \"predicate\": {\n      \"tenant_id\": \"tenant-a\"\n    },\n    \"security\": []\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 67,
+      "dir": "067-tenant-context",
+      "code": 0,
+      "ms": 242,
+      "stdout": "{\n  \"example\": \"tenant-context\",\n  \"value\": [\n    \"tenant-a\",\n    \"tenant-a\"\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 68,
+      "dir": "068-model-factories",
+      "code": 0,
+      "ms": 208,
+      "stdout": "{\n  \"example\": \"model-factories\",\n  \"value\": {\n    \"made\": [\n      {\n        \"name\": \"User 0\",\n        \"email\": \"user-1@example.test\",\n        \"active\": false,\n        \"made\": true\n      },\n      {\n        \"name\": \"User 1\",\n        \"email\": \"user-2@example.test\",\n        \"active\": false,\n        \"made\": true\n      },\n      {\n        \"name\": \"User 2\",\n        \"email\": \"user-3@example.test\",\n        \"active\": false,\n        \"made\": true\n      }\n    ],\n    \"created\": [\n      {\n        \"name\": \"User 0\",\n        \"email\": \"user-4@example.test\",\n        \"active\": false,\n        \"made\": true,\n        \"_id\": \"memory-000000000001\",\n        \"created\": true\n      },\n      {\n        \"name\": \"User 1\",\n        \"email\": \"user-5@example.test\",\n        \"active\": false,\n        \"made\": true,\n        \"_id\": \"memory-000000000002\",\n        \"created\": true\n      },\n      {\n        \"name\": \"User 2\",\n        \"email\": \"user-6@example.test\",\n        \"active\": false,\n        \"made\": true,\n        \"_id\": \"memory-000000000003\",\n        \"created\": true\n      }\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 69,
+      "dir": "069-faker-integration",
+      "code": 0,
+      "ms": 261,
+      "stdout": "{\n  \"example\": \"faker-integration\",\n  \"value\": {\n    \"id\": \"00000000-0000-4000-8000-000000000001\",\n    \"name\": \"Ada Lovelace\",\n    \"email\": \"ada@example.test\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 70,
+      "dir": "070-rawnode-validator-integration",
+      "code": 0,
+      "ms": 320,
+      "stdout": "{\n  \"example\": \"rawnode-validator-integration\",\n  \"value\": {\n    \"email\": \"ada@example.test\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 71,
+      "dir": "071-unit-of-work",
+      "code": 0,
+      "ms": 219,
+      "stdout": "{\n  \"example\": \"unit-of-work\",\n  \"value\": {\n    \"report\": {\n      \"inserted\": 1,\n      \"updated\": 0,\n      \"deleted\": 0,\n      \"outbox\": 0,\n      \"audit\": 0,\n      \"plan\": {\n        \"inserts\": [\n          null\n        ],\n        \"updates\": [],\n        \"deletes\": [],\n        \"outboxEvents\": 0,\n        \"auditRecords\": 0,\n        \"estimatedBytes\": 41\n      }\n    },\n    \"snapshot\": {\n      \"state\": \"flushed\",\n      \"new\": 0,\n      \"dirty\": 0,\n      \"deleted\": 0,\n      \"identities\": 1,\n      \"pendingEvents\": 0,\n      \"pendingAuditRecords\": 0,\n      \"capacity\": {\n        \"entities\": 1,\n        \"maxEntities\": 10,\n        \"usedBytes\": 41,\n        \"highWaterBytes\": 41,\n        \"maxBytes\": 268435456,\n        \"maxEvents\": 100000\n      },\n      \"checkpoints\": [],\n      \"audit\": null\n    },\n    \"aggregate\": {\n      \"name\": \"Ada\",\n      \"email\": \"ada@example.test\",\n      \"_id\": \"memory-000000000001\"\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 72,
+      "dir": "072-domain-events",
+      "code": 0,
+      "ms": 315,
+      "stdout": "{\n  \"example\": \"domain-events\",\n  \"value\": {\n    \"id\": \"d9529bd4-d726-4fd6-b49d-8ca598a8349a\",\n    \"name\": \"article.published\",\n    \"version\": 1,\n    \"payload\": {\n      \"articleId\": \"a1\"\n    },\n    \"occurredAt\": \"2026-08-05T02:40:55.975Z\",\n    \"aggregateType\": \"Article\",\n    \"aggregateId\": \"a1\",\n    \"tenantId\": \"tenant-a\",\n    \"correlationId\": null,\n    \"causationId\": null,\n    \"metadata\": {}\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 73,
+      "dir": "073-transactional-outbox",
+      "code": 0,
+      "ms": 226,
+      "stdout": "{\n  \"example\": \"transactional-outbox\",\n  \"value\": {\n    \"result\": {\n      \"ok\": true,\n      \"id\": \"e1\"\n    },\n    \"snapshot\": {\n      \"owner\": \"cookbook\",\n      \"leaseMS\": 1000,\n      \"renewEveryMS\": 333,\n      \"maxAttempts\": 3,\n      \"maxPayloadBytes\": 1048576,\n      \"maxConcurrency\": 8,\n      \"stats\": {\n        \"claimed\": 1,\n        \"delivered\": 1,\n        \"retried\": 0,\n        \"deadLettered\": 0,\n        \"leaseLost\": 0,\n        \"renewed\": 0,\n        \"handlerErrors\": 0\n      }\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 74,
+      "dir": "074-audit-trail",
+      "code": 0,
+      "ms": 220,
+      "stdout": "{\n  \"example\": \"audit-trail\",\n  \"value\": {\n    \"records\": 2,\n    \"lastHash\": \"fdb64ff562dbb5e0f47c819a783a277bdac96b454c1d048a6ddc97800b72ffdb\",\n    \"keyId\": \"cookbook-audit\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 75,
+      "dir": "075-desired-state-schema",
+      "code": 0,
+      "ms": 233,
+      "stdout": "{\n  \"example\": \"desired-state-schema\",\n  \"value\": [\n    {\n      \"key\": {\n        \"name\": 1\n      },\n      \"options\": {\n        \"name\": \"name_1\"\n      }\n    },\n    {\n      \"key\": {\n        \"email\": 1\n      },\n      \"options\": {\n        \"name\": \"users_email_unique\",\n        \"unique\": true\n      }\n    },\n    {\n      \"key\": {\n        \"expires_at\": 1\n      },\n      \"options\": {\n        \"expireAfterSeconds\": 0,\n        \"name\": \"expires_at_1\"\n      }\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 76,
+      "dir": "076-schema-inspection",
+      "code": 0,
+      "ms": 193,
+      "stdout": "{\n  \"example\": \"schema-inspection\",\n  \"value\": {\n    \"collection\": \"users\",\n    \"database\": \"cookbook\",\n    \"exists\": true,\n    \"type\": \"collection\",\n    \"options\": {},\n    \"info\": null,\n    \"indexes\": [\n      {\n        \"name\": \"_id_\",\n        \"key\": {\n          \"_id\": 1\n        },\n        \"unique\": true\n      },\n      {\n        \"name\": \"users_email\",\n        \"key\": {\n          \"email\": 1\n        }\n      }\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 77,
+      "dir": "077-schema-planning",
+      "code": 0,
+      "ms": 255,
+      "stdout": "{\n  \"example\": \"schema-planning\",\n  \"value\": {\n    \"ok\": false,\n    \"from\": \"20dfc057f1ed3a1c6372bfdaa30140b6a3411878bde694ec2e3d3d481e07c1fb\",\n    \"to\": \"27ecbc3d3176ff81997d331eb72fee5f6f9e3700fc940bd98c24e9ca270e4f01\",\n    \"changes\": [\n      {\n        \"type\": \"createIndex\",\n        \"collection\": \"users\",\n        \"index\": {\n          \"key\": {\n            \"tenant_id\": 1,\n            \"email\": 1\n          },\n          \"keyEntries\": [\n            [\n              \"tenant_id\",\n              1\n            ],\n            [\n              \"email\",\n              1\n            ]\n          ],\n          \"options\": {\n            \"name\": \"tenant_email\",\n            \"unique\": true\n          }\n        },\n        \"safety\": \"online\"\n      },\n      {\n        \"type\": \"dropIndex\",\n        \"collection\": \"users\",\n        \"index\": {\n          \"key\": {\n            \"email\": 1\n          },\n          \"keyEntries\": [\n            [\n              \"email\",\n              1\n            ]\n          ],\n          \"options\": {\n            \"name\": \"users_email\"\n          }\n        },\n        \"safety\": \"destructive\"\n      }\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 78,
+      "dir": "078-safe-schema-synchronization",
+      "code": 0,
+      "ms": 369,
+      "stdout": "{\n  \"example\": \"safe-schema-synchronization\",\n  \"value\": {\n    \"approved\": true,\n    \"plan\": {\n      \"changes\": [\n        {\n          \"type\": \"createIndex\",\n          \"safety\": \"online\"\n        }\n      ],\n      \"safe\": true\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 79,
+      "dir": "079-creating-a-migration",
+      "code": 0,
+      "ms": 231,
+      "stdout": "{\n  \"example\": \"creating-a-migration\",\n  \"value\": {\n    \"signature\": \"make:migration {name} {--create=} {--table=} {--collection=} {--schema=} {--retarget-schema} {--path=} {--schemas-path=} {--filename=} {--database=} {--connection=} {--lock-timeout-ms=} {--dry-run} {--diff} {--force}\",\n    \"description\": \"Create an immutable, self-contained RawMongo migration.\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 80,
+      "dir": "080-running-migrations",
+      "code": 0,
+      "ms": 344,
+      "stdout": "{\n  \"example\": \"running-migrations\",\n  \"value\": {\n    \"methods\": [\n      \"run\",\n      \"status\",\n      \"rollback\",\n      \"refresh\",\n      \"reset\",\n      \"validateChecksums\"\n    ],\n    \"lock\": \"MigrationLease\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 81,
+      "dir": "081-fenced-migration-lease",
+      "code": 0,
+      "ms": 237,
+      "stdout": "{\n  \"example\": \"fenced-migration-lease\",\n  \"value\": {\n    \"name\": \"migrations\",\n    \"owner\": \"worker-a\",\n    \"fence\": 7,\n    \"ttlMS\": 10000,\n    \"heartbeatMS\": 1000,\n    \"lastRenewedAt\": 1785897656302,\n    \"lost\": false,\n    \"closed\": true\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 82,
+      "dir": "082-migration-checksum-divergence",
+      "code": 0,
+      "ms": 283,
+      "stdout": "{\n  \"example\": \"migration-checksum-divergence\",\n  \"value\": {\n    \"expected\": \"aad650a6ec3187871dfc36a880e05b958b98837add028becf8cbd96a0d650f1c\",\n    \"actual\": \"969070a8601ead75de2e684c61febabb1334033bb423a36e13816208e30472e0\",\n    \"report\": {\n      \"ok\": false,\n      \"changed\": [\n        {\n          \"migration\": \"create_users\",\n          \"ran\": true,\n          \"checksum\": \"969070a8601ead75de2e684c61febabb1334033bb423a36e13816208e30472e0\",\n          \"checksumChanged\": true\n        }\n      ]\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 83,
+      "dir": "083-schema-generation",
+      "code": 0,
+      "ms": 220,
+      "stdout": "{\n  \"example\": \"schema-generation\",\n  \"value\": {\n    \"signature\": \"make:schema {name} {--collection=} {--path=} {--connection=} {--database=} {--empty} {--no-timestamps} {--dry-run} {--diff} {--force}\",\n    \"description\": \"Create a MongoDB-native desired-state schema definition.\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 84,
+      "dir": "084-rawmongo-doctor",
+      "code": 0,
+      "ms": 217,
+      "stdout": "{\n  \"example\": \"rawmongo-doctor\",\n  \"value\": {\n    \"ok\": false,\n    \"uri\": \"\",\n    \"profile\": \"testing\",\n    \"health\": {\n      \"ok\": false,\n      \"error\": \"health() unavailable\"\n    },\n    \"capabilities\": {\n      \"sessions\": true,\n      \"transactions\": true,\n      \"retryableWrites\": false,\n      \"topologyType\": \"Memory\"\n    },\n    \"topology\": null,\n    \"servers\": [],\n    \"sessions\": {\n      \"active\": 0,\n      \"pool\": null\n    },\n    \"cursors\": {\n      \"open\": 0,\n      \"items\": []\n    },\n    \"queryCache\": null,\n    \"resources\": null,\n    \"commandDescriptors\": null,\n    \"tracing\": null,\n    \"flightRecorder\": null,\n    \"startup\": null,\n    \"metrics\": null,\n    \"migrations\": null,\n    \"warnings\": [],\n    \"diagnostics\": null,\n    \"generatedAt\": \"2026-08-05T02:40:56.426Z\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 85,
+      "dir": "085-metrics",
+      "code": 0,
+      "ms": 234,
+      "stdout": "{\n  \"example\": \"metrics\",\n  \"value\": {\n    \"snapshot\": {\n      \"uptimeMs\": 0,\n      \"commands\": {},\n      \"pool\": {\n        \"checkedOut\": 0,\n        \"checkedIn\": 0,\n        \"created\": 0,\n        \"closed\": 0,\n        \"waitQueueTimeouts\": 0,\n        \"checkoutFailures\": 0,\n        \"totalCheckoutMs\": 0,\n        \"checkoutCount\": 0,\n        \"maxCheckoutMs\": 0,\n        \"available\": 0,\n        \"inUse\": 0,\n        \"connecting\": 0,\n        \"waiting\": 0,\n        \"avgCheckoutMs\": 0\n      },\n      \"cardinality\": {\n        \"maxInstruments\": 1000,\n        \"maxSeries\": 100,\n        \"maxSeriesPerInstrument\": 2000,\n        \"instruments\": 2,\n        \"series\": 2,\n        \"policy\": \"drop\",\n        \"admittedSeries\": 2,\n        \"rejectedSeries\": 0,\n        \"coalescedSeries\": 0,\n        \"rejectedInstruments\": 0,\n        \"truncatedLabels\": 0,\n        \"droppedLabels\": 0\n      },\n      \"counters\": [\n        {\n          \"name\": \"commands_total\",\n          \"labels\": {\n            \"command\": \"find\"\n          },\n          \"value\": 1\n        }\n      ],\n      \"gauges\": [],\n      \"histograms\": [\n        {\n          \"name\": \"command_duration_ms\",\n          \"labels\": {\n            \"command\": \"find\"\n          },\n          \"count\": 1,\n          \"sum\": 12,\n          \"min\": 12,\n          \"max\": 12\n        }\n      ]\n    },\n    \"prometheus\": \"# TYPE cookbook_commands_total counter\\ncookbook_commands_total{command=\\\"find\\\"} 1\\ncookbook_command_duration_ms_bucket{command=\\\"find\\\",le=\\\"0.25\\\"} 0\\ncookbook_command_duration_ms_bucket{command=\\\"find\\\",le=\\\"0.5\\\"} 0\\ncookbook_command_duration_ms_bucket{command=\\\"find\\\",le=\\\"1\\\"} 0\\ncookbook_command_duration_ms_bucket{command=\\\"find\\\",le=\\\"2\\\"} 0\\ncookbook_command_duration_ms_bucket{command=\\\"find\\\",le=\\\"5\\\"} 0\\ncookbook_command_duration_ms_bucket{command=\\\"find\\\",le=\\\"10\\\"} 0\\ncookbook_command_duration_ms_bucket{command=\\\"find\\\",le=\\\"25\\\"} 1\\ncookbook_command_duration_ms_bucket{command=\\\"find\\\",le=\\\"50\\\"} 1\\ncookbook_command_duration_ms_bucket{command=\\\"find\\\",le=\\\"100\\\"} 1\\ncookbook_command_duration_ms_bucket{command=\\\"find\\\",le=\\\"250\\\"} 1\\ncookbook_command_duration_ms_bucket{command=\\\"find\\\",le=\\\"500\\\"} 1\\ncookbook_command_duration_ms_bucket{command=\\\"find\\\",le=\\\"1000\\\"} 1\\ncookbook_command_duration_ms_bucket{command=\\\"find\\\",le=\\\"5000\\\"} 1\\ncookbook_command_duration_ms_bucket{command=\\\"find\\\",le=\\\"30000\\\"} 1\\ncookbook_command_duration_ms_bucket{command=\\\"find\\\",le=\\\"+Inf\\\"} 1\\ncookbook_command_duration_ms_sum{command=\\\"find\\\"} 12\\ncookbook_command_duration_ms_count{command=\\\"find\\\"} 1\\ncookbook_metrics_series 2\\ncookbook_metrics_series_rejected_total 0\\ncookbook_pool_wait_queue_timeouts_total 0\\n\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 86,
+      "dir": "086-health-and-readiness",
+      "code": 0,
+      "ms": 226,
+      "stdout": "{\n  \"example\": \"health-and-readiness\",\n  \"value\": {\n    \"liveness\": {\n      \"ok\": true,\n      \"state\": \"ready\"\n    },\n    \"readiness\": {\n      \"ok\": true,\n      \"topology\": \"Memory\"\n    },\n    \"distinction\": \"liveness is process/runtime state; readiness is ability to accept the configured workload\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 87,
+      "dir": "087-structured-errors",
+      "code": 0,
+      "ms": 224,
+      "stdout": "{\n  \"example\": \"structured-errors\",\n  \"value\": [\n    {\n      \"name\": \"RawMongoConnectionError\",\n      \"code\": \"RAWMONGO_CONNECTION_ERROR\",\n      \"phase\": \"connect\",\n      \"delivery\": \"notAdmitted\",\n      \"committed\": false\n    },\n    {\n      \"name\": \"RawMongoTimeoutError\",\n      \"code\": \"RAWMONGO_TIMEOUT\",\n      \"phase\": \"serverSelection\",\n      \"delivery\": null,\n      \"committed\": false\n    },\n    {\n      \"name\": \"RawMongoValidationError\",\n      \"code\": \"RAWMONGO_VALIDATION_ERROR\",\n      \"phase\": null,\n      \"delivery\": null,\n      \"committed\": false\n    },\n    {\n      \"name\": \"RawMongoPostCommitError\",\n      \"code\": \"RAWMONGO_POST_COMMIT_ERROR\",\n      \"phase\": \"postAck\",\n      \"delivery\": \"acknowledged\",\n      \"committed\": true\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 88,
+      "dir": "088-extension-registries",
+      "code": 0,
+      "ms": 273,
+      "stdout": "{\n  \"example\": \"extension-registries\",\n  \"value\": {\n    \"commandMiddleware\": {\n      \"name\": \"commandMiddleware\",\n      \"size\": 1,\n      \"maxEntries\": 64,\n      \"frozen\": true,\n      \"names\": [\n        \"audit\"\n      ]\n    },\n    \"queryMacros\": {\n      \"name\": \"queryMacros\",\n      \"size\": 0,\n      \"maxEntries\": 256,\n      \"frozen\": true,\n      \"names\": []\n    },\n    \"validators\": {\n      \"name\": \"validators\",\n      \"size\": 1,\n      \"maxEntries\": 128,\n      \"frozen\": true,\n      \"names\": [\n        \"slug\"\n      ]\n    },\n    \"casts\": {\n      \"name\": \"casts\",\n      \"size\": 0,\n      \"maxEntries\": 256,\n      \"frozen\": true,\n      \"names\": []\n    },\n    \"resultCodecs\": {\n      \"name\": \"resultCodecs\",\n      \"size\": 1,\n      \"maxEntries\": 128,\n      \"frozen\": true,\n      \"names\": [\n        \"uuid-view\"\n      ]\n    },\n    \"cacheStrategies\": {\n      \"name\": \"cacheStrategies\",\n      \"size\": 0,\n      \"maxEntries\": 64,\n      \"frozen\": true,\n      \"names\": []\n    },\n    \"topologyObservers\": {\n      \"name\": \"topologyObservers\",\n      \"size\": 0,\n      \"maxEntries\": 64,\n      \"frozen\": true,\n      \"names\": []\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 89,
+      "dir": "089-data-studio-installation",
+      "code": 0,
+      "ms": 327,
+      "stdout": "{\n  \"example\": \"data-studio-installation\",\n  \"value\": {\n    \"bindings\": [\n      \"data.studio\",\n      \"data.studio.cache\",\n      \"data.studio.factories\",\n      \"data.studio.generator\",\n      \"data.studio.manager\",\n      \"data.studio.manifest\",\n      \"data.studio.migrations\",\n      \"data.studio.outbox\",\n      \"data.studio.presets\",\n      \"data.studio.registry\",\n      \"data.studio.seed\",\n      \"data.studio.stories\"\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 90,
+      "dir": "090-data-studio-model-contract",
+      "code": 0,
+      "ms": 346,
+      "stdout": "{\n  \"example\": \"data-studio-model-contract\",\n  \"value\": {\n    \"kind\": \"model\",\n    \"id\": \"users\",\n    \"key\": \"model:users\",\n    \"version\": \"1.0.0\",\n    \"className\": \"UserDefinition\",\n    \"variables\": {\n      \"schema\": {},\n      \"unknown\": \"error\",\n      \"maxBytes\": 1048576,\n      \"sensitive\": {}\n    },\n    \"metadata\": {},\n    \"source\": null,\n    \"model\": \"App/Models/User\",\n    \"modelName\": \"users\",\n    \"connection\": null,\n    \"database\": null,\n    \"collection\": \"users\",\n    \"fields\": {\n      \"name\": {\n        \"required\": true,\n        \"type\": \"string\"\n      },\n      \"tenant_id\": {\n        \"required\": true,\n        \"type\": \"string\"\n      }\n    },\n    \"indexes\": [\n      {\n        \"key\": {\n          \"name\": 1,\n          \"tenant_id\": 1\n        },\n        \"options\": {\n          \"name\": \"tenant_name\"\n        }\n      }\n    ],\n    \"relations\": {},\n    \"cache\": {\n      \"enabled\": false\n    },\n    \"tenancy\": {\n      \"enabled\": true,\n      \"field\": \"tenant_id\",\n      \"required\": true\n    },\n    \"events\": {},\n    \"security\": {\n      \"exportable\": true,\n      \"sensitive\": []\n    },\n    \"factory\": null,\n    \"seeder\": null,\n    \"observer\": null,\n    \"validator\": null,\n    \"repository\": null\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 91,
+      "dir": "091-data-studio-linting",
+      "code": 0,
+      "ms": 246,
+      "stdout": "{\n  \"example\": \"data-studio-linting\",\n  \"value\": {\n    \"ok\": true,\n    \"subject\": \"model:users\",\n    \"errors\": 0,\n    \"warnings\": 0,\n    \"issues\": []\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 92,
+      "dir": "092-schema-drift-and-index-coverage",
+      "code": 0,
+      "ms": 377,
+      "stdout": "{\n  \"example\": \"schema-drift-and-index-coverage\",\n  \"value\": {\n    \"drift\": {\n      \"ok\": true,\n      \"safe\": true,\n      \"collection\": \"users\",\n      \"desiredManifestHash\": \"f5019c548c83460edd35ca5be409ba8cd874d76e517d52a20180fe29a762d3b9\",\n      \"actualManifestHash\": \"dcf7bd491d9cfc82aa0e70e598fd2614e18999f6cf0d1760fa96343d3d68051f\",\n      \"changes\": [\n        {\n          \"type\": \"createIndex\",\n          \"safety\": \"online\",\n          \"details\": {\n            \"collection\": \"users\",\n            \"name\": \"tenant_email\",\n            \"index\": {\n              \"name\": \"tenant_email\",\n              \"key\": {\n                \"tenant_id\": 1,\n                \"email\": 1\n              },\n              \"keyEntries\": [\n                [\n                  \"tenant_id\",\n                  1\n                ],\n                [\n                  \"email\",\n                  1\n                ]\n              ],\n              \"options\": {}\n            }\n          },\n          \"evidence\": null\n        }\n      ],\n      \"summary\": {\n        \"safe\": 0,\n        \"online\": 1,\n        \"review\": 0,\n        \"backfill-required\": 0,\n        \"index-rebuild\": 0,\n        \"collection-rebuild\": 0,\n        \"destructive\": 0,\n        \"unsupported\": 0\n      }\n    },\n    \"coverage\": {\n      \"ok\": false,\n      \"model\": \"users\",\n      \"indexes\": [],\n      \"requirements\": [\n        {\n          \"reason\": \"tenancy\",\n          \"fields\": [\n            \"tenant_id\"\n          ]\n        }\n      ],\n      \"missing\": [\n        {\n          \"reason\": \"tenancy\",\n          \"fields\": [\n            \"tenant_id\"\n          ]\n        }\n      ]\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 93,
+      "dir": "093-query-plan-analysis",
+      "code": 0,
+      "ms": 258,
+      "stdout": "{\n  \"example\": \"query-plan-analysis\",\n  \"value\": {\n    \"ok\": true,\n    \"issues\": [\n      {\n        \"level\": \"info\",\n        \"code\": \"DATA_QUERY_FETCH\",\n        \"message\": \"Query reads full documents after index traversal.\",\n        \"details\": {\n          \"fetchStages\": 1\n        },\n        \"evidence\": [\n          {\n            \"id\": 0,\n            \"stage\": \"FETCH\",\n            \"path\": \"$root[0]\",\n            \"parent\": null,\n            \"relation\": null,\n            \"details\": {}\n          }\n        ]\n      }\n    ],\n    \"stats\": {\n      \"examined\": 10,\n      \"keysExamined\": 10,\n      \"returned\": 10,\n      \"ratio\": 1,\n      \"keyRatio\": 1,\n      \"executionTimeMillis\": 3,\n      \"spills\": 0,\n      \"usedDisk\": false\n    },\n    \"indexes\": [\n      \"tenant_email\"\n    ],\n    \"rejectedPlans\": [],\n    \"recommendations\": [],\n    \"ast\": {\n      \"nodes\": [\n        {\n          \"id\": 0,\n          \"stage\": \"FETCH\",\n          \"path\": \"$root[0]\",\n          \"parent\": null,\n          \"relation\": null,\n          \"details\": {}\n        },\n        {\n          \"id\": 1,\n          \"stage\": \"IXSCAN\",\n          \"path\": \"$root[0].inputStage\",\n          \"parent\": 0,\n          \"relation\": \"inputStage\",\n          \"details\": {\n            \"indexName\": \"tenant_email\"\n          }\n        }\n      ],\n      \"roots\": [\n        0\n      ],\n      \"execution\": {\n        \"nReturned\": 10,\n        \"totalDocsExamined\": 10,\n        \"totalKeysExamined\": 10,\n        \"executionTimeMillis\": 3\n      },\n      \"planner\": {\n        \"winningPlan\": {\n          \"stage\": \"FETCH\",\n          \"inputStage\": {\n            \"stage\": \"IXSCAN\",\n            \"indexName\": \"tenant_email\"\n          }\n        }\n      },\n      \"server\": {},\n      \"shards\": {},\n      \"fingerprint\": \"[\\\"object\\\",[[\\\"execution\\\",[\\\"object\\\",[[\\\"executionTimeMillis\\\",[\\\"number\\\",\\\"3\\\"]],[\\\"nReturned\\\",[\\\"number\\\",\\\"10\\\"]],[\\\"totalDocsExamined\\\",[\\\"number\\\",\\\"10\\\"]],[\\\"totalKeysExamined\\\",[\\\"number\\\",\\\"10\\\"]]]]],[\\\"nodes\\\",[\\\"array\\\",[[\\\"object\\\",[[\\\"details\\\",[\\\"object\\\",[]]],[\\\"id\\\",[\\\"number\\\",\\\"0\\\"]],[\\\"parent\\\",[\\\"null\\\"]],[\\\"path\\\",[\\\"string\\\",\\\"$root[0]\\\"]],[\\\"relation\\\",[\\\"null\\\"]],[\\\"stage\\\",[\\\"string\\\",\\\"FETCH\\\"]]]],[\\\"object\\\",[[\\\"details\\\",[\\\"object\\\",[[\\\"indexName\\\",[\\\"string\\\",\\\"tenant_email\\\"]]]]],[\\\"id\\\",[\\\"number\\\",\\\"1\\\"]],[\\\"parent\\\",[\\\"number\\\",\\\"0\\\"]],[\\\"path\\\",[\\\"string\\\",\\\"$root[0].inputStage\\\"]],[\\\"relation\\\",[\\\"string\\\",\\\"inputStage\\\"]],[\\\"stage\\\",[\\\"string\\\",\\\"IXSCAN\\\"]]]]]]]]]\"\n    },\n    \"planFingerprint\": \"[\\\"object\\\",[[\\\"execution\\\",[\\\"object\\\",[[\\\"executionTimeMillis\\\",[\\\"number\\\",\\\"3\\\"]],[\\\"nReturned\\\",[\\\"number\\\",\\\"10\\\"]],[\\\"totalDocsExamined\\\",[\\\"number\\\",\\\"10\\\"]],[\\\"totalKeysExamined\\\",[\\\"number\\\",\\\"10\\\"]]]]],[\\\"nodes\\\",[\\\"array\\\",[[\\\"object\\\",[[\\\"details\\\",[\\\"object\\\",[]]],[\\\"id\\\",[\\\"number\\\",\\\"0\\\"]],[\\\"parent\\\",[\\\"null\\\"]],[\\\"path\\\",[\\\"string\\\",\\\"$root[0]\\\"]],[\\\"relation\\\",[\\\"null\\\"]],[\\\"stage\\\",[\\\"string\\\",\\\"FETCH\\\"]]]],[\\\"object\\\",[[\\\"details\\\",[\\\"object\\\",[[\\\"indexName\\\",[\\\"string\\\",\\\"tenant_email\\\"]]]]],[\\\"id\\\",[\\\"number\\\",\\\"1\\\"]],[\\\"parent\\\",[\\\"number\\\",\\\"0\\\"]],[\\\"path\\\",[\\\"string\\\",\\\"$root[0].inputStage\\\"]],[\\\"relation\\\",[\\\"string\\\",\\\"inputStage\\\"]],[\\\"stage\\\",[\\\"string\\\",\\\"IXSCAN\\\"]]]]]]]]]\",\n    \"evidence\": {\n      \"collectionScans\": [],\n      \"blockingSorts\": [],\n      \"indexScans\": [\n        {\n          \"id\": 1,\n          \"stage\": \"IXSCAN\",\n          \"path\": \"$root[0].inputStage\",\n          \"parent\": 0,\n          \"relation\": \"inputStage\",\n          \"details\": {\n            \"indexName\": \"tenant_email\"\n          }\n        }\n      ],\n      \"fetches\": [\n        {\n          \"id\": 0,\n          \"stage\": \"FETCH\",\n          \"path\": \"$root[0]\",\n          \"parent\": null,\n          \"relation\": null,\n          \"details\": {}\n        }\n      ],\n      \"intersections\": []\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 94,
+      "dir": "094-factory-preview-and-deterministic-seeds",
+      "code": 0,
+      "ms": 299,
+      "stdout": "{\n  \"example\": \"factory-preview-and-deterministic-seeds\",\n  \"value\": {\n    \"ok\": true,\n    \"factory\": null,\n    \"records\": [\n      {\n        \"id\": \"cookbook-0\",\n        \"synthetic\": true\n      },\n      {\n        \"id\": \"cookbook-1\",\n        \"synthetic\": true\n      },\n      {\n        \"id\": \"cookbook-2\",\n        \"synthetic\": true\n      }\n    ]\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 95,
+      "dir": "095-data-stories-and-snapshots",
+      "code": 0,
+      "ms": 282,
+      "stdout": "{\n  \"example\": \"data-stories-and-snapshots\",\n  \"value\": {\n    \"definition\": {\n      \"kind\": \"story\",\n      \"id\": \"users.default\",\n      \"key\": \"story:users.default\",\n      \"version\": \"1.0.0\",\n      \"className\": \"Story\",\n      \"variables\": {\n        \"schema\": {},\n        \"unknown\": \"error\",\n        \"maxBytes\": 1048576,\n        \"sensitive\": {}\n      },\n      \"metadata\": {},\n      \"source\": null,\n      \"subject\": \"users\",\n      \"story\": \"default\",\n      \"data\": {\n        \"users\": [\n          {\n            \"id\": \"u1\",\n            \"name\": \"Ada\"\n          }\n        ]\n      },\n      \"expected\": {\n        \"count\": 1\n      }\n    },\n    \"snapshot\": {\n      \"ok\": true,\n      \"updated\": true,\n      \"file\": \"/tmp/rawmongo-snapshot-ccr428/snapshots/users/default.json\",\n      \"digest\": \"05aa0ac37393b7f9d9ccb9fc56a49fab256a4fc3209a944bb8542399bb2ef0dc\"\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 96,
+      "dir": "096-data-studio-manifest",
+      "code": 0,
+      "ms": 322,
+      "stdout": "{\n  \"example\": \"data-studio-manifest\",\n  \"value\": {\n    \"schemaVersion\": 1,\n    \"studioVersion\": \"1.0.0\",\n    \"profile\": \"enterprise\",\n    \"definitions\": {\n      \"model\": [\n        {\n          \"collection\": \"users\",\n          \"fields\": {},\n          \"id\": \"users\",\n          \"indexes\": [],\n          \"kind\": \"model\",\n          \"relations\": {},\n          \"tenancy\": {},\n          \"version\": \"1.0.0\"\n        }\n      ]\n    },\n    \"models\": [\n      {\n        \"kind\": \"model\",\n        \"id\": \"users\",\n        \"version\": \"1.0.0\",\n        \"collection\": \"users\",\n        \"fields\": {},\n        \"schema\": {\n          \"kind\": \"schema\",\n          \"id\": \"users\",\n          \"collection\": \"users\",\n          \"options\": {\n            \"validator\": {\n              \"$jsonSchema\": {\n                \"bsonType\": \"object\",\n                \"properties\": {}\n              }\n            }\n          },\n          \"indexes\": []\n        },\n        \"indexes\": [],\n        \"relations\": [],\n        \"factory\": {\n          \"model\": \"users\",\n          \"available\": false,\n          \"className\": null,\n          \"states\": [],\n          \"synthetic\": true\n        },\n        \"validator\": {\n          \"model\": \"users\",\n          \"rules\": {},\n          \"validatorClass\": null\n        },\n        \"cache\": {},\n        \"tenancy\": {},\n        \"events\": {},\n        \"security\": {},\n        \"fingerprint\": \"0dda8b1bfc58fe55a4946d43383399ec83915b2518ec96bccfc787ac726a2c98\"\n      }\n    ],\n    \"dependencyGraph\": {\n      \"ok\": true,\n      \"nodes\": [\n        \"model:users\"\n      ],\n      \"edges\": [],\n      \"missing\": [],\n      \"cycles\": []\n    },\n    \"relationGraph\": {\n      \"ok\": true,\n      \"edges\": [],\n      \"issues\": []\n    },\n    \"indexCoverage\": [\n      {\n        \"ok\": true,\n        \"model\": \"users\",\n        \"indexes\": [],\n        \"requirements\": [],\n        \"missing\": []\n      }\n    ],\n    \"sourceChecksums\": {},\n    \"buildId\": \"196fc12af2f4659e95a5987582555bd095cc50314d3500685fe302a78ad6d619\",\n    \"generatedAt\": \"2026-08-05T00:00:00.000Z\",\n    \"counts\": {\n      \"model\": 1\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 97,
+      "dir": "097-data-studio-cache-and-outbox-diagnostics",
+      "code": 0,
+      "ms": 269,
+      "stdout": "{\n  \"example\": \"data-studio-cache-and-outbox-diagnostics\",\n  \"value\": {\n    \"cacheReport\": {\n      \"ok\": true,\n      \"snapshot\": {\n        \"hits\": 10,\n        \"misses\": 2,\n        \"pendingTransactions\": 0\n      }\n    },\n    \"outboxReport\": {\n      \"ok\": true,\n      \"status\": {\n        \"pending\": 4,\n        \"failed\": 0\n      }\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 98,
+      "dir": "098-local-data-studio",
+      "code": 0,
+      "ms": 269,
+      "stdout": "{\n  \"example\": \"local-data-studio\",\n  \"value\": {\n    \"configured\": true,\n    \"listenerStarted\": false,\n    \"address\": {\n      \"ok\": true,\n      \"host\": \"127.0.0.1\",\n      \"port\": 0,\n      \"url\": \"http://127.0.0.1:0/#token=LAhL29WMIWNfHycM8SnzD_pOJOP6SxLT\",\n      \"token\": \"LAhL29WMIWNfHycM8SnzD_pOJOP6SxLT\",\n      \"readOnly\": true\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 99,
+      "dir": "099-http-crud-api",
+      "code": 0,
+      "ms": 228,
+      "stdout": "{\n  \"example\": \"http-crud-api\",\n  \"value\": {\n    \"skipped\": true,\n    \"reason\": \"Set RAWMONGO_INTEGRATION_URI or MONGO_URI to run this topology-gated example.\",\n    \"topology\": \"standalone-or-better\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "n": 100,
+      "dir": "100-live-dashboard-with-change-streams",
+      "code": 0,
+      "ms": 198,
+      "stdout": "{\n  \"example\": \"live-dashboard-with-change-streams\",\n  \"value\": {\n    \"skipped\": true,\n    \"reason\": \"Set RAWMONGO_INTEGRATION_URI or MONGO_URI to run this topology-gated example.\",\n    \"topology\": \"replica-set-or-sharded\"\n  }\n}\n",
+      "stderr": ""
+    }
+  ]
+}

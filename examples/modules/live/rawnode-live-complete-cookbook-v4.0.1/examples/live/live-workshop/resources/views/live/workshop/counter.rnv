@@ -1,0 +1,7 @@
+<section data-rn-key="workshop-counter" aria-labelledby="workshop-counter-title">
+    <h2 id="workshop-counter-title">Counter</h2>
+    <output aria-live="polite">{{ count }}</output>
+    <button type="button" rn-click="decrement" rn-loading.attr="aria-busy">Decrease</button>
+    <button type="button" rn-click="reset" rn-loading.attr="aria-busy">Reset</button>
+    <button type="button" rn-click="increment" rn-loading.attr="aria-busy">Increase</button>
+</section>

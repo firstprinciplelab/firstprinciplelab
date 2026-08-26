@@ -1,0 +1,4 @@
+'use strict';
+import { deepFreeze } from '../intelligence/support.js';
+export class FocusVisibilityAnalyzer { analyze(style = {}, options = {}) { const outlineWidth = number(style['outline-width'] || style.outlineWidth); const outlineStyle = String(style['outline-style'] || style.outlineStyle || 'none'); const boxShadow = String(style['box-shadow'] || style.boxShadow || 'none'); const borderWidth = number(style['border-width'] || style.borderWidth); const visible = outlineWidth >= Number(options.minimumWidth ?? 1) && !['none','hidden'].includes(outlineStyle) || boxShadow !== 'none' || borderWidth >= Number(options.minimumBorderWidth ?? 2); return deepFreeze({ ok: visible, visible, evidence: { outlineWidth, outlineStyle, boxShadow, borderWidth } }); } }
+function number(value) { return Number.parseFloat(String(value || '0')) || 0; } export default FocusVisibilityAnalyzer;

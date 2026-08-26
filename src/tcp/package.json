@@ -1,0 +1,180 @@
+{
+  "name": "rawnode-tcp",
+  "version": "2.0.0-enterprise.0",
+  "description": "Zero-dependency, backpressure-aware, enterprise TCP/TLS/RPC transport for RawNode",
+  "keywords": [
+    "rawnode",
+    "tcp",
+    "tls",
+    "rpc",
+    "realtime",
+    "zero-dependency",
+    "enterprise"
+  ],
+  "homepage": "https://rawnode.org",
+  "license": "MIT",
+  "author": "RawNode",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./types/index.d.ts",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "rawnode-tcp": "./bin/rawnode-tcp.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./index.js"
+    },
+    "./server": {
+      "types": "./types/server.d.ts",
+      "import": "./core/Server.js"
+    },
+    "./secure-server": {
+      "types": "./types/server.d.ts",
+      "import": "./core/SecureServer.js"
+    },
+    "./hybrid": {
+      "types": "./types/server.d.ts",
+      "import": "./core/HybridServer.js"
+    },
+    "./secure-hybrid": {
+      "types": "./types/server.d.ts",
+      "import": "./core/SecureHybridServer.js"
+    },
+    "./stream-adapter": {
+      "types": "./types/server.d.ts",
+      "import": "./core/DuplexStreamAdapter.js"
+    },
+    "./client": {
+      "types": "./types/client.d.ts",
+      "import": "./client/index.js"
+    },
+    "./socket": {
+      "types": "./types/socket.d.ts",
+      "import": "./skins/socket/index.js"
+    },
+    "./express": {
+      "types": "./types/express.d.ts",
+      "import": "./skins/express/index.js"
+    },
+    "./protocol": {
+      "types": "./types/protocol.d.ts",
+      "import": "./protocol/index.js"
+    },
+    "./cluster": {
+      "types": "./types/cluster.d.ts",
+      "import": "./cluster/index.js"
+    },
+    "./security": {
+      "types": "./types/security.d.ts",
+      "import": "./security/index.js"
+    },
+    "./observability": {
+      "types": "./types/observability.d.ts",
+      "import": "./observability/index.js"
+    },
+    "./config": {
+      "types": "./types/config.d.ts",
+      "import": "./config/index.js"
+    },
+    "./integrations": {
+      "types": "./types/integrations.d.ts",
+      "import": "./integrations/index.js"
+    },
+    "./testing": {
+      "types": "./types/testing.d.ts",
+      "import": "./testing/index.js"
+    },
+    "./errors": {
+      "types": "./types/errors.d.ts",
+      "import": "./errors/index.js"
+    },
+    "./core": {
+      "types": "./types/core.d.ts",
+      "import": "./core/index.js"
+    },
+    "./secure-client": {
+      "types": "./types/client.d.ts",
+      "import": "./client/SecureTcpClient.js"
+    },
+    "./rpc": {
+      "types": "./types/client.d.ts",
+      "import": "./client/RpcClient.js"
+    },
+    "./flow": {
+      "types": "./types/flow.d.ts",
+      "import": "./flow/index.js"
+    },
+    "./runtime": {
+      "types": "./types/runtime.d.ts",
+      "import": "./runtime/index.js"
+    },
+    "./contracts": {
+      "types": "./types/contracts.d.ts",
+      "import": "./contracts/index.js"
+    },
+    "./provider": {
+      "types": "./types/integrations.d.ts",
+      "import": "./integrations/TcpServiceProvider.js"
+    },
+    "./facade": {
+      "types": "./types/integrations.d.ts",
+      "import": "./integrations/Facades/Tcp.js"
+    },
+    "./console": {
+      "types": "./types/console.d.ts",
+      "import": "./console/index.js"
+    },
+    "./legacy": {
+      "types": "./types/client.d.ts",
+      "import": "./client/framer.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "benchmarks",
+    "client",
+    "cluster",
+    "config",
+    "console",
+    "contracts",
+    "core",
+    "errors",
+    "flow",
+    "integrations",
+    "observability",
+    "protocol",
+    "runtime",
+    "security",
+    "skins",
+    "testing",
+    "types",
+    "utils",
+    "docs",
+    "index.js",
+    "README.md",
+    "ARCHITECTURE.md",
+    "SECURITY.md",
+    "MIGRATION.md",
+    "COMPATIBILITY.md",
+    "VALIDATION.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node tools/check-source.js && node tools/check-imports.js && node tools/check-exports.js && node tools/check-hot-paths.js",
+    "check:types": "tsc -p tsconfig.types.json",
+    "ci:zero-deps": "node -e \"const p=require('./package.json');const bad=['dependencies','optionalDependencies','peerDependencies'].filter(k=>p[k]&&Object.keys(p[k]).length);if(bad.length){console.error('Zero-dependency violation:',bad);process.exit(2)}console.log('Zero-dependency contract: OK')\"",
+    "bench": "node benchmarks/run.js --json",
+    "doctor": "node bin/rawnode-tcp.js doctor --json",
+    "prepack": "npm run check && npm run test && npm run check:types && npm run ci:zero-deps"
+  },
+  "dependencies": {},
+  "optionalDependencies": {},
+  "peerDependencies": {}
+}

@@ -1,0 +1,15 @@
+<section data-rn-key="workshop-dashboard" aria-labelledby="workshop-dashboard-title">
+  <h1 id="workshop-dashboard-title">RawNode Live Workshop</h1>
+  <p>Refreshes: <output aria-live="polite">{{ refreshes }}</output></p>
+  <button type="button" rn-click="refresh" rn-loading.class="is-loading">Refresh</button>
+  <button type="button" rn-click="simulateActivity">Add activity</button>
+  <div data-rn-owner="hybrid" data-rn-live-local='{"selectedTab":"activity"}'>
+    <button type="button" data-workshop-tab="activity">Activity</button>
+    <button type="button" data-workshop-tab="diagnostics">Diagnostics</button>
+  </div>
+  <ol data-rn-live-stream="activity">
+    @foreach(activity as item)
+      <li data-rn-stream-key="{{ item.id }}">{{ item.message }} — {{ item.at }}</li>
+    @endforeach
+  </ol>
+</section>

@@ -1,0 +1,2 @@
+'use strict';
+export class BrowserTransitionRecovery{capture(root=document){const active=document.activeElement;return{focus:active?.id?`#${CSS.escape(active.id)}`:null,scroll:{x:scrollX,y:scrollY},html:root===document?null:root.innerHTML};}restore(snapshot,root=document){if(snapshot.html!=null&&root!==document)root.innerHTML=snapshot.html;scrollTo(snapshot.scroll?.x||0,snapshot.scroll?.y||0);if(snapshot.focus)queueMicrotask(()=>document.querySelector(snapshot.focus)?.focus?.());return true;}}export default BrowserTransitionRecovery;

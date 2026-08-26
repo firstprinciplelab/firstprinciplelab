@@ -1,0 +1,16 @@
+<section class="card" aria-labelledby="counter-title">
+  <header>
+    <p>Protocol v3 / ordered actions / resumable delivery</p>
+    <h2 id="counter-title">RawNode Live Counter</h2>
+  </header>
+
+  <output aria-live="polite" aria-atomic="true">{{ count }}</output>
+
+  <div class="counter-actions" role="group" aria-label="Counter actions">
+    <button type="button" rn-click="decrement" rn-loading.attr="aria-busy">−</button>
+    <button type="button" rn-click="reset" rn-loading.attr="aria-busy">Reset</button>
+    <button type="button" rn-click="increment" rn-loading.attr="aria-busy">+</button>
+  </div>
+
+  <p data-rn-live-status="ready">Live</p>
+</section>

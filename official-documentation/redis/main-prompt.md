@@ -1,0 +1,1 @@
+Great. Translate this or convert it (prompt.md) for our Redis module StreamManager and make it production ready and enterprise grade for our redis StreamManager (src/redis/utils/streams.js).

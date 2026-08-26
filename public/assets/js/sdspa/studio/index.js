@@ -1,0 +1,14 @@
+'use strict';
+export * from './SdspaStudioRuntime.js';
+export * from './SdspaNavigationInspector.js';
+export * from './SdspaLifecycleInspector.js';
+export * from './SdspaAssetInspector.js';
+export * from './SdspaHeadInspector.js';
+export * from './SdspaRegionInspector.js';
+export * from './SdspaApplicationInspector.js';
+import { SdspaStudioRuntime } from './SdspaStudioRuntime.js';
+const runtime = new SdspaStudioRuntime().start();
+globalThis.RawNode = globalThis.RawNode || {};
+globalThis.RawNode.sdspaStudio = runtime;
+export { runtime };
+export default runtime;

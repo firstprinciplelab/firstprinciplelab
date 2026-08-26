@@ -1,0 +1,19 @@
+<!-- resources/views/components/docs/sidebar/shared/nav-tree.rnv -->
+@props({
+  items: [],
+  docsNavTree: [],
+  docsSection: null,
+  docsNode: null,
+  docsBasePath: '/docs/1.x',
+  docsCurrentPath: null
+})
+
+@component('components/partials/sidebar-nav', {
+  items: (Array.isArray(items) && items.length) ? items : docsNavTree,
+  docsNavTree: docsNavTree,
+  docsSection: docsSection,
+  docsNode: docsNode,
+  docsBasePath: docsBasePath,
+  docsCurrentPath: docsCurrentPath
+})
+@endcomponent

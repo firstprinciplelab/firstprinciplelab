@@ -1,0 +1,113 @@
+{
+  "name": "rawnode-colors",
+  "version": "1.1.0",
+  "description": "Zero-dependency, enterprise-grade terminal styling, rendering, components, themes, and observability for RawNode",
+  "keywords": [
+    "rawnode",
+    "zero-dependencies",
+    "terminal",
+    "ansi",
+    "colors",
+    "cli",
+    "tui",
+    "performance"
+  ],
+  "homepage": "https://github.com/rawnode/rawnode-colors#readme",
+  "bugs": {
+    "url": "https://github.com/rawnode/rawnode-colors/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rawnode/rawnode-colors.git"
+  },
+  "license": "ISC",
+  "author": "RawNode",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./index.js"
+    },
+    "./core": {
+      "types": "./types/core.d.ts",
+      "import": "./src/foundation/index.js"
+    },
+    "./terminal": {
+      "types": "./types/terminal.d.ts",
+      "import": "./src/terminal/index.js"
+    },
+    "./components": {
+      "types": "./types/components.d.ts",
+      "import": "./src/components/index.js"
+    },
+    "./themes": {
+      "types": "./types/themes.d.ts",
+      "import": "./src/themes/index.js"
+    },
+    "./plugins": {
+      "types": "./types/plugins.d.ts",
+      "import": "./src/plugins/index.js"
+    },
+    "./testing": {
+      "types": "./types/testing.d.ts",
+      "import": "./src/testing/index.js"
+    },
+    "./renderers": {
+      "types": "./types/renderers.d.ts",
+      "import": "./src/renderers/index.js"
+    },
+    "./observability": {
+      "types": "./types/observability.d.ts",
+      "import": "./src/observability/index.js"
+    },
+    "./security": {
+      "types": "./types/security.d.ts",
+      "import": "./src/security/index.js"
+    },
+    "./data-sources": {
+      "types": "./types/data-sources.d.ts",
+      "import": "./src/data-sources/index.js"
+    },
+    "./integrations": {
+      "types": "./types/integrations.d.ts",
+      "import": "./src/integrations/index.js"
+    },
+    "./config": {
+      "types": "./types/config.d.ts",
+      "import": "./config/colors.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "rawnode-colors": "./bin/index.js"
+  },
+  "files": [
+    "bin",
+    "config",
+    "src",
+    "types",
+    "docs",
+    "index.js",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "ENTERPRISE-UPGRADE.md",
+    "UPGRADE.md"
+  ],
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:contract": "node --test tests/contract tests/core tests/security tests/unicode tests/terminal tests/plugins tests/themes tests/lifecycle tests/cli",
+    "check": "node tools/check-source.js",
+    "doctor": "node bin/index.js doctor --imports --json",
+    "benchmark": "node benchmarks/run.js",
+    "prepack": "npm run check && npm test"
+  },
+  "engines": {
+    "node": ">=18.18"
+  }
+}

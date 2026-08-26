@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "allowJs": false,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "baseUrl": ".",
+    "paths": {
+      "rawnode-auth": ["./types/index.d.ts"],
+      "rawnode-auth/identity": ["./types/identity.d.ts"],
+      "rawnode-auth/testing": ["./types/testing.d.ts"],
+      "rawnode-auth/config": ["./types/config.d.ts"],
+      "rawnode-auth/provider": ["./types/provider.d.ts"],
+      "rawnode-auth/middleware": ["./types/middleware.d.ts"]
+    }
+  },
+  "include": ["types/**/*.d.ts", "tests/types/**/*.ts"]
+}

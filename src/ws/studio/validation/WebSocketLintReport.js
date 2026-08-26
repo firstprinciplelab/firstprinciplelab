@@ -1,0 +1,3 @@
+'use strict';
+export class WebSocketLintReport { constructor(issues=[]){this.issues=issues.map((entry)=>Object.freeze({...entry}));} get errors(){return this.issues.filter((entry)=>['error','critical'].includes(entry.severity));} get warnings(){return this.issues.filter((entry)=>entry.severity==='warning');} get ok(){return this.errors.length===0;} toJSON(){const byCode={};for(const issue of this.issues)byCode[issue.code]=(byCode[issue.code]||0)+1;return{ok:this.ok,errors:this.errors.length,warnings:this.warnings.length,total:this.issues.length,byCode:Object.fromEntries(Object.entries(byCode).sort()),issues:this.issues};} }
+export default WebSocketLintReport;

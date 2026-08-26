@@ -1,0 +1,7 @@
+{
+  "example": 23,
+  "source": "examples/fs/13-policies/example-23-auth-access-integration.mjs",
+  "exitCode": 0,
+  "stdout": "{\n  \"ok\": true,\n  \"abilities\": [\n    \"fs.read\",\n    \"fs.write\",\n    \"fs.append\",\n    \"fs.delete\",\n    \"fs.list\",\n    \"fs.copy\",\n    \"fs.move\",\n    \"fs.presign\",\n    \"fs.metadata.read\",\n    \"fs.metadata.write\",\n    \"fs.acl.manage\",\n    \"fs.multipart\",\n    \"fs.verify\"\n  ],\n  \"integrationContract\": \"RawNode Auth supplies the user; RawNode Access checks application ability names; RNFS receives authContext server-side.\"\n}\n",
+  "stderr": ""
+}

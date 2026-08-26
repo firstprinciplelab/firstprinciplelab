@@ -1,0 +1,26 @@
+<form id="multipart-form" enctype="multipart/form-data">
+  <input name="title" placeholder="Image title" />
+  <input name="image" type="file" accept="image/*" required />
+  <button type="submit">Upload multipart</button>
+</form>
+
+<pre id="multipart-result"></pre>
+
+<script type="module">
+  const form = document.querySelector('#multipart-form');
+  const result = document.querySelector('#multipart-result');
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const body = new FormData(form);
+
+    const response = await fetch('/api/uploads/multipart-image', {
+      method: 'POST',
+      body,
+    });
+
+    const data = await response.json();
+    result.textContent = JSON.stringify(data, null, 2);
+  });
+</script>

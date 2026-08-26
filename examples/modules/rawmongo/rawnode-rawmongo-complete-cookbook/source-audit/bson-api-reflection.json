@@ -1,0 +1,507 @@
+{
+  "ObjectId": {
+    "type": "function",
+    "static": [
+      "cacheHexString",
+      "createFromBase64",
+      "createFromHexString",
+      "createFromTime",
+      "createPk",
+      "fromExtendedJSON",
+      "generate",
+      "getInc",
+      "index",
+      "is",
+      "isValid",
+      "validateHexString"
+    ],
+    "prototype": [
+      "_bsontype",
+      "equals",
+      "getTimestamp",
+      "id",
+      "inspect",
+      "isCached",
+      "serializeInto",
+      "toExtendedJSON",
+      "toHexString",
+      "toJSON",
+      "toString"
+    ]
+  },
+  "Decimal128": {
+    "type": "function",
+    "static": [
+      "_fromString",
+      "fromExtendedJSON",
+      "fromString",
+      "fromStringWithRounding"
+    ],
+    "prototype": [
+      "_bsontype",
+      "inspect",
+      "toExtendedJSON",
+      "toJSON",
+      "toString"
+    ]
+  },
+  "Long": {
+    "type": "function",
+    "static": [
+      "MAX_UNSIGNED_VALUE",
+      "MAX_VALUE",
+      "MIN_VALUE",
+      "NEG_ONE",
+      "ONE",
+      "TWO_PWR_24",
+      "UONE",
+      "UZERO",
+      "ZERO",
+      "_fromString",
+      "fromBigInt",
+      "fromBits",
+      "fromBytes",
+      "fromBytesBE",
+      "fromBytesLE",
+      "fromExtendedJSON",
+      "fromInt",
+      "fromNumber",
+      "fromString",
+      "fromStringStrict",
+      "fromValue",
+      "isLong"
+    ],
+    "prototype": [
+      "__isLong__",
+      "_bsontype",
+      "add",
+      "and",
+      "comp",
+      "compare",
+      "div",
+      "divide",
+      "eq",
+      "equals",
+      "ge",
+      "getHighBits",
+      "getHighBitsUnsigned",
+      "getLowBits",
+      "getLowBitsUnsigned",
+      "getNumBitsAbs",
+      "greaterThan",
+      "greaterThanOrEqual",
+      "gt",
+      "gte",
+      "inspect",
+      "isEven",
+      "isNegative",
+      "isOdd",
+      "isPositive",
+      "isZero",
+      "lessThan",
+      "lessThanOrEqual",
+      "lt",
+      "lte",
+      "mod",
+      "modulo",
+      "mul",
+      "multiply",
+      "ne",
+      "neg",
+      "negate",
+      "neq",
+      "not",
+      "notEquals",
+      "or",
+      "rem",
+      "shiftLeft",
+      "shiftRight",
+      "shiftRightUnsigned",
+      "shl",
+      "shr",
+      "shr_u",
+      "shru",
+      "sub",
+      "subtract",
+      "toBigInt",
+      "toBytes",
+      "toBytesBE",
+      "toBytesLE",
+      "toExtendedJSON",
+      "toInt",
+      "toNumber",
+      "toSigned",
+      "toString",
+      "toUnsigned",
+      "xor"
+    ]
+  },
+  "Timestamp": {
+    "type": "function",
+    "static": [
+      "MAX_VALUE",
+      "fromBits",
+      "fromExtendedJSON",
+      "fromInt",
+      "fromNumber",
+      "fromString"
+    ],
+    "prototype": [
+      "_bsontype",
+      "i",
+      "inspect",
+      "t",
+      "toExtendedJSON",
+      "toJSON"
+    ]
+  },
+  "Double": {
+    "type": "function",
+    "static": [
+      "fromExtendedJSON",
+      "fromString"
+    ],
+    "prototype": [
+      "_bsontype",
+      "inspect",
+      "toExtendedJSON",
+      "toJSON",
+      "toString",
+      "valueOf"
+    ]
+  },
+  "Int32": {
+    "type": "function",
+    "static": [
+      "fromExtendedJSON",
+      "fromString"
+    ],
+    "prototype": [
+      "_bsontype",
+      "inspect",
+      "toExtendedJSON",
+      "toJSON",
+      "toString",
+      "valueOf"
+    ]
+  },
+  "UUID": {
+    "type": "function",
+    "static": [
+      "bytesFromString",
+      "createFromBase64",
+      "createFromHexString",
+      "generate",
+      "isValid",
+      "isValidUUIDString"
+    ],
+    "prototype": [
+      "equals",
+      "id",
+      "inspect",
+      "toBinary",
+      "toHexString",
+      "toJSON",
+      "toString"
+    ]
+  },
+  "Binary": {
+    "type": "function",
+    "static": [
+      "BSON_BINARY_SUBTYPE_DEFAULT",
+      "BUFFER_SIZE",
+      "SUBTYPE_BYTE_ARRAY",
+      "SUBTYPE_COLUMN",
+      "SUBTYPE_DEFAULT",
+      "SUBTYPE_ENCRYPTED",
+      "SUBTYPE_FUNCTION",
+      "SUBTYPE_MD5",
+      "SUBTYPE_SENSITIVE",
+      "SUBTYPE_USER_DEFINED",
+      "SUBTYPE_UUID",
+      "SUBTYPE_UUID_OLD",
+      "SUBTYPE_VECTOR",
+      "VECTOR_TYPE",
+      "createFromBase64",
+      "createFromHexString",
+      "fromBits",
+      "fromExtendedJSON",
+      "fromFloat32Array",
+      "fromInt8Array",
+      "fromPackedBits"
+    ],
+    "prototype": [
+      "_bsontype",
+      "inspect",
+      "length",
+      "put",
+      "read",
+      "toBits",
+      "toExtendedJSON",
+      "toFloat32Array",
+      "toInt8Array",
+      "toJSON",
+      "toPackedBits",
+      "toString",
+      "toUUID",
+      "value",
+      "write"
+    ]
+  },
+  "MinKey": {
+    "type": "function",
+    "static": [
+      "fromExtendedJSON"
+    ],
+    "prototype": [
+      "_bsontype",
+      "inspect",
+      "toExtendedJSON"
+    ]
+  },
+  "MaxKey": {
+    "type": "function",
+    "static": [
+      "fromExtendedJSON"
+    ],
+    "prototype": [
+      "_bsontype",
+      "inspect",
+      "toExtendedJSON"
+    ]
+  },
+  "BsonDocumentView": {
+    "type": "function",
+    "static": [],
+    "prototype": [
+      "assertAvailable",
+      "byteLength",
+      "decodeElement",
+      "element",
+      "elements",
+      "entries",
+      "get",
+      "getInt32",
+      "getObjectId",
+      "getString",
+      "getView",
+      "has",
+      "index",
+      "keys",
+      "project",
+      "raw",
+      "release",
+      "retain",
+      "select",
+      "size",
+      "toJSON",
+      "toObject",
+      "toOwnedBuffer",
+      "values"
+    ]
+  },
+  "BsonArrayView": {
+    "type": "function",
+    "static": [],
+    "prototype": [
+      "at",
+      "elementAt",
+      "entries",
+      "keys",
+      "length",
+      "toArray",
+      "toJSON",
+      "values"
+    ]
+  },
+  "BsonElementView": {
+    "type": "function",
+    "static": [],
+    "prototype": [
+      "get",
+      "raw",
+      "type",
+      "valueLength",
+      "valueOffset",
+      "view"
+    ]
+  },
+  "BsonDecodeStream": {
+    "type": "function",
+    "static": [],
+    "prototype": [
+      "_flush",
+      "_transform"
+    ]
+  },
+  "BsonEncodeStream": {
+    "type": "function",
+    "static": [],
+    "prototype": [
+      "_transform"
+    ]
+  },
+  "BsonDocumentFramer": {
+    "type": "function",
+    "static": [],
+    "prototype": [
+      "_flush",
+      "_transform",
+      "bufferedBytes",
+      "feed",
+      "finish"
+    ]
+  },
+  "BsonBudget": {
+    "type": "function",
+    "static": [],
+    "prototype": [
+      "arrayItem",
+      "binaryBytes",
+      "depth",
+      "documentBytes",
+      "key",
+      "stringBytes",
+      "work"
+    ]
+  },
+  "ByteArena": {
+    "type": "function",
+    "static": [],
+    "prototype": [
+      "_release",
+      "acquire",
+      "clear",
+      "close",
+      "grow",
+      "setMinimumBytes",
+      "snapshot"
+    ]
+  },
+  "CodecWorkerPool": {
+    "type": "function",
+    "static": [],
+    "prototype": [
+      "close",
+      "deserialize",
+      "serialize",
+      "snapshot"
+    ]
+  },
+  "RawMongoBsonCodec": {
+    "type": "function",
+    "static": [],
+    "prototype": [
+      "close",
+      "decodeDocument",
+      "decodeOpMsg",
+      "encodeDocument",
+      "encodeDocumentLeased",
+      "encodeDocuments",
+      "encodeInto",
+      "encodeOpMsg",
+      "encodeOpMsgBatches",
+      "negotiate",
+      "nextRequestId",
+      "planWriteBatches",
+      "viewDocument"
+    ]
+  },
+  "WireMessage": {
+    "type": "function",
+    "static": [],
+    "prototype": [
+      "dispose",
+      "release",
+      "released",
+      "toBuffer",
+      "writeTo",
+      "writeToAsync"
+    ]
+  },
+  "BsonRuntime": {
+    "type": "function",
+    "static": [],
+    "prototype": [
+      "assertOpen",
+      "calculateObjectSize",
+      "close",
+      "decode",
+      "decoder",
+      "deserialize",
+      "deserializeAsync",
+      "deserializeStream",
+      "diagnostics",
+      "encode",
+      "encodeInto",
+      "encodeLeased",
+      "encoder",
+      "freeze",
+      "inspect",
+      "serialize",
+      "serializeAsync",
+      "serializeIntoBuffer",
+      "serializeLeased",
+      "serializeWithBufferAndIndex",
+      "setInternalBufferSize",
+      "sizeOf",
+      "view",
+      "withProfile"
+    ]
+  },
+  "EncoderBuilder": {
+    "type": "function",
+    "static": [],
+    "prototype": [
+      "checkKeys",
+      "encode",
+      "encodeAsync",
+      "functions",
+      "ignoreUndefined",
+      "into",
+      "lease",
+      "limits",
+      "minimumBuffer",
+      "profile",
+      "sizeOf",
+      "with"
+    ]
+  },
+  "DecoderBuilder": {
+    "type": "function",
+    "static": [],
+    "prototype": [
+      "bigInt64",
+      "bsonRegExp",
+      "decode",
+      "decodeAsync",
+      "limits",
+      "profile",
+      "promoteBuffers",
+      "promoteLongs",
+      "promoteValues",
+      "raw",
+      "utf8",
+      "view",
+      "with"
+    ]
+  },
+  "BsonHealth": {
+    "type": "function",
+    "static": [],
+    "prototype": [
+      "check"
+    ]
+  },
+  "BsonMetrics": {
+    "type": "function",
+    "static": [],
+    "prototype": [
+      "begin",
+      "increment",
+      "observe",
+      "prometheus",
+      "snapshot"
+    ]
+  }
+}

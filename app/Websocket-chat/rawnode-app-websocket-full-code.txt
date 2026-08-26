@@ -1,0 +1,3823 @@
+
+
+================================================
+FILE PATH: ./Middleware/ObserveChatRoute.js
+================================================
+
+'use strict';
+// app/Websocket/Middleware/ObserveChatRoute.js
+export default class ObserveChatRoute {
+  static protocols = ['ws'];
+    static dependencies = ['app'];
+
+  constructor(app = null) {
+    this.app = app;
+  }
+
+  async handle(context, next) {
+    const startedAt = performance.now();
+    const route = context.route;
+
+    try {
+      return await next();
+    } catch (error) {
+      const metrics = safeResolve(this.app, 'chat.metrics');
+      const logger = safeResolve(this.app, 'logger', console);
+   
+
+            const cause =
+        deepestCause(
+          error,
+        );
+
+      const code =
+        String(
+          cause?.code ||
+          error?.code ||
+          'CHAT_ROUTE_ERROR',
+        );
+
+      const event =
+        route?.eventValue ||
+        route?.matcher?.event ||
+        null;
+
+      metrics?.increment?.('routeErrors');
+      metrics?.error?.(error);
+
+      if (
+        code === 'ROUTE_VALIDATION_FAILED' ||
+        code === 'WS_ROUTE_PAYLOAD_TOO_LARGE' ||
+        code === 'CHAT_INVALID_PAYLOAD' ||
+        code === 'CHAT_MESSAGE_REQUIRED' ||
+        code === 'CHAT_MESSAGE_TOO_LONG' ||
+        code === 'CHAT_ROOM_INVALID' ||
+        code === 'CHAT_IDENTITY_INVALID'
+      ) {
+        metrics?.increment?.('validationFailures');
+      }
+
+      if (code === 'CHAT_RATE_LIMITED') {
+        metrics?.increment?.('rateLimitRejections');
+      }
+
+      if (event === 'message:send') {
+        metrics?.increment?.('messagesRejected');
+      }
+
+      logger?.warn?.('[Chat] WebSocket route failed.', {
+        route: route?.nameOrSignature || null,
+        event,
+        code,
+        status: Number(error?.status) || null,
+        durationMs: Math.round((performance.now() - startedAt) * 100) / 100,
+        socketId: context.request?.socket?.id || null,
+    
+              userId:
+          context.request?.user?.id ||
+          null,
+
+        cause: {
+          name:
+            cause?.name ||
+            null,
+
+          code:
+            cause?.code ||
+            null,
+
+          message:
+            cause?.message ||
+            null,
+        },
+      });
+
+      throw error;
+    }
+  }
+}
+
+function deepestCause(
+  error,
+) {
+  let current =
+    error;
+
+  const seen =
+    new Set();
+
+  while (
+    current?.cause &&
+    !seen.has(current.cause)
+  ) {
+    seen.add(current);
+    current = current.cause;
+  }
+
+  return current ||
+    error;
+}
+
+function safeResolve(app, key, fallback = null) {
+  try {
+    return app?.resolve?.(key) ?? app?.container?.resolve?.(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+
+================================================
+FILE PATH: ./Middleware/ResolveChatIdentity.js
+================================================
+
+'use strict';
+
+// app/Websocket/Middleware/ResolveChatIdentity.js
+
+import {
+  normalizeClientId,
+  normalizeDisplayName,
+} from '../Support/ChatInput.js';
+
+import {chatError} from '../Support/ChatError.js';
+
+import {resolveWebSocketChatUser} from '../Support/ChatAuthenticatedUser.js';
+
+export default class ResolveChatIdentity {
+  static protocols = ['ws'];
+
+  static dependencies = [
+    'app',
+  ];
+
+  constructor(app = null) {
+    this.app = app;
+  }
+
+  async handle(
+    context,
+    next,
+  ) {
+    const request =
+      context.request;
+
+    const socket =
+      request.socket;
+
+    /*
+     * Resolve a trusted principal from:
+     *
+     *   1. an existing server-owned principal;
+     *   2. the signed HTTP session cookie.
+     *
+     * Browser query data is never trusted as an authenticated user.
+     */
+    let user =
+      await resolveWebSocketChatUser(
+        this.app,
+        request,
+      );
+
+    /*
+     * Preserve the existing guest feature when no authenticated session exists.
+     */
+    if (!user) {
+      const config =
+        resolveConfig(
+          this.app,
+        );
+
+      if (
+        config.identity
+          ?.allowGuests === false
+      ) {
+        throw chatError(
+          'Authentication is required for chat.',
+          'CHAT_ROOM_FORBIDDEN',
+          {
+            status: 401,
+            expose: true,
+          },
+        );
+      }
+
+      const clientId =
+        normalizeClientId(
+          request.query
+            ?.clientId ||
+          request.query
+            ?.client_id,
+        );
+
+      const displayName =
+        normalizeDisplayName(
+          request.query
+            ?.displayName ||
+          request.query
+            ?.display_name,
+          {
+            min:
+              config.identity
+                ?.minimumDisplayName,
+
+            max:
+              config.identity
+                ?.maximumDisplayName,
+          },
+        );
+
+      user = Object.freeze({
+        id:
+          `guest:${clientId}`,
+
+        clientId,
+        displayName,
+        guest: true,
+        role: 'guest',
+        status: 'active',
+        username: null,
+        avatarUrl: null,
+      });
+    }
+
+    if (
+      !socket.data ||
+      typeof socket.data !==
+        'object'
+    ) {
+      socket.data =
+        Object.create(null);
+    }
+
+    socket.data.user =
+      user;
+
+    socket.data.principal =
+      user;
+
+    socket.data.clientId =
+      user.clientId ||
+      null;
+
+
+    request.user =
+      user;
+
+    if (
+      !request.context ||
+      typeof request.context !==
+        'object'
+    ) {
+      request.context =
+        Object.create(null);
+    }
+
+    request.context.user =
+      user;
+
+    return await next();
+
+  }
+}
+
+function resolveConfig(app) {
+  try {
+    const config =
+      app?.resolve?.(
+        'config',
+      );
+
+    return config?.get?.(
+      'chat',
+    ) ||
+      config?.chat ||
+      {};
+  } catch {
+    return {};
+  }
+}
+
+================================================
+FILE PATH: ./Middleware/ChatRateLimit.js
+================================================
+
+'use strict';
+
+// app/Websocket/Middleware/ChatRateLimit.js
+import { chatError } from '../Support/ChatError.js';
+
+const MAX_ROUTE_BUCKETS = 64;
+
+export default class ChatRateLimit {
+  static protocols = ['ws'];
+
+  constructor(app = null) {
+    this.app = app;
+  }
+
+  async handle(context, next) {
+    const route = context.route;
+    const policy = route?.routeLimits?.rate;
+    if (!policy) return await next();
+
+    const limit = Math.max(1, Number(policy.limit) || 1);
+    const windowMs = Math.max(100, Number(policy.windowMs) || 1_000);
+    const now = Date.now();
+    const socket = context.request.socket;
+    if (!socket.data || typeof socket.data !== 'object') socket.data = Object.create(null);
+    let buckets = socket.data.__chatRateLimits;
+    if (!(buckets instanceof Map)) {
+      buckets = new Map();
+      socket.data.__chatRateLimits = buckets;
+    }
+
+    const key = String(route.nameOrSignature);
+    let bucket = buckets.get(key);
+    if (!bucket || bucket.resetAt <= now) bucket = { count: 0, resetAt: now + windowMs };
+    bucket.count++;
+    buckets.set(key, bucket);
+
+    while (buckets.size > MAX_ROUTE_BUCKETS) buckets.delete(buckets.keys().next().value);
+
+    if (bucket.count > limit) {
+      resolveMetrics(this.app)?.increment?.('rateLimitRejections');
+      throw chatError('Too many chat operations. Please slow down.', 'CHAT_RATE_LIMITED', {
+        status: 429,
+        retryable: true,
+        expose: true,
+        details: { retryAfterMs: Math.max(0, bucket.resetAt - now) },
+      });
+    }
+
+    return await next();
+  }
+}
+
+function resolveMetrics(app) {
+  try { return app?.resolve?.('chat.metrics') || null; } catch { return null; }
+}
+
+
+================================================
+FILE PATH: ./Middleware/ValidateChatRoom.js
+================================================
+
+'use strict';
+
+// app/Websocket/Middleware/ValidateChatRoom.js
+
+import {normalizeRoomSlug} from '../Support/ChatInput.js';
+
+import {chatError} from '../Support/ChatError.js';
+
+export default class ValidateChatRoom {
+  static protocols = ['ws'];
+
+  /*
+   * RawNode's enterprise ServiceContainer uses explicit dependency metadata
+   * when auto-wiring classes.
+   */
+  static dependencies = [
+    'app',
+    'chat.service',
+    'chat.presence',
+  ];
+
+  constructor(
+    app,
+    chat,
+    presence,
+  ) {
+    this.app = app;
+    this.chat = chat;
+    this.presence = presence;
+  }
+
+  async handle(
+    context,
+    next,
+  ) {
+    const request =
+      context.request;
+
+    const value =
+      request.input(
+        'room',
+        request.input(
+          'slug',
+          null,
+        ),
+      );
+
+    /*
+     * Some routes do not operate on a room. In that case this middleware is a
+     * no-op and the remaining middleware/controller pipeline continues.
+     */
+    if (value == null) {
+      return await next();
+    }
+
+    const slug =
+      normalizeRoomSlug(
+        value,
+      );
+
+    if (
+      request.payload &&
+      typeof request.payload === 'object'
+    ) {
+      request.payload.room = slug;
+    }
+
+    if (!request.user?.id) {
+      throw chatError(
+        'A valid chat identity is required.',
+        'CHAT_IDENTITY_INVALID',
+        {
+          status: 401,
+          expose: true,
+        },
+      );
+    }
+
+    if (
+      !this.chat ||
+      typeof this.chat.requireRoom !==
+        'function'
+    ) {
+      throw chatError(
+        'The chat service is temporarily unavailable.',
+        'CHAT_STORAGE_UNAVAILABLE',
+        {
+          status: 503,
+          retryable: true,
+          expose: false,
+        },
+      );
+    }
+
+    const room =
+      await this.chat.requireRoom(
+        slug,
+        request.user,
+        context.route?.metadata
+          ?.roomAction ||
+          'access',
+      );
+
+   
+        if (
+      !request.context ||
+      typeof request.context !==
+        'object'
+    ) {
+      request.context =
+        Object.create(null);
+    }
+
+    request.context.chatRoom =
+      room;
+
+    if (
+      context.route?.metadata
+        ?.mustBePresent === true
+    ) {
+      if (
+        !this.presence ||
+        typeof this.presence.isMember !==
+          'function'
+      ) {
+        throw chatError(
+          'Chat presence is temporarily unavailable.',
+          'CHAT_STORAGE_UNAVAILABLE',
+          {
+            status: 503,
+            retryable: true,
+            expose: false,
+          },
+        );
+      }
+
+      const socketId =
+        request.socket?.id ||
+        null;
+
+      const present =
+        socketId &&
+        this.presence.isMember(
+          slug,
+          request.user.id,
+          socketId,
+        );
+
+      if (!present) {
+        throw chatError(
+          'Join the room before performing this operation.',
+          'CHAT_ROOM_FORBIDDEN',
+          {
+            status: 403,
+            expose: true,
+          },
+        );
+      }
+    }
+
+    return await next();
+  }
+}
+
+================================================
+FILE PATH: ./Repositories/ChatRepository.js
+================================================
+
+'use strict';
+// app/Websocket/Repositories/ChatRepository.js
+import { Buffer } from 'node:buffer';
+import { randomUUID } from 'node:crypto';
+import { ObjectId, isDuplicateKeyError } from '#rawmongo';
+import ChatRoom from '#models/ChatRoom.js';
+import ChatMessage from '#models/ChatMessage.js';
+import ChatMembership from '#models/ChatMembership.js';
+import { chatError } from '../Support/ChatError.js';
+
+export default class ChatRepository {
+  constructor(options = {}) {
+    this.Room = options.Room || ChatRoom;
+    this.Message = options.Message || ChatMessage;
+    this.Membership = options.Membership || ChatMembership;
+    this.clock = options.clock || (() => new Date());
+  }
+
+  // async ensureGeneralRoom() {
+  //   const now = this.clock();
+  //   return await this.Room.query().firstOrCreateAtomic(
+  //     { slug: 'general' },
+  //     {
+  //       id: 'general',
+  //       name: 'General',
+  //       description: 'The default public room.',
+  //       status: 'active',
+  //       visibility: 'public',
+  //       created_by: 'system',
+  //       last_activity_at: now,
+  //       message_count: 0,
+  //     },
+  //   );
+  // }
+
+    async ensureGeneralRoom() {
+    const now =
+      this.clock();
+
+    return await atomicUpsertModel(
+      this.Room,
+      {
+        slug:
+          'general',
+      },
+      {},
+      {
+        now,
+
+        onInsert: {
+          id:
+            'general',
+
+          name:
+            'General',
+
+          description:
+            'The default public room.',
+
+          status:
+            'active',
+
+          visibility:
+            'public',
+
+          created_by:
+            'system',
+
+          last_activity_at:
+            now,
+
+          message_count:
+            0,
+        },
+      },
+    );
+  }
+
+  async listRooms(options = {}) {
+    const limit = Math.max(1, Math.min(100, Number(options.limit) || 50));
+    const search = String(options.search || '').trim();
+    const query = this.Room.query()
+      .where('status', 'active')
+      .orderBy('last_activity_at', 'desc')
+      .limit(limit)
+      .select([
+        'id', 'slug', 'name', 'description', 'status', 'visibility',
+        'created_by', 'message_count', 'last_activity_at', 'created_at', 'updated_at',
+      ]);
+
+    if (search) {
+      const escaped = escapeRegExp(search.slice(0, 80));
+      query.where({
+        $or: [
+          { name: { $regex: escaped, $options: 'i' } },
+          { slug: { $regex: escaped, $options: 'i' } },
+          { description: { $regex: escaped, $options: 'i' } },
+        ],
+      });
+    }
+
+    return await query.get();
+  }
+
+  async findRoom(slug, options = {}) {
+    const query = this.Room.query().where('slug', slug);
+    if (options.includeDisabled !== true) query.where('status', 'active');
+    return await query.first();
+  }
+
+  async createRoom(attributes) {
+    try {
+      return await this.Room.create({
+        id: attributes.slug,
+        slug: attributes.slug,
+        name: attributes.name,
+        description: attributes.description || '',
+        status: 'active',
+        visibility: attributes.visibility || 'public',
+        created_by: attributes.userId,
+        last_activity_at: this.clock(),
+        message_count: 0,
+      });
+    } catch (error) {
+      if (isDuplicateKeyError(error)) {
+        throw chatError('A room with this name already exists.', 'CHAT_ROOM_EXISTS', {
+          status: 409,
+          expose: true,
+        });
+      }
+      throw error;
+    }
+  }
+
+  // async joinMembership(roomSlug, user) {
+  //   const now = this.clock();
+  //   return await this.Membership.query().updateOrCreateAtomic(
+  //     { room_slug: roomSlug, user_id: user.id },
+  //     {
+  //       display_name: user.displayName,
+  //       role: user.role || 'member',
+  //       joined_at: now,
+  //       left_at: null,
+  //       muted: false,
+  //     },
+  //   );
+  // }
+
+    async joinMembership(
+    roomSlug,
+    user,
+  ) {
+    const now =
+      this.clock();
+
+    return await atomicUpsertModel(
+      this.Membership,
+      {
+        room_slug:
+          roomSlug,
+
+        user_id:
+          String(user.id),
+      },
+      {
+        display_name:
+          user.displayName,
+
+        role:
+          user.role ||
+          'member',
+
+        joined_at:
+          now,
+
+        left_at:
+          null,
+      },
+      {
+        now,
+
+        /*
+         * A user's mute preference must not be reset every time they rejoin.
+         */
+        onInsert: {
+          muted:
+            false,
+        },
+      },
+    );
+  }
+
+  // async leaveMembership(roomSlug, userId) {
+  //   const membership = await this.Membership.query()
+  //     .where({ room_slug: roomSlug, user_id: userId })
+  //     .first();
+  //   if (!membership) return false;
+  //   membership.set('left_at', this.clock());
+  //   await membership.save({ validate: false });
+  //   return true;
+  // }
+
+
+    async leaveMembership(
+    roomSlug,
+    userId,
+  ) {
+    const now =
+      this.clock();
+
+    const where = {
+      room_slug:
+        roomSlug,
+
+      user_id:
+        String(userId),
+    };
+
+    const versionKey =
+      this.Membership.versionKey ||
+      null;
+
+    /*
+     * Memberships created by the older updateOrCreateAtomic() implementation
+     * may not contain the model version field. Initialize those records before
+     * applying the versioned update.
+     */
+    if (versionKey) {
+      await this.Membership.updateOne(
+        {
+          ...where,
+
+          $or: [
+            {
+              [versionKey]: {
+                $exists:
+                  false,
+              },
+            },
+
+            {
+              [versionKey]:
+                null,
+            },
+          ],
+        },
+        {
+          $set: {
+            [versionKey]:
+              0,
+          },
+        },
+      );
+    }
+
+    const updatedAt =
+      this.Membership.updatedAt ||
+      'updatedAt';
+
+    const update = {
+      $set: {
+        left_at:
+          now,
+
+        [updatedAt]:
+          now,
+      },
+    };
+
+    if (versionKey) {
+      update.$inc = {
+        [versionKey]:
+          1,
+      };
+    }
+
+    const result =
+      await this.Membership.updateOne(
+        where,
+        update,
+      );
+
+    return Number(
+      result?.matchedCount ||
+      0,
+    ) > 0;
+  }
+
+  async membership(roomSlug, userId) {
+    return await this.Membership.query()
+      .where({ room_slug: roomSlug, user_id: userId })
+      .first();
+  }
+
+  // async markRead(roomSlug, user, messageId = null) {
+  //   const now = this.clock();
+  //   return await this.Membership.query().updateOrCreateAtomic(
+  //     { room_slug: roomSlug, user_id: user.id },
+  //     {
+  //       display_name: user.displayName,
+  //       role: user.role || 'member',
+  //       joined_at: now,
+  //       left_at: null,
+  //       last_read_message_id: messageId,
+  //       last_read_at: now,
+  //     },
+  //   );
+  // }
+
+    async markRead(
+    roomSlug,
+    user,
+    messageId = null,
+  ) {
+    const now =
+      this.clock();
+
+    return await atomicUpsertModel(
+      this.Membership,
+      {
+        room_slug:
+          roomSlug,
+
+        user_id:
+          String(user.id),
+      },
+      {
+        display_name:
+          user.displayName,
+
+        role:
+          user.role ||
+          'member',
+
+        left_at:
+          null,
+
+        last_read_message_id:
+          messageId,
+
+        last_read_at:
+          now,
+      },
+      {
+        now,
+
+        /*
+         * joined_at describes when the membership was established. Reading a
+         * room must not reset it on every request.
+         */
+        onInsert: {
+          joined_at:
+            now,
+
+          muted:
+            false,
+        },
+      },
+    );
+  }
+
+  async unreadCount(roomSlug, userId) {
+    const membership = await this.membership(roomSlug, userId);
+    const query = this.Message.query()
+      .where('room_slug', roomSlug)
+      .where('sender_id', '!=', userId);
+    const lastReadAt = membership?.get?.('last_read_at') || membership?.last_read_at;
+    if (lastReadAt) query.where('created_at', '>', lastReadAt);
+    return await query.count();
+  }
+
+  async unreadCounts(rooms, userId) {
+    const result = Object.create(null);
+    await mapConcurrent(rooms, 8, async (room) => {
+      const slug = room?.get?.('slug') || room?.slug;
+      result[slug] = await this.unreadCount(slug, userId);
+    });
+    return result;
+  }
+
+  async createMessage(attributes) {
+    const scope = {
+      room_slug: attributes.roomSlug,
+      sender_id: attributes.senderId,
+      idempotency_key: attributes.idempotencyKey,
+    };
+
+    const existing = await this.Message.query().withTrashed().where(scope).first();
+    if (existing) return { message: existing, duplicate: true };
+
+    try {
+      const message = await this.Message.create({
+        id: randomUUID(),
+        room_slug: attributes.roomSlug,
+        sender_id: attributes.senderId,
+        sender_name: attributes.senderName,
+        text: attributes.text,
+        client_temp_id: attributes.clientTempId || null,
+        idempotency_key: attributes.idempotencyKey,
+        edited_at: null,
+        deleted_at: null,
+      });
+
+      await this.Room.query().where('slug', attributes.roomSlug).update({
+        last_activity_at: this.clock(),
+      });
+      await this.Room.query().where('slug', attributes.roomSlug).increment('message_count', 1);
+
+      return { message, duplicate: false };
+    } catch (error) {
+      if (!isDuplicateKeyError(error)) throw error;
+      const duplicate = await this.Message.query().withTrashed().where(scope).first();
+      if (!duplicate) throw error;
+      return { message: duplicate, duplicate: true };
+    }
+  }
+
+  async messageById(publicId, options = {}) {
+    const query = this.Message.query().where('id', publicId);
+    if (options.withTrashed === true) query.withTrashed();
+    return await query.first();
+  }
+
+  async editMessage(publicId, senderId, text) {
+    const message = await this.messageById(publicId, { withTrashed: true });
+    if (!message) throw chatError('Message not found.', 'CHAT_MESSAGE_NOT_FOUND', { status: 404 });
+    if (message.get('deleted_at')) throw chatError('Deleted messages cannot be edited.', 'CHAT_MESSAGE_DELETED', { status: 409 });
+    if (String(message.get('sender_id')) !== String(senderId)) {
+      throw chatError('You may edit only your own messages.', 'CHAT_MESSAGE_FORBIDDEN', { status: 403 });
+    }
+    message.set('text', text);
+    message.set('edited_at', this.clock());
+    await message.save({ validate: false });
+    return message;
+  }
+
+  async deleteMessage(publicId, senderId) {
+    const message = await this.messageById(publicId, { withTrashed: true });
+    if (!message) throw chatError('Message not found.', 'CHAT_MESSAGE_NOT_FOUND', { status: 404 });
+    if (message.get('deleted_at')) return message;
+    if (String(message.get('sender_id')) !== String(senderId)) {
+      throw chatError('You may delete only your own messages.', 'CHAT_MESSAGE_FORBIDDEN', { status: 403 });
+    }
+    await message.delete({ validate: false });
+    return message;
+  }
+
+  async history(options = {}) {
+    const limit = Math.max(1, Math.min(100, Number(options.limit) || 50));
+    const cursor = decodeCursor(options.cursor);
+    const query = this.Message.query()
+      .withTrashed()
+      .where('room_slug', options.roomSlug)
+      .orderBy('created_at', 'desc')
+      .orderBy('_id', 'desc')
+      .limit(limit + 1)
+      .select([
+        '_id', 'id', 'room_slug', 'sender_id', 'sender_name', 'text',
+        'client_temp_id', 'edited_at', 'deleted_at', 'created_at', 'updated_at',
+      ]);
+
+    if (cursor) {
+      query.where({
+        $or: [
+          { created_at: { $lt: cursor.createdAt } },
+          {
+            created_at: cursor.createdAt,
+            _id: { $lt: cursor.id },
+          },
+        ],
+      });
+    }
+
+    const rows = await query.get();
+    const hasMore = rows.length > limit;
+    const selected = hasMore ? rows.slice(0, limit) : rows;
+    const oldest = selected[selected.length - 1];
+    const oldestData = oldest?.toJSON?.() || oldest || null;
+
+    return {
+      room: options.roomSlug,
+      messages: selected.reverse(),
+      hasMore,
+      nextCursor: hasMore && oldestData
+        ? encodeCursor(oldestData.created_at, oldestData._id)
+        : null,
+    };
+  }
+}
+
+/**
+ * Perform a model-aware atomic upsert.
+ *
+ * RawMongo's current generic atomic helpers do not yet add model timestamps or
+ * the optimistic-concurrency version field. This application-level helper
+ * preserves those model contracts until the core helper is upgraded.
+ */
+async function atomicUpsertModel(
+  ModelClass,
+  where,
+  values,
+  options = {},
+) {
+  const now =
+    options.now instanceof Date
+      ? options.now
+      : new Date();
+
+  const set = {
+    ...(values ||
+      {}),
+  };
+
+  const setOnInsert = {
+    ...(where ||
+      {}),
+
+    ...(options.onInsert ||
+      {}),
+  };
+
+  if (
+    ModelClass.timestamps ===
+    true
+  ) {
+    const createdAt =
+      ModelClass.createdAt ||
+      'createdAt';
+
+    const updatedAt =
+      ModelClass.updatedAt ||
+      'updatedAt';
+
+    if (
+      set[updatedAt] ===
+      undefined
+    ) {
+      set[updatedAt] =
+        now;
+    }
+
+    if (
+      set[createdAt] ===
+        undefined &&
+      setOnInsert[createdAt] ===
+        undefined
+    ) {
+      setOnInsert[createdAt] =
+        now;
+    }
+  }
+
+  const versionKey =
+    ModelClass.versionKey ||
+    null;
+
+  if (
+    versionKey &&
+    set[versionKey] ===
+      undefined &&
+    setOnInsert[versionKey] ===
+      undefined
+  ) {
+    setOnInsert[versionKey] =
+      0;
+  }
+
+  /*
+   * MongoDB does not permit the same path to be modified by both $set and
+   * $setOnInsert.
+   */
+  for (
+    const key
+    of Object.keys(set)
+  ) {
+    delete setOnInsert[key];
+  }
+
+  const update = {
+    $setOnInsert:
+      setOnInsert,
+  };
+
+  if (
+    Object.keys(set).length >
+    0
+  ) {
+    update.$set =
+      set;
+  }
+
+  const writeOptions = {
+    upsert:
+      true,
+
+    returnDocument:
+      'after',
+
+    ...(options.writeOptions ||
+      {}),
+  };
+
+  if (
+    typeof ModelClass
+      .findOneAndUpdateModel ===
+    'function'
+  ) {
+    return await ModelClass
+      .findOneAndUpdateModel(
+        where,
+        update,
+        writeOptions,
+      );
+  }
+
+  const document =
+    await ModelClass
+      .findOneAndUpdate(
+        where,
+        update,
+        writeOptions,
+      );
+
+  if (!document) {
+    return null;
+  }
+
+  return document instanceof
+    ModelClass
+      ? document
+      : new ModelClass(
+          document,
+        );
+}
+
+function encodeCursor(createdAt, id) {
+  if (!createdAt || !id) return null;
+  return Buffer.from(JSON.stringify({
+    createdAt: new Date(createdAt).toISOString(),
+    id: String(id),
+  }), 'utf8').toString('base64url');
+}
+
+function decodeCursor(value) {
+  if (!value) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(String(value), 'base64url').toString('utf8'));
+    const createdAt = new Date(parsed.createdAt);
+    if (Number.isNaN(createdAt.getTime()) || !ObjectId.isValid(parsed.id)) throw new Error('invalid cursor');
+    return { createdAt, id: new ObjectId(parsed.id) };
+  } catch {
+    throw chatError('History cursor is invalid.', 'CHAT_INVALID_PAYLOAD', { status: 422 });
+  }
+}
+
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+}
+
+async function mapConcurrent(values, concurrency, callback) {
+  const list = Array.from(values || []);
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(concurrency, list.length) }, async () => {
+    while (cursor < list.length) {
+      const index = cursor++;
+      await callback(list[index], index);
+    }
+  });
+  await Promise.all(workers);
+}
+
+
+================================================
+FILE PATH: ./Support/ChatSchemas.js
+================================================
+
+'use strict';
+// app/Websocket/Support/ChatSchemas.js
+import {
+  assertSafePayload,
+  boundedInteger,
+  normalizeCursor,
+  normalizeIdempotencyKey,
+  normalizeMessageText,
+  normalizePublicId,
+  normalizeRoomDescription,
+  normalizeRoomName,
+  normalizeRoomSlug,
+  plainObject,
+} from './ChatInput.js';
+
+function validate(callback) {
+  return (payload) => {
+    try {
+      const input = plainObject(payload);
+      assertSafePayload(input);
+      callback(input);
+      return true;
+    } catch (error) {
+      return {
+        ok: false,
+        message: error?.message || 'Chat payload validation failed.',
+        errors: {
+          code: error?.code || 'CHAT_INVALID_PAYLOAD',
+          details: error?.details || null,
+        },
+      };
+    }
+  };
+}
+
+export const ChatSchemas = Object.freeze({
+  empty: validate(() => {}),
+  roomList: validate((input) => {
+    if (input.search != null && String(input.search).length > 80) throw new Error('Room search is too long.');
+    boundedInteger(input.limit, 50, 1, 100);
+  }),
+  roomCreate: validate((input) => {
+    normalizeRoomName(input.name);
+    normalizeRoomSlug(input.slug || input.name);
+    normalizeRoomDescription(input.description);
+  }),
+  room: validate((input) => normalizeRoomSlug(input.room || input.slug)),
+  history: validate((input) => {
+    normalizeRoomSlug(input.room);
+    normalizeCursor(input.cursor);
+    boundedInteger(input.limit, 50, 1, 100);
+  }),
+  messageSend: validate((input) => {
+    normalizeRoomSlug(input.room);
+    normalizeMessageText(input.text);
+    normalizeIdempotencyKey(input.idempotencyKey || input.idempotency_key);
+    if (input.clientTempId != null) normalizePublicId(input.clientTempId, 'temporary identifier');
+  }),
+  messageMutation: validate((input) => {
+    normalizePublicId(input.messageId || input.id, 'message identifier');
+    if (input.text != null) normalizeMessageText(input.text);
+  }),
+  typing: validate((input) => normalizeRoomSlug(input.room)),
+  read: validate((input) => {
+    normalizeRoomSlug(input.room);
+    if (input.messageId != null) normalizePublicId(input.messageId, 'message identifier');
+  }),
+});
+
+export default ChatSchemas;
+
+
+================================================
+FILE PATH: ./Support/ChatAuthenticatedUser.js
+================================================
+
+'use strict';
+
+// app/Websocket/Support/ChatAuthenticatedUser.js
+
+import {chatError,
+} from './ChatError.js';
+
+const DEFAULT_GUARD = 'web';
+
+/*
+ * Keep compatibility with the application-level AuthMiddleware that stores
+ * the authenticated user under request.session.user_id.
+ */
+const LEGACY_USER_KEYS = Object.freeze([
+  'user_id',
+  'userId',
+  'auth_user_id',
+  'authenticated_user_id',
+]);
+
+/**
+ * Convert a RawMongo model, Auth provider record, or plain object into the
+ * bounded public identity exposed by Chat.
+ *
+ * Sensitive account and authentication fields are intentionally omitted.
+ */
+export function toPublicChatUser(user) {
+  if (!user) {
+    return null;
+  }
+
+  const id = firstText(
+    readValue(user, 'id'),
+    readValue(user, '_id'),
+  );
+
+  if (!id) {
+    return null;
+  }
+
+  const firstName = firstText(
+    readValue(user, 'first_name'),
+    readValue(user, 'firstName'),
+  );
+
+  const lastName = firstText(
+    readValue(user, 'last_name'),
+    readValue(user, 'lastName'),
+  );
+
+  const fullName = [
+    firstName,
+    lastName,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+
+  const displayName = firstText(
+    readValue(user, 'displayName'),
+    readValue(user, 'display_name'),
+    readValue(user, 'name'),
+    fullName,
+    readValue(user, 'username'),
+    readValue(user, 'email'),
+    'Member',
+  );
+
+  return Object.freeze({
+    id,
+    displayName,
+
+    username:
+      nullableText(
+        readValue(
+          user,
+          'username',
+        ),
+      ),
+
+    role:
+      nullableText(
+        readValue(
+          user,
+          'role',
+        ),
+      ) ||
+      'member',
+
+    status:
+      nullableText(
+        readValue(
+          user,
+          'status',
+        ),
+      ) ||
+      'active',
+
+    avatarUrl:
+      nullableText(
+        readValue(
+          user,
+          'avatarUrl',
+        ) ??
+        readValue(
+          user,
+          'avatar_url',
+        ) ??
+        readValue(
+          user,
+          'avatar',
+        ),
+      ),
+
+    guest: false,
+  });
+}
+
+/**
+ * Resolve the optional authenticated user for the HTTP Chat page.
+ *
+ * The route must run the `session` middleware before this function.
+ */
+export async function resolveHttpChatUser(
+  app,
+  request,
+  response,
+) {
+  const existing =
+    toPublicChatUser(
+      request?.user,
+    );
+
+  if (existing) {
+    return assertActive(
+      existing,
+    );
+  }
+
+  const auth =
+    safeResolve(
+      app,
+      'auth',
+    );
+
+  if (
+    !auth ||
+    !request?.session
+  ) {
+    return null;
+  }
+
+  const rawRequest =
+    request.raw ||
+    request;
+
+  const rawResponse =
+    response?.raw ||
+    response ||
+    null;
+
+  try {
+    const guard =
+      createGuard(
+        auth,
+        request.session,
+        rawRequest,
+        rawResponse,
+      );
+
+    const user =
+      await retrieveSessionUser(
+        auth,
+        request.session,
+        guard,
+      );
+
+    if (!user) {
+      return null;
+    }
+
+    /*
+     * Preserve the normal HTTP request contract for views and downstream
+     * application code.
+     */
+    request.user = user;
+    request.auth = guard || null;
+
+    return assertActive(
+      toPublicChatUser(
+        user,
+      ),
+    );
+  } catch (cause) {
+    throw chatError(
+      'The authenticated chat user could not be resolved.',
+      'CHAT_STORAGE_UNAVAILABLE',
+      {
+        status: 503,
+        retryable: true,
+        expose: false,
+        cause,
+      },
+    );
+  }
+}
+
+/**
+ * Resolve the WebSocket principal from the same signed session cookie used by
+ * the HTTP application.
+ *
+ * The browser sends this cookie automatically because the WebSocket endpoint
+ * is same-origin.
+ */
+export async function resolveWebSocketChatUser(
+  app,
+  request,
+) {
+  const socket =
+    request?.socket ||
+    null;
+
+  /*
+   * A trusted upstream WebSocket middleware may already have resolved a
+   * principal. Never replace an authenticated server-owned identity with
+   * browser query data.
+   */
+  const existing =
+    request?.user ||
+    socket?.data?.user ||
+    socket?.data?.principal ||
+    null;
+
+  if (
+    existing &&
+    existing.guest !== true
+  ) {
+    return assertActive(
+      toPublicChatUser(
+        existing,
+      ),
+    );
+  }
+
+  const rawRequest =
+    socket?.request ||
+    request?.raw ||
+    null;
+
+  const cookieHeader =
+    firstText(
+      socket?.handshake
+        ?.headers
+        ?.cookie,
+
+      rawRequest
+        ?.headers
+        ?.cookie,
+
+      request
+        ?.headers
+        ?.cookie,
+    );
+
+  if (!cookieHeader) {
+    return null;
+  }
+
+  const sessions =
+    safeResolve(
+      app,
+      'session',
+    ) ||
+    safeResolve(
+      app,
+      'session.manager',
+    );
+
+  const auth =
+    safeResolve(
+      app,
+      'auth',
+    );
+
+  if (
+    !sessions ||
+    typeof sessions.getSession !==
+      'function' ||
+    !auth
+  ) {
+    throw chatError(
+      'Authenticated chat sessions are temporarily unavailable.',
+      'CHAT_STORAGE_UNAVAILABLE',
+      {
+        status: 503,
+        retryable: true,
+        expose: false,
+      },
+    );
+  }
+
+  let loaded;
+
+  try {
+    loaded =
+      await sessions.getSession(
+        cookieHeader,
+        {
+          request:
+            rawRequest,
+
+          req:
+            rawRequest,
+
+          secure:
+            secureRequest(
+              rawRequest,
+              socket,
+            ),
+        },
+      );
+  } catch (cause) {
+    throw chatError(
+      'The authenticated chat session could not be loaded.',
+      'CHAT_STORAGE_UNAVAILABLE',
+      {
+        status: 503,
+        retryable: true,
+        expose: false,
+        cause,
+      },
+    );
+  }
+
+  if (
+    !loaded?.session ||
+    typeof loaded.session !==
+      'object'
+  ) {
+    return null;
+  }
+
+  /*
+   * A read-compatible session view supports both:
+   *
+   *   session.get('login_web')
+   *   session.user_id
+   *
+   * This keeps the bridge compatible with RawNode Auth and the application's
+   * existing AuthMiddleware.
+   */
+  const session =
+    createSessionView(
+      loaded.session,
+    );
+
+  try {
+    const guard =
+      createGuard(
+        auth,
+        session,
+        rawRequest,
+        null,
+      );
+
+    const user =
+      await retrieveSessionUser(
+        auth,
+        session,
+        guard,
+      );
+
+    if (!user) {
+      return null;
+    }
+
+    return assertActive(
+      toPublicChatUser(
+        user,
+      ),
+    );
+  } catch (cause) {
+    if (
+      String(
+        cause?.code ||
+        '',
+      ).startsWith('CHAT_')
+    ) {
+      throw cause;
+    }
+
+    throw chatError(
+      'The authenticated chat user could not be loaded.',
+      'CHAT_STORAGE_UNAVAILABLE',
+      {
+        status: 503,
+        retryable: true,
+        expose: false,
+        cause,
+      },
+    );
+  }
+}
+
+// function createGuard(
+//   auth,
+//   session,
+//   request,
+//   response,
+// ) {
+//   if (
+//     typeof auth?.guard !==
+//     'function'
+//   ) {
+//     return null;
+//   }
+
+//   return auth.guard(
+//     DEFAULT_GUARD,
+//     {
+//       session,
+
+//       req:
+//         request,
+
+//       request,
+
+//       res:
+//         response,
+
+//       response,
+//     },
+//   );
+// }
+
+
+function createGuard(
+  auth,
+  session,
+  request,
+  response,
+) {
+  /*
+   * Do not call auth.guard() here.
+   *
+   * auth.guard() owns the HTTP request-scoped AuthRequestContext lifecycle.
+   * A WebSocket connection outlives its original HTTP upgrade request, whose
+   * AuthRequestContext may already be closed when later socket events arrive.
+   *
+   * auth.resolve() creates an uncached guard directly from the explicit
+   * session and does not consult or reuse the HTTP request scope.
+   */
+  if (
+    typeof auth?.resolve !==
+    'function'
+  ) {
+    return null;
+  }
+
+  const guardName =
+    auth.getDefaultDriver?.() ||
+    DEFAULT_GUARD;
+
+  const guard =
+    auth.resolve(
+      guardName,
+      {
+        session,
+
+        req:
+          request,
+
+        request,
+
+        res:
+          response,
+
+        response,
+      },
+    );
+
+  /*
+   * The direct resolve path does not pass through AuthManager.guard(), which
+   * normally attaches the Gate. Add it explicitly for full guard parity.
+   */
+  if (
+    guard &&
+    typeof guard.setGate ===
+      'function' &&
+    typeof auth.gate ===
+      'function'
+  ) {
+    guard.setGate(
+      auth.gate(),
+    );
+  }
+
+  return guard;
+}
+
+/**
+ * Resolve the user ID stored by either the current RawNode SessionGuard or the
+ * application's existing session.user_id authentication convention.
+ */
+async function retrieveSessionUser(
+  auth,
+  session,
+  guard,
+) {
+  const guardName =
+    guard?.name ||
+    DEFAULT_GUARD;
+
+  const candidateKeys =
+    uniqueStrings([
+      guard?.sessionKey,
+      guard?.userKey,
+      guard?.getName?.(),
+      `login_${guardName}`,
+      ...LEGACY_USER_KEYS,
+    ]);
+
+  let userId = null;
+
+  for (
+    const key
+    of candidateKeys
+  ) {
+    const value =
+      readSessionValue(
+        session,
+        key,
+      );
+
+    if (
+      value !== undefined &&
+      value !== null &&
+      String(value).trim() !==
+        ''
+    ) {
+      userId = value;
+      break;
+    }
+  }
+
+  if (userId == null) {
+    return null;
+  }
+
+  const provider =
+    guard?.provider ||
+    resolveAuthProvider(
+      auth,
+      guardName,
+    );
+
+  if (
+    !provider ||
+    typeof provider.retrieveById !==
+      'function'
+  ) {
+    throw new Error(
+      'The configured Auth user provider cannot retrieve users by ID.',
+    );
+  }
+
+  return await provider.retrieveById(
+    userId,
+  );
+}
+
+function resolveAuthProvider(
+  auth,
+  guardName,
+) {
+  if (
+    typeof auth?.getProvider !==
+    'function'
+  ) {
+    return null;
+  }
+
+  const providerName =
+    auth?.config
+      ?.guards
+      ?.[guardName]
+      ?.provider ||
+    auth?.getDefaultProvider?.() ||
+    'users';
+
+  return auth.getProvider(
+    providerName,
+  );
+}
+
+function readSessionValue(
+  session,
+  key,
+) {
+  if (
+    !session ||
+    !key
+  ) {
+    return undefined;
+  }
+
+  if (
+    typeof session.get ===
+    'function'
+  ) {
+    try {
+      const value =
+        session.get(key);
+
+      if (
+        value !==
+        undefined
+      ) {
+        return value;
+      }
+    } catch {}
+  }
+
+  try {
+    return session[key];
+  } catch {
+    return undefined;
+  }
+}
+
+function assertActive(user) {
+  if (!user) {
+    return null;
+  }
+
+  if (
+    user.status &&
+    String(user.status)
+      .trim()
+      .toLowerCase() !==
+        'active'
+  ) {
+    throw chatError(
+      'This user account is not active.',
+      'CHAT_ROOM_FORBIDDEN',
+      {
+        status: 403,
+        expose: true,
+      },
+    );
+  }
+
+  return user;
+}
+
+function createSessionView(data) {
+  const view =
+    Object.assign(
+      Object.create(null),
+      data ||
+      {},
+    );
+
+  Object.defineProperties(
+    view,
+    {
+      get: {
+        enumerable: false,
+
+        value(
+          key,
+          fallback = null,
+        ) {
+          return Object.prototype
+            .hasOwnProperty.call(
+              view,
+              key,
+            )
+              ? view[key]
+              : fallback;
+        },
+      },
+
+      has: {
+        enumerable: false,
+
+        value(key) {
+          return Object.prototype
+            .hasOwnProperty.call(
+              view,
+              key,
+            );
+        },
+      },
+    },
+  );
+
+  return view;
+}
+
+function secureRequest(
+  request,
+  socket,
+) {
+  if (
+    request?.socket
+      ?.encrypted === true ||
+    socket?.request
+      ?.socket
+      ?.encrypted === true
+  ) {
+    return true;
+  }
+
+  const forwarded =
+    firstText(
+      request?.headers
+        ?.[
+          'x-forwarded-proto'
+        ],
+
+      socket?.handshake
+        ?.headers
+        ?.[
+          'x-forwarded-proto'
+        ],
+    );
+
+  return String(
+    forwarded ||
+    '',
+  )
+    .split(',')[0]
+    .trim()
+    .toLowerCase() ===
+      'https';
+}
+
+function readValue(
+  source,
+  key,
+) {
+  if (!source) {
+    return undefined;
+  }
+
+  if (
+    typeof source.get ===
+    'function'
+  ) {
+    try {
+      const value =
+        source.get(key);
+
+      if (
+        value !==
+        undefined
+      ) {
+        return value;
+      }
+    } catch {}
+  }
+
+  try {
+    return source[key];
+  } catch {
+    return undefined;
+  }
+}
+
+function uniqueStrings(values) {
+  return [
+    ...new Set(
+      values
+        .map((value) =>
+          nullableText(
+            value,
+          ))
+        .filter(Boolean),
+    ),
+  ];
+}
+
+function firstText(...values) {
+  for (
+    const value
+    of values
+  ) {
+    const normalized =
+      nullableText(
+        value,
+      );
+
+    if (normalized) {
+      return normalized;
+    }
+  }
+
+  return null;
+}
+
+function nullableText(value) {
+  if (
+    value === undefined ||
+    value === null
+  ) {
+    return null;
+  }
+
+  const normalized =
+    String(value).trim();
+
+  return normalized ||
+    null;
+}
+
+function safeResolve(
+  app,
+  key,
+  fallback = null,
+) {
+  try {
+    return app?.resolve?.(
+      key,
+    ) ??
+      fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+================================================
+FILE PATH: ./Support/ChatError.js
+================================================
+
+'use strict';
+
+// app/Websocket/Support/ChatError.js
+const SAFE_CODES = new Set([
+  'CHAT_INVALID_PAYLOAD',
+  'CHAT_IDENTITY_INVALID',
+  'CHAT_ROOM_INVALID',
+  'CHAT_ROOM_NOT_FOUND',
+  'CHAT_ROOM_DISABLED',
+  'CHAT_ROOM_FORBIDDEN',
+  'CHAT_ROOM_EXISTS',
+  'CHAT_MESSAGE_REQUIRED',
+  'CHAT_MESSAGE_TOO_LONG',
+  'CHAT_MESSAGE_NOT_FOUND',
+  'CHAT_MESSAGE_FORBIDDEN',
+  'CHAT_MESSAGE_DELETED',
+  'CHAT_RATE_LIMITED',
+  'CHAT_STORAGE_UNAVAILABLE',
+  'CHAT_IDEMPOTENCY_CONFLICT',
+]);
+
+export class ChatError extends Error {
+  constructor(message, options = {}) {
+    super(String(message || 'Chat operation failed.'), options.cause ? { cause: options.cause } : undefined);
+    this.name = 'ChatError';
+    this.code = options.code || 'CHAT_ERROR';
+    this.status = Number(options.status) || 400;
+    this.expose = options.expose !== false;
+    this.details = options.details || null;
+    this.retryable = options.retryable === true;
+  }
+
+  safe(production = true) {
+    const code = SAFE_CODES.has(this.code) ? this.code : 'CHAT_ERROR';
+    return {
+      code,
+      message: production && this.expose !== true
+        ? 'The chat operation could not be completed.'
+        : this.message,
+      status: this.status,
+      retryable: this.retryable,
+      details: this.expose === true ? this.details : null,
+    };
+  }
+}
+
+export function chatError(message, code, options = {}) {
+  return new ChatError(message, {
+    ...options,
+    code,
+  });
+}
+
+export function isChatError(error) {
+  return error instanceof ChatError || String(error?.code || '').startsWith('CHAT_');
+}
+
+export default ChatError;
+
+
+================================================
+FILE PATH: ./Support/ChatInput.js
+================================================
+
+'use strict';
+// app/Websocket/Support/ChatInput.js
+import { randomUUID } from 'node:crypto';
+import { chatError } from './ChatError.js';
+
+const BLOCKED_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
+const ROOM_SLUG = /^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$/u;
+const CLIENT_ID = /^[A-Za-z0-9._:-]{8,128}$/u;
+const IDEMPOTENCY_KEY = /^[A-Za-z0-9._:-]{8,160}$/u;
+const CONTROL = /[\u0000-\u001f\u007f]/u;
+
+export function assertSafePayload(value, options = {}) {
+  const maximumDepth = Math.max(1, Number(options.maxDepth) || 8);
+  const maximumKeys = Math.max(1, Number(options.maxKeys) || 256);
+  let keys = 0;
+  const seen = new WeakSet();
+
+  const visit = (current, depth) => {
+    if (current == null || typeof current !== 'object') return;
+    if (depth > maximumDepth) throw chatError('Chat payload nesting is too deep.', 'CHAT_INVALID_PAYLOAD', { status: 422 });
+    if (seen.has(current)) throw chatError('Circular chat payloads are not supported.', 'CHAT_INVALID_PAYLOAD', { status: 422 });
+    seen.add(current);
+
+    for (const key of Object.keys(current)) {
+      if (BLOCKED_KEYS.has(key)) throw chatError('Chat payload contains an unsafe key.', 'CHAT_INVALID_PAYLOAD', { status: 422 });
+      keys++;
+      if (keys > maximumKeys) throw chatError('Chat payload contains too many fields.', 'CHAT_INVALID_PAYLOAD', { status: 422 });
+      visit(current[key], depth + 1);
+    }
+  };
+
+  visit(value, 0);
+  return value;
+}
+
+export function normalizeDisplayName(value, options = {}) {
+  const minimum = Math.max(1, Number(options.min) || 2);
+  const maximum = Math.max(minimum, Number(options.max) || 40);
+  const name = String(value ?? '').trim().replace(/\s+/gu, ' ');
+  if (name.length < minimum || name.length > maximum || CONTROL.test(name)) {
+    throw chatError(`Display name must contain ${minimum}-${maximum} safe characters.`, 'CHAT_IDENTITY_INVALID', { status: 422 });
+  }
+  return name;
+}
+
+export function normalizeClientId(value) {
+  const id = String(value ?? '').trim();
+  if (!CLIENT_ID.test(id)) {
+    throw chatError('Client identifier is invalid.', 'CHAT_IDENTITY_INVALID', { status: 422 });
+  }
+  return id;
+}
+
+export function normalizeRoomSlug(value) {
+  const slug = String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/gu, '-')
+    .replace(/[^a-z0-9._-]+/gu, '-')
+    .replace(/-+/gu, '-')
+    .replace(/^-+|-+$/gu, '');
+
+  if (!ROOM_SLUG.test(slug)) {
+    throw chatError('Room identifier must contain 1-64 lowercase letters, numbers, dots, underscores, or hyphens.', 'CHAT_ROOM_INVALID', { status: 422 });
+  }
+  return slug;
+}
+
+export function normalizeRoomName(value) {
+  const name = String(value ?? '').trim().replace(/\s+/gu, ' ');
+  if (name.length < 2 || name.length > 64 || CONTROL.test(name)) {
+    throw chatError('Room name must contain 2-64 safe characters.', 'CHAT_ROOM_INVALID', { status: 422 });
+  }
+  return name;
+}
+
+export function normalizeRoomDescription(value) {
+  const description = String(value ?? '').trim().replace(/\s+/gu, ' ');
+  if (description.length > 240 || CONTROL.test(description)) {
+    throw chatError('Room description may contain at most 240 safe characters.', 'CHAT_ROOM_INVALID', { status: 422 });
+  }
+  return description;
+}
+
+export function normalizeMessageText(value, maximumBytes = 5_000) {
+  const text = String(value ?? '').trim();
+  if (!text) throw chatError('A message is required.', 'CHAT_MESSAGE_REQUIRED', { status: 422 });
+  const bytes = Buffer.byteLength(text, 'utf8');
+  if (bytes > maximumBytes || CONTROL.test(text)) {
+    throw chatError(`Message exceeds the ${maximumBytes}-byte limit.`, 'CHAT_MESSAGE_TOO_LONG', { status: 422, details: { bytes, maximumBytes } });
+  }
+  return text;
+}
+
+export function normalizeIdempotencyKey(value, fallback = null) {
+  const candidate = String(value || fallback || randomUUID()).trim();
+  if (!IDEMPOTENCY_KEY.test(candidate)) {
+    throw chatError('Message idempotency key is invalid.', 'CHAT_INVALID_PAYLOAD', { status: 422 });
+  }
+  return candidate;
+}
+
+export function normalizePublicId(value, label = 'identifier') {
+  const id = String(value ?? '').trim();
+  if (!/^[A-Za-z0-9._:-]{8,160}$/u.test(id)) {
+    throw chatError(`Chat ${label} is invalid.`, 'CHAT_INVALID_PAYLOAD', { status: 422 });
+  }
+  return id;
+}
+
+export function boundedInteger(value, fallback, minimum, maximum) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.max(minimum, Math.min(maximum, Math.trunc(number)));
+}
+
+export function normalizeCursor(value) {
+  const cursor = value == null ? null : String(value).trim();
+  if (!cursor) return null;
+  if (cursor.length > 512 || !/^[A-Za-z0-9_-]+$/u.test(cursor)) {
+    throw chatError('History cursor is invalid.', 'CHAT_INVALID_PAYLOAD', { status: 422 });
+  }
+  return cursor;
+}
+
+export function plainObject(value) {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? value
+    : Object.create(null);
+}
+
+
+================================================
+FILE PATH: ./RealtimeSmokeController.js
+================================================
+
+'use strict';
+
+// app/Websocket/RealtimeSmokeController.js
+
+import Controller from './Controller.js';
+
+export default class RealtimeSmokeController
+  extends Controller {
+  async connected(request) {
+    const payload = {
+      ok: true,
+      direction: 'backend-to-browser',
+      event: 'smoke:server',
+      routeGraph: 'ws.smoke.v2',
+      message:
+        'Hello from RawNode backend WebSocket routing.',
+      socketId:
+        request.socket?.id ||
+        null,
+      namespace:
+        namespaceName(request),
+      serverAt:
+        new Date().toISOString(),
+    };
+
+    log(
+      this.logger,
+      'info',
+      '[RealtimeSmoke] connection route executed.',
+      {
+        socketId: payload.socketId,
+        namespace: payload.namespace,
+      },
+    );
+
+    request.socket?.emit?.(
+      'smoke:server',
+      payload,
+    );
+
+    return payload;
+  }
+
+  async echo(request) {
+    const browserPayload =
+      request.payload &&
+      typeof request.payload === 'object'
+        ? request.payload
+        : {
+          value: request.payload,
+        };
+
+    const reply = {
+      ok: true,
+      direction: 'backend-to-browser',
+      event: 'smoke:reply',
+      routeGraph: 'ws.smoke.v2',
+      message:
+        'RawNode backend received the browser command.',
+      received:
+        browserPayload,
+      socketId:
+        request.socket?.id ||
+        null,
+      namespace:
+        namespaceName(request),
+      serverAt:
+        new Date().toISOString(),
+    };
+
+    log(
+      this.logger,
+      'info',
+      '[RealtimeSmoke] smoke:echo route executed.',
+      {
+        socketId: reply.socketId,
+        namespace: reply.namespace,
+        sequence:
+          browserPayload?.sequence ||
+          null,
+      },
+    );
+
+    request.socket?.emit?.(
+      'smoke:reply',
+      reply,
+    );
+
+    return {
+      ok: true,
+      acknowledged: true,
+      route: 'ws.smoke.echo',
+      routeGraph: 'ws.smoke.v2',
+      received: browserPayload,
+      socketId: reply.socketId,
+      namespace: reply.namespace,
+      serverAt: reply.serverAt,
+    };
+  }
+
+  async socketError(request) {
+    const error = request.payload;
+
+    log(
+      this.logger,
+      'error',
+      '[RealtimeSmoke] socket error route executed.',
+      {
+        socketId:
+          request.socket?.id ||
+          null,
+        code:
+          error?.code ||
+          null,
+        message:
+          error?.message ||
+          String(error || 'socket error'),
+      },
+    );
+
+    request.socket?.emit?.(
+      'smoke:error',
+      {
+        ok: false,
+        code:
+          error?.code ||
+          'SMOKE_SOCKET_ERROR',
+        message:
+          error?.message ||
+          'WebSocket socket error.',
+        serverAt:
+          new Date().toISOString(),
+      },
+    );
+  }
+
+  async disconnected(request) {
+    log(
+      this.logger,
+      'info',
+      '[RealtimeSmoke] browser disconnected.',
+      {
+        socketId:
+          request.socket?.id ||
+          null,
+        namespace:
+          namespaceName(request),
+      },
+    );
+  }
+}
+
+function namespaceName(request) {
+  const value = request?.namespace;
+  if (typeof value === 'string') return value;
+  return value?.name ||
+    request?.socket?.nsp?.name ||
+    request?.socket?.namespace ||
+    null;
+}
+
+function log(logger, level, message, details) {
+  const method = logger?.[level] ||
+    console[level] ||
+    console.log;
+
+  try {
+    method.call(
+      logger || console,
+      message,
+      details,
+    );
+  } catch {}
+}
+
+
+================================================
+FILE PATH: ./Controllers/ChatController.js
+================================================
+
+'use strict';
+// app/Websocket/Controllers/ChatController.js
+import Controller from './Controller.js';
+
+export default class ChatController extends Controller {
+  static dependencies = [
+    'app',
+    'chat.service',
+    'chat.presence',
+    'chat.metrics',
+  ];
+
+  constructor(app, chat, presence, metrics) {
+    super(app);
+    this.chat = chat;
+    this.presence = presence;
+    this.metrics = metrics;
+  }
+
+  async connected(request) {
+    this.metrics.increment('connections');
+    this.metrics.gauge('activeSockets', this.presence.activeSocketCount() + 1);
+
+    const rooms = await this.chat.listRooms({ limit: 50 }, request.user);
+    request.socket?.emit?.('chat:ready', {
+      socketId: request.socket?.id || null,
+      user: this.chat.serializer.user(request.user),
+      namespace: request.namespace,
+      defaultRoom: 'general',
+      rooms,
+      routeHealth: resolveHealth(request.app),
+      connectedAt: new Date().toISOString(),
+    });
+  }
+
+  async listRooms(request) {
+    return {
+      rooms: await this.chat.listRooms(request.payload || {}, request.user),
+    };
+  }
+
+  async createRoom(request, response) {
+    const room = await this.chat.createRoom(request.payload || {}, request.user);
+    response.broadcast().emit('room:created', { room });
+    return { created: true, room };
+  }
+
+  async join(request, response) {
+    const result = await this.chat.join(
+      request.payload || { room: 'general' },
+      request.user,
+      request.socket,
+      this.roomFromContext(request),
+    );
+
+    response.to(result.room.slug).exceptSender().emit('user:joined', {
+      room: result.room.slug,
+      user: result.user,
+      memberCount: result.room.memberCount,
+    });
+    response.to(result.room.slug).exceptSender().emit('presence:update', {
+      room: result.room.slug,
+      members: result.presence,
+      memberCount: result.room.memberCount,
+    });
+
+    return {
+      joined: true,
+      ...result,
+    };
+  }
+
+  async leave(request, response) {
+    const result = await this.chat.leave(request.payload || {}, request.user, request.socket);
+    if (result.lastPresence) {
+      response.to(result.room).exceptSender().emit('user:left', {
+        room: result.room,
+        user: result.user,
+        memberCount: result.memberCount,
+      });
+    }
+    response.to(result.room).exceptSender().emit('presence:update', {
+      room: result.room,
+      members: result.presence,
+      memberCount: result.memberCount,
+    });
+    return { left: true, ...result };
+  }
+
+  async history(request) {
+    return await this.chat.history(
+      request.payload || {},
+      request.user,
+      this.roomFromContext(request),
+    );
+  }
+
+  async send(request, response) {
+    const startedAt = this.metrics.begin();
+    const result = await this.chat.send(
+      request.payload || {},
+      request.user,
+      this.roomFromContext(request),
+    );
+
+    if (!result.duplicate) {
+      response.to(result.message.room).exceptSender().emit('message:new', {
+        message: result.message,
+      });
+      this.metrics.increment('messagesBroadcast');
+    }
+
+    this.metrics.endAcknowledgement(startedAt);
+    return {
+      accepted: true,
+      ...result,
+    };
+  }
+
+  async edit(request, response) {
+    const message = await this.chat.edit(request.payload || {}, request.user);
+    response.to(message.room).emit('message:updated', { message });
+    return { updated: true, message };
+  }
+
+  async remove(request, response) {
+    const message = await this.chat.remove(request.payload || {}, request.user);
+    response.to(message.room).emit('message:deleted', { message });
+    return { deleted: true, message };
+  }
+
+  async typingStart(request, response) {
+    const room = request.context.chatRoom.get('slug');
+    const users = this.presence.startTyping(
+      room,
+      request.user,
+      request.socket.id,
+      () => {
+        try {
+          request.socket?.to?.(room)?.emit?.('typing:update', {
+            room,
+            user: this.chat.serializer.user(request.user),
+            typing: false,
+          });
+        } catch {}
+      },
+    );
+    this.metrics.increment('typingStarted');
+    this.metrics.gauge('typingUsers', this.presence.snapshotAll().typingUsers);
+    response.to(room).exceptSender().emit('typing:update', {
+      room,
+      user: this.chat.serializer.user(request.user),
+      typing: true,
+      users: users.map((entry) => this.chat.serializer.user(entry.user)),
+    });
+    return { accepted: true, room };
+  }
+
+  async typingStop(request, response) {
+    const room = request.context.chatRoom.get('slug');
+    this.presence.stopTyping(room, request.user.id);
+    this.metrics.increment('typingStopped');
+    this.metrics.gauge('typingUsers', this.presence.snapshotAll().typingUsers);
+    response.to(room).exceptSender().emit('typing:update', {
+      room,
+      user: this.chat.serializer.user(request.user),
+      typing: false,
+    });
+    return { accepted: true, room };
+  }
+
+  async read(request, response) {
+    const result = await this.chat.markRead(
+      request.payload || {},
+      request.user,
+      this.roomFromContext(request),
+    );
+    response.to(result.room).exceptSender().emit('read:update', result);
+    return { accepted: true, ...result };
+  }
+
+  async socketError(request) {
+    request.socket?.emit?.('chat:error', {
+      error: this.chat.serializer.error(request.payload, this.chat.production),
+    });
+  }
+
+  async disconnected(request) {
+    const updates = this.chat.disconnected(request.socket, request.user);
+    for (const update of updates) {
+      if (update.lastPresence) {
+        request.socket?.to?.(update.room)?.emit?.('user:disconnected', {
+          room: update.room,
+          user: update.user,
+          memberCount: update.memberCount,
+        });
+      }
+      request.socket?.to?.(update.room)?.emit?.('presence:update', {
+        room: update.room,
+        members: update.presence,
+        memberCount: update.memberCount,
+      });
+    }
+
+    this.logger?.info?.('[Chat] WebSocket disconnected.', {
+      socketId: request.socket?.id || null,
+      userId: request.user?.id || null,
+      rooms: updates.map((entry) => entry.room),
+    });
+  }
+}
+
+function resolveHealth(app) {
+  try {
+    const health = app?.resolve?.('routes.health');
+    return typeof health === 'function' ? health() : health || null;
+  } catch {
+    return null;
+  }
+}
+
+
+================================================
+FILE PATH: ./Controllers/Controller.js
+================================================
+
+'use strict';
+// app/Websocket/Controllers/Controller.js
+import { ProtocolController } from '#routes/core/ProtocolController.js';
+
+export default class Controller extends ProtocolController {
+  async join(request, room) {
+    return await request.socket?.join?.(room);
+  }
+
+  async leave(request, room) {
+    return await request.socket?.leave?.(room);
+  }
+
+  rooms(request) {
+    return request.rooms || [];
+  }
+
+  socket(request) {
+    return request.socket;
+  }
+
+  namespace(request) {
+    return request.namespace;
+  }
+
+  roomFromContext(request) {
+    return request.context?.chatRoom || null;
+  }
+}
+
+
+================================================
+FILE PATH: ./Services/ChatConsistencyService.js
+================================================
+
+'use strict';
+
+/**
+ * Bounded, single-process repair queue for derived room metadata.
+ *
+ * Message persistence remains authoritative. If the follow-up room metadata
+ * update fails after a message is committed, this service recalculates the
+ * room's message_count and last_activity_at without retrying the message write.
+ */
+export default class ChatConsistencyService {
+  constructor(options = {}) {
+    this.repository = options.repository;
+    this.metrics = options.metrics || null;
+    this.logger = options.logger || console;
+    this.enabled = options.enabled !== false;
+    this.maximumPendingRooms = Math.max(1, Number(options.maximumPendingRooms) || 512);
+    this.flushDelayMs = Math.max(10, Number(options.flushDelayMs) || 250);
+    this.concurrency = Math.max(1, Number(options.concurrency) || 4);
+    this.maximumAttempts = Math.max(1, Number(options.maximumAttempts) || 5);
+    this.pending = new Map();
+    this.timer = null;
+    this.flushing = null;
+    this.closed = false;
+    this.lastError = null;
+  }
+
+  schedule(room, options = {}) {
+    if (!this.enabled || this.closed) return false;
+    const slug = String(room || '').trim();
+    if (!slug) return false;
+
+    const current = this.pending.get(slug) || {
+      room: slug,
+      attempts: 0,
+      reasons: new Set(),
+      requestedAt: Date.now(),
+      nextAttemptAt: Date.now(),
+    };
+
+    current.reasons.add(String(options.reason || 'room-metadata'));
+    current.requestedAt = Math.min(current.requestedAt, Date.now());
+    current.nextAttemptAt = Math.min(current.nextAttemptAt, Date.now());
+    this.pending.set(slug, current);
+
+    while (this.pending.size > this.maximumPendingRooms) {
+      const oldest = this.pending.keys().next().value;
+      this.pending.delete(oldest);
+      this.metrics?.increment?.('roomMetadataRepairDropped');
+    }
+
+    this._scheduleFlush();
+    return true;
+  }
+
+  async flush(options = {}) {
+    if (!this.enabled || this.closed || this.pending.size === 0) {
+      return { repaired: 0, failed: 0, pending: this.pending.size };
+    }
+    if (this.flushing) return await this.flushing;
+
+    this.flushing = this._flush(options).finally(() => {
+      this.flushing = null;
+      if (!this.closed && this.pending.size > 0) this._scheduleFlush();
+    });
+
+    return await this.flushing;
+  }
+
+  snapshot() {
+    return Object.freeze({
+      enabled: this.enabled,
+      closed: this.closed,
+      pending: this.pending.size,
+      flushing: Boolean(this.flushing),
+      maximumPendingRooms: this.maximumPendingRooms,
+      maximumAttempts: this.maximumAttempts,
+      lastError: this.lastError ? { ...this.lastError } : null,
+      at: Date.now(),
+    });
+  }
+
+  async close() {
+    if (this.closed) return;
+    clearTimeout(this.timer);
+    this.timer = null;
+    await this.flush({ force: true }).catch(() => {});
+    this.closed = true;
+    this.pending.clear();
+  }
+
+  async _flush(options = {}) {
+    clearTimeout(this.timer);
+    this.timer = null;
+
+    const now = Date.now();
+    const records = Array.from(this.pending.values())
+      .filter((record) => options.force === true || record.nextAttemptAt <= now)
+      .slice(0, this.maximumPendingRooms);
+
+    let repaired = 0;
+    let failed = 0;
+    let cursor = 0;
+
+    const workers = Array.from({ length: Math.min(this.concurrency, records.length) }, async () => {
+      while (cursor < records.length) {
+        const record = records[cursor++];
+        try {
+          await this.repository.reconcileRoom(record.room);
+          this.pending.delete(record.room);
+          repaired++;
+          this.metrics?.increment?.('roomMetadataRepairs');
+        } catch (error) {
+          failed++;
+          record.attempts++;
+          this.metrics?.increment?.('roomMetadataRepairFailures');
+          this.lastError = {
+            room: record.room,
+            code: error?.code || null,
+            message: error?.message || String(error),
+            at: Date.now(),
+          };
+
+          if (record.attempts >= this.maximumAttempts) {
+            this.pending.delete(record.room);
+            this.logger?.error?.('[Chat] Room metadata repair exhausted.', {
+              room: record.room,
+              attempts: record.attempts,
+              code: error?.code || null,
+              message: error?.message || String(error),
+            });
+          } else {
+            record.nextAttemptAt = Date.now() + Math.min(30_000, 500 * (2 ** (record.attempts - 1)));
+            this.pending.set(record.room, record);
+          }
+        }
+      }
+    });
+
+    await Promise.all(workers);
+    return { repaired, failed, pending: this.pending.size };
+  }
+
+  _scheduleFlush() {
+    if (this.timer || this.closed) return;
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      void this.flush().catch((error) => {
+        this.lastError = {
+          code: error?.code || null,
+          message: error?.message || String(error),
+          at: Date.now(),
+        };
+      });
+    }, this.flushDelayMs);
+    this.timer.unref?.();
+  }
+}
+
+
+================================================
+FILE PATH: ./Services/ChatProtocolSerializer.js
+================================================
+
+'use strict';
+// app/Websocket/Services/ChatProtocolSerializer.js
+function plain(value) {
+  if (!value) return null;
+  return typeof value.toJSON === 'function' ? value.toJSON() : { ...value };
+}
+
+function text(value) {
+  return value == null ? null : String(value);
+}
+
+function iso(value) {
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+export default class ChatProtocolSerializer {
+  room(room, options = {}) {
+    const data = plain(room) || {};
+    return Object.freeze({
+      id: text(data.id || data.slug),
+      slug: text(data.slug),
+      name: text(data.name),
+      description: text(data.description || ''),
+      status: text(data.status || 'active'),
+      visibility: text(data.visibility || 'public'),
+      createdBy: text(data.created_by),
+      messageCount: Math.max(0, Number(data.message_count) || 0),
+      memberCount: Math.max(0, Number(options.memberCount) || 0),
+      unreadCount: Math.max(0, Number(options.unreadCount) || 0),
+      lastActivityAt: iso(data.last_activity_at || data.updated_at || data.created_at),
+      createdAt: iso(data.created_at),
+      updatedAt: iso(data.updated_at),
+    });
+  }
+
+  message(message) {
+    const data = plain(message) || {};
+    const deleted = Boolean(data.deleted_at);
+    return Object.freeze({
+      id: text(data.id || data._id),
+      room: text(data.room_slug),
+      sender: Object.freeze({
+        id: text(data.sender_id),
+        displayName: text(data.sender_name || 'Unknown user'),
+      }),
+      text: deleted ? null : text(data.text || ''),
+      deleted,
+      edited: Boolean(data.edited_at),
+      editedAt: iso(data.edited_at),
+      deletedAt: iso(data.deleted_at),
+      clientTempId: text(data.client_temp_id),
+      createdAt: iso(data.created_at),
+      updatedAt: iso(data.updated_at),
+    });
+  }
+
+
+    user(user) {
+    if (!user) {
+      return null;
+    }
+
+    return Object.freeze({
+      id:
+        text(
+          user.id,
+        ),
+
+      displayName:
+        text(
+          user.displayName ||
+          user.name ||
+          'Guest',
+        ),
+
+      username:
+        user.username
+          ? text(
+              user.username,
+            )
+          : null,
+
+      role:
+        text(
+          user.role ||
+          (
+            user.guest === true
+              ? 'guest'
+              : 'member'
+          ),
+        ),
+
+      status:
+        user.status
+          ? text(
+              user.status,
+            )
+          : null,
+
+      guest:
+        user.guest === true,
+
+      avatarUrl:
+        user.avatarUrl
+          ? text(
+              user.avatarUrl,
+            )
+          : null,
+    });
+  }
+
+  presence(snapshot = []) {
+    return Object.freeze(snapshot.map((entry) => Object.freeze({
+      user: this.user(entry.user),
+      socketCount: Math.max(1, Number(entry.socketCount) || 1),
+      joinedAt: iso(entry.joinedAt),
+      lastSeenAt: iso(entry.lastSeenAt),
+    })));
+  }
+
+  history(result = {}) {
+    return Object.freeze({
+      room: text(result.room),
+      messages: Object.freeze((result.messages || []).map((message) => this.message(message))),
+      nextCursor: result.nextCursor || null,
+      hasMore: result.hasMore === true,
+    });
+  }
+
+  error(error, production = true) {
+    if (typeof error?.safe === 'function') return error.safe(production);
+    return Object.freeze({
+      code: String(error?.code || 'CHAT_ERROR'),
+      message: production && error?.expose !== true
+        ? 'The chat operation could not be completed.'
+        : String(error?.message || 'Chat operation failed.'),
+      status: Number(error?.status) || 500,
+      retryable: error?.retryable === true,
+      details: error?.expose === true ? error?.details || null : null,
+    });
+  }
+}
+
+
+================================================
+FILE PATH: ./Services/ChatService.js
+================================================
+
+'use strict';
+// app/Websocket/Services/ChatService.js
+import { performance } from 'node:perf_hooks';
+import {
+  boundedInteger,
+  normalizeCursor,
+  normalizeIdempotencyKey,
+  normalizeMessageText,
+  normalizePublicId,
+  normalizeRoomDescription,
+  normalizeRoomName,
+  normalizeRoomSlug,
+} from '../Support/ChatInput.js';
+import { chatError, isChatError } from '../Support/ChatError.js';
+
+export default class ChatService {
+  constructor(options = {}) {
+    this.repository = options.repository;
+    this.presence = options.presence;
+    this.serializer = options.serializer;
+    this.metrics = options.metrics;
+    this.logger = options.logger || console;
+    this.events = options.events || null;
+    this.production = options.production === true;
+    this.allowGuestRoomCreation = options.allowGuestRoomCreation !== false;
+    this.authorizeRoom = typeof options.authorizeRoom === 'function'
+      ? options.authorizeRoom
+      : defaultRoomAuthorization;
+    this.messageMaximumBytes = Math.max(128, Number(options.messageMaximumBytes) || 5_000);
+  }
+
+  async boot() {
+    return await this._database('ensure-general-room', () => this.repository.ensureGeneralRoom());
+  }
+
+
+
+    async listRooms(
+    input,
+    user,
+  ) {
+    const rooms =
+      await this._database(
+        'list-rooms',
+        () => {
+          return this.repository
+            .listRooms({
+              search:
+                input?.search,
+
+              limit:
+                boundedInteger(
+                  input?.limit,
+                  50,
+                  1,
+                  100,
+                ),
+            });
+        },
+      );
+
+    /*
+     * Apply the same policy used by requireRoom(). A room that cannot be
+     * joined must not be presented as a clickable room.
+     */
+    const authorizedRooms =
+      [];
+
+    for (
+      const room
+      of rooms
+    ) {
+      const allowed =
+        await this.authorizeRoom(
+          user,
+          room,
+          'list',
+        );
+
+      if (allowed) {
+        authorizedRooms.push(
+          room,
+        );
+      }
+    }
+
+    const unread =
+      user?.id
+        ? await this._database(
+            'unread-counts',
+            () => {
+              return this.repository
+                .unreadCounts(
+                  authorizedRooms,
+                  user.id,
+                );
+            },
+          )
+        : Object.create(null);
+
+    return authorizedRooms.map(
+      (room) => {
+        const slug =
+          room.get?.(
+            'slug',
+          ) ||
+          room.slug;
+
+        return this.serializer.room(
+          room,
+          {
+            memberCount:
+              this.presence
+                .memberCount(
+                  slug,
+                ),
+
+            unreadCount:
+              unread[slug] ||
+              0,
+          },
+        );
+      },
+    );
+  }
+
+  async createRoom(input, user) {
+    if (user?.guest && !this.allowGuestRoomCreation) {
+      throw chatError('Guest users cannot create rooms.', 'CHAT_ROOM_FORBIDDEN', { status: 403 });
+    }
+    const name = normalizeRoomName(input?.name);
+    const slug = normalizeRoomSlug(input?.slug || name);
+    const description = normalizeRoomDescription(input?.description);
+    const room = await this._database('create-room', () => this.repository.createRoom({
+      name,
+      slug,
+      description,
+      visibility: 'public',
+      userId: user.id,
+    }));
+    this.metrics?.increment('roomsCreated');
+    this._event('chat:room:created', { room: slug, userId: user.id });
+    return this.serializer.room(room, { memberCount: 0, unreadCount: 0 });
+  }
+
+  async requireRoom(value, user, action = 'join', cachedRoom = null) {
+    const slug = normalizeRoomSlug(value);
+    const room = cachedRoom && String(cachedRoom.get?.('slug') || cachedRoom.slug) === slug
+      ? cachedRoom
+      : await this._database('find-room', () => this.repository.findRoom(slug, { includeDisabled: true }));
+    if (!room) throw chatError('Chat room not found.', 'CHAT_ROOM_NOT_FOUND', { status: 404 });
+    if (room.get('status') !== 'active') throw chatError('This chat room is disabled.', 'CHAT_ROOM_DISABLED', { status: 410 });
+    if (!await this.authorizeRoom(user, room, action)) {
+      throw chatError('You are not allowed to access this chat room.', 'CHAT_ROOM_FORBIDDEN', { status: 403 });
+    }
+    return room;
+  }
+
+  async join(input, user, socket, cachedRoom = null) {
+    const room = await this.requireRoom(input?.room || input?.slug || 'general', user, 'join', cachedRoom);
+    const slug = room.get('slug');
+    await socket.join?.(slug);
+    await this._database('join-membership', () => this.repository.joinMembership(slug, user));
+    const presence = this.presence.join(slug, user, socket.id);
+    // const history = await this.history({ room: slug, limit: input?.historyLimit || 50 }, user);
+        const history =
+      await this.history(
+        {
+          room:
+            slug,
+
+          limit:
+            input?.historyLimit ||
+            50,
+        },
+        user,
+        room,
+      );
+    this.metrics?.increment('roomJoins');
+    this._syncGauges();
+    this._event('chat:room:joined', { room: slug, userId: user.id, socketId: socket.id });
+    return {
+      room: this.serializer.room(room, { memberCount: presence.memberCount, unreadCount: 0 }),
+      user: this.serializer.user(user),
+      presence: this.serializer.presence(presence.snapshot),
+      history,
+      firstPresence: presence.firstPresence,
+    };
+  }
+
+  // async leave(input, user, socket) {
+  //   const slug = normalizeRoomSlug(input?.room || input?.slug);
+  //   await socket.leave?.(slug);
+  //   await this._database('leave-membership', () => this.repository.leaveMembership(slug, user.id));
+  //   const presence = this.presence.leave(slug, user.id, socket.id);
+  //   this.metrics?.increment('roomLeaves');
+  //   this._syncGauges();
+  //   this._event('chat:room:left', { room: slug, userId: user.id, socketId: socket.id });
+  //   return {
+  //     room: slug,
+  //     user: this.serializer.user(user),
+  //     memberCount: presence.memberCount,
+  //     presence: this.serializer.presence(presence.snapshot),
+  //     lastPresence: presence.lastPresence,
+  //   };
+  // }
+
+    async leave(
+    input,
+    user,
+    socket,
+  ) {
+    const slug =
+      normalizeRoomSlug(
+        input?.room ||
+        input?.slug,
+      );
+
+    await socket.leave?.(
+      slug,
+    );
+
+    const presence =
+      this.presence.leave(
+        slug,
+        user.id,
+        socket.id,
+      );
+
+    /*
+     * A user can have several sockets or browser tabs in one room. Persist
+     * left_at only when the final socket has left.
+     */
+    if (presence.lastPresence) {
+      await this._database(
+        'leave-membership',
+        () => {
+          return this.repository
+            .leaveMembership(
+              slug,
+              user.id,
+            );
+        },
+      );
+    }
+
+    this.metrics?.increment(
+      'roomLeaves',
+    );
+
+    this._syncGauges();
+
+    this._event(
+      'chat:room:left',
+      {
+        room:
+          slug,
+
+        userId:
+          user.id,
+
+        socketId:
+          socket.id,
+
+        lastPresence:
+          presence.lastPresence,
+      },
+    );
+
+    return {
+      room:
+        slug,
+
+      user:
+        this.serializer.user(
+          user,
+        ),
+
+      memberCount:
+        presence.memberCount,
+
+      presence:
+        this.serializer.presence(
+          presence.snapshot,
+        ),
+
+      lastPresence:
+        presence.lastPresence,
+    };
+  }
+
+  async history(input, user, cachedRoom = null) {
+    const room = await this.requireRoom(input?.room || 'general', user, 'history', cachedRoom);
+    const result = await this._database('message-history', () => this.repository.history({
+      roomSlug: room.get('slug'),
+      cursor: normalizeCursor(input?.cursor),
+      limit: boundedInteger(input?.limit, 50, 1, 100),
+    }));
+    return this.serializer.history(result);
+  }
+
+  async send(input, user, cachedRoom = null) {
+    const room = await this.requireRoom(input?.room || 'general', user, 'send', cachedRoom);
+    const text = normalizeMessageText(input?.text, this.messageMaximumBytes);
+    const idempotencyKey = normalizeIdempotencyKey(input?.idempotencyKey || input?.idempotency_key);
+    const clientTempId = input?.clientTempId
+      ? normalizePublicId(input.clientTempId, 'temporary identifier')
+      : null;
+
+    const result = await this._database('create-message', () => this.repository.createMessage({
+      roomSlug: room.get('slug'),
+      senderId: user.id,
+      senderName: user.displayName,
+      text,
+      clientTempId,
+      idempotencyKey,
+    }));
+
+    if (result.duplicate) this.metrics?.increment('duplicateIdempotencyHits');
+    else this.metrics?.increment('messagesAccepted');
+    this._event('chat:message:accepted', {
+      messageId: result.message.get?.('id') || result.message.id,
+      room: room.get('slug'),
+      userId: user.id,
+      duplicate: result.duplicate,
+    });
+    return {
+      message: this.serializer.message(result.message),
+      duplicate: result.duplicate,
+      idempotencyKey,
+      clientTempId,
+    };
+  }
+
+  async edit(input, user) {
+    const messageId = normalizePublicId(input?.messageId || input?.id, 'message identifier');
+    const text = normalizeMessageText(input?.text, this.messageMaximumBytes);
+    const message = await this._database('edit-message', () => this.repository.editMessage(messageId, user.id, text));
+    this.metrics?.increment('messagesEdited');
+    this._event('chat:message:edited', { messageId, room: message.get('room_slug'), userId: user.id });
+    return this.serializer.message(message);
+  }
+
+  async remove(input, user) {
+    const messageId = normalizePublicId(input?.messageId || input?.id, 'message identifier');
+    const message = await this._database('delete-message', () => this.repository.deleteMessage(messageId, user.id));
+    this.metrics?.increment('messagesDeleted');
+    this._event('chat:message:deleted', { messageId, room: message.get('room_slug'), userId: user.id });
+    return this.serializer.message(message);
+  }
+
+  async markRead(input, user, cachedRoom = null) {
+    const room = await this.requireRoom(input?.room, user, 'read', cachedRoom);
+    const messageId = input?.messageId ? normalizePublicId(input.messageId, 'message identifier') : null;
+    await this._database('mark-read', () => this.repository.markRead(room.get('slug'), user, messageId));
+    this.metrics?.increment('readUpdates');
+    return { room: room.get('slug'), messageId, userId: user.id, readAt: new Date().toISOString() };
+  }
+
+  disconnected(socket, user) {
+    const updates = this.presence.disconnect(socket.id, user?.id || null);
+    this.metrics?.increment('disconnections');
+    this._syncGauges();
+    return updates.map((update) => ({
+      ...update,
+      user: this.serializer.user({ id: update.userId, displayName: user?.displayName || 'Guest', guest: user?.guest === true }),
+      presence: this.serializer.presence(update.snapshot),
+    }));
+  }
+
+  async _database(operation, callback) {
+    const startedAt = performance.now();
+    try {
+      return await callback();
+    } catch (error) {
+      if (isChatError(error)) throw error;
+      this.metrics?.error(error);
+      this.logger?.error?.('[Chat] Database operation failed.', {
+        operation,
+        code: error?.code || null,
+        message: error?.message || String(error),
+      });
+      throw chatError('Chat storage is temporarily unavailable.', 'CHAT_STORAGE_UNAVAILABLE', {
+        status: 503,
+        retryable: true,
+        expose: true,
+        cause: error,
+      });
+    } finally {
+      this.metrics?.endDatabase(startedAt);
+    }
+  }
+
+  _event(name, payload) {
+    try {
+      if (typeof this.events?.dispatch === 'function') this.events.dispatch(name, payload);
+      else this.events?.emit?.(name, payload);
+    } catch (error) {
+      this.logger?.warn?.('[Chat] Observability event failed.', { name, code: error?.code || null });
+    }
+  }
+
+  _syncGauges() {
+    const snapshot = this.presence.snapshotAll();
+    this.metrics?.gauge('activeSockets', snapshot.activeSockets);
+    this.metrics?.gauge('activeRooms', snapshot.rooms);
+    this.metrics?.gauge('typingUsers', snapshot.typingUsers);
+  }
+}
+
+async function defaultRoomAuthorization(_user, room) {
+  return room?.get?.('visibility') !== 'private';
+}
+
+
+================================================
+FILE PATH: ./Services/ChatMetrics.js
+================================================
+
+'use strict';
+// app/Websocket/Services/ChatMetrics.js
+
+import { performance } from 'node:perf_hooks';
+
+const COUNTERS = Object.freeze([
+  'connections',
+  'disconnections',
+  'roomJoins',
+  'roomLeaves',
+  'roomsCreated',
+  'messagesAccepted',
+  'messagesRejected',
+  'messagesBroadcast',
+  'messagesEdited',
+  'messagesDeleted',
+  'acknowledgements',
+  'databaseOperations',
+  'duplicateIdempotencyHits',
+  'validationFailures',
+  'rateLimitRejections',
+  'routeErrors',
+  'typingStarted',
+  'typingStopped',
+  'readUpdates',
+]);
+
+export default class ChatMetrics {
+  constructor(options = {}) {
+    this.maximumSamples = Math.max(16, Number(options.maximumSamples) || 512);
+    this.createdAt = Date.now();
+    this.counters = Object.fromEntries(COUNTERS.map((name) => [name, 0]));
+    this.gauges = {
+      activeSockets: 0,
+      activeRooms: 0,
+      typingUsers: 0,
+    };
+    this.samples = {
+      acknowledgementMs: [],
+      databaseMs: [],
+    };
+    this.lastError = null;
+  }
+
+  increment(name, amount = 1) {
+    if (!(name in this.counters)) this.counters[name] = 0;
+    this.counters[name] += Number(amount) || 0;
+    return this.counters[name];
+  }
+
+  gauge(name, value) {
+    this.gauges[name] = Math.max(0, Number(value) || 0);
+    return this.gauges[name];
+  }
+
+  observe(name, value) {
+    const sample = Math.max(0, Number(value) || 0);
+    const bucket = this.samples[name] || (this.samples[name] = []);
+    bucket.push(sample);
+    if (bucket.length > this.maximumSamples) bucket.splice(0, bucket.length - this.maximumSamples);
+    return sample;
+  }
+
+  begin() {
+    return performance.now();
+  }
+
+  endDatabase(startedAt) {
+    this.increment('databaseOperations');
+    return this.observe('databaseMs', performance.now() - startedAt);
+  }
+
+  endAcknowledgement(startedAt) {
+    this.increment('acknowledgements');
+    return this.observe('acknowledgementMs', performance.now() - startedAt);
+  }
+
+  error(error) {
+    this.lastError = {
+      code: error?.code || null,
+      message: error?.message || String(error),
+      at: Date.now(),
+    };
+    return this.lastError;
+  }
+
+  snapshot() {
+    return Object.freeze({
+      createdAt: this.createdAt,
+      uptimeMs: Date.now() - this.createdAt,
+      counters: { ...this.counters },
+      gauges: { ...this.gauges },
+      latency: {
+        acknowledgementMs: summarize(this.samples.acknowledgementMs),
+        databaseMs: summarize(this.samples.databaseMs),
+      },
+      lastError: this.lastError ? { ...this.lastError } : null,
+      at: Date.now(),
+    });
+  }
+}
+
+function summarize(values = []) {
+  if (!values.length) return { count: 0, average: 0, p95: 0, p99: 0, max: 0 };
+  const sorted = values.slice().sort((a, b) => a - b);
+  const sum = sorted.reduce((total, value) => total + value, 0);
+  return {
+    count: sorted.length,
+    average: sum / sorted.length,
+    p95: percentile(sorted, 0.95),
+    p99: percentile(sorted, 0.99),
+    max: sorted[sorted.length - 1],
+  };
+}
+
+function percentile(sorted, ratio) {
+  return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(sorted.length * ratio) - 1))] || 0;
+}
+
+
+================================================
+FILE PATH: ./Services/ChatPresenceService.js
+================================================
+
+'use strict';
+
+// app/Websocket/Services/ChatPresenceService.js
+import { chatError } from '../Support/ChatError.js';
+
+export default class ChatPresenceService {
+  constructor(options = {}) {
+    this.maximumRooms = Math.max(1, Number(options.maximumRooms) || 1_000);
+    this.maximumUsersPerRoom = Math.max(1, Number(options.maximumUsersPerRoom) || 10_000);
+    this.maximumSockets = Math.max(1, Number(options.maximumSockets) || 100_000);
+    this.typingTimeoutMs = Math.max(500, Number(options.typingTimeoutMs) || 4_000);
+    this.rooms = new Map();
+    this.socketRooms = new Map();
+    this.typing = new Map();
+    this.closed = false;
+  }
+
+  join(room, user, socketId) {
+    this._assertOpen();
+    if (!this.socketRooms.has(socketId) && this.socketRooms.size >= this.maximumSockets) {
+      throw chatError('Chat presence capacity is temporarily exhausted.', 'CHAT_RATE_LIMITED', {
+        status: 503,
+        retryable: true,
+      });
+    }
+
+    let members = this.rooms.get(room);
+    if (!members) {
+      if (this.rooms.size >= this.maximumRooms) {
+        throw chatError('Chat room presence capacity is exhausted.', 'CHAT_RATE_LIMITED', {
+          status: 503,
+          retryable: true,
+        });
+      }
+      members = new Map();
+      this.rooms.set(room, members);
+    }
+
+    let member = members.get(user.id);
+    const firstPresence = !member;
+    if (!member) {
+      if (members.size >= this.maximumUsersPerRoom) {
+        throw chatError('This room has reached its presence limit.', 'CHAT_RATE_LIMITED', {
+          status: 503,
+          retryable: true,
+        });
+      }
+      member = {
+        user: { ...user },
+        sockets: new Set(),
+        joinedAt: new Date(),
+        lastSeenAt: new Date(),
+      };
+      members.set(user.id, member);
+    }
+
+    member.user = { ...user };
+    member.lastSeenAt = new Date();
+    member.sockets.add(socketId);
+
+    let rooms = this.socketRooms.get(socketId);
+    if (!rooms) {
+      rooms = new Set();
+      this.socketRooms.set(socketId, rooms);
+    }
+    rooms.add(room);
+
+    return {
+      firstPresence,
+      memberCount: members.size,
+      snapshot: this.snapshot(room),
+    };
+  }
+
+  leave(room, userId, socketId) {
+    const members = this.rooms.get(room);
+    if (!members) return { lastPresence: false, memberCount: 0, snapshot: [] };
+
+    const member = members.get(userId);
+    if (!member) return { lastPresence: false, memberCount: members.size, snapshot: this.snapshot(room) };
+
+    member.sockets.delete(socketId);
+    member.lastSeenAt = new Date();
+    this.stopTyping(room, userId);
+
+    const lastPresence = member.sockets.size === 0;
+    if (lastPresence) members.delete(userId);
+    if (members.size === 0) this.rooms.delete(room);
+
+    const rooms = this.socketRooms.get(socketId);
+    rooms?.delete(room);
+    if (rooms?.size === 0) this.socketRooms.delete(socketId);
+
+    return {
+      lastPresence,
+      memberCount: members.size,
+      snapshot: this.snapshot(room),
+    };
+  }
+
+  disconnect(socketId, userId = null) {
+    const rooms = Array.from(this.socketRooms.get(socketId) || []);
+    const updates = [];
+    for (const room of rooms) {
+      const members = this.rooms.get(room);
+      const resolvedUserId = userId || findUserBySocket(members, socketId);
+      if (!resolvedUserId) continue;
+      updates.push({ room, userId: resolvedUserId, ...this.leave(room, resolvedUserId, socketId) });
+    }
+    this.socketRooms.delete(socketId);
+    return updates;
+  }
+
+  isMember(room, userId, socketId = null) {
+    const member = this.rooms.get(room)?.get(userId);
+    if (!member) return false;
+    return socketId ? member.sockets.has(socketId) : member.sockets.size > 0;
+  }
+
+  startTyping(room, user, socketId, onExpire = null) {
+    if (!this.isMember(room, user.id, socketId)) {
+      throw chatError('Join the room before sending typing updates.', 'CHAT_ROOM_FORBIDDEN', { status: 403 });
+    }
+
+    const key = `${room}:${user.id}`;
+    this.stopTyping(room, user.id);
+    const entry = {
+      room,
+      user: { ...user },
+      socketId,
+      startedAt: Date.now(),
+      timer: null,
+    };
+    entry.timer = setTimeout(() => {
+      this.typing.delete(key);
+      try { onExpire?.(entry); } catch {}
+    }, this.typingTimeoutMs);
+    entry.timer.unref?.();
+    this.typing.set(key, entry);
+    return this.typingSnapshot(room);
+  }
+
+  stopTyping(room, userId) {
+    const key = `${room}:${userId}`;
+    const entry = this.typing.get(key);
+    if (!entry) return false;
+    if (entry.timer) clearTimeout(entry.timer);
+    this.typing.delete(key);
+    return true;
+  }
+
+  snapshot(room) {
+    const members = this.rooms.get(room);
+    if (!members) return [];
+    return Array.from(members.values(), (member) => ({
+      user: { ...member.user },
+      socketCount: member.sockets.size,
+      joinedAt: member.joinedAt,
+      lastSeenAt: member.lastSeenAt,
+    }));
+  }
+
+  typingSnapshot(room) {
+    const output = [];
+    for (const entry of this.typing.values()) {
+      if (entry.room === room) output.push({ user: { ...entry.user }, startedAt: entry.startedAt });
+    }
+    return output;
+  }
+
+  memberCount(room) {
+    return this.rooms.get(room)?.size || 0;
+  }
+
+  activeSocketCount() {
+    return this.socketRooms.size;
+  }
+
+  snapshotAll() {
+    return {
+      rooms: this.rooms.size,
+      activeSockets: this.socketRooms.size,
+      typingUsers: this.typing.size,
+      members: Object.fromEntries(Array.from(this.rooms, ([room, members]) => [room, members.size])),
+    };
+  }
+
+  close() {
+    if (this.closed) return;
+    this.closed = true;
+    for (const entry of this.typing.values()) if (entry.timer) clearTimeout(entry.timer);
+    this.typing.clear();
+    this.rooms.clear();
+    this.socketRooms.clear();
+  }
+
+  _assertOpen() {
+    if (this.closed) throw chatError('Chat presence service is closed.', 'CHAT_STORAGE_UNAVAILABLE', { status: 503 });
+  }
+}
+
+function findUserBySocket(members, socketId) {
+  if (!members) return null;
+  for (const [userId, member] of members) if (member.sockets.has(socketId)) return userId;
+  return null;
+}

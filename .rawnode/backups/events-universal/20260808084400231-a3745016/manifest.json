@@ -1,0 +1,2681 @@
+{
+  "schemaVersion": 1,
+  "id": "20260808084400231-a3745016",
+  "module": "rawnode-universal-event-fabric",
+  "version": "2.1.0",
+  "targetRoot": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org",
+  "installedAt": "2026-08-08T08:44:03.441Z",
+  "status": "installed",
+  "backupDirectory": ".rawnode/backups/events-universal/20260808084400231-a3745016",
+  "changes": [
+    {
+      "file": "config/events.js",
+      "action": "replace",
+      "previousHash": "146b644e27ccd89c353208daf4769b0a6b7f9e3e02e79a1ba5f9028e44fa454f",
+      "installedHash": "1ed07b9d8fd92446979d7a8e9d0e5a6aebb5506b3045e6b746c42fbb2b428c4d",
+      "kind": "overlay",
+      "backup": "config/events.js",
+      "previousMode": 420,
+      "appliedAt": "2026-08-08T08:44:03.447Z"
+    },
+    {
+      "file": "database/migrations/20260808010000_create_events_delivery_control_plane.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "23b2ac042b98e828d81e3ae05a3ba76c2f52ebb599c5f0099e20054d38b89c02",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.448Z"
+    },
+    {
+      "file": "database/migrations/20260808010100_create_events_workflows.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "8bd8829a5507e9a99899b3dceeeac0c1d65fc6043b2c70a0e32806c38e944a36",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.449Z"
+    },
+    {
+      "file": "database/migrations/20260808010200_create_events_store.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "1a6950294fb47352072ca33444eb6b3673415cfb688b1f52ab6a7d41fc86d2a3",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.451Z"
+    },
+    {
+      "file": "database/migrations/20260808010300_create_events_projection_checkpoints.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "93607f0c380d2d2874f6352273245b473ddde38726ca7cfd364c82fa2a3e8e31",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.453Z"
+    },
+    {
+      "file": "database/migrations/_resolve-schema.js",
+      "action": "replace",
+      "previousHash": "d0f69ea5291ed272e0c0e798a246d8ad59869a6fb6435a1f623813925a7e18cb",
+      "installedHash": "ef9bd85c3651da1ee6196fdcbf02a7dbebe4727bc389dc722d8d42623c3d18d2",
+      "kind": "overlay",
+      "backup": "database/migrations/_resolve-schema.js",
+      "previousMode": 420,
+      "appliedAt": "2026-08-08T08:44:03.456Z"
+    },
+    {
+      "file": "database/migrations/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "7e4aa7717e156d76b165c2eb527d3c4275043453a60e940e6a2e5f618da2beb0",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.457Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/BrowserEventDispatcher.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "8fb3e5c505f2acb5562f9fbcbfc75fffaf66b2f30ca0deb8411280269059555d",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.459Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/BrowserEventFabric.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "389ef8842a853a248cc316473bcbab2767a93993f238655dc8ad4842e75f567e",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.460Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/BrowserLifecycleAdapter.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "97c3d7f7397e09e0c0fa4b46d7dc30b2f099b4b68e33fcb36b073177a7bf4c06",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.462Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/DomEventTargetAdapter.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "5cf14ae9ad77b4d600ad61cf176f52653bd74847da6a8f908bf83e283d258a31",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.464Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/boot.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "52545ac163060c6d548dddd924a5e458f376d8f6bdf92e354a361deb2a0f3edd",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.465Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/crypto/WebEventCrypto.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "2ac86f6ce18a4aa5360594ddd01aa3686a665216450a145ef7142eaf76909a80",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.466Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "de061d14db01d0180adc747bdd76dae1034e5c9cffc28307e91bfa9c3075d786",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.469Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/integrations/BrowserIntegrationManager.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "70739b4e6c490042a9bcd932ef24d76263faffb58f2329cfbc09c76bbcbc2077",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.471Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/integrations/LiveEventsBridge.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "c375a71b6d1de248600c1db6614c83810abcaf334ca422ba543c337d166f6ebb",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.472Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/integrations/ReactiveEventsBridge.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "17a7a00bd913fddc9c599fd728696e55451c26a5f326202b54f93e73158a2d1e",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.474Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/integrations/SdspaEventsBridge.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "bb0f596f1b333481e4c398d4631af7314884f6c6d29f3040ef9962bd14bc19ed",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.475Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/integrations/ViewEventsBridge.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "00dcad5ddad24a6d71053c91549acf91588787375f58350834efb354228ec275",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.476Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/integrations/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a13ec1c9e2899068aa864743d2f4a4d517f9d9b4106859cd007e61551a12d9c3",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.477Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/runtime/BrowserRuntimeAdapter.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "786e48cd5ba3880bb27a15ff56dc625d08295ecdce2bf1a05a2d1ed792d2deb2",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.479Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/transports/BroadcastChannelEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "729f9cf6896ce58a5e05d9188c4a7b6c261136797240de95c0225e6caaa5f535",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.480Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/transports/DomCustomEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "eb82a59be87fa35c36afce40d068d5ef6c61b1895faefe3fa2a1b048e386d015",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.481Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/transports/LiveEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "f883a064f809eb62664bdabcba0c6ea4af8ed345ad4b4c6f64cfb7edec04576d",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.483Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/transports/MessagePortEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "dcaa938e41911434016190bbdb8109ed9edd7156e802ff5321c5aa14046c678c",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.484Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/transports/ServiceWorkerEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "5af1ed51702977015b9c82a10e8733e47f4305894e2c464859b37eb50c99731d",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.486Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/transports/WebSocketEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "c8198604180fdce5c9c96aabc8f6d2709128288b16332fef97c01b2f7daa9a70",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.488Z"
+    },
+    {
+      "file": "resources/assets/js/events/browser/transports/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "0422a016e880443d82334427cde04832a875977f3836ff910c9829e2cbfd2952",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.490Z"
+    },
+    {
+      "file": "resources/assets/js/events/compatibility/CompatibilityProfile.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "43dcb13bc08d8d4a8556a98494a838665344e974d92b8aff093a921e84ba92dc",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.492Z"
+    },
+    {
+      "file": "resources/assets/js/events/core/ListenerHandle.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "aaa442c266304abb8e246270c03d5616610dc7fab4bca2d04460846601557f18",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.493Z"
+    },
+    {
+      "file": "resources/assets/js/events/core/ListenerRegistry.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "4b175e68efe353886fe6e68d54f3fc51fd47e1a82dd2fd5e37ed3eeb5daa3708",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.494Z"
+    },
+    {
+      "file": "resources/assets/js/events/core/ListenerScope.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "0e224d42c04a4774febd33cf2b7efb10f0391dc72ab90ece0167f8531ea29cc5",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.496Z"
+    },
+    {
+      "file": "resources/assets/js/events/core/SubscriptionBuilder.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "1cbdb4323fe2e5fa1089ad2218476ad5e62533455cd587186f28e180ef230d2e",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.497Z"
+    },
+    {
+      "file": "resources/assets/js/events/errors/EventError.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "bbfbe30f8acc567e0bd33ecd557dd43ce17cf8f2f1876c6b49dc963d35d54366",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.499Z"
+    },
+    {
+      "file": "resources/assets/js/events/studio/browser/EventStudioRuntime.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "b4f0e8093fcf43016906ea8c0df56ca340ffa0056f0259f9f9c96c1f427e1b1c",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.500Z"
+    },
+    {
+      "file": "resources/assets/js/events/support/glob.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "0a51fe1faaa1f779d34c76c92f63f0ee85405b11b7f89671d9f70a4fcee112ce",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.502Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/UniversalEventFabric.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "602b6f97b69127128ee1666b2464606aa82ef94528c2a07f6bfe016ca4a6652b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.504Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/context/ExplicitEventContextManager.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "e8a83499be1040fe8e8108da2005f9443cae48bc09b58faeb6b3c23222c6e18a",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.506Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/definitions/EventDefinition.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "dc7013570900b0f919a3143d75303d4b114edccda1e2e3e969926df13ed97a73",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.508Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/definitions/EventDefinitionRegistry.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "7c9a72a8535100b0f2a9fa0d428ad4291e5627dccce255223a7f9d2611f6d701",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.510Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/delivery/EventDelivery.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "9b47e825926aef23104bb86272f5b21b701652d918eae5b41f44e8983b249d6c",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.513Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/envelope/UniversalEventEnvelope.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "eb41be9a70793c109fa902b8bc4be08a1af052e53ee07503e5fcb5479ff7a890",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.515Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/middleware/EventMiddlewarePipeline.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "36008f02cb0751a43e2073b77a229facd51fa11ce1d69ca4197a14eec0e78281",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.519Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/observability/EventFlightRecorder.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "c1593817a031dfd6d3c9991584570d3af0b87e73c373d95e3ec47883c12ac43f",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.522Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/observability/UniversalEventMetrics.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "873e6e83f97bc54b40a1745dfc1bd2679fb2aae46354b7e3040cbd4ed02d0847",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.525Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/operations/EventOperationBuilder.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "da76e4b5ef436421af4b1f0f8c605b2369d2b4bb601c62bab71ecd08c1b1a346",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.528Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/operations/EventSubscriptionBuilder.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "b6150e42ee23d5affcb2d086f9efc61483e2a637279aaf15493b0decf1b5aa3c",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.533Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/requests/EventRequestManager.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "716f7a92034c8f0c6468dd03630183737b1ff996d02d3e722bf631dbe5c080fa",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.537Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/resources/EventResourceGovernor.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "76f8e430b54939b44857c0f89058428c50977f9019ae7414c00ac2a2b2f76a3e",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.541Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/runtime/UniversalRuntimeAdapter.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "2c9441de674e836e4100d1683088fc45a07d7eda625f770bad1981ab9fa64182",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.545Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/security/ChannelAuthorizationRegistry.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "7c25d0e5ad03b6a1c625a7a82415e0e63fc374b358f63359888cb58abe4be7a5",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.547Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/security/EventAdmissionGateway.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "037a1180312e0cd414b344b5ae9caecb8e6ce4ce10607b425dbc0b4fedd12fcd",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.549Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/security/SeenEventWindow.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "08ba6bbbbee48102ad7948151c3969809a86c4b335a422be52ef3bde364a4727",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.551Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/support/safe.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "b73189a08d4c4becacdee19cb05bc2a7f1e332953206636ac6eeb13e30b9f4d6",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.553Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/transport/EventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "579268b4034503d7ba06003acf7a8c10ff706d90be7bef0a935ec82a552db0bd",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.556Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/transport/EventTransportRegistry.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "f02b985364ebffedeff4227ff1e1d56747091cbb5c2d7a1afac018ec2b51e841",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.558Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/transport/EventTransportRouter.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "4ce2920d86ccca574fc22fb104ef4f5d6905e2e42a98107a19088d0d4d765ba1",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.561Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/transport/LocalEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "67c7c73fce497ba339f51bfcaeee22aee9aa3f52e5865d831796143e85f9c804",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.563Z"
+    },
+    {
+      "file": "resources/assets/js/events/universal/transport/OutboxFabricTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "85d578352729dcaf9db340f094dcaf1846c1b45bf5c2a04e8a3cb26fc6af3b86",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.566Z"
+    },
+    {
+      "file": "src/events/AdvancedEventDispatcher-original.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "98211d7c6c410b2113719c21b5e0e5ed966b51471e9061ce1461499fcd12806d",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.570Z"
+    },
+    {
+      "file": "src/events/AdvancedEventDispatcher.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "af7598e218722bae453c8b745c5d85aba1b0f17212e27ab47bc2d5fa121875a5",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.580Z"
+    },
+    {
+      "file": "src/events/Broadcastable.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "56a1f5b112a8b23035c792edf7987a4ae0769edf9bbbaa6519809c208e0570e7",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.585Z"
+    },
+    {
+      "file": "src/events/Event.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "1374c9dea827695187738fecb4d6335a8b4dec81d4ac9b136b9bf63046c879f2",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.597Z"
+    },
+    {
+      "file": "src/events/EventDispatcher.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "e915a166bb6a34ff8635ab9aee6acbc35dac0d960347a80d397f61b68e3c86d8",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.612Z"
+    },
+    {
+      "file": "src/events/EventMetrics.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "0711af6f7db739be00ef478e27fd4566fc2977f3818544275da1456aba8ff87f",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.622Z"
+    },
+    {
+      "file": "src/events/EventName.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "af18354844296596664418136cc6430b98304de8e5d0d1fdea4ecda8db921c44",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.629Z"
+    },
+    {
+      "file": "src/events/EventRegistry.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "d8283a5a2324fda66afae7628fcf0264b2754305d76c35fd10888c4b187edc9b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.631Z"
+    },
+    {
+      "file": "src/events/ProtocolEvent.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "d49b5c22df7b08b1a129abcc8359bbed91f4c4ae341ce44a4177b06774a29007",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.633Z"
+    },
+    {
+      "file": "src/events/RedisEventBridge.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "308330850839f41f5241d75254165f5275a5d1d389311b6cd0f8778eefa06d29",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.635Z"
+    },
+    {
+      "file": "src/events/bridge/BridgeStateMachine.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "f83f891ab0eee375cb95793e66782f67018697119c01222fc5ae3e89c4804818",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.638Z"
+    },
+    {
+      "file": "src/events/bridge/PublishQueue.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "9ec195fcad9345be63dea4bbb4e0120ddbb6bfbb32ea9b1b8f2da7ab170780e0",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.640Z"
+    },
+    {
+      "file": "src/events/bridge/RedisStreamTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "ee55cdf3ce3aeb126aa134071b0c88e1c05e7e9c7308c8b9defd9537315fc442",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.642Z"
+    },
+    {
+      "file": "src/events/bridge/SeenMessageWindow.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "4d0eb78c24fcb4a3868aa8e0193737dbf4b0fc13a17b522221ef8a9bde45a032",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.643Z"
+    },
+    {
+      "file": "src/events/bridge/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "42fc9ee1568f1f99880d69967ce25c6dca7aed8c2d0907506a384ae035d099d2",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.644Z"
+    },
+    {
+      "file": "src/events/broadcasting/BroadcastManager.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "4ad436415fa31b167b7ec5832e56bd7d0b60ad71c08ef2ee5775d3d35b17d316",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.646Z"
+    },
+    {
+      "file": "src/events/broadcasting/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "2e90730da8bf57fa6d6d2fccfba5c950cab78c3043c2fd9420a336378275449c",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.648Z"
+    },
+    {
+      "file": "src/events/browser/BrowserEventDispatcher.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "8fb3e5c505f2acb5562f9fbcbfc75fffaf66b2f30ca0deb8411280269059555d",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.649Z"
+    },
+    {
+      "file": "src/events/browser/BrowserEventFabric.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "389ef8842a853a248cc316473bcbab2767a93993f238655dc8ad4842e75f567e",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.650Z"
+    },
+    {
+      "file": "src/events/browser/BrowserLifecycleAdapter.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "97c3d7f7397e09e0c0fa4b46d7dc30b2f099b4b68e33fcb36b073177a7bf4c06",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.651Z"
+    },
+    {
+      "file": "src/events/browser/DomEventTargetAdapter.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "5cf14ae9ad77b4d600ad61cf176f52653bd74847da6a8f908bf83e283d258a31",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.653Z"
+    },
+    {
+      "file": "src/events/browser/boot.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "52545ac163060c6d548dddd924a5e458f376d8f6bdf92e354a361deb2a0f3edd",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.654Z"
+    },
+    {
+      "file": "src/events/browser/crypto/WebEventCrypto.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "2ac86f6ce18a4aa5360594ddd01aa3686a665216450a145ef7142eaf76909a80",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.656Z"
+    },
+    {
+      "file": "src/events/browser/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "de061d14db01d0180adc747bdd76dae1034e5c9cffc28307e91bfa9c3075d786",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.658Z"
+    },
+    {
+      "file": "src/events/browser/integrations/BrowserIntegrationManager.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "70739b4e6c490042a9bcd932ef24d76263faffb58f2329cfbc09c76bbcbc2077",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.660Z"
+    },
+    {
+      "file": "src/events/browser/integrations/LiveEventsBridge.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "c375a71b6d1de248600c1db6614c83810abcaf334ca422ba543c337d166f6ebb",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.662Z"
+    },
+    {
+      "file": "src/events/browser/integrations/ReactiveEventsBridge.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "17a7a00bd913fddc9c599fd728696e55451c26a5f326202b54f93e73158a2d1e",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.664Z"
+    },
+    {
+      "file": "src/events/browser/integrations/SdspaEventsBridge.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "bb0f596f1b333481e4c398d4631af7314884f6c6d29f3040ef9962bd14bc19ed",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.666Z"
+    },
+    {
+      "file": "src/events/browser/integrations/ViewEventsBridge.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "00dcad5ddad24a6d71053c91549acf91588787375f58350834efb354228ec275",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.669Z"
+    },
+    {
+      "file": "src/events/browser/integrations/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a13ec1c9e2899068aa864743d2f4a4d517f9d9b4106859cd007e61551a12d9c3",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.671Z"
+    },
+    {
+      "file": "src/events/browser/runtime/BrowserRuntimeAdapter.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "786e48cd5ba3880bb27a15ff56dc625d08295ecdce2bf1a05a2d1ed792d2deb2",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.673Z"
+    },
+    {
+      "file": "src/events/browser/transports/BroadcastChannelEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "729f9cf6896ce58a5e05d9188c4a7b6c261136797240de95c0225e6caaa5f535",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.675Z"
+    },
+    {
+      "file": "src/events/browser/transports/DomCustomEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "eb82a59be87fa35c36afce40d068d5ef6c61b1895faefe3fa2a1b048e386d015",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.677Z"
+    },
+    {
+      "file": "src/events/browser/transports/LiveEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "f883a064f809eb62664bdabcba0c6ea4af8ed345ad4b4c6f64cfb7edec04576d",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.678Z"
+    },
+    {
+      "file": "src/events/browser/transports/MessagePortEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "dcaa938e41911434016190bbdb8109ed9edd7156e802ff5321c5aa14046c678c",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.680Z"
+    },
+    {
+      "file": "src/events/browser/transports/ServiceWorkerEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "5af1ed51702977015b9c82a10e8733e47f4305894e2c464859b37eb50c99731d",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.682Z"
+    },
+    {
+      "file": "src/events/browser/transports/WebSocketEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "c8198604180fdce5c9c96aabc8f6d2709128288b16332fef97c01b2f7daa9a70",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.684Z"
+    },
+    {
+      "file": "src/events/browser/transports/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "0422a016e880443d82334427cde04832a875977f3836ff910c9829e2cbfd2952",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.686Z"
+    },
+    {
+      "file": "src/events/compatibility/CompatibilityProfile.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "43dcb13bc08d8d4a8556a98494a838665344e974d92b8aff093a921e84ba92dc",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.688Z"
+    },
+    {
+      "file": "src/events/compatibility/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "c082e0e4277f325bc12d85e5617697f1c620a62a4d3de09c3f84d8dd42184111",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.690Z"
+    },
+    {
+      "file": "src/events/config/EventConfiguration.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "3f1182c204b5c1fa0eddb2122270bbae3d1805f268f760f6ae6ca89a9e90d2f3",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.692Z"
+    },
+    {
+      "file": "src/events/config/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "2f15c8035545f88de4436b29196b1d56691b7ad502380e19409e12a74a4ed3f9",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.694Z"
+    },
+    {
+      "file": "src/events/console/EventCommands.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "40de1715ed3b2d49c83efe68f874d5a43de39d941a7956e2fd0a03154f9ddc68",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.695Z"
+    },
+    {
+      "file": "src/events/console/EventsBenchCommand.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "0ea2667484b47e16afeba2f58b644ba1da40bbc582b929414a9dafc82246b0bd",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.697Z"
+    },
+    {
+      "file": "src/events/console/EventsDoctorCommand.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "7c54337038bd48eb7c78234e59bdff8d5e5113de0d8c7f4a9cc7c50fd9b1eef1",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.698Z"
+    },
+    {
+      "file": "src/events/console/EventsInspectCommand.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "8d81d60834b5d96db5862c40269016c22882674d57240ad6c79c7a2cc28127cc",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.699Z"
+    },
+    {
+      "file": "src/events/console/EventsListCommand.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "50fa9ac1561a585257f20435add2122ae6634af71a688ef4d9a1ce650c5f2f4c",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.701Z"
+    },
+    {
+      "file": "src/events/console/EventsStatsCommand.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "c9c9d3470963e2858e8827005ca1a84c16c45808cbc857dcf8d1784bc5f02aa9",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.703Z"
+    },
+    {
+      "file": "src/events/console/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "13de83f9778ecaa64247161c993231e3e9e1861cc8037b2646d4f7b24269267b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.705Z"
+    },
+    {
+      "file": "src/events/console/run.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "de75734eeabcfd9a3663201284637831f9fb3d26c4a2aca3948e94ebe3c580f0",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.707Z"
+    },
+    {
+      "file": "src/events/context/EventContext.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "b607b9e4ec605260e8d9ca3a356517c8a998c6b0e93e6dcf638ab028949b067e",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.709Z"
+    },
+    {
+      "file": "src/events/context/EventContextManager.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "808ac70071e4342bbb07183f680757b038307d576c683d1b5fbe14a30b2f7a30",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.711Z"
+    },
+    {
+      "file": "src/events/context/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "bf7c959f184c52ada515fb10323d4f83be3861f0958574654f27254bd79249db",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.713Z"
+    },
+    {
+      "file": "src/events/contracts/EventSchemaRegistry.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "5f8bca1c07d4f89e6950d6c77f4d172d4e1cc931f154589451a9cbe82344dba4",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.715Z"
+    },
+    {
+      "file": "src/events/contracts/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "e95779cb3b36a36b52b21b33f2292792df6148bbbc5c0c7c89e62332a37b04de",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.717Z"
+    },
+    {
+      "file": "src/events/core/AsyncEventIterator.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "b308c6533c72c96e657d6cfdf524b210e0fe72b3ce194cc36f670ca510b3ad7c",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.719Z"
+    },
+    {
+      "file": "src/events/core/DispatchReport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "ddfb175d68d9abd2c50f6d771fa2ba713e17c26898899f3abcf8b8b8968ac0db",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.722Z"
+    },
+    {
+      "file": "src/events/core/ListenerBuilder.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "62cc4e3330d9fd7f81cfab2d3f01178d1af85e68e9aa4c2ac621772f285e6d5a",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.723Z"
+    },
+    {
+      "file": "src/events/core/ListenerHandle.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "aaa442c266304abb8e246270c03d5616610dc7fab4bca2d04460846601557f18",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.725Z"
+    },
+    {
+      "file": "src/events/core/ListenerRegistry.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "4b175e68efe353886fe6e68d54f3fc51fd47e1a82dd2fd5e37ed3eeb5daa3708",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.726Z"
+    },
+    {
+      "file": "src/events/core/ListenerScope.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "0e224d42c04a4774febd33cf2b7efb10f0391dc72ab90ece0167f8531ea29cc5",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.728Z"
+    },
+    {
+      "file": "src/events/core/SubscriptionBuilder.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "1cbdb4323fe2e5fa1089ad2218476ad5e62533455cd587186f28e180ef230d2e",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.729Z"
+    },
+    {
+      "file": "src/events/core/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "c055af93756ca48a1fc87b2b9d4118d3dc6044826d493be0d50abfc4c3349332",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.730Z"
+    },
+    {
+      "file": "src/events/durability/EventOutbox.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "4597a5b6897ad909f7ce3c96d0884871cd0230094592264430ea0bf7691457e6",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.731Z"
+    },
+    {
+      "file": "src/events/durability/MemoryOutboxStore.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "9f4d1f416f94d8e1d600e544b74d284cd6873d59ae78ddd4cac35c5f327addfa",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.733Z"
+    },
+    {
+      "file": "src/events/durability/OutboxPublisher.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "7bff073bc77e60b5c48eff9e780f624d55e8405a16c1ce5c780fa9319d6c8b0a",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.734Z"
+    },
+    {
+      "file": "src/events/durability/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "c8ff6160d662f8099162ace3b996ef02f7cadc26dd6bb431a50be710068f8475",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.735Z"
+    },
+    {
+      "file": "src/events/durable/EventOutbox.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "c68e2b086a4cc6620d085e6cb1d04a6f7e73d0b74ed300e2a6e3d273e272b169",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.737Z"
+    },
+    {
+      "file": "src/events/durable/MemoryEventInbox.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "1bb5942554baac497802ed9c4c02db81aba8c71c1e0dff95fbf43e3ddb5b6b21",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.738Z"
+    },
+    {
+      "file": "src/events/durable/MemoryOutboxStore.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "22450cb8348e6f1d4da57f2c17658901e795f2512ef51cdd842c62be977aab66",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.740Z"
+    },
+    {
+      "file": "src/events/durable/OutboxPublisher.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7166f63f369e3522743236e80742eb5975d73336ec0f4ec111bd11c317a7667",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.741Z"
+    },
+    {
+      "file": "src/events/durable/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "d43d8f5e4c2e4f513bbc5bcb32c474b26cd376483495ac8e19e1274240a7af5c",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.743Z"
+    },
+    {
+      "file": "src/events/errors/EventError.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "bbfbe30f8acc567e0bd33ecd557dd43ce17cf8f2f1876c6b49dc963d35d54366",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.744Z"
+    },
+    {
+      "file": "src/events/errors/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "9f50ecaed09b4fa73bbb259a83e26b45fa143a7500e1909e45ec3390ec7d31fe",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.745Z"
+    },
+    {
+      "file": "src/events/foundation/EventConfiguration.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "6b41248ef5f85c818f573edb5a00c551c3f6d9b879db42b50a7eb5bd343545a9",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.747Z"
+    },
+    {
+      "file": "src/events/history/EventJournal.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "23cba1285b6fca479ee1c899922d3a807eed4d1cdf7aae25d718f01de0763271",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.748Z"
+    },
+    {
+      "file": "src/events/history/RingBuffer.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "9cfd278210eceb9ada4adc99d0ddc040f38fface992911c74695e32358a94c9a",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.749Z"
+    },
+    {
+      "file": "src/events/history/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "2d9bc946e9e098e5d8a31270cdfcd2f0ee5c4ebb8dd6929811ef119abf430b95",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.751Z"
+    },
+    {
+      "file": "src/events/index.js",
+      "action": "replace",
+      "previousHash": "0d95e7addb4e479f5451e2693ba6be40da964b0beb31989b551855ea5df115be",
+      "installedHash": "e3d29ad1261d1ea0a668b11fac4610434f798daaef458e909a8fe3fd4f6a63ff",
+      "kind": "overlay",
+      "backup": "src/events/index.js",
+      "previousMode": 420,
+      "appliedAt": "2026-08-08T08:44:03.754Z"
+    },
+    {
+      "file": "src/events/integrations/EventServiceProvider.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "841ce4b718574256eddb4c64ffc936caba2e95950e233983af18bc2f1b778ffb",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.757Z"
+    },
+    {
+      "file": "src/events/integrations/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "622b7b99ac8872105bccca12afe8e3500ade4079db1d0bcbccd8dd3ecd630849",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.760Z"
+    },
+    {
+      "file": "src/events/node/NodeEventFabric.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "3fbde81649185fc5c73d16b6c7b2f3825abf337647c80400baa95df71f067210",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.762Z"
+    },
+    {
+      "file": "src/events/node/crypto/NodeEventCrypto.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "4dda33bf71dde099acb65ca65659aec22527edcedadaa70a4eeb68f6bcbb73c9",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.764Z"
+    },
+    {
+      "file": "src/events/node/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "f23e2474ad109db2dfff1181c726490a4032d8088b42aae75f6f5c854d6e4460",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.766Z"
+    },
+    {
+      "file": "src/events/node/runtime/NodeRuntimeAdapter.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "5ddd17b6c874288df5e36a55e9da2aa1645b9fafa6d848315a6e690605a9d3aa",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.769Z"
+    },
+    {
+      "file": "src/events/node/transports/IpcEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "de65792a0cc877e99a0839944e4192ae62041b2f2c303666533d7baac08ad095",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.771Z"
+    },
+    {
+      "file": "src/events/node/transports/RawNodeTcpEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "2eb1295e63dafeb4ddef94cbb886a357f371eb8d32d5498f1fe94d55d1a43d9f",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.773Z"
+    },
+    {
+      "file": "src/events/node/transports/RawNodeUdpEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "588c809141974b1c3ff725ed20d9f6793e12607a353916ab6fb3c732b2038650",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.775Z"
+    },
+    {
+      "file": "src/events/node/transports/RawNodeWebSocketEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a063cf18593d5ae722dd2c7b3fdf5fe0a5718bca13104f3f65deb136b484d982",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.776Z"
+    },
+    {
+      "file": "src/events/node/transports/RedisPubSubEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "67d2ec0571bb45fc04e8031b4f133a8d51dd0416c68f87bafe107da17ced334c",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.777Z"
+    },
+    {
+      "file": "src/events/node/transports/RedisStreamsEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "d61f05929c0e6c0903b2de2381100953c54ec8361619627866d349ded1d1b2f2",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.779Z"
+    },
+    {
+      "file": "src/events/node/transports/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a80836aeafb308462e7a36fef4ab990ab850d1296e451676c3050151e5224614",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.780Z"
+    },
+    {
+      "file": "src/events/observability/EventDiagnostics.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "dac92f2b196320268a6e61f4b1c6882a1f9a477f4d7b83f5b34a55f8c9ebb74b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.781Z"
+    },
+    {
+      "file": "src/events/observability/EventHealth.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "0a2a567c45a0f078bbbd65f76394647b238de8225b13a8f0fabb0afafef128c7",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.783Z"
+    },
+    {
+      "file": "src/events/observability/EventMetricsStore.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "240ed4b621615bc7f738d0cf1e2d4ad5529c621b850d861f889e94e699fc1459",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.784Z"
+    },
+    {
+      "file": "src/events/observability/EventRedactor.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "7f21ddc52ccf3f05ce3806b22d30382ab15ff5cb25edfc008369c05ec4644f04",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.786Z"
+    },
+    {
+      "file": "src/events/observability/PrometheusFormatter.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "c7bb5e9b9981527c404e3e3eea59b080de7436f3f3d89d8585849183f0376c6c",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.787Z"
+    },
+    {
+      "file": "src/events/observability/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "15e824daf906254babfdf69cc388bdc3c14181fea9e2ff9abdb37622f677490a",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.788Z"
+    },
+    {
+      "file": "src/events/persistence/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "bed1fb8e5508e5b2da5285e9d002505dd4083e361055030fa073c6da69b57c15",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.789Z"
+    },
+    {
+      "file": "src/events/persistence/rawmongo/DurableEventWorker.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "f9835c73d667f793fe90964ca5cd4e4bb04e281dcc21c35fd29c35780ac3c034",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.791Z"
+    },
+    {
+      "file": "src/events/persistence/rawmongo/RawMongoEventInbox.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "9f99406a06df3fedc220fce2c1dab287648b107a937fcf11295a83323edf877f",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.792Z"
+    },
+    {
+      "file": "src/events/persistence/rawmongo/RawMongoEventStore.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "4edf10c8168ad43674210558c873fbbd579168b5768a269b4135b5fded4aad91",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.793Z"
+    },
+    {
+      "file": "src/events/persistence/rawmongo/RawMongoJobStore.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "8c62121cea589280d4b4aadf114052afa188fa82a17cf18ec7989053258d6a13",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.794Z"
+    },
+    {
+      "file": "src/events/persistence/rawmongo/RawMongoOutboxStore.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "c36012ff14cae48c9926335302f399b9eeee705281d0d3e5a36bb967a47afa3d",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.795Z"
+    },
+    {
+      "file": "src/events/persistence/rawmongo/RawMongoProjectionCheckpointStore.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "baaaaf74a252600da3d2fb7e98834277641535727297016881d6b2e9b7f663eb",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.797Z"
+    },
+    {
+      "file": "src/events/persistence/rawmongo/RawMongoWorkflowStore.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "798e2011bf092b413f42dc9647d4b316c4f466b2cb59126a58d52602b17a9e2d",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.799Z"
+    },
+    {
+      "file": "src/events/persistence/rawmongo/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a5c0f3d1f433ee1a1e5ee5f857e5ff95e41105b551f90632ca092a7588bb4efd",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.800Z"
+    },
+    {
+      "file": "src/events/persistence/rawmongo/support.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "da7c2e32105212b69ef2e62c524600adb57f2245b6778fdff5276ef64d5d8835",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.801Z"
+    },
+    {
+      "file": "src/events/queue/EventJobQueue.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "87f3b225cccdab045f6176581041360b842bfcc854c00816ef11a7448049213b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.803Z"
+    },
+    {
+      "file": "src/events/queue/EventScheduler.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a06c228c51ea456ef1a368c965aa6ba905f478c7c6e3d31aa4b53411efdc794f",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.805Z"
+    },
+    {
+      "file": "src/events/queue/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "4fc01c876928394175f9f2ca4114cda5a6b03cce649dd26b5b8535773d36053b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.806Z"
+    },
+    {
+      "file": "src/events/scheduling/DeferredEventScheduler.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "8ac4e7f9fd838400fa35ee9c2408ded4aa53419022a8e3feeb8fd0fedade5917",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.808Z"
+    },
+    {
+      "file": "src/events/scheduling/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "65c5ceb39291907b9900033e6b51c84468b31a30028fb6ad9c179bb3cd3daea8",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.810Z"
+    },
+    {
+      "file": "src/events/security/EventSecurityPolicy.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "9e540eb7957f3c21ea304bad3402fa59d5184e0481db08af394ef2d00215edbf",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.812Z"
+    },
+    {
+      "file": "src/events/security/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "6baec4638116d4a76ea8b84d071d3be8af094a0c1a093ef3107deaf51384451d",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.814Z"
+    },
+    {
+      "file": "src/events/serialization/EventCodecRegistry.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "8281e7c5857f03ce1ef272612bfcc71b2f0eda2b184674fedb753871c52cdbb3",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.816Z"
+    },
+    {
+      "file": "src/events/serialization/EventEnvelope.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "58efe781633eea119282b4ce570200aa4606100fa2f644521b97bf994842d4f8",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.818Z"
+    },
+    {
+      "file": "src/events/serialization/SafeJsonCodec.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "f8048bb9a5b2277a32a62d15aa1fe54af412ca128338090cbce66267cba7e262",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.820Z"
+    },
+    {
+      "file": "src/events/serialization/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "9590daff85b3899d137a73c454c63dea2956c79332505adcf4cc41aee4f433b0",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.822Z"
+    },
+    {
+      "file": "src/events/sourcing/AggregateRoot.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "2b2b0c67a751c06646267ce3920c7963c1c619b4f49d54869c20c2e1d554a646",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.824Z"
+    },
+    {
+      "file": "src/events/sourcing/MemoryEventStore.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a3dd0e28c5c20f40d65ec4af7b6e82585c8e0776770573f98857a11bc49fdeef",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.825Z"
+    },
+    {
+      "file": "src/events/sourcing/ProjectionManager.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "e15e7678515d961e29b196f8946761ccbd13201cf65ab1945eff031f1e80dcf4",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.827Z"
+    },
+    {
+      "file": "src/events/sourcing/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "13845431b6a101abf40ff1ab9b561b25e6c0a4da9327ad98e367f86a444cf58e",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.828Z"
+    },
+    {
+      "file": "src/events/studio/EventStudioManager.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "310c356e799f4130a9713834a6ea5d36ae9d8cf0fb00cb6c67cd1ca13dc18955",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.829Z"
+    },
+    {
+      "file": "src/events/studio/EventStudioServer.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "f294b0f5ce715bd5dd1ca47aed6cbed5e45ecd05003e9cfa685691abd670fca2",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.830Z"
+    },
+    {
+      "file": "src/events/studio/analysis/EventStudioAnalyzer.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "e1741fae6f6fcae445d887fd9937882ae830078e2e766fb4489ebe49c42bdcf5",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.831Z"
+    },
+    {
+      "file": "src/events/studio/browser/EventStudioRuntime.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "b4f0e8093fcf43016906ea8c0df56ca340ffa0056f0259f9f9c96c1f427e1b1c",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.833Z"
+    },
+    {
+      "file": "src/events/studio/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "61231056983b2c411f6f91fbffc531f247dbe2b78d8a955e6d0257d53b368df6",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.834Z"
+    },
+    {
+      "file": "src/events/studio/support/safe.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "df2e533c0dab1d0e443c80b3c6b739355697f1400d6450e5c3c010caec6a2ca4",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.835Z"
+    },
+    {
+      "file": "src/events/support/async.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "146e4da216f69c753c355705c77887735a5434c9c79d42b04b856070dcdcaa1d",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.837Z"
+    },
+    {
+      "file": "src/events/support/glob.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "0a51fe1faaa1f779d34c76c92f63f0ee85405b11b7f89671d9f70a4fcee112ce",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.838Z"
+    },
+    {
+      "file": "src/events/support/logger.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "c5475276b40d089a672c3aed07dea9ef25534ff06654d41161a3908f96b0ef13",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.839Z"
+    },
+    {
+      "file": "src/events/support/size.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7a6cf55d8879156ae19ece7cd3a3693a8057729fd9ac26993c3a40380279bae",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.840Z"
+    },
+    {
+      "file": "src/events/testing/EventAssertions.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "4fda4579f2272144050c107126128df5424209d8bb95f67173cdabb90e1f0748",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.841Z"
+    },
+    {
+      "file": "src/events/testing/EventRecorder.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "7e644b7f0e904f077dd5f8a9e5bb17172dfeb15447cef0d9e13b32b771296218",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.842Z"
+    },
+    {
+      "file": "src/events/testing/FakeEventBus.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "3a702b223d9332903bb75f16a703f3b651d8a6502a86d05e17ed34bbb66b3b9b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.843Z"
+    },
+    {
+      "file": "src/events/testing/ManualClock.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "50c9bd91b5909dc7343969784f9443f88ef616f04eeb6da78562c15a274f0785",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.844Z"
+    },
+    {
+      "file": "src/events/testing/MemoryEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "1e40dda4dc59f7906081827ba80018e954e182ab3137b24d13c352100d2f4cbb",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.846Z"
+    },
+    {
+      "file": "src/events/testing/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "68c972b97746451fcc540a7e54b11cc3e5c24d7c532e5b33ff861d16a8001267",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.847Z"
+    },
+    {
+      "file": "src/events/universal/UniversalEventFabric.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "602b6f97b69127128ee1666b2464606aa82ef94528c2a07f6bfe016ca4a6652b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.848Z"
+    },
+    {
+      "file": "src/events/universal/context/ExplicitEventContextManager.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "e8a83499be1040fe8e8108da2005f9443cae48bc09b58faeb6b3c23222c6e18a",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.850Z"
+    },
+    {
+      "file": "src/events/universal/createUniversalEventFabric.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "e82fd1ff42fff938886e43d80430867cb4e515650b48d6760dac4a57fffd9662",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.851Z"
+    },
+    {
+      "file": "src/events/universal/definitions/EventDefinition.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "dc7013570900b0f919a3143d75303d4b114edccda1e2e3e969926df13ed97a73",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.852Z"
+    },
+    {
+      "file": "src/events/universal/definitions/EventDefinitionRegistry.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "7c9a72a8535100b0f2a9fa0d428ad4291e5627dccce255223a7f9d2611f6d701",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.853Z"
+    },
+    {
+      "file": "src/events/universal/delivery/EventDelivery.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "9b47e825926aef23104bb86272f5b21b701652d918eae5b41f44e8983b249d6c",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.855Z"
+    },
+    {
+      "file": "src/events/universal/envelope/UniversalEventEnvelope.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "eb41be9a70793c109fa902b8bc4be08a1af052e53ee07503e5fcb5479ff7a890",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.857Z"
+    },
+    {
+      "file": "src/events/universal/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "ea1b0e80efbdef4325dd79cd014e814e4c701b3352746fee8d51982f3daf1c64",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.859Z"
+    },
+    {
+      "file": "src/events/universal/middleware/EventMiddlewarePipeline.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "36008f02cb0751a43e2073b77a229facd51fa11ce1d69ca4197a14eec0e78281",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.861Z"
+    },
+    {
+      "file": "src/events/universal/observability/EventFlightRecorder.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "c1593817a031dfd6d3c9991584570d3af0b87e73c373d95e3ec47883c12ac43f",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.863Z"
+    },
+    {
+      "file": "src/events/universal/observability/UniversalEventMetrics.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "873e6e83f97bc54b40a1745dfc1bd2679fb2aae46354b7e3040cbd4ed02d0847",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.865Z"
+    },
+    {
+      "file": "src/events/universal/operations/EventOperationBuilder.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "da76e4b5ef436421af4b1f0f8c605b2369d2b4bb601c62bab71ecd08c1b1a346",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.868Z"
+    },
+    {
+      "file": "src/events/universal/operations/EventSubscriptionBuilder.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "b6150e42ee23d5affcb2d086f9efc61483e2a637279aaf15493b0decf1b5aa3c",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.871Z"
+    },
+    {
+      "file": "src/events/universal/requests/EventRequestManager.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "716f7a92034c8f0c6468dd03630183737b1ff996d02d3e722bf631dbe5c080fa",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.873Z"
+    },
+    {
+      "file": "src/events/universal/resources/EventResourceGovernor.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "76f8e430b54939b44857c0f89058428c50977f9019ae7414c00ac2a2b2f76a3e",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.875Z"
+    },
+    {
+      "file": "src/events/universal/runtime/UniversalRuntimeAdapter.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "2c9441de674e836e4100d1683088fc45a07d7eda625f770bad1981ab9fa64182",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.876Z"
+    },
+    {
+      "file": "src/events/universal/security/ChannelAuthorizationRegistry.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "7c25d0e5ad03b6a1c625a7a82415e0e63fc374b358f63359888cb58abe4be7a5",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.878Z"
+    },
+    {
+      "file": "src/events/universal/security/EventAdmissionGateway.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "037a1180312e0cd414b344b5ae9caecb8e6ce4ce10607b425dbc0b4fedd12fcd",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.879Z"
+    },
+    {
+      "file": "src/events/universal/security/SeenEventWindow.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "08ba6bbbbee48102ad7948151c3969809a86c4b335a422be52ef3bde364a4727",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.880Z"
+    },
+    {
+      "file": "src/events/universal/security/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "31ef6c1739fd7a4102493b90f389a9e9b8f24d7082d4cd5a0e08fd91677efdb7",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.881Z"
+    },
+    {
+      "file": "src/events/universal/support/safe.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "b73189a08d4c4becacdee19cb05bc2a7f1e332953206636ac6eeb13e30b9f4d6",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.883Z"
+    },
+    {
+      "file": "src/events/universal/transport/EventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "579268b4034503d7ba06003acf7a8c10ff706d90be7bef0a935ec82a552db0bd",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.884Z"
+    },
+    {
+      "file": "src/events/universal/transport/EventTransportRegistry.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "f02b985364ebffedeff4227ff1e1d56747091cbb5c2d7a1afac018ec2b51e841",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.885Z"
+    },
+    {
+      "file": "src/events/universal/transport/EventTransportRouter.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "4ce2920d86ccca574fc22fb104ef4f5d6905e2e42a98107a19088d0d4d765ba1",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.887Z"
+    },
+    {
+      "file": "src/events/universal/transport/LocalEventTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "67c7c73fce497ba339f51bfcaeee22aee9aa3f52e5865d831796143e85f9c804",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.888Z"
+    },
+    {
+      "file": "src/events/universal/transport/OutboxFabricTransport.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "85d578352729dcaf9db340f094dcaf1846c1b45bf5c2a04e8a3cb26fc6af3b86",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.889Z"
+    },
+    {
+      "file": "src/events/workflows/MemoryWorkflowStore.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "66181b0b0114f663ffbf238b4b6e39f405f755f80d9c8cdb521dc89e49ac0a02",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.890Z"
+    },
+    {
+      "file": "src/events/workflows/WorkflowEngine.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "8d5dc838fc73bbb2f0561a00f488c8831c488cdbe72f03bf5402c051549b4964",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.891Z"
+    },
+    {
+      "file": "src/events/workflows/index.js",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "855aea8190539c4ad60f8aec5e15d1bbc178cd7eed5d5e96980b56f01fbfa9a7",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.892Z"
+    },
+    {
+      "file": "src/foundation/providers/EventServiceProvider.js",
+      "action": "replace",
+      "previousHash": "1b95590936d2ecac9a323543232237d1c493055abe04e35f269309755af54d38",
+      "installedHash": "ad74f9ebf668b8a3019a896aea836121ffea8174e4bc4662a3f478647799cfb2",
+      "kind": "overlay",
+      "backup": "src/foundation/providers/EventServiceProvider.js",
+      "previousMode": 420,
+      "appliedAt": "2026-08-08T08:44:03.896Z"
+    },
+    {
+      "file": "types/events/bridge.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.897Z"
+    },
+    {
+      "file": "types/events/broadcastable.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.899Z"
+    },
+    {
+      "file": "types/events/browser.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "e95f4a2b37a1928476e728c65b3e0b823ab352d7980c546f0aec33e12a97797d",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.900Z"
+    },
+    {
+      "file": "types/events/compatibility.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "2283f5c30bc4dcd2cb0d1f1619f3f48c2402a7bc4e1d16940ac359c1967f80a6",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.902Z"
+    },
+    {
+      "file": "types/events/config.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.903Z"
+    },
+    {
+      "file": "types/events/console.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.905Z"
+    },
+    {
+      "file": "types/events/context.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.906Z"
+    },
+    {
+      "file": "types/events/contracts.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.909Z"
+    },
+    {
+      "file": "types/events/core.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.911Z"
+    },
+    {
+      "file": "types/events/dispatcher.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.913Z"
+    },
+    {
+      "file": "types/events/durable.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.915Z"
+    },
+    {
+      "file": "types/events/errors.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.917Z"
+    },
+    {
+      "file": "types/events/event-metrics.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.920Z"
+    },
+    {
+      "file": "types/events/event-name.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.922Z"
+    },
+    {
+      "file": "types/events/event-registry.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.923Z"
+    },
+    {
+      "file": "types/events/event.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.925Z"
+    },
+    {
+      "file": "types/events/history.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.926Z"
+    },
+    {
+      "file": "types/events/index.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "e838f5b76c9c177270bb6869b35c36c1c874f6d26a4fc744e9085edb9d875243",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.928Z"
+    },
+    {
+      "file": "types/events/legacy.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.929Z"
+    },
+    {
+      "file": "types/events/migrations.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "43f4def404a6d5b58c33b4264a1758dbcdb2956a5645d15ac76960b71c48864e",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.931Z"
+    },
+    {
+      "file": "types/events/node.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "28980f6544f6133c405fff644dbdf3b9163adcf891edb963310f32b62ba15f84",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.932Z"
+    },
+    {
+      "file": "types/events/observability.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.933Z"
+    },
+    {
+      "file": "types/events/persistence.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "9d4b54023a81c27517b3eabe0bef7018c11acb2dcfd5575c75181ab7068f3610",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.935Z"
+    },
+    {
+      "file": "types/events/protocol-event.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.936Z"
+    },
+    {
+      "file": "types/events/provider.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.937Z"
+    },
+    {
+      "file": "types/events/queue.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.939Z"
+    },
+    {
+      "file": "types/events/redis-event-bridge.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.940Z"
+    },
+    {
+      "file": "types/events/scheduling.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.941Z"
+    },
+    {
+      "file": "types/events/security.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.943Z"
+    },
+    {
+      "file": "types/events/serialization.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.944Z"
+    },
+    {
+      "file": "types/events/sourcing.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.946Z"
+    },
+    {
+      "file": "types/events/studio.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "1bb1c68226c13feb9debb3632984dec1c5254ee456adee87eedaa1273e677435",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.947Z"
+    },
+    {
+      "file": "types/events/testing.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.949Z"
+    },
+    {
+      "file": "types/events/transports.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "729672a33fed2d4d54da20000bf92c2b85bec66599f685e0e231c25bc08afa89",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.950Z"
+    },
+    {
+      "file": "types/events/universal.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "88750b6ad60c212e28f10e5c4d3da8ac8cafa46c5e331e84869cc77eef73462a",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.951Z"
+    },
+    {
+      "file": "types/events/workflows.d.ts",
+      "action": "create",
+      "previousHash": null,
+      "installedHash": "a7661d2413b60a722b7d7ff8e52dd3efad86600553eba1c88c990a0b2c11870b",
+      "kind": "overlay",
+      "backup": null,
+      "previousMode": null,
+      "appliedAt": "2026-08-08T08:44:03.954Z"
+    },
+    {
+      "file": "package.json",
+      "action": "replace",
+      "previousHash": "3a6895014c4225aee8128bf30df9df7877d9312f66f0d954518a2de7bc5d4884",
+      "installedHash": "e60a008593bf0efe51f2cca9b8f9d7f87db0849b9bbb93df8f68dac946270600",
+      "kind": "package-patch",
+      "backup": "package.json",
+      "previousMode": 420,
+      "appliedAt": "2026-08-08T08:44:03.958Z"
+    },
+    {
+      "file": "config/importmap.js",
+      "action": "replace",
+      "previousHash": "e88c73fbeb4ef9dc30b94027439bcc494206809dded90c33a21563413672714f",
+      "installedHash": "4a711294557fa895c375e19f620e244321d2ab50716890b0fd7dfc522176b4f4",
+      "kind": "importmap-patch",
+      "backup": "config/importmap.js",
+      "previousMode": 420,
+      "appliedAt": "2026-08-08T08:44:03.961Z"
+    }
+  ],
+  "conflicts": [],
+  "completedAt": "2026-08-08T08:44:03.961Z",
+  "summary": {
+    "create": 260,
+    "replace": 6,
+    "unchanged": 0,
+    "conflicts": 0,
+    "total": 266
+  }
+}

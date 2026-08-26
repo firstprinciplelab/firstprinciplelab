@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "name": "RawNode Session Enterprise Provider Upgrade",
+  "version": "3.1.0",
+  "generatedFor": "RawNode Framework",
+  "overlayRoots": [
+    "config/session.js",
+    "database/migrations",
+    "src/session",
+    "src/foundation/providers/SessionServiceProvider.js",
+    "types",
+    "docs/SESSION_SERVICE_PROVIDER_UPGRADE.md",
+    "docs/ENVIRONMENT_AUDIT.md",
+    "tests/provider/SessionServiceProvider.test.js"
+  ],
+  "preserves": [
+    "existing public exports",
+    "existing constructor signatures",
+    "existing direct session-property access",
+    "legacy v1/v2 tokens",
+    "legacy inline flash and CSRF records"
+  ],
+  "runtimeDependencies": []
+}

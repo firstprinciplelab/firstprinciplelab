@@ -1,0 +1,1 @@
+Great. Now for our home page (landing page) have a few more definitions (the very nature of Rawnode) I am sharing with you to see it we can add them or adjust our home page content. 

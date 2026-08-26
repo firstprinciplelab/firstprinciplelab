@@ -1,0 +1,28 @@
+import {
+  LIVE_PROTOCOL_VERSION,
+  LiveActionScheduler,
+  LiveOperationLedger,
+  LiveResumeRegistry,
+  LiveRuntime,
+  type LiveDeliveryState,
+} from 'rawnode/live';
+import { LiveClientTransport } from 'rawnode/live/client';
+import { negotiateLiveProtocol } from 'rawnode/live/protocol';
+
+const version: 3 = LIVE_PROTOCOL_VERSION;
+const state: LiveDeliveryState = 'outcomeUnknown';
+const ledger = new LiveOperationLedger({ maxEntries: 16 });
+const scheduler = new LiveActionScheduler({ maxConcurrent: 2 });
+const resume = new LiveResumeRegistry({ secret: 'test-only-secret-with-sufficient-length' });
+const runtime: LiveRuntime | null = null;
+const negotiation = negotiateLiveProtocol({ versions: [3, 2] });
+const Client: typeof LiveClientTransport = LiveClientTransport;
+
+void version;
+void state;
+void ledger;
+void scheduler;
+void resume;
+void runtime;
+void negotiation;
+void Client;

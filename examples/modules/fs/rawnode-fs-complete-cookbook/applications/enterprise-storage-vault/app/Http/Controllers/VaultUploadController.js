@@ -1,0 +1,2 @@
+export class VaultUploadController{constructor(vault){this.vault=vault;}async store(req){return{status:201,body:await this.vault.put({tenantId:req.tenantId,userId:req.user.id,roles:req.user.roles,path:req.params.path,stream:req.body,contentLength:Number(req.headers['content-length']),contentType:req.headers['content-type'],signal:req.signal,requestId:req.id,createOnly:req.headers['if-none-match']==='*'})};}}
+export default VaultUploadController;

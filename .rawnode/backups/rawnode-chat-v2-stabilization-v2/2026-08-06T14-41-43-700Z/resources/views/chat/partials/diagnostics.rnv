@@ -1,0 +1,19 @@
+<!-- resources/views/chat/partials/diagnostics.rnv -->
+<aside id="rn-chat-diagnostics" class="rn-chat-diagnostics" hidden aria-label="RawNode diagnostics">
+  <div class="rn-chat-diagnostics-header">
+    <strong>RawNode Integration</strong>
+    <button type="button" class="btn-close" data-chat-action="toggle-diagnostics" aria-label="Close diagnostics"></button>
+  </div>
+  <dl>
+    <dt>Unified endpoint</dt><dd data-chat-diagnostic="endpoint">—</dd>
+    <dt>WebSocket path</dt><dd data-chat-diagnostic="path">—</dd>
+    <dt>Namespace</dt><dd data-chat-diagnostic="namespace">—</dd>
+    <dt>Socket ID</dt><dd data-chat-diagnostic="socketId">—</dd>
+    <dt>Active room</dt><dd data-chat-diagnostic="activeRoom">—</dd>
+    <dt>Reconnect attempt</dt><dd data-chat-diagnostic="reconnectAttempt">0</dd>
+    <dt>Messages sent</dt><dd data-chat-diagnostic="messagesSent">0</dd>
+    <dt>Messages received</dt><dd data-chat-diagnostic="messagesReceived">0</dd>
+    <dt>Acknowledgements</dt><dd data-chat-diagnostic="acknowledgements">0</dd>
+    <dt>Last round trip</dt><dd data-chat-diagnostic="lastRoundTripMs">—</dd>
+  </dl>
+</aside>

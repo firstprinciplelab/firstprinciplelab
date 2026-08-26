@@ -1,0 +1,413 @@
+<div class="category-info helper pt0" id="chapter-2-when-to-use-bindings-vs-not-use-it">
+  <h3 class="category-title">
+    <strong>CHAPTER 2 — When to Use Bindings vs Not Use It</strong>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-2-when-to-use-bindings-vs-not-use-it">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+  <h4 class="category-description"><em>(Production-Grade, Enterprise-Level Documentation)</em></h4>
+</div>
+
+<hr>
+
+<div class="category-info" id="where-bindings-fits">
+  <h3 class="category-title">
+    1. Where <code>bindings.js</code> Fits in RawNode Reactive
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#where-bindings-fits">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content"><code>bindings.js</code> is the <strong>low-level imperative binding layer</strong>: it attaches reactive sources (signals/getters/values) to <strong>real DOM nodes</strong> and applies changes <strong>non-blockingly</strong> via a cooperative scheduler. It’s designed to be used when you already have element references (controllers, small widgets, hydration glue code) and want predictable, time-sliced DOM writes. ✅ Confirmed</p>
+
+  <p class="category-content">It intentionally overlaps with the <strong>template-driven</strong> approach in <code>directives.js</code>, but the two have different strengths:</p>
+
+  <ul class="category-content">
+    <li><code>directives.js</code> is for <strong>parsing attributes</strong> (<code>r-*</code>, <code>x-model</code>) and managing directive lifecycles with automatic cleanup (often via DomX cleanup buckets). ✅ Confirmed</li>
+    <li><code>bindings.js</code> is for <strong>programmatic</strong> bindings with <strong>lane-aware scheduling</strong> and <strong>instrumentable hooks</strong>. ✅ Confirmed</li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description"><code>bindings.js</code> reads the directive scheduler policy <strong>once on module initialization</strong> and uses it as its defaults (mode + budget). After that, it won’t automatically re-sync unless you explicitly call <code>setBindingScheduler()</code>. ✅ Confirmed</p>
+  </div>
+</div>
+
+<div class="category-info" id="when-to-use-bindings">
+  <h3 class="category-title">
+    2. When You <em>Should</em> Use <code>bindings.js</code>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#when-to-use-bindings">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">Use <code>bindings.js</code> when you need <strong>direct, programmatic, non-blocking DOM updates</strong> from reactive state.</p>
+
+  <h4 class="category-description">2.1 You’re building imperative UI without template compilation</h4>
+
+  <p class="category-content">Example: a tiny widget (no directives scan), just bind a signal to text.</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+    <pre><code class="language-js js-code">import { signal } from "./effect-shim.js";
+import { bind } from "./bindings.js";
+
+const count = signal(0);
+const el = document.getElementById("count");
+
+// High-priority text updates (via `text()` internally)
+const dispose = bind(el, "text", () =&gt; count());
+
+setInterval(() => count.set((n) => n + 1), 1000);
+
+// later: dispose();</code></pre>
+  </div>
+
+  <p class="category-content">Why this is a good fit:</p>
+
+  <ul class="category-content">
+    <li>You already have a node reference.</li>
+    <li>You want updates to be scheduled (not immediate synchronous DOM writes).</li>
+    <li>You want a disposer you control. ✅ Confirmed</li>
+  </ul>
+
+  <h4 class="category-description">2.2 You need “DOM churn safety” (large class/style updates)</h4>
+
+  <p class="category-content"><code>classMap()</code> and <code>styleMap()</code> are designed to <strong>diff</strong> and apply changes efficiently; <code>classMap()</code> is explicitly chunked so huge add/remove waves don’t become long tasks. ✅ Confirmed</p>
+
+  <p class="category-content">Example: a large dynamic class-set.</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+    <pre><code class="language-js js-code">import { signal } from "./effect-shim.js";
+import { classMap } from "./bindings.js";
+
+const flags = signal({});
+
+// Imagine this flips many keys over time:
+setInterval(() => {
+  flags.set((prev) => ({ ...prev, ["k" + Math.floor(Math.random() * 5000)]: true }));
+}, 10);
+
+const el = document.getElementById("target");
+
+// `classMap` defaults to low priority (chunk-friendly)
+const dispose = classMap(el, () =&gt; flags());</code></pre>
+  </div>
+
+  <p class="category-content">Why this is a good fit:</p>
+
+  <ul class="category-content">
+    <li><code>classMap()</code> computes removals and additions and applies them in steps scheduled on the low lane. ✅ Confirmed</li>
+    <li>The entire bindings pipeline is time-sliced and lane-aware. ✅ Confirmed</li>
+  </ul>
+
+  <h4 class="category-description">2.3 You want consistent “attribute vs property” behavior from one API</h4>
+
+  <p class="category-content"><code>bind(el, key, ...)</code> routes to the right primitive:</p>
+
+  <ul class="category-content">
+    <li><code>text</code> / <code>textContent</code> → <code>text()</code></li>
+    <li><code>class</code> / <code>className</code> → <code>classMap()</code></li>
+    <li><code>style</code> → <code>styleMap()</code></li>
+    <li><code>attr:*</code> → <code>attr()</code></li>
+    <li><code>prop:*</code> → <code>prop()</code></li>
+    <li><code>dataset.*</code> and <code>aria.*</code> are built-in shorthands ✅ Confirmed</li>
+  </ul>
+
+  <p class="category-content">Example: multiple kinds of bindings with one consistent call-site.</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+    <pre><code class="language-js js-code">import { signal } from "./effect-shim.js";
+import { bind } from "./bindings.js";
+
+const userId = signal("42");
+const expanded = signal(false);
+
+const el = document.querySelector("#panel");
+
+// dataset shorthand: "dataset.userId"
+const offData = bind(el, "dataset.userId", () =&gt; userId());
+
+// aria shorthand: "aria.expanded" → "aria-expanded"
+const offAria = bind(el, "aria.expanded", () =&gt; expanded());
+
+// plain default behavior: uses property if it exists, else attribute
+const offTitle = bind(el, "title", () =&gt; `User ${userId()}`);</code></pre>
+  </div>
+
+  <p class="category-content">Why this is a good fit:</p>
+
+  <ul class="category-content">
+    <li>You get a unified, composable binder surface without carrying directive parsing around. ✅ Confirmed</li>
+  </ul>
+
+    <h4 class="category-description">2.4 You want observability: binding-level plugin hooks</h4>
+
+  <p class="category-content"><code>useBindingsPlugin()</code> allows tools (or your app) to listen for:</p>
+
+  <ul class="category-content">
+    <li><code>onBindCreate</code></li>
+    <li><code>onBindUpdate</code> (includes a <code>durationMs</code>)</li>
+    <li><code>onBindError</code></li>
+    <li><code>onIdle</code></li>
+  </ul>
+
+  <p class="category-content">…and the plugin system is designed to <strong>never throw</strong> (errors are swallowed). ✅ Confirmed</p>
+
+  <p class="category-content">Example: lightweight logging/instrumentation.</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { useBindingsPlugin } from "./bindings.js";
+
+const stop = useBindingsPlugin({
+  onBindCreate({ el, key }) {
+    console.log("[bind:create]", key, el);
+  },
+  onBindUpdate({ key, durationMs }) {
+    if (durationMs &gt; 5) console.log("[bind:slow]", key, durationMs.toFixed(2), "ms");
+  },
+  onBindError(err) {
+    console.warn("[bind:error]", err);
+  },
+  onIdle({ ts }) {
+    // advisory: called when the queue drains
+    // console.log("[bind:idle]", new Date(ts).toISOString());
+  },
+});
+
+// later: stop();</code></pre>
+  </div>
+</div>
+
+<div class="category-info" id="when-not-to-use-bindings">
+  <h3 class="category-title">
+    3. When You Should <em>Not</em> Use <code>bindings.js</code>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#when-not-to-use-bindings">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">3.1 If you need template-driven behavior and automatic lifecycle cleanup</h4>
+
+  <p class="category-content"><code>bindings.js</code> returns disposers, but it does <strong>not</strong> automatically attach them to a cleanup bucket. If you want “bind and forget” behavior in a morphing DOM / directive lifecycle, use the directives layer (which tracks disposers) or explicitly wire disposers into your own cleanup strategy. ✅ Confirmed</p>
+
+  <p class="category-content"><strong>Anti-pattern:</strong></p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">// ❌ Creates a reactive effect, but you never dispose it
+bind(el, "text", () =&gt; someSignal());</code></pre>
+  </div>
+
+  <p class="category-content"><strong>Better pattern:</strong></p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">// ✅ keep disposer and call it on unmount/remove
+const off = bind(el, "text", () =&gt; someSignal());
+// later...
+off();</code></pre>
+  </div>
+
+  <h4 class="category-description">3.2 If you need directive features like: <code>r-model</code>, delegated events, <code>r-for</code></h4>
+
+  <p class="category-content">Those belong to <code>directives.js</code> (template attribute scanning + lifecycle). ✅ Confirmed</p>
+
+  <p class="category-content">Example: use directives for two-way model binding (<code>x-model</code> or <code>r-model</code> style), not <code>bindings.js</code>.</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-html js-code">&lt;input x-model="name" /&gt;</code></pre>
+  </div>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { signal } from "./effect-shim.js";
+import { compile } from "./directives.js";
+
+const ctx = { name: signal("Alice") };
+compile(document.body, ctx);</code></pre>
+  </div>
+
+  <p class="category-content">Why <code>bindings.js</code> is the wrong tool here:</p>
+
+  <ul class="category-content">
+    <li><code>bindings.js</code> does not implement the event/input glue required for two-way binding.</li>
+    <li><code>directives.js</code> does (including lifecycle hooks and cleanup tracking). ✅ Confirmed</li>
+  </ul>
+
+  <h4 class="category-description">3.3 If you need safe HTML insertion by default</h4>
+
+  <p class="category-content"><code>bindings.js</code> does <strong>not</strong> provide an HTML-safe binding API.</p>
+
+  <ul class="category-content">
+    <li>If you <code>bind(el, "innerHTML", ...)</code>, the default behavior prefers properties (so it will set <code>el.innerHTML = ...</code>) when the property exists. ✅ Confirmed</li>
+  </ul>
+
+  <p class="category-content">That is powerful but unsafe unless you sanitize. If you need safe-by-default HTML behavior, you want the layer that explicitly escapes HTML (for example, the directives bind path does escape for <code>html/innerHTML</code> unless an explicit unsafe wrapper is used). ✅ Confirmed</p>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description">Treat <code>bind(el, "innerHTML", value)</code> as “unsafe by default” unless <em>you</em> guarantee sanitization. This module will not escape for you. ✅ Confirmed</p>
+  </div>
+
+  <h4 class="category-description">3.4 If you need guaranteed synchronous DOM writes</h4>
+
+  <p class="category-content">Bindings are <strong>scheduled</strong> (microtask / rAF / idle depending on scheduler mode). That means DOM changes are not guaranteed to be visible immediately after setting a signal.</p>
+
+  <p class="category-content">✅ Confirmed: bindings schedule work into lanes and flush slices under a budget, then call <code>onIdle</code> when empty.</p>
+
+  <p class="category-content">If you need “measure after update”, use <code>postMeasure(fn)</code> (runs in the next animation frame). ✅ Confirmed</p>
+
+  <p class="category-content">Example: measure layout after reactive updates settle.</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { signal } from "./effect-shim.js";
+import { bind, postMeasure } from "./bindings.js";
+
+const w = signal(100);
+const box = document.getElementById("box");
+
+bind(box, "style", () =&gt; ({ width: w() + "px" }));
+
+w.set(200);
+
+// DOM update may be scheduled; measure on next rAF
+postMeasure(() =&gt; {
+  console.log("width:", box.getBoundingClientRect().width);
+});</code></pre>
+  </div>
+</div>
+
+<div class="category-info" id="decision-matrix">
+  <h3 class="category-title">
+    4. Decision Matrix
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#decision-matrix">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">Use this as a fast “which layer should I choose?” guide.</p>
+
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>You want to…</th>
+          <th>Use</th>
+          <th>Why</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Bind reactive state to DOM nodes you already have</td>
+          <td><code>bindings.js</code></td>
+          <td>Imperative, small surface area, scheduled writes ✅</td>
+        </tr>
+        <tr>
+          <td>Avoid long tasks when class/style updates are heavy</td>
+          <td><code>bindings.js</code></td>
+          <td>Lane-aware scheduler + chunked classMap ✅</td>
+        </tr>
+        <tr>
+          <td>Bind from <code>r-*</code> / <code>x-model</code> attributes in templates</td>
+          <td><code>directives.js</code></td>
+          <td>Attribute parsing + directive registry + lifecycle ✅</td>
+        </tr>
+        <tr>
+          <td>Want automatic cleanup when DOM nodes are removed</td>
+          <td><code>directives.js</code> (or your app + cleanup buckets)</td>
+          <td>Directives tracks disposers; bindings doesn’t auto-register ✅</td>
+        </tr>
+        <tr>
+          <td>Need delegated events, <code>r-for</code>, <code>r-model</code></td>
+          <td><code>directives.js</code></td>
+          <td>Those behaviors exist in directives layer ✅</td>
+        </tr>
+        <tr>
+          <td>Need safe-by-default HTML updates</td>
+          <td>Prefer directive/DOM layer that escapes by default</td>
+          <td><code>bindings.js</code> can set properties like <code>innerHTML</code> directly ✅</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<div class="category-info" id="common-anti-patterns">
+  <h3 class="category-title">
+    5. Common Anti-Patterns (and the Correct Pattern)
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#common-anti-patterns">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">5.1 Rebinding the same element repeatedly without disposing</h4>
+
+  <p class="category-content"><strong>Symptom:</strong> memory growth, multiple effects firing, stale DOM tasks.</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">// ❌ every call creates a new reactive effect + scheduled work
+bind(el, "text", () =&gt; state());
+bind(el, "text", () =&gt; state());
+bind(el, "text", () =&gt; state());</code></pre>
+  </div>
+
+  <p class="category-content"><strong>Fix:</strong> dispose old binding before replacing it.</p>
+
+  <div class="code-highlight" data-label="">
+    <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">let off = null;
+
+function attach() {
+  if (off) off();
+  off = bind(el, "text", () =&gt; state());
+}
+
+attach();</code></pre>
+  </div>
+
+  <p class="category-content">✅ Confirmed: every <code>mountReactive()</code> creates an effect and returns a disposer calling <code>stop()</code>.</p>
+
+  <h4 class="category-description">5.2 Assuming <code>prop:value</code> supports <code>&lt;select multiple&gt;</code> arrays</h4>
+
+  <p class="category-content">The code comments suggest “select[multiple]” handling in <code>prop()</code>, but the current control flow returns early on <code>name === "value"</code>, meaning the <code>&lt;select multiple&gt; + array</code> branch is never reached.</p>
+
+  <p class="category-content">✅ Confirmed behavior by code inspection: <code>if (name === "value") { ... return; }</code> occurs before the <code>HTMLSelectElement &amp;&amp; multiple &amp;&amp; Array.isArray(v)</code> check.</p>
+
+  <p class="category-content"><strong>Practical guidance:</strong> for multi-select array binding, prefer the directives model layer (which explicitly supports multi-select arrays) or implement a local binder override (covered later in the API/recipes chapters).</p>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description">This is not a critique—just a code-truth statement: the module currently assigns <code>node.value = String(v)</code> for <code>prop:value</code> on <code>&lt;select multiple&gt;</code>. ✅ Confirmed</p>
+  </div>
+
+  <h4 class="category-description">5.3 Overusing “low priority” for user-visible text</h4>
+
+  <p class="category-content">Text bindings default to high priority for a reason: they’re typically part of perceived responsiveness. ✅ Confirmed</p>
+
+  <p class="category-content">If you lower text priority globally, you may delay visible content updates behind class/style churn.</p>
+</div>
+
+<div class="category-info" id="summary-ch2">
+  <h3 class="category-title">
+    6. Summary
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#summary-ch2">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">In practice:</p>
+
+  <ul class="category-content">
+    <li>Use <code>bindings.js</code> when you want <strong>imperative bindings</strong>, <strong>time-sliced DOM work</strong>, and a <strong>unified binding surface</strong> you can instrument. ✅ Confirmed</li>
+    <li>Avoid <code>bindings.js</code> when you need <strong>template directives</strong>, <strong>two-way form binding</strong>, <strong>delegated events</strong>, <strong>list rendering</strong>, or <strong>automatic cleanup</strong>—that’s the directives layer’s job. ✅ Confirmed</li>
+    <li>Treat property bindings like <code>innerHTML</code> as <strong>unsafe unless sanitized</strong>, because the default path prefers setting properties directly. ✅ Confirmed</li>
+  </ul>
+</div>

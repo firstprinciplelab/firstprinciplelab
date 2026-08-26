@@ -1,0 +1,14 @@
+@extends('layouts.app')
+
+@section('title', 'Counter')
+
+@section('content')
+  <div
+    data-rn-component="counter"
+    data-rn-props='{"title":"Counter"}'
+  ></div>
+@endsection
+
+@section('pagescript')
+  <script type="module" src="{{ asset('js/app/components/reactive/index.js') }}"></script>
+@endsection

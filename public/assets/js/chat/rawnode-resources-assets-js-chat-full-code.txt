@@ -1,0 +1,2118 @@
+
+
+================================================
+FILE PATH: ./generated/ws-routes.js
+================================================
+
+'use strict';
+
+const command = (name, event, maxPayloadBytes, timeoutMs = 5_000, mode = 'required') => Object.freeze({
+  name: `ws.chat.${name}`,
+  direction: 'client-to-server',
+  namespace: '/chat',
+  event,
+  ack: Object.freeze({ mode, timeoutMs }),
+  maxPayloadBytes,
+});
+
+const outbound = (name, event, maxPayloadBytes) => Object.freeze({
+  name: `ws.chat.${name}`,
+  direction: 'server-to-client',
+  namespace: '/chat',
+  event,
+  ack: Object.freeze({ mode: 'none', timeoutMs: 5_000 }),
+  maxPayloadBytes,
+});
+
+export default Object.freeze({
+  schemaVersion: 1,
+  protocol: 'ws',
+  fingerprint: null,
+  routes: Object.freeze([
+    command('room.list', 'room:list', 8 * 1024),
+    command('room.create', 'room:create', 16 * 1024, 7_500),
+    command('room.join', 'room:join', 16 * 1024, 10_000),
+    command('room.leave', 'room:leave', 8 * 1024),
+    command('message.history', 'message:history', 16 * 1024, 10_000),
+    command('message.send', 'message:send', 64 * 1024, 10_000),
+    command('message.edit', 'message:edit', 64 * 1024, 7_500),
+    command('message.delete', 'message:delete', 8 * 1024, 7_500),
+    command('typing.start', 'typing:start', 4 * 1024, 3_000, 'optional'),
+    command('typing.stop', 'typing:stop', 4 * 1024, 3_000, 'optional'),
+    command('room.read', 'room:read', 8 * 1024),
+    outbound('ready', 'chat:ready', 64 * 1024),
+    outbound('room.created', 'room:created', 16 * 1024),
+    outbound('user.joined', 'user:joined', 16 * 1024),
+    outbound('user.left', 'user:left', 16 * 1024),
+    outbound('user.disconnected', 'user:disconnected', 16 * 1024),
+    outbound('presence.update', 'presence:update', 128 * 1024),
+    outbound('message.new', 'message:new', 64 * 1024),
+    outbound('message.updated', 'message:updated', 64 * 1024),
+    outbound('message.deleted', 'message:deleted', 16 * 1024),
+    outbound('typing.update', 'typing:update', 16 * 1024),
+    outbound('read.update', 'read:update', 16 * 1024),
+    outbound('error', 'chat:error', 16 * 1024),
+    outbound('route.error', 'rawnode:error', 16 * 1024),
+  ]),
+});
+
+
+================================================
+FILE PATH: ./labo/bootstrap.js
+================================================
+
+'use strict';
+
+import { readChatConfig, resolveClientIdentity, previousRoom } from './config.js';
+import ChatStore from './state/ChatStore.js';
+import MessageQueue from './services/MessageQueue.js';
+import NotificationService from './services/NotificationService.js';
+import ChatSocketService from './services/ChatSocketService.js';
+import ChatView from './views/ChatView.js';
+
+export function bootChat() {
+  globalThis.RawNodeChat?.destroy?.();
+
+  const config = readChatConfig();
+  const identity = resolveClientIdentity(config);
+  const store = new ChatStore({
+    currentUser: config.currentUser,
+    activeRoom: previousRoom(config.defaultRoom),
+    rooms: config.initialRooms,
+  });
+  const notifications = new NotificationService();
+  const queue = new MessageQueue(store, { maximumAttempts: 5 });
+  const service = new ChatSocketService({ config, identity, store, queue, notifications });
+  const runtime = { config, identity, store, queue, service, notifications, view: null };
+  const view = new ChatView(runtime).mount();
+  runtime.view = view;
+  service.runtime.view = view;
+
+  if (!view.requireGuestIdentity(identity)) service.connect();
+
+  const lifecycle = new AbortController();
+  let destroyed = false;
+  const destroy = () => {
+    if (destroyed) return;
+    destroyed = true;
+    lifecycle.abort();
+    view.destroy();
+    service.destroy();
+    notifications.destroy();
+    if (globalThis.RawNodeChat?.destroy === destroy) {
+      try { delete globalThis.RawNodeChat; } catch { globalThis.RawNodeChat = null; }
+    }
+  };
+
+  window.addEventListener('pagehide', destroy, {
+    once: true,
+    signal: lifecycle.signal,
+  });
+  document.addEventListener('rawnode:sdspa:before', destroy, {
+    once: true,
+    signal: lifecycle.signal,
+  });
+
+  const api = Object.freeze({ ...runtime, destroy });
+  globalThis.RawNodeChat = api;
+  return api;
+}
+
+export default bootChat;
+
+
+================================================
+FILE PATH: ./labo/config.js
+================================================
+
+'use strict';
+
+const CONFIG_ID = 'rn-chat-config';
+const IDENTITY_KEY = 'rawnode.chat.identity.v1';
+const ROOM_KEY = 'rawnode.chat.active-room.v1';
+
+export function readChatConfig() {
+  const element = document.getElementById(CONFIG_ID);
+  if (!element) throw createError('CHAT_CONFIG_MISSING', `Chat configuration element #${CONFIG_ID} was not found.`);
+  let value;
+  try { value = JSON.parse(element.textContent || '{}'); }
+  catch (cause) { throw createError('CHAT_CONFIG_INVALID', 'Chat page configuration is invalid.', { cause }); }
+  return Object.freeze({
+    httpPath: String(value.httpPath || '/chat'),
+    websocketPath: String(value.websocketPath || '/realtime'),
+    namespace: String(value.namespace || '/chat'),
+    defaultRoom: String(value.defaultRoom || 'general'),
+    currentUser: value.currentUser || null,
+    initialRooms: Array.isArray(value.initialRooms) ? value.initialRooms : [],
+    historyLimit: Math.max(1, Math.min(100, Number(value.historyLimit) || 50)),
+    maximumMessageBytes: Math.max(128, Number(value.maximumMessageBytes) || 5_000),
+    diagnostics: value.diagnostics === true,
+    production: value.production === true,
+  });
+}
+
+export function resolveClientIdentity(config) {
+  if (config.currentUser?.id) {
+    return Object.freeze({
+      clientId: stableClientId(),
+      displayName: String(config.currentUser.displayName || 'Member'),
+      userId: String(config.currentUser.id),
+      authenticated: true,
+    });
+  }
+
+  const stored = readStorage(IDENTITY_KEY, {});
+  const identity = {
+    clientId: validClientId(stored.clientId) ? stored.clientId : stableClientId(),
+    displayName: validDisplayName(stored.displayName) ? stored.displayName : '',
+    userId: null,
+    authenticated: false,
+  };
+  persistIdentity(identity);
+  return Object.freeze(identity);
+}
+
+export function persistIdentity(identity) {
+  try {
+    localStorage.setItem(IDENTITY_KEY, JSON.stringify({
+      clientId: identity.clientId,
+      displayName: String(identity.displayName || '').trim(),
+    }));
+  } catch {}
+}
+
+export function previousRoom(fallback = 'general') {
+  try { return localStorage.getItem(ROOM_KEY) || fallback; }
+  catch { return fallback; }
+}
+
+export function persistRoom(room) {
+  try { localStorage.setItem(ROOM_KEY, String(room)); } catch {}
+}
+
+export function websocketEndpoint(pathname) {
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return new URL(String(pathname || '/realtime'), `${protocol}//${window.location.host}`).toString();
+}
+
+export function validDisplayName(value) {
+  const name = String(value || '').trim();
+  return name.length >= 2 && name.length <= 40 && !/[\u0000-\u001f\u007f]/u.test(name);
+}
+
+function stableClientId() {
+  const current = readStorage(IDENTITY_KEY, {}).clientId;
+  if (validClientId(current)) return current;
+  const random = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return `browser:${random}`;
+}
+
+function validClientId(value) {
+  return /^[A-Za-z0-9._:-]{8,128}$/u.test(String(value || ''));
+}
+
+function readStorage(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; }
+  catch { return fallback; }
+}
+
+function createError(code, message, options = {}) {
+  return Object.assign(new Error(message, options.cause ? { cause: options.cause } : undefined), { code });
+}
+
+
+================================================
+FILE PATH: ./labo/app.js
+================================================
+
+'use strict';
+
+import { bootChat } from './bootstrap.js';
+
+function start() {
+  try {
+    bootChat();
+  } catch (error) {
+    console.error('[RawNode Chat] Boot failed.', error);
+    const root = document.querySelector('[data-chat-app]');
+    if (root) root.setAttribute('data-chat-boot-failed', 'true');
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', start, { once: true });
+} else {
+  start();
+}
+
+
+================================================
+FILE PATH: ./middleware/SafeInboundPayload.js
+================================================
+
+'use strict';
+
+const BLOCKED = new Set(['__proto__', 'prototype', 'constructor']);
+
+export default class SafeInboundPayload {
+  async handle(request, _response, next) {
+    inspect(request.payload, 0, new WeakSet());
+    return await next();
+  }
+}
+
+function inspect(value, depth, seen) {
+  if (value == null || typeof value !== 'object') return;
+  if (depth > 8) throw createError('CHAT_CLIENT_PAYLOAD_DEPTH', 'Incoming chat payload is too deeply nested.');
+  if (seen.has(value)) throw createError('CHAT_CLIENT_PAYLOAD_CYCLE', 'Incoming chat payload contains a cycle.');
+  seen.add(value);
+  for (const key of Object.keys(value)) {
+    if (BLOCKED.has(key)) throw createError('CHAT_CLIENT_PAYLOAD_KEY', 'Incoming chat payload contains an unsafe key.');
+    inspect(value[key], depth + 1, seen);
+  }
+}
+
+function createError(code, message) {
+  return Object.assign(new Error(message), { code, expose: true });
+}
+
+
+================================================
+FILE PATH: ./bootstrap.js
+================================================
+
+'use strict';
+
+import { readChatConfig, resolveClientIdentity, previousRoom } from './config.js';
+import ChatStore from './state/ChatStore.js';
+import MessageQueue from './services/MessageQueue.js';
+import NotificationService from './services/NotificationService.js';
+import ChatSocketService from './services/ChatSocketService.js';
+import ChatView from './views/ChatView.js';
+
+export function bootChat() {
+  globalThis.RawNodeChat?.destroy?.();
+
+  const config = readChatConfig();
+  const identity = resolveClientIdentity(config);
+ 
+    const store = new ChatStore({
+    currentUser:
+      config.currentUser ||
+      localChatUser(identity),
+
+    activeRoom:
+      previousRoom(
+        config.defaultRoom,
+      ),
+
+    rooms:
+      config.initialRooms,
+  });
+  const notifications = new NotificationService();
+  const queue = new MessageQueue(store, { maximumAttempts: 5 });
+  const service = new ChatSocketService({ config, identity, store, queue, notifications });
+  const runtime = { config, identity, store, queue, service, notifications, view: null };
+  const view = new ChatView(runtime).mount();
+  runtime.view = view;
+  service.runtime.view = view;
+
+  if (!view.requireGuestIdentity(identity)) service.connect();
+
+  const lifecycle = new AbortController();
+  let destroyed = false;
+  const destroy = () => {
+    if (destroyed) return;
+    destroyed = true;
+    lifecycle.abort();
+    view.destroy();
+    service.destroy();
+    notifications.destroy();
+    if (globalThis.RawNodeChat?.destroy === destroy) {
+      try { delete globalThis.RawNodeChat; } catch { globalThis.RawNodeChat = null; }
+    }
+  };
+
+  window.addEventListener('pagehide', destroy, {
+    once: true,
+    signal: lifecycle.signal,
+  });
+  document.addEventListener('rawnode:sdspa:before', destroy, {
+    once: true,
+    signal: lifecycle.signal,
+  });
+
+  const api = Object.freeze({ ...runtime, destroy });
+  globalThis.RawNodeChat = api;
+  return api;
+}
+function localChatUser(
+  identity,
+) {
+  if (
+    !identity?.clientId &&
+    !identity?.displayName
+  ) {
+    return null;
+  }
+
+  return Object.freeze({
+    id:
+      identity.userId ||
+      (
+        identity.clientId
+          ? `guest:${identity.clientId}`
+          : null
+      ),
+
+    displayName:
+      identity.displayName ||
+      'Guest',
+
+    guest:
+      identity.authenticated !== true,
+
+    avatarUrl:
+      null,
+  });
+}
+
+export default bootChat;
+
+
+================================================
+FILE PATH: ./config.js
+================================================
+
+'use strict';
+
+const CONFIG_ID = 'rn-chat-config';
+const IDENTITY_KEY = 'rawnode.chat.identity.v1';
+const ROOM_KEY = 'rawnode.chat.active-room.v1';
+
+export function readChatConfig() {
+  const element = document.getElementById(CONFIG_ID);
+  if (!element) throw createError('CHAT_CONFIG_MISSING', `Chat configuration element #${CONFIG_ID} was not found.`);
+  let value;
+  try { value = JSON.parse(element.textContent || '{}'); }
+  catch (cause) { throw createError('CHAT_CONFIG_INVALID', 'Chat page configuration is invalid.', { cause }); }
+  return Object.freeze({
+    httpPath: String(value.httpPath || '/chat'),
+    websocketPath: String(value.websocketPath || '/realtime'),
+    namespace: String(value.namespace || '/chat'),
+    defaultRoom: String(value.defaultRoom || 'general'),
+    currentUser: value.currentUser || null,
+    initialRooms: Array.isArray(value.initialRooms) ? value.initialRooms : [],
+    historyLimit: Math.max(1, Math.min(100, Number(value.historyLimit) || 50)),
+    maximumMessageBytes: Math.max(128, Number(value.maximumMessageBytes) || 5_000),
+    diagnostics: value.diagnostics === true,
+    production: value.production === true,
+  });
+}
+
+export function resolveClientIdentity(config) {
+  if (config.currentUser?.id) {
+    return Object.freeze({
+      clientId: stableClientId(),
+      displayName: String(config.currentUser.displayName || 'Member'),
+      userId: String(config.currentUser.id),
+      authenticated: true,
+    });
+  }
+
+  const stored = readStorage(IDENTITY_KEY, {});
+  const identity = {
+    clientId: validClientId(stored.clientId) ? stored.clientId : stableClientId(),
+    displayName: validDisplayName(stored.displayName) ? stored.displayName : '',
+    userId: null,
+    authenticated: false,
+  };
+  persistIdentity(identity);
+  return Object.freeze(identity);
+}
+
+export function persistIdentity(identity) {
+  try {
+    localStorage.setItem(IDENTITY_KEY, JSON.stringify({
+      clientId: identity.clientId,
+      displayName: String(identity.displayName || '').trim(),
+    }));
+  } catch {}
+}
+
+export function previousRoom(fallback = 'general') {
+  try { return localStorage.getItem(ROOM_KEY) || fallback; }
+  catch { return fallback; }
+}
+
+export function persistRoom(room) {
+  try { localStorage.setItem(ROOM_KEY, String(room)); } catch {}
+}
+
+export function websocketEndpoint(pathname) {
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return new URL(String(pathname || '/realtime'), `${protocol}//${window.location.host}`).toString();
+}
+
+export function validDisplayName(value) {
+  const name = String(value || '').trim();
+  return name.length >= 2 && name.length <= 40 && !/[\u0000-\u001f\u007f]/u.test(name);
+}
+
+function stableClientId() {
+  const current = readStorage(IDENTITY_KEY, {}).clientId;
+  if (validClientId(current)) return current;
+  const random = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return `browser:${random}`;
+}
+
+function validClientId(value) {
+  return /^[A-Za-z0-9._:-]{8,128}$/u.test(String(value || ''));
+}
+
+function readStorage(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; }
+  catch { return fallback; }
+}
+
+function createError(code, message, options = {}) {
+  return Object.assign(new Error(message, options.cause ? { cause: options.cause } : undefined), { code });
+}
+
+
+================================================
+FILE PATH: ./state/ChatStore.js
+================================================
+
+'use strict';
+
+import { batch, computed, signal } from '#reactivity';
+
+export class ChatStore {
+  constructor(options = {}) {
+    this.connection = signal('offline', { name: 'chat.connection' });
+    this.currentUser = signal(options.currentUser || null, { name: 'chat.currentUser' });
+    this.activeRoom = signal(options.activeRoom || null, { name: 'chat.activeRoom' });
+    this.rooms = signal(Array.isArray(options.rooms) ? options.rooms.slice() : [], { name: 'chat.rooms' });
+    this.messagesByRoom = signal(new Map(), { name: 'chat.messagesByRoom' });
+    this.presenceByRoom = signal(new Map(), { name: 'chat.presenceByRoom' });
+    this.typingByRoom = signal(new Map(), { name: 'chat.typingByRoom' });
+    this.unreadCounts = signal(new Map(), { name: 'chat.unreadCounts' });
+    this.pendingMessages = signal(new Map(), { name: 'chat.pendingMessages' });
+    this.paginationCursors = signal(new Map(), { name: 'chat.paginationCursors' });
+    this.historyLoading = signal(false, { name: 'chat.historyLoading' });
+    this.errors = signal([], { name: 'chat.errors' });
+    this.diagnostics = signal({
+      endpoint: null,
+      path: null,
+      namespace: '/chat',
+      socketId: null,
+      reconnectAttempt: 0,
+      messagesSent: 0,
+      messagesReceived: 0,
+      acknowledgements: 0,
+      lastRoundTripMs: null,
+      routeHealth: null,
+    }, { name: 'chat.diagnostics' });
+
+    this.activeRoomRecord = computed(() => {
+      const slug = this.activeRoom();
+      return this.rooms().find((room) => room.slug === slug) || null;
+    });
+    this.activeMessages = computed(() => this.messagesByRoom().get(this.activeRoom()) || []);
+    this.activePresence = computed(() => this.presenceByRoom().get(this.activeRoom()) || []);
+    this.activeTyping = computed(() => this.typingByRoom().get(this.activeRoom()) || []);
+  }
+
+  setConnection(state, details = {}) {
+    batch(() => {
+      this.connection.set(String(state));
+      this.patchDiagnostics(details);
+    });
+  }
+
+  setUser(user) {
+    this.currentUser.set(user || null);
+  }
+
+  setRooms(rooms) {
+    const list = dedupeBy(Array.isArray(rooms) ? rooms : [], 'slug')
+      .sort((a, b) => String(b.lastActivityAt || '').localeCompare(String(a.lastActivityAt || '')));
+    this.rooms.set(list);
+    const unread = new Map(this.unreadCounts());
+    for (const room of list) unread.set(room.slug, Number(room.unreadCount) || unread.get(room.slug) || 0);
+    this.unreadCounts.set(unread);
+  }
+
+  upsertRoom(room) {
+    const rooms = this.rooms().slice();
+    const index = rooms.findIndex((entry) => entry.slug === room.slug);
+    if (index === -1) rooms.unshift(room);
+    else rooms[index] = { ...rooms[index], ...room };
+    this.setRooms(rooms);
+  }
+
+  setActiveRoom(slug) {
+    batch(() => {
+      this.activeRoom.set(slug || null);
+      if (slug) this.setUnread(slug, 0);
+    });
+  }
+
+  replaceHistory(room, messages, options = {}) {
+    const map = new Map(this.messagesByRoom());
+    const existing = options.append ? (map.get(room) || []) : [];
+    map.set(room, mergeMessages(existing, messages));
+    this.messagesByRoom.set(map);
+    const cursors = new Map(this.paginationCursors());
+    cursors.set(room, { cursor: options.nextCursor || null, hasMore: options.hasMore === true });
+    this.paginationCursors.set(cursors);
+  }
+
+  prependHistory(room, messages, options = {}) {
+    const map = new Map(this.messagesByRoom());
+    map.set(room, mergeMessages(messages, map.get(room) || []));
+    this.messagesByRoom.set(map);
+    const cursors = new Map(this.paginationCursors());
+    cursors.set(room, { cursor: options.nextCursor || null, hasMore: options.hasMore === true });
+    this.paginationCursors.set(cursors);
+  }
+
+  upsertMessage(message, options = {}) {
+    if (!message?.room) return;
+    const map = new Map(this.messagesByRoom());
+    const list = (map.get(message.room) || []).slice();
+    const index = list.findIndex((entry) => sameMessage(entry, message));
+    if (index === -1) list.push(message);
+    else list[index] = { ...list[index], ...message };
+    list.sort(compareMessages);
+    map.set(message.room, list);
+    this.messagesByRoom.set(map);
+
+    if (options.incoming && message.room !== this.activeRoom()) {
+      this.setUnread(message.room, (this.unreadCounts().get(message.room) || 0) + 1);
+    }
+  }
+
+  deleteMessage(message) {
+    this.upsertMessage({ ...message, deleted: true, text: null });
+  }
+
+  setPresence(room, members) {
+    const map = new Map(this.presenceByRoom());
+    map.set(room, Array.isArray(members) ? members.slice() : []);
+    this.presenceByRoom.set(map);
+    const record = this.rooms().find((entry) => entry.slug === room);
+    if (record) this.upsertRoom({ ...record, memberCount: map.get(room).length });
+  }
+
+  setTyping(room, users) {
+    const map = new Map(this.typingByRoom());
+    map.set(room, dedupeBy(Array.isArray(users) ? users : [], 'id'));
+    this.typingByRoom.set(map);
+  }
+
+  updateTyping(room, user, typing) {
+    const current = (this.typingByRoom().get(room) || []).slice();
+    const filtered = current.filter((entry) => entry.id !== user?.id);
+    if (typing && user?.id && user.id !== this.currentUser()?.id) filtered.push(user);
+    this.setTyping(room, filtered);
+  }
+
+  setUnread(room, count) {
+    const map = new Map(this.unreadCounts());
+    map.set(room, Math.max(0, Number(count) || 0));
+    this.unreadCounts.set(map);
+  }
+
+  addPending(record) {
+    const map = new Map(this.pendingMessages());
+    map.set(record.idempotencyKey, record);
+    this.pendingMessages.set(map);
+    this.upsertMessage(record.message);
+  }
+
+  patchPending(idempotencyKey, patch) {
+    const map = new Map(this.pendingMessages());
+    const current = map.get(idempotencyKey);
+    if (!current) return null;
+    const next = { ...current, ...patch };
+    map.set(idempotencyKey, next);
+    this.pendingMessages.set(map);
+    if (next.message) this.upsertMessage(next.message);
+    return next;
+  }
+
+  reconcilePending(idempotencyKey, message) {
+    const map = new Map(this.pendingMessages());
+    const pending = map.get(idempotencyKey);
+    map.delete(idempotencyKey);
+    this.pendingMessages.set(map);
+
+    const messages = new Map(this.messagesByRoom());
+    const room = message.room || pending?.message?.room;
+    const list = (messages.get(room) || []).filter((entry) => !sameMessage(entry, pending?.message || {}));
+    list.push({ ...message, delivery: 'acknowledged' });
+    list.sort(compareMessages);
+    messages.set(room, dedupeMessages(list));
+    this.messagesByRoom.set(messages);
+  }
+
+  failPending(idempotencyKey, error) {
+    const current = this.pendingMessages().get(idempotencyKey);
+    if (!current) return;
+    this.patchPending(idempotencyKey, {
+      status: 'failed',
+      error: { code: error?.code || null, message: error?.message || String(error) },
+      message: { ...current.message, delivery: 'failed' },
+    });
+  }
+
+  pushError(error) {
+    const next = this.errors().slice(-19);
+    next.push({
+      code: error?.code || 'CHAT_ERROR',
+      message: error?.message || String(error),
+      at: Date.now(),
+    });
+    this.errors.set(next);
+  }
+
+  patchDiagnostics(patch = {}) {
+    this.diagnostics.set({ ...this.diagnostics(), ...patch });
+  }
+
+  incrementDiagnostic(name, amount = 1) {
+    const current = this.diagnostics();
+    this.patchDiagnostics({ [name]: (Number(current[name]) || 0) + amount });
+  }
+}
+
+function dedupeBy(values, key) {
+  const map = new Map();
+  for (const value of values) if (value?.[key] != null) map.set(value[key], value);
+  return Array.from(map.values());
+}
+
+function sameMessage(left, right) {
+  if (!left || !right) return false;
+  return Boolean(
+    (left.id && right.id && left.id === right.id) ||
+    (left.clientTempId && right.clientTempId && left.clientTempId === right.clientTempId),
+  );
+}
+
+function dedupeMessages(values) {
+  const output = [];
+  for (const value of values) {
+    const index = output.findIndex((entry) => sameMessage(entry, value));
+    if (index === -1) output.push(value);
+    else output[index] = { ...output[index], ...value };
+  }
+  return output;
+}
+
+function mergeMessages(left, right) {
+  return dedupeMessages([...(left || []), ...(right || [])]).sort(compareMessages);
+}
+
+function compareMessages(left, right) {
+  const a = Date.parse(left?.createdAt || '') || Number(left?.clientCreatedAt) || 0;
+  const b = Date.parse(right?.createdAt || '') || Number(right?.clientCreatedAt) || 0;
+  if (a !== b) return a - b;
+  return String(left?.id || left?.clientTempId || '').localeCompare(String(right?.id || right?.clientTempId || ''));
+}
+
+export default ChatStore;
+
+
+================================================
+FILE PATH: ./controllers/ConnectionController.js
+================================================
+
+'use strict';
+
+export default class ConnectionController {
+  constructor(app) {
+    this.app = app;
+  }
+
+
+
+  connected() {
+  /*
+   * This callback represents the RawSocketClient transport becoming open.
+   *
+   * The current Chat UI uses `online` as its transport-ready state. Protocol
+   * and room readiness are tracked separately in diagnostics and are completed
+   * by chat:ready and room:join.
+   */
+  this.app.store.setConnection(
+    'online',
+    {
+      transportState:
+        'open',
+
+      protocolReady:
+        false,
+
+      roomReady:
+        false,
+
+      socketId:
+        this.app.service.socket?.id ||
+        null,
+    },
+  );
+}
+
+  async ready(request) {
+    await this.app.service.handleReady(request.payload || {});
+  }
+
+  routeError(request) {
+    const error = request.payload?.error || request.payload || {};
+    this.app.store.pushError(error);
+    this.app.notifications.show(error.message || 'A WebSocket route failed.', { level: 'error' });
+  }
+
+  chatError(request) {
+    this.routeError(request);
+  }
+
+  transportError(request) {
+    const error = request.payload instanceof Error
+      ? request.payload
+      : Object.assign(new Error(request.payload?.message || 'WebSocket connection failed.'), request.payload || {});
+    this.app.store.setConnection('failed');
+    this.app.store.pushError(error);
+    this.app.notifications.show(error.message, { level: 'error' });
+  }
+
+  disconnected(request) {
+    const reconnecting = this.app.service.socket?.active === true;
+    this.app.store.setConnection(reconnecting ? 'reconnecting' : 'offline');
+    this.app.store.patchDiagnostics({ socketId: null, disconnect: request.payload || null });
+  }
+}
+
+
+================================================
+FILE PATH: ./controllers/RoomController.js
+================================================
+
+'use strict';
+
+export default class RoomController {
+  constructor(app) {
+    this.app = app;
+  }
+
+  created(request) {
+    if (request.payload?.room) this.app.store.upsertRoom(request.payload.room);
+  }
+
+  joined(request) {
+    const payload = request.payload || {};
+    this.app.store.setPresence(payload.room, mergeUser(this.app.store.activePresence(), payload.user));
+  }
+
+  left(request) {
+    const payload = request.payload || {};
+    this.app.store.setPresence(payload.room, removeUser(this.app.store.presenceByRoom().get(payload.room), payload.user?.id));
+  }
+
+  disconnected(request) {
+    this.left(request);
+  }
+
+  presence(request) {
+    const payload = request.payload || {};
+    this.app.store.setPresence(payload.room, payload.members || []);
+  }
+
+  read(request) {
+    const payload = request.payload || {};
+    if (payload.userId === this.app.store.currentUser()?.id) this.app.store.setUnread(payload.room, 0);
+  }
+}
+
+function mergeUser(values = [], user) {
+  if (!user?.id) return values || [];
+  return [...(values || []).filter((entry) => entry.user?.id !== user.id), { user, socketCount: 1 }];
+}
+
+function removeUser(values = [], userId) {
+  return (values || []).filter((entry) => entry.user?.id !== userId);
+}
+
+
+================================================
+FILE PATH: ./controllers/MessageController.js
+================================================
+
+'use strict';
+
+export default class MessageController {
+  constructor(app) {
+    this.app = app;
+  }
+
+  created(request) {
+    const message = request.payload?.message;
+    if (!message) return;
+    this.app.store.upsertMessage({ ...message, delivery: 'delivered' }, { incoming: true });
+    this.app.store.incrementDiagnostic('messagesReceived');
+    if (message.room === this.app.store.activeRoom()) {
+      void this.app.service.markRead(message.id).catch(() => {});
+    }
+  }
+
+  updated(request) {
+    const message = request.payload?.message;
+    if (message) this.app.store.upsertMessage(message);
+  }
+
+  deleted(request) {
+    const message = request.payload?.message;
+    if (message) this.app.store.deleteMessage(message);
+  }
+
+  typing(request) {
+    const payload = request.payload || {};
+    this.app.store.updateTyping(payload.room, payload.user, payload.typing === true);
+  }
+}
+
+
+================================================
+FILE PATH: ./views/ChatView.js
+================================================
+
+'use strict';
+
+import domx from '#domx';
+import { effect } from '#reactivity';
+import { persistIdentity, validDisplayName } from '../config.js';
+
+export default class ChatView {
+  constructor(runtime) {
+    this.runtime = runtime;
+    this.store = runtime.store;
+    this.service = runtime.service;
+    this.notifications = runtime.notifications;
+    this.root = document.querySelector('[data-chat-app]');
+    this.disposers = [];
+    this.domHandles = [];
+    this.roomSearchTimer = null;
+    this.lastRenderedRoom = null;
+  }
+
+  mount() {
+    if (!this.root) throw new Error('RawNode Chat root was not found.');
+    this._bindEvents();
+    this._bindEffects();
+    return this;
+  }
+
+  destroy() {
+    clearTimeout(this.roomSearchTimer);
+    for (const dispose of this.disposers.splice(0)) {
+      try { dispose?.(); } catch {}
+    }
+    for (const handle of this.domHandles.splice(0)) {
+      try { handle?.dispose?.(); } catch {}
+    }
+  }
+
+  requireGuestIdentity(identity) {
+    if (identity.authenticated || validDisplayName(identity.displayName)) return false;
+    const input = document.getElementById('rn-chat-display-name');
+    if (input) input.value = '';
+    showModal('rn-chat-profile-modal');
+    return true;
+  }
+
+  _handle(target) {
+    const handle = domx(target);
+    this.domHandles.push(handle);
+    return handle;
+  }
+
+  _bindEffects() {
+    this.disposers.push(effect(() => this._renderConnection(this.store.connection())));
+    this.disposers.push(effect(() => this._renderRooms(this.store.rooms(), this.store.activeRoom(), this.store.unreadCounts())));
+    this.disposers.push(effect(() => this._renderHeader(this.store.activeRoomRecord(), this.store.activePresence())));
+    this.disposers.push(effect(() => this._renderMessages(this.store.activeMessages(), this.store.currentUser(), this.store.historyLoading(), this.store.paginationCursors())));
+    this.disposers.push(effect(() => this._renderTyping(this.store.activeTyping())));
+    this.disposers.push(effect(() => this._renderUser(this.store.currentUser())));
+    this.disposers.push(effect(() => this._renderDiagnostics(this.store.diagnostics(), this.store.activeRoom())));
+    this.disposers.push(effect(() => {
+      const errors = this.store.errors();
+      const latest = errors[errors.length - 1];
+      if (latest) this._announceError(latest);
+    }));
+  }
+
+  _bindEvents() {
+    const root = this._handle(this.root);
+
+    root.delegate('[data-chat-room]', 'click', (_event, target) => {
+      const room = target.closest('[data-chat-room]')?.dataset.chatRoom;
+      if (!room || room === this.store.activeRoom()) return;
+      void this.service.joinRoom(room).then(() => this._closeSidebar()).catch((error) => this._error(error));
+    });
+
+    root.delegate('[data-chat-action]', 'click', (_event, target) => {
+      const action = target.closest('[data-chat-action]')?.dataset.chatAction;
+      if (action === 'toggle-sidebar') this._toggleSidebar();
+      if (action === 'open-room-modal') showModal('rn-chat-room-modal');
+      if (action === 'open-profile-modal') showModal('rn-chat-profile-modal');
+      if (action === 'toggle-diagnostics') this._toggleDiagnostics();
+      if (action === 'load-history') void this.service.loadOlderHistory().catch((error) => this._error(error));
+      if (action === 'edit-message') this._editMessage(target.closest('[data-message-id]'));
+      if (action === 'delete-message') this._deleteMessage(target.closest('[data-message-id]'));
+      if (action === 'retry-message') this._retryMessage(target.closest('[data-idempotency-key]'));
+    });
+
+    const composer = document.getElementById('rn-chat-composer');
+    this._handle(composer).on('submit', (event) => {
+      event.preventDefault();
+      void this._sendMessage();
+    });
+
+    const input = document.querySelector('[data-chat-message-input]');
+    const inputHandle = this._handle(input);
+    inputHandle.on('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        composer?.requestSubmit?.();
+      }
+    });
+    inputHandle.on('input', () => {
+      this._resizeComposer(input);
+      this.service.typingStart();
+    });
+    inputHandle.on('blur', () => this.service.typingStop());
+
+    const search = document.getElementById('rn-chat-room-search');
+    this._handle(search).on('input', () => {
+      clearTimeout(this.roomSearchTimer);
+      const query = String(search.value || '').trim().toLowerCase();
+      this._filterRooms(query);
+      this.roomSearchTimer = setTimeout(() => {
+        void this.service.refreshRooms(query).catch(() => {});
+      }, 300);
+    });
+
+    const roomForm = document.querySelector('[data-chat-room-form]');
+    this._handle(roomForm).on('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(roomForm);
+      void this.service.createRoom({
+        name: data.get('name'),
+        description: data.get('description'),
+      }).then(() => {
+        hideModal('rn-chat-room-modal');
+        roomForm.reset();
+      }).catch((error) => this._error(error));
+    });
+
+    const profileForm = document.querySelector('[data-chat-profile-form]');
+    this._handle(profileForm).on('submit', (event) => {
+      event.preventDefault();
+      const displayName = String(new FormData(profileForm).get('displayName') || '').trim();
+      if (!validDisplayName(displayName)) {
+        this.notifications.show('Display name must contain 2–40 safe characters.', { level: 'error' });
+        return;
+      }
+      // const identity = { ...this.runtime.identity, displayName };
+      // this.runtime.identity = identity;
+      // persistIdentity(identity);
+      // hideModal('rn-chat-profile-modal');
+            const identity = {
+        ...this.runtime.identity,
+        displayName,
+      };
+
+      this.runtime.identity =
+        identity;
+
+      persistIdentity(
+        identity,
+      );
+
+      /*
+       * Use the local guest immediately for optimistic messages. The
+       * authoritative chat:ready payload will replace this record after the
+       * reconnect completes.
+       */
+      this.store.setUser({
+        id:
+          identity.userId ||
+          `guest:${identity.clientId}`,
+
+        displayName,
+
+        guest:
+          identity.authenticated !== true,
+
+        avatarUrl:
+          null,
+      });
+
+      hideModal(
+        'rn-chat-profile-modal',
+      );
+      if (this.service.socket.connected || this.service.socket.active) this.service.updateIdentity(identity);
+      else {
+        this.service.identity = identity;
+        this.service.socket.options.query = { ...(this.service.socket.options.query || {}), displayName };
+        this.service.connect();
+      }
+    });
+
+    this._handle(document.querySelector('[data-chat-sidebar-backdrop]'))
+      .on('click', () => this._closeSidebar());
+  }
+
+  async _sendMessage() {
+    const input = document.querySelector('[data-chat-message-input]');
+    const button = document.querySelector('[data-chat-send-button]');
+    const text = String(input?.value || '').trim();
+    if (!text) return;
+    button && (button.disabled = true);
+    input && (input.value = '');
+    this._resizeComposer(input);
+    this.service.typingStop();
+    try {
+      await this.service.sendMessage(text);
+      input?.focus();
+    } catch (error) {
+      this._error(error);
+    } finally {
+      button && (button.disabled = false);
+    }
+  }
+
+  _renderConnection(state) {
+    const element = document.querySelector('.rn-chat-connection');
+    const label = document.querySelector('[data-chat-connection-label]');
+    const reconnect = document.querySelector('[data-chat-reconnect-banner]');
+    if (element) element.dataset.chatConnectionState = state;
+    if (label) label.textContent = connectionLabel(state);
+    if (reconnect) reconnect.hidden = state !== 'reconnecting';
+    const input = document.querySelector('[data-chat-message-input]');
+    const button = document.querySelector('[data-chat-send-button]');
+    const enabled = state === 'online';
+    if (input) input.disabled = !enabled;
+    if (button) button.disabled = !enabled;
+  }
+
+  _renderRooms(rooms, activeRoom, unreadCounts) {
+    const list = document.getElementById('rn-chat-room-list');
+    if (!list) return;
+    const fragment = document.createDocumentFragment();
+    for (const room of rooms) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `rn-chat-room${room.slug === activeRoom ? ' active' : ''}`;
+      button.dataset.chatRoom = room.slug;
+      button.dataset.chatSearch = `${room.name} ${room.slug} ${room.description || ''}`.toLowerCase();
+      button.setAttribute('aria-current', room.slug === activeRoom ? 'page' : 'false');
+
+      const icon = document.createElement('span');
+      icon.className = 'rn-chat-room-icon';
+      icon.textContent = '#';
+      const copy = document.createElement('span');
+      copy.className = 'rn-chat-room-copy';
+      const name = document.createElement('strong');
+      name.textContent = room.name;
+      const description = document.createElement('small');
+      description.textContent = room.description || `${room.memberCount || 0} online`;
+      copy.append(name, description);
+      button.append(icon, copy);
+
+      const unread = unreadCounts.get(room.slug) || 0;
+      if (unread > 0) {
+        const badge = document.createElement('span');
+        badge.className = 'badge rounded-pill text-bg-success';
+        badge.textContent = unread > 99 ? '99+' : String(unread);
+        button.append(badge);
+      }
+      fragment.append(button);
+    }
+    list.replaceChildren(fragment);
+  }
+
+  _renderHeader(room, presence) {
+    const name = document.querySelector('[data-chat-room-name]');
+    const description = document.querySelector('[data-chat-room-description]');
+    const count = document.querySelector('[data-chat-member-count]');
+    const input = document.querySelector('[data-chat-message-input]');
+    if (name) name.textContent = room?.name || 'Select a room';
+    if (description) description.textContent = room?.description || 'Choose a room to start chatting.';
+    if (count) count.textContent = String(presence.length || room?.memberCount || 0);
+    if (input) input.placeholder = `Message #${room?.slug || 'room'}`;
+  }
+
+  _renderMessages(messages, currentUser, loading, cursors) {
+    const list = document.getElementById('rn-chat-message-list');
+    const empty = document.querySelector('[data-chat-empty]');
+    const skeleton = document.querySelector('[data-chat-skeleton]');
+    const loadingElement = document.querySelector('[data-chat-history-loading]');
+    const historyButton = document.querySelector('[data-chat-action="load-history"]');
+    if (!list) return;
+
+    const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 160;
+    const room = this.store.activeRoom();
+    const previousRoom = this.lastRenderedRoom;
+    this.lastRenderedRoom = room;
+    const fragment = document.createDocumentFragment();
+    let previousDay = null;
+
+    for (const message of messages) {
+      const day = dayKey(message.createdAt);
+      if (day && day !== previousDay) {
+        fragment.append(dateSeparator(message.createdAt));
+        previousDay = day;
+      }
+      fragment.append(messageNode(message, currentUser));
+    }
+
+    list.replaceChildren(fragment);
+    if (skeleton) skeleton.hidden = true;
+    if (empty) empty.hidden = messages.length !== 0;
+    if (loadingElement) loadingElement.hidden = !loading;
+    const page = cursors.get(room) || {};
+    if (historyButton) historyButton.hidden = !page.hasMore;
+    if (nearBottom || previousRoom !== room) list.scrollTop = list.scrollHeight;
+  }
+
+  _renderTyping(users) {
+    const element = document.querySelector('[data-chat-typing]');
+    if (!element) return;
+    const names = users.map((user) => user.displayName).filter(Boolean);
+    element.textContent = typingLabel(names);
+  }
+
+  _renderUser(user) {
+    const name = document.querySelector('[data-chat-current-name]');
+    const role = document.querySelector('[data-chat-current-role]');
+    const avatar = document.querySelector('[data-chat-current-avatar]');
+    const input = document.getElementById('rn-chat-display-name');
+    if (name) name.textContent = user?.displayName || this.runtime.identity.displayName || 'Guest';
+  
+       if (role) {
+      role.textContent =
+        user?.guest
+          ? 'Guest profile'
+          : humanizeRole(
+              user?.role ||
+              'member',
+            );
+    }
+    if (avatar) avatar.textContent = initials(user?.displayName || this.runtime.identity.displayName || 'Guest');
+    if (input && document.activeElement !== input) input.value = user?.displayName || this.runtime.identity.displayName || '';
+  }
+
+  _renderDiagnostics(diagnostics, activeRoom) {
+    for (const [key, value] of Object.entries({ ...diagnostics, activeRoom })) {
+      const node = document.querySelector(`[data-chat-diagnostic="${key}"]`);
+      if (!node) continue;
+      node.textContent = key === 'lastRoundTripMs' && value != null ? `${value} ms` : String(value ?? '—');
+    }
+  }
+
+  _filterRooms(query) {
+    document.querySelectorAll('[data-chat-room]').forEach((room) => {
+      room.hidden = Boolean(query) && !String(room.dataset.chatSearch || '').includes(query);
+    });
+  }
+
+  _toggleSidebar() {
+    const sidebar = document.querySelector('.rn-chat-sidebar');
+    const backdrop = document.querySelector('[data-chat-sidebar-backdrop]');
+    sidebar?.classList.toggle('open');
+    if (backdrop) backdrop.hidden = !sidebar?.classList.contains('open');
+  }
+
+  _closeSidebar() {
+    document.querySelector('.rn-chat-sidebar')?.classList.remove('open');
+    const backdrop = document.querySelector('[data-chat-sidebar-backdrop]');
+    if (backdrop) backdrop.hidden = true;
+  }
+
+  _toggleDiagnostics() {
+    const panel = document.getElementById('rn-chat-diagnostics');
+    if (!panel) return;
+    panel.hidden = !panel.hidden;
+    document.querySelectorAll('[data-chat-action="toggle-diagnostics"]').forEach((button) => {
+      button.setAttribute('aria-expanded', String(!panel.hidden));
+    });
+  }
+
+  _editMessage(node) {
+    const id = node?.dataset.messageId;
+    const current = node?.dataset.messageText || '';
+    if (!id) return;
+    const next = window.prompt('Edit message', current);
+    if (next == null || !next.trim() || next.trim() === current) return;
+    void this.service.editMessage(id, next.trim()).catch((error) => this._error(error));
+  }
+
+  _deleteMessage(node) {
+    const id = node?.dataset.messageId;
+    if (!id || !window.confirm('Delete this message?')) return;
+    void this.service.deleteMessage(id).catch((error) => this._error(error));
+  }
+
+  _retryMessage(node) {
+    const key = node?.dataset.idempotencyKey;
+    if (!key) return;
+    void this.service.retryMessage(key).catch((error) => this._error(error));
+  }
+
+  _resizeComposer(input) {
+    if (!input) return;
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
+  }
+
+  _announceError(error) {
+    if (!error?.message) return;
+    this.notifications.show(error.message, { level: 'error' });
+  }
+
+  _error(error) {
+    this.store.pushError(error);
+    this.notifications.show(error?.message || 'Chat operation failed.', { level: 'error' });
+  }
+}
+
+function messageNode(message, currentUser) {
+  const own = message.sender?.id && message.sender.id === currentUser?.id;
+  const article = document.createElement('article');
+  article.className = `rn-chat-message${own ? ' own' : ''}${message.delivery === 'failed' ? ' failed' : ''}`;
+  article.dataset.messageId = message.id || '';
+  article.dataset.messageText = message.text || '';
+  if (message.idempotencyKey) article.dataset.idempotencyKey = message.idempotencyKey;
+
+  const avatar = document.createElement('span');
+  avatar.className = 'rn-chat-message-avatar';
+  avatar.textContent = initials(message.sender?.displayName || 'Guest');
+
+  const content = document.createElement('div');
+  content.className = 'rn-chat-message-content';
+  const meta = document.createElement('div');
+  meta.className = 'rn-chat-message-meta';
+  const author = document.createElement('strong');
+  author.textContent = own ? 'You' : message.sender?.displayName || 'Unknown user';
+  const time = document.createElement('time');
+  time.dateTime = message.createdAt || '';
+  time.textContent = formatTime(message.createdAt);
+  meta.append(author, time);
+  if (message.edited) {
+    const edited = document.createElement('span');
+    edited.textContent = 'edited';
+    meta.append(edited);
+  }
+
+  const body = document.createElement('p');
+  body.className = message.deleted ? 'rn-chat-message-deleted' : '';
+  body.textContent = message.deleted ? 'This message was deleted.' : message.text || '';
+  content.append(meta, body);
+
+  const delivery = document.createElement('small');
+  delivery.className = 'rn-chat-delivery';
+  delivery.textContent = deliveryLabel(message.delivery);
+  if (message.delivery) content.append(delivery);
+
+  if (own && !message.deleted) {
+    const actions = document.createElement('div');
+    actions.className = 'rn-chat-message-actions';
+    actions.append(actionButton('Edit', 'edit-message'), actionButton('Delete', 'delete-message'));
+    if (message.delivery === 'failed') actions.append(actionButton('Retry', 'retry-message'));
+    content.append(actions);
+  }
+
+  article.append(avatar, content);
+  return article;
+}
+
+function actionButton(label, action) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn btn-link btn-sm p-0';
+  button.dataset.chatAction = action;
+  button.textContent = label;
+  return button;
+}
+
+function dateSeparator(value) {
+  const separator = document.createElement('div');
+  separator.className = 'rn-chat-date-separator';
+  const span = document.createElement('span');
+  span.textContent = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(value));
+  separator.append(span);
+  return separator;
+}
+
+function connectionLabel(state) {
+  return ({ online: 'Online', connecting: 'Connecting', reconnecting: 'Reconnecting', failed: 'Connection failed', offline: 'Offline' })[state] || state;
+}
+
+function typingLabel(names) {
+  if (!names.length) return '';
+  if (names.length === 1) return `${names[0]} is typing…`;
+  if (names.length === 2) return `${names[0]} and ${names[1]} are typing…`;
+  return `${names[0]}, ${names[1]}, and ${names.length - 2} others are typing…`;
+}
+
+function deliveryLabel(value) {
+  return ({ pending: 'Sending…', acknowledged: 'Sent', delivered: 'Delivered', failed: 'Failed to send' })[value] || '';
+}
+
+function dayKey(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+}
+
+function formatTime(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date);
+}
+function humanizeRole(value) {
+  const normalized =
+    String(
+      value ||
+      'member',
+    )
+      .trim()
+      .replace(
+        /[_-]+/gu,
+        ' ',
+      )
+      .replace(
+        /\s+/gu,
+        ' ',
+      );
+
+  return normalized.replace(
+    /\b\p{L}/gu,
+    (letter) =>
+      letter.toUpperCase(),
+  );
+}
+
+function initials(value) {
+  return String(value || 'G').split(/\s+/u).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase();
+}
+
+function showModal(id) {
+  const element = document.getElementById(id);
+  if (!element) return;
+  if (globalThis.bootstrap?.Modal) globalThis.bootstrap.Modal.getOrCreateInstance(element).show();
+  else element.classList.add('show');
+}
+
+function hideModal(id) {
+  const element = document.getElementById(id);
+  if (!element) return;
+  if (globalThis.bootstrap?.Modal) globalThis.bootstrap.Modal.getOrCreateInstance(element).hide();
+  else element.classList.remove('show');
+}
+
+
+================================================
+FILE PATH: ./routes/ws.js
+================================================
+
+'use strict';
+
+import { defineClientWsRoutes } from '#ws-client-routing';
+import SafeInboundPayload from '../middleware/SafeInboundPayload.js';
+import ConnectionController from '../controllers/ConnectionController.js';
+import RoomController from '../controllers/RoomController.js';
+import MessageController from '../controllers/MessageController.js';
+
+export default defineClientWsRoutes((Ws) => {
+  Ws.namespace('/chat', {name: 'ws.chat.',middleware: [SafeInboundPayload]}, () => {
+    Ws.connection([ConnectionController, 'connected'])
+      .name('connected');
+
+    Ws.event('chat:ready', [ConnectionController, 'ready'])
+      .name('ready')
+      .maxPayload('64kb');
+
+    Ws.event('room:created', [RoomController, 'created'])
+      .name('room.created')
+      .maxPayload('16kb');
+
+    Ws.event('user:joined', [RoomController, 'joined'])
+      .name('user.joined')
+      .maxPayload('16kb');
+
+    Ws.event('user:left', [RoomController, 'left'])
+      .name('user.left')
+      .maxPayload('16kb');
+
+    Ws.event('user:disconnected', [RoomController, 'disconnected'])
+      .name('user.disconnected')
+      .maxPayload('16kb');
+
+    Ws.event('presence:update', [RoomController, 'presence'])
+      .name('presence.update')
+      .maxPayload('128kb');
+
+    Ws.event('message:new', [MessageController, 'created'])
+      .name('message.new')
+      .maxPayload('64kb');
+
+    Ws.event('message:updated', [MessageController, 'updated'])
+      .name('message.updated')
+      .maxPayload('64kb');
+
+    Ws.event('message:deleted', [MessageController, 'deleted'])
+      .name('message.deleted')
+      .maxPayload('16kb');
+
+    Ws.event('typing:update', [MessageController, 'typing'])
+      .name('typing.update')
+      .maxPayload('16kb');
+
+    Ws.event('read:update', [RoomController, 'read'])
+      .name('read.update')
+      .maxPayload('16kb');
+
+    Ws.event('chat:error', [ConnectionController, 'chatError'])
+      .name('error')
+      .maxPayload('16kb');
+
+    Ws.event('rawnode:error', [ConnectionController, 'routeError'])
+      .name('route.error')
+      .maxPayload('16kb');
+
+    Ws.error([ConnectionController, 'transportError'])
+      .name('transport.error');
+
+    Ws.disconnect([ConnectionController, 'disconnected'])
+      .name('disconnected');
+  });
+}, { name: 'rawnode-chat-client-routes' });
+
+
+================================================
+FILE PATH: ./app.js
+================================================
+
+'use strict';
+
+import { bootChat } from './bootstrap.js';
+
+function start() {
+  try {
+    bootChat();
+  } catch (error) {
+    console.error('[RawNode Chat] Boot failed.', error);
+    const root = document.querySelector('[data-chat-app]');
+    if (root) root.setAttribute('data-chat-boot-failed', 'true');
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', start, { once: true });
+} else {
+  start();
+}
+
+
+================================================
+FILE PATH: ./services/MessageQueue.js
+================================================
+
+'use strict';
+
+export default class MessageQueue {
+  constructor(store, options = {}) {
+    this.store = store;
+    this.maximumAttempts = Math.max(1, Number(options.maximumAttempts) || 5);
+  }
+
+  create(room, text, user) {
+    const idempotencyKey = identifier('idem');
+    const clientTempId = identifier('temp');
+    const createdAt = new Date().toISOString();
+    const record = {
+      idempotencyKey,
+      clientTempId,
+      room,
+      text,
+      attempts: 0,
+      status: 'pending',
+      createdAt,
+      message: {
+        id: null,
+        clientTempId,
+        idempotencyKey,
+        room,
+        text,
+        sender: user,
+        deleted: false,
+        edited: false,
+        createdAt,
+        clientCreatedAt: Date.now(),
+        delivery: 'pending',
+      },
+    };
+    this.store.addPending(record);
+    return record;
+  }
+
+  begin(record) {
+    const attempts = (record.attempts || 0) + 1;
+    if (attempts > this.maximumAttempts) {
+      const error = Object.assign(new Error('Message retry limit exceeded.'), { code: 'CHAT_RETRY_LIMIT' });
+      this.store.failPending(record.idempotencyKey, error);
+      throw error;
+    }
+    return this.store.patchPending(record.idempotencyKey, {
+      attempts,
+      status: 'sending',
+      message: { ...record.message, delivery: 'pending' },
+    });
+  }
+
+  acknowledge(record, acknowledgement) {
+    if (!acknowledgement?.message) return;
+    this.store.reconcilePending(record.idempotencyKey, {
+      ...acknowledgement.message,
+      clientTempId: acknowledgement.message.clientTempId || record.clientTempId,
+      delivery: 'acknowledged',
+    });
+  }
+
+  fail(record, error) {
+    this.store.failPending(record.idempotencyKey, error);
+  }
+
+  pending() {
+    return Array.from(this.store.pendingMessages().values());
+  }
+}
+
+function identifier(prefix) {
+  const uuid = globalThis.crypto?.randomUUID?.();
+  if (uuid) return `${prefix}:${uuid}`;
+
+  if (typeof globalThis.crypto?.getRandomValues === 'function') {
+    const bytes = new Uint8Array(16);
+    globalThis.crypto.getRandomValues(bytes);
+    const value = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+    return `${prefix}:${value}`;
+  }
+
+  return `${prefix}:${Date.now()}:${Math.random().toString(16).slice(2)}`;
+}
+
+
+================================================
+FILE PATH: ./services/ChatSocketService.js
+================================================
+
+'use strict';
+
+import { RawSocketClient } from '#ws';
+import clientRoutes from '../routes/ws.js';
+import serverManifest from '../generated/ws-routes.js';
+import { persistRoom, websocketEndpoint } from '../config.js';
+
+export default class ChatSocketService {
+  constructor(options = {}) {
+    this.config = options.config;
+    this.identity = options.identity;
+    this.store = options.store;
+    this.queue = options.queue;
+    this.notifications = options.notifications;
+    this.destroyed = false;
+    this.activeRoom = null;
+    this.typing = false;
+    this.typingTimer = null;
+    this.identityReconnectPending = false;
+    this.runtime = {
+      store: this.store,
+      service: this,
+      notifications: this.notifications,
+      config: this.config,
+    };
+
+    const endpoint = websocketEndpoint(this.config.websocketPath);
+    this.socket = new RawSocketClient(endpoint, {
+      autoConnect: false,
+      namespace: this.config.namespace,
+      query: {
+        clientId: this.identity.clientId,
+        displayName: this.identity.displayName,
+      },
+      reconnection: true,
+      reconnectionAttempts: 12,
+      reconnectionDelay: 250,
+      reconnectionDelayMax: 8_000,
+      randomizationFactor: 0.35,
+      ackTimeout: 10_000,
+      offlineQueue: true,
+      maxQueueMessages: 1_000,
+      maxQueueBytes: 2 * 1024 * 1024,
+      maxBufferedAmount: 4 * 1024 * 1024,
+      debug: !this.config.production,
+    });
+
+    this.socket.useRoutes(clientRoutes, {
+      manifest: serverManifest,
+      app: this.runtime,
+      required: true,
+      production: this.config.production,
+      strictManifest: true,
+      strictFingerprint: false,
+      enforceNamespace: true,
+      timeoutMs: 10_000,
+      middlewareTimeoutMs: 5_000,
+      maxPayloadBytes: 128 * 1024,
+    });
+
+    this._bindTransportDiagnostics(endpoint);
+  }
+
+  connect() {
+    if (this.destroyed) return;
+    this.store.setConnection('connecting', {
+      endpoint: this.socket.url,
+      path: this.config.websocketPath,
+      namespace: this.config.namespace,
+      routeHealth: this.socket.routeHealth(),
+    });
+    this.socket.connect();
+  }
+
+  // async handleReady(payload) {
+  //   this.store.setUser(payload.user || this.store.currentUser());
+  //   this.store.setRooms(payload.rooms || this.config.initialRooms || []);
+  //   this.store.setConnection('online', {
+  //     socketId: payload.socketId || this.socket.id || null,
+  //     routeHealth: this.socket.routeHealth(),
+  //   });
+  //   const desired = this.store.activeRoom() || this.config.defaultRoom || 'general';
+  //   await this.joinRoom(desired, { restore: true });
+  //   await this.retryPending();
+  // }
+
+    async handleReady(
+    payload,
+  ) {
+    this.store.setUser(
+      payload.user ||
+      this.store.currentUser(),
+    );
+
+    this.store.setRooms(
+      payload.rooms ||
+      this.config.initialRooms ||
+      [],
+    );
+
+    /*
+     * The protocol is ready, but the room has not yet been acknowledged.
+     */
+    this.store.setConnection(
+      'connecting',
+      {
+        protocolReady: true,
+
+        socketId:
+          payload.socketId ||
+          this.socket.id ||
+          null,
+
+        routeHealth:
+          this.socket.routeHealth(),
+      },
+    );
+
+    const desired =
+      this.store.activeRoom() ||
+      this.config.defaultRoom ||
+      'general';
+
+    try {
+      /*
+       * ValidateChatRoom's mustBePresent check becomes true only after this
+       * command adds the current socket to ChatPresenceService.
+       */
+      await this.joinRoom(
+        desired,
+        {
+          restore: true,
+        },
+      );
+
+      this.store.setConnection(
+        'online',
+        {
+          protocolReady: true,
+          roomReady: true,
+
+          socketId:
+            payload.socketId ||
+            this.socket.id ||
+            null,
+
+          routeHealth:
+            this.socket.routeHealth(),
+        },
+      );
+
+      await this.retryPending();
+    } catch (error) {
+      this.store.setConnection(
+        'failed',
+        {
+          protocolReady: true,
+          roomReady: false,
+
+          lastErrorCode:
+            error?.code ||
+            null,
+
+          lastError:
+            error?.message ||
+            String(error),
+        },
+      );
+
+      this.store.pushError(
+        error,
+      );
+
+      throw error;
+    }
+  }
+  async refreshRooms(search = '') {
+    const response = await this.request('ws.chat.room.list', { search, limit: 100 });
+    this.store.setRooms(response.rooms || []);
+    return response.rooms || [];
+  }
+
+  async createRoom(input) {
+    const response = await this.request('ws.chat.room.create', input);
+    if (response.room) this.store.upsertRoom(response.room);
+    await this.joinRoom(response.room.slug);
+    return response.room;
+  }
+
+  async joinRoom(room, options = {}) {
+    const slug = String(room || this.config.defaultRoom || 'general');
+    if (this.activeRoom && this.activeRoom !== slug && !options.restore) {
+      await this.leaveRoom(this.activeRoom).catch(() => {});
+    }
+    const response = await this.request('ws.chat.room.join', {
+      room: slug,
+      historyLimit: this.config.historyLimit,
+    });
+    this.activeRoom = slug;
+    persistRoom(slug);
+    this.store.setActiveRoom(slug);
+    if (response.room) this.store.upsertRoom(response.room);
+    this.store.setPresence(slug, response.presence || []);
+    if (response.history) {
+      this.store.replaceHistory(slug, response.history.messages || [], {
+        nextCursor: response.history.nextCursor,
+        hasMore: response.history.hasMore,
+      });
+    }
+    await this.markRead(lastMessageId(this.store.messagesByRoom().get(slug))).catch(() => {});
+    return response;
+  }
+
+  async leaveRoom(room) {
+    if (!room) return null;
+    const response = await this.request('ws.chat.room.leave', { room });
+    if (this.activeRoom === room) this.activeRoom = null;
+    return response;
+  }
+
+  async loadOlderHistory() {
+    const room = this.store.activeRoom();
+    if (!room || this.store.historyLoading()) return;
+    const page = this.store.paginationCursors().get(room) || {};
+    if (page.hasMore === false) return;
+    this.store.historyLoading.set(true);
+    try {
+      const response = await this.request('ws.chat.message.history', {
+        room,
+        cursor: page.cursor || null,
+        limit: this.config.historyLimit,
+      });
+      this.store.prependHistory(room, response.messages || [], {
+        nextCursor: response.nextCursor,
+        hasMore: response.hasMore,
+      });
+    } finally {
+      this.store.historyLoading.set(false);
+    }
+  }
+
+  async sendMessage(text) {
+    const room = this.store.activeRoom();
+    if (!room) throw createError('CHAT_ROOM_REQUIRED', 'Select a room before sending a message.');
+    const record = this.queue.create(room, text, this.store.currentUser());
+    return await this._sendRecord(record);
+  }
+
+  async retryPending() {
+    if (!this.socket.connected) return;
+    for (const record of this.queue.pending()) {
+      if (record.status === 'acknowledged') continue;
+      await this._sendRecord(record).catch(() => {});
+    }
+  }
+
+  async retryMessage(idempotencyKey) {
+    const record = this.store.pendingMessages().get(idempotencyKey);
+    if (!record) return null;
+    return await this._sendRecord(record);
+  }
+
+  async editMessage(messageId, text) {
+    return await this.request('ws.chat.message.edit', { messageId, text });
+  }
+
+  async deleteMessage(messageId) {
+    return await this.request('ws.chat.message.delete', { messageId });
+  }
+
+ 
+
+    typingStart() {
+    const room =
+      this.store.activeRoom();
+
+    if (
+      !room ||
+      this.typing ||
+      this.store.connection() !==
+        'online' ||
+      !this.socket.connected
+    ) {
+      return;
+    }
+
+    this.typing = true;
+
+    void this.socket
+      .route(
+        'ws.chat.typing.start',
+      )
+      .emit({
+        room,
+      });
+
+    clearTimeout(
+      this.typingTimer,
+    );
+
+    this.typingTimer =
+      setTimeout(
+        () => {
+          this.typingStop();
+        },
+        3_500,
+      );
+  }
+
+  typingStop() {
+    const room =
+      this.store.activeRoom();
+
+    clearTimeout(
+      this.typingTimer,
+    );
+
+    this.typingTimer = null;
+
+    if (!this.typing) {
+      return;
+    }
+
+    this.typing = false;
+
+    if (
+      !room ||
+      this.store.connection() !==
+        'online' ||
+      !this.socket.connected
+    ) {
+      return;
+    }
+
+    try {
+      this.socket
+        .route(
+          'ws.chat.typing.stop',
+        )
+        .emit({
+          room,
+        });
+    } catch {}
+  }
+
+  async markRead(messageId = null) {
+    const room = this.store.activeRoom();
+    if (!room || !this.socket.connected) return null;
+    const response = await this.request('ws.chat.room.read', { room, messageId });
+    this.store.setUnread(room, 0);
+    return response;
+  }
+
+  updateIdentity(identity) {
+    this.identity = identity;
+    this.socket.options.query = {
+      ...(this.socket.options.query || {}),
+      clientId: identity.clientId,
+      displayName: identity.displayName,
+    };
+
+    if (this.destroyed || this.identityReconnectPending) return;
+
+    const hadTransport = Boolean(this.socket.ws);
+    if (!hadTransport) {
+      this.socket.disconnect(1000, 'identity updated');
+      this.connect();
+      return;
+    }
+
+    /*
+     * RawSocketClient emits `close` only after its previous transport has
+     * cleared internal state. Waiting for that event prevents the old socket's
+     * close callback from nulling a newly-created connection.
+     */
+    this.identityReconnectPending = true;
+    this.socket.once('close', () => {
+      this.identityReconnectPending = false;
+      if (!this.destroyed) this.connect();
+    });
+    this.socket.disconnect(1000, 'identity updated');
+  }
+
+  async request(name, payload, options = {}) {
+    const started = performance.now();
+    try {
+      const response = await this.socket.route(name).request(payload, options);
+      this.store.incrementDiagnostic('acknowledgements');
+      this.store.patchDiagnostics({ lastRoundTripMs: Math.round(performance.now() - started) });
+      return response;
+    } catch (error) {
+      this.store.pushError(error);
+      throw error;
+    }
+  }
+
+  destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    clearTimeout(this.typingTimer);
+    this.typingTimer = null;
+    this.identityReconnectPending = false;
+    this.socket.unuseRoutes();
+    this.socket.destroy();
+  }
+
+  async _sendRecord(input) {
+    const record = this.queue.begin(input);
+    this.store.incrementDiagnostic('messagesSent');
+    try {
+      const acknowledgement = await this.request('ws.chat.message.send', {
+        room: record.room,
+        text: record.text,
+        clientTempId: record.clientTempId,
+        idempotencyKey: record.idempotencyKey,
+      });
+      this.queue.acknowledge(record, acknowledgement);
+      return acknowledgement;
+    } catch (error) {
+      this.queue.fail(record, error);
+      this.notifications.show(error.message || 'Message delivery failed.', { level: 'error' });
+      throw error;
+    }
+  }
+
+  _bindTransportDiagnostics(endpoint) {
+    this.store.patchDiagnostics({ endpoint, path: this.config.websocketPath, namespace: this.config.namespace });
+    this.socket.on('reconnect_attempt', (attempt) => {
+      this.store.setConnection('reconnecting', { reconnectAttempt: attempt });
+    });
+    this.socket.on('reconnect', (attempt) => {
+      this.store.patchDiagnostics({ reconnectAttempt: attempt });
+    });
+    this.socket.on('reconnect_failed', () => this.store.setConnection('failed'));
+    this.socket.on('disconnect', () => {
+      if (!this.destroyed) this.store.setConnection(this.socket.active ? 'reconnecting' : 'offline');
+    });
+    this.socket.on('routes:mismatch', (diagnostic) => {
+      this.store.pushError(createError('CHAT_ROUTE_MANIFEST_MISMATCH', 'The browser and server WebSocket route manifests differ.', diagnostic));
+    });
+  }
+}
+
+function lastMessageId(messages = []) {
+  return messages.length ? messages[messages.length - 1]?.id || null : null;
+}
+
+function createError(code, message, details = null) {
+  return Object.assign(new Error(message), { code, details });
+}
+
+
+================================================
+FILE PATH: ./services/NotificationService.js
+================================================
+
+'use strict';
+
+export default class NotificationService {
+  constructor() {
+    this.toast = null;
+    this.fallbackTimer = null;
+  }
+
+  show(message, options = {}) {
+    const element = document.getElementById('rn-chat-toast');
+    const body = element?.querySelector('[data-chat-toast-message]');
+    if (!element || !body) return;
+
+    body.textContent = String(message || 'Chat operation failed.');
+    element.classList.toggle('text-bg-danger', options.level === 'error');
+    element.classList.toggle('text-bg-success', options.level === 'success');
+
+    const delay = Math.max(250, Number(options.delay) || 5_000);
+    const BootstrapToast = globalThis.bootstrap?.Toast;
+    if (BootstrapToast) {
+      this.toast = BootstrapToast.getOrCreateInstance(element, { delay });
+      this.toast.show();
+      return;
+    }
+
+    clearTimeout(this.fallbackTimer);
+    element.classList.add('show');
+    this.fallbackTimer = setTimeout(() => {
+      element.classList.remove('show');
+      this.fallbackTimer = null;
+    }, delay);
+  }
+
+  destroy() {
+    clearTimeout(this.fallbackTimer);
+    this.fallbackTimer = null;
+    try { this.toast?.dispose?.(); } catch {}
+    this.toast = null;
+  }
+}

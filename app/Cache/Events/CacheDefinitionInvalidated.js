@@ -1,0 +1,1 @@
+'use strict'; export default class CacheDefinitionInvalidated {constructor(definition,payload={}){this.name='cache:definition:invalidated';this.definition=String(definition);this.payload=Object.freeze({...payload});this.occurredAt=new Date().toISOString();Object.freeze(this);}}

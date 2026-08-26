@@ -1,0 +1,2 @@
+export class VaultStorageSubscriber{constructor(events){this.events=events;this.received=[];this.disposers=[];}subscribe(){for(const name of ['fs:object:written','fs:object:removed','fs:reconciliation:required'])this.disposers.push(this.events.on(name,(payload)=>this.received.push({name,payload})));return this;}close(){for(const dispose of this.disposers.splice(0))dispose?.();}}
+export default VaultStorageSubscriber;

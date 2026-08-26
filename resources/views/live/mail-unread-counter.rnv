@@ -1,0 +1,19 @@
+<a
+  href="{{ href || '/app-email' }}"
+  class="d-inline-flex align-items-center gap-2 text-decoration-none"
+  data-rn-no-sdspa="false"
+  title="{{ label || 'Unread mail' }}"
+>
+  <span class="position-relative d-inline-flex">
+    <i class="icon-base ti tabler-mail icon-22px"></i>
+    @if(count > 0)
+      <span
+        class="badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle"
+        style="font-size:.62rem;min-width:1.1rem"
+      >{{ count > 99 ? '99+' : count }}</span>
+    @endif
+  </span>
+  @if(!compact)
+    <span class="small">{{ label || 'Unread mail' }}</span>
+  @endif
+</a>

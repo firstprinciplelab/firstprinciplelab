@@ -1,0 +1,384 @@
+
+
+================================================
+FILE PATH: ./constants.js
+================================================
+
+export const PACKET_EVENT = "e";
+export const PACKET_ACK = "a";
+
+
+================================================
+FILE PATH: ./client.js
+================================================
+
+import { RawSocketCore } from "./RawSocketCore.js";
+import { encode } from "./encoder.js";
+import { decode } from "./decoder.js";
+import { QoSManager } from "./qos/QoSManager.js";
+import { OfflinePlugin } from "./plugins/OfflinePlugin.js";
+import { LiveBus } from "../live/LiveBus.js";
+import { applyDomPatch } from "./applyDomPatch.js";
+
+export function createWSClient({ url, live = false, qos = [] }) {
+    let ws = null;
+    let shouldReconnect = true;
+
+    // 1. Initialize Managers
+    const qosMgr = new QoSManager();
+    const offlinePlugin = new OfflinePlugin(); // Handles buffering
+
+    // Register Default + User Plugins
+    qosMgr.use(offlinePlugin);
+    qos.forEach(p => qosMgr.use(p));
+
+    // 2. Initialize Core
+    // We wrap the send logic so 'core' doesn't need to know about the WebSocket instance changing
+    const core = new RawSocketCore(packet => {
+        // Run QoS pipeline (e.g. ALO, Logging, OfflineQueue)
+        if (qosMgr.send(packet) === false) return;
+
+        // Final Send
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(encode(packet));
+        }
+    });
+
+    // 3. Connection Logic (Robust)
+    function connect() {
+        ws = new WebSocket(url);
+        offlinePlugin.setReady(false); // Stop sending, start buffering
+
+        ws.onopen = () => {
+            console.log("🟢 WS Connected");
+            // Enable sending and flush the queue using the Core's logic
+            // We pass a direct lambda to bypass QoS on flush (since it ran once already)
+            // or re-run it. Better to re-run core.send to ensure order.
+            offlinePlugin.setReady(true, (pkt) => {
+                 if (ws.readyState === WebSocket.OPEN) ws.send(encode(pkt));
+            });
+        };
+
+        ws.onmessage = e => {
+            const packet = decode(e.data);
+            if (!packet) return;
+
+            // Handle ACKs (QoS)
+            qosMgr.ack(packet);
+
+            // Handle Logic
+            core.receive(packet);
+
+            // Livewire Hook
+            LiveBus.emit("live:after-receive", packet);
+        };
+
+        ws.onclose = () => {
+            console.warn("🔴 WS Disconnected");
+            offlinePlugin.setReady(false);
+            if (shouldReconnect) setTimeout(connect, 3000); // Backoff logic here
+        };
+
+        ws.onerror = (err) => console.error("WS Error", err);
+    }
+
+    // 4. Start
+    connect();
+
+    // 5. Livewire Integration
+    if (live) {
+        core.on("dom:patch", patch => {
+            LiveBus.emit("live:patch", patch);
+            applyDomPatch(patch);
+        });
+    }
+
+    return {
+        core,
+        close: () => { shouldReconnect = false; ws.close(); }
+    };
+}
+
+
+================================================
+FILE PATH: ./encoder.js
+================================================
+
+export function encode(packet) {
+  return JSON.stringify(packet);
+}
+
+
+================================================
+FILE PATH: ./ALOPlugin.js
+================================================
+
+export function ALOPlugin() {
+  return {
+    name: "ALO",
+    onSend(pkt) {
+      pkt.ack = true;
+    },
+    onTimeout(pkt) {
+      pkt.retry = (pkt.retry || 0) + 1;
+    }
+  };
+}
+
+
+================================================
+FILE PATH: ./applyDomPatch.js
+================================================
+
+export function applyDomPatch({ target, html }) {
+  const el = document.querySelector(target);
+  if (el) el.innerHTML = html;
+}
+
+
+================================================
+FILE PATH: ./plugins/OfflinePlugin.js
+================================================
+
+export class OfflinePlugin {
+    constructor() {
+        this.queue = [];
+        this.isReady = false;
+    }
+
+    setReady(ready, flushFn) {
+        this.isReady = ready;
+        if (ready && flushFn) {
+            this.flush(flushFn);
+        }
+    }
+
+    onSend(packet) {
+        if (!this.isReady) {
+            // Buffer the packet
+            this.queue.push(packet);
+            return false; // Stop processing (don't send yet)
+        }
+        return true; // Continue
+    }
+
+    flush(sendFn) {
+        while (this.queue.length > 0) {
+            const packet = this.queue.shift();
+            sendFn(packet);
+        }
+    }
+}
+
+================================================
+FILE PATH: ./RawSocketCore.js
+================================================
+
+// core/RawSocketCore.js
+export class RawSocketCore {
+  constructor(sendFn) {
+    this.send = sendFn;
+    this.listeners = new Map();
+    this.acks = new Map();
+    this.seq = 0;
+  }
+
+  on(event, fn) {
+    (this.listeners.get(event) ?? this.listeners.set(event, new Set()).get(event)).add(fn);
+  }
+
+  emit(event, data, wantsAck = false) {
+    const id = wantsAck ? ++this.seq : null;
+    this.send({ t: "e", n: event, d: data, id });
+    if (!wantsAck) return;
+
+    return new Promise((resolve, reject) => {
+      this.acks.set(id, resolve);
+      setTimeout(() => {
+        if (this.acks.delete(id)) reject(new Error("ACK timeout"));
+      }, 1500);
+    });
+  }
+
+  receive(packet) {
+    if (packet.t === "a" && this.acks.has(packet.id)) {
+      this.acks.get(packet.id)(packet.d);
+      this.acks.delete(packet.id);
+      return;
+    }
+    this.listeners.get(packet.n)?.forEach(fn => fn(packet.d));
+  }
+}
+
+
+================================================
+FILE PATH: ./qos/plugins/ALOPlugin.js
+================================================
+
+// qos/plugins/ALOPlugin.js
+export function ALOPlugin() {
+    return {
+        name: "ALO",
+
+        onSend(packet) {
+            if (!packet.id) {
+                packet.id = crypto.randomUUID
+                    ? crypto.randomUUID()
+                    : Math.random().toString(36).slice(2);
+            }
+            packet.ack = true;
+        },
+
+        onAck(packet) {
+            // ACK handling is usually done by a tracker plugin
+        }
+    };
+}
+
+
+================================================
+FILE PATH: ./qos/plugins/AckTrackerPlugin.js
+================================================
+
+// qos/plugins/AckTrackerPlugin.js
+export function AckTrackerPlugin({ timeoutMs = 1500 } = {}) {
+    const pending = new Map();
+
+    return {
+        onSend(packet) {
+            if (packet.ack && packet.id) {
+                pending.set(packet.id, {
+                    ts: Date.now(),
+                    packet
+                });
+            }
+        },
+
+        onAck(packet) {
+            if (packet.ackId) {
+                pending.delete(packet.ackId);
+            }
+        },
+
+        onTimeout(_, ctx) {
+            const now = Date.now();
+            for (const [id, rec] of pending) {
+                if (now - rec.ts > timeoutMs) {
+                    ctx.retry?.(rec.packet);
+                }
+            }
+        }
+    };
+}
+
+
+================================================
+FILE PATH: ./qos/plugins/OfflinePlugin.js
+================================================
+
+// qos/plugins/OfflinePlugin.js
+export class OfflinePlugin {
+    constructor() {
+        this.queue = [];
+        this.ready = false;
+        this.flushFn = null;
+    }
+
+    setReady(isReady, flushFn) {
+        this.ready = isReady;
+        this.flushFn = flushFn || this.flushFn;
+
+        if (this.ready && this.flushFn) {
+            while (this.queue.length) {
+                const pkt = this.queue.shift();
+                this.flushFn(pkt);
+            }
+        }
+    }
+
+    onSend(packet) {
+        if (!this.ready) {
+            this.queue.push(packet);
+            return false; // stop send
+        }
+        return true;
+    }
+}
+
+
+================================================
+FILE PATH: ./qos/QoSManager.js
+================================================
+
+// qos/QoSManager.js
+export class QoSManager {
+    constructor() {
+        this.plugins = [];
+    }
+
+    use(plugin) {
+        if (plugin && typeof plugin === "object") {
+            this.plugins.push(plugin);
+        }
+    }
+
+    /** Called BEFORE sending */
+    send(packet, ctx = {}) {
+        for (const p of this.plugins) {
+            if (typeof p.onSend === "function") {
+                const res = p.onSend(packet, ctx);
+                if (res === false) return false; // veto
+            }
+        }
+        return true;
+    }
+
+    /** Called AFTER receiving */
+    ack(packet, ctx = {}) {
+        for (const p of this.plugins) {
+            if (typeof p.onAck === "function") {
+                p.onAck(packet, ctx);
+            }
+        }
+    }
+
+    /** Called on timeout / retry events */
+    timeout(packet, ctx = {}) {
+        for (const p of this.plugins) {
+            if (typeof p.onTimeout === "function") {
+                p.onTimeout(packet, ctx);
+            }
+        }
+    }
+}
+
+
+================================================
+FILE PATH: ./decoder.js
+================================================
+
+export function decode(raw) {
+  try { return JSON.parse(raw); } catch { return null; }
+}
+
+
+================================================
+FILE PATH: ./QoSManager.js
+================================================
+
+export class QoSManager {
+  plugins = [];
+
+  use(p) { this.plugins.push(p); }
+
+  send(packet, ctx) {
+    for (const p of this.plugins) {
+      if (p.onSend?.(packet, ctx) === false) return false;
+    }
+    return true;
+  }
+
+  ack(packet, ctx) {
+    this.plugins.forEach(p => p.onAck?.(packet, ctx));
+  }
+}

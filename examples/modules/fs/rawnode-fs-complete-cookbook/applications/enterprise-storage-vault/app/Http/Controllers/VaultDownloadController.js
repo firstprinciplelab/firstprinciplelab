@@ -1,0 +1,2 @@
+export class VaultDownloadController{constructor(vault){this.vault=vault;}async show(req){return{status:req.headers.range?206:200,body:await this.vault.get({tenantId:req.tenantId,userId:req.user.id,roles:req.user.roles,path:req.params.path,range:req.headers.range,signal:req.signal,requestId:req.id})};}async temporary(req){return{status:200,body:await this.vault.presignDownload({tenantId:req.tenantId,userId:req.user.id,roles:req.user.roles,path:req.params.path,expiresIn:req.query?.expires})};}}
+export default VaultDownloadController;

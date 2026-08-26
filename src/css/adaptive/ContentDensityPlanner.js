@@ -1,0 +1,3 @@
+'use strict';
+export class ContentDensityPlanner { plan(input = {}) { const items = Number(input.items || 0); const width = Number(input.width || input.container?.width || 0); const touch = input.pointer === 'coarse' || input.touch === true; let density = input.preferred || 'comfortable'; if (touch) density = 'touch'; else if (items > 100 && width > 900) density = 'compact'; else if (width && width < 520) density = 'spacious'; return Object.freeze({ density, attributes: { 'data-rn-density': density }, tokens: density === 'compact' ? { 'spacing.control': '0.375rem' } : density === 'touch' ? { 'spacing.control': '0.75rem', 'size.target': '44px' } : {} }); } }
+export default ContentDensityPlanner;

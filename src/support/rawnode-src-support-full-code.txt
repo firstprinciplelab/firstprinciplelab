@@ -1,0 +1,4199 @@
+
+
+================================================
+FILE PATH: ./compatibility/index.js
+================================================
+
+'use strict';
+export * from './CompatibilityProfile.js';
+
+
+================================================
+FILE PATH: ./compatibility/CompatibilityProfile.js
+================================================
+
+'use strict';
+
+import { deepFreeze, deepMerge, isPlainObject } from '../safe.js';
+import { SupportConfigurationError } from '../errors/SupportError.js';
+
+const BASE = deepFreeze({
+  name: 'compat',
+  facade: {
+    globalApplicationFallback: true,
+    contextIsolation: true,
+    cacheResolvedRoots: false,
+    accessorFallbacks: true,
+    missingRootPolicy: 'throw',
+    fakeScope: 'context-or-application',
+    freezeRegistry: false,
+  },
+  pipeline: {
+    maxDepth: 128,
+    timeoutMs: 0,
+    doubleNext: 'throw',
+    cancellation: true,
+    asyncResolution: true,
+    terminate: false,
+    freezePlans: false,
+    legacyCompilerErrorPolicy: 'render',
+  },
+  legacy: {
+    hash: {
+      enabled: true,
+      generate: 'legacy',
+      malformedReturnsFalse: true,
+      verifyCanonical: true,
+      diagnostics: true,
+    },
+    jwt: {
+      enabled: true,
+      fallbackSecret: true,
+      rejectFallbackSecret: false,
+      validateHeader: false,
+      validateClaims: false,
+      malformedReturnsNull: true,
+      diagnostics: true,
+    },
+  },
+  observability: {
+    enabled: true,
+    events: false,
+    flightRecorder: true,
+    prometheus: true,
+  },
+  registry: { lateRegistration: true, duplicatePolicy: 'replace-same' },
+});
+
+export const SUPPORT_COMPATIBILITY_PROFILES = deepFreeze({
+  compat: BASE,
+  enterprise: deepMerge(BASE, {
+    name: 'enterprise',
+    facade: { cacheResolvedRoots: false, fakeScope: 'context-only' },
+    pipeline: { timeoutMs: 30_000, terminate: true, legacyCompilerErrorPolicy: 'delegate' },
+    legacy: {
+      hash: { generate: 'legacy', diagnostics: true },
+      jwt: { fallbackSecret: true, rejectFallbackSecret: false, validateHeader: true, diagnostics: true },
+    },
+    observability: { events: true },
+    registry: { duplicatePolicy: 'error' },
+  }),
+  production: deepMerge(BASE, {
+    name: 'production',
+    facade: { globalApplicationFallback: false, fakeScope: 'context-only', freezeRegistry: true },
+    pipeline: { timeoutMs: 30_000, terminate: true, freezePlans: true, legacyCompilerErrorPolicy: 'delegate' },
+    legacy: {
+      hash: { generate: 'legacy', diagnostics: true },
+      jwt: { fallbackSecret: false, rejectFallbackSecret: true, validateHeader: true, validateClaims: true, diagnostics: true },
+    },
+    observability: { events: true },
+    registry: { lateRegistration: false, duplicatePolicy: 'error' },
+  }),
+  strict: deepMerge(BASE, {
+    name: 'strict',
+    facade: { globalApplicationFallback: false, fakeScope: 'context-only', freezeRegistry: true },
+    pipeline: { timeoutMs: 15_000, terminate: true, freezePlans: true, legacyCompilerErrorPolicy: 'propagate' },
+    legacy: {
+      hash: { generate: 'legacy', malformedReturnsFalse: false, diagnostics: true },
+      jwt: { fallbackSecret: false, rejectFallbackSecret: true, validateHeader: true, validateClaims: true, malformedReturnsNull: false, diagnostics: true },
+    },
+    observability: { events: true },
+    registry: { lateRegistration: false, duplicatePolicy: 'error' },
+  }),
+  test: deepMerge(BASE, {
+    name: 'test',
+    facade: { globalApplicationFallback: false, fakeScope: 'context-only' },
+    pipeline: { timeoutMs: 2_000, terminate: true, legacyCompilerErrorPolicy: 'propagate' },
+    observability: { events: false, flightRecorder: true },
+    registry: { lateRegistration: true, duplicatePolicy: 'replace-same' },
+  }),
+});
+
+export function resolveSupportCompatibilityProfile(profile = 'compat', overrides = {}) {
+  const supplied = isPlainObject(profile) ? profile : null;
+  const requested = typeof profile === 'string' ? profile : supplied?.name || 'compat';
+  const preset = SUPPORT_COMPATIBILITY_PROFILES[requested];
+  if (!preset) {
+    throw new SupportConfigurationError(`Unsupported RawNode Support profile '${requested}'.`, {
+      code: 'SUPPORT_PROFILE_INVALID',
+      details: { requested, supported: Object.keys(SUPPORT_COMPATIBILITY_PROFILES) },
+    });
+  }
+  return deepFreeze(deepMerge(preset, supplied || {}, overrides || {}, { name: requested }));
+}
+
+export const resolveCompatibilityProfile = resolveSupportCompatibilityProfile;
+export default resolveSupportCompatibilityProfile;
+
+
+================================================
+FILE PATH: ./pipeline/PipelineDescriptor.js
+================================================
+
+'use strict';
+
+import { PipelineContractError } from '../errors/SupportError.js';
+import { isPlainObject, uniqueStrings } from '../safe.js';
+
+export class PipelineDescriptor {
+  constructor(input, options = {}) {
+    const normalized = normalizeInput(input);
+    this.target = normalized.target;
+    this.name = String(normalized.name || displayName(normalized.target));
+    this.display = String(normalized.display || this.name);
+    this.parameters = Object.freeze([...(normalized.parameters || [])]);
+    this.protocol = normalized.protocol || options.protocol || null;
+    this.method = normalized.method || options.method || 'handle';
+    this.signature = normalized.signature || options.signature || 'auto';
+    this.timeoutMs = normalized.timeoutMs == null ? null : Math.max(0, Number(normalized.timeoutMs) || 0);
+    this.when = typeof normalized.when === 'function' ? normalized.when : normalized.when !== false;
+    this.unless = typeof normalized.unless === 'function' ? normalized.unless : normalized.unless === true;
+    this.protocols = Object.freeze(uniqueStrings(normalized.protocols));
+    this.tags = Object.freeze(uniqueStrings(normalized.tags));
+    this.metadata = Object.freeze({ ...(normalized.metadata || {}) });
+    this.required = normalized.required !== false;
+    Object.freeze(this);
+  }
+
+  enabled(context) {
+    const include = typeof this.when === 'function' ? this.when(context, this) : this.when !== false;
+    const exclude = typeof this.unless === 'function' ? this.unless(context, this) : this.unless === true;
+    return include && !exclude;
+  }
+
+  toJSON() {
+    return {
+      name: this.name,
+      display: this.display,
+      target: typeof this.target === 'string' ? this.target : this.target?.name || this.target?.constructor?.name || typeof this.target,
+      parameters: [...this.parameters],
+      protocol: this.protocol,
+      method: this.method,
+      signature: this.signature,
+      timeoutMs: this.timeoutMs,
+      protocols: [...this.protocols],
+      tags: [...this.tags],
+      required: this.required,
+      metadata: this.metadata,
+    };
+  }
+}
+
+export function normalizePipelineDescriptor(input, options = {}) {
+  return input instanceof PipelineDescriptor ? input : new PipelineDescriptor(input, options);
+}
+
+function normalizeInput(input) {
+  if (typeof input === 'string') {
+    const [target, raw] = splitOnce(input, ':');
+    return { target, name: target, display: input, parameters: parseParameters(raw) };
+  }
+  if (typeof input === 'function') return { target: input, name: input.name || 'closure' };
+  if (input && typeof input === 'object' && (typeof input.handle === 'function' || typeof input.process === 'function')) {
+    if (!isDescriptorObject(input)) return { target: input, name: input.constructor?.name || 'middleware' };
+  }
+  if (isPlainObject(input)) {
+    const target = input.use ?? input.target ?? input.pipe ?? input.middleware ?? input.class ?? input.handler;
+    if (target == null) throw new PipelineContractError('Pipeline descriptor requires use, target, pipe, middleware, class, or handler.');
+    return {
+      ...input,
+      target,
+      name: input.name || displayName(target),
+      parameters: input.parameters || input.params || [],
+      timeoutMs: input.timeoutMs ?? input.timeout,
+    };
+  }
+  throw new PipelineContractError('Pipeline entries must be strings, functions, middleware instances, or descriptor objects.');
+}
+
+function isDescriptorObject(value) {
+  return ['use', 'target', 'pipe', 'middleware', 'class', 'handler', 'signature', 'method', 'parameters', 'params', 'when', 'unless'].some((key) => Object.prototype.hasOwnProperty.call(value, key));
+}
+function splitOnce(value, separator) { const index = value.indexOf(separator); return index === -1 ? [value, ''] : [value.slice(0, index), value.slice(index + separator.length)]; }
+function parseParameters(raw) {
+  if (!raw) return [];
+  const output = [];
+  let current = '';
+  let quote = null;
+  let escaped = false;
+  for (const character of String(raw)) {
+    if (escaped) { current += character; escaped = false; continue; }
+    if (character === '\\') { escaped = true; continue; }
+    if (quote) { if (character === quote) quote = null; else current += character; continue; }
+    if (character === '"' || character === "'") { quote = character; continue; }
+    if (character === ',') { if (current.trim()) output.push(current.trim()); current = ''; continue; }
+    current += character;
+  }
+  if (current.trim()) output.push(current.trim());
+  return output;
+}
+function displayName(target) { return typeof target === 'string' ? target : target?.name || target?.constructor?.name || 'middleware'; }
+
+export default PipelineDescriptor;
+
+
+================================================
+FILE PATH: ./pipeline/PipelineRegistry.js
+================================================
+
+'use strict';
+
+import { PipelineContractError } from '../errors/SupportError.js';
+import { PipelinePlan } from './PipelinePlan.js';
+import { PipelineResolver } from './PipelineResolver.js';
+import { PipelineExecutor } from './PipelineExecutor.js';
+
+export class PipelineRegistry {
+  constructor(options = {}) {
+    this.resolver = options.resolver || new PipelineResolver(options);
+    this.executor = options.executor || new PipelineExecutor({ ...options, resolver: this.resolver });
+    this.maxPipelines = Math.max(1, Number(options.maxPipelines) || 2_048);
+    this.values = new Map();
+    this.frozen = false;
+  }
+
+  register(name, pipes, destination, options = {}) {
+    if (this.frozen) throw new PipelineContractError('Pipeline registry is frozen.', { code: 'SUPPORT_PIPELINE_REGISTRY_FROZEN' });
+    const key = String(name || '').trim();
+    if (!key) throw new PipelineContractError('Named pipelines require a stable name.');
+    if (this.values.has(key) && options.replace !== true) throw new PipelineContractError(`Pipeline '${key}' is already registered.`, { code: 'SUPPORT_PIPELINE_DUPLICATE' });
+    if (!this.values.has(key) && this.values.size >= this.maxPipelines) throw new PipelineContractError(`Pipeline registry exceeds ${this.maxPipelines} plans.`, { code: 'SUPPORT_PIPELINE_REGISTRY_LIMIT' });
+    const descriptors = this.resolver.prepare(pipes, options);
+    const plan = new PipelinePlan({ name: key, descriptors, destination, executor: this.executor, options });
+    this.values.set(key, plan);
+    return plan;
+  }
+  get(name) { return this.values.get(String(name)) || null; }
+  has(name) { return this.values.has(String(name)); }
+  remove(name) { if (this.frozen) return false; return this.values.delete(String(name)); }
+  all() { return Array.from(this.values.values()).sort((a, b) => a.name.localeCompare(b.name)); }
+  explain(name) { return this.get(name)?.explain() || null; }
+  freeze() { this.frozen = true; return this; }
+  snapshot() { return Object.freeze({ frozen: this.frozen, count: this.values.size, pipelines: Object.freeze(this.all().map((plan) => plan.explain())) }); }
+}
+
+export default PipelineRegistry;
+
+
+================================================
+FILE PATH: ./pipeline/PipelinePlan.js
+================================================
+
+'use strict';
+
+import { createHash } from 'node:crypto';
+import { stableStringify } from '../safe.js';
+import { createPipelineContext } from './PipelineContext.js';
+import { PipelineContractError } from '../errors/SupportError.js';
+
+export class PipelinePlan {
+  constructor(options = {}) {
+    this.name = String(options.name || 'anonymous');
+    this.descriptors = Object.freeze([...(options.descriptors || [])]);
+    if (typeof options.destination !== 'function') {
+      throw new PipelineContractError(`Pipeline plan '${this.name}' requires a destination function.`, {
+        code: 'SUPPORT_PIPELINE_DESTINATION_REQUIRED',
+        details: { pipeline: this.name },
+      });
+    }
+    if (!options.executor || typeof options.executor.execute !== 'function' || typeof options.executor.compile !== 'function') {
+      throw new PipelineContractError(`Pipeline plan '${this.name}' requires a compatible executor.`, {
+        code: 'SUPPORT_PIPELINE_EXECUTOR_REQUIRED',
+        details: { pipeline: this.name },
+      });
+    }
+    this.destination = options.destination;
+    this.executor = options.executor;
+    this.options = Object.freeze({ ...(options.options || {}), name: this.name });
+    this.id = options.id || createHash('sha256').update(stableStringify({ name: this.name, descriptors: this.descriptors.map((entry) => entry.toJSON?.() || entry) })).digest('hex').slice(0, 24);
+    this.createdAt = Date.now();
+    Object.freeze(this);
+  }
+
+  run(input) { return this.executor.execute(this.descriptors, this.destination, createPipelineContext(input, this.options), this.options); }
+  compile() { return this.executor.compile(this.descriptors, this.destination, this.options); }
+  explain() {
+    return Object.freeze({
+      id: this.id,
+      name: this.name,
+      createdAt: this.createdAt,
+      options: this.options,
+      middleware: Object.freeze(this.descriptors.map((entry, index) => ({ index, ...(entry.toJSON?.() || entry) }))),
+      destination: this.destination?.name || 'anonymous',
+    });
+  }
+}
+
+export default PipelinePlan;
+
+
+================================================
+FILE PATH: ./pipeline/index.js
+================================================
+
+'use strict';
+export * from './PipelineDescriptor.js';
+export * from './PipelineContext.js';
+export * from './PipelineResolver.js';
+export * from './PipelineExecutor.js';
+export * from './PipelinePlan.js';
+export * from './PipelineRegistry.js';
+
+
+================================================
+FILE PATH: ./pipeline/adapters/HttpMiddlewareAdapter.js
+================================================
+
+'use strict';
+
+import { MiddlewareCompiler } from '../../MiddlewareCompiler.js';
+
+export class HttpMiddlewareAdapter {
+  constructor(container, options = {}) { this.compiler = new MiddlewareCompiler(container, options); }
+  compile(stack, destination) { return this.compiler.compile(stack, destination); }
+}
+export default HttpMiddlewareAdapter;
+
+
+================================================
+FILE PATH: ./pipeline/adapters/index.js
+================================================
+
+'use strict';
+export * from './HttpMiddlewareAdapter.js';
+
+
+================================================
+FILE PATH: ./pipeline/PipelineExecutor.js
+================================================
+
+'use strict';
+
+import {
+  PipelineAbortedError,
+  PipelineContractError,
+  PipelineExecutionError,
+  PipelineNextError,
+  PipelineTimeoutError,
+} from '../errors/SupportError.js';
+import { now, safeError } from '../safe.js';
+import { createPipelineContext } from './PipelineContext.js';
+import { PipelineResolver } from './PipelineResolver.js';
+
+export class PipelineExecutor {
+  constructor(options = {}) {
+    this.resolver = options.resolver || new PipelineResolver(options);
+    this.metrics = options.metrics || null;
+    this.hooks = options.hooks || null;
+    this.recorder = options.recorder || null;
+    this.maxDepth = Math.max(1, Number(options.maxDepth) || 128);
+    this.defaultTimeoutMs = Math.max(0, Number(options.timeoutMs) || 0);
+    this.unrefTimers = options.unrefTimers !== false;
+    this.propagateAbortReason = options.propagateAbortReason !== false;
+    this.errorFactory = typeof options.errorFactory === 'function' ? options.errorFactory : null;
+    this.isStructuredError = typeof options.isStructuredError === 'function' ? options.isStructuredError : defaultStructuredError;
+  }
+
+  compile(descriptors, destination, options = {}) {
+    if (typeof destination !== 'function') throw new PipelineContractError('Pipeline destination must be callable.');
+    const stack = Array.isArray(descriptors) ? descriptors.slice() : [];
+    if (stack.length > this.maxDepth) throw this._error('depth', `Pipeline stack exceeds ${this.maxDepth} entries.`, { maxDepth: this.maxDepth });
+    if (stack.length === 0 && options.wrapEmpty !== true) return destination;
+
+    const executor = this;
+    return async function executeCompiledPipeline(input) {
+      const context = options.preserveInput === true && input && typeof input === 'object'
+        ? input
+        : createPipelineContext(input, {
+        app: options.app,
+        container: options.container,
+        protocol: options.protocol,
+        route: options.route,
+        name: options.name,
+        signature: options.signature,
+        legacyPassable: options.legacyPassable,
+        wrapObject: options.wrapObject,
+        metadata: options.metadata,
+      });
+      return await executor.execute(stack, destination, context, options);
+    };
+  }
+
+  async execute(stack, destination, context, options = {}) {
+    const route = options.route || context.route || null;
+    const pipelineName = options.name || context.name || route?.nameOrSignature || 'anonymous';
+    const started = now();
+    const resolvedTargets = [];
+    let index = -1;
+    let result;
+    let failure = null;
+
+    this.metrics?.increment?.('pipeline_executions_total', { pipeline: pipelineName });
+    this.metrics?.gauge?.('active_pipelines', (this.metrics?.gaugeValue?.('active_pipelines') || 0) + 1);
+    this.recorder?.record?.('pipeline:started', { pipeline: pipelineName, protocol: context.protocol, route: route?.nameOrSignature || null });
+    await this.hooks?.dispatch?.('pipeline:before', { context, stack, destination, options });
+
+    const dispatch = async (position) => {
+      if (position <= index) throw this._error('next', 'next() was called more than once.', { context, route, position, index });
+      index = position;
+      this._throwIfAborted(context, route);
+      if (position === stack.length) return await destination(context);
+
+      const descriptor = stack[position];
+      let resolved;
+      try {
+        resolved = await this.resolver.resolve(descriptor, context);
+      } catch (error) {
+        throw error;
+      }
+      if (resolved.skipped) return await dispatch(position + 1);
+
+      const target = resolved.target;
+      resolvedTargets.push({ target, descriptor });
+      this.metrics?.middleware?.(route);
+      this.metrics?.increment?.('middleware_executions_total', { middleware: descriptor.name || descriptor.display || 'anonymous', protocol: context.protocol || 'generic' });
+      const middlewareStarted = now();
+      let nextCalled = false;
+      let downstreamError = null;
+
+      const next = async (error = undefined) => {
+        if (error !== undefined && error !== null) throw error;
+        if (nextCalled) throw this._error('next', 'next() was called more than once.', { context, route, descriptor });
+        nextCalled = true;
+        try { return await dispatch(position + 1); }
+        catch (cause) { downstreamError = cause; throw cause; }
+      };
+
+      try {
+        await this.hooks?.dispatch?.('middleware:before', { context, descriptor, target, position });
+        const value = invokeTarget(target, descriptor, context, next, resolved.parameters, options);
+        const output = await withDeadline(
+          value,
+          descriptor.timeoutMs ?? options.timeoutMs ?? this.defaultTimeoutMs,
+          context.signal,
+          this.unrefTimers,
+          () => this._error('timeout', `Middleware '${descriptor.display}' timed out.`, { context, route, descriptor }),
+          () => this._error('aborted', `Middleware '${descriptor.display}' was aborted.`, { context, route, descriptor, cause: context.signal?.reason }),
+          this.propagateAbortReason,
+        );
+        this.metrics?.observe?.('middleware_duration_ms', now() - middlewareStarted, { middleware: descriptor.name || 'anonymous', result: 'ok' });
+        await this.hooks?.dispatch?.('middleware:after', { context, descriptor, target, position, result: output });
+        return output;
+      } catch (cause) {
+        this.metrics?.observe?.('middleware_duration_ms', now() - middlewareStarted, { middleware: descriptor.name || 'anonymous', result: 'error' });
+        if (cause === downstreamError || this.isStructuredError(cause) || this._isOwnedError(cause)) throw cause;
+        const wrapped = this._error('execution', `Middleware '${descriptor.display}' failed.`, { cause, context, route, descriptor });
+        await this.hooks?.dispatch?.('middleware:error', { context, descriptor, target, position, error: wrapped });
+        throw wrapped;
+      } finally {
+        await this.hooks?.dispatch?.('middleware:finally', { context, descriptor, target, position });
+      }
+    };
+
+    try {
+      result = await dispatch(0);
+      this.metrics?.increment?.('pipeline_completions_total', { pipeline: pipelineName, result: 'ok' });
+      await this.hooks?.dispatch?.('pipeline:after', { context, stack, result, options });
+      return result;
+    } catch (error) {
+      failure = error;
+      this.metrics?.increment?.('pipeline_completions_total', { pipeline: pipelineName, result: error?.code === 'SUPPORT_PIPELINE_ABORTED' ? 'aborted' : error?.code === 'SUPPORT_PIPELINE_TIMEOUT' ? 'timeout' : 'error' });
+      this.recorder?.record?.('pipeline:failed', { pipeline: pipelineName, protocol: context.protocol, error: safeError(error) });
+      await this.hooks?.dispatch?.('pipeline:error', { context, stack, error, options });
+      throw error;
+    } finally {
+      if (options.terminate === true) await terminateTargets(resolvedTargets, context, result, failure, this);
+      const durationMs = now() - started;
+      this.metrics?.observe?.('pipeline_duration_ms', durationMs, { pipeline: pipelineName, result: failure ? 'error' : 'ok' });
+      const active = Math.max(0, (this.metrics?.gaugeValue?.('active_pipelines') || 1) - 1);
+      this.metrics?.gauge?.('active_pipelines', active);
+      this.recorder?.record?.('pipeline:completed', { pipeline: pipelineName, protocol: context.protocol, durationMs, result: failure ? 'error' : 'ok' });
+      await this.hooks?.dispatch?.('pipeline:finally', { context, stack, result, error: failure, options });
+    }
+  }
+
+  _throwIfAborted(context, route) {
+    if (!context.signal?.aborted) return;
+    if (this.propagateAbortReason && context.signal.reason instanceof Error) throw context.signal.reason;
+    throw this._error('aborted', 'Pipeline execution was aborted.', { context, route, cause: context.signal.reason });
+  }
+
+  _isOwnedError(error) {
+    return error instanceof PipelineExecutionError || error instanceof PipelineTimeoutError || error instanceof PipelineAbortedError || error instanceof PipelineNextError;
+  }
+
+  _error(kind, message, details = {}) {
+    if (this.errorFactory) return this.errorFactory(kind, message, details);
+    const common = {
+      cause: details.cause,
+      phase: kind,
+      details: {
+        pipeline: details.context?.name || null,
+        protocol: details.context?.protocol || null,
+        route: details.route?.nameOrSignature || details.context?.route?.nameOrSignature || null,
+        middleware: details.descriptor?.display || null,
+        position: details.position,
+      },
+    };
+    if (kind === 'timeout') return new PipelineTimeoutError(message, common);
+    if (kind === 'aborted') return new PipelineAbortedError(message, common);
+    if (kind === 'next') return new PipelineNextError(message, common);
+    if (kind === 'contract' || kind === 'depth') return new PipelineContractError(message, common);
+    return new PipelineExecutionError(message, common);
+  }
+}
+
+function invokeTarget(target, descriptor, context, next, parameters, options) {
+  const method = descriptor.method || options.method || 'handle';
+  const callable = typeof target?.[method] === 'function'
+    ? target[method].bind(target)
+    : typeof target?.handle === 'function'
+      ? target.handle.bind(target)
+      : target;
+  if (typeof callable !== 'function') throw new PipelineContractError(`Middleware '${descriptor.display}' is not callable.`, { details: { middleware: descriptor.display, method } });
+  const protocols = descriptor.protocols.length ? descriptor.protocols : target?.protocols ? (Array.isArray(target.protocols) ? target.protocols : [target.protocols]) : [];
+  if (protocols.length && !protocols.includes('*') && !protocols.includes(context.protocol)) {
+    throw new PipelineContractError(`Middleware '${descriptor.display}' does not support protocol '${context.protocol}'.`, { details: { middleware: descriptor.display, protocol: context.protocol, protocols } });
+  }
+  const signature = descriptor.signature !== 'auto'
+    ? descriptor.signature
+    : target?.signature || callable.signature || options.signature || inferSignature(callable, context);
+  if (signature === 'native') return callable(context.request, context.response, next, ...parameters);
+  if (signature === 'socket') return callable(context.request?.socket || context.socket, next, ...parameters);
+  if (signature === 'passable') return callable(context.passable, next, ...parameters);
+  return callable(context, next, ...parameters);
+}
+
+function inferSignature(callable, context) {
+  if (context.signature) return context.signature;
+  if (context.legacyPassable) return 'passable';
+  if (context.request && context.response && callable.length >= 3) return 'native';
+  return 'context';
+}
+
+function defaultStructuredError(error) {
+  if (!error || typeof error !== 'object') return false;
+  const status = Number(error.status ?? error.statusCode);
+  return (typeof error.code === 'string' && error.code.trim() !== '')
+    || (Number.isInteger(status) && status >= 400 && status <= 599)
+    || error.expose === true
+    || error.retryable === true;
+}
+
+async function terminateTargets(records, context, result, error, executor) {
+  for (let index = records.length - 1; index >= 0; index--) {
+    const { target, descriptor } = records[index];
+    const terminate = target?.terminate || target?.afterPipeline;
+    if (typeof terminate !== 'function') continue;
+    try { await terminate.call(target, context, result, error); }
+    catch (cause) {
+      executor.metrics?.increment?.('middleware_termination_errors_total', { middleware: descriptor.name || 'anonymous' });
+      executor.recorder?.record?.('middleware:termination:error', { middleware: descriptor.display, error: safeError(cause) });
+      if (error == null && executor.isStructuredError(cause)) throw cause;
+    }
+  }
+}
+
+function withDeadline(value, timeoutMs, signal, unrefTimers, timeoutError, abortError, propagateAbortReason = true) {
+  if (signal?.aborted) return Promise.reject(propagateAbortReason && signal.reason instanceof Error ? signal.reason : abortError());
+  const promise = Promise.resolve(value);
+  if (!(timeoutMs > 0) && !signal) return promise;
+  const racers = [promise];
+  let timer = null;
+  let abort = null;
+  if (timeoutMs > 0) {
+    racers.push(new Promise((_, reject) => {
+      timer = setTimeout(() => reject(timeoutError()), timeoutMs);
+      if (unrefTimers) timer.unref?.();
+    }));
+  }
+  if (signal) {
+    racers.push(new Promise((_, reject) => {
+      abort = () => reject(propagateAbortReason && signal.reason instanceof Error ? signal.reason : abortError());
+      signal.addEventListener('abort', abort, { once: true });
+    }));
+  }
+  return Promise.race(racers).finally(() => {
+    if (timer) clearTimeout(timer);
+    if (signal && abort) signal.removeEventListener('abort', abort);
+  });
+}
+
+export default PipelineExecutor;
+
+
+================================================
+FILE PATH: ./pipeline/PipelineContext.js
+================================================
+
+'use strict';
+
+import { randomUUID } from 'node:crypto';
+import { PipelineAbortedError } from '../errors/SupportError.js';
+
+const MARKER = Symbol.for('rawnode.support.pipeline.context');
+
+export class PipelineContext {
+  constructor(input = {}, options = {}) {
+    if (input?.[MARKER] === true) return input;
+    const source = input && typeof input === 'object' && options.wrapObject !== false ? input : { passable: input };
+    this[MARKER] = true;
+    this.id = String(source.id || source.requestId || `pipeline-${randomUUID()}`);
+    this.name = source.name || options.name || null;
+    this.passable = Object.prototype.hasOwnProperty.call(source, 'passable') ? source.passable : input;
+    this.app = source.app || source.application || options.app || null;
+    this.container = source.container || this.app?.container || options.container || null;
+    this.request = source.request || source.req || null;
+    this.response = source.response || source.res || null;
+    this.socket = source.socket || this.request?.socket || null;
+    this.signal = source.signal || this.request?.signal || options.signal || null;
+    this.controller = source.controller || options.controller || null;
+    this.protocol = source.protocol || options.protocol || null;
+    this.route = source.route || options.route || null;
+    this.signature = source.signature || options.signature || null;
+    this.legacyPassable = source.legacyPassable === true || options.legacyPassable === true;
+    this.startedAt = source.startedAt || Date.now();
+    this.metadata = { ...(options.metadata || {}), ...(source.metadata || {}) };
+    this.values = source.values instanceof Map ? source.values : new Map(Object.entries(source.values || {}));
+    for (const [key, value] of Object.entries(source)) if (!(key in this)) this[key] = value;
+  }
+
+  get(key, fallback = undefined) { return this.values.has(key) ? this.values.get(key) : fallback; }
+  set(key, value) { this.values.set(key, value); return this; }
+  has(key) { return this.values.has(key); }
+  throwIfAborted(errorFactory = null) {
+    if (!this.signal?.aborted) return;
+    if (this.signal.reason instanceof Error) throw this.signal.reason;
+    if (typeof errorFactory === 'function') throw errorFactory('aborted', 'Pipeline execution was aborted.', { context: this, cause: this.signal.reason });
+    throw new PipelineAbortedError('Pipeline execution was aborted.', { cause: this.signal.reason, details: { pipeline: this.name, protocol: this.protocol } });
+  }
+  snapshot() {
+    return Object.freeze({
+      id: this.id,
+      name: this.name,
+      protocol: this.protocol,
+      route: this.route?.nameOrSignature || this.route?.name || null,
+      startedAt: this.startedAt,
+      elapsedMs: Date.now() - this.startedAt,
+      aborted: this.signal?.aborted === true,
+      metadata: Object.freeze({ ...this.metadata }),
+    });
+  }
+}
+
+export function isPipelineContext(value) { return value?.[MARKER] === true; }
+export function createPipelineContext(input, options = {}) { return isPipelineContext(input) ? input : new PipelineContext(input, options); }
+export default PipelineContext;
+
+
+================================================
+FILE PATH: ./pipeline/PipelineResolver.js
+================================================
+
+'use strict';
+
+import { PipelineDepthError, PipelineResolutionError } from '../errors/SupportError.js';
+import { isClass, isMissingResolutionError, safeResolveAsync } from '../safe.js';
+import { normalizePipelineDescriptor } from './PipelineDescriptor.js';
+
+export class PipelineResolver {
+  constructor(options = {}) {
+    this.app = options.app || null;
+    this.container = options.container || this.app?.container || this.app || null;
+    this.aliases = new Map();
+    this.protocolAliases = new Map();
+    this.maxMiddleware = Math.max(1, Number(options.maxMiddleware ?? options.maxDepth) || 128);
+    this.errorFactory = typeof options.errorFactory === 'function' ? options.errorFactory : null;
+    this.frozen = false;
+    for (const [name, value] of Object.entries(options.aliases || {})) this.alias(name, value);
+    for (const [protocol, aliases] of Object.entries(options.protocolAliases || {})) {
+      for (const [name, value] of Object.entries(aliases || {})) this.alias(name, value, protocol);
+    }
+  }
+
+  alias(name, value, protocol = '*') {
+    if (this.frozen) throw this._error('resolution', 'Pipeline resolver is frozen.', { code: 'SUPPORT_PIPELINE_RESOLVER_FROZEN' });
+    const map = protocol === '*' ? this.aliases : this._protocolMap(protocol);
+    map.set(String(name), value);
+    return this;
+  }
+  unalias(name, protocol = '*') { if (this.frozen) return false; return (protocol === '*' ? this.aliases : this.protocolAliases.get(String(protocol)))?.delete(String(name)) || false; }
+  freeze() { this.frozen = true; return this; }
+
+  prepare(list, options = {}) {
+    const values = Array.isArray(list) ? list : list == null ? [] : [list];
+    if (values.length > this.maxMiddleware) {
+      if (this.errorFactory) throw this.errorFactory('depth', `Pipeline stack exceeds ${this.maxMiddleware} entries.`, { maxDepth: this.maxMiddleware, protocol: options.protocol });
+      throw new PipelineDepthError(this.maxMiddleware, { details: { protocol: options.protocol } });
+    }
+    return values.map((entry) => normalizePipelineDescriptor(entry, options));
+  }
+
+  async resolve(descriptor, context = {}) {
+    descriptor = normalizePipelineDescriptor(descriptor, { protocol: descriptor?.protocol || context.protocol });
+    if (!descriptor.enabled(context)) return { skipped: true, target: null, parameters: descriptor.parameters, descriptor };
+    let target = descriptor.target;
+    if (typeof target === 'string') target = await this._resolveString(target, descriptor.protocol || context.protocol, context.container || this.container, context);
+    if (typeof target === 'function' && isClass(target)) {
+      const resolved = await this._resolveContainer(context.container || this.container, target, context);
+      target = resolved ?? new target(this.app || context.app || null);
+    }
+    if (!target && descriptor.required !== false) {
+      throw this._error('resolution', `Unable to resolve middleware '${descriptor.display}'.`, { descriptor, protocol: descriptor.protocol || context.protocol });
+    }
+    return { target, parameters: descriptor.parameters, descriptor, skipped: !target };
+  }
+
+  async _resolveString(name, protocol, container, context, visited = new Set()) {
+    const key = String(name);
+    if (visited.has(key)) {
+      throw this._error('resolution', `Middleware alias cycle detected at '${key}'.`, {
+        code: 'SUPPORT_PIPELINE_ALIAS_CYCLE',
+        name: key,
+        protocol,
+        aliases: [...visited, key],
+      });
+    }
+    visited.add(key);
+
+    const protocolMap = this.protocolAliases.get(String(protocol));
+    const hasProtocolAlias = protocolMap?.has(key) === true;
+    const hasGlobalAlias = this.aliases.has(key);
+    if (hasProtocolAlias || hasGlobalAlias) {
+      const value = hasProtocolAlias ? protocolMap.get(key) : this.aliases.get(key);
+      if (typeof value !== 'string') return value;
+      return await this._resolveString(value, protocol, container, context, visited);
+    }
+
+    const candidates = protocol
+      ? [`middleware.${protocol}.${key}`, `middleware.${key}`, key]
+      : [`middleware.${key}`, key];
+    let lastError = null;
+    for (const candidate of candidates) {
+      try {
+        const value = await this._resolveContainer(container, candidate, context);
+        if (value != null) return value;
+      } catch (error) {
+        lastError = error;
+        if (!isMissingResolutionError(error)) throw error;
+      }
+    }
+    throw this._error('resolution', `Middleware '${key}' is not registered${protocol ? ` for protocol '${protocol}'` : ''}.`, { cause: lastError, name: key, protocol });
+  }
+
+  async _resolveContainer(container, key, context) {
+    if (!container) return null;
+    return await safeResolveAsync(container, key, null, { metadata: { pipeline: context?.name || null } });
+  }
+
+  _protocolMap(protocol) {
+    const name = String(protocol);
+    let map = this.protocolAliases.get(name);
+    if (!map) { map = new Map(); this.protocolAliases.set(name, map); }
+    return map;
+  }
+
+  _error(kind, message, details = {}) {
+    if (this.errorFactory) return this.errorFactory(kind, message, details);
+    const { cause, code, ...metadata } = details;
+    return new PipelineResolutionError(message, { cause, code: code || 'SUPPORT_PIPELINE_RESOLUTION_FAILED', details: metadata });
+  }
+
+  snapshot() {
+    return Object.freeze({
+      frozen: this.frozen,
+      maxMiddleware: this.maxMiddleware,
+      aliases: Object.freeze(Object.fromEntries(this.aliases)),
+      protocolAliases: Object.freeze(Object.fromEntries(Array.from(this.protocolAliases, ([protocol, aliases]) => [protocol, Object.fromEntries(aliases)]))),
+    });
+  }
+}
+
+export default PipelineResolver;
+
+
+================================================
+FILE PATH: ./configuration/index.js
+================================================
+
+'use strict';
+export * from './SupportConfiguration.js';
+
+
+================================================
+FILE PATH: ./configuration/SupportConfiguration.js
+================================================
+
+'use strict';
+
+import { createHash } from 'node:crypto';
+import { resolveSupportCompatibilityProfile } from '../compatibility/CompatibilityProfile.js';
+import { boundedInteger, bool, deepFreeze, deepMerge, isPlainObject, stableStringify, text } from '../safe.js';
+import { SupportConfigurationError } from '../errors/SupportError.js';
+
+const TOP_LEVEL = new Set(['enabled', 'profile', 'environment', 'failFast', 'bootSummary', 'compatibility', 'compatibilityOverrides', 'facade', 'pipeline', 'legacy', 'observability']);
+
+export class SupportConfiguration {
+  constructor(input = {}) {
+    const source = isPlainObject(input) ? input : {};
+    const profileName = source.profile || source.compatibility || 'compat';
+    this.profile = resolveSupportCompatibilityProfile(profileName, source.compatibilityOverrides || {});
+    this.values = deepFreeze({
+      enabled: bool(source.enabled, true),
+      profile: this.profile.name,
+      environment: text(source.environment, process.env.APP_ENV || process.env.NODE_ENV || 'development'),
+      failFast: bool(source.failFast, this.profile.name === 'production' || this.profile.name === 'strict'),
+      bootSummary: bool(source.bootSummary, false),
+      facade: {
+        maxFacades: boundedInteger(source.facade?.maxFacades, 1_024, 1, 100_000),
+        diagnostics: bool(source.facade?.diagnostics, true),
+        methodCache: bool(source.facade?.methodCache, true),
+      },
+      pipeline: {
+        maxDepth: boundedInteger(source.pipeline?.maxDepth, this.profile.pipeline.maxDepth, 1, 10_000),
+        timeoutMs: boundedInteger(source.pipeline?.timeoutMs, this.profile.pipeline.timeoutMs, 0, 24 * 60 * 60_000),
+        maxPipelines: boundedInteger(source.pipeline?.maxPipelines, 2_048, 1, 100_000),
+        unrefTimers: bool(source.pipeline?.unrefTimers, true),
+      },
+      legacy: {
+        hash: deepMerge(this.profile.legacy.hash, source.legacy?.hash || {}),
+        jwt: {
+          ...deepMerge(this.profile.legacy.jwt, source.legacy?.jwt || {}),
+          maxTokenBytes: boundedInteger(source.legacy?.jwt?.maxTokenBytes, 128 * 1024, 256, 16 * 1024 * 1024),
+          maxHeaderBytes: boundedInteger(source.legacy?.jwt?.maxHeaderBytes, 16 * 1024, 64, 1024 * 1024),
+          maxPayloadBytes: boundedInteger(source.legacy?.jwt?.maxPayloadBytes, 96 * 1024, 64, 16 * 1024 * 1024),
+          maxSignatureBytes: boundedInteger(source.legacy?.jwt?.maxSignatureBytes, 16 * 1024, 32, 1024 * 1024),
+        },
+      },
+      observability: {
+        ...this.profile.observability,
+        enabled: bool(source.observability?.enabled, true),
+        prefix: text(source.observability?.prefix, 'rawnode_support'),
+        maxSeries: boundedInteger(source.observability?.maxSeries, 4_096, 32, 1_000_000),
+        historyLimit: boundedInteger(source.observability?.historyLimit, 512, 0, 100_000),
+        recorderItems: boundedInteger(source.observability?.recorderItems, 1_000, 0, 100_000),
+        recorderBytes: boundedInteger(source.observability?.recorderBytes, 8 * 1024 * 1024, 0, 1024 * 1024 * 1024),
+      },
+    });
+    this.unknown = Object.keys(source).filter((key) => !TOP_LEVEL.has(key));
+    if (this.profile.name === 'strict' && this.unknown.length) {
+      throw new SupportConfigurationError(`Unknown RawNode Support configuration keys: ${this.unknown.join(', ')}`, {
+        code: 'SUPPORT_CONFIGURATION_UNKNOWN_KEYS', details: { keys: this.unknown },
+      });
+    }
+    this.fingerprint = createHash('sha256').update(stableStringify(this.values)).digest('hex');
+  }
+
+  get(path, fallback = undefined) {
+    if (!path) return this.values;
+    let current = this.values;
+    for (const segment of String(path).split('.')) {
+      if (current == null || !Object.prototype.hasOwnProperty.call(current, segment)) return fallback;
+      current = current[segment];
+    }
+    return current;
+  }
+
+  has(path) { return this.get(path, Symbol.for('rawnode.support.missing')) !== Symbol.for('rawnode.support.missing'); }
+  toJSON() { return structuredClone(this.values); }
+  snapshot() { return Object.freeze({ ...this.toJSON(), fingerprint: this.fingerprint, unknown: Object.freeze([...this.unknown]) }); }
+}
+
+export default SupportConfiguration;
+
+
+================================================
+FILE PATH: ./SupportManager.js
+================================================
+
+'use strict';
+
+import { performance } from 'node:perf_hooks';
+import './Facades/index.js';
+import { Facade } from './Facade.js';
+import { Hash } from './Hash.js';
+import { Jwt } from './Jwt.js';
+import { SupportConfiguration } from './configuration/SupportConfiguration.js';
+import { FacadeRegistry, defaultFacadeRegistry } from './registries/FacadeRegistry.js';
+import { SupportContextManager } from './context/SupportContext.js';
+import { Pipeline } from './Pipeline.js';
+import { PipelineExecutor } from './pipeline/PipelineExecutor.js';
+import { PipelineRegistry } from './pipeline/PipelineRegistry.js';
+import { PipelineResolver } from './pipeline/PipelineResolver.js';
+import { SupportFlightRecorder } from './observability/SupportFlightRecorder.js';
+import { SupportHealth } from './observability/SupportHealth.js';
+import { SupportHookBus } from './observability/SupportHookBus.js';
+import { SupportMetrics } from './observability/SupportMetrics.js';
+import { safeError, safeResolve } from './safe.js';
+import { SupportLifecycleError } from './errors/SupportError.js';
+
+export class SupportManager {
+  constructor(options = {}) {
+    this.app = options.app || null;
+    this.container = options.container || this.app?.container || this.app || null;
+    this.logger = options.logger || safeResolve(this.app, 'logger', null) || console;
+    this.events = options.events || safeResolve(this.app, 'events', null);
+    this.configuration = options.configuration instanceof SupportConfiguration
+      ? options.configuration
+      : new SupportConfiguration(options.configuration || options.config || {});
+    const observability = this.configuration.get('observability');
+    this.metrics = options.metrics || new SupportMetrics(observability);
+    this.recorder = options.recorder || new SupportFlightRecorder({
+      enabled: observability.enabled && this.configuration.profile.observability.flightRecorder !== false,
+      maxItems: observability.recorderItems,
+      maxBytes: observability.recorderBytes,
+    });
+    this.hooks = options.hooks || new SupportHookBus({ errorPolicy: this.configuration.profile.name === 'strict' ? 'propagate' : 'isolate' });
+    this.context = options.context || new SupportContextManager({ metrics: this.metrics, recorder: this.recorder });
+    this.facades = options.facades || cloneFacadeRegistry(defaultFacadeRegistry, this.configuration);
+    this.pipelineResolver = options.pipelineResolver || new PipelineResolver({
+      app: this.app,
+      container: this.container,
+      maxMiddleware: this.configuration.get('pipeline.maxDepth'),
+    });
+    this.pipelineExecutor = options.pipelineExecutor || new PipelineExecutor({
+      resolver: this.pipelineResolver,
+      metrics: this.metrics,
+      hooks: this.hooks,
+      recorder: this.recorder,
+      maxDepth: this.configuration.get('pipeline.maxDepth'),
+      timeoutMs: this.configuration.get('pipeline.timeoutMs'),
+      unrefTimers: this.configuration.get('pipeline.unrefTimers'),
+    });
+    this.pipelines = options.pipelines || new PipelineRegistry({
+      resolver: this.pipelineResolver,
+      executor: this.pipelineExecutor,
+      maxPipelines: this.configuration.get('pipeline.maxPipelines'),
+    });
+    this.healthService = new SupportHealth(this);
+    this.legacy = { hash: Object.create(null), jwt: Object.create(null) };
+    this.state = 'created';
+    this.startedAt = 0;
+    this.closedAt = 0;
+    this.closed = false;
+    this.lastError = null;
+    this._startPromise = null;
+    this._closePromise = null;
+  }
+
+  async start() {
+    if (this.state === 'ready') return this;
+    if (this._startPromise) return await this._startPromise;
+    if (this.closed) throw new SupportLifecycleError('RawNode Support manager is closed.', { code: 'SUPPORT_MANAGER_CLOSED' });
+    this.state = 'starting';
+    this._startPromise = (async () => {
+      if (this.app) {
+        Facade.attachRuntime(this.app, this);
+        Facade.setApplication(this.app);
+      }
+      Hash.configure(this.configuration.get('legacy.hash'), { app: this.app }).setRuntime(this, { app: this.app });
+      Jwt.configure(this.configuration.get('legacy.jwt'), { app: this.app }).setSupportRuntime(this, { app: this.app });
+      if (this.configuration.profile.facade.freezeRegistry) this.facades.freeze();
+      if (this.configuration.profile.pipeline.freezePlans) {
+        this.pipelineResolver.freeze();
+        this.pipelines.freeze();
+      }
+      if (!this.configuration.profile.registry.lateRegistration) this.hooks.freeze();
+      this.state = 'ready';
+      this.startedAt = Date.now();
+      this.metrics.increment('manager_starts_total', { profile: this.configuration.profile.name });
+      this.recorder.record('support:started', { profile: this.configuration.profile.name, fingerprint: this.configuration.fingerprint });
+      await this._dispatch('support:started', this.health());
+      return this;
+    })().catch((error) => {
+      this.state = 'failed';
+      this.lastError = safeError(error, { stack: true });
+      this._startPromise = null;
+      throw error;
+    });
+    return await this._startPromise;
+  }
+
+  ready() { return this.start(); }
+  createPipeline(options = {}) { return new Pipeline(options.container || this.container, { app: this.app, ...options }); }
+  registerFacade(name, descriptor, options = {}) { return this.facades.register(name, descriptor, options); }
+  registerPipeline(name, pipes, destination, options = {}) { return this.pipelines.register(name, pipes, destination, options); }
+  runInContext(context, callback) { return this.context.run({ app: this.app, container: this.container, ...context }, callback); }
+  runWithApplication(callback, options = {}) {
+    if (typeof callback !== 'function') throw new TypeError('SupportManager.runWithApplication(callback) requires a function.');
+    return this.app ? Facade.runWithApplication(this.app, callback, options) : callback();
+  }
+  facade(name) { return this.facades.get(name); }
+  pipeline(name) { return this.pipelines.get(name); }
+
+  health() { return this.healthService.check(); }
+  readiness() { return this.health(); }
+  liveness() { const health = this.health(); return { ...health, ok: health.live }; }
+  prometheus() { return this.metrics.prometheus(); }
+  legacySnapshot() { return Object.freeze({ hash: Object.freeze({ ...this.legacy.hash }), jwt: Object.freeze({ ...this.legacy.jwt }) }); }
+
+  async doctor(options = {}) {
+    const checks = [];
+    const add = (code, ok, message, details = {}) => checks.push(Object.freeze({ code, ok, message, details: Object.freeze(details) }));
+    add('SUPPORT_MANAGER_READY', this.state === 'ready', `Support manager state is '${this.state}'.`);
+    add('SUPPORT_APPLICATION_AVAILABLE', !!this.app, this.app ? 'Application context is attached.' : 'Application context is unavailable.');
+    add('SUPPORT_FACADE_REGISTRY', this.facades.all().length > 0, `${this.facades.all().length} facade descriptors are registered.`, { frozen: this.facades.frozen });
+    add('SUPPORT_PIPELINE_ENGINE', !!this.pipelineResolver && !!this.pipelineExecutor, 'Canonical pipeline resolver and executor are available.');
+    const jwtStatus = Jwt.status({ app: this.app });
+    const strictSecret = ['production', 'strict'].includes(this.configuration.profile.name);
+    add(
+      'SUPPORT_LEGACY_JWT_SECRET',
+      jwtStatus.configured && (!jwtStatus.fallback || !strictSecret),
+      !jwtStatus.configured
+        ? 'Legacy JWT secret is not configured.'
+        : jwtStatus.fallback
+          ? 'Legacy JWT compatibility fallback secret is active.'
+          : 'Legacy JWT secret is configured.',
+      { fallback: jwtStatus.fallback, source: jwtStatus.source },
+    );
+    const contexts = this.context.snapshot();
+    add('SUPPORT_CONTEXTS', contexts.active === 0 || options.allowActiveContexts === true, `${contexts.active} support contexts are active.`);
+    if (options.resolveFacades === true) {
+      for (const descriptor of this.facades.all()) {
+        const value = descriptor.accessors.some((accessor) => safeResolve(this.app, accessor, null) != null);
+        add(`SUPPORT_FACADE_${descriptor.name.toUpperCase()}`, value, value ? `Facade '${descriptor.name}' is resolvable.` : `Facade '${descriptor.name}' is not currently resolvable.`, { accessors: descriptor.accessors });
+      }
+    }
+    const failed = checks.filter((check) => !check.ok);
+    return Object.freeze({
+      ok: failed.length === 0,
+      checkedAt: new Date().toISOString(),
+      profile: this.configuration.profile.name,
+      summary: Object.freeze({ total: checks.length, passed: checks.length - failed.length, failed: failed.length }),
+      checks: Object.freeze(checks),
+      health: this.health(),
+      configuration: this.configuration.snapshot(),
+      metrics: options.metrics === true ? this.metrics.snapshot() : undefined,
+    });
+  }
+
+  async benchmark(options = {}) {
+    const iterations = Math.max(1, Math.min(1_000_000, Number(options.iterations) || 50_000));
+    const depth = Math.max(0, Math.min(256, Number(options.depth) || 10));
+    const pipes = Array.from({ length: depth }, () => async (_value, next) => await next());
+    const pipeline = this.createPipeline({ name: 'support-benchmark' }).send({ ok: true }).through(pipes);
+    for (let index = 0; index < Math.min(1_000, iterations); index++) await pipeline.thenReturn();
+    const started = performance.now();
+    for (let index = 0; index < iterations; index++) await pipeline.thenReturn();
+    const durationMs = performance.now() - started;
+    return Object.freeze({ iterations, depth, durationMs, operationsPerSecond: iterations / (durationMs / 1_000), averageMicroseconds: durationMs * 1_000 / iterations, node: process.versions.node });
+  }
+
+  snapshot(options = {}) {
+    return Object.freeze({
+      health: this.health(),
+      configuration: this.configuration.snapshot(),
+      facades: this.facades.snapshot(),
+      pipelines: this.pipelines.snapshot(),
+      contexts: this.context.snapshot(),
+      hooks: this.hooks.snapshot(),
+      legacy: this.legacySnapshot(),
+      metrics: options.metrics === false ? undefined : this.metrics.snapshot(),
+      recorder: options.recorder === false ? undefined : this.recorder.snapshot(),
+    });
+  }
+
+  async close() {
+    if (this.closed) return this.health();
+    if (this._closePromise) return await this._closePromise;
+    this.state = 'closing';
+    this._closePromise = (async () => {
+      await this._dispatch('support:stopping', this.health());
+      const context = this.context.close();
+      if (this.app) Facade.detachRuntime(this.app);
+      Hash.setRuntime(null, { app: this.app });
+      Jwt.setSupportRuntime(null, { app: this.app });
+      Hash.clearApplication(this.app);
+      Jwt.clearApplication(this.app);
+      if (this.app) Facade.clearApplication(this.app);
+      this.recorder.record('support:closed', { contexts: context });
+      this.state = 'closed';
+      this.closed = true;
+      this.closedAt = Date.now();
+      this.metrics.increment('manager_closes_total');
+      return this.health();
+    })().catch((error) => {
+      this.state = 'failed';
+      this.lastError = safeError(error, { stack: true });
+      throw error;
+    });
+    return await this._closePromise;
+  }
+  async [Symbol.asyncDispose]() { await this.close(); }
+
+  async _dispatch(event, payload) {
+    try {
+      if (typeof this.events?.dispatch === 'function') return await this.events.dispatch(event, payload);
+      if (typeof this.events?.emit === 'function') return this.events.emit(event, payload);
+    } catch (error) { this.logger?.warn?.(`[SupportManager] Event '${event}' failed.`, safeError(error)); }
+    return false;
+  }
+}
+
+function cloneFacadeRegistry(source, configuration) {
+  const registry = new FacadeRegistry({
+    maxFacades: configuration.get('facade.maxFacades'),
+    duplicatePolicy: configuration.profile.registry.duplicatePolicy,
+  });
+  for (const descriptor of source.all()) registry.register(descriptor.name, descriptor, { replace: true });
+  return registry;
+}
+
+export function createSupport(options = {}) { return new SupportManager(options); }
+export default SupportManager;
+
+
+================================================
+FILE PATH: ./registries/index.js
+================================================
+
+'use strict';
+export * from './FacadeRegistry.js';
+
+
+================================================
+FILE PATH: ./registries/FacadeRegistry.js
+================================================
+
+'use strict';
+
+import { FacadeContractError, FacadeFrozenError } from '../errors/SupportError.js';
+import { uniqueStrings } from '../safe.js';
+
+export class FacadeRegistry {
+  constructor(options = {}) {
+    this.maxFacades = Math.max(1, Number(options.maxFacades) || 1_024);
+    this.duplicatePolicy = options.duplicatePolicy || 'replace-same';
+    this.values = new Map();
+    this.targets = new WeakMap();
+    this.frozen = false;
+  }
+
+  register(name, input = {}, options = {}) {
+    if (this.frozen) throw new FacadeFrozenError();
+    const normalizedName = String(name || input.name || input.facadeName || '').trim();
+    if (!normalizedName) throw new FacadeContractError('Facade registration requires a stable name.');
+    const accessors = uniqueStrings(input.accessors?.length ? input.accessors : input.accessor ?? input.getAccessor?.());
+    if (!accessors.length) throw new FacadeContractError(`Facade '${normalizedName}' requires at least one accessor.`);
+    const descriptor = Object.freeze({
+      name: normalizedName,
+      accessors: Object.freeze(accessors),
+      owner: input.owner || 'support',
+      cache: input.cache || 'none',
+      requiredMethods: Object.freeze(uniqueStrings(input.requiredMethods)),
+      aliases: Object.freeze(uniqueStrings(input.aliases).filter((alias) => alias !== normalizedName)),
+      deprecated: input.deprecated === true,
+      metadata: Object.freeze({ ...(input.metadata || {}) }),
+      target: input.target || null,
+    });
+    const existing = this.values.get(normalizedName);
+    const replace = options.replace === true || this.duplicatePolicy === 'replace' || (this.duplicatePolicy === 'replace-same' && existing && sameDescriptor(existing, descriptor));
+    if (existing && !replace) throw new FacadeContractError(`Facade '${normalizedName}' is already registered.`, { code: 'SUPPORT_FACADE_DUPLICATE' });
+    if (!existing && this.all().length >= this.maxFacades) throw new FacadeContractError(`Facade registry exceeds ${this.maxFacades} entries.`, { code: 'SUPPORT_FACADE_LIMIT' });
+
+    for (const key of [normalizedName, ...descriptor.aliases]) {
+      const collision = this.values.get(key);
+      if (collision && collision !== existing && options.replaceAliases !== true) {
+        throw new FacadeContractError(`Facade name or alias '${key}' is already owned by '${collision.name}'.`, {
+          code: 'SUPPORT_FACADE_ALIAS_COLLISION',
+          details: { facade: normalizedName, alias: key, owner: collision.name },
+        });
+      }
+    }
+
+    if (existing) {
+      for (const [key, value] of this.values) if (value === existing) this.values.delete(key);
+      if (existing.target && (typeof existing.target === 'function' || typeof existing.target === 'object')) this.targets.delete(existing.target);
+    }
+    if (options.replaceAliases === true) {
+      for (const key of [normalizedName, ...descriptor.aliases]) {
+        const collision = this.values.get(key);
+        if (!collision) continue;
+        for (const [candidate, value] of this.values) if (value === collision) this.values.delete(candidate);
+        if (collision.target && (typeof collision.target === 'function' || typeof collision.target === 'object')) this.targets.delete(collision.target);
+      }
+    }
+
+    this.values.set(normalizedName, descriptor);
+    if (descriptor.target && (typeof descriptor.target === 'function' || typeof descriptor.target === 'object')) this.targets.set(descriptor.target, descriptor);
+    for (const alias of descriptor.aliases) this.values.set(alias, descriptor);
+    return descriptor;
+  }
+
+
+  get(nameOrTarget) {
+    if ((typeof nameOrTarget === 'function' || typeof nameOrTarget === 'object') && nameOrTarget) return this.targets.get(nameOrTarget) || null;
+    return this.values.get(String(nameOrTarget)) || null;
+  }
+  has(name) { return this.values.has(String(name)); }
+  all() { return Array.from(new Set(this.values.values())).sort((a, b) => a.name.localeCompare(b.name)); }
+  freeze() { this.frozen = true; return this; }
+  unfreeze() { this.frozen = false; return this; }
+  snapshot() { return Object.freeze({ frozen: this.frozen, count: this.all().length, facades: Object.freeze(this.all().map((entry) => ({ ...entry, target: entry.target?.name || null }))) }); }
+}
+
+function sameDescriptor(left, right) {
+  return left.name === right.name && left.accessors.join('|') === right.accessors.join('|') && left.owner === right.owner;
+}
+
+export const defaultFacadeRegistry = new FacadeRegistry();
+export default FacadeRegistry;
+
+
+================================================
+FILE PATH: ./context/index.js
+================================================
+
+'use strict';
+export * from './SupportContext.js';
+
+
+================================================
+FILE PATH: ./context/SupportContext.js
+================================================
+
+'use strict';
+
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { randomUUID } from 'node:crypto';
+import { SupportContextError } from '../errors/SupportError.js';
+
+const CONTEXT_MARKER = Symbol.for('rawnode.support.context');
+
+export class SupportExecutionContext {
+  constructor(input = {}, parent = null) {
+    this[CONTEXT_MARKER] = true;
+    this.id = String(input.id || input.requestId || `support-${randomUUID()}`);
+    this.parent = parent || null;
+    this.app = input.app || input.application || parent?.app || null;
+    this.container = input.container || this.app?.container || parent?.container || null;
+    this.request = input.request || input.req || parent?.request || null;
+    this.response = input.response || input.res || parent?.response || null;
+    this.signal = input.signal || this.request?.signal || parent?.signal || null;
+    this.protocol = input.protocol || parent?.protocol || null;
+    this.tenantId = input.tenantId ?? input.tenant ?? parent?.tenantId ?? null;
+    this.userId = input.userId ?? input.subjectId ?? parent?.userId ?? null;
+    this.correlationId = input.correlationId || this.request?.correlationId || parent?.correlationId || this.id;
+    this.createdAt = Date.now();
+    this.metadata = Object.freeze({ ...(parent?.metadata || {}), ...(input.metadata || {}) });
+    this.values = new Map(parent?.values || []);
+    for (const [key, value] of Object.entries(input.values || {})) this.values.set(key, value);
+  }
+
+  get(key, fallback = undefined) { return this.values.has(key) ? this.values.get(key) : fallback; }
+  has(key) { return this.values.has(key); }
+  set(key, value) { this.values.set(key, value); return this; }
+  delete(key) { return this.values.delete(key); }
+  child(input = {}) { return new SupportExecutionContext(input, this); }
+  throwIfAborted() {
+    if (!this.signal?.aborted) return;
+    if (this.signal.reason instanceof Error) throw this.signal.reason;
+    throw new SupportContextError('Support execution context was aborted.', { code: 'SUPPORT_CONTEXT_ABORTED', details: { reason: this.signal.reason ?? null } });
+  }
+  snapshot() {
+    return Object.freeze({
+      id: this.id,
+      parentId: this.parent?.id || null,
+      protocol: this.protocol,
+      tenantId: this.tenantId,
+      userId: this.userId,
+      correlationId: this.correlationId,
+      createdAt: this.createdAt,
+      aborted: this.signal?.aborted === true,
+      metadata: this.metadata,
+      values: Object.freeze(Object.fromEntries(this.values)),
+    });
+  }
+}
+
+export class SupportContextManager {
+  constructor(options = {}) {
+    this.storage = options.storage || new AsyncLocalStorage();
+    this.metrics = options.metrics || null;
+    this.recorder = options.recorder || null;
+    this.active = new Set();
+    this.closed = false;
+  }
+
+  current() { return this.storage.getStore() || null; }
+  create(input = {}) { return input?.[CONTEXT_MARKER] === true ? input : new SupportExecutionContext(input, this.current()); }
+
+  run(input, callback) {
+    if (this.closed) throw new SupportContextError('Support context manager is closed.', { code: 'SUPPORT_CONTEXT_MANAGER_CLOSED' });
+    if (typeof callback !== 'function') throw new TypeError('SupportContextManager.run(context, callback) requires a callback.');
+    const context = this.create(input);
+    this.active.add(context);
+    this.metrics?.gauge?.('active_contexts', this.active.size);
+    this.metrics?.increment?.('contexts_started_total');
+    this.recorder?.record?.('context:started', context.snapshot());
+    let result;
+    try {
+      result = this.storage.run(context, callback);
+    } catch (error) {
+      this._finish(context, error);
+      throw error;
+    }
+    return Promise.resolve(result).then(
+      (value) => { this._finish(context); return value; },
+      (error) => { this._finish(context, error); throw error; },
+    );
+  }
+
+  runSync(input, callback) {
+    if (this.closed) throw new SupportContextError('Support context manager is closed.', { code: 'SUPPORT_CONTEXT_MANAGER_CLOSED' });
+    const context = this.create(input);
+    this.active.add(context);
+    this.metrics?.gauge?.('active_contexts', this.active.size);
+    try { return this.storage.run(context, callback); }
+    finally { this._finish(context); }
+  }
+
+  bind(callback, input = null) {
+    if (typeof callback !== 'function') throw new TypeError('SupportContextManager.bind(callback) requires a function.');
+    const captured = input ? this.create(input) : this.current();
+    const storage = this.storage;
+    return function boundSupportContext(...args) {
+      if (!captured) return Reflect.apply(callback, this, args);
+      return storage.run(captured, () => Reflect.apply(callback, this, args));
+    };
+  }
+
+  _finish(context, error = null) {
+    if (!this.active.delete(context)) return;
+    this.metrics?.gauge?.('active_contexts', this.active.size);
+    this.metrics?.increment?.('contexts_completed_total', { result: error ? 'error' : 'ok' });
+    this.recorder?.record?.('context:completed', { id: context.id, durationMs: Date.now() - context.createdAt, error: error?.code || error?.name || null });
+  }
+
+  snapshot() {
+    return Object.freeze({
+      active: this.active.size,
+      contexts: Object.freeze(Array.from(this.active, (context) => context.snapshot())),
+      closed: this.closed,
+    });
+  }
+
+  close() {
+    this.closed = true;
+    const leaked = this.active.size;
+    if (leaked) this.metrics?.increment?.('context_leaks_total', { count: String(Math.min(leaked, 100)) });
+    this.active.clear();
+    this.storage.disable?.();
+    return { closed: true, leaked };
+  }
+}
+
+export function isSupportContext(value) { return value?.[CONTEXT_MARKER] === true; }
+export default SupportContextManager;
+
+
+================================================
+FILE PATH: ./MiddlewareCompiler.js
+================================================
+
+'use strict';
+
+import { PipelineContext } from './pipeline/PipelineContext.js';
+import { PipelineExecutor } from './pipeline/PipelineExecutor.js';
+import { PipelineResolver } from './pipeline/PipelineResolver.js';
+import { safeError, safeResolve } from './safe.js';
+
+/**
+ * HTTP compatibility adapter for the canonical protocol-neutral pipeline.
+ * In the default compat profile it preserves the historic 500-render-and-return
+ * behavior. Enterprise profiles delegate to the application exception handler,
+ * while strict mode propagates unhandled failures.
+ */
+export class MiddlewareCompiler {
+  constructor(container, options = {}) {
+    this.container = container;
+    this.options = { ...options };
+  }
+
+  compile(middlewareStack, destination) {
+    if (!middlewareStack || middlewareStack.length === 0) return destination;
+    const app = this.options.app || safeResolve(this.container, 'app', null);
+    const manager = safeResolve(this.container, 'support.manager', null) || safeResolve(app, 'support.manager', null);
+    const resolver = manager?.pipelineResolver || new PipelineResolver({
+      app,
+      container: this.container,
+      maxMiddleware: this.options.maxDepth || 128,
+      aliases: this.options.aliases,
+      protocolAliases: this.options.protocolAliases,
+    });
+    const executor = manager?.pipelineExecutor || new PipelineExecutor({
+      resolver,
+      metrics: manager?.metrics,
+      hooks: manager?.hooks,
+      recorder: manager?.recorder,
+      maxDepth: this.options.maxDepth || 128,
+      timeoutMs: this.options.timeoutMs || 0,
+      unrefTimers: this.options.unrefTimers !== false,
+    });
+    const descriptors = resolver.prepare([...middlewareStack], { method: 'handle', signature: 'native', protocol: 'http' });
+    const callable = executor.compile(descriptors, (context) => destination(context.request, context.response), {
+      app,
+      container: this.container,
+      protocol: 'http',
+      signature: 'native',
+      name: this.options.name || 'http-middleware',
+      timeoutMs: this.options.timeoutMs,
+      terminate: this.options.terminate === true || manager?.configuration?.profile?.pipeline?.terminate === true,
+    });
+
+    return async (req, res) => {
+      const context = new PipelineContext({
+        app,
+        container: this.container,
+        request: req,
+        response: res,
+        passable: req,
+        signal: req?.signal,
+        protocol: 'http',
+        name: this.options.name || req?.route?.name || 'http-middleware',
+        route: req?.route || null,
+      });
+      try { return await callable(context); }
+      catch (error) { return await this._handleError(error, req, res, manager, app); }
+    };
+  }
+
+  async _handleError(error, req, res, manager, app) {
+    const profile = manager?.configuration?.profile;
+    const policy = this.options.errorPolicy || profile?.pipeline?.legacyCompilerErrorPolicy || 'render';
+    const handler = this.options.exceptionHandler
+      || safeResolve(app, 'exception.handler', null)
+      || safeResolve(app, 'exceptions', null)
+      || safeResolve(app, 'http.exceptions', null)
+      || safeResolve(this.container, 'exception.handler', null);
+
+    if (handler) {
+      try {
+        if (typeof handler === 'function') return await handler(error, req, res);
+        if (typeof handler.render === 'function') return await handler.render(error, req, res);
+        if (typeof handler.handle === 'function') return await handler.handle(error, req, res);
+      } catch (handlerError) {
+        if (policy === 'propagate' || policy === 'delegate') throw handlerError;
+      }
+    }
+
+    const logger = this.options.logger || safeResolve(app, 'logger', null) || safeResolve(this.container, 'logger', console) || console;
+    logger?.error?.('[Middleware Error]', safeError(error, { stack: profile?.name !== 'production' }));
+
+    if (policy === 'propagate' || policy === 'delegate') throw error;
+    if (res?.headersSent) return undefined;
+    if (typeof res?.status === 'function' && typeof res?.json === 'function') { res.status(500).json({ error: 'Internal Server Error' }); return undefined; }
+    if (res && typeof res.end === 'function') {
+      const body = Buffer.from(JSON.stringify({ error: 'Internal Server Error' }));
+      res.statusCode = 500;
+      try { res.setHeader?.('content-type', 'application/json; charset=utf-8'); res.setHeader?.('content-length', String(body.length)); } catch {}
+      res.end(body);
+    }
+    return undefined;
+  }
+}
+
+export default MiddlewareCompiler;
+
+
+================================================
+FILE PATH: ./SupportServiceProvider.js
+================================================
+
+'use strict';
+
+import defaultSupportConfig from '../../config/support.js';
+import { Facade } from './Facade.js';
+import { Hash } from './Hash.js';
+import { Jwt } from './Jwt.js';
+import { MiddlewareCompiler } from './MiddlewareCompiler.js';
+import { Pipeline } from './Pipeline.js';
+import { SupportConfiguration } from './configuration/SupportConfiguration.js';
+import { SUPPORT_COMMANDS } from './console/SupportCommands.js';
+import { SupportManager } from './SupportManager.js';
+import { deepMerge, safeError, safeResolve } from './safe.js';
+
+function bind(app, kind, key, factory) {
+  if (typeof app?.[kind] === 'function') return app[kind](key, factory);
+  if (kind === 'singleton' && typeof app?.bind === 'function') return app.bind(key, factory, 'singleton');
+  if (typeof app?.bind === 'function') return app.bind(key, factory);
+  throw new TypeError(`Application container cannot bind '${key}'.`);
+}
+function alias(app, aliasKey, target) { try { return app?.alias?.(aliasKey, target) ?? app?.container?.alias?.(aliasKey, target); } catch { return false; } }
+function tag(app, key, ...tags) { try { return app?.tag?.(key, ...tags) ?? app?.container?.tag?.(key, ...tags); } catch { return false; } }
+function configGet(config, path, fallback) { try { const value = config?.get?.(path); return value === undefined ? fallback : value; } catch { return fallback; } }
+
+export class SupportServiceProvider {
+  static dependencies = ['app'];
+  static providerId = 'rawnode.support.kernel';
+  static priority = 1;
+  static after = Object.freeze([
+    'rawnode.config.enterprise',
+    'ConfigServiceProvider',
+    'rawnode.logger.enterprise',
+    'LoggerServiceProvider',
+  ]);
+  static before = Object.freeze([
+    'RouteServiceProvider',
+    'HttpServiceProvider',
+    'HttpServerServiceProvider',
+    'AuthServiceProvider',
+    'SessionServiceProvider',
+  ]);
+  static provides = Object.freeze([
+    'support', 'support.provider', 'support.manager', 'support.config',
+    'support.configuration', 'support.context', 'support.facades',
+    'support.facade.registry', 'support.pipeline', 'support.pipeline.legacy',
+    'support.pipeline.resolver', 'support.pipeline.executor',
+    'support.pipelines', 'support.metrics', 'support.recorder',
+    'support.hooks', 'support.health', 'support.middleware.compiler',
+  ]);
+
+  constructor(app) {
+    this.app = app;
+    this.manager = null;
+    this.readinessName = 'support.kernel';
+  }
+
+  register() {
+    const app = this.app;
+    if (typeof app?.instance === 'function') app.instance('support.provider', this);
+    else bind(app, 'singleton', 'support.provider', () => this);
+    bind(app, 'singleton', 'support.config', () => {
+      const config = safeResolve(app, 'config', null);
+      const configured = configGet(config, 'support', defaultSupportConfig) || defaultSupportConfig;
+      return new SupportConfiguration(deepMerge(defaultSupportConfig, configured, { environment: app?.environment }));
+    });
+    bind(app, 'singleton', 'support.manager', () => {
+      this.manager = new SupportManager({
+        app,
+        container: app?.container || app,
+        configuration: app.resolve('support.config'),
+        logger: safeResolve(app, 'logger', null),
+        events: safeResolve(app, 'events', null),
+      });
+      return this.manager;
+    });
+    alias(app, 'support', 'support.manager');
+    alias(app, 'support.configuration', 'support.config');
+    bind(app, 'singleton', 'support.context', () => app.resolve('support.manager').context);
+    bind(app, 'singleton', 'support.facades', () => app.resolve('support.manager').facades);
+    alias(app, 'support.facade.registry', 'support.facades');
+    bind(app, 'singleton', 'support.pipeline.resolver', () => app.resolve('support.manager').pipelineResolver);
+    bind(app, 'singleton', 'support.pipeline.executor', () => app.resolve('support.manager').pipelineExecutor);
+    bind(app, 'singleton', 'support.pipelines', () => app.resolve('support.manager').pipelines);
+    bind(app, 'singleton', 'support.metrics', () => app.resolve('support.manager').metrics);
+    bind(app, 'singleton', 'support.recorder', () => app.resolve('support.manager').recorder);
+    bind(app, 'singleton', 'support.hooks', () => app.resolve('support.manager').hooks);
+    bind(app, 'singleton', 'support.health', () => app.resolve('support.manager').healthService);
+    bind(app, 'bind', 'support.pipeline', () => (options = {}) => app.resolve('support.manager').createPipeline(options));
+    bind(app, 'bind', 'support.middleware.compiler', () => (options = {}) => new MiddlewareCompiler(app?.container || app, { app, ...options }));
+    bind(app, 'bind', 'support.pipeline.legacy', () => (options = {}) => new Pipeline(app?.container || app, { app, ...options }));
+
+    for (const Command of SUPPORT_COMMANDS) {
+      const name = commandBinding(Command);
+      bind(app, 'singleton', name, () => new Command(app));
+      tag(app, name, 'console.command');
+    }
+    for (const key of SupportServiceProvider.provides) tag(app, key, 'support');
+
+    this._installApplicationHelpers();
+    Facade.setApplication(app);
+    Hash.setApplication(app);
+    Jwt.setApplication(app);
+  }
+
+  async boot() {
+    const manager = this.manager || this.app.resolve('support.manager');
+    await manager.start();
+    const readiness = safeResolve(this.app, 'app.readiness', null);
+    readiness?.register?.(this.readinessName, () => manager.readiness(), {
+      critical: true,
+      timeoutMs: 2_000,
+      tags: ['liveness', 'support'],
+    });
+    if (manager.configuration.get('bootSummary')) {
+      manager.logger?.info?.('[SupportServiceProvider] ready', {
+        profile: manager.configuration.profile.name,
+        facades: manager.facades.all().length,
+        fingerprint: manager.configuration.fingerprint,
+      });
+    }
+  }
+
+  async teardown() {
+    const readiness = safeResolve(this.app, 'app.readiness', null);
+    readiness?.unregister?.(this.readinessName);
+    try { await (this.manager || safeResolve(this.app, 'support.manager', null))?.close?.(); }
+    catch (error) {
+      const logger = safeResolve(this.app, 'logger', console) || console;
+      logger?.warn?.('[SupportServiceProvider] shutdown failed', safeError(error));
+      throw error;
+    } finally { Facade.clearApplication?.(this.app); }
+  }
+
+  _installApplicationHelpers() {
+    const app = this.app;
+    const methods = {
+      support: () => app.resolve('support.manager'),
+      pipeline: (...args) => {
+        const pipeline = app.resolve('support.manager').createPipeline();
+        return args.length ? pipeline.send(args[0]) : pipeline;
+      },
+      supportHealth: () => app.resolve('support.manager').health(),
+      supportMetrics: () => app.resolve('support.manager').metrics.snapshot(),
+      supportPrometheus: () => app.resolve('support.manager').prometheus(),
+    };
+    for (const [name, method] of Object.entries(methods)) {
+      if (typeof app?.[name] === 'function') continue;
+      Object.defineProperty(app, name, { configurable: true, enumerable: false, writable: true, value: method });
+    }
+  }
+}
+
+function commandBinding(Command) {
+  const name = Command.name.replace(/Command$/, '').replace(/([a-z0-9])([A-Z])/g, '$1.$2').toLowerCase();
+  return `command.${name}`;
+}
+
+export default SupportServiceProvider;
+
+
+================================================
+FILE PATH: ./Facade.js
+================================================
+
+'use strict';
+
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { inspect } from 'node:util';
+import {
+  FacadeApplicationUnavailableError,
+  FacadeContractError,
+  FacadeFakeError,
+  FacadeResolutionError,
+  FacadeRootNotFoundError,
+} from './errors/SupportError.js';
+import { defaultFacadeRegistry } from './registries/FacadeRegistry.js';
+import { isMissingResolutionError, safeResolveAsync } from './safe.js';
+
+const FACADE_META = Symbol.for('rawnode.support.facade.meta');
+const INSPECT = Symbol.for('nodejs.util.inspect.custom');
+const applicationContext = new AsyncLocalStorage();
+const runtimes = new WeakMap();
+const applicationOverrides = new WeakMap();
+const applicationRoots = new WeakMap();
+const boundMethods = new WeakMap();
+let globalApplication = null;
+const applicationOrder = [];
+
+function facadeMeta(target) {
+  return target?.[FACADE_META] || defaultFacadeRegistry.get(target) || null;
+}
+function facadeKey(target) { return facadeMeta(target)?.name || target?.facadeName || target?.name || 'Facade'; }
+function store() { return applicationContext.getStore() || null; }
+function runtimeFor(app) { return app && (runtimes.get(app) || null); }
+function mapFor(weakMap, app) { let map = weakMap.get(app); if (!map) { map = new Map(); weakMap.set(app, map); } return map; }
+function rememberApplication(app) {
+  if (!app || (typeof app !== 'object' && typeof app !== 'function')) return;
+  for (let index = applicationOrder.length - 1; index >= 0; index--) {
+    const current = applicationOrder[index]?.deref?.();
+    if (!current || current === app) applicationOrder.splice(index, 1);
+  }
+  applicationOrder.push(new WeakRef(app));
+}
+function forgetApplication(app = undefined) {
+  if (app === undefined) { applicationOrder.length = 0; return null; }
+  for (let index = applicationOrder.length - 1; index >= 0; index--) {
+    const current = applicationOrder[index]?.deref?.();
+    if (!current || current === app) applicationOrder.splice(index, 1);
+  }
+  for (let index = applicationOrder.length - 1; index >= 0; index--) {
+    const current = applicationOrder[index]?.deref?.();
+    if (current) return current;
+    applicationOrder.splice(index, 1);
+  }
+  return null;
+}
+function globalFallbackAllowed(app) {
+  return runtimeFor(app)?.configuration?.profile?.facade?.globalApplicationFallback !== false;
+}
+
+function resolveWith(application, accessor) {
+  let lastError = null;
+  for (const target of [application, application?.container]) {
+    if (!target) continue;
+    for (const method of ['tryResolve', 'resolve', 'make', 'get']) {
+      if (typeof target[method] !== 'function') continue;
+      try {
+        const value = target[method](accessor);
+        if (value !== undefined && value !== null) return { value, accessor };
+      } catch (error) {
+        lastError = error;
+        if (!isMissingResolutionError(error)) throw error;
+      }
+    }
+  }
+  return { value: null, accessor, error: lastError };
+}
+
+async function resolveWithAsync(application, accessor, options = {}) {
+  try {
+    const value = await safeResolveAsync(application, accessor, null, options);
+    return { value, accessor };
+  } catch (error) {
+    return { value: null, accessor, error };
+  }
+}
+
+function validateRoot(root, descriptor) {
+  if (!root || !descriptor?.requiredMethods?.length) return root;
+  const missing = descriptor.requiredMethods.filter((method) => typeof root?.[method] !== 'function');
+  if (missing.length) {
+    throw new FacadeContractError(`Facade root '${descriptor.name}' does not satisfy its declared contract.`, {
+      code: 'SUPPORT_FACADE_ROOT_CONTRACT_INVALID',
+      details: { facade: descriptor.name, missing },
+    });
+  }
+  return root;
+}
+
+function cachedBound(root, property, value, enabled = true) {
+  if (!enabled) return value.bind(root);
+  let methods = boundMethods.get(root);
+  if (!methods) { methods = new Map(); boundMethods.set(root, methods); }
+  const current = methods.get(property);
+  if (current?.source === value) return current.bound;
+  const bound = value.bind(root);
+  methods.set(property, { source: value, bound });
+  return bound;
+}
+
+function createSpy(root, options = {}) {
+  if (!root || (typeof root !== 'object' && typeof root !== 'function')) throw new FacadeFakeError('Facade.spy() requires an object or function root.');
+  const calls = [];
+  const overrides = new Map();
+  let proxy;
+  proxy = new Proxy(root, {
+    get(target, property, receiver) {
+      if (property === '__rawnodeFacadeSpy') return true;
+      if (property === 'calls') return calls;
+      if (property === 'called') return (name) => calls.some((entry) => entry.method === String(name));
+      if (property === 'callCount') return (name) => calls.filter((entry) => entry.method === String(name)).length;
+      if (property === 'reset') return () => { calls.length = 0; overrides.clear(); return proxy; };
+      if (overrides.has(property)) return overrides.get(property);
+      const value = Reflect.get(target, property, receiver);
+      if (typeof value !== 'function') return value;
+      return function facadeSpyMethod(...args) {
+        const record = { method: String(property), args, at: Date.now(), result: undefined, error: null };
+        calls.push(record);
+        if (calls.length > (options.maxCalls || 10_000)) calls.shift();
+        try {
+          // Compatibility requires writes made through the spy to participate in
+          // subsequent method calls. Methods that directly use private fields are
+          // brand-sensitive, so auto mode invokes those against the original root.
+          const source = Function.prototype.toString.call(value);
+          const privateFieldSensitive = /#[A-Za-z_$][\w$]*/.test(source);
+          const receiver = options.proxyThis === false || (options.proxyThis !== true && privateFieldSensitive)
+            ? target
+            : proxy;
+          record.result = value.apply(receiver, args);
+          if (record.result && typeof record.result.then === 'function') {
+            return Promise.resolve(record.result).catch((error) => { record.error = error; throw error; });
+          }
+          return record.result;
+        } catch (error) { record.error = error; throw error; }
+      };
+    },
+    set(target, property, value) {
+      if (options.passthroughWrites === true) return Reflect.set(target, property, value, target);
+      overrides.set(property, value);
+      return true;
+    },
+  });
+  return proxy;
+}
+
+export class Facade {
+  static app = null;
+
+  static setApplication(app) {
+    this.app = app;
+    Facade.app = app;
+    globalApplication = app;
+    rememberApplication(app);
+    return app;
+  }
+
+  static clearApplication(app = undefined) {
+    const replacement = forgetApplication(app);
+    if (app === undefined) {
+      this.app = null;
+      Facade.app = null;
+      globalApplication = null;
+    } else {
+      if (this !== Facade && Object.prototype.hasOwnProperty.call(this, 'app') && this.app === app) this.app = null;
+      if (Facade.app === app) Facade.app = replacement;
+      if (globalApplication === app) globalApplication = replacement;
+    }
+    if (app && (typeof app === 'object' || typeof app === 'function')) {
+      runtimes.delete(app);
+      applicationOverrides.delete(app);
+      applicationRoots.delete(app);
+    }
+    return true;
+  }
+
+  static attachRuntime(app, runtime) {
+    if (!app || (typeof app !== 'object' && typeof app !== 'function')) throw new TypeError('Facade.attachRuntime(app, runtime) requires an application object.');
+    runtimes.set(app, runtime || null);
+    return runtime;
+  }
+
+  static detachRuntime(app) { if (app) runtimes.delete(app); }
+
+  static getApplication() {
+    const active = store()?.app || null;
+    if (active) return active;
+    const explicit = Object.prototype.hasOwnProperty.call(this, 'app') && this !== Facade ? this.app : null;
+    const candidate = explicit || Facade.app || globalApplication || null;
+    return candidate && globalFallbackAllowed(candidate) ? candidate : null;
+  }
+
+  static runWithApplication(app, callback, options = {}) {
+    if (typeof callback !== 'function') throw new TypeError('Facade.runWithApplication(app, callback) requires a function.');
+    const parent = store();
+    const context = {
+      app,
+      parent,
+      metadata: Object.freeze({ ...(parent?.metadata || {}), ...(options.metadata || {}) }),
+      overrides: options.inheritOverrides === false ? new Map() : new Map(parent?.overrides || []),
+      roots: new Map(),
+    };
+    return applicationContext.run(context, callback);
+  }
+
+  static async runWithApplicationAsync(app, callback, options = {}) {
+    return await this.runWithApplication(app, async () => await callback(), options);
+  }
+
+  static withApplication(app, callback, options = {}) { return this.runWithApplication(app, callback, options); }
+
+  static runWithFacades(overrides, callback, options = {}) {
+    if (typeof callback !== 'function') throw new TypeError('Facade.runWithFacades(overrides, callback) requires a callback.');
+    const app = options.app || this.getApplication();
+    if (!app) throw new FacadeApplicationUnavailableError();
+    const parent = store();
+    const map = new Map(parent?.overrides || []);
+    for (const [key, value] of Object.entries(overrides || {})) map.set(String(key), { value, fake: options.fake !== false });
+    return applicationContext.run({ app, parent, metadata: Object.freeze({ ...(parent?.metadata || {}), ...(options.metadata || {}) }), overrides: map, roots: new Map() }, callback);
+  }
+
+  static getAccessor() { throw new FacadeContractError('Facade does not implement getAccessor method.'); }
+  static getAccessors() {
+    const descriptor = facadeMeta(this);
+    if (descriptor?.accessors?.length) return [...descriptor.accessors];
+    const accessor = this.getAccessor();
+    return Array.isArray(accessor) ? accessor : [accessor];
+  }
+  static accessor() { return this.getAccessors()[0]; }
+  static accessors() { return this.getAccessors(); }
+  static descriptor() { return facadeMeta(this); }
+
+  static resolveFacadeInstance(options = {}) {
+    const application = options.app || this.getApplication();
+    if (!application) throw new FacadeApplicationUnavailableError({ details: { facade: facadeKey(this) } });
+    const key = facadeKey(this);
+    const active = store();
+    const contextual = active?.overrides?.get(key);
+    if (contextual) return contextual.value;
+    const scoped = applicationOverrides.get(application)?.get(key);
+    if (scoped) return scoped.value;
+
+    const descriptor = facadeMeta(this);
+    const runtime = runtimeFor(application);
+    const cachePolicy = options.cache || descriptor?.cache || 'none';
+    const contextCache = active?.roots;
+    const appCache = mapFor(applicationRoots, application);
+    if (cachePolicy === 'context' && contextCache?.has(key)) return contextCache.get(key);
+    if (cachePolicy === 'application' && appCache.has(key)) return appCache.get(key);
+
+    const accessors = this.getAccessors();
+    let lastError = null;
+    for (const accessor of accessors) {
+      try {
+        const resolved = resolveWith(application, accessor);
+        lastError = resolved.error || lastError;
+        if (resolved.value == null) continue;
+        const root = validateRoot(resolved.value, descriptor);
+        if (cachePolicy === 'context') contextCache?.set(key, root);
+        if (cachePolicy === 'application') appCache.set(key, root);
+        runtime?.metrics?.increment?.('facade_resolutions_total', { facade: key, accessor: String(accessor), result: accessor === accessors[0] ? 'primary' : 'fallback' });
+        if (accessor !== accessors[0]) runtime?.recorder?.record?.('facade:fallback', { facade: key, accessor: String(accessor), primary: String(accessors[0]) });
+        return root;
+      } catch (error) {
+        lastError = error;
+        if (!isMissingResolutionError(error)) {
+          runtime?.metrics?.increment?.('facade_resolution_errors_total', { facade: key });
+          throw new FacadeResolutionError(`Facade '${key}' failed while resolving accessor '${String(accessor)}'.`, { cause: error, details: { facade: key, accessor: String(accessor) } });
+        }
+      }
+    }
+    runtime?.metrics?.increment?.('facade_missing_total', { facade: key });
+    throw new FacadeRootNotFoundError(accessors, { cause: lastError, details: { facade: key } });
+  }
+
+  static async resolveFacadeInstanceAsync(options = {}) {
+    const application = options.app || this.getApplication();
+    if (!application) throw new FacadeApplicationUnavailableError({ details: { facade: facadeKey(this) } });
+    const key = facadeKey(this);
+    const active = store();
+    const contextual = active?.overrides?.get(key);
+    if (contextual) return contextual.value;
+    const scoped = applicationOverrides.get(application)?.get(key);
+    if (scoped) return scoped.value;
+    const descriptor = facadeMeta(this);
+    const accessors = this.getAccessors();
+    let lastError = null;
+    for (const accessor of accessors) {
+      const resolved = await resolveWithAsync(application, accessor, options);
+      lastError = resolved.error || lastError;
+      if (resolved.error && !isMissingResolutionError(resolved.error)) {
+        throw new FacadeResolutionError(`Facade '${key}' failed while resolving accessor '${String(accessor)}'.`, {
+          cause: resolved.error,
+          details: { facade: key, accessor: String(accessor) },
+        });
+      }
+      if (resolved.value != null) return validateRoot(resolved.value, descriptor);
+    }
+    throw new FacadeRootNotFoundError(accessors, { cause: lastError, details: { facade: key } });
+  }
+
+  static getFacadeRoot(options = {}) { return this.resolveFacadeInstance(options); }
+  static isResolved() { try { return this.resolveFacadeInstance() != null; } catch { return false; } }
+
+  static swap(instance, options = {}) {
+    const app = options.app || this.getApplication();
+    if (!app) throw new FacadeApplicationUnavailableError();
+    const key = facadeKey(this);
+    const active = store();
+    const record = { value: instance, fake: options.fake === true, installedAt: Date.now() };
+    if (active && active.app === app) {
+      const previous = active.overrides.get(key)?.value;
+      active.overrides.set(key, record);
+      runtimeFor(app)?.metrics?.increment?.('facade_swaps_total', { facade: key, scope: 'context' });
+      return previous;
+    }
+    const profile = runtimeFor(app)?.configuration?.profile;
+    if (profile?.facade?.fakeScope === 'context-only' && options.force !== true) {
+      throw new FacadeFakeError(`Facade '${key}' can only be swapped inside an active facade context.`, { details: { facade: key } });
+    }
+    const map = mapFor(applicationOverrides, app);
+    const previous = map.get(key)?.value;
+    map.set(key, record);
+    runtimeFor(app)?.metrics?.increment?.('facade_swaps_total', { facade: key, scope: 'application' });
+    return previous;
+  }
+
+  static restore(options = {}) {
+    const app = options.app || this.getApplication();
+    if (!app) return false;
+    const key = facadeKey(this);
+    const active = store();
+    if (active?.overrides?.has(key)) return active.overrides.delete(key);
+    return applicationOverrides.get(app)?.delete(key) || false;
+  }
+
+  static fake(instance = undefined, options = {}) {
+    const root = instance === undefined ? createSpy(this.resolveFacadeInstance(), options) : instance;
+    this.swap(root, { ...options, fake: true });
+    return root;
+  }
+  static spy(options = {}) { const proxy = createSpy(this.resolveFacadeInstance(), options); this.swap(proxy, { ...options, fake: true }); return proxy; }
+  static isFake(options = {}) {
+    const app = options.app || this.getApplication();
+    if (!app) return false;
+    const key = facadeKey(this);
+    return store()?.overrides?.get(key)?.fake === true || applicationOverrides.get(app)?.get(key)?.fake === true;
+  }
+  static partialMock(overrides = {}, options = {}) {
+    const root = this.resolveFacadeInstance();
+    const proxy = new Proxy(root, { get(target, property) { return Object.prototype.hasOwnProperty.call(overrides, property) ? overrides[property] : Reflect.get(target, property, target); } });
+    this.swap(proxy, { ...options, fake: true });
+    return proxy;
+  }
+  static resolved(callback) { if (typeof callback !== 'function') throw new TypeError('Facade.resolved(callback) requires a callback.'); return callback(this.resolveFacadeInstance()); }
+  static clearResolvedInstance(options = {}) {
+    const app = options.app || this.getApplication();
+    if (!app) return false;
+    const key = facadeKey(this);
+    const contextual = store()?.roots?.delete(key) || false;
+    const application = applicationRoots.get(app)?.delete(key) || false;
+    return contextual || application;
+  }
+  static clearResolvedInstances(options = {}) {
+    store()?.roots?.clear();
+    const app = options.app || this.getApplication();
+    applicationRoots.get(app)?.clear();
+    return true;
+  }
+  static diagnostics() {
+    const app = this.getApplication();
+    const key = facadeKey(this);
+    const descriptor = facadeMeta(this);
+    return Object.freeze({
+      facade: key,
+      accessors: Object.freeze(this.getAccessors()),
+      application: app ? app.constructor?.name || 'Application' : null,
+      contextual: store()?.app === app,
+      fake: this.isFake({ app }),
+      resolved: this.isResolved(),
+      descriptor: descriptor ? { ...descriptor, target: descriptor.target?.name || null } : null,
+    });
+  }
+}
+
+const FacadeHandler = {
+  get(target, property, receiver) {
+    if (property === 'then' && !Reflect.has(target, property)) return undefined;
+    if (property === Symbol.toStringTag && !Reflect.has(target, property)) return 'RawNodeFacade';
+    if (property === INSPECT && !Reflect.has(target, property)) return () => `RawNodeFacade<${facadeKey(target)}>`;
+    if (Reflect.has(target, property)) return Reflect.get(target, property, receiver);
+    const instance = target.resolveFacadeInstance();
+    const value = Reflect.get(instance, property, instance);
+    if (typeof value !== 'function') return value;
+    const enabled = runtimeFor(target.getApplication())?.configuration?.get?.('facade.methodCache', true) !== false;
+    return cachedBound(instance, property, value, enabled);
+  },
+  set(target, property, value, receiver) {
+    if (Reflect.has(target, property)) return Reflect.set(target, property, value, receiver);
+    const instance = target.resolveFacadeInstance();
+    return Reflect.set(instance, property, value, instance);
+  },
+  has(target, property) {
+    if (Reflect.has(target, property)) return true;
+    if (property === 'then') return false;
+    const instance = target.resolveFacadeInstance();
+    return property in instance;
+  },
+  deleteProperty(target, property) {
+    if (Reflect.has(target, property)) return false;
+    return Reflect.deleteProperty(target.resolveFacadeInstance(), property);
+  },
+  ownKeys(target) {
+    try { return [...new Set([...Reflect.ownKeys(target), ...Reflect.ownKeys(target.resolveFacadeInstance())])]; }
+    catch { return Reflect.ownKeys(target); }
+  },
+  getOwnPropertyDescriptor(target, property) {
+    const own = Reflect.getOwnPropertyDescriptor(target, property);
+    if (own) return own;
+    try {
+      const descriptor = Reflect.getOwnPropertyDescriptor(target.resolveFacadeInstance(), property);
+      return descriptor ? { ...descriptor, configurable: true } : undefined;
+    } catch { return undefined; }
+  },
+};
+
+export function createFacade(FacadeClass, options = {}) {
+  if (typeof FacadeClass !== 'function' || !(FacadeClass.prototype instanceof Facade || FacadeClass === Facade)) {
+    throw new FacadeContractError('createFacade() requires a Facade subclass.');
+  }
+  const name = String(options.name || FacadeClass.facadeName || FacadeClass.name.replace(/Facade$/, '') || 'Facade');
+  const accessors = options.accessors || options.accessor || (() => {
+    try { return FacadeClass.getAccessor(); } catch { return []; }
+  })();
+  Object.defineProperty(FacadeClass, FACADE_META, {
+    configurable: false,
+    enumerable: false,
+    writable: false,
+    value: Object.freeze({
+      name,
+      accessors: Object.freeze((Array.isArray(accessors) ? accessors : [accessors]).map(String).filter(Boolean)),
+      owner: options.owner || 'support',
+      cache: options.cache || 'none',
+      requiredMethods: Object.freeze([...(options.requiredMethods || [])]),
+      aliases: Object.freeze([...(options.aliases || [])]),
+      metadata: Object.freeze({ ...(options.metadata || {}) }),
+    }),
+  });
+  const proxy = new Proxy(FacadeClass, FacadeHandler);
+  defaultFacadeRegistry.register(name, { ...FacadeClass[FACADE_META], target: proxy }, { replace: options.replace === true });
+  return proxy;
+}
+
+export function defineFacade(name, accessors, options = {}) {
+  class ServiceFacade extends Facade {
+    static getAccessor() { return Array.isArray(accessors) ? accessors[0] : accessors; }
+  }
+  Object.defineProperty(ServiceFacade, 'name', { value: `${String(name)}Facade` });
+  return createFacade(ServiceFacade, { ...options, name, accessors });
+}
+
+export const runWithFacadeApplication = (app, callback, options = {}) => Facade.runWithApplication(app, callback, options);
+export const runWithFacades = (overrides, callback, options = {}) => Facade.runWithFacades(overrides, callback, options);
+export const getFacadeApplication = () => Facade.getApplication();
+export const FACADE_METADATA = FACADE_META;
+export const inspectFacade = (facade) => inspect(facade);
+
+export default Facade;
+
+
+================================================
+FILE PATH: ./index.js
+================================================
+
+'use strict';
+
+export * from './Facade.js';
+export * from './Facades/index.js';
+export * from './Hash.js';
+export * from './Jwt.js';
+export * from './MiddlewareCompiler.js';
+export * from './Pipeline.js';
+export * from './SupportManager.js';
+export * from './SupportServiceProvider.js';
+export * from './compatibility/index.js';
+export * from './configuration/index.js';
+export * from './context/index.js';
+export * from './errors/index.js';
+export * from './registries/index.js';
+export * from './pipeline/index.js';
+export * from './pipeline/adapters/index.js';
+export * from './observability/index.js';
+export * from './concerns/index.js';
+export * from './helpers/index.js';
+export * from './console/index.js';
+
+export { SupportManager as default } from './SupportManager.js';
+
+
+================================================
+FILE PATH: ./observability/SupportHealth.js
+================================================
+
+'use strict';
+
+export class SupportHealth {
+  constructor(manager) { this.manager = manager; }
+  check() {
+    const manager = this.manager;
+    const contexts = manager.context.snapshot();
+    const facades = manager.facades.snapshot();
+    const pipelines = manager.pipelines.snapshot();
+    const ok = manager.state === 'ready' && !manager.closed;
+    return Object.freeze({
+      ok,
+      live: manager.state !== 'closed' && manager.state !== 'failed',
+      ready: ok,
+      state: manager.state,
+      profile: manager.configuration.profile.name,
+      startedAt: manager.startedAt,
+      uptimeMs: manager.startedAt ? Date.now() - manager.startedAt : 0,
+      contexts: { active: contexts.active, closed: contexts.closed },
+      facades: { count: facades.count, frozen: facades.frozen },
+      pipelines: { count: pipelines.count, frozen: pipelines.frozen },
+      legacy: manager.legacySnapshot(),
+      lastError: manager.lastError,
+    });
+  }
+  snapshot() { return this.check(); }
+}
+export default SupportHealth;
+
+
+================================================
+FILE PATH: ./observability/index.js
+================================================
+
+'use strict';
+export * from './SupportMetrics.js';
+export * from './SupportFlightRecorder.js';
+export * from './SupportHookBus.js';
+export * from './SupportHealth.js';
+
+
+================================================
+FILE PATH: ./observability/SupportFlightRecorder.js
+================================================
+
+'use strict';
+
+import { byteLength, redact } from '../safe.js';
+
+export class SupportFlightRecorder {
+  constructor(options = {}) {
+    this.enabled = options.enabled !== false;
+    this.maxItems = Math.max(0, Number(options.maxItems) || 1_000);
+    this.maxBytes = Math.max(0, Number(options.maxBytes) || 8 * 1024 * 1024);
+    this.redaction = options.redaction || {};
+    this.items = [];
+    this.bytes = 0;
+    this.dropped = 0;
+  }
+
+  record(type, payload = {}) {
+    if (!this.enabled || !this.maxItems || !this.maxBytes) return null;
+    const item = Object.freeze({ type: String(type), at: Date.now(), payload: redact(payload, this.redaction) });
+    const bytes = byteLength(JSON.stringify(item));
+    if (bytes > this.maxBytes) { this.dropped++; return null; }
+    while (this.items.length && (this.items.length >= this.maxItems || this.bytes + bytes > this.maxBytes)) {
+      const removed = this.items.shift();
+      this.bytes -= removed.bytes;
+      this.dropped++;
+    }
+    this.items.push({ item, bytes });
+    this.bytes += bytes;
+    return item;
+  }
+
+  recent(limit = 100, filter = null) {
+    const source = filter ? this.items.filter(({ item }) => item.type.includes(String(filter))) : this.items;
+    return Object.freeze(source.slice(-Math.max(0, Number(limit) || 0)).map(({ item }) => item));
+  }
+  clear() { this.items.length = 0; this.bytes = 0; }
+  snapshot() { return Object.freeze({ enabled: this.enabled, maxItems: this.maxItems, maxBytes: this.maxBytes, items: this.items.length, bytes: this.bytes, dropped: this.dropped, recent: this.recent(Math.min(100, this.items.length)) }); }
+}
+
+export default SupportFlightRecorder;
+
+
+================================================
+FILE PATH: ./observability/SupportHookBus.js
+================================================
+
+'use strict';
+
+import { SupportLifecycleError } from '../errors/SupportError.js';
+
+export class SupportHookBus {
+  constructor(options = {}) {
+    this.hooks = new Map();
+    this.errorPolicy = options.errorPolicy || 'isolate';
+    this.maxDepth = Math.max(1, Number(options.maxDepth) || 64);
+    this.depth = 0;
+    this.frozen = false;
+    this.errors = 0;
+  }
+  on(name, listener, options = {}) {
+    if (this.frozen) throw new SupportLifecycleError('Support hook registry is frozen.', { code: 'SUPPORT_HOOKS_FROZEN' });
+    if (typeof listener !== 'function') throw new TypeError('Support hooks require a function.');
+    const key = String(name);
+    const list = this.hooks.get(key) || [];
+    const entry = { listener, priority: Number(options.priority) || 0, once: options.once === true };
+    list.push(entry); list.sort((a, b) => b.priority - a.priority); this.hooks.set(key, list);
+    return () => this.off(key, listener);
+  }
+  off(name, listener) { const key = String(name); const list = this.hooks.get(key); if (!list) return false; const next = list.filter((entry) => entry.listener !== listener); if (next.length) this.hooks.set(key, next); else this.hooks.delete(key); return next.length !== list.length; }
+  async dispatch(name, payload) {
+    if (this.depth >= this.maxDepth) throw new SupportLifecycleError('Support hook recursion limit exceeded.', { code: 'SUPPORT_HOOK_DEPTH' });
+    const key = String(name);
+    const list = [
+      ...(this.hooks.get(key) || []).map((entry) => ({ entry, owner: key })),
+      ...(key === '*' ? [] : (this.hooks.get('*') || []).map((entry) => ({ entry, owner: '*' }))),
+    ];
+    this.depth++;
+    try {
+      for (const { entry, owner } of list) {
+        try { await entry.listener(payload, name); }
+        catch (error) { this.errors++; if (this.errorPolicy === 'propagate') throw error; }
+        if (entry.once) this.off(owner, entry.listener);
+      }
+    } finally { this.depth--; }
+  }
+  freeze() { this.frozen = true; return this; }
+  clear() { if (!this.frozen) this.hooks.clear(); }
+  snapshot() { return Object.freeze({ frozen: this.frozen, events: this.hooks.size, listeners: [...this.hooks.values()].reduce((sum, list) => sum + list.length, 0), errors: this.errors, errorPolicy: this.errorPolicy }); }
+}
+
+export default SupportHookBus;
+
+
+================================================
+FILE PATH: ./observability/SupportMetrics.js
+================================================
+
+'use strict';
+
+import { normalizeLabels, stableStringify } from '../safe.js';
+
+const DEFAULT_BUCKETS = Object.freeze([0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 25, 50, 100, 250, 500, 1_000, 5_000, 15_000, 30_000]);
+
+export class SupportMetrics {
+  constructor(options = {}) {
+    this.enabled = options.enabled !== false;
+    this.prefix = String(options.prefix || 'rawnode_support').replace(/[^a-zA-Z0-9_:]/g, '_');
+    this.maxSeries = Math.max(32, Number(options.maxSeries) || 4_096);
+    this.historyLimit = Math.max(0, Number(options.historyLimit) || 512);
+    this.counters = new Map();
+    this.gauges = new Map();
+    this.histograms = new Map();
+    this.history = [];
+    this.droppedSeries = 0;
+  }
+
+  increment(name, labels = {}, value = 1) {
+    if (!this.enabled) return 0;
+    const key = seriesKey(name, labels);
+    if (!this._admit(key, this.counters)) return 0;
+    const next = (this.counters.get(key)?.value || 0) + Number(value || 0);
+    this.counters.set(key, { name: metricName(name), labels: normalizeLabels(labels), value: next });
+    this._remember({ type: 'counter', name, labels, value: next });
+    return next;
+  }
+
+  gauge(name, value, labels = {}) {
+    if (!this.enabled) return Number(value) || 0;
+    const key = seriesKey(name, labels);
+    if (!this._admit(key, this.gauges)) return 0;
+    const number = Number(value) || 0;
+    this.gauges.set(key, { name: metricName(name), labels: normalizeLabels(labels), value: number });
+    return number;
+  }
+
+  gaugeValue(name, labels = {}) { return this.gauges.get(seriesKey(name, labels))?.value || 0; }
+
+  observe(name, value, labels = {}, buckets = DEFAULT_BUCKETS) {
+    if (!this.enabled) return;
+    const key = seriesKey(name, labels);
+    if (!this._admit(key, this.histograms)) return;
+    let series = this.histograms.get(key);
+    if (!series) {
+      series = { name: metricName(name), labels: normalizeLabels(labels), count: 0, sum: 0, min: Infinity, max: -Infinity, buckets: [...buckets].sort((a, b) => a - b).map((le) => ({ le, count: 0 })) };
+      this.histograms.set(key, series);
+    }
+    const number = Number(value);
+    if (!Number.isFinite(number)) return;
+    series.count++;
+    series.sum += number;
+    series.min = Math.min(series.min, number);
+    series.max = Math.max(series.max, number);
+    for (const bucket of series.buckets) if (number <= bucket.le) bucket.count++;
+  }
+
+  middleware(route) { this.increment('route_middleware_total', { route: route?.nameOrSignature || route?.name || 'anonymous' }); }
+
+  snapshot() {
+    return Object.freeze({
+      enabled: this.enabled,
+      prefix: this.prefix,
+      droppedSeries: this.droppedSeries,
+      counters: Object.freeze(Array.from(this.counters.values(), (entry) => Object.freeze({ ...entry }))),
+      gauges: Object.freeze(Array.from(this.gauges.values(), (entry) => Object.freeze({ ...entry }))),
+      histograms: Object.freeze(Array.from(this.histograms.values(), (entry) => Object.freeze({ ...entry, buckets: Object.freeze(entry.buckets.map((bucket) => Object.freeze({ ...bucket }))) }))),
+      history: Object.freeze(this.history.map((entry) => Object.freeze({ ...entry }))),
+    });
+  }
+
+  prometheus() {
+    const lines = [];
+    for (const series of this.counters.values()) lines.push(`${this.prefix}_${series.name}${formatLabels(series.labels)} ${series.value}`);
+    for (const series of this.gauges.values()) lines.push(`${this.prefix}_${series.name}${formatLabels(series.labels)} ${series.value}`);
+    for (const series of this.histograms.values()) {
+      const base = `${this.prefix}_${series.name}`;
+      for (const bucket of series.buckets) lines.push(`${base}_bucket${formatLabels({ ...series.labels, le: bucket.le })} ${bucket.count}`);
+      lines.push(`${base}_bucket${formatLabels({ ...series.labels, le: '+Inf' })} ${series.count}`);
+      lines.push(`${base}_sum${formatLabels(series.labels)} ${series.sum}`);
+      lines.push(`${base}_count${formatLabels(series.labels)} ${series.count}`);
+    }
+    lines.push(`${this.prefix}_metrics_dropped_series_total ${this.droppedSeries}`);
+    return `${lines.join('\n')}\n`;
+  }
+
+  reset() { this.counters.clear(); this.gauges.clear(); this.histograms.clear(); this.history.length = 0; this.droppedSeries = 0; }
+  _admit(key, map) { if (map.has(key) || this.counters.size + this.gauges.size + this.histograms.size < this.maxSeries) return true; this.droppedSeries++; return false; }
+  _remember(entry) { if (!this.historyLimit) return; this.history.push({ ...entry, at: Date.now() }); if (this.history.length > this.historyLimit) this.history.shift(); }
+}
+
+function metricName(name) { return String(name || 'metric').replace(/[^a-zA-Z0-9_:]/g, '_'); }
+function seriesKey(name, labels) { return `${metricName(name)}|${stableStringify(normalizeLabels(labels))}`; }
+function formatLabels(labels) {
+  const entries = Object.entries(labels || {});
+  if (!entries.length) return '';
+  return `{${entries.map(([key, value]) => `${key}="${String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n')}"`).join(',')}}`;
+}
+
+export default SupportMetrics;
+
+
+================================================
+FILE PATH: ./safe.js
+================================================
+
+'use strict';
+
+import { timingSafeEqual } from 'node:crypto';
+
+const SECRET_KEYS = /(?:authorization|cookie|password|passwd|secret|token|api[-_]?key|private[-_]?key|session|credential|signature|pepper)/i;
+const MISSING = /(?:not\s+(?:found|bound|registered)|unknown\s+(?:service|binding)|missing\s+(?:service|binding)|unresolvable|does not exist|is not registered)/i;
+
+export function isPlainObject(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+export function deepMerge(...values) {
+  const output = {};
+  for (const value of values) {
+    if (!isPlainObject(value)) continue;
+    for (const [key, entry] of Object.entries(value)) {
+      output[key] = isPlainObject(entry) && isPlainObject(output[key])
+        ? deepMerge(output[key], entry)
+        : Array.isArray(entry) ? [...entry] : entry;
+    }
+  }
+  return output;
+}
+
+export function deepFreeze(value, seen = new WeakSet()) {
+  if (!value || (typeof value !== 'object' && typeof value !== 'function') || seen.has(value)) return value;
+  seen.add(value);
+  for (const key of Reflect.ownKeys(value)) {
+    try { deepFreeze(value[key], seen); } catch {}
+  }
+  return Object.freeze(value);
+}
+
+export function boundedInteger(value, fallback, minimum = 0, maximum = Number.MAX_SAFE_INTEGER) {
+  const number = Number(value);
+  return Number.isSafeInteger(number) && number >= minimum && number <= maximum ? number : fallback;
+}
+
+export function boundedNumber(value, fallback, minimum = 0, maximum = Number.MAX_SAFE_INTEGER) {
+  const number = Number(value);
+  return Number.isFinite(number) && number >= minimum && number <= maximum ? number : fallback;
+}
+
+export function bool(value, fallback = false) {
+  if (value === true || value === false) return value;
+  if (value == null || value === '') return fallback;
+  const normalized = String(value).trim().toLowerCase();
+  if (['1', 'true', 'yes', 'on', 'enabled'].includes(normalized)) return true;
+  if (['0', 'false', 'no', 'off', 'disabled'].includes(normalized)) return false;
+  return fallback;
+}
+
+export function text(value, fallback = '') {
+  if (value == null) return fallback;
+  const normalized = String(value).trim();
+  return normalized || fallback;
+}
+
+export function uniqueStrings(values) {
+  return [...new Set((Array.isArray(values) ? values : values == null ? [] : [values]).map(String).map((value) => value.trim()).filter(Boolean))];
+}
+
+export function isClass(value) {
+  return typeof value === 'function' && (
+    /^class\s/.test(Function.prototype.toString.call(value))
+    || typeof value.prototype?.handle === 'function'
+  );
+}
+
+export function isMissingResolutionError(error) {
+  return MISSING.test(String(error?.message || '')) || ['SERVICE_NOT_FOUND', 'CONTAINER_BINDING_NOT_FOUND', 'ERR_MODULE_NOT_FOUND'].includes(error?.code);
+}
+
+export function safeResolve(target, key, fallback = null) {
+  if (!target) return fallback;
+  for (const subject of [target, target.container]) {
+    if (!subject) continue;
+    for (const method of ['tryResolve', 'resolve', 'make', 'get']) {
+      if (typeof subject[method] !== 'function') continue;
+      try {
+        const value = subject[method](key);
+        if (value !== undefined && value !== null) return value;
+      } catch (error) {
+        if (!isMissingResolutionError(error)) throw error;
+      }
+    }
+  }
+  return fallback;
+}
+
+export async function safeResolveAsync(target, key, fallback = null, options = {}) {
+  if (!target) return fallback;
+  for (const subject of [target, target.container]) {
+    if (!subject) continue;
+    for (const method of ['tryResolveAsync', 'resolveAsync', 'makeAsync', 'tryResolve', 'resolve', 'make', 'get']) {
+      if (typeof subject[method] !== 'function') continue;
+      try {
+        let value;
+        if (method === 'tryResolveAsync') value = await subject[method](key, fallback, options);
+        else if (method === 'resolveAsync' || method === 'makeAsync') value = await subject[method](key, options);
+        else if (method === 'tryResolve') value = subject[method](key, fallback);
+        else value = subject[method](key);
+        if (value !== undefined && value !== null) return value;
+      } catch (error) {
+        if (!isMissingResolutionError(error)) throw error;
+      }
+    }
+  }
+  return fallback;
+}
+
+export function byteLength(value) {
+  if (value == null) return 0;
+  if (Buffer.isBuffer(value) || value instanceof Uint8Array) return value.byteLength;
+  return Buffer.byteLength(String(value), 'utf8');
+}
+
+export function constantTimeTextEqual(left, right, encoding = 'utf8') {
+  try {
+    const a = Buffer.from(String(left ?? ''), encoding);
+    const b = Buffer.from(String(right ?? ''), encoding);
+    if (a.length !== b.length) return false;
+    return timingSafeEqual(a, b);
+  } catch { return false; }
+}
+
+export function redact(value, options = {}, state = null) {
+  const current = state || { depth: 0, seen: new WeakSet(), keys: 0 };
+  const maxDepth = boundedInteger(options.maxDepth, 8, 1, 128);
+  const maxKeys = boundedInteger(options.maxKeys, 512, 1, 100_000);
+  const maxArrayItems = boundedInteger(options.maxArrayItems, 128, 1, 100_000);
+  const maxStringBytes = boundedInteger(options.maxStringBytes, 4_096, 16, 16 * 1024 * 1024);
+  const replacement = options.replacement || '[redacted]';
+
+  if (typeof value === 'string') {
+    if (byteLength(value) <= maxStringBytes) return value;
+    return `${Buffer.from(value).subarray(0, maxStringBytes).toString('utf8')}…`;
+  }
+  if (value == null || typeof value !== 'object') return value;
+  if (current.depth >= maxDepth) return '[depth-limit]';
+  if (current.seen.has(value)) return '[circular]';
+  current.seen.add(value);
+
+  if (Array.isArray(value)) {
+    return value.slice(0, maxArrayItems).map((entry) => redact(entry, options, { ...current, depth: current.depth + 1 }));
+  }
+
+  const output = Object.create(null);
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key !== 'string' || ++current.keys > maxKeys) break;
+    if (SECRET_KEYS.test(key) || (options.extraKeys || []).some((candidate) => String(candidate).toLowerCase() === key.toLowerCase())) {
+      output[key] = replacement;
+      continue;
+    }
+    let entry;
+    try { entry = value[key]; } catch { entry = '[getter-error]'; }
+    output[key] = redact(entry, options, { ...current, depth: current.depth + 1 });
+  }
+  return output;
+}
+
+export function safeError(error, options = {}) {
+  if (!error) return null;
+  const output = {
+    name: error.name || 'Error',
+    code: error.code || null,
+    message: String(error.message || error),
+    status: Number(error.status ?? error.statusCode) || null,
+    retryable: error.retryable === true,
+    phase: error.phase || null,
+    details: redact(error.details || {}, options.redaction || options),
+  };
+  if (options.stack === true && error.stack) output.stack = String(error.stack);
+  if (options.cause === true && error.cause) output.cause = safeError(error.cause, { ...options, cause: false });
+  return output;
+}
+
+export function normalizeLabels(labels = {}, allowed = null) {
+  const output = Object.create(null);
+  const keys = allowed ? new Set(allowed) : null;
+  for (const [key, value] of Object.entries(labels || {})) {
+    if (keys && !keys.has(key)) continue;
+    output[String(key).replace(/[^a-zA-Z0-9_]/g, '_')] = String(value ?? 'unknown').slice(0, 128);
+  }
+  return output;
+}
+
+export function stableStringify(value) {
+  const seen = new WeakSet();
+  const visit = (entry) => {
+    if (entry == null || typeof entry !== 'object') return entry;
+    if (seen.has(entry)) return '[circular]';
+    seen.add(entry);
+    if (Array.isArray(entry)) return entry.map(visit);
+    const output = {};
+    for (const key of Object.keys(entry).sort()) output[key] = visit(entry[key]);
+    return output;
+  };
+  return JSON.stringify(visit(value));
+}
+
+export function now() { return globalThis.performance?.now?.() ?? Date.now(); }
+
+export function onceWarning(key, message, options = {}) {
+  const registry = globalThis[Symbol.for('rawnode.support.warnings')] ||= new Set();
+  if (registry.has(key)) return false;
+  registry.add(key);
+  if (options.emit !== false) process.emitWarning(String(message), { code: options.code || 'RAWNODE_SUPPORT_WARNING' });
+  return true;
+}
+
+
+================================================
+FILE PATH: ./testing/index.js
+================================================
+
+'use strict';
+
+import assert from 'node:assert/strict';
+import { Facade } from '../Facade.js';
+import { Pipeline } from '../Pipeline.js';
+import { SupportManager } from '../SupportManager.js';
+
+export class FakeContainer {
+  constructor(values = {}) { this.values = new Map(Object.entries(values)); }
+  instance(key, value) { this.values.set(key, value); return value; }
+  bind(key, factory) { this.values.set(key, { factory, singleton: false }); return this; }
+  singleton(key, factory) { this.values.set(key, { factory, singleton: true, resolved: false, value: undefined }); return this; }
+  alias(alias, target) { this.values.set(alias, { alias: target }); return this; }
+  has(key) { return this.values.has(key); }
+  bound(key) { return this.has(key); }
+  resolve(key) {
+    if (!this.values.has(key)) throw new Error(`Service not found: ${String(key)}`);
+    const entry = this.values.get(key);
+    if (entry?.alias) return this.resolve(entry.alias);
+    if (entry?.factory) {
+      if (entry.singleton && entry.resolved) return entry.value;
+      const value = entry.factory(this);
+      if (entry.singleton) { entry.value = value; entry.resolved = true; }
+      return value;
+    }
+    return entry;
+  }
+  make(key) { return this.resolve(key); }
+  tryResolve(key, fallback = null) { try { return this.resolve(key); } catch { return fallback; } }
+  async resolveAsync(key) { return await this.resolve(key); }
+  async makeAsync(key) { return await this.resolve(key); }
+}
+
+export function createSupportTestApplication(values = {}, options = {}) {
+  const container = values instanceof FakeContainer ? values : new FakeContainer(values);
+  const app = {
+    environment: 'testing',
+    container,
+    resolve: (key) => container.resolve(key),
+    tryResolve: (key, fallback = null) => container.tryResolve(key, fallback),
+    bind: (...args) => container.bind(...args),
+    singleton: (...args) => container.singleton(...args),
+    instance: (...args) => container.instance(...args),
+    alias: (...args) => container.alias(...args),
+    tag: () => app,
+  };
+  container.instance('app', app);
+  container.instance('application', app);
+  container.instance('container', container);
+  const manager = new SupportManager({ app, container, configuration: { profile: options.profile || 'test', ...options } });
+  container.instance('support.manager', manager);
+  container.instance('support', manager);
+  return { app, container, manager };
+}
+
+export async function withSupportTestApplication(values, callback, options = {}) {
+  const fixture = createSupportTestApplication(values, options);
+  await fixture.manager.start();
+  try { return await Facade.runWithApplication(fixture.app, () => callback(fixture)); }
+  finally { await fixture.manager.close(); Facade.clearApplication(fixture.app); }
+}
+
+export function facadeFake(facade, value, callback = null, options = {}) {
+  if (!facade || typeof facade.fake !== 'function') throw new TypeError('facadeFake() requires a RawNode facade.');
+  const execute = () => {
+    facade.fake(value, options);
+    if (typeof callback !== 'function') return value;
+    return Promise.resolve(callback(value)).finally(() => facade.restore(options));
+  };
+  return execute();
+}
+
+export function createPipelineHarness(pipes = [], options = {}) {
+  const container = options.container || new FakeContainer();
+  const pipeline = new Pipeline(container, { ...options, name: options.name || 'test-pipeline' }).through(pipes);
+  return {
+    pipeline,
+    async run(passable, destination = (value) => value) { return await pipeline.send(passable).then(destination); },
+    explain(destination = (value) => value) { return pipeline.explain(destination); },
+  };
+}
+
+export function assertFacadeResolved(facade) { assert.equal(facade.isResolved(), true, 'Expected facade root to resolve.'); return facade.getFacadeRoot(); }
+export function assertFacadeFake(facade) { assert.equal(facade.isFake(), true, 'Expected facade to be faked.'); }
+export function assertPipelineOrder(actual, expected) { assert.deepEqual(actual, expected, 'Pipeline order did not match.'); }
+
+
+================================================
+FILE PATH: ./Facades/Route.js
+================================================
+
+'use strict';
+import { defineFacade } from '../Facade.js';
+export const Route = defineFacade('Route', ['router'], { owner: 'routes' });
+export default Route;
+
+
+================================================
+FILE PATH: ./Facades/Security.js
+================================================
+
+'use strict';
+import { defineFacade } from '../Facade.js';
+export const Security = defineFacade('Security', ['security'], { owner: 'security' });
+export default Security;
+
+
+================================================
+FILE PATH: ./Facades/Microservice.js
+================================================
+
+'use strict';
+import { Facade, createFacade } from '../Facade.js';
+class MicroserviceFacade extends Facade { static getAccessor() { return 'microservice'; } }
+export const Microservice = createFacade(MicroserviceFacade);
+export const Services = Microservice;
+export default Microservice;
+
+
+================================================
+FILE PATH: ./Facades/Cache.js
+================================================
+
+'use strict';
+import { defineFacade } from '../Facade.js';
+export const Cache = defineFacade('Cache', ['cache.repository', 'cache'], { owner: 'cache' });
+export default Cache;
+
+
+================================================
+FILE PATH: ./Facades/Access.js
+================================================
+
+'use strict';
+import { defineFacade } from '../Facade.js';
+export const Access = defineFacade('Access', ['access'], { owner: 'access' });
+export default Access;
+
+
+================================================
+FILE PATH: ./Facades/Event.js
+================================================
+
+'use strict';
+import { defineFacade } from '../Facade.js';
+export const Event = defineFacade('Event', ['events', 'event.dispatcher', 'event.bus'], { owner: 'events' });
+export default Event;
+
+
+================================================
+FILE PATH: ./Facades/Auth.js
+================================================
+
+'use strict';
+import { defineFacade } from '../Facade.js';
+export const Auth = defineFacade('Auth', ['auth'], { owner: 'auth' });
+export default Auth;
+
+
+================================================
+FILE PATH: ./Facades/Log.js
+================================================
+
+'use strict';
+import { defineFacade } from '../Facade.js';
+export const Log = defineFacade('Log', ['logger', 'log'], { owner: 'logger' });
+export default Log;
+
+
+================================================
+FILE PATH: ./Facades/index.js
+================================================
+
+'use strict';
+export { Access } from './Access.js';
+export { Auth } from './Auth.js';
+export { Cache } from './Cache.js';
+export { CodeHighlighter, Highlighter } from './CodeHighlighter.js';
+export { Editor } from './Editor.js';
+export { Event } from './Event.js';
+export { Log } from './Log.js';
+export { Monitor } from './Monitor.js';
+export { Route } from './Route.js';
+export { Router } from './Router.js';
+export { Security } from './Security.js';
+export { Storage } from './Storage.js';
+export { Microservice, Services } from './Microservice.js';
+
+
+================================================
+FILE PATH: ./Facades/Monitor.js
+================================================
+
+'use strict';
+import { defineFacade } from '../Facade.js';
+export const Monitor = defineFacade('Monitor', ['monitor.runtime', 'monitor'], { owner: 'monitor' });
+export default Monitor;
+
+
+================================================
+FILE PATH: ./Facades/Editor.js
+================================================
+
+'use strict';
+import { defineFacade } from '../Facade.js';
+export const Editor = defineFacade('Editor', ['editor'], { owner: 'editor' });
+export default Editor;
+
+
+================================================
+FILE PATH: ./Facades/Router.js
+================================================
+
+'use strict';
+import { defineFacade } from '../Facade.js';
+export const Router = defineFacade('Router', ['router'], { owner: 'routes' });
+export default Router;
+
+
+================================================
+FILE PATH: ./Facades/Css.js
+================================================
+
+'use strict';
+import { Facade, createFacade } from '../Facade.js';
+class CssFacade extends Facade { static getAccessor(){ return 'css'; } }
+export const Css=createFacade(CssFacade);export default Css;
+
+
+================================================
+FILE PATH: ./Facades/CodeHighlighter.js
+================================================
+
+'use strict';
+import { defineFacade } from '../Facade.js';
+export const CodeHighlighter = defineFacade('CodeHighlighter', ['code-highlighter', 'highlighter'], { owner: 'code-highlighter', aliases: ['Highlighter'] });
+export const Highlighter = CodeHighlighter;
+export default CodeHighlighter;
+
+
+================================================
+FILE PATH: ./Facades/Highlighter.js
+================================================
+
+'use strict';
+export { CodeHighlighter as Highlighter, CodeHighlighter as default } from './CodeHighlighter.js';
+
+
+================================================
+FILE PATH: ./Facades/Storage.js
+================================================
+
+'use strict';
+import { defineFacade } from '../Facade.js';
+export const Storage = defineFacade('Storage', ['storage', 'fs'], { owner: 'fs' });
+export default Storage;
+
+
+================================================
+FILE PATH: ./Jwt.js
+================================================
+
+'use strict';
+
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { Facade } from './Facade.js';
+import { LegacyAdapterError } from './errors/SupportError.js';
+import { byteLength, onceWarning, safeResolve } from './safe.js';
+
+const FALLBACK_SECRET = 'raw_secret_key_change_me';
+const DEFAULT_SETTINGS = Object.freeze({
+  enabled: true,
+  fallbackSecret: true,
+  rejectFallbackSecret: false,
+  validateHeader: false,
+  validateClaims: false,
+  malformedReturnsNull: true,
+  diagnostics: true,
+  maxTokenBytes: 128 * 1024,
+  maxHeaderBytes: 16 * 1024,
+  maxPayloadBytes: 96 * 1024,
+  maxSignatureBytes: 16 * 1024,
+});
+
+let globalSettings = { ...DEFAULT_SETTINGS };
+let globalRuntimeOverride = null;
+let globalSupportRuntime = null;
+const applicationSettings = new WeakMap();
+const applicationRuntimes = new WeakMap();
+const applicationSupportRuntimes = new WeakMap();
+const applicationSecrets = new WeakMap();
+
+function activeApplication(options = {}) {
+  return options.app || options.application || Facade.getApplication?.() || null;
+}
+
+/**
+ * Synchronous HS256 compatibility bridge plus asynchronous access to the
+ * canonical RawNode JWT runtime.
+ */
+export class Jwt {
+  static secret = process.env.JWT_SECRET || process.env.APP_KEY || process.env.RAWNODE_APP_KEY || FALLBACK_SECRET;
+
+  static configure(options = {}, context = {}) {
+    const input = { ...(options || {}) };
+    const app = context.app || context.application || input.app || input.application || null;
+    delete input.app;
+    delete input.application;
+    if (app) applicationSettings.set(app, { ...this._settings({ app }), ...input });
+    else globalSettings = { ...globalSettings, ...input };
+    return this;
+  }
+
+  static setRuntime(runtime, options = {}) {
+    const app = options.app || options.application || runtime?.app || null;
+    if (app) {
+      if (runtime) applicationRuntimes.set(app, runtime);
+      else applicationRuntimes.delete(app);
+    } else globalRuntimeOverride = runtime || null;
+    return runtime;
+  }
+
+  static setSupportRuntime(runtime, options = {}) {
+    const app = options.app || options.application || runtime?.app || null;
+    if (app) {
+      if (runtime) applicationSupportRuntimes.set(app, runtime);
+      else applicationSupportRuntimes.delete(app);
+    } else globalSupportRuntime = runtime || null;
+    return runtime;
+  }
+
+  static clearApplication(app) {
+    if (!app) return false;
+    const settings = applicationSettings.delete(app);
+    const runtime = applicationRuntimes.delete(app);
+    const supportRuntime = applicationSupportRuntimes.delete(app);
+    const secret = applicationSecrets.delete(app);
+    return settings || runtime || supportRuntime || secret;
+  }
+
+  static setApplication(app) { Facade.setApplication(app); return app; }
+
+  static setSecret(secret, options = {}) {
+    const app = options.app || options.application || null;
+    if (app) {
+      if (secret == null) applicationSecrets.delete(app);
+      else applicationSecrets.set(app, secret);
+    } else this.secret = secret;
+    return this;
+  }
+
+  static runtime(options = {}) {
+    if (options.runtime) return options.runtime;
+    const app = activeApplication(options);
+    if (app && applicationRuntimes.has(app)) return applicationRuntimes.get(app);
+    if (globalRuntimeOverride) return globalRuntimeOverride;
+    return safeResolve(app, 'jwt.runtime', null) || safeResolve(app, 'jwt', null);
+  }
+
+  static sign(payload, options = {}) {
+    const settings = this._settings(options);
+    this._assertEnabled(options, settings);
+    const secret = this._secret(options, settings);
+    const headerObject = { alg: 'HS256', typ: 'JWT', ...(options.header || {}) };
+    if (headerObject.alg !== 'HS256') {
+      throw new LegacyAdapterError('Synchronous Support Jwt.sign() supports HS256 only. Use signAsync() for other algorithms.', { code: 'SUPPORT_LEGACY_JWT_ALGORITHM_UNSUPPORTED' });
+    }
+    const header = this.base64UrlEncode(headerObject);
+    const body = this.base64UrlEncode(payload);
+    this._assertSegmentSize(header, settings.maxHeaderBytes, 'header');
+    this._assertSegmentSize(body, settings.maxPayloadBytes, 'payload');
+    const signature = this.signStr(`${header}.${body}`, { ...options, secret });
+    const token = `${header}.${body}.${signature}`;
+    this._assertTokenSize(token, settings);
+    this._record('sign', {}, options, settings);
+    return token;
+  }
+
+  static verify(token, options = {}) {
+    const settings = this._settings(options);
+    this._assertEnabled(options, settings);
+    try {
+      const parsed = this.decode(token, { ...options, verify: true });
+      this._record('verify', { ok: true }, options, settings);
+      return parsed.payload;
+    } catch (error) {
+      this._record('verify', { ok: false, code: error?.code || error?.name }, options, settings);
+      if (options.throw === true || settings.malformedReturnsNull === false) throw error;
+      return null;
+    }
+  }
+
+  static decode(token, options = {}) {
+    const settings = this._settings(options);
+    this._assertTokenSize(token, settings);
+    const parts = String(token || '').split('.');
+    if (parts.length !== 3 || parts.some((part) => !part)) {
+      throw new LegacyAdapterError('JWT must contain exactly three non-empty segments.', { code: 'SUPPORT_LEGACY_JWT_MALFORMED' });
+    }
+    const [headerPart, bodyPart, signature] = parts;
+    this._assertSegmentSize(headerPart, settings.maxHeaderBytes, 'header');
+    this._assertSegmentSize(bodyPart, settings.maxPayloadBytes, 'payload');
+    this._assertSegmentSize(signature, settings.maxSignatureBytes, 'signature');
+    const header = parseJsonSegment(headerPart, 'header');
+    const payload = parseJsonSegment(bodyPart, 'payload');
+    if ((options.validateHeader ?? settings.validateHeader) === true) {
+      if (header?.alg !== 'HS256') throw new LegacyAdapterError('JWT algorithm is not HS256.', { code: 'SUPPORT_LEGACY_JWT_ALGORITHM_INVALID' });
+      if (header?.typ != null && header.typ !== 'JWT') throw new LegacyAdapterError('JWT type is invalid.', { code: 'SUPPORT_LEGACY_JWT_TYPE_INVALID' });
+    }
+    if (options.verify !== false) {
+      const secret = this._secret(options, settings);
+      const expected = this.signStr(`${headerPart}.${bodyPart}`, { ...options, secret });
+      const actualBuffer = Buffer.from(signature, 'utf8');
+      const expectedBuffer = Buffer.from(expected, 'utf8');
+      try {
+        const valid = actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer);
+        if (!valid) throw new LegacyAdapterError('JWT signature is invalid.', { code: 'SUPPORT_LEGACY_JWT_SIGNATURE_INVALID' });
+      } finally {
+        actualBuffer.fill(0);
+        expectedBuffer.fill(0);
+      }
+    }
+    if ((options.validateClaims ?? settings.validateClaims) === true) validateClaims(payload, options);
+    return Object.freeze({ header, payload, signature, token: options.includeToken === true ? String(token) : undefined });
+  }
+
+  static signStr(input, options = {}) {
+    const settings = this._settings(options);
+    const secret = options.secret ?? this._secret(options, settings);
+    return createHmac('sha256', secret).update(String(input)).digest('base64url');
+  }
+
+  static base64UrlEncode(value) { return Buffer.from(JSON.stringify(value)).toString('base64url'); }
+
+  static async signAsync(payload, options = {}) {
+    const runtime = this.runtime(options);
+    if (!runtime || typeof runtime.sign !== 'function') {
+      throw new LegacyAdapterError('RawNode JWT runtime is unavailable.', { code: 'SUPPORT_JWT_RUNTIME_UNAVAILABLE' });
+    }
+    this._record('sign_async', {}, options);
+    if (options.key !== undefined || options.secret !== undefined) {
+      const key = options.key ?? options.secret;
+      const config = cleanRuntimeOptions(options);
+      delete config.key;
+      delete config.secret;
+      return await runtime.sign(payload, key, config);
+    }
+    return await runtime.sign(payload, cleanRuntimeOptions(options));
+  }
+
+  static async verifyAsync(token, options = {}) {
+    const runtime = this.runtime(options);
+    if (!runtime || typeof runtime.verify !== 'function') {
+      throw new LegacyAdapterError('RawNode JWT runtime is unavailable.', { code: 'SUPPORT_JWT_RUNTIME_UNAVAILABLE' });
+    }
+    try {
+      this._record('verify_async', {}, options);
+      if (options.key !== undefined || options.secret !== undefined) {
+        const key = options.key ?? options.secret;
+        const config = cleanRuntimeOptions(options);
+        delete config.key;
+        delete config.secret;
+        return await runtime.verify(token, key, config);
+      }
+      return await runtime.verify(token, cleanRuntimeOptions(options));
+    } catch (error) {
+      if (options.safe === true || options.throw === false) return null;
+      throw error;
+    }
+  }
+
+  static async verifySafe(token, options = {}) {
+    try { return Object.freeze({ ok: true, value: await this.verifyAsync(token, options), error: null }); }
+    catch (error) { return Object.freeze({ ok: false, value: null, error }); }
+  }
+
+  static issue(payload, options = {}) { return this.signAsync(payload, options); }
+
+  static status(options = {}) {
+    const settings = this._settings(options);
+    const app = activeApplication(options);
+    const applicationSecret = app && applicationSecrets.has(app);
+    const supplied = options.secret !== undefined || options.key !== undefined;
+    const secret = supplied
+      ? options.secret ?? options.key
+      : applicationSecret
+        ? applicationSecrets.get(app)
+        : this.secret;
+    return Object.freeze({
+      enabled: settings.enabled !== false,
+      configured: secret != null && secret !== '',
+      fallback: secret === FALLBACK_SECRET,
+      source: supplied ? 'operation' : applicationSecret ? 'application' : 'static',
+      validateHeader: settings.validateHeader === true,
+      validateClaims: settings.validateClaims === true,
+      maxTokenBytes: settings.maxTokenBytes,
+    });
+  }
+
+  static _settings(options = {}) {
+    const app = activeApplication(options);
+    return app && applicationSettings.has(app) ? applicationSettings.get(app) : globalSettings;
+  }
+
+  static _supportRuntime(options = {}) {
+    const app = activeApplication(options);
+    return app && applicationSupportRuntimes.has(app) ? applicationSupportRuntimes.get(app) : globalSupportRuntime;
+  }
+
+  static _secret(options = {}, settings = this._settings(options)) {
+    const app = activeApplication(options);
+    const secret = options.secret
+      ?? options.key
+      ?? (app && applicationSecrets.has(app) ? applicationSecrets.get(app) : undefined)
+      ?? this.secret;
+    if (secret == null || secret === '') {
+      throw new LegacyAdapterError('JWT secret is required.', { code: 'SUPPORT_LEGACY_JWT_SECRET_REQUIRED' });
+    }
+    const fallback = secret === FALLBACK_SECRET;
+    if (fallback) {
+      if (settings.rejectFallbackSecret === true || settings.fallbackSecret === false) {
+        throw new LegacyAdapterError('The built-in RawNode Support JWT fallback secret is forbidden by the active profile.', { code: 'SUPPORT_LEGACY_JWT_FALLBACK_SECRET_FORBIDDEN' });
+      }
+      onceWarning(
+        'support-legacy-jwt-fallback-secret',
+        'RawNode Support Jwt is using its compatibility fallback secret. Configure JWT_SECRET or APP_KEY before production.',
+        { code: 'RAWNODE_SUPPORT_JWT_FALLBACK_SECRET' },
+      );
+    }
+    return secret;
+  }
+
+  static _assertTokenSize(token, settings = this._settings()) {
+    if (typeof token !== 'string') throw new LegacyAdapterError('JWT must be a string.', { code: 'SUPPORT_LEGACY_JWT_TYPE' });
+    if (byteLength(token) > settings.maxTokenBytes) {
+      throw new LegacyAdapterError(`JWT exceeds ${settings.maxTokenBytes} bytes.`, { code: 'SUPPORT_LEGACY_JWT_TOO_LARGE', status: 413 });
+    }
+  }
+
+  static _assertSegmentSize(segment, maximum, kind) {
+    if (byteLength(segment) > maximum) {
+      throw new LegacyAdapterError(`JWT ${kind} exceeds ${maximum} bytes.`, { code: `SUPPORT_LEGACY_JWT_${kind.toUpperCase()}_TOO_LARGE`, status: 413 });
+    }
+  }
+
+  static _assertEnabled(options = {}, settings = this._settings(options)) {
+    if (settings.enabled === false) {
+      throw new LegacyAdapterError('Legacy RawNode Support JWT adapter is disabled.', { code: 'SUPPORT_LEGACY_JWT_DISABLED' });
+    }
+  }
+
+  static _record(operation, payload = {}, options = {}, settings = this._settings(options)) {
+    if (settings.diagnostics === false) return;
+    const runtime = this._supportRuntime(options);
+    if (runtime?.legacy?.jwt) runtime.legacy.jwt[operation] = (runtime.legacy.jwt[operation] || 0) + 1;
+    runtime?.metrics?.increment?.('legacy_jwt_operations_total', {
+      operation,
+      result: payload.ok === undefined ? 'unknown' : payload.ok ? 'ok' : 'failed',
+    });
+    runtime?.recorder?.record?.(`legacy:jwt:${operation}`, payload);
+  }
+}
+
+function parseJsonSegment(segment, kind) {
+  if (!/^[A-Za-z0-9_-]+$/.test(segment)) {
+    throw new LegacyAdapterError(`JWT ${kind} is not valid base64url.`, { code: `SUPPORT_LEGACY_JWT_${kind.toUpperCase()}_ENCODING_INVALID` });
+  }
+  try {
+    const value = JSON.parse(Buffer.from(segment, 'base64url').toString('utf8'));
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${kind} must be an object`);
+    return value;
+  } catch (cause) {
+    throw new LegacyAdapterError(`JWT ${kind} is not valid JSON.`, { cause, code: `SUPPORT_LEGACY_JWT_${kind.toUpperCase()}_JSON_INVALID` });
+  }
+}
+
+function validateClaims(payload, options) {
+  const now = Number(options.clockTimestamp ?? Math.floor(Date.now() / 1000));
+  const tolerance = Math.max(0, Number(options.clockTolerance) || 0);
+  if (payload.exp != null && (!Number.isFinite(Number(payload.exp)) || now >= Number(payload.exp) + tolerance)) {
+    throw new LegacyAdapterError('JWT has expired.', { code: 'SUPPORT_LEGACY_JWT_EXPIRED', status: 401 });
+  }
+  if (payload.nbf != null && (!Number.isFinite(Number(payload.nbf)) || now + tolerance < Number(payload.nbf))) {
+    throw new LegacyAdapterError('JWT is not active yet.', { code: 'SUPPORT_LEGACY_JWT_NOT_ACTIVE', status: 401 });
+  }
+  if (options.issuer != null && payload.iss !== options.issuer) {
+    throw new LegacyAdapterError('JWT issuer is invalid.', { code: 'SUPPORT_LEGACY_JWT_ISSUER_INVALID', status: 401 });
+  }
+  if (options.subject != null && payload.sub !== options.subject) {
+    throw new LegacyAdapterError('JWT subject is invalid.', { code: 'SUPPORT_LEGACY_JWT_SUBJECT_INVALID', status: 401 });
+  }
+  if (options.audience != null) {
+    const expected = Array.isArray(options.audience) ? options.audience : [options.audience];
+    const actual = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+    if (!expected.some((value) => actual.includes(value))) {
+      throw new LegacyAdapterError('JWT audience is invalid.', { code: 'SUPPORT_LEGACY_JWT_AUDIENCE_INVALID', status: 401 });
+    }
+  }
+}
+
+function cleanRuntimeOptions(options) {
+  const output = { ...options };
+  for (const key of ['runtime', 'app', 'application', 'safe', 'throw']) delete output[key];
+  return output;
+}
+
+export default Jwt;
+
+
+================================================
+FILE PATH: ./errors/SupportError.js
+================================================
+
+'use strict';
+
+/**
+ * Stable base error for the RawNode Support Kernel.
+ * Details are intentionally structured so protocol layers can render or audit
+ * errors without parsing messages.
+ */
+export class SupportError extends Error {
+  constructor(message, options = {}) {
+    super(String(message || 'RawNode Support operation failed.'), options.cause ? { cause: options.cause } : undefined);
+    this.name = options.name || new.target.name || 'SupportError';
+    this.code = options.code || 'SUPPORT_ERROR';
+    this.status = Number.isInteger(options.status) ? options.status : 500;
+    this.statusCode = this.status;
+    this.expose = options.expose === true;
+    this.retryable = options.retryable === true;
+    this.phase = options.phase || null;
+    this.details = options.details && typeof options.details === 'object' ? Object.freeze({ ...options.details }) : Object.freeze({});
+    if (options.cause && this.cause === undefined) this.cause = options.cause;
+    Error.captureStackTrace?.(this, new.target);
+  }
+
+  toJSON(options = {}) {
+    const includeStack = options.stack === true;
+    const output = {
+      name: this.name,
+      code: this.code,
+      message: this.message,
+      status: this.status,
+      expose: this.expose,
+      retryable: this.retryable,
+      phase: this.phase,
+      details: this.details,
+    };
+    if (includeStack && this.stack) output.stack = this.stack;
+    if (options.cause === true && this.cause) {
+      output.cause = typeof this.cause?.toJSON === 'function'
+        ? this.cause.toJSON(options)
+        : { name: this.cause?.name || 'Error', code: this.cause?.code || null, message: this.cause?.message || String(this.cause) };
+    }
+    return output;
+  }
+}
+
+export class SupportConfigurationError extends SupportError {
+  constructor(message, options = {}) { super(message, { ...options, name: 'SupportConfigurationError', code: options.code || 'SUPPORT_CONFIGURATION_ERROR', expose: true }); }
+}
+export class SupportCompatibilityError extends SupportError {
+  constructor(message, options = {}) { super(message, { ...options, name: 'SupportCompatibilityError', code: options.code || 'SUPPORT_COMPATIBILITY_ERROR' }); }
+}
+export class SupportContextError extends SupportError {
+  constructor(message, options = {}) { super(message, { ...options, name: 'SupportContextError', code: options.code || 'SUPPORT_CONTEXT_ERROR' }); }
+}
+export class FacadeError extends SupportError {
+  constructor(message, options = {}) { super(message, { ...options, name: options.name || 'FacadeError', code: options.code || 'SUPPORT_FACADE_ERROR' }); }
+}
+export class FacadeApplicationUnavailableError extends FacadeError {
+  constructor(options = {}) { super('Facade application instance has not been set. Call Facade.setApplication(app) or execute within Facade.runWithApplication(app, callback).', { ...options, name: 'FacadeApplicationUnavailableError', code: 'SUPPORT_FACADE_APPLICATION_UNAVAILABLE' }); }
+}
+export class FacadeRootNotFoundError extends FacadeError {
+  constructor(accessors, options = {}) {
+    const list = Array.isArray(accessors) ? accessors : [accessors];
+    super(`Facade root was not resolved for accessor${list.length === 1 ? '' : 's'}: ${list.map(String).join(', ')}`, {
+      ...options,
+      name: 'FacadeRootNotFoundError',
+      code: 'SUPPORT_FACADE_ROOT_NOT_FOUND',
+      details: { ...(options.details || {}), accessors: list.map(String) },
+    });
+  }
+}
+export class FacadeResolutionError extends FacadeError {
+  constructor(message, options = {}) { super(message, { ...options, name: 'FacadeResolutionError', code: options.code || 'SUPPORT_FACADE_RESOLUTION_FAILED' }); }
+}
+export class FacadeContractError extends FacadeError {
+  constructor(message, options = {}) { super(message, { ...options, name: 'FacadeContractError', code: options.code || 'SUPPORT_FACADE_CONTRACT_INVALID', expose: true }); }
+}
+export class FacadeFrozenError extends FacadeError {
+  constructor(message = 'Facade registry is frozen.', options = {}) { super(message, { ...options, name: 'FacadeFrozenError', code: 'SUPPORT_FACADE_REGISTRY_FROZEN' }); }
+}
+export class FacadeFakeError extends FacadeError {
+  constructor(message, options = {}) { super(message, { ...options, name: 'FacadeFakeError', code: options.code || 'SUPPORT_FACADE_FAKE_ERROR' }); }
+}
+export class PipelineError extends SupportError {
+  constructor(message, options = {}) { super(message, { ...options, name: options.name || 'PipelineError', code: options.code || 'SUPPORT_PIPELINE_ERROR' }); }
+}
+export class PipelineResolutionError extends PipelineError {
+  constructor(message, options = {}) { super(message, { ...options, name: 'PipelineResolutionError', code: options.code || 'SUPPORT_PIPELINE_RESOLUTION_FAILED' }); }
+}
+export class PipelineExecutionError extends PipelineError {
+  constructor(message, options = {}) { super(message, { ...options, name: 'PipelineExecutionError', code: options.code || 'SUPPORT_PIPELINE_EXECUTION_FAILED' }); }
+}
+export class PipelineContractError extends PipelineError {
+  constructor(message, options = {}) { super(message, { ...options, name: 'PipelineContractError', code: options.code || 'SUPPORT_PIPELINE_CONTRACT_INVALID', expose: true }); }
+}
+export class PipelineNextError extends PipelineExecutionError {
+  constructor(message = 'next() was called more than once.', options = {}) { super(message, { ...options, name: 'PipelineNextError', code: 'SUPPORT_PIPELINE_NEXT_CALLED_MULTIPLE_TIMES' }); }
+}
+export class PipelineTimeoutError extends PipelineExecutionError {
+  constructor(message = 'Pipeline execution timed out.', options = {}) { super(message, { ...options, name: 'PipelineTimeoutError', code: 'SUPPORT_PIPELINE_TIMEOUT', retryable: true, status: 504 }); }
+}
+export class PipelineAbortedError extends PipelineExecutionError {
+  constructor(message = 'Pipeline execution was aborted.', options = {}) { super(message, { ...options, name: 'PipelineAbortedError', code: 'SUPPORT_PIPELINE_ABORTED', retryable: true, status: 499 }); }
+}
+export class PipelineDepthError extends PipelineContractError {
+  constructor(maxDepth, options = {}) { super(`Pipeline stack exceeds ${maxDepth} entries.`, { ...options, name: 'PipelineDepthError', code: 'SUPPORT_PIPELINE_DEPTH_EXCEEDED', details: { ...(options.details || {}), maxDepth } }); }
+}
+export class LegacyAdapterError extends SupportError {
+  constructor(message, options = {}) { super(message, { ...options, name: 'LegacyAdapterError', code: options.code || 'SUPPORT_LEGACY_ADAPTER_ERROR' }); }
+}
+export class SupportLifecycleError extends SupportError {
+  constructor(message, options = {}) { super(message, { ...options, name: 'SupportLifecycleError', code: options.code || 'SUPPORT_LIFECYCLE_ERROR' }); }
+}
+
+export function supportError(name, message, options = {}) {
+  const constructors = {
+    SupportConfigurationError,
+    SupportCompatibilityError,
+    SupportContextError,
+    FacadeError,
+    FacadeApplicationUnavailableError,
+    FacadeRootNotFoundError,
+    FacadeResolutionError,
+    FacadeContractError,
+    FacadeFrozenError,
+    FacadeFakeError,
+    PipelineError,
+    PipelineResolutionError,
+    PipelineExecutionError,
+    PipelineContractError,
+    PipelineNextError,
+    PipelineTimeoutError,
+    PipelineAbortedError,
+    PipelineDepthError,
+    LegacyAdapterError,
+    SupportLifecycleError,
+  };
+  const ErrorClass = constructors[name] || SupportError;
+  return new ErrorClass(message, options);
+}
+
+export default SupportError;
+
+
+================================================
+FILE PATH: ./errors/index.js
+================================================
+
+'use strict';
+export * from './SupportError.js';
+
+
+================================================
+FILE PATH: ./Hash.js
+================================================
+
+'use strict';
+
+import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import { promisify } from 'node:util';
+import { Facade } from './Facade.js';
+import { LegacyAdapterError } from './errors/SupportError.js';
+import { safeResolve } from './safe.js';
+
+const scryptAsync = promisify(scrypt);
+const LEGACY = /^(?<salt>[0-9a-f]{32}):(?<hash>[0-9a-f]{128})$/i;
+const DEFAULT_SETTINGS = Object.freeze({
+  enabled: true,
+  generate: 'legacy',
+  malformedReturnsFalse: true,
+  verifyCanonical: true,
+  diagnostics: true,
+});
+
+let globalSettings = { ...DEFAULT_SETTINGS };
+let globalManagerOverride = null;
+let globalSupportRuntime = null;
+const applicationSettings = new WeakMap();
+const applicationManagers = new WeakMap();
+const applicationRuntimes = new WeakMap();
+
+function activeApplication(options = {}) {
+  return options.app || options.application || Facade.getApplication?.() || null;
+}
+
+/**
+ * Legacy-compatible password helper.
+ * Existing salt:hash records remain byte-for-byte compatible. Canonical PHC
+ * records are delegated to RawNode Hash when its manager is available.
+ */
+export class Hash {
+  static configure(options = {}, context = {}) {
+    const input = { ...(options || {}) };
+    const app = context.app || context.application || input.app || input.application || null;
+    delete input.app;
+    delete input.application;
+    if (app) applicationSettings.set(app, { ...this._settings({ app }), ...input });
+    else globalSettings = { ...globalSettings, ...input };
+    return this;
+  }
+
+  static setManager(manager, options = {}) {
+    const app = options.app || options.application || manager?.app || null;
+    if (app) {
+      if (manager) applicationManagers.set(app, manager);
+      else applicationManagers.delete(app);
+    } else globalManagerOverride = manager || null;
+    return manager;
+  }
+
+  static setRuntime(runtime, options = {}) {
+    const app = options.app || options.application || runtime?.app || null;
+    if (app) {
+      if (runtime) applicationRuntimes.set(app, runtime);
+      else applicationRuntimes.delete(app);
+    } else globalSupportRuntime = runtime || null;
+    return runtime;
+  }
+
+  static clearApplication(app) {
+    if (!app) return false;
+    const settings = applicationSettings.delete(app);
+    const manager = applicationManagers.delete(app);
+    const runtime = applicationRuntimes.delete(app);
+    return settings || manager || runtime;
+  }
+
+  static setApplication(app) { Facade.setApplication(app); return app; }
+
+  static manager(options = {}) {
+    if (options.manager) return options.manager;
+    const app = activeApplication(options);
+    if (app && applicationManagers.has(app)) return applicationManagers.get(app);
+    if (globalManagerOverride) return globalManagerOverride;
+    return safeResolve(app, 'hash.manager', null) || safeResolve(app, 'hash', null);
+  }
+
+  /** Preserve the original public method and record format. */
+  static async make(plainText, options = {}) {
+    const settings = this._settings(options);
+    this._assertEnabled(options, settings);
+    const mode = options.format || options.generate || settings.generate;
+    const manager = this.manager(options);
+    if (mode !== 'legacy' && manager && typeof manager.make === 'function') {
+      this._record('hash:canonical:make', {}, options, settings);
+      return await manager.make(plainText, options);
+    }
+    return await this.makeLegacy(plainText, options);
+  }
+
+  static async makeLegacy(plainText, options = {}) {
+    const settings = this._settings(options);
+    this._assertEnabled(options, settings);
+    const saltBytes = Number.isSafeInteger(options.saltBytes) ? options.saltBytes : 16;
+    const keyLength = Number.isSafeInteger(options.keyLength) ? options.keyLength : 64;
+    if (saltBytes !== 16 || keyLength !== 64) {
+      throw new LegacyAdapterError('Legacy RawNode Support hashes require a 16-byte salt and 64-byte derived key.', { code: 'SUPPORT_LEGACY_HASH_PARAMETERS_INVALID' });
+    }
+    const salt = randomBytes(16).toString('hex');
+    const derived = Buffer.from(await scryptAsync(plainText, salt, 64));
+    try {
+      this._record('hash:legacy:make', {}, options, settings);
+      return `${salt}:${derived.toString('hex')}`;
+    } finally { derived.fill(0); }
+  }
+
+  static async makeModern(plainText, options = {}) {
+    const manager = this.manager(options);
+    if (!manager || typeof manager.make !== 'function') {
+      throw new LegacyAdapterError('RawNode Hash manager is unavailable for canonical password hashing.', { code: 'SUPPORT_HASH_MANAGER_UNAVAILABLE' });
+    }
+    return await manager.make(plainText, options);
+  }
+
+  static async check(plainText, storedHash, options = {}) {
+    const settings = this._settings(options);
+    this._assertEnabled(options, settings);
+    const inspected = this.inspect(storedHash, options);
+    if (inspected.format === 'legacy') return await this.checkLegacy(plainText, storedHash, options);
+    const manager = this.manager(options);
+    if (settings.verifyCanonical !== false && manager && typeof manager.check === 'function') {
+      try {
+        const result = await manager.check(plainText, storedHash, { universal: true, ...options });
+        this._record('hash:canonical:verify', { ok: result === true }, options, settings);
+        return result === true;
+      } catch (error) {
+        if (options.throw === true || settings.malformedReturnsFalse === false) throw error;
+        return false;
+      }
+    }
+    if (options.throw === true || settings.malformedReturnsFalse === false) {
+      throw new LegacyAdapterError('Unsupported password hash record.', { code: 'SUPPORT_HASH_RECORD_UNSUPPORTED' });
+    }
+    return false;
+  }
+
+  static async verify(plainText, storedHash, options = {}) { return await this.check(plainText, storedHash, options); }
+
+  static async checkLegacy(plainText, storedHash, options = {}) {
+    const settings = this._settings(options);
+    const parsed = LEGACY.exec(String(storedHash || ''));
+    if (!parsed) {
+      if (options.throw === true || settings.malformedReturnsFalse === false) {
+        throw new LegacyAdapterError('Malformed legacy RawNode Support password record.', { code: 'SUPPORT_LEGACY_HASH_MALFORMED' });
+      }
+      return false;
+    }
+    const expected = Buffer.from(parsed.groups.hash, 'hex');
+    let derived;
+    try {
+      derived = Buffer.from(await scryptAsync(plainText, parsed.groups.salt, 64));
+      const ok = expected.length === derived.length && timingSafeEqual(expected, derived);
+      this._record('hash:legacy:verify', { ok }, options, settings);
+      return ok;
+    } catch (error) {
+      if (options.throw === true || settings.malformedReturnsFalse === false) throw error;
+      return false;
+    } finally {
+      expected.fill(0);
+      derived?.fill?.(0);
+    }
+  }
+
+  static inspect(storedHash, options = {}) {
+    const text = typeof storedHash === 'string' ? storedHash : '';
+    const match = LEGACY.exec(text);
+    if (match) {
+      return Object.freeze({
+        valid: true,
+        format: 'legacy',
+        algorithm: 'scrypt',
+        saltBytes: 16,
+        keyBytes: 64,
+        recordBytes: Buffer.byteLength(text),
+        legacy: true,
+      });
+    }
+    const manager = this.manager(options);
+    if (manager && typeof manager.inspect === 'function' && text) {
+      try {
+        const value = manager.inspect(text, options);
+        const valid = value?.valid !== false;
+        return Object.freeze({ valid, format: 'canonical', legacy: false, value });
+      } catch {}
+    }
+    return Object.freeze({ valid: false, format: 'unknown', legacy: false, recordBytes: Buffer.byteLength(text) });
+  }
+
+  static needsRehash(storedHash, options = {}) {
+    const inspected = this.inspect(storedHash, options);
+    if (inspected.format === 'legacy') return this.manager(options) != null;
+    const manager = this.manager(options);
+    if (manager && typeof manager.needsRehash === 'function') {
+      try {
+        const result = manager.needsRehash(storedHash, options);
+        return typeof result === 'object' ? result.needsRehash === true : result === true;
+      } catch { return false; }
+    }
+    return false;
+  }
+
+  static async verifyDetailed(plainText, storedHash, options = {}) {
+    const ok = await this.check(plainText, storedHash, options);
+    const inspection = this.inspect(storedHash, options);
+    return Object.freeze({ ok, valid: ok, inspection, needsRehash: ok && this.needsRehash(storedHash, options) });
+  }
+
+  static async checkAndUpgrade(plainText, storedHash, options = {}) {
+    const result = await this.verifyDetailed(plainText, storedHash, options);
+    if (!result.ok || !result.needsRehash) return Object.freeze({ ...result, upgraded: false, hash: storedHash });
+    const upgradedHash = await this.makeModern(plainText, options);
+    if (typeof options.persist === 'function') await options.persist(upgradedHash, { previous: storedHash, result });
+    this._record('hash:legacy:upgraded', {}, options);
+    return Object.freeze({ ...result, upgraded: true, hash: upgradedHash, upgradedHash });
+  }
+
+  static _settings(options = {}) {
+    const app = activeApplication(options);
+    return app && applicationSettings.has(app) ? applicationSettings.get(app) : globalSettings;
+  }
+
+  static _runtime(options = {}) {
+    const app = activeApplication(options);
+    return app && applicationRuntimes.has(app) ? applicationRuntimes.get(app) : globalSupportRuntime;
+  }
+
+  static _assertEnabled(options = {}, settings = this._settings(options)) {
+    if (settings.enabled === false) {
+      throw new LegacyAdapterError('Legacy RawNode Support Hash adapter is disabled.', { code: 'SUPPORT_LEGACY_HASH_DISABLED' });
+    }
+  }
+
+  static _record(event, payload = {}, options = {}, settings = this._settings(options)) {
+    if (settings.diagnostics === false) return;
+    const runtime = this._runtime(options);
+    if (runtime?.legacy?.hash) runtime.legacy.hash[event] = (runtime.legacy.hash[event] || 0) + 1;
+    runtime?.metrics?.increment?.('legacy_hash_operations_total', {
+      operation: event,
+      result: payload.ok === undefined ? 'unknown' : payload.ok ? 'ok' : 'failed',
+    });
+    runtime?.recorder?.record?.(`legacy:${event}`, payload);
+  }
+}
+
+export default Hash;
+
+
+================================================
+FILE PATH: ./helpers/index.js
+================================================
+
+'use strict';
+
+import { setTimeout as sleepTimer } from 'node:timers/promises';
+
+export function value(input, ...args) { return typeof input === 'function' ? input(...args) : input; }
+export function tap(input, callback = null) { if (typeof callback === 'function') callback(input); return input; }
+export function pipe(input, ...callbacks) { return callbacks.flat().reduce((current, callback) => callback(current), input); }
+export function optional(input, callback = null, fallback = null) { if (input == null) return fallback; return typeof callback === 'function' ? callback(input) : new OptionalValue(input); }
+export function throwIf(condition, error, ...args) { if (value(condition)) throw normalizeError(error, args); return condition; }
+export function throwUnless(condition, error, ...args) { if (!value(condition)) throw normalizeError(error, args); return condition; }
+export async function rescue(callback, fallback = null, options = {}) { try { return await callback(); } catch (error) { if (typeof options.report === 'function') await options.report(error); if (options.throw === true) throw error; return value(fallback, error); } }
+
+export async function retry(attempts, callback, options = {}) {
+  const maximum = Math.max(1, Number(attempts) || 1);
+  let lastError = null;
+  for (let attempt = 1; attempt <= maximum; attempt++) {
+    if (options.signal?.aborted) throw options.signal.reason instanceof Error ? options.signal.reason : Object.assign(new Error('Retry operation aborted.'), { code: 'SUPPORT_RETRY_ABORTED' });
+    try { return await callback(attempt); }
+    catch (error) {
+      lastError = error;
+      if (attempt >= maximum || (typeof options.when === 'function' && !await options.when(error, attempt))) throw error;
+      const base = typeof options.delay === 'function' ? Number(await options.delay(attempt, error)) : Number(options.delay ?? 0);
+      const exponential = options.exponential === true ? base * 2 ** (attempt - 1) : base;
+      const jitter = options.jitter ? Math.random() * Math.max(1, Number(options.jitter === true ? exponential * 0.2 : options.jitter)) : 0;
+      const delay = Math.max(0, exponential + jitter);
+      if (delay > 0) await sleepTimer(delay, undefined, { signal: options.signal, ref: options.ref === true });
+    }
+  }
+  throw lastError;
+}
+
+export async function withTimeout(work, timeoutMs, options = {}) {
+  const timeout = Math.max(0, Number(timeoutMs) || 0);
+  const controller = options.controller || new AbortController();
+  const signal = options.signal || null;
+  const abortError = (reason = signal?.reason) => reason instanceof Error
+    ? reason
+    : Object.assign(new Error(options.abortMessage || 'Operation was aborted.'), {
+        code: options.abortCode || 'SUPPORT_ABORTED',
+        reason: reason ?? null,
+      });
+  if (signal?.aborted) {
+    const error = abortError();
+    controller.abort(error);
+    throw error;
+  }
+
+  let timer = null;
+  let upstream = null;
+  let rejectAbort = null;
+  const operation = Promise.resolve().then(() => typeof work === 'function' ? work(controller.signal) : work);
+  const racers = [operation];
+
+  if (timeout > 0) {
+    racers.push(new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        const error = Object.assign(new Error(options.message || `Operation exceeded ${timeout}ms.`), { code: options.code || 'SUPPORT_TIMEOUT', timeoutMs: timeout });
+        controller.abort(error);
+        reject(error);
+      }, timeout);
+      if (options.unref !== false) timer.unref?.();
+    }));
+  }
+
+  if (signal) {
+    racers.push(new Promise((_, reject) => { rejectAbort = reject; }));
+    upstream = () => {
+      const error = abortError(signal.reason);
+      controller.abort(error);
+      rejectAbort?.(error);
+    };
+    signal.addEventListener('abort', upstream, { once: true });
+  }
+
+  try { return await Promise.race(racers); }
+  finally {
+    if (timer) clearTimeout(timer);
+    if (signal && upstream) signal.removeEventListener('abort', upstream);
+  }
+}
+
+
+export function once(callback) {
+  if (typeof callback !== 'function') throw new TypeError('once(callback) requires a function.');
+  let called = false; let output;
+  return function onceWrapper(...args) { if (!called) { called = true; output = callback.apply(this, args); } return output; };
+}
+
+export function memoize(callback, options = {}) {
+  if (typeof callback !== 'function') throw new TypeError('memoize(callback) requires a function.');
+  const primitive = new Map();
+  const objects = new WeakMap();
+  const keyOf = options.key || ((...args) => args.length === 1 ? args[0] : JSON.stringify(args));
+  return function memoized(...args) {
+    const key = keyOf(...args);
+    const map = key && (typeof key === 'object' || typeof key === 'function') ? objects : primitive;
+    if (map.has(key)) return map.get(key);
+    const output = callback.apply(this, args);
+    map.set(key, output);
+    if (output && typeof output.then === 'function' && options.cacheRejected !== true) output.catch(() => map.delete(key));
+    if (primitive.size > (options.maxEntries || 10_000)) primitive.delete(primitive.keys().next().value);
+    return output;
+  };
+}
+
+export function dataGet(target, path, fallback = undefined) { let current = target; for (const segment of pathSegments(path, false)) { if (current == null || !Object.prototype.hasOwnProperty.call(current, segment)) return value(fallback); current = current[segment]; } return current; }
+export function dataHas(target, path) { return dataGet(target, path, MISSING) !== MISSING; }
+export function dataSet(target, path, entry) { const parts = pathSegments(path, true); let current = target; if (!current || (typeof current !== 'object' && typeof current !== 'function')) throw new TypeError('dataSet() target must be an object.'); for (let index = 0; index < parts.length - 1; index++) { const key = parts[index]; if (!Object.prototype.hasOwnProperty.call(current, key) || !current[key] || typeof current[key] !== 'object') current[key] = Object.create(null); current = current[key]; } current[parts.at(-1)] = entry; return target; }
+export function blank(input) { if (input == null) return true; if (typeof input === 'string') return input.trim().length === 0; if (Array.isArray(input)) return input.length === 0; if (input instanceof Map || input instanceof Set) return input.size === 0; if (typeof input === 'object') return Object.keys(input).length === 0; return false; }
+export function filled(input) { return !blank(input); }
+export function defer(callback) { return queueMicrotask(callback); }
+export async function safeCall(callback, fallback = undefined, ...args) { try { return await callback(...args); } catch { return value(fallback); } }
+
+class OptionalValue {
+  constructor(value) { this.value = value; }
+  get(path, fallback = null) { return dataGet(this.value, path, fallback); }
+  call(method, ...args) { return typeof this.value?.[method] === 'function' ? this.value[method](...args) : null; }
+  map(callback) { return optional(callback(this.value)); }
+  or(fallback) { return this.value ?? value(fallback); }
+}
+function normalizeError(error, args) { if (error instanceof Error) return error; if (typeof error === 'function') return new error(...args); return new Error(String(error || 'Condition failed.')); }
+const BLOCKED_PATH_SEGMENTS = new Set(['__proto__', 'prototype', 'constructor']);
+function pathSegments(path, forMutation = false) {
+  const parts = String(path ?? '').split('.').filter((segment) => segment.length > 0);
+  if (!parts.length) throw new TypeError('Data path must not be empty.');
+  if (forMutation) {
+    const blocked = parts.find((segment) => BLOCKED_PATH_SEGMENTS.has(segment));
+    if (blocked) throw new TypeError(`Unsafe data path segment '${blocked}'.`);
+  }
+  return parts;
+}
+const MISSING = Symbol('missing');
+
+
+================================================
+FILE PATH: ./concerns/Conditionable.js
+================================================
+
+'use strict';
+
+export class Conditionable {
+  when(condition, truthy, falsy = null) {
+    const value = typeof condition === 'function' ? condition(this) : condition;
+    if (value) return typeof truthy === 'function' ? truthy(this, value) ?? this : this;
+    return typeof falsy === 'function' ? falsy(this, value) ?? this : this;
+  }
+  unless(condition, truthy, falsy = null) {
+    const value = typeof condition === 'function' ? condition(this) : condition;
+    return this.when(!value, truthy, falsy);
+  }
+  whenEmpty(truthy, falsy = null) { return this.when(isEmpty(this), truthy, falsy); }
+  whenNotEmpty(truthy, falsy = null) { return this.when(!isEmpty(this), truthy, falsy); }
+}
+function isEmpty(value) {
+  if (value == null) return true;
+  if (typeof value === 'string' || Array.isArray(value)) return value.length === 0;
+  if (value instanceof Map || value instanceof Set) return value.size === 0;
+  if (typeof value === 'object') return Object.keys(value).length === 0;
+  return false;
+}
+export default Conditionable;
+
+
+================================================
+FILE PATH: ./concerns/index.js
+================================================
+
+'use strict';
+export * from './Macroable.js';
+export * from './Conditionable.js';
+export * from './Tappable.js';
+export * from './ForwardsCalls.js';
+export * from './Fluent.js';
+
+
+================================================
+FILE PATH: ./concerns/Macroable.js
+================================================
+
+'use strict';
+
+const REGISTRIES = new WeakMap();
+function registry(target) { let map = REGISTRIES.get(target); if (!map) { map = new Map(); REGISTRIES.set(target, map); } return map; }
+
+export function macro(target, name, callback, options = {}) {
+  if (!target || (typeof target !== 'function' && typeof target !== 'object')) throw new TypeError('macro(target, name, callback) requires a target.');
+  if (typeof callback !== 'function') throw new TypeError('Macro callback must be a function.');
+  const key = String(name || '').trim();
+  if (!key) throw new TypeError('Macro name is required.');
+  const map = registry(target);
+  if (map.has(key) && options.replace !== true) throw new Error(`Macro '${key}' is already registered.`);
+  map.set(key, { callback, owner: options.owner || null, static: options.static === true, registeredAt: Date.now() });
+  return target;
+}
+export function hasMacro(target, name) { return registry(target).has(String(name)); }
+export function flushMacros(target, owner = null) {
+  const map = registry(target);
+  if (owner == null) { const count = map.size; map.clear(); return count; }
+  let count = 0;
+  for (const [key, entry] of map) if (entry.owner === owner) { map.delete(key); count++; }
+  return count;
+}
+export function callMacro(target, receiver, name, args = []) {
+  const entry = registry(target).get(String(name));
+  if (!entry) throw new TypeError(`Macro '${String(name)}' is not registered.`);
+  return entry.callback.apply(entry.static ? target : receiver, args);
+}
+export function mixin(target, source, options = {}) {
+  const descriptors = typeof source === 'function' ? Object.getOwnPropertyDescriptors(source.prototype) : Object.getOwnPropertyDescriptors(source || {});
+  for (const [name, descriptor] of Object.entries(descriptors)) {
+    if (name === 'constructor' || typeof descriptor.value !== 'function') continue;
+    macro(target, name, descriptor.value, options);
+  }
+  return target;
+}
+export function applyMacroable(Target, options = {}) {
+  if (typeof Target !== 'function') throw new TypeError('applyMacroable(Target) requires a constructor.');
+  const maxMacros = Math.max(1, Number(options.maxMacros) || 10_000);
+  Object.defineProperties(Target, {
+    macro: { value(name, callback, opts = {}) { if (registry(Target).size >= maxMacros && !hasMacro(Target, name)) throw new RangeError(`Macro registry exceeds ${maxMacros} entries.`); macro(Target, name, callback, { ...options, ...opts, static: true }); return this; } },
+    mixin: { value(source, opts = {}) { mixin(Target, source, { ...options, ...opts, static: true }); return this; } },
+    hasMacro: { value(name) { return hasMacro(Target, name); } },
+    flushMacros: { value(owner = null) { return flushMacros(Target, owner); } },
+  });
+  return new Proxy(Target, {
+    get(target, property, receiver) {
+      if (Reflect.has(target, property)) return Reflect.get(target, property, receiver);
+      if (hasMacro(target, property)) return (...args) => callMacro(target, target, property, args);
+      return undefined;
+    },
+    construct(target, args, newTarget) {
+      const instance = Reflect.construct(target, args, newTarget);
+      return new Proxy(instance, {
+        get(object, property, receiver) {
+          if (Reflect.has(object, property)) return Reflect.get(object, property, receiver);
+          if (hasMacro(target, property)) return (...values) => callMacro(target, object, property, values);
+          return undefined;
+        },
+      });
+    },
+  });
+}
+
+export class Macroable {
+  static macro(name, callback, options = {}) { macro(this, name, callback, { ...options, static: true }); return this; }
+  static mixin(source, options = {}) { mixin(this, source, { ...options, static: true }); return this; }
+  static hasMacro(name) { return hasMacro(this, name); }
+  static flushMacros(owner = null) { return flushMacros(this, owner); }
+  macroCall(name, ...args) { return callMacro(this.constructor, this, name, args); }
+}
+
+export default Macroable;
+
+
+================================================
+FILE PATH: ./concerns/Fluent.js
+================================================
+
+'use strict';
+
+import { deepFreeze, redact } from '../safe.js';
+
+export class Fluent {
+  constructor(attributes = {}) { this.attributes = Object.assign(Object.create(null), attributes || {}); }
+  get(key, fallback = undefined) { const value = dataGet(this.attributes, key, MISSING); return value === MISSING ? fallback : value; }
+  set(key, value) { dataSet(this.attributes, key, value); return this; }
+  has(key) { return dataGet(this.attributes, key, MISSING) !== MISSING; }
+  delete(key) { return dataDelete(this.attributes, key); }
+  merge(values = {}) { for (const [key, value] of Object.entries(values)) this.set(key, value); return this; }
+  only(keys = []) { return new Fluent(Object.fromEntries(keys.filter((key) => this.has(key)).map((key) => [key, this.get(key)]))); }
+  except(keys = []) { const denied = new Set(keys); return new Fluent(Object.fromEntries(Object.entries(this.attributes).filter(([key]) => !denied.has(key)))); }
+  snapshot(options = {}) { return deepFreeze(options.redact === false ? structuredClone(this.attributes) : redact(this.attributes, options)); }
+  toJSON() { return structuredClone(this.attributes); }
+  [Symbol.iterator]() { return Object.entries(this.attributes)[Symbol.iterator](); }
+}
+const MISSING = Symbol('missing');
+function dataGet(target, path, fallback) { let current = target; for (const segment of pathSegments(path, false)) { if (current == null || !Object.prototype.hasOwnProperty.call(current, segment)) return fallback; current = current[segment]; } return current; }
+function dataSet(target, path, value) { const parts = pathSegments(path, true); let current = target; for (let index = 0; index < parts.length - 1; index++) { const key = parts[index]; if (!Object.prototype.hasOwnProperty.call(current, key) || !current[key] || typeof current[key] !== 'object') current[key] = Object.create(null); current = current[key]; } current[parts.at(-1)] = value; }
+function dataDelete(target, path) { const parts = pathSegments(path, true); let current = target; for (let index = 0; index < parts.length - 1; index++) { current = current?.[parts[index]]; if (!current) return false; } return delete current[parts.at(-1)]; }
+const BLOCKED_PATH_SEGMENTS = new Set(['__proto__', 'prototype', 'constructor']);
+function pathSegments(path, forMutation) {
+  const parts = String(path ?? '').split('.').filter((segment) => segment.length > 0);
+  if (!parts.length) throw new TypeError('Fluent path must not be empty.');
+  if (forMutation) {
+    const blocked = parts.find((segment) => BLOCKED_PATH_SEGMENTS.has(segment));
+    if (blocked) throw new TypeError(`Unsafe Fluent path segment '${blocked}'.`);
+  }
+  return parts;
+}
+export default Fluent;
+
+
+================================================
+FILE PATH: ./concerns/Tappable.js
+================================================
+
+'use strict';
+export class Tappable {
+  tap(callback) { if (typeof callback === 'function') callback(this); return this; }
+  pipe(callback) { if (typeof callback !== 'function') throw new TypeError('pipe(callback) requires a function.'); return callback(this); }
+  pipeThrough(callbacks = []) { return (Array.isArray(callbacks) ? callbacks : [callbacks]).reduce((value, callback) => callback(value), this); }
+  transform(callback) { return this.pipe(callback); }
+}
+export default Tappable;
+
+
+================================================
+FILE PATH: ./concerns/ForwardsCalls.js
+================================================
+
+'use strict';
+export class ForwardsCalls {
+  forwardCallTo(target, method, parameters = []) {
+    if (!target || typeof target[method] !== 'function') throw new TypeError(`Method '${String(method)}' does not exist on forwarded target.`);
+    return target[method](...parameters);
+  }
+  forwardDecoratedCallTo(target, method, parameters = []) {
+    const result = this.forwardCallTo(target, method, parameters);
+    return result === target ? this : result;
+  }
+  async forwardCallToAsync(target, method, parameters = []) { return await this.forwardCallTo(target, method, parameters); }
+}
+export default ForwardsCalls;
+
+
+================================================
+FILE PATH: ./Pipeline.js
+================================================
+
+'use strict';
+
+import { PipelineContext } from './pipeline/PipelineContext.js';
+import { PipelineExecutor } from './pipeline/PipelineExecutor.js';
+import { PipelinePlan } from './pipeline/PipelinePlan.js';
+import { PipelineResolver } from './pipeline/PipelineResolver.js';
+import { safeResolve } from './safe.js';
+
+/**
+ * Backward-compatible fluent pipeline backed by the canonical Support engine.
+ * The mutable builder surface is preserved, while every execution snapshots its
+ * state so concurrent calls cannot overwrite one another.
+ */
+export class Pipeline {
+  constructor(container, options = {}) {
+    this.container = container;
+    this.passable = null;
+    this.pipes = [];
+    this.method = 'handle';
+    this.options = { ...options };
+    this._name = options.name || null;
+    this._context = {};
+    this._signal = options.signal || null;
+    this._timeoutMs = options.timeoutMs ?? null;
+    this._catch = null;
+    this._finally = null;
+  }
+
+  send(passable) { this.passable = passable; return this; }
+  through(pipes) { this.pipes = Array.isArray(pipes) ? pipes : pipes == null ? [] : [pipes]; return this; }
+  pipe(...pipes) { this.pipes.push(...pipes.flat()); return this; }
+  prepend(...pipes) { this.pipes.unshift(...pipes.flat()); return this; }
+  append(...pipes) { return this.pipe(...pipes); }
+  via(method) { this.method = String(method || 'handle'); return this; }
+  named(name) { this._name = String(name || '') || null; return this; }
+  withContext(values = {}) { Object.assign(this._context, values || {}); return this; }
+  withSignal(signal) { this._signal = signal || null; return this; }
+  timeout(ms) { this._timeoutMs = Math.max(0, Number(ms) || 0); return this; }
+  when(condition, callback) { if ((typeof condition === 'function' ? condition(this) : condition) && typeof callback === 'function') callback(this); return this; }
+  unless(condition, callback) { return this.when(typeof condition === 'function' ? !condition(this) : !condition, callback); }
+  tap(callback) { if (typeof callback === 'function') callback(this); return this; }
+  catch(callback) { this._catch = typeof callback === 'function' ? callback : null; return this; }
+  finally(callback) { this._finally = typeof callback === 'function' ? callback : null; return this; }
+
+  async then(destination) {
+    const snapshot = this._snapshot(destination);
+    let result;
+    let failure = null;
+    try {
+      result = await snapshot.callable(snapshot.context);
+      return result;
+    } catch (error) {
+      failure = error;
+      if (snapshot.catchHandler) return await snapshot.catchHandler(error, snapshot.context);
+      throw error;
+    } finally {
+      if (snapshot.finallyHandler) await snapshot.finallyHandler(result, failure, snapshot.context);
+    }
+  }
+
+  async thenReturn() { return await this.then((passable) => passable); }
+
+  compile(destination) {
+    const snapshot = this._snapshot(destination);
+    const callable = snapshot.callable;
+    return async (passable = snapshot.context.passable, overrides = {}) => {
+      const context = new PipelineContext({ ...snapshot.context, ...overrides, passable, legacyPassable: true });
+      return await callable(context);
+    };
+  }
+
+  plan(destination) {
+    if (typeof destination !== 'function') throw new TypeError('Pipeline.plan(destination) requires a callable destination.');
+    const { executor, descriptors, options } = this._engineSnapshot();
+    const legacyDestination = (context) => destination(context.passable);
+    Object.defineProperty(legacyDestination, 'name', { configurable: true, value: destination.name || 'destination' });
+    return new PipelinePlan({
+      name: options.name || 'anonymous',
+      descriptors,
+      destination: legacyDestination,
+      executor,
+      options: { ...options, wrapEmpty: true },
+    });
+  }
+
+  explain(destination = () => undefined) { return this.plan(destination).explain(); }
+
+  _snapshot(destination) {
+    const { executor, descriptors, options } = this._engineSnapshot();
+    const context = new PipelineContext({
+      ...this._context,
+      passable: this.passable,
+      container: this.container,
+      app: this.options.app || safeResolve(this.container, 'app', null),
+      signal: this._signal,
+      name: this._name,
+      signature: 'passable',
+      legacyPassable: true,
+    }, { legacyPassable: true });
+    const callable = executor.compile(descriptors, (ctx) => destination(ctx.passable), options);
+    return { callable, context, catchHandler: this._catch, finallyHandler: this._finally };
+  }
+
+  _engineSnapshot() {
+    const app = this.options.app || safeResolve(this.container, 'app', null);
+    const manager = safeResolve(this.container, 'support.manager', null) || safeResolve(app, 'support.manager', null);
+    const resolver = manager?.pipelineResolver || new PipelineResolver({
+      app,
+      container: this.container,
+      maxMiddleware: this.options.maxDepth || 128,
+      aliases: this.options.aliases,
+    });
+    const executor = manager?.pipelineExecutor || new PipelineExecutor({
+      resolver,
+      metrics: manager?.metrics,
+      hooks: manager?.hooks,
+      recorder: manager?.recorder,
+      maxDepth: this.options.maxDepth || 128,
+      timeoutMs: this._timeoutMs ?? this.options.timeoutMs ?? 0,
+      unrefTimers: this.options.unrefTimers !== false,
+    });
+    const pipes = [...this.pipes];
+    const descriptors = resolver.prepare(pipes, { method: this.method, signature: 'passable', protocol: this.options.protocol || null });
+    const options = {
+      ...this.options,
+      app,
+      container: this.container,
+      method: this.method,
+      signature: 'passable',
+      legacyPassable: true,
+      wrapObject: false,
+      name: this._name || this.options.name || 'legacy-pipeline',
+      timeoutMs: this._timeoutMs ?? this.options.timeoutMs,
+      terminate: this.options.terminate === true,
+    };
+    return { resolver, executor, descriptors, options };
+  }
+}
+
+export default Pipeline;
+
+
+================================================
+FILE PATH: ./console/index.js
+================================================
+
+'use strict';
+export * from './SupportCommands.js';
+
+
+================================================
+FILE PATH: ./console/SupportCommands.js
+================================================
+
+'use strict';
+
+function manager(app) {
+  const value = app?.resolve?.('support.manager') || app?.container?.resolve?.('support.manager');
+  if (!value) throw new Error('RawNode Support manager is unavailable.');
+  return value;
+}
+
+export class SupportDoctorCommand {
+  constructor(app) { this.app = app; this.signature = 'support:doctor {--resolve-facades} {--metrics}'; this.description = 'Inspect the RawNode Support Kernel, compatibility profile, facades, pipelines, legacy bridges, and health.'; }
+  handle(options = {}) { return manager(this.app).doctor({ resolveFacades: options.resolveFacades === true || options['resolve-facades'] === true, metrics: options.metrics === true }); }
+}
+export class SupportFacadesCommand {
+  constructor(app) { this.app = app; this.signature = 'support:facades {name?}'; this.description = 'List or inspect registered RawNode facades and accessor fallbacks.'; }
+  handle(input = null) { const name = commandValue(input, 'name'); const registry = manager(this.app).facades; return name ? registry.get(name) : registry.snapshot(); }
+}
+export class SupportPipelinesCommand {
+  constructor(app) { this.app = app; this.signature = 'support:pipelines {name?}'; this.description = 'List or explain canonical Support pipeline plans.'; }
+  handle(input = null) { const name = commandValue(input, 'name'); const registry = manager(this.app).pipelines; return name ? registry.explain(name) : registry.snapshot(); }
+}
+export class SupportCompatibilityCommand {
+  constructor(app) { this.app = app; this.signature = 'support:compatibility'; this.description = 'Display active Support compatibility decisions and configuration fingerprint.'; }
+  handle() { const value = manager(this.app); return { profile: value.configuration.profile, configuration: value.configuration.snapshot() }; }
+}
+export class SupportLegacyCommand {
+  constructor(app) { this.app = app; this.signature = 'support:legacy'; this.description = 'Display legacy Hash/JWT adapter policy and usage counters.'; }
+  handle() { const value = manager(this.app); return { policy: value.configuration.get('legacy'), usage: value.legacySnapshot() }; }
+}
+export class SupportMetricsCommand {
+  constructor(app) { this.app = app; this.signature = 'support:metrics {--prometheus}'; this.description = 'Display Support metrics as JSON or Prometheus text.'; }
+  handle(options = {}) { const value = manager(this.app); return options.prometheus === true ? value.prometheus() : value.metrics.snapshot(); }
+}
+export class SupportBenchCommand {
+  constructor(app) { this.app = app; this.signature = 'support:bench {--iterations=50000} {--depth=10}'; this.description = 'Run the zero-dependency Support pipeline microbenchmark.'; }
+  handle(options = {}) { return manager(this.app).benchmark({ iterations: options.iterations, depth: options.depth }); }
+}
+
+export const SUPPORT_COMMANDS = Object.freeze([
+  SupportDoctorCommand,
+  SupportFacadesCommand,
+  SupportPipelinesCommand,
+  SupportCompatibilityCommand,
+  SupportLegacyCommand,
+  SupportMetricsCommand,
+  SupportBenchCommand,
+]);
+
+function commandValue(input, name) {
+  if (input == null) return null;
+  if (typeof input === 'string' || typeof input === 'number') return String(input);
+  if (typeof input !== 'object') return null;
+  const value = input[name] ?? input.arguments?.[name] ?? input.args?.[name] ?? input._?.[0] ?? input.positional?.[0];
+  return value == null || value === '' ? null : String(value);
+}

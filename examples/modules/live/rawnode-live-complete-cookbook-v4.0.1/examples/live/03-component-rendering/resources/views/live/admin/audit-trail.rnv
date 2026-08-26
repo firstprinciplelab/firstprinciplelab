@@ -1,0 +1,8 @@
+<section aria-labelledby="audit-title">
+  <h2 id="audit-title">Audit trail</h2>
+  <ol>
+    @foreach(entries as entry)
+      <li>{{ entry }}</li>
+    @endforeach
+  </ol>
+</section>

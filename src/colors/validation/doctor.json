@@ -1,0 +1,441 @@
+{
+  "ok": true,
+  "package": "rawnode-colors",
+  "profile": "compat",
+  "capabilities": {
+    "level": 1,
+    "hyperlinks": false,
+    "unicode": true,
+    "isTTY": false,
+    "colorDepth": null,
+    "columns": null,
+    "rows": null
+  },
+  "health": {
+    "ok": true,
+    "status": "healthy",
+    "profile": "compat",
+    "capabilities": {
+      "level": 1,
+      "hyperlinks": false,
+      "unicode": true,
+      "isTTY": false,
+      "colorDepth": null,
+      "columns": null,
+      "rows": null
+    },
+    "plugins": [],
+    "activeTheme": "default",
+    "terminal": null,
+    "dataSources": {
+      "closed": false,
+      "size": 0,
+      "sources": []
+    },
+    "metrics": {
+      "colors_apply_total": 0,
+      "colors_degrade_total": {},
+      "colors_strip_bytes_total": 0,
+      "colors_visible_length_total": 0,
+      "colors_link_total": {
+        "enabled": 0,
+        "disabled": 0
+      },
+      "colors_errors_total": {},
+      "counters": {
+        "themes_defined_total{name=default}": 2,
+        "themes_defined_total{name=dark}": 1,
+        "themes_defined_total{name=light}": 1,
+        "themes_defined_total{name=accessible}": 2,
+        "theme_switch_total{from=default,to=default}": 1
+      },
+      "gauges": {},
+      "histograms": {},
+      "uptime_ms": 11
+    },
+    "issueCounts": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "issues": []
+  },
+  "publicKeys": 183,
+  "plugins": [],
+  "themes": [
+    {
+      "name": "default",
+      "mode": null,
+      "version": "1.0.0",
+      "extends": null,
+      "roles": [
+        "error",
+        "warning",
+        "success",
+        "info",
+        "debug",
+        "muted",
+        "accent",
+        "link",
+        "heading",
+        "code"
+      ],
+      "active": true,
+      "metadata": {}
+    },
+    {
+      "name": "dark",
+      "mode": "dark",
+      "version": "1.0.0",
+      "extends": null,
+      "roles": [
+        "error",
+        "warning",
+        "success",
+        "info",
+        "debug",
+        "muted",
+        "accent",
+        "link",
+        "code",
+        "heading"
+      ],
+      "active": false,
+      "metadata": {}
+    },
+    {
+      "name": "light",
+      "mode": "light",
+      "version": "1.0.0",
+      "extends": null,
+      "roles": [
+        "error",
+        "warning",
+        "success",
+        "info",
+        "debug",
+        "muted",
+        "accent",
+        "link",
+        "code",
+        "heading"
+      ],
+      "active": false,
+      "metadata": {}
+    },
+    {
+      "name": "accessible",
+      "mode": null,
+      "version": "1.0.0",
+      "extends": "default",
+      "roles": [
+        "error",
+        "warning",
+        "success",
+        "info",
+        "debug",
+        "muted",
+        "accent",
+        "link",
+        "heading",
+        "code"
+      ],
+      "active": false,
+      "metadata": {}
+    }
+  ],
+  "renderers": [
+    "ansi",
+    "plain",
+    "html",
+    "tokens"
+  ],
+  "dataSources": [],
+  "source": {
+    "checked": 273,
+    "syntaxChecked": 273,
+    "syntaxFailures": [],
+    "unresolvedRelativeImports": [],
+    "publicEntrypoints": [
+      {
+        "file": "index.js",
+        "ok": true,
+        "exports": 92
+      },
+      {
+        "file": "src/foundation/index.js",
+        "ok": true,
+        "exports": 20
+      },
+      {
+        "file": "src/terminal/index.js",
+        "ok": true,
+        "exports": 8
+      },
+      {
+        "file": "src/components/index.js",
+        "ok": true,
+        "exports": 5
+      },
+      {
+        "file": "src/renderers/index.js",
+        "ok": true,
+        "exports": 4
+      },
+      {
+        "file": "src/themes/index.js",
+        "ok": true,
+        "exports": 5
+      },
+      {
+        "file": "src/plugins/index.js",
+        "ok": true,
+        "exports": 3
+      },
+      {
+        "file": "src/observability/index.js",
+        "ok": true,
+        "exports": 3
+      },
+      {
+        "file": "src/security/index.js",
+        "ok": true,
+        "exports": 3
+      },
+      {
+        "file": "src/data-sources/index.js",
+        "ok": true,
+        "exports": 6
+      },
+      {
+        "file": "src/testing/index.js",
+        "ok": true,
+        "exports": 4
+      },
+      {
+        "file": "src/integrations/index.js",
+        "ok": true,
+        "exports": 4
+      },
+      {
+        "file": "config/colors.js",
+        "ok": true,
+        "exports": 1
+      }
+    ],
+    "risks": {
+      "legacy": {
+        "totals": {
+          "direct_terminal_write": 210,
+          "interval": 124,
+          "console_clear": 56
+        },
+        "examples": [
+          {
+            "file": "src/submodules/bars/health/index.js",
+            "kind": "direct_terminal_write",
+            "count": 2
+          },
+          {
+            "file": "src/submodules/bars/multi/index.js",
+            "kind": "interval",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/bars/multi/index.js",
+            "kind": "direct_terminal_write",
+            "count": 3
+          },
+          {
+            "file": "src/submodules/bars/progress/index.js",
+            "kind": "direct_terminal_write",
+            "count": 2
+          },
+          {
+            "file": "src/submodules/bars/timer/index.js",
+            "kind": "interval",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/blinking-text/index.js",
+            "kind": "interval",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/blinking-text/index.js",
+            "kind": "direct_terminal_write",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/chart/realtime/index.js",
+            "kind": "direct_terminal_write",
+            "count": 6
+          },
+          {
+            "file": "src/submodules/color/core.js",
+            "kind": "interval",
+            "count": 40
+          },
+          {
+            "file": "src/submodules/color/core.js",
+            "kind": "direct_terminal_write",
+            "count": 39
+          },
+          {
+            "file": "src/submodules/color/core.js",
+            "kind": "console_clear",
+            "count": 22
+          },
+          {
+            "file": "src/submodules/color/modules/blinkingText.js",
+            "kind": "interval",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/color/modules/blinkingText.js",
+            "kind": "direct_terminal_write",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/color/modules/progress-bar/index.js",
+            "kind": "interval",
+            "count": 2
+          },
+          {
+            "file": "src/submodules/color/modules/progress-bar/index.js",
+            "kind": "direct_terminal_write",
+            "count": 4
+          },
+          {
+            "file": "src/submodules/color/modules/progressBar.js",
+            "kind": "interval",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/color/modules/progressBar.js",
+            "kind": "direct_terminal_write",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/color/modules/progressBar.js",
+            "kind": "console_clear",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/color/modules/server/dashboard/dashboard.js",
+            "kind": "interval",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/color/modules/server/dashboard/displayMetricsDashboard.js",
+            "kind": "interval",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/color/modules/server/dashboard/index.js",
+            "kind": "interval",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/color/modules/typewriterEffect.js",
+            "kind": "interval",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/color/modules/typewriterEffect.js",
+            "kind": "direct_terminal_write",
+            "count": 2
+          },
+          {
+            "file": "src/submodules/colors/core.js",
+            "kind": "interval",
+            "count": 40
+          },
+          {
+            "file": "src/submodules/colors/core.js",
+            "kind": "direct_terminal_write",
+            "count": 39
+          },
+          {
+            "file": "src/submodules/colors/core.js",
+            "kind": "console_clear",
+            "count": 22
+          },
+          {
+            "file": "src/submodules/colors/modules/blinkingText copy.js",
+            "kind": "interval",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/colors/modules/blinkingText copy.js",
+            "kind": "direct_terminal_write",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/colors/modules/blinkingText.js",
+            "kind": "interval",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/colors/modules/blinkingText.js",
+            "kind": "direct_terminal_write",
+            "count": 1
+          },
+          {
+            "file": "src/submodules/colors/modules/progress-bar/index.js",
+            "kind": "interval",
+            "count": 2
+          },
+          {
+            "file": "src/submodules/colors/modules/progress-bar/index.js",
+            "kind": "direct_terminal_write",
+            "count": 4
+          }
+        ]
+      },
+      "managed": {
+        "totals": {
+          "direct_terminal_write": 6,
+          "interval": 2
+        },
+        "examples": [
+          {
+            "file": "benchmarks/run.js",
+            "kind": "direct_terminal_write",
+            "count": 1
+          },
+          {
+            "file": "bin/index.js",
+            "kind": "direct_terminal_write",
+            "count": 1
+          },
+          {
+            "file": "src/components/dashboard/Dashboard.js",
+            "kind": "interval",
+            "count": 1
+          },
+          {
+            "file": "src/components/spinner/Spinner.js",
+            "kind": "interval",
+            "count": 1
+          },
+          {
+            "file": "src/console/run.js",
+            "kind": "direct_terminal_write",
+            "count": 2
+          },
+          {
+            "file": "tools/check-source.js",
+            "kind": "direct_terminal_write",
+            "count": 2
+          }
+        ]
+      }
+    }
+  },
+  "process": {
+    "node": "v22.16.0",
+    "platform": "linux",
+    "arch": "x64",
+    "pid": 10268
+  }
+}

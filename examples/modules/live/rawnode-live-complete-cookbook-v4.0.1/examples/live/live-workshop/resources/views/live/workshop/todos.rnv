@@ -1,0 +1,16 @@
+<section data-rn-key="workshop-todos" aria-labelledby="workshop-todos-title">
+    <h2 id="workshop-todos-title">Todos</h2>
+    <form rn-submit="add">
+        <label>New todo <input name="draft" rn-model.defer="draft" maxlength="120" /></label>
+        <button type="submit" rn-loading.attr="aria-busy">Add</button>
+    </form>
+    <ul data-rn-live-stream="todos">
+        @foreach(todos as todo)
+        <li data-rn-stream-key="{{ todo.id }}">
+            <button type="button" rn-click="toggle('{{ todo.id }}')">{{ todo.done ? 'Undo' : 'Done' }}</button>
+            <span>{{ todo.title }}</span>
+            <button type="button" rn-click="remove('{{ todo.id }}')">Remove</button>
+        </li>
+        @endforeach
+    </ul>
+</section>

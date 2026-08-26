@@ -1,0 +1,28 @@
+<section class="rn-docs-search" data-rn-docs-search data-rn-key="docs-search-panel">
+  <form rn-submit="search" role="search">
+    <label for="docs-search-query">Search documentation</label>
+    <input
+      id="docs-search-query"
+      type="search"
+      rn-model.defer="query"
+      value="{{ query || '' }}"
+      autocomplete="off"
+      data-rn-docs-search-input
+    />
+    <button type="submit" rn-loading.attr="disabled">Search</button>
+    <button type="button" rn-click="clear" rn-loading.attr="disabled">Clear</button>
+  </form>
+
+  <div role="status" aria-live="polite">
+    {{ Array.isArray(results) ? results.length : 0 }} result(s)
+  </div>
+
+  <ul data-rn-docs-search-results>
+    @foreach ((Array.isArray(results) ? results : []) as result)
+      <li data-rn-key="{{ result.href }}">
+        <a href="{{ result.href }}" data-rn-sdspa-link>{{ result.title }}</a>
+        <p>{{ result.summary }}</p>
+      </li>
+    @endforeach
+  </ul>
+</section>

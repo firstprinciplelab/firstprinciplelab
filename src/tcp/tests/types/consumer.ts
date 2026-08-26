@@ -1,0 +1,16 @@
+import RawNodeServer, { SocketSkin, TcpClient, RpcClient, TcpManager, FRAME_TYPE, TcpHarness } from 'rawnode-tcp';
+const skin = new SocketSkin({ compression: { enabled: true } });
+skin.handle<{ id: string }>('user:get', async (_socket, data, ack) => { await ack?.({ id: data.id }); });
+const server = new RawNodeServer(skin, { profile: 'enterprise', port: 0 });
+void server.listenAsync();
+const client = new TcpClient('127.0.0.1', 7070, { reconnect: true, compression: { enabled: true } });
+const result: Promise<{ ok: boolean }> = client.request('ping', {});
+void result;
+const rpc = new RpcClient('127.0.0.1', 7070);
+void rpc.get('/health');
+const manager = new TcpManager({ connections: { default: { host: '127.0.0.1', port: 7070 } } });
+void manager.health();
+const type: number = FRAME_TYPE.JSON;
+void type;
+const harness = new TcpHarness();
+void harness;

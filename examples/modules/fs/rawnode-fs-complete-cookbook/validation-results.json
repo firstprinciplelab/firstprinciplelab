@@ -1,0 +1,544 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-07-31T06:25:36.662Z",
+  "ok": true,
+  "environment": {
+    "node": "v22.16.0",
+    "platform": "linux",
+    "architecture": "x64",
+    "release": "6.12.13"
+  },
+  "counts": {
+    "progressiveExamples": 61,
+    "exampleDirectoryTests": 27,
+    "applicationTests": 6,
+    "cookbookContractTests": 7,
+    "upstreamRnfsTests": 43,
+    "benchmarkCases": 14
+  },
+  "steps": [
+    {
+      "name": "source syntax",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 3753.712187
+    },
+    {
+      "name": "relative imports",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 706.9801379999999
+    },
+    {
+      "name": "package exports",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 204.01225200000044
+    },
+    {
+      "name": "zero dependencies",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 79.12038400000074
+    },
+    {
+      "name": "portable paths",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 146.4187869999996
+    },
+    {
+      "name": "cookbook contract tests",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 544.6226619999998
+    },
+    {
+      "name": "61-example suite",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 5378.468237
+    },
+    {
+      "name": "complete application tests",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 800.52448
+    },
+    {
+      "name": "upstream RNFS tests",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 1614.7471379999988
+    },
+    {
+      "name": "benchmark suite",
+      "ok": true,
+      "code": 0,
+      "signal": null,
+      "durationMs": 2548.6029660000004
+    }
+  ],
+  "benchmark": {
+    "generatedAt": "2026-07-31T06:25:36.646Z",
+    "environment": {
+      "node": "v22.16.0",
+      "platform": "linux",
+      "release": "6.12.13",
+      "architecture": "x64",
+      "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "logicalCpuCount": 5,
+      "totalMemoryBytes": 6367956992,
+      "objectBytes": 65536,
+      "concurrency": 1,
+      "scale": 1
+    },
+    "comparisonPolicy": "No direct Node filesystem comparison is reported because the benchmarked RNFS local writes also perform SHA-256, metadata, operation tracking, and configured fsync. A direct baseline would not be feature-equivalent.",
+    "results": [
+      {
+        "name": "local write",
+        "iterations": 20,
+        "concurrency": 1,
+        "objectBytes": 65536,
+        "durability": "fsync=true; RNFS SHA-256 + metadata",
+        "elapsedMs": 303.8395459999999,
+        "operationsPerSecond": 65.82421631185562,
+        "throughputBytesPerSecond": 4313855.84021377,
+        "latencyMs": {
+          "min": 3.1074100000000726,
+          "p50": 3.8218469999999343,
+          "p95": 88.52232800000002,
+          "p99": 91.11709399999995,
+          "max": 91.11709399999995
+        },
+        "memory": {
+          "rssBefore": 88043520,
+          "rssAfter": 89694208,
+          "rssDelta": 1650688
+        },
+        "eventLoopDelayMs": {
+          "min": 0.133632,
+          "mean": 1.1110984868913858,
+          "p50": 1.080319,
+          "p95": 1.471487,
+          "p99": 2.213887,
+          "max": 6.434815
+        }
+      },
+      {
+        "name": "local read",
+        "iterations": 30,
+        "concurrency": 1,
+        "objectBytes": 65536,
+        "durability": "source created with fsync=true",
+        "elapsedMs": 29.064090999999962,
+        "operationsPerSecond": 1032.2015575852704,
+        "throughputBytesPerSecond": 67646361.27790828,
+        "latencyMs": {
+          "min": 0.7671889999999166,
+          "p50": 0.8828260000000228,
+          "p95": 1.663720000000012,
+          "p99": 2.405366999999842,
+          "max": 2.405366999999842
+        },
+        "memory": {
+          "rssBefore": 89837568,
+          "rssAfter": 91934720,
+          "rssDelta": 2097152
+        },
+        "eventLoopDelayMs": {
+          "min": 0.565248,
+          "mean": 0.9904914285714285,
+          "p50": 0.988671,
+          "p95": 1.199103,
+          "p99": 1.360895,
+          "max": 1.360895
+        }
+      },
+      {
+        "name": "memory write",
+        "iterations": 200,
+        "concurrency": 1,
+        "objectBytes": 65536,
+        "durability": "ephemeral; bounded memory driver",
+        "elapsedMs": 135.70886099999984,
+        "operationsPerSecond": 1473.7431183657213,
+        "throughputBytesPerSecond": 96583229.00521591,
+        "latencyMs": {
+          "min": 0.45877599999994345,
+          "p50": 0.6154409999999189,
+          "p95": 0.8895840000000135,
+          "p99": 1.8122229999999035,
+          "max": 2.9868679999999586
+        },
+        "memory": {
+          "rssBefore": 91934720,
+          "rssAfter": 109506560,
+          "rssDelta": 17571840
+        },
+        "eventLoopDelayMs": {
+          "min": 0,
+          "mean": 0,
+          "p50": 0.000511,
+          "p95": 0.000511,
+          "p99": 0.000511,
+          "max": 0
+        }
+      },
+      {
+        "name": "memory read",
+        "iterations": 500,
+        "concurrency": 1,
+        "objectBytes": 65536,
+        "durability": "ephemeral; bounded memory driver",
+        "elapsedMs": 71.15086500000007,
+        "operationsPerSecond": 7027.321452803132,
+        "throughputBytesPerSecond": 460542538.73090607,
+        "latencyMs": {
+          "min": 0.0791110000000117,
+          "p50": 0.11378199999990102,
+          "p95": 0.29860499999995227,
+          "p99": 0.43155099999989943,
+          "max": 2.428122999999914
+        },
+        "memory": {
+          "rssBefore": 109506560,
+          "rssAfter": 121585664,
+          "rssDelta": 12079104
+        },
+        "eventLoopDelayMs": {
+          "min": 0,
+          "mean": 0,
+          "p50": 0.000511,
+          "p95": 0.000511,
+          "p99": 0.000511,
+          "max": 0
+        }
+      },
+      {
+        "name": "stream copy",
+        "iterations": 50,
+        "concurrency": 1,
+        "objectBytes": 65536,
+        "durability": "cross-object RNFS copy with verification metadata",
+        "elapsedMs": 13.703967000000148,
+        "operationsPerSecond": 3648.578546635398,
+        "throughputBytesPerSecond": 239113243.63229746,
+        "latencyMs": {
+          "min": 0.2023070000000189,
+          "p50": 0.2348139999999148,
+          "p95": 0.4110920000000533,
+          "p99": 1.0521049999999832,
+          "max": 1.0521049999999832
+        },
+        "memory": {
+          "rssBefore": 121716736,
+          "rssAfter": 124792832,
+          "rssDelta": 3076096
+        },
+        "eventLoopDelayMs": {
+          "min": 0,
+          "mean": 0,
+          "p50": 0.000511,
+          "p95": 0.000511,
+          "p99": 0.000511,
+          "max": 0
+        }
+      },
+      {
+        "name": "range read",
+        "iterations": 500,
+        "concurrency": 1,
+        "objectBytes": 4096,
+        "durability": "native memory range",
+        "elapsedMs": 66.33678099999997,
+        "operationsPerSecond": 7537.29669216238,
+        "throughputBytesPerSecond": 30872767.25109711,
+        "latencyMs": {
+          "min": 0.07155299999999443,
+          "p50": 0.09109899999998561,
+          "p95": 0.2795380000000023,
+          "p99": 0.4962199999999939,
+          "max": 5.063912000000073
+        },
+        "memory": {
+          "rssBefore": 124792832,
+          "rssAfter": 129187840,
+          "rssDelta": 4395008
+        },
+        "eventLoopDelayMs": {
+          "min": 0,
+          "mean": 0,
+          "p50": 0.000511,
+          "p95": 0.000511,
+          "p99": 0.000511,
+          "max": 0
+        }
+      },
+      {
+        "name": "hash verification",
+        "iterations": 50,
+        "concurrency": 1,
+        "objectBytes": 65536,
+        "durability": "SHA-256 over stream",
+        "elapsedMs": 32.19005399999992,
+        "operationsPerSecond": 1553.2748096663686,
+        "throughputBytesPerSecond": 101795417.92629513,
+        "latencyMs": {
+          "min": 0.2980120000001989,
+          "p50": 0.405556999999817,
+          "p95": 0.5822080000000369,
+          "p99": 11.791651000000002,
+          "max": 11.791651000000002
+        },
+        "memory": {
+          "rssBefore": 129187840,
+          "rssAfter": 131284992,
+          "rssDelta": 2097152
+        },
+        "eventLoopDelayMs": {
+          "min": 0,
+          "mean": 0,
+          "p50": 0.000511,
+          "p95": 0.000511,
+          "p99": 0.000511,
+          "max": 0
+        }
+      },
+      {
+        "name": "encrypted write",
+        "iterations": 15,
+        "concurrency": 1,
+        "objectBytes": 65536,
+        "durability": "fsync=true; AES-256-GCM + SHA-256 + metadata",
+        "elapsedMs": 280.1076760000001,
+        "operationsPerSecond": 53.55083521524057,
+        "throughputBytesPerSecond": 3509507.536666006,
+        "latencyMs": {
+          "min": 3.348948000000064,
+          "p50": 9.083134999999857,
+          "p95": 67.10123700000008,
+          "p99": 67.10123700000008,
+          "max": 67.10123700000008
+        },
+        "memory": {
+          "rssBefore": 131284992,
+          "rssAfter": 131678208,
+          "rssDelta": 393216
+        },
+        "eventLoopDelayMs": {
+          "min": 0.059904,
+          "mean": 1.0594730342205323,
+          "p50": 1.079295,
+          "p95": 1.444863,
+          "p99": 1.745919,
+          "max": 1.980415
+        }
+      },
+      {
+        "name": "encrypted read",
+        "iterations": 20,
+        "concurrency": 1,
+        "objectBytes": 65536,
+        "durability": "AES-256-GCM authenticated decryption",
+        "elapsedMs": 27.718653999999788,
+        "operationsPerSecond": 721.5357571114439,
+        "throughputBytesPerSecond": 47286567.37805559,
+        "latencyMs": {
+          "min": 0.9438219999997273,
+          "p50": 1.1823519999998098,
+          "p95": 2.2465589999997064,
+          "p99": 3.5763130000000274,
+          "max": 3.5763130000000274
+        },
+        "memory": {
+          "rssBefore": 131678208,
+          "rssAfter": 134926336,
+          "rssDelta": 3248128
+        },
+        "eventLoopDelayMs": {
+          "min": 0.71936,
+          "mean": 1.0366523076923078,
+          "p50": 1.003007,
+          "p95": 1.403903,
+          "p99": 1.936383,
+          "max": 1.936383
+        }
+      },
+      {
+        "name": "metadata search",
+        "iterations": 200,
+        "concurrency": 1,
+        "objectBytes": 0,
+        "durability": "bounded memory metadata, limit=25",
+        "elapsedMs": 66.39681999999993,
+        "operationsPerSecond": 3012.1924513854756,
+        "throughputBytesPerSecond": 0,
+        "latencyMs": {
+          "min": 0.21730999999999767,
+          "p50": 0.2585540000000037,
+          "p95": 0.487137999999959,
+          "p99": 1.303226999999879,
+          "max": 7.886895999999979
+        },
+        "memory": {
+          "rssBefore": 134926336,
+          "rssAfter": 137789440,
+          "rssDelta": 2863104
+        },
+        "eventLoopDelayMs": {
+          "min": 0,
+          "mean": 0,
+          "p50": 0.000511,
+          "p95": 0.000511,
+          "p99": 0.000511,
+          "max": 0
+        }
+      },
+      {
+        "name": "listing",
+        "iterations": 100,
+        "concurrency": 1,
+        "objectBytes": 0,
+        "durability": "bounded memory listing, limit=50",
+        "elapsedMs": 105.75385800000004,
+        "operationsPerSecond": 945.5919801999088,
+        "throughputBytesPerSecond": 0,
+        "latencyMs": {
+          "min": 0.770864999999958,
+          "p50": 0.9456890000001295,
+          "p95": 1.498630999999932,
+          "p99": 1.627987000000303,
+          "max": 2.125448000000233
+        },
+        "memory": {
+          "rssBefore": 137789440,
+          "rssAfter": 137797632,
+          "rssDelta": 8192
+        },
+        "eventLoopDelayMs": {
+          "min": 0,
+          "mean": 0,
+          "p50": 0.000511,
+          "p95": 0.000511,
+          "p99": 0.000511,
+          "max": 0
+        }
+      },
+      {
+        "name": "URI parsing",
+        "iterations": 20000,
+        "concurrency": 1,
+        "objectBytes": 0,
+        "durability": "pure validation/normalization",
+        "elapsedMs": 75.80585799999972,
+        "operationsPerSecond": 263831.85320585745,
+        "throughputBytesPerSecond": 0,
+        "latencyMs": {
+          "min": 0.00263600000016595,
+          "p50": 0.003079000000070664,
+          "p95": 0.0042889999999715656,
+          "p99": 0.005361999999877298,
+          "max": 3.7375019999999495
+        },
+        "memory": {
+          "rssBefore": 137797632,
+          "rssAfter": 137994240,
+          "rssDelta": 196608
+        },
+        "eventLoopDelayMs": {
+          "min": 0,
+          "mean": 0,
+          "p50": 0.000511,
+          "p95": 0.000511,
+          "p99": 0.000511,
+          "max": 0
+        }
+      },
+      {
+        "name": "policy checks",
+        "iterations": 10000,
+        "concurrency": 1,
+        "objectBytes": 0,
+        "durability": "pure policy evaluation",
+        "elapsedMs": 24.435370000000148,
+        "operationsPerSecond": 409242.83119101287,
+        "throughputBytesPerSecond": 0,
+        "latencyMs": {
+          "min": 0.001584999999977299,
+          "p50": 0.0019660000002659217,
+          "p95": 0.0025949999999284046,
+          "p99": 0.0031160000003183086,
+          "max": 0.6160530000001927
+        },
+        "memory": {
+          "rssBefore": 138256384,
+          "rssAfter": 141930496,
+          "rssDelta": 3674112
+        },
+        "eventLoopDelayMs": {
+          "min": 0,
+          "mean": 0,
+          "p50": 0.000511,
+          "p95": 0.000511,
+          "p99": 0.000511,
+          "max": 0
+        }
+      },
+      {
+        "name": "operation-pipeline overhead",
+        "iterations": 1000,
+        "concurrency": 1,
+        "objectBytes": 0,
+        "durability": "full RNFS exists operation; memory driver",
+        "elapsedMs": 48.40669799999978,
+        "operationsPerSecond": 20658.298155350414,
+        "throughputBytesPerSecond": 0,
+        "latencyMs": {
+          "min": 0.03710399999999936,
+          "p50": 0.03973499999983687,
+          "p95": 0.08532299999978932,
+          "p99": 0.1930889999998726,
+          "max": 1.076140000000123
+        },
+        "memory": {
+          "rssBefore": 137494528,
+          "rssAfter": 140079104,
+          "rssDelta": 2584576
+        },
+        "eventLoopDelayMs": {
+          "min": 0,
+          "mean": 0,
+          "p50": 0.000511,
+          "p95": 0.000511,
+          "p99": 0.000511,
+          "max": 0
+        }
+      }
+    ]
+  },
+  "externalValidationRequired": [
+    "Native S3 against the deployment bucket, region, IAM policy, proxy, and DNS environment.",
+    "Each selected S3-compatible provider.",
+    "GCS service account and bucket generation/precondition behavior.",
+    "Azure Blob account/container Shared Key behavior.",
+    "External WebDAV implementation-specific behavior.",
+    "Production RawMongo topology, indexes, failover, backups, and durability.",
+    "Production Auth/Access identity sources and key-management service."
+  ],
+  "knownSourceLimitations": [
+    "rawnode-fs/testing collectStream currently forwards its maxBytes argument in the wrong position; Example 58 demonstrates the bounded fs.getBuffer workaround.",
+    "executionSnapshot may contain principalId and must be protected or application-redacted.",
+    "Nested cross-driver partial failures should be interpreted from RNFS_PARTIAL_COMMIT and reconciliation data even when an outer operation retains an earlier delivery label.",
+    "Live cloud examples are not represented as executed provider conformance."
+  ]
+}

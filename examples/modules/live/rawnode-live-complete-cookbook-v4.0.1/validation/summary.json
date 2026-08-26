@@ -1,0 +1,611 @@
+{
+  "schemaVersion": 2,
+  "package": "rawnode-live-complete-cookbook",
+  "version": "4.0.1-cookbook.1",
+  "executedAt": "2026-08-01",
+  "environment": {
+    "node": "v22.16.0",
+    "v8": "12.4.254.21-node.26",
+    "platform": "linux",
+    "release": "6.12.13",
+    "arch": "x64",
+    "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cpuCount": 5,
+    "totalMemoryBytes": 6367956992,
+    "freeMemoryBytes": 5375365120,
+    "gcExposed": true
+  },
+  "zeroExternalDependencies": true,
+  "externalDependencyCount": 0,
+  "syntax": {
+    "ok": true,
+    "files": 664
+  },
+  "relativeImports": {
+    "ok": true,
+    "files": 226,
+    "imports": 276,
+    "excluded": [
+      "vendor/app/resources/assets/js/reactive/**"
+    ]
+  },
+  "activeImports": {
+    "ok": true,
+    "results": [
+      {
+        "specifier": "#live",
+        "ok": true,
+        "exports": 51
+      },
+      {
+        "specifier": "#rawnode-live/browser",
+        "ok": true,
+        "exports": 27
+      },
+      {
+        "specifier": "#rawnode-live-protocol",
+        "ok": true,
+        "exports": 8
+      },
+      {
+        "specifier": "#ws",
+        "ok": true,
+        "exports": 30
+      },
+      {
+        "specifier": "#reactivity",
+        "ok": true,
+        "exports": 69
+      },
+      {
+        "specifier": "#dom",
+        "ok": true,
+        "exports": 2
+      },
+      {
+        "specifier": "#domx",
+        "ok": true,
+        "exports": 15
+      },
+      {
+        "specifier": "#directives",
+        "ok": true,
+        "exports": 24
+      },
+      {
+        "specifier": "#create-cache",
+        "ok": true,
+        "exports": 2
+      },
+      {
+        "specifier": "#cache-observer",
+        "ok": true,
+        "exports": 2
+      },
+      {
+        "specifier": "#offline-queue",
+        "ok": true,
+        "exports": 1
+      },
+      {
+        "specifier": "#persistenceidb",
+        "ok": true,
+        "exports": 12
+      },
+      {
+        "specifier": "#reactive-live-dom",
+        "ok": true,
+        "exports": 3
+      },
+      {
+        "specifier": "#reactive/live",
+        "ok": true,
+        "exports": 11
+      },
+      {
+        "specifier": "#live-testing/LiveTestCase.js",
+        "ok": true,
+        "exports": 2
+      }
+    ]
+  },
+  "types": {
+    "ok": true,
+    "skipped": false,
+    "project": "tsconfig.types.json"
+  },
+  "api": {
+    "serverExports": 51,
+    "browserExports": 27,
+    "clientProtocolExports": 8,
+    "providerBindings": 26,
+    "applicationHelpers": 4,
+    "browserGlobals": 43
+  },
+  "errors": {
+    "codes": 134
+  },
+  "events": {
+    "unique": 48,
+    "emissions": 62
+  },
+  "commands": {
+    "count": 17
+  },
+  "importMap": {
+    "ok": true,
+    "imports": 122,
+    "required": 9
+  },
+  "assetPublication": {
+    "ok": true,
+    "modules": 45,
+    "destination": "<temporary>"
+  },
+  "documentation": {
+    "ok": true,
+    "handbookSections": 29,
+    "exampleReadmes": 34
+  },
+  "benchmarkEvidence": {
+    "ok": true,
+    "scenarios": 24,
+    "required": 24,
+    "boundaries": 5
+  },
+  "tests": {
+    "ok": true,
+    "tests": 40,
+    "passed": 40,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "durationMs": 872.813474
+  },
+  "benchmarks": {
+    "schemaVersion": 2,
+    "scenarios": 24,
+    "environment": {
+      "node": "v22.16.0",
+      "v8": "12.4.254.21-node.26",
+      "platform": "linux",
+      "release": "6.12.13",
+      "arch": "x64",
+      "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cpuCount": 5,
+      "totalMemoryBytes": 6367956992,
+      "freeMemoryBytes": 5375365120,
+      "gcExposed": true
+    },
+    "methodology": {
+      "timer": "performance.now()",
+      "latencySamplesPerScenario": 1000,
+      "percentiles": [
+        "p50",
+        "p95",
+        "p99"
+      ],
+      "warmupOperations": 10,
+      "memory": "process.memoryUsage().heapUsed; retained deltas are approximate and GC-dependent",
+      "eventLoop": "node:perf_hooks monitorEventLoopDelay for complete suite"
+    },
+    "suite": {
+      "durationMs": 1092.727,
+      "cpuUserMicros": 2002472,
+      "cpuSystemMicros": 102734,
+      "heapDeltaBytes": 9853136,
+      "eventLoopDelayMs": {
+        "min": 10.076,
+        "mean": 365.178,
+        "max": 1075.839,
+        "p50": 10.142,
+        "p95": 1075.839,
+        "p99": 1075.839
+      }
+    },
+    "results": [
+      {
+        "name": "initial-server-render",
+        "category": "server-render",
+        "iterations": 1,
+        "durationMs": 1.98,
+        "opsPerSecond": 505,
+        "p50Ms": 1.976,
+        "p95Ms": 1.976,
+        "p99Ms": 1.976,
+        "sampleCount": 1,
+        "heapDeltaBytes": 129944,
+        "cpuUserMicros": 3399,
+        "cpuSystemMicros": 0,
+        "resultBytes": 855,
+        "cold": true
+      },
+      {
+        "name": "warm-server-render",
+        "category": "server-render",
+        "iterations": 250,
+        "durationMs": 16.222,
+        "opsPerSecond": 15411,
+        "p50Ms": 0.047,
+        "p95Ms": 0.101,
+        "p99Ms": 0.411,
+        "sampleCount": 250,
+        "heapDeltaBytes": 875944,
+        "cpuUserMicros": 15199,
+        "cpuSystemMicros": 5683,
+        "resultBytes": 861,
+        "cold": false
+      },
+      {
+        "name": "signed-snapshot-create-and-sign",
+        "category": "security",
+        "iterations": 10000,
+        "durationMs": 115.833,
+        "opsPerSecond": 86331,
+        "p50Ms": 0.008,
+        "p95Ms": 0.016,
+        "p99Ms": 0.039,
+        "sampleCount": 1000,
+        "heapDeltaBytes": 2753104,
+        "cpuUserMicros": 186566,
+        "cpuSystemMicros": 15474,
+        "resultBytes": 390
+      },
+      {
+        "name": "signed-snapshot-verify",
+        "category": "security",
+        "iterations": 10000,
+        "durationMs": 73.199,
+        "opsPerSecond": 136614,
+        "p50Ms": 0.006,
+        "p95Ms": 0.011,
+        "p99Ms": 0.016,
+        "sampleCount": 1000,
+        "heapDeltaBytes": 3862744,
+        "cpuUserMicros": 98176,
+        "cpuSystemMicros": 12050,
+        "resultBytes": 350
+      },
+      {
+        "name": "protocol-normalize",
+        "category": "protocol",
+        "iterations": 100000,
+        "durationMs": 47.069,
+        "opsPerSecond": 2124535,
+        "p50Ms": 0,
+        "p95Ms": 0.001,
+        "p99Ms": 0.002,
+        "sampleCount": 1000,
+        "heapDeltaBytes": 7544816,
+        "cpuUserMicros": 62098,
+        "cpuSystemMicros": 8983,
+        "resultBytes": 243
+      },
+      {
+        "name": "operation-ledger-admit",
+        "category": "delivery",
+        "iterations": 50000,
+        "durationMs": 153.212,
+        "opsPerSecond": 326344,
+        "p50Ms": 0.002,
+        "p95Ms": 0.004,
+        "p99Ms": 0.006,
+        "sampleCount": 1000,
+        "heapDeltaBytes": 32177432,
+        "cpuUserMicros": 204535,
+        "cpuSystemMicros": 24129,
+        "resultBytes": 415
+      },
+      {
+        "name": "action-scheduler-5000",
+        "category": "scheduler",
+        "iterations": 5000,
+        "durationMs": 39.574,
+        "opsPerSecond": 126347,
+        "p50Ms": 19.31,
+        "p95Ms": 32.477,
+        "p99Ms": 32.789,
+        "sampleCount": 1000,
+        "heapDeltaBytes": 6685208,
+        "cpuUserMicros": 101098,
+        "cpuSystemMicros": 0,
+        "resultBytes": 4,
+        "componentKeys": 100,
+        "maxConcurrent": 64,
+        "launch": "concurrent"
+      },
+      {
+        "name": "single-live-action",
+        "category": "server-action",
+        "iterations": 1,
+        "durationMs": 2.802,
+        "opsPerSecond": 357,
+        "p50Ms": 2.794,
+        "p95Ms": 2.794,
+        "p99Ms": 2.794,
+        "sampleCount": 1,
+        "heapDeltaBytes": 226480,
+        "cpuUserMicros": 4732,
+        "cpuSystemMicros": 0,
+        "resultBytes": 20,
+        "cold": true
+      },
+      {
+        "name": "sequential-live-actions-100",
+        "category": "server-action",
+        "iterations": 100,
+        "durationMs": 19.173,
+        "opsPerSecond": 5216,
+        "p50Ms": 0.151,
+        "p95Ms": 0.364,
+        "p99Ms": 0.418,
+        "sampleCount": 100,
+        "heapDeltaBytes": 9282792,
+        "cpuUserMicros": 26006,
+        "cpuSystemMicros": 0,
+        "resultBytes": 22,
+        "componentCount": 1
+      },
+      {
+        "name": "concurrent-independent-components-100",
+        "category": "server-action",
+        "iterations": 100,
+        "durationMs": 12.76,
+        "opsPerSecond": 7837,
+        "p50Ms": 9.211,
+        "p95Ms": 12.442,
+        "p99Ms": 12.456,
+        "sampleCount": 100,
+        "heapDeltaBytes": 9217760,
+        "cpuUserMicros": 19907,
+        "cpuSystemMicros": 0,
+        "resultBytes": 22,
+        "componentCount": 100,
+        "launch": "concurrent"
+      },
+      {
+        "name": "server-action-batch-32",
+        "category": "batching",
+        "iterations": 10,
+        "durationMs": 43.827,
+        "opsPerSecond": 228,
+        "p50Ms": 3.68,
+        "p95Ms": 6.991,
+        "p99Ms": 6.991,
+        "sampleCount": 10,
+        "heapDeltaBytes": 11976712,
+        "cpuUserMicros": 66505,
+        "cpuSystemMicros": 0,
+        "resultBytes": 4,
+        "actionsPerBatch": 32,
+        "totalActions": 320
+      },
+      {
+        "name": "browser-request-bundler",
+        "category": "batching",
+        "iterations": 5000,
+        "durationMs": 14.52,
+        "opsPerSecond": 344364,
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null,
+        "sampleCount": 0,
+        "heapDeltaBytes": 707824,
+        "cpuUserMicros": 30243,
+        "cpuSystemMicros": 979,
+        "resultBytes": 0,
+        "batches": 79,
+        "averageActionsPerBatch": 63.29
+      },
+      {
+        "name": "stream-append-1000-rows",
+        "category": "streaming",
+        "iterations": 1,
+        "durationMs": 147.632,
+        "opsPerSecond": 7,
+        "p50Ms": 147.629,
+        "p95Ms": 147.629,
+        "p99Ms": 147.629,
+        "sampleCount": 1,
+        "heapDeltaBytes": 2489744,
+        "cpuUserMicros": 154450,
+        "cpuSystemMicros": 8563,
+        "resultBytes": 37942,
+        "rowCount": 1000,
+        "environment": "fake-dom",
+        "resultingNodes": 1000,
+        "rowsPerSecond": 6774
+      },
+      {
+        "name": "patch-pipeline-orchestration-1000",
+        "category": "dom-patch",
+        "iterations": 1000,
+        "durationMs": 14.17,
+        "opsPerSecond": 70571,
+        "p50Ms": 0.012,
+        "p95Ms": 0.024,
+        "p99Ms": 0.067,
+        "sampleCount": 1000,
+        "heapDeltaBytes": 11367176,
+        "cpuUserMicros": 46331,
+        "cpuSystemMicros": 231,
+        "resultBytes": null,
+        "environment": "fake-dom-with-stub-morph",
+        "nativeDomRequiredForCertification": true
+      },
+      {
+        "name": "component-discovery-1000",
+        "category": "component-ownership",
+        "iterations": 1,
+        "durationMs": 2.685,
+        "opsPerSecond": 372,
+        "p50Ms": 2.684,
+        "p95Ms": 2.684,
+        "p99Ms": 2.684,
+        "sampleCount": 1,
+        "heapDeltaBytes": 2822600,
+        "cpuUserMicros": 4412,
+        "cpuSystemMicros": 365,
+        "resultBytes": null,
+        "roots": 1000,
+        "environment": "fake-dom"
+      },
+      {
+        "name": "safe-browser-command-execution",
+        "category": "browser-command",
+        "iterations": 5000,
+        "durationMs": 41.565,
+        "opsPerSecond": 120293,
+        "p50Ms": 0.006,
+        "p95Ms": 0.011,
+        "p99Ms": 0.042,
+        "sampleCount": 1000,
+        "heapDeltaBytes": 2158520,
+        "cpuUserMicros": 129059,
+        "cpuSystemMicros": 289,
+        "resultBytes": 49,
+        "environment": "node-fake-dom"
+      },
+      {
+        "name": "memory-state-put-get",
+        "category": "state",
+        "iterations": 2000,
+        "durationMs": 12.116,
+        "opsPerSecond": 165070,
+        "p50Ms": 0.005,
+        "p95Ms": 0.008,
+        "p99Ms": 0.02,
+        "sampleCount": 1000,
+        "heapDeltaBytes": 8780552,
+        "cpuUserMicros": 19617,
+        "cpuSystemMicros": 0,
+        "resultBytes": 80,
+        "driver": "memory"
+      },
+      {
+        "name": "redis-state-put-get-fake",
+        "category": "state",
+        "iterations": 1000,
+        "durationMs": 6.472,
+        "opsPerSecond": 154511,
+        "p50Ms": 0.006,
+        "p95Ms": 0.007,
+        "p99Ms": 0.018,
+        "sampleCount": 1000,
+        "heapDeltaBytes": 8779480,
+        "cpuUserMicros": 9691,
+        "cpuSystemMicros": 0,
+        "resultBytes": 70,
+        "driver": "source-compatible-fake-redis",
+        "realRedisRequiredForCertification": true
+      },
+      {
+        "name": "room-signal-broadcast",
+        "category": "broadcast",
+        "iterations": 2000,
+        "durationMs": 5.844,
+        "opsPerSecond": 342253,
+        "p50Ms": 0.002,
+        "p95Ms": 0.004,
+        "p99Ms": 0.005,
+        "sampleCount": 1000,
+        "heapDeltaBytes": 5440400,
+        "cpuUserMicros": 13009,
+        "cpuSystemMicros": 0,
+        "resultBytes": 4,
+        "broadcasts": 2000
+      },
+      {
+        "name": "cluster-fanout-fake-pubsub",
+        "category": "cluster",
+        "iterations": 1000,
+        "durationMs": 4.714,
+        "opsPerSecond": 212128,
+        "p50Ms": 0.004,
+        "p95Ms": 0.007,
+        "p99Ms": 0.009,
+        "sampleCount": 1000,
+        "heapDeltaBytes": 4298384,
+        "cpuUserMicros": 11843,
+        "cpuSystemMicros": 0,
+        "resultBytes": 4,
+        "topology": "in-process-fake-pubsub",
+        "realMultiNodeRequiredForCertification": true
+      },
+      {
+        "name": "resume-token-issue-resolve",
+        "category": "resume",
+        "iterations": 5000,
+        "durationMs": 63.973,
+        "opsPerSecond": 78158,
+        "p50Ms": 0.011,
+        "p95Ms": 0.018,
+        "p99Ms": 0.043,
+        "sampleCount": 1000,
+        "heapDeltaBytes": 2968552,
+        "cpuUserMicros": 117566,
+        "cpuSystemMicros": 3049,
+        "resultBytes": 425,
+        "scope": "same-process"
+      },
+      {
+        "name": "memory-per-mounted-component",
+        "category": "memory",
+        "iterations": 5000,
+        "durationMs": 24.89,
+        "opsPerSecond": 200887,
+        "heapDeltaBytes": 2927088,
+        "approximateBytesPerUnit": 585,
+        "cpuUserMicros": 63678,
+        "cpuSystemMicros": 4518,
+        "unit": "mounted-component"
+      },
+      {
+        "name": "memory-per-shared-transport-owner",
+        "category": "memory",
+        "iterations": 1000,
+        "durationMs": 16.492,
+        "opsPerSecond": 60636,
+        "heapDeltaBytes": 1103336,
+        "approximateBytesPerUnit": 1103,
+        "cpuUserMicros": 38650,
+        "cpuSystemMicros": 0,
+        "unit": "transport-owner",
+        "physicalSockets": 1,
+        "networkOpened": false
+      },
+      {
+        "name": "memory-per-unique-transport-record",
+        "category": "memory",
+        "iterations": 250,
+        "durationMs": 11.595,
+        "opsPerSecond": 21561,
+        "heapDeltaBytes": 815880,
+        "approximateBytesPerUnit": 3264,
+        "cpuUserMicros": 36687,
+        "cpuSystemMicros": 0,
+        "unit": "pooled-transport-record",
+        "physicalSockets": 250,
+        "networkOpened": false
+      }
+    ],
+    "validationBoundaries": [
+      "Native browser DOM timings require Chromium, Firefox, Safari, mobile Safari, and mobile Chrome execution.",
+      "Redis numbers use the source-compatible in-memory FakeRedis and are not network or server latency measurements.",
+      "Cluster numbers use an in-process fake Pub/Sub bus and are not multi-process or multi-node capacity measurements.",
+      "Transport memory numbers instantiate RawSocketClient owners without opening real network sockets.",
+      "No cross-framework comparison or production capacity claim is made by this script."
+    ]
+  },
+  "externalValidation": {
+    "nativeBrowserMatrix": "required",
+    "accessibilityAssistiveTechnology": "required",
+    "multiHourMemorySoak": "required",
+    "realRedisFailureAndRecovery": "required",
+    "realRawMongoIntegration": "required",
+    "realAuthSessionAccessIntegration": "required",
+    "multiProcessMultiNodeChaos": "required",
+    "productionLoadAndCapacity": "required"
+  }
+}

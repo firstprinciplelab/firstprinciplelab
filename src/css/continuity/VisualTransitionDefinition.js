@@ -1,0 +1,4 @@
+'use strict';
+import { deepFreeze } from '../intelligence/support.js';
+export class VisualTransitionDefinition { constructor(input = {}) { this.id = String(input.id || input.name || ''); if (!this.id) throw new TypeError('Visual transition definition id is required.'); this.from = String(input.from || '*'); this.to = String(input.to || '*'); this.leave = deepFreeze(input.leave || null); this.enter = deepFreeze(input.enter || null); this.shared = deepFreeze(input.shared || null); this.options = deepFreeze({ duration: Number(input.options?.duration ?? 200), easing: input.options?.easing || 'ease', reducedMotion: input.options?.reducedMotion || 'skip', interrupt: input.options?.interrupt || 'cancel', reverse: input.options?.reverse !== false, ...(input.options || {}) }); this.priority = Number(input.priority || 0); this.metadata = deepFreeze({ ...(input.metadata || {}) }); deepFreeze(this); } }
+export default VisualTransitionDefinition;

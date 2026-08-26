@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-07-14T10:37:12.929Z",
+  "runtime": {
+    "node": "v22.16.0",
+    "platform": "linux",
+    "architecture": "x64",
+    "pid": 50592
+  },
+  "configuration": {
+    "operationIterations": 5000,
+    "engineIterations": 1000,
+    "renderIterations": 1000,
+    "blocks": 100,
+    "cooperativeYieldEvery": 32
+  },
+  "results": [
+    {
+      "name": "pure_operation_pipeline",
+      "iterations": 5000,
+      "blocks": 100,
+      "elapsedMs": 1164.39,
+      "operationsPerSecond": 4294,
+      "finalVersion": 5250
+    },
+    {
+      "name": "enterprise_engine_memory_commit",
+      "iterations": 1000,
+      "elapsedMs": 457.775,
+      "operationsPerSecond": 2184,
+      "finalVersion": 1000,
+      "historyRows": 1000,
+      "outboxRows": 1000
+    },
+    {
+      "name": "html_rendering",
+      "iterations": 1000,
+      "blocks": 100,
+      "elapsedMs": 394.346,
+      "rendersPerSecond": 2536,
+      "renderedBytes": 8836000
+    }
+  ],
+  "eventLoopDelayMs": {
+    "min": 9.347,
+    "mean": 13.744,
+    "p95": 20.12,
+    "p99": 26.657,
+    "max": 31.408
+  },
+  "memoryBeforeKb": {
+    "rss": 127988,
+    "heapTotal": 10816,
+    "heapUsed": 6598,
+    "external": 2195,
+    "arrayBuffers": 234
+  },
+  "memoryAfterKb": {
+    "rss": 169616,
+    "heapTotal": 45632,
+    "heapUsed": 18892,
+    "external": 1980,
+    "arrayBuffers": 16
+  }
+}

@@ -1,0 +1,529 @@
+@auth
+
+<ul class="menu-inner py-1">
+    <!-- Dashboards -->
+    <li class="menu-item">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon icon-base ti tabler-smart-home"></i>
+            <div data-i18n="Dashboards">Dashboards</div>
+            <div class="badge text-bg-danger rounded-pill ms-auto">4</div>
+        </a>
+        <ul class="menu-sub">
+            <!-- Dashboard Analytics -->
+            <li class="menu-item">
+                <a href="/" class="menu-link">
+                    <div data-i18n="dashboard">Dashboard</div>
+                </a>
+            </li>
+
+            <li class="menu-item">
+                <a href="/dashboards-analytics" class="menu-link">
+                    <div data-i18n="Analytics">Analytics</div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="dashboards-crm" class="menu-link">
+                    <div data-i18n="CRM">CRM</div>
+                </a>
+            </li>
+
+            <li class="menu-item">
+                <a href="app-logistics-dashboard" class="menu-link">
+                    <div data-i18n="Logistics">Logistics</div>
+                </a>
+            </li>
+            {{--
+            <li class="menu-item">
+                <a href="app-academy-dashboard" class="menu-link">
+                    <div data-i18n="Academy">Academy</div>
+                </a>
+            </li>
+            --}}
+        </ul>
+    </li>
+
+    <!-- Apps & Pages -->
+    <li class="menu-header small">
+        <span class="menu-header-text" data-i18n="Apps & Pages">Apps &amp; Pages</span>
+    </li>
+    <li class="menu-item">
+        <a href="app-email" class="menu-link">
+            <i class="menu-icon icon-base ti tabler-mail"></i>
+            <div data-i18n="Email">Email</div>
+        </a>
+    </li>
+    <li class="menu-item">
+        <a href="app-chat" class="menu-link">
+            <i class="menu-icon icon-base ti tabler-messages"></i>
+            <div data-i18n="Chat">Chat</div>
+        </a>
+    </li>
+    <li class="menu-item">
+        <a href="app-calendar" class="menu-link">
+            <i class="menu-icon icon-base ti tabler-calendar"></i>
+            <div data-i18n="Calendar">Calendar</div>
+        </a>
+    </li>
+    <li class="menu-item">
+        <a href="app-kanban" class="menu-link">
+            <i class="menu-icon icon-base ti tabler-layout-kanban"></i>
+            <div data-i18n="Kanban">Kanban</div>
+        </a>
+    </li>
+    <!-- e-commerce-app menu start -->
+    <li class="menu-item">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon icon-base ti tabler-shopping-cart"></i>
+            <div data-i18n="Catalog">Catalog</div>
+        </a>
+        <ul class="menu-sub">
+            {{--
+            <li class="menu-item">
+                <a href="app-ecommerce-dashboard" class="menu-link">
+                    <div data-i18n="Dashboard">Dashboard</div>
+                </a>
+            </li>
+            --}}
+            <li class="menu-item">
+                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                    <div data-i18n="Products">Products</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class="menu-item">
+                        <a href="app-ecommerce-product-list" class="menu-link">
+                            <div data-i18n="Product List">Product List</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="app-ecommerce-product-add" class="menu-link">
+                            <div data-i18n="Add Product">Add Product</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="app-ecommerce-category-list" class="menu-link">
+                            <div data-i18n="Category List">Category List</div>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+            <li class="menu-item">
+                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                    <div data-i18n="Order">Order</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class="menu-item">
+                        <a href="app-ecommerce-order-list" class="menu-link">
+                            <div data-i18n="Order List">Order List</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="app-ecommerce-order-details" class="menu-link">
+                            <div data-i18n="Order Details">Order Details</div>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+            {{--
+            <li class="menu-item">
+                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                    <div data-i18n="Customer">Customer</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class="menu-item">
+                        <a href="app-ecommerce-customer-all" class="menu-link">
+                            <div data-i18n="All Customers">All Customers</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="javascript:void(0);" class="menu-link menu-toggle">
+                            <div data-i18n="Customer Details">Customer Details</div>
+                        </a>
+                        <ul class="menu-sub">
+                            <li class="menu-item">
+                                <a href="app-ecommerce-customer-details-overview" class="menu-link">
+                                    <div data-i18n="Overview">Overview</div>
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a href="app-ecommerce-customer-details-security" class="menu-link">
+                                    <div data-i18n="Security">Security</div>
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a href="app-ecommerce-customer-details-billing" class="menu-link">
+                                    <div data-i18n="Address & Billing">Address & Billing</div>
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a href="app-ecommerce-customer-details-notifications" class="menu-link">
+                                    <div data-i18n="Notifications">Notifications</div>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </li>
+            <li class="menu-item">
+                <a href="app-ecommerce-manage-reviews" class="menu-link">
+                    <div data-i18n="Manage Reviews">Manage Reviews</div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="app-ecommerce-referral" class="menu-link">
+                    <div data-i18n="Referrals">Referrals</div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                    <div data-i18n="Settings">Settings</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class="menu-item">
+                        <a href="app-ecommerce-settings-detail" class="menu-link">
+                            <div data-i18n="Store Details">Store Details</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="app-ecommerce-settings-payments" class="menu-link">
+                            <div data-i18n="Payments">Payments</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="app-ecommerce-settings-checkout" class="menu-link">
+                            <div data-i18n="Checkout">Checkout</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="app-ecommerce-settings-shipping" class="menu-link">
+                            <div data-i18n="Shipping & Delivery">Shipping & Delivery</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="app-ecommerce-settings-locations" class="menu-link">
+                            <div data-i18n="Locations">Locations</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="app-ecommerce-settings-notifications" class="menu-link">
+                            <div data-i18n="Notifications">Notifications</div>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+            --}}
+        </ul>
+    </li>
+    <!-- e-commerce-app menu end -->
+   
+    <!-- Academy menu end -->
+    {{-- <li class="menu-item">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon icon-base ti tabler-truck"></i>
+            <div data-i18n="Logistics">Logistics</div>
+        </a>
+        <ul class="menu-sub">
+            <li class="menu-item">
+                <a href="app-logistics-dashboard" class="menu-link">
+                    <div data-i18n="Dashboard">Dashboard</div>
+                </a>
+            </li>
+            
+            <li class="menu-item">
+                <a href="app-logistics-fleet" class="menu-link">
+                    <div data-i18n="Fleet">Fleet</div>
+                </a>
+            </li>
+           
+        </ul>
+    </li> --}}
+    <li class="menu-item active open">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon icon-base ti tabler-file-dollar"></i>
+            <div data-i18n="Invoice">Invoice</div>
+        </a>
+        <ul class="menu-sub">
+            <li class="menu-item active">
+                <a href="app-invoice-list" class="menu-link">
+                    <div data-i18n="List">List</div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="app-invoice-preview" class="menu-link">
+                    <div data-i18n="Preview">Preview</div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="app-invoice-edit" class="menu-link">
+                    <div data-i18n="Edit">Edit</div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="app-invoice-add" class="menu-link">
+                    <div data-i18n="Add">Add</div>
+                </a>
+            </li>
+        </ul>
+    </li>
+    <li class="menu-item">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon icon-base ti tabler-users"></i>
+            <div data-i18n="Users">Users</div>
+        </a>
+        <ul class="menu-sub">
+            <li class="menu-item">
+                <a href="app-user-list" class="menu-link">
+                    <div data-i18n="List">List</div>
+                </a>
+            </li>
+
+            {{--
+            <li class="menu-item">
+                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                    <div data-i18n="View">View</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class="menu-item">
+                        <a href="app-user-view-account" class="menu-link">
+                            <div data-i18n="Account">Account</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="app-user-view-security" class="menu-link">
+                            <div data-i18n="Security">Security</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="app-user-view-billing" class="menu-link">
+                            <div data-i18n="Billing & Plans">Billing & Plans</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="app-user-view-notifications" class="menu-link">
+                            <div data-i18n="Notifications">Notifications</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="app-user-view-connections" class="menu-link">
+                            <div data-i18n="Connections">Connections</div>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+            --}}
+        </ul>
+    </li>
+    <li class="menu-item">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon icon-base ti tabler-settings"></i>
+            <div data-i18n="Roles & Permissions">Roles & Permissions</div>
+        </a>
+        <ul class="menu-sub">
+            <li class="menu-item">
+                <a href="app-access-roles" class="menu-link">
+                    <div data-i18n="Roles">Roles</div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="app-access-permission" class="menu-link">
+                    <div data-i18n="Permission">Permission</div>
+                </a>
+            </li>
+        </ul>
+    </li>
+
+    {{--
+    <li class="menu-item">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon icon-base ti tabler-file"></i>
+            <div data-i18n="Pages">Pages</div>
+        </a>
+        <ul class="menu-sub">
+            <li class="menu-item">
+                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                    <div data-i18n="User Profile">User Profile</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class="menu-item">
+                        <a href="pages-profile-user" class="menu-link">
+                            <div data-i18n="Profile">Profile</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="pages-profile-teams" class="menu-link">
+                            <div data-i18n="Teams">Teams</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="pages-profile-projects" class="menu-link">
+                            <div data-i18n="Projects">Projects</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="pages-profile-connections" class="menu-link">
+                            <div data-i18n="Connections">Connections</div>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+            <li class="menu-item">
+                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                    <div data-i18n="Account Settings">Account Settings</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class="menu-item">
+                        <a href="pages-account-settings-account" class="menu-link">
+                            <div data-i18n="Account">Account</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="pages-account-settings-security" class="menu-link">
+                            <div data-i18n="Security">Security</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="pages-account-settings-billing" class="menu-link">
+                            <div data-i18n="Billing & Plans">Billing & Plans</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="pages-account-settings-notifications" class="menu-link">
+                            <div data-i18n="Notifications">Notifications</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="pages-account-settings-connections" class="menu-link">
+                            <div data-i18n="Connections">Connections</div>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+            <li class="menu-item">
+                <a href="pages-faq" class="menu-link">
+                    <div data-i18n="FAQ">FAQ</div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="pages-pricing" class="menu-link">
+                    <div data-i18n="Pricing">Pricing</div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                    <div data-i18n="Misc">Misc</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class="menu-item">
+                        <a href="pages-misc-error" class="menu-link" target="_blank">
+                            <div data-i18n="Error">Error</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="pages-misc-under-maintenance" class="menu-link" target="_blank">
+                            <div data-i18n="Under Maintenance">Under Maintenance</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="pages-misc-comingsoon" class="menu-link" target="_blank">
+                            <div data-i18n="Coming Soon">Coming Soon</div>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="pages-misc-not-authorized" class="menu-link" target="_blank">
+                            <div data-i18n="Not Authorized">Not Authorized</div>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </li>
+    --}}
+    <li class="menu-item">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon icon-base ti tabler-lock"></i>
+            <div data-i18n="Authentications">Authentications</div>
+        </a>
+        <ul class="menu-sub">
+            <li class="menu-item">
+                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                    <div data-i18n="Login">Login</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class="menu-item">
+                        <a href="auth-login-cover" class="menu-link" target="_blank">
+                            <div data-i18n="Cover">Cover</div>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+            <li class="menu-item">
+                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                    <div data-i18n="Register">Register</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class="menu-item">
+                        <a href="auth-register-cover" class="menu-link" target="_blank">
+                            <div data-i18n="Cover">Cover</div>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </li>
+
+
+     <!-- Academy menu start -->
+    <li class="menu-item">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon icon-base ti tabler-book"></i>
+            <div data-i18n="Academy">Academy</div>
+        </a>
+        <ul class="menu-sub">
+            <li class="menu-item">
+                <a href="app-academy-dashboard" class="menu-link">
+                    <div data-i18n="Dashboard">Dashboard</div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="app-academy-course" class="menu-link">
+                    <div data-i18n="My Course">My Course</div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a href="app-academy-course-details" class="menu-link">
+                    <div data-i18n="Course Details">Course Details</div>
+                </a>
+            </li>
+        </ul>
+    </li>
+
+    <li class="menu-item">
+        <a href="https://mamaafricavip.com" target="_blank" class="menu-link">
+            <i class="menu-icon icon-base ti tabler-lifebuoy"></i>
+            <div data-i18n="Support">Support</div>
+        </a>
+    </li>
+    <li class="menu-item">
+        <a
+            href="https://mamaafricavip.com"
+            target="_blank"
+            class="menu-link"
+        >
+            <i class="menu-icon icon-base ti tabler-file-description"></i>
+            <div data-i18n="Documentation">Documentation</div>
+        </a>
+    </li>
+</ul>
+
+
+@endauth
+
+@guest
+<ul class="menu-inner py-1">
+    <li class="menu-item">
+        <a href="/auth-login-cover" class="menu-link">
+            <i class="menu-icon icon-base ti tabler-login"></i>
+            <div data-i18n="Login">Login</div>
+        </a>
+    </li>
+</ul>
+@endguest

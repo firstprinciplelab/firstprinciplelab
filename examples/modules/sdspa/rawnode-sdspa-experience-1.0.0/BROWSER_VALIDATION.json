@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "executedAt": "2026-08-07T14:12:15.285Z",
+  "chromium": "/usr/bin/chromium",
+  "browserPolicy": {
+    "managed": true,
+    "files": [
+      "/etc/chromium/policies/managed/.policy_merge/001_base_extensions.json",
+      "/etc/chromium/policies/managed/.policy_merge/001_base_miscellaneous.json",
+      "/etc/chromium/policies/managed/.policy_merge/001_base_url_blocklist.json",
+      "/etc/chromium/policies/managed/.policy_merge_backup/001_base_extensions.json",
+      "/etc/chromium/policies/managed/.policy_merge_backup/001_base_miscellaneous.json",
+      "/etc/chromium/policies/managed/.policy_merge_backup/001_base_url_blocklist.json",
+      "/etc/chromium/policies/managed/000_policy_merge.json"
+    ],
+    "urlBlocklist": [
+      "*"
+    ],
+    "blocksAllUrls": true
+  },
+  "checks": [],
+  "network": [],
+  "console": [],
+  "ok": false,
+  "skipped": true,
+  "reason": "Chromium is managed by an environment policy whose URLBlocklist contains \"*\". Real HTTP navigation cannot execute in this environment; run the same harness on an unrestricted Chromium installation."
+}

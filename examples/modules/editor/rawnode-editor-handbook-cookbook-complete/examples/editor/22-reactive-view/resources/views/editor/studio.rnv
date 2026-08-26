@@ -1,0 +1,38 @@
+@extends('layouts.editor')
+
+@section('title')Edit {{ document.title }}@endsection
+
+@section('content')
+<section id="editor-shell" aria-labelledby="editor-shell-title">
+  <header>
+    <p>RawNode Editor Studio</p>
+    <h1 id="editor-shell-title" data-editor-title>{{ document.title }}</h1>
+    <p data-editor-status role="status" aria-live="polite">Connecting…</p>
+  </header>
+
+  <aside aria-label="Document outline" data-studio-panel="outline"></aside>
+
+  <section aria-label="Editable document">
+    <raw-editor
+      document-id="{{ document.id }}"
+      endpoint="/api/editor/{{ document.id }}"
+      actor-id="{{ actorId }}"
+      realtime
+      realtime-url="{{ realtimeUrl }}"
+    ></raw-editor>
+  </section>
+
+  <aside aria-label="Document inspector" data-studio-panel="inspector"></aside>
+</section>
+@endsection
+
+@push('scripts')
+<script type="module">
+  import '#editor/client';
+  import { mountEditorShell } from '#editor-shell';
+
+  const root = document.querySelector('#editor-shell');
+  const runtime = mountEditorShell({ root });
+  window.addEventListener('pagehide', () => runtime.destroy(), { once: true });
+</script>
+@endpush

@@ -1,0 +1,852 @@
+{
+  "schemaVersion": 1,
+  "rowCount": 72,
+  "rows": [
+    {
+      "symbol": "EditorEngine",
+      "canonicalSource": "src/editor/src/editor/core/EditorEngine.js",
+      "publicImport": "import { EditorEngine } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Schema + repositories; optional history/outbox/security",
+      "stability": "Preferred public API",
+      "examples": [
+        9,
+        13,
+        45
+      ]
+    },
+    {
+      "symbol": "EditorSchema",
+      "canonicalSource": "src/editor/src/editor/core/Schema.js",
+      "publicImport": "import { EditorSchema } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "None",
+      "stability": "Preferred public API",
+      "examples": [
+        7,
+        8
+      ]
+    },
+    {
+      "symbol": "createDefaultEditorSchema",
+      "canonicalSource": "src/editor/src/editor/core/Schema.js",
+      "publicImport": "import { createDefaultEditorSchema } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "None",
+      "stability": "Preferred public API",
+      "examples": [
+        2,
+        3,
+        4,
+        7
+      ]
+    },
+    {
+      "symbol": "createEditorDocument",
+      "canonicalSource": "src/editor/src/editor/core/Document.js",
+      "publicImport": "import { createEditorDocument } from 'rawnode/editor'",
+      "runtime": "Server or tests",
+      "prerequisites": "EditorSchema",
+      "stability": "Preferred public API",
+      "examples": [
+        2,
+        4
+      ]
+    },
+    {
+      "symbol": "normalizeEditorDocument",
+      "canonicalSource": "src/editor/src/editor/core/Document.js",
+      "publicImport": "import { normalizeEditorDocument } from 'rawnode/editor'",
+      "runtime": "Server or migration",
+      "prerequisites": "EditorSchema",
+      "stability": "Preferred public API",
+      "examples": [
+        3
+      ]
+    },
+    {
+      "symbol": "applyEditorOperation",
+      "canonicalSource": "src/editor/src/editor/core/Operation.js",
+      "publicImport": "import { applyEditorOperation } from 'rawnode/editor'",
+      "runtime": "Server or tests",
+      "prerequisites": "Document + schema",
+      "stability": "Preferred public API",
+      "examples": [
+        4
+      ]
+    },
+    {
+      "symbol": "applyEditorOperationDetailed",
+      "canonicalSource": "src/editor/src/editor/core/Operation.js",
+      "publicImport": "import { applyEditorOperationDetailed } from 'rawnode/editor'",
+      "runtime": "Server or tests",
+      "prerequisites": "Document + schema",
+      "stability": "Preferred public API",
+      "examples": [
+        4,
+        5
+      ]
+    },
+    {
+      "symbol": "EditorManager",
+      "canonicalSource": "src/editor/src/editor/application/EditorManager.js",
+      "publicImport": "import { EditorManager } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "EditorEngine",
+      "stability": "Preferred public API",
+      "examples": [
+        10,
+        11
+      ]
+    },
+    {
+      "symbol": "EditorDocumentHandle",
+      "canonicalSource": "src/editor/src/editor/application/EditorManager.js",
+      "publicImport": "import { EditorDocumentHandle } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "EditorManager + context",
+      "stability": "Preferred public API",
+      "examples": [
+        10
+      ]
+    },
+    {
+      "symbol": "EditorRepository",
+      "canonicalSource": "src/editor/src/editor/storage/EditorRepository.js",
+      "publicImport": "import { EditorRepository } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Concrete adapter",
+      "stability": "Preferred public contract",
+      "examples": [
+        13
+      ]
+    },
+    {
+      "symbol": "RawMongoEditorRepository",
+      "canonicalSource": "src/editor/src/editor/storage/RawMongoEditorRepository.js",
+      "publicImport": "import { RawMongoEditorRepository } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Configured RawMongo runtime",
+      "stability": "Preferred production adapter",
+      "examples": [
+        13
+      ]
+    },
+    {
+      "symbol": "EditorHistoryRepository",
+      "canonicalSource": "src/editor/src/editor/storage/EditorHistoryRepository.js",
+      "publicImport": "import { EditorHistoryRepository } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Concrete adapter",
+      "stability": "Preferred public contract",
+      "examples": [
+        30
+      ]
+    },
+    {
+      "symbol": "RawMongoEditorHistoryRepository",
+      "canonicalSource": "src/editor/src/editor/storage/RawMongoEditorHistoryRepository.js",
+      "publicImport": "import { RawMongoEditorHistoryRepository } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Configured RawMongo runtime",
+      "stability": "Preferred production adapter",
+      "examples": [
+        13
+      ]
+    },
+    {
+      "symbol": "EditorOutboxRepository",
+      "canonicalSource": "src/editor/src/editor/storage/EditorOutboxRepository.js",
+      "publicImport": "import { EditorOutboxRepository } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Concrete adapter",
+      "stability": "Preferred public contract",
+      "examples": [
+        15,
+        41
+      ]
+    },
+    {
+      "symbol": "RawMongoEditorOutboxRepository",
+      "canonicalSource": "src/editor/src/editor/storage/RawMongoEditorOutboxRepository.js",
+      "publicImport": "import { RawMongoEditorOutboxRepository } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Configured RawMongo runtime",
+      "stability": "Preferred production adapter",
+      "examples": [
+        13,
+        15
+      ]
+    },
+    {
+      "symbol": "EditorCacheRepository",
+      "canonicalSource": "src/editor/src/editor/storage/EditorCacheRepository.js",
+      "publicImport": "import { EditorCacheRepository } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Cache client contract",
+      "stability": "Preferred public API",
+      "examples": [
+        15
+      ]
+    },
+    {
+      "symbol": "EditorUnitOfWork",
+      "canonicalSource": "src/editor/src/editor/application/EditorUnitOfWork.js",
+      "publicImport": "import { EditorUnitOfWork } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Repository/history/outbox/schema/config",
+      "stability": "Preferred public API",
+      "examples": [
+        13
+      ]
+    },
+    {
+      "symbol": "EditorOutboxWorker",
+      "canonicalSource": "src/editor/src/editor/application/EditorOutboxWorker.js",
+      "publicImport": "import { EditorOutboxWorker } from 'rawnode/editor'",
+      "runtime": "Server worker",
+      "prerequisites": "Outbox + Events",
+      "stability": "Preferred public API",
+      "examples": [
+        15,
+        41,
+        45
+      ]
+    },
+    {
+      "symbol": "EditorProtocol",
+      "canonicalSource": "src/editor/src/editor/protocol/EditorProtocol.js",
+      "publicImport": "import { EditorProtocol } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Protocol versions 1 and 2",
+      "stability": "Preferred Core protocol",
+      "examples": [
+        16
+      ]
+    },
+    {
+      "symbol": "RevisionService",
+      "canonicalSource": "src/editor/src/editor/history/RevisionService.js",
+      "publicImport": "import { RevisionService } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "History repository",
+      "stability": "Preferred public API",
+      "examples": [
+        30
+      ]
+    },
+    {
+      "symbol": "DiffService",
+      "canonicalSource": "src/editor/src/editor/history/DiffService.js",
+      "publicImport": "import { DiffService } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "None",
+      "stability": "Preferred public API",
+      "examples": [
+        30
+      ]
+    },
+    {
+      "symbol": "HtmlRenderer",
+      "canonicalSource": "src/editor/src/editor/renderers/HtmlRenderer.js",
+      "publicImport": "import { HtmlRenderer } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Schema + security policy",
+      "stability": "Preferred public API",
+      "examples": [
+        6,
+        7
+      ]
+    },
+    {
+      "symbol": "PlainTextRenderer",
+      "canonicalSource": "src/editor/src/editor/renderers/PlainTextRenderer.js",
+      "publicImport": "import { PlainTextRenderer } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Schema",
+      "stability": "Preferred public API",
+      "examples": [
+        6
+      ]
+    },
+    {
+      "symbol": "MarkdownRenderer",
+      "canonicalSource": "src/editor/src/editor/renderers/MarkdownRenderer.js",
+      "publicImport": "import { MarkdownRenderer } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Schema + security policy",
+      "stability": "Preferred public API",
+      "examples": [
+        6
+      ]
+    },
+    {
+      "symbol": "JsonRenderer",
+      "canonicalSource": "src/editor/src/editor/renderers/JsonRenderer.js",
+      "publicImport": "import { JsonRenderer } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Schema",
+      "stability": "Preferred public API",
+      "examples": [
+        6
+      ]
+    },
+    {
+      "symbol": "EditorSecurityPolicy",
+      "canonicalSource": "src/editor/src/editor/security/EditorSecurityPolicy.js",
+      "publicImport": "import { EditorSecurityPolicy } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Security configuration",
+      "stability": "Preferred public API",
+      "examples": [
+        6,
+        38
+      ]
+    },
+    {
+      "symbol": "TrustedEditorHtml",
+      "canonicalSource": "src/editor/src/editor/security/EditorSecurityPolicy.js",
+      "publicImport": "import { TrustedEditorHtml } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Explicit trusted content authority",
+      "stability": "Restricted public capability",
+      "examples": [
+        38
+      ]
+    },
+    {
+      "symbol": "EditorAuthorizer",
+      "canonicalSource": "src/editor/src/editor/security/EditorAuthorizer.js",
+      "publicImport": "import { EditorAuthorizer } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Application policy/Auth/Access",
+      "stability": "Preferred public API",
+      "examples": [
+        36
+      ]
+    },
+    {
+      "symbol": "EditorRateLimiter",
+      "canonicalSource": "src/editor/src/editor/security/EditorRateLimiter.js",
+      "publicImport": "import { EditorRateLimiter } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Optional shared store adapter",
+      "stability": "Preferred public API",
+      "examples": [
+        39
+      ]
+    },
+    {
+      "symbol": "EditorMetrics",
+      "canonicalSource": "src/editor/src/editor/observability/EditorMetrics.js",
+      "publicImport": "import { EditorMetrics } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "None",
+      "stability": "Preferred public API",
+      "examples": [
+        40
+      ]
+    },
+    {
+      "symbol": "EditorAudit",
+      "canonicalSource": "src/editor/src/editor/observability/EditorAudit.js",
+      "publicImport": "import { EditorAudit } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Optional sink/Events",
+      "stability": "Preferred public API",
+      "examples": [
+        40
+      ]
+    },
+    {
+      "symbol": "EditorHealth",
+      "canonicalSource": "src/editor/src/editor/observability/EditorHealth.js",
+      "publicImport": "import { EditorHealth } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Services to probe",
+      "stability": "Preferred public API",
+      "examples": [
+        40
+      ]
+    },
+    {
+      "symbol": "EditorRealtimeBridge",
+      "canonicalSource": "src/editor/src/editor/realtime/EditorRealtimeBridge.js",
+      "publicImport": "import { EditorRealtimeBridge } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "Existing WebSocket server",
+      "stability": "Preferred Core realtime bridge",
+      "examples": [
+        26,
+        41
+      ]
+    },
+    {
+      "symbol": "ConnectionRegistry",
+      "canonicalSource": "src/editor/src/editor/realtime/ConnectionRegistry.js",
+      "publicImport": "import { ConnectionRegistry } from 'rawnode/editor'",
+      "runtime": "Server",
+      "prerequisites": "None",
+      "stability": "Preferred public API",
+      "examples": [
+        26,
+        27
+      ]
+    },
+    {
+      "symbol": "EditorController",
+      "canonicalSource": "src/editor/src/editor/http/EditorController.js",
+      "publicImport": "import { EditorController } from 'rawnode/editor'",
+      "runtime": "Server HTTP",
+      "prerequisites": "EditorEngine and request context",
+      "stability": "Preferred public API",
+      "examples": [
+        17
+      ]
+    },
+    {
+      "symbol": "registerEditorRoutes",
+      "canonicalSource": "src/editor/src/editor/http/routes.js",
+      "publicImport": "import { registerEditorRoutes } from 'rawnode/editor'",
+      "runtime": "Server HTTP",
+      "prerequisites": "RawNode router + Editor services",
+      "stability": "Preferred public API",
+      "examples": [
+        16
+      ]
+    },
+    {
+      "symbol": "EditorServiceProvider",
+      "canonicalSource": "src/editor/src/editor/EditorServiceProvider.js",
+      "publicImport": "import { EditorServiceProvider } from 'rawnode/editor'",
+      "runtime": "Server framework",
+      "prerequisites": "RawNode container",
+      "stability": "Module provider; Foundation provider preferred in full framework",
+      "examples": [
+        11
+      ]
+    },
+    {
+      "symbol": "RawEditor",
+      "canonicalSource": "src/editor/resources/assets/js/editor/RawEditor.js",
+      "publicImport": "import { RawEditor } from 'rawnode/editor/client'",
+      "runtime": "Browser",
+      "prerequisites": "DOM + HTTP Editor API",
+      "stability": "Preferred public Client API",
+      "examples": [
+        18,
+        19
+      ]
+    },
+    {
+      "symbol": "RawEditorState",
+      "canonicalSource": "src/editor/resources/assets/js/editor/RawEditorState.js",
+      "publicImport": "import { RawEditorState } from 'rawnode/editor/client'",
+      "runtime": "Browser or Node-compatible tests",
+      "prerequisites": "None",
+      "stability": "Preferred public Client API",
+      "examples": [
+        20
+      ]
+    },
+    {
+      "symbol": "EditorRealtimeClient (compatibility)",
+      "canonicalSource": "src/editor/resources/assets/js/editor/EditorRealtimeClient.js",
+      "publicImport": "import { EditorRealtimeClient } from 'rawnode/editor/client'",
+      "runtime": "Browser",
+      "prerequisites": "Native WebSocket endpoint",
+      "stability": "Compatibility API for direct sockets",
+      "examples": [
+        25
+      ]
+    },
+    {
+      "symbol": "OfflineOperationQueue",
+      "canonicalSource": "src/editor/resources/assets/js/editor/transport/OfflineOperationQueue.js",
+      "publicImport": "import { OfflineOperationQueue } from 'rawnode/editor/client'",
+      "runtime": "Browser or Node-compatible tests",
+      "prerequisites": "Storage adapter for durability",
+      "stability": "Preferred public Client API",
+      "examples": [
+        24,
+        26
+      ]
+    },
+    {
+      "symbol": "ClientSchema",
+      "canonicalSource": "src/editor/resources/assets/js/editor/schema/ClientSchema.js",
+      "publicImport": "import { ClientSchema } from 'rawnode/editor/client'",
+      "runtime": "Browser or Node-compatible tests",
+      "prerequisites": "None",
+      "stability": "Preferred public Client API",
+      "examples": [
+        8,
+        23
+      ]
+    },
+    {
+      "symbol": "EditorCommandChain",
+      "canonicalSource": "src/editor/resources/assets/js/editor/RawEditor.js",
+      "publicImport": "import { EditorCommandChain } from 'rawnode/editor/client'",
+      "runtime": "Browser or Node-compatible tests",
+      "prerequisites": "RawEditor-compatible object",
+      "stability": "Preferred public Client API",
+      "examples": [
+        22
+      ]
+    },
+    {
+      "symbol": "EditorCodePreview",
+      "canonicalSource": "src/editor/resources/assets/js/editor/components/EditorCodePreview.js",
+      "publicImport": "import { EditorCodePreview } from 'rawnode/editor/client'",
+      "runtime": "Browser",
+      "prerequisites": "DOM",
+      "stability": "Preferred public Client API",
+      "examples": [
+        18
+      ]
+    },
+    {
+      "symbol": "KeyedRenderer",
+      "canonicalSource": "src/editor/resources/assets/js/editor/rendering/KeyedRenderer.js",
+      "publicImport": "No public root export",
+      "runtime": "Browser",
+      "prerequisites": "RawEditor internal use",
+      "stability": "Internal Client API; do not import in applications",
+      "examples": [
+        18,
+        34
+      ]
+    },
+    {
+      "symbol": "MemoryEditorRepository",
+      "canonicalSource": "src/editor/src/editor/testing/MemoryEditorRepository.js",
+      "publicImport": "import { MemoryEditorRepository } from 'rawnode/editor/testing'",
+      "runtime": "Node tests",
+      "prerequisites": "None",
+      "stability": "Preferred Testing API",
+      "examples": [
+        1,
+        2,
+        9,
+        43
+      ]
+    },
+    {
+      "symbol": "MemoryEditorHistoryRepository",
+      "canonicalSource": "src/editor/src/editor/testing/MemoryEditorHistoryRepository.js",
+      "publicImport": "import { MemoryEditorHistoryRepository } from 'rawnode/editor/testing'",
+      "runtime": "Node tests",
+      "prerequisites": "None",
+      "stability": "Preferred Testing API",
+      "examples": [
+        1,
+        2,
+        9,
+        43
+      ]
+    },
+    {
+      "symbol": "MemoryEditorOutboxRepository",
+      "canonicalSource": "src/editor/src/editor/testing/MemoryEditorOutboxRepository.js",
+      "publicImport": "import { MemoryEditorOutboxRepository } from 'rawnode/editor/testing'",
+      "runtime": "Node tests",
+      "prerequisites": "None",
+      "stability": "Preferred Testing API",
+      "examples": [
+        1,
+        2,
+        9,
+        43
+      ]
+    },
+    {
+      "symbol": "FakeClock",
+      "canonicalSource": "src/editor/src/editor/testing/FakeClock.js",
+      "publicImport": "import { FakeClock } from 'rawnode/editor/testing'",
+      "runtime": "Node tests",
+      "prerequisites": "None",
+      "stability": "Preferred Testing API",
+      "examples": [
+        1,
+        2,
+        9,
+        43
+      ]
+    },
+    {
+      "symbol": "DeterministicEditorIdGenerator",
+      "canonicalSource": "src/editor/src/editor/testing/DeterministicEditorIdGenerator.js",
+      "publicImport": "import { DeterministicEditorIdGenerator } from 'rawnode/editor/testing'",
+      "runtime": "Node tests",
+      "prerequisites": "None",
+      "stability": "Preferred Testing API",
+      "examples": [
+        1,
+        2,
+        9,
+        43
+      ]
+    },
+    {
+      "symbol": "FakeEditorTransport",
+      "canonicalSource": "src/editor/src/editor/testing/FakeEditorTransport.js",
+      "publicImport": "import { FakeEditorTransport } from 'rawnode/editor/testing'",
+      "runtime": "Node tests",
+      "prerequisites": "None",
+      "stability": "Preferred Testing API",
+      "examples": [
+        1,
+        2,
+        9,
+        43
+      ]
+    },
+    {
+      "symbol": "EditorFactory",
+      "canonicalSource": "src/editor/src/editor/testing/EditorFactory.js",
+      "publicImport": "import { EditorFactory } from 'rawnode/editor/testing'",
+      "runtime": "Node tests",
+      "prerequisites": "None",
+      "stability": "Preferred Testing API",
+      "examples": [
+        1,
+        2,
+        9,
+        43
+      ]
+    },
+    {
+      "symbol": "createEditorTestHarness",
+      "canonicalSource": "src/editor/src/editor/testing/EditorFactory.js",
+      "publicImport": "import { createEditorTestHarness } from 'rawnode/editor/testing'",
+      "runtime": "Node tests",
+      "prerequisites": "None",
+      "stability": "Preferred Testing API",
+      "examples": [
+        1,
+        2,
+        9,
+        43
+      ]
+    },
+    {
+      "symbol": "EditorAssertions",
+      "canonicalSource": "src/editor/src/editor/testing/EditorAssertions.js",
+      "publicImport": "import { EditorAssertions } from 'rawnode/editor/testing'",
+      "runtime": "Node tests",
+      "prerequisites": "None",
+      "stability": "Preferred Testing API",
+      "examples": [
+        1,
+        2,
+        9,
+        43
+      ]
+    },
+    {
+      "symbol": "EditorKernel",
+      "canonicalSource": "src/editor/enterprise/EditorKernel.js",
+      "publicImport": "No current root package export; use application-local source only",
+      "runtime": "Server",
+      "prerequisites": "Explicit application integration",
+      "stability": "Internal API / Application extension",
+      "examples": [
+        28,
+        32,
+        33
+      ]
+    },
+    {
+      "symbol": "DocumentTree",
+      "canonicalSource": "src/editor/enterprise/model/DocumentTree.js",
+      "publicImport": "No current root package export; use application-local source only",
+      "runtime": "Server",
+      "prerequisites": "Explicit application integration",
+      "stability": "Internal API / Application extension",
+      "examples": [
+        28
+      ]
+    },
+    {
+      "symbol": "EditorTransaction",
+      "canonicalSource": "src/editor/enterprise/model/EditorTransaction.js",
+      "publicImport": "No current root package export; use application-local source only",
+      "runtime": "Server/Client transaction model",
+      "prerequisites": "Explicit application integration",
+      "stability": "Internal API / Application extension",
+      "examples": [
+        28
+      ]
+    },
+    {
+      "symbol": "RebaseEngine",
+      "canonicalSource": "src/editor/enterprise/collaboration/RebaseEngine.js",
+      "publicImport": "No current root package export; use application-local source only",
+      "runtime": "Server",
+      "prerequisites": "Explicit application integration",
+      "stability": "Internal API / Application extension",
+      "examples": [
+        28
+      ]
+    },
+    {
+      "symbol": "CommentService",
+      "canonicalSource": "src/editor/enterprise/collaboration/CommentService.js",
+      "publicImport": "No current root package export; use application-local source only",
+      "runtime": "Server",
+      "prerequisites": "Explicit application integration",
+      "stability": "Internal API / Application extension",
+      "examples": [
+        29
+      ]
+    },
+    {
+      "symbol": "EditorialWorkflow",
+      "canonicalSource": "src/editor/enterprise/workflow/EditorialWorkflow.js",
+      "publicImport": "No current root package export; use application-local source only",
+      "runtime": "Server",
+      "prerequisites": "Explicit application integration",
+      "stability": "Internal API / Application extension",
+      "examples": [
+        31
+      ]
+    },
+    {
+      "symbol": "ExtensionRegistry",
+      "canonicalSource": "src/editor/enterprise/extensions/ExtensionRegistry.js",
+      "publicImport": "No current root package export; use application-local source only",
+      "runtime": "Server",
+      "prerequisites": "Explicit application integration",
+      "stability": "Internal API / Application extension",
+      "examples": [
+        32
+      ]
+    },
+    {
+      "symbol": "PresenceService",
+      "canonicalSource": "src/editor/enterprise/realtime/PresenceService.js",
+      "publicImport": "No current root package export; use application-local source only",
+      "runtime": "Server",
+      "prerequisites": "Explicit application integration",
+      "stability": "Internal API / Application extension",
+      "examples": [
+        27
+      ]
+    },
+    {
+      "symbol": "EditorRealtimeGateway",
+      "canonicalSource": "src/editor/enterprise/realtime/EditorRealtimeGateway.js",
+      "publicImport": "No current root package export; use application-local source only",
+      "runtime": "Server",
+      "prerequisites": "Explicit application integration",
+      "stability": "Internal API / Application extension",
+      "examples": [
+        26,
+        27,
+        28
+      ]
+    },
+    {
+      "symbol": "registerEditorRealtimeRoutes",
+      "canonicalSource": "src/editor/enterprise/realtime/registerEditorRealtimeRoutes.js",
+      "publicImport": "No current root package export; use application-local source only",
+      "runtime": "Server",
+      "prerequisites": "Explicit application integration",
+      "stability": "Internal API / Application extension",
+      "examples": [
+        26
+      ]
+    },
+    {
+      "symbol": "EditorTelemetry",
+      "canonicalSource": "src/editor/enterprise/observability/EditorTelemetry.js",
+      "publicImport": "No current root package export; use application-local source only",
+      "runtime": "Server",
+      "prerequisites": "Explicit application integration",
+      "stability": "Internal API / Application extension",
+      "examples": [
+        40
+      ]
+    },
+    {
+      "symbol": "EditorStudioServiceProvider",
+      "canonicalSource": "src/editor/enterprise/providers/EditorStudioServiceProvider.js",
+      "publicImport": "No current root package export; use application-local source only",
+      "runtime": "Server framework",
+      "prerequisites": "Explicit application integration",
+      "stability": "Internal API / Application extension",
+      "examples": [
+        33,
+        35
+      ]
+    },
+    {
+      "symbol": "RawSocketTransport",
+      "canonicalSource": "resources/assets/js/editor/enterprise/RawSocketTransport.js",
+      "publicImport": "Dynamic browser alias only after Studio provider/import-map integration",
+      "runtime": "Browser",
+      "prerequisites": "Studio assets + import map",
+      "stability": "Browser import-map API / Application extension",
+      "examples": [
+        26
+      ]
+    },
+    {
+      "symbol": "Enterprise EditorRealtimeClient",
+      "canonicalSource": "resources/assets/js/editor/enterprise/EditorRealtimeClient.js",
+      "publicImport": "Dynamic browser alias only after Studio provider/import-map integration",
+      "runtime": "Browser",
+      "prerequisites": "Studio assets + import map",
+      "stability": "Browser import-map API / Application extension",
+      "examples": [
+        26
+      ]
+    },
+    {
+      "symbol": "EditorStudioApplication",
+      "canonicalSource": "resources/assets/js/editor/studio/EditorStudioApplication.js",
+      "publicImport": "Dynamic browser alias only after Studio provider/import-map integration",
+      "runtime": "Browser",
+      "prerequisites": "Studio assets + import map",
+      "stability": "Browser import-map API / Application extension",
+      "examples": [
+        33,
+        34
+      ]
+    },
+    {
+      "symbol": "RawEditorStudioElement",
+      "canonicalSource": "resources/assets/js/editor/studio/RawEditorStudioElement.js",
+      "publicImport": "Dynamic browser alias only after Studio provider/import-map integration",
+      "runtime": "Browser",
+      "prerequisites": "Studio assets + import map",
+      "stability": "Browser import-map API / Application extension",
+      "examples": [
+        33
+      ]
+    },
+    {
+      "symbol": "StudioCommandRegistry",
+      "canonicalSource": "resources/assets/js/editor/studio/CommandRegistry.js",
+      "publicImport": "Dynamic browser alias only after Studio provider/import-map integration",
+      "runtime": "Browser",
+      "prerequisites": "Studio assets + import map",
+      "stability": "Browser import-map API / Application extension",
+      "examples": [
+        33
+      ]
+    },
+    {
+      "symbol": "EditorPluginHost",
+      "canonicalSource": "resources/assets/js/editor/studio/EditorPluginHost.js",
+      "publicImport": "Dynamic browser alias only after Studio provider/import-map integration",
+      "runtime": "Browser",
+      "prerequisites": "Studio assets + import map",
+      "stability": "Browser import-map API / Application extension",
+      "examples": [
+        33
+      ]
+    }
+  ]
+}

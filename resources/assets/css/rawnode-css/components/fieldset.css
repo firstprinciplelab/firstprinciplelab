@@ -1,0 +1,223 @@
+/* resources/assets/css/rawnode-css/components/fieldset.css */
+
+/* ---------------------------------------------
+   rn-fieldset
+   A thin wrapper that composes:
+   - legend (or .rn-legend)
+   - a group of native controls (radio/checkbox)
+   - .rn-hint / .rn-help (incl rn-error/rn-success)
+   Without owning the primitives.
+--------------------------------------------- */
+
+.rn-fieldset,
+[rn-fieldset] {
+  --rn-fieldset-gap: 0.45rem;
+  --rn-fieldset-options-gap: 0.45rem;
+  --rn-fieldset-help-mt: 0.125rem;
+  --rn-fieldset-legend-color: var(--rn-muted);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--rn-fieldset-gap);
+
+  /* Reset <fieldset> defaults (safe on div too) */
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+/* Legend styling (works for <legend> or .rn-legend) */
+.rn-fieldset > legend,
+[rn-fieldset] > legend,
+.rn-fieldset > .rn-legend,
+[rn-fieldset] > .rn-legend {
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--rn-fieldset-legend-color);
+}
+
+/* Required marker on group */
+.rn-fieldset[rn-required] > legend::after,
+[rn-fieldset][rn-required] > legend::after,
+.rn-fieldset[rn-required] > .rn-legend::after,
+[rn-fieldset][rn-required] > .rn-legend::after {
+  content: " *";
+  color: var(--rn-error);
+  font-weight: 700;
+}
+
+/* Optional structure wrapper for options */
+.rn-fieldset .rn-fieldset-control,
+[rn-fieldset] .rn-fieldset-control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rn-fieldset-options-gap);
+  width: 100%;
+  min-width: 0;
+}
+
+/* Generic option list */
+.rn-fieldset .rn-options,
+[rn-fieldset] .rn-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rn-fieldset-options-gap);
+}
+
+/* Inline options */
+.rn-fieldset[rn-inline] .rn-options,
+[rn-fieldset][rn-inline] .rn-options,
+.rn-fieldset[rn-inline] .rn-fieldset-control,
+[rn-fieldset][rn-inline] .rn-fieldset-control {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Option row (recommended: wrap input in label.rn-option) */
+.rn-fieldset .rn-option,
+[rn-fieldset] .rn-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  color: var(--rn-fg);
+
+  /* Prevent text selection across engines (Safari needs the prefix) */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+
+/* Native controls: modern minimal styling via accent-color */
+.rn-fieldset input[type="checkbox"],
+.rn-fieldset input[type="radio"],
+[rn-fieldset] input[type="checkbox"],
+[rn-fieldset] input[type="radio"] {
+  accent-color: var(--rn-focus);
+}
+
+/* If input is directly inside .rn-option, fix baseline alignment */
+.rn-fieldset .rn-option > input[type="checkbox"],
+.rn-fieldset .rn-option > input[type="radio"],
+[rn-fieldset] .rn-option > input[type="checkbox"],
+[rn-fieldset] .rn-option > input[type="radio"] {
+  margin: 0.2rem 0 0;
+}
+
+/* Error/success propagation to controls */
+.rn-fieldset[rn-error] input[type="checkbox"],
+.rn-fieldset[rn-error] input[type="radio"],
+[rn-fieldset][rn-error] input[type="checkbox"],
+[rn-fieldset][rn-error] input[type="radio"] {
+  accent-color: var(--rn-error);
+}
+
+.rn-fieldset[rn-success] input[type="checkbox"],
+.rn-fieldset[rn-success] input[type="radio"],
+[rn-fieldset][rn-success] input[type="checkbox"],
+[rn-fieldset][rn-success] input[type="radio"] {
+  accent-color: var(--rn-success);
+}
+
+/* Focus ring on native controls */
+.rn-fieldset input[type="checkbox"]:focus-visible,
+.rn-fieldset input[type="radio"]:focus-visible,
+[rn-fieldset] input[type="checkbox"]:focus-visible,
+[rn-fieldset] input[type="radio"]:focus-visible {
+  outline: 2px solid var(--rn-focus);
+  outline-offset: 2px;
+}
+
+.rn-fieldset[rn-error] input[type="checkbox"]:focus-visible,
+.rn-fieldset[rn-error] input[type="radio"]:focus-visible,
+[rn-fieldset][rn-error] input[type="checkbox"]:focus-visible,
+[rn-fieldset][rn-error] input[type="radio"]:focus-visible {
+  outline-color: var(--rn-error);
+}
+
+/* Help spacing (so <p> defaults don’t add big margins) */
+.rn-fieldset .rn-hint,
+.rn-fieldset .rn-help,
+[rn-fieldset] .rn-hint,
+[rn-fieldset] .rn-help {
+  margin: var(--rn-fieldset-help-mt) 0 0 0;
+}
+
+/* Help visibility mirrors rn-field */
+.rn-fieldset .rn-help[rn-error],
+[rn-fieldset] .rn-help[rn-error],
+.rn-fieldset .rn-help[rn-success],
+[rn-fieldset] .rn-help[rn-success] {
+  display: none;
+}
+
+.rn-fieldset[rn-error] .rn-help[rn-error],
+[rn-fieldset][rn-error] .rn-help[rn-error] {
+  display: block;
+}
+
+.rn-fieldset[rn-success] .rn-help[rn-success],
+[rn-fieldset][rn-success] .rn-help[rn-success] {
+  display: block;
+}
+
+/* Color propagation */
+.rn-fieldset[rn-error],
+[rn-fieldset][rn-error] {
+  --rn-fieldset-legend-color: var(--rn-error);
+}
+
+.rn-fieldset[rn-success],
+[rn-fieldset][rn-success] {
+  --rn-fieldset-legend-color: var(--rn-success);
+}
+
+/* Disabled */
+.rn-fieldset[rn-disabled],
+[rn-fieldset][rn-disabled] {
+  opacity: 0.6;
+}
+
+.rn-fieldset[rn-disabled] .rn-option,
+[rn-fieldset][rn-disabled] .rn-option {
+  pointer-events: none;
+}
+
+/* Optional: boxed group (nice UX for checkbox/radio groups) */
+.rn-fieldset[rn-box],
+[rn-fieldset][rn-box] {
+  padding: 0.75rem;
+  border: 1px solid var(--rn-border);
+  border-radius: var(--rn-radius-md);
+  background: var(--rn-bg);
+}
+
+.rn-fieldset[rn-box]:focus-within,
+[rn-fieldset][rn-box]:focus-within {
+  border-color: var(--rn-focus);
+  box-shadow: var(--rn-ring);
+}
+
+.rn-fieldset[rn-box][rn-error],
+[rn-fieldset][rn-box][rn-error] {
+  border-color: var(--rn-error);
+}
+
+.rn-fieldset[rn-box][rn-error]:focus-within,
+[rn-fieldset][rn-box][rn-error]:focus-within {
+  box-shadow: var(--rn-ring-error);
+}
+
+.rn-fieldset[rn-box][rn-success],
+[rn-fieldset][rn-box][rn-success] {
+  border-color: var(--rn-success);
+}
+
+.rn-fieldset[rn-box][rn-success]:focus-within,
+[rn-fieldset][rn-box][rn-success]:focus-within {
+  box-shadow: var(--rn-ring-success);
+}

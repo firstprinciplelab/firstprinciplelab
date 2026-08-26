@@ -1,0 +1,26 @@
+@extends('layouts.app')
+
+@section('title', 'RawNode Reactive Components')
+
+@section('content')
+  <section class="container py-4">
+    <h1>RawNode Reactive Components</h1>
+
+    <h2>Standalone browser component</h2>
+
+    <div
+      data-rn-component="counter"
+      data-rn-props='{
+        "count": 5,
+        "title": "Reactive Counter"
+      }'
+    ></div>
+  </section>
+@endsection
+
+@section('pagescript')
+  <script
+    type="module"
+    src="{{ asset('js/app/components/reactive/index.js') }}?v=3">
+  </script>
+@endsection

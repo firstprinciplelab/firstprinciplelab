@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "allowJs": false,
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "ESNext.Disposable"],
+    "baseUrl": ".",
+    "paths": {
+      "rawnode-rawmongo": ["./types/index.d.ts"],
+      "rawnode-rawmongo/*": ["./types/*.d.ts"],
+      "rawmongo": ["./types/index.d.ts"],
+      "rawmongo/*": ["./types/*.d.ts"]
+    }
+  },
+  "include": ["types/**/*.d.ts", "tests/types/**/*.ts"]
+}

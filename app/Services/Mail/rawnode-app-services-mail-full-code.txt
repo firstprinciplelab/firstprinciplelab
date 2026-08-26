@@ -1,0 +1,2140 @@
+
+
+================================================
+FILE PATH: ./MailRealtimeService.js
+================================================
+
+// app/Services/Mail/MailRealtimeService.js
+
+
+import { dotenv } from '#dotenv';
+
+dotenv.cascadeConfigSync();
+
+import { safePayload } from './MailSupport.js';
+
+export function mailUserRoom(userId) { return `mail.user.${String(userId || '').trim()}`; }
+
+export default class MailRealtimeService {
+  constructor({ events = null, ws = null, logger = console } = {}) {
+    this.events = events;
+    this.ws = ws;
+    this.logger = logger || console;
+  }
+
+  async emit(name, payload = {}, userIds = []) {
+    const event = String(name || '').trim();
+    if (!event) return;
+    const body = safePayload(payload);
+
+    try {
+      await Promise.resolve(this.events?.dispatch?.(event, body));
+    } catch (error) {
+      this.logger?.debug?.('[MailRealtimeService] event dispatch failed', error?.message || error);
+    }
+
+    const namespace = this.ws?.of?.('/mail') || this.ws;
+    if (!namespace?.to) return;
+
+    for (const userId of [...new Set((userIds || []).map(String).filter(Boolean))]) {
+      try { namespace.to(mailUserRoom(userId)).emit(event, body); }
+      catch (error) { this.logger?.debug?.('[MailRealtimeService] websocket emit failed', error?.message || error); }
+    }
+  }
+}
+
+
+================================================
+FILE PATH: ./MailUploadService.js
+================================================
+
+// app/Services/Mail/MailUploadService.js
+
+import { dotenv } from '#dotenv';
+
+dotenv.cascadeConfigSync();
+
+import path from 'node:path';
+import crypto, { randomUUID } from 'node:crypto';
+import { Readable } from 'node:stream';
+import MailAttachment from '#models/MailAttachment.js';
+import { clean, currentUserId, httpError, idOf } from './MailSupport.js';
+
+const DEFAULT_ALLOWED_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+  'application/pdf',
+  'text/plain',
+  'text/csv',
+  'application/json',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/zip',
+]);
+
+const DEFAULT_ALLOWED_EXTENSIONS = new Set([
+  '.jpg', '.jpeg', '.png', '.gif', '.webp',
+  '.pdf', '.txt', '.csv', '.json', '.xls', '.xlsx', '.docx', '.zip',
+]);
+
+function cleanSegment(value, fallback = 'file') {
+  return String(value || '')
+    .trim()
+    .replace(/[^a-zA-Z0-9_.-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 140) || fallback;
+}
+
+function cleanObjectPath(value) {
+  return String(value || '')
+    .replace(/\\/g, '/')
+    .split('/')
+    .map((part) => cleanSegment(part, ''))
+    .filter(Boolean)
+    .join('/');
+}
+
+function multipartBoundary(contentType) {
+  const match = /boundary=(?:(?:"([^"]+)")|([^;]+))/i.exec(contentType || '');
+  return match ? (match[1] || match[2] || '').trim() : '';
+}
+
+function parseContentDisposition(value) {
+  const out = Object.create(null);
+  for (const part of String(value || '').split(';')) {
+    const [rawKey, ...rest] = part.trim().split('=');
+    if (!rawKey || rest.length === 0) continue;
+    const key = rawKey.trim().toLowerCase();
+    let item = rest.join('=').trim();
+    if (item.startsWith('"') && item.endsWith('"')) item = item.slice(1, -1);
+    out[key] = item;
+  }
+  return out;
+}
+
+async function readRequestBuffer(raw, maxBytes) {
+  if (!raw || typeof raw.on !== 'function') {
+    throw httpError(400, 'Multipart request stream is unavailable.', 'MAIL_UPLOAD_STREAM_MISSING');
+  }
+
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    let done = false;
+
+    const fail = (error) => {
+      if (done) return;
+      done = true;
+      reject(error);
+    };
+
+    raw.on('data', (chunk) => {
+      if (done) return;
+      total += chunk.length;
+      if (total > maxBytes) {
+        const error = httpError(413, 'Upload request is too large.', 'MAIL_UPLOAD_REQUEST_TOO_LARGE');
+        try { raw.destroy?.(); } catch {}
+        return fail(error);
+      }
+      chunks.push(chunk);
+    });
+
+    raw.on('end', () => {
+      if (done) return;
+      done = true;
+      resolve(Buffer.concat(chunks, total));
+    });
+
+    raw.on('error', fail);
+  });
+}
+
+function parseMultipart(buffer, boundary) {
+  const marker = Buffer.from(`--${boundary}`);
+  const fields = Object.create(null);
+  const files = [];
+  let cursor = 0;
+
+  while (cursor < buffer.length) {
+    const start = buffer.indexOf(marker, cursor);
+    if (start === -1) break;
+    const partStart = start + marker.length;
+    const next = buffer.indexOf(marker, partStart);
+    if (next === -1) break;
+
+    let part = buffer.subarray(partStart, next);
+    cursor = next;
+
+    if (part.length >= 2 && part[0] === 45 && part[1] === 45) break;
+    if (part.length >= 2 && part[0] === 13 && part[1] === 10) part = part.subarray(2);
+    if (part.length >= 2 && part[part.length - 2] === 13 && part[part.length - 1] === 10) {
+      part = part.subarray(0, part.length - 2);
+    }
+
+    const headerEnd = part.indexOf(Buffer.from('\r\n\r\n'));
+    if (headerEnd === -1) continue;
+
+    const headerText = part.subarray(0, headerEnd).toString('latin1');
+    const content = part.subarray(headerEnd + 4);
+    const headers = Object.create(null);
+
+    for (const line of headerText.split('\r\n')) {
+      const index = line.indexOf(':');
+      if (index === -1) continue;
+      headers[line.slice(0, index).trim().toLowerCase()] = line.slice(index + 1).trim();
+    }
+
+    const disposition = parseContentDisposition(headers['content-disposition']);
+    const name = disposition.name || '';
+    if (!name) continue;
+
+    if (disposition.filename) {
+      files.push({
+        fieldName: name,
+        filename: path.basename(disposition.filename),
+        contentType: String(headers['content-type'] || 'application/octet-stream').toLowerCase(),
+        buffer: content,
+      });
+      continue;
+    }
+
+    const text = content.toString('utf8');
+    if (fields[name] === undefined) fields[name] = text;
+    else if (Array.isArray(fields[name])) fields[name].push(text);
+    else fields[name] = [fields[name], text];
+  }
+
+  return { fields, files };
+}
+
+function fileDto(attachment) {
+  return {
+    id: idOf(attachment),
+    filename: attachment.get?.('filename') || attachment.filename || '',
+    mime_type: attachment.get?.('mime_type') || attachment.mime_type || 'application/octet-stream',
+    size: Number(attachment.get?.('size') || attachment.size || 0),
+    inline: attachment.get?.('inline') === true || attachment.inline === true,
+    source: attachment.get?.('source') || attachment.source || 'compose',
+    download_url: `/admin/mail/attachments/${encodeURIComponent(idOf(attachment))}/download`,
+    created_at: attachment.get?.('createdAt') || attachment.createdAt || null,
+  };
+}
+
+export default class MailUploadService {
+  constructor({
+    storage = null,
+    logger = console,
+    disk = process.env.MAIL_ATTACHMENT_DISK || 'private',
+    prefix = process.env.MAIL_ATTACHMENT_PREFIX || 'mail',
+  } = {}) {
+    this.storage = storage;
+    this.logger = logger || console;
+    this.diskName = disk;
+    this.prefix = cleanObjectPath(prefix || 'mail');
+    this.maxFileBytes = Math.max(1024, Number(process.env.MAIL_ATTACHMENT_MAX_BYTES || 15 * 1024 * 1024));
+    this.maxFiles = Math.max(1, Number(process.env.MAIL_ATTACHMENT_MAX_FILES || 10));
+    this.maxRequestBytes = Math.max(
+      this.maxFileBytes,
+      Number(process.env.MAIL_ATTACHMENT_REQUEST_MAX_BYTES || (this.maxFileBytes * this.maxFiles + 1024 * 1024)),
+    );
+    this.allowedTypes = DEFAULT_ALLOWED_TYPES;
+    this.allowedExtensions = DEFAULT_ALLOWED_EXTENSIONS;
+  }
+
+  disk(name = this.diskName) {
+    if (!this.storage?.disk) {
+      throw httpError(500, 'RawNode private storage is required for mail attachments.', 'MAIL_STORAGE_UNAVAILABLE');
+    }
+    return this.storage.disk(name);
+  }
+
+  validate(file) {
+    const extension = path.extname(file?.filename || '').toLowerCase();
+    if (!file?.buffer || !Buffer.isBuffer(file.buffer)) {
+      throw httpError(422, 'Invalid attachment payload.', 'MAIL_ATTACHMENT_INVALID');
+    }
+    if (file.buffer.length <= 0) {
+      throw httpError(422, 'Attachment is empty.', 'MAIL_ATTACHMENT_EMPTY');
+    }
+    if (file.buffer.length > this.maxFileBytes) {
+      throw httpError(413, `Attachment exceeds the ${Math.ceil(this.maxFileBytes / 1024 / 1024)} MB limit.`, 'MAIL_ATTACHMENT_TOO_LARGE');
+    }
+    if (!this.allowedTypes.has(String(file.contentType || '').toLowerCase()) || !this.allowedExtensions.has(extension)) {
+      throw httpError(415, 'This attachment type is not allowed.', 'MAIL_ATTACHMENT_TYPE_UNSUPPORTED', {
+        mime_type: file.contentType,
+        extension,
+      });
+    }
+  }
+
+  async parseRequest(req) {
+    const raw = req?.raw || req;
+    const contentType = String(req?.header?.('content-type', '') || raw?.headers?.['content-type'] || '');
+    const boundary = multipartBoundary(contentType);
+    if (!boundary) throw httpError(400, 'Invalid multipart request: boundary is missing.', 'MAIL_MULTIPART_BOUNDARY_MISSING');
+    const buffer = await readRequestBuffer(raw, this.maxRequestBytes);
+    const parsed = parseMultipart(buffer, boundary);
+    if (parsed.files.length > this.maxFiles) {
+      throw httpError(422, `At most ${this.maxFiles} attachments may be uploaded at once.`, 'MAIL_ATTACHMENT_COUNT_EXCEEDED');
+    }
+    return parsed;
+  }
+
+  async storeFiles({ req, draftToken, messageId = null, source = 'compose', files = [] }) {
+    const uploaderId = currentUserId(req);
+    if (!uploaderId && source !== 'inbound') throw httpError(401, 'Unauthenticated.', 'UNAUTHENTICATED');
+    const token = clean(draftToken, 200) || crypto.randomUUID();
+    const stored = [];
+
+    for (const file of files.slice(0, this.maxFiles)) {
+      this.validate(file);
+      const extension = path.extname(file.filename || '').toLowerCase();
+      const base = cleanSegment(path.basename(file.filename || 'attachment', extension), 'attachment');
+      const storedName = `${Date.now()}-${randomUUID()}-${base}${extension || ''}`;
+      const ownerSegment = uploaderId || 'inbound';
+      const objectPath = cleanObjectPath(`${this.prefix}/${ownerSegment}/${token}/${storedName}`);
+      const sha256 = crypto.createHash('sha256').update(file.buffer).digest('hex');
+      const disk = this.disk();
+
+      await disk.put(objectPath, Readable.from([file.buffer]), {
+        contentType: file.contentType,
+        maxBytes: this.maxFileBytes,
+        metadata: {
+          originalName: file.filename,
+          storedName,
+          uploaderId,
+          draftToken: token,
+          messageId: messageId ? String(messageId) : '',
+          kind: 'mail-attachment',
+          source,
+          sha256,
+        },
+        attrs: { area: 'mail', kind: 'attachment' },
+        authContext: {
+          userId: uploaderId || (source === 'inbound' ? 'mailgun-inbound' : ''),
+          role: req?.user?.role || req?.authUser?.role || (source === 'inbound' ? 'system' : ''),
+        },
+      });
+
+      const attachment = await MailAttachment.create({
+        message_id: messageId || null,
+        draft_token: messageId ? '' : token,
+        disk: this.diskName,
+        path: objectPath,
+        filename: clean(file.filename, 255),
+        mime_type: String(file.contentType || 'application/octet-stream').toLowerCase(),
+        size: file.buffer.length,
+        sha256,
+        uploaded_by: uploaderId,
+        inline: false,
+        content_id: '',
+        source,
+        metadata: { stored_name: storedName, field_name: file.fieldName || 'file' },
+      });
+
+      stored.push(attachment);
+      if ((stored.length & 7) === 0) await new Promise((resolve) => setImmediate(resolve));
+    }
+
+    return { draftToken: token, attachments: stored, data: stored.map(fileDto) };
+  }
+
+  async attachDraftFiles({ draftToken, userId, messageId }) {
+    const token = clean(draftToken, 200);
+    if (!token || !messageId) return [];
+    const attachments = await MailAttachment.forDraft(token, userId).get();
+    for (const attachment of attachments) {
+      attachment.set('message_id', messageId).set('draft_token', '');
+      await attachment.save();
+    }
+    return attachments;
+  }
+
+  async delete(attachment) {
+    if (!attachment) return false;
+    try {
+      await this.disk(attachment.get?.('disk') || attachment.disk || this.diskName)
+        .delete(attachment.get?.('path') || attachment.path);
+    } catch (error) {
+      this.logger?.warn?.('[MailUploadService] Storage delete failed:', error?.message || error);
+    }
+    if (typeof attachment.delete === 'function') await attachment.delete();
+    else {
+      attachment.set?.('deletedAt', new Date());
+      await attachment.save?.();
+    }
+    return true;
+  }
+
+  async read(attachment) {
+    if (!attachment) throw httpError(404, 'Attachment not found.', 'MAIL_ATTACHMENT_NOT_FOUND');
+    return this.disk(attachment.get?.('disk') || attachment.disk || this.diskName)
+      .read(attachment.get?.('path') || attachment.path);
+  }
+
+  static dto(attachment) { return fileDto(attachment); }
+}
+
+
+================================================
+FILE PATH: ./MailSupport.js
+================================================
+
+// app/Services/Mail/MailSupport.js
+
+import { dotenv } from '#dotenv';
+
+dotenv.cascadeConfigSync();
+
+import crypto from 'node:crypto';
+import { ObjectId } from '#rawmongo';
+
+export function stringValue(value, fallback = '') {
+  if (value === undefined || value === null) return fallback;
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'bigint' || typeof value === 'boolean') return String(value);
+  try { if (typeof value.toHexString === 'function') return value.toHexString(); } catch {}
+  try { if (typeof value.$oid === 'string') return value.$oid; } catch {}
+  try { if (typeof value.oid === 'string') return value.oid; } catch {}
+  try {
+    const text = value.toString?.();
+    if (text && text !== '[object Object]') return text;
+  } catch {}
+  return fallback;
+}
+
+export function clean(value, max = 0) {
+  const result = stringValue(value, '').trim();
+  return max > 0 ? result.slice(0, max) : result;
+}
+
+export function lower(value, max = 0) {
+  return clean(value, max).toLowerCase();
+}
+
+export function value(model, key, fallback = undefined) {
+  if (!model) return fallback;
+  if (typeof model.get === 'function') {
+    const result = model.get(key);
+    return result === undefined ? fallback : result;
+  }
+  return model[key] === undefined ? fallback : model[key];
+}
+
+export function idOf(model) {
+  const raw = value(model, '_id', value(model, 'id', model));
+  return stringValue(raw, '');
+}
+
+export function objectId(valueToConvert) {
+  if (!valueToConvert) return null;
+  if (valueToConvert?._bsontype === 'ObjectId') return valueToConvert;
+  const text = stringValue(valueToConvert, '');
+  return ObjectId.isValid(text) ? new ObjectId(text) : null;
+}
+
+export function arr(valueToConvert) {
+  if (valueToConvert === undefined || valueToConvert === null || valueToConvert === '') return [];
+  if (Array.isArray(valueToConvert)) return valueToConvert;
+  return [valueToConvert];
+}
+
+export function bool(valueToConvert, fallback = false) {
+  if (valueToConvert === true || valueToConvert === false) return valueToConvert;
+  const normalized = lower(valueToConvert);
+  if (['1', 'true', 'yes', 'on', 'checked'].includes(normalized)) return true;
+  if (['0', 'false', 'no', 'off', 'unchecked'].includes(normalized)) return false;
+  return fallback;
+}
+
+export function number(valueToConvert, fallback = 0) {
+  const result = Number(valueToConvert);
+  return Number.isFinite(result) ? result : fallback;
+}
+
+export function normalizeEmail(valueToConvert) {
+  const result = lower(valueToConvert, 320);
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result) ? result : '';
+}
+
+export function parseAddress(input) {
+  if (!input) return null;
+  if (typeof input === 'object' && !Array.isArray(input)) {
+    const address = normalizeEmail(input.address || input.email);
+    if (!address) return null;
+    return {
+      address,
+      name: clean(input.name || input.display_name, 180),
+      user_id: clean(input.user_id || input.userId, 100),
+    };
+  }
+
+  const text = clean(input, 500);
+  const angle = /^(.*?)\s*<([^>]+)>$/.exec(text);
+  if (angle) {
+    const address = normalizeEmail(angle[2]);
+    if (!address) return null;
+    return { address, name: clean(angle[1].replace(/^['"]|['"]$/g, ''), 180), user_id: '' };
+  }
+
+  const address = normalizeEmail(text);
+  return address ? { address, name: '', user_id: '' } : null;
+}
+
+export function parseAddressList(input) {
+  const source = Array.isArray(input)
+    ? input
+    : String(input || '').split(/[;,\n]+/);
+
+  const seen = new Set();
+  const out = [];
+  for (const item of source) {
+    const parsed = parseAddress(item);
+    if (!parsed || seen.has(parsed.address)) continue;
+    seen.add(parsed.address);
+    out.push(parsed);
+  }
+  return out;
+}
+
+export function normalizeSubject(valueToConvert) {
+  return clean(valueToConvert, 500)
+    .replace(/^\s*((re|fw|fwd)\s*:\s*)+/i, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+export function stripHtml(valueToConvert) {
+  return String(valueToConvert || '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function sanitizeHtml(valueToConvert) {
+  let html = String(valueToConvert || '');
+  html = html
+    .replace(/<!--([\s\S]*?)-->/g, '')
+    .replace(/<(script|style|iframe|object|embed|form|input|button|textarea|select|option|meta|link|base)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+    .replace(/<(script|style|iframe|object|embed|form|input|button|textarea|select|option|meta|link|base)\b[^>]*\/?\s*>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/\s(src|href)\s*=\s*(["'])\s*(javascript:|vbscript:|data:text\/html)[\s\S]*?\2/gi, ' $1="#"')
+    .replace(/\sstyle\s*=\s*("[^"]*"|'[^']*')/gi, '');
+  return html.slice(0, 4_000_000);
+}
+
+export function snippetFrom({ text = '', html = '' } = {}, max = 180) {
+  return clean(text || stripHtml(html), max).replace(/\s+/g, ' ');
+}
+
+export function randomToken(prefix = '') {
+  return `${prefix}${crypto.randomBytes(18).toString('base64url')}`;
+}
+
+export function idempotencyKey(parts = []) {
+  return crypto.createHash('sha256').update(arr(parts).map((item) => stringValue(item, '')).join('|')).digest('hex');
+}
+
+export function currentUser(req) {
+  return req?.user || req?.authUser || req?.auth?.user || null;
+}
+
+export function currentUserId(req) {
+  const user = currentUser(req);
+  return clean(value(user, '_id', value(user, 'id', req?.session?.user_id || req?.session?.get?.('user_id') || '')), 100);
+}
+
+export function currentUserRole(req) {
+  const user = currentUser(req);
+  return lower(value(user, 'role', ''));
+}
+
+export function currentUserName(req) {
+  const user = currentUser(req);
+  return clean(value(user, 'name', value(user, 'fullName', value(user, 'email', ''))), 180);
+}
+
+export function requestHeader(req, name, fallback = '') {
+  const lowerName = String(name || '').toLowerCase();
+  return req?.header?.(lowerName) || req?.header?.(name) || req?.headers?.[lowerName] || fallback;
+}
+
+export function requestMeta(req) {
+  return {
+    request_id: clean(req?.requestId || req?.id || requestHeader(req, 'x-request-id'), 200),
+    ip: clean(String(requestHeader(req, 'x-forwarded-for') || '').split(',')[0] || req?.ip || req?.socket?.remoteAddress, 100),
+    user_agent: clean(requestHeader(req, 'user-agent'), 500),
+  };
+}
+
+export function httpError(status, message, code = 'MAIL_ERROR', details = undefined) {
+  const error = new Error(message);
+  error.status = status;
+  error.statusCode = status;
+  error.code = code;
+  if (details !== undefined) error.details = details;
+  return error;
+}
+
+export function responseStatus(error, fallback = 500) {
+  const status = Number(error?.status || error?.statusCode);
+  return Number.isInteger(status) && status >= 400 && status <= 599 ? status : fallback;
+}
+
+export function publicUser(user) {
+  if (!user) return null;
+  return {
+    id: idOf(user),
+    name: clean(value(user, 'name', value(user, 'fullName', '')), 180),
+    email: normalizeEmail(value(user, 'email', '')),
+    role: lower(value(user, 'role', '')),
+    avatar: clean(value(user, 'avatar', ''), 500),
+  };
+}
+
+export function isAdmin(userOrReq) {
+  const role = userOrReq?.user || userOrReq?.authUser ? currentUserRole(userOrReq) : lower(value(userOrReq, 'role', ''));
+  return ['admin', 'super-admin'].includes(role);
+}
+
+export function formatAddress(address) {
+  const item = parseAddress(address);
+  if (!item) return '';
+  return item.name ? `${item.name} <${item.address}>` : item.address;
+}
+
+export function safePayload(valueToSanitize, depth = 0) {
+  if (depth > 5) return '[max-depth]';
+  if (valueToSanitize === null || valueToSanitize === undefined) return valueToSanitize;
+  if (typeof valueToSanitize === 'string') return valueToSanitize.slice(0, 2000);
+  if (typeof valueToSanitize === 'number' || typeof valueToSanitize === 'boolean') return valueToSanitize;
+  if (Array.isArray(valueToSanitize)) return valueToSanitize.slice(0, 100).map((item) => safePayload(item, depth + 1));
+  if (typeof valueToSanitize === 'object') {
+    const out = {};
+    for (const [key, item] of Object.entries(valueToSanitize)) {
+      if (/api.?key|password|secret|authorization|cookie|token/i.test(key)) continue;
+      out[key] = safePayload(item, depth + 1);
+    }
+    return out;
+  }
+  return String(valueToSanitize);
+}
+
+
+================================================
+FILE PATH: ./MailInboundService.js
+================================================
+
+// app/Services/Mail/MailInboundService.js
+
+
+import { dotenv } from '#dotenv';
+
+dotenv.cascadeConfigSync();
+
+import crypto from 'node:crypto';
+import { User } from '#models/User.js';
+import MailAlias from '#models/MailAlias.js';
+import MailThread from '#models/MailThread.js';
+import MailMessage from '#models/MailMessage.js';
+import MailMailboxItem from '#models/MailMailboxItem.js';
+import MailAttachment from '#models/MailAttachment.js';
+import MailDeliveryEvent from '#models/MailDeliveryEvent.js';
+import {
+  arr,
+  clean,
+  httpError,
+  idOf,
+  idempotencyKey,
+  lower,
+  normalizeEmail,
+  normalizeSubject,
+  parseAddress,
+  parseAddressList,
+  safePayload,
+  sanitizeHtml,
+  snippetFrom,
+  value,
+} from './MailSupport.js';
+
+function timingSafeHexEqual(left, right) {
+  try {
+    const a = Buffer.from(String(left || ''), 'hex');
+    const b = Buffer.from(String(right || ''), 'hex');
+    return a.length > 0 && a.length === b.length && crypto.timingSafeEqual(a, b);
+  } catch {
+    return false;
+  }
+}
+
+function parseReferences(valueToParse) {
+  return [...new Set(String(valueToParse || '').match(/<[^>]+>/g) || [])];
+}
+
+function parseTimestamp(valueToParse) {
+  const numeric = Number(valueToParse);
+  if (Number.isFinite(numeric) && numeric > 0) return new Date(numeric > 1e12 ? numeric : numeric * 1000);
+  const date = new Date(valueToParse || Date.now());
+  return Number.isNaN(date.getTime()) ? new Date() : date;
+}
+
+export default class MailInboundService {
+  constructor({ uploads = null, realtime = null, activity = null, logger = console } = {}) {
+    this.uploads = uploads;
+    this.realtime = realtime;
+    this.activity = activity;
+    this.logger = logger || console;
+    this.signingKey = clean(process.env.MAILGUN_SIGNING_KEY || process.env.MG_SIGNING_KEY, 500);
+    this.maxSkewSeconds = Math.max(60, Number(process.env.MAIL_WEBHOOK_MAX_SKEW_SECONDS || 900));
+  }
+
+  verifyMailgunSignature(signature = {}) {
+    if (!this.signingKey) throw httpError(503, 'Mailgun webhook signing key is not configured.', 'MAILGUN_SIGNING_KEY_MISSING');
+    const timestamp = clean(signature.timestamp, 40);
+    const token = clean(signature.token, 500);
+    const supplied = clean(signature.signature, 500);
+    if (!timestamp || !token || !supplied) throw httpError(401, 'Mailgun signature is incomplete.', 'MAILGUN_SIGNATURE_INVALID');
+    const expected = crypto.createHmac('sha256', this.signingKey).update(`${timestamp}${token}`).digest('hex');
+    if (!timingSafeHexEqual(supplied, expected)) throw httpError(401, 'Mailgun signature verification failed.', 'MAILGUN_SIGNATURE_INVALID');
+    const timestampSeconds = Number(timestamp);
+    if (Number.isFinite(timestampSeconds) && Math.abs(Date.now() / 1000 - timestampSeconds) > this.maxSkewSeconds) {
+      throw httpError(401, 'Mailgun webhook signature expired.', 'MAILGUN_SIGNATURE_EXPIRED');
+    }
+    return true;
+  }
+
+  async recipientUsers(addresses = []) {
+    const emails = [...new Set(addresses.map((item) => normalizeEmail(item?.address || item)).filter(Boolean))];
+    if (!emails.length) return [];
+    const [users, aliases] = await Promise.all([
+      User.query().whereIn('email', emails).where('status', 'active').get(),
+      MailAlias.query().whereIn('address', emails).where('active', true).get(),
+    ]);
+    const map = new Map(users.map((user) => [normalizeEmail(value(user, 'email', '')), user]));
+    for (const alias of aliases) {
+      const email = normalizeEmail(value(alias, 'address', ''));
+      if (map.has(email)) continue;
+      const user = await User.find(value(alias, 'user_id', '')).catch(() => null);
+      if (user && value(user, 'status', 'active') === 'active') map.set(email, user);
+    }
+    return [...new Map(Array.from(map.values()).map((user) => [idOf(user), user])).values()];
+  }
+
+  async findThread({ subject, inReplyTo, references, sender, recipients }) {
+    const replyId = clean(inReplyTo, 1000) || parseReferences(references)[0] || '';
+    if (replyId) {
+      const parent = await MailMessage.byMessageIdHeader(replyId);
+      if (parent) {
+        const thread = await MailThread.find(value(parent, 'thread_id', null)).catch(() => null);
+        if (thread) return thread;
+      }
+    }
+
+    const normalized = normalizeSubject(subject);
+    if (normalized) {
+      const thread = await MailThread.active()
+        .where('normalized_subject', normalized)
+        .where('participant_addresses', sender.address)
+        .latest('last_message_at')
+        .first();
+      if (thread) return thread;
+    }
+
+    return MailThread.create({
+      subject,
+      normalized_subject: normalized,
+      participant_addresses: [...new Set([sender.address, ...recipients.map((item) => item.address)].filter(Boolean))],
+      participant_user_ids: [],
+      last_message_at: new Date(),
+      message_count: 0,
+      snippet: '',
+      created_by: '',
+      active: true,
+      metadata: { source: 'mailgun-inbound' },
+    });
+  }
+
+  async receive(req) {
+    if (!this.uploads) throw httpError(503, 'Mail attachment service is unavailable.', 'MAIL_UPLOAD_SERVICE_UNAVAILABLE');
+    const { fields, files } = await this.uploads.parseRequest(req);
+    this.verifyMailgunSignature({ timestamp: fields.timestamp, token: fields.token, signature: fields.signature });
+
+    const sender = parseAddress(fields.sender || fields.From || fields.from);
+    if (!sender) throw httpError(422, 'Inbound sender address is invalid.', 'MAIL_INBOUND_SENDER_INVALID');
+
+    const envelopeRecipient = fields.recipient || fields['incoming-recipient'] || fields.To || fields.to || '';
+    const to = parseAddressList(envelopeRecipient);
+    const cc = parseAddressList(fields.Cc || fields.cc || '');
+    const recipientUsers = await this.recipientUsers([...to, ...cc]);
+    if (!recipientUsers.length) {
+      return { accepted: false, reason: 'No local mailbox matches the inbound recipient.', recipients: [] };
+    }
+
+    const subject = clean(fields.subject || fields.Subject, 500);
+    const text = clean(fields['body-plain'] || fields.text || '', 2_000_000);
+    const html = sanitizeHtml(fields['body-html'] || fields.html || '');
+    const messageIdHeader = clean(fields['Message-Id'] || fields['message-id'] || fields['Message-ID'], 1000)
+      || `<inbound.${Date.now()}.${crypto.randomBytes(8).toString('hex')}@${process.env.MAIL_MESSAGE_ID_DOMAIN || 'mamaafricavip.com'}>`;
+    const inReplyTo = clean(fields['In-Reply-To'] || fields['in-reply-to'], 1000);
+    const references = parseReferences(fields.References || fields.references);
+    const receivedAt = parseTimestamp(fields.Date || fields.date || Date.now());
+    const thread = await this.findThread({ subject, inReplyTo, references, sender, recipients: [...to, ...cc] });
+
+    let message = await MailMessage.byMessageIdHeader(messageIdHeader);
+    if (message) return { accepted: true, duplicate: true, message, recipients: recipientUsers.map(idOf) };
+
+    message = await MailMessage.create({
+      thread_id: value(thread, '_id', null),
+      direction: 'inbound',
+      status: 'received',
+      provider: 'mailgun',
+      provider_message_id: clean(fields['X-Mailgun-Sid'] || fields['x-mailgun-sid'], 500),
+      idempotency_key: idempotencyKey(['mailgun-inbound', messageIdHeader]),
+      message_id_header: messageIdHeader,
+      in_reply_to: inReplyTo,
+      references,
+      from: sender,
+      to,
+      cc,
+      bcc: [],
+      reply_to: sender,
+      subject,
+      text,
+      html,
+      snippet: snippetFrom({ text, html }),
+      headers: safePayload({
+        'Message-Id': messageIdHeader,
+        'In-Reply-To': inReplyTo,
+        References: references,
+        'X-Mailgun-Sid': fields['X-Mailgun-Sid'] || fields['x-mailgun-sid'] || '',
+      }),
+      metadata: { source: 'mailgun-inbound', spam_score: fields['X-Mailgun-Sscore'] || '' },
+      received_at: receivedAt,
+      created_by: '',
+      updated_by: '',
+    });
+
+    let attachments = [];
+    if (files.length) {
+      const stored = await this.uploads.storeFiles({ req, draftToken: `inbound_${idOf(message)}`, messageId: value(message, '_id', null), source: 'inbound', files });
+      attachments = stored.attachments;
+      message
+        .set('attachment_count', attachments.length)
+        .set('has_attachments', attachments.length > 0)
+        .set('size_bytes', text.length + html.length + attachments.reduce((sum, item) => sum + Number(value(item, 'size', 0) || 0), 0));
+      await message.save();
+    }
+
+    const userIds = [];
+    for (const user of recipientUsers) {
+      const uid = idOf(user);
+      userIds.push(uid);
+      await MailMailboxItem.create({
+        user_id: uid,
+        message_id: value(message, '_id', null),
+        thread_id: value(thread, '_id', null),
+        folder: 'inbox',
+        unread: true,
+        starred: false,
+        important: false,
+        muted: false,
+        labels: [],
+      }).catch(async () => MailMailboxItem.forUser(uid).where('message_id', value(message, '_id', null)).first());
+    }
+
+    const count = await MailMessage.query().where('thread_id', value(thread, '_id', null)).count();
+    thread
+      .set('last_message_id', value(message, '_id', null))
+      .set('last_message_at', receivedAt)
+      .set('message_count', count)
+      .set('snippet', value(message, 'snippet', ''))
+      .set('participant_addresses', [...new Set([sender.address, ...to.map((item) => item.address), ...cc.map((item) => item.address)].filter(Boolean))]);
+    await thread.save();
+
+    await this.activity?.log?.({ req, action: 'message.received', message, thread, details: { recipient_user_ids: userIds, attachment_count: attachments.length } });
+    await this.realtime?.emit?.('mail:message:received', { message_id: idOf(message), thread_id: idOf(thread), subject }, userIds);
+    return { accepted: true, message, thread, recipients: userIds, attachments };
+  }
+
+  normalizeEvent(body = {}) {
+    const data = body['event-data'] || body.event_data || body;
+    const signature = body.signature || data.signature || {};
+    const eventType = lower(data.event || body.event, 80);
+    const providerMessageId = clean(
+      data.id
+      || value(data, 'message.headers.message-id', '')
+      || data?.message?.headers?.['message-id']
+      || data?.message?.headers?.message_id
+      || body['Message-Id'],
+      500,
+    );
+    const recipient = normalizeEmail(data.recipient || data?.envelope?.targets?.[0] || body.recipient);
+    const occurredAt = parseTimestamp(data.timestamp || body.timestamp || Date.now());
+    const eventKey = clean(data.id || idempotencyKey(['mailgun-event', eventType, providerMessageId, recipient, occurredAt.toISOString()]), 200);
+    return { data, signature, eventType, providerMessageId, recipient, occurredAt, eventKey };
+  }
+
+  async recordDeliveryEvent(body = {}, req = null) {
+    const normalized = this.normalizeEvent(body);
+    this.verifyMailgunSignature(normalized.signature);
+    if (!normalized.eventType) throw httpError(422, 'Mailgun event type is missing.', 'MAILGUN_EVENT_INVALID');
+
+    const existing = await MailDeliveryEvent.query().where('event_key', normalized.eventKey).first();
+    if (existing) return { event: existing, duplicate: true };
+
+    let message = null;
+    if (normalized.providerMessageId) {
+      message = await MailMessage.byProviderId(normalized.providerMessageId)
+        || await MailMessage.byMessageIdHeader(normalized.providerMessageId);
+    }
+
+    let severity = 'info';
+    if (['failed', 'rejected', 'complained', 'unsubscribed'].includes(normalized.eventType)) severity = 'error';
+    else if (['bounced', 'temporary_fail'].includes(normalized.eventType)) severity = 'warning';
+
+    const event = await MailDeliveryEvent.create({
+      event_key: normalized.eventKey,
+      message_id: message ? value(message, '_id', null) : null,
+      provider: 'mailgun',
+      provider_message_id: normalized.providerMessageId,
+      event_type: normalized.eventType,
+      recipient: normalized.recipient,
+      severity,
+      occurred_at: normalized.occurredAt,
+      payload: safePayload(normalized.data),
+    });
+
+    if (message) {
+      if (['delivered', 'opened', 'clicked'].includes(normalized.eventType)) {
+        message.set('status', 'delivered').set('delivered_at', normalized.occurredAt);
+      } else if (['failed', 'rejected', 'bounced', 'complained'].includes(normalized.eventType)) {
+        message
+          .set('status', normalized.eventType === 'bounced' ? 'bounced' : 'failed')
+          .set('failed_at', normalized.occurredAt)
+          .set('failure_reason', clean(normalized.data?.reason || normalized.data?.['delivery-status']?.message || normalized.eventType, 2000));
+      } else if (normalized.eventType === 'accepted' && !value(message, 'sent_at', null)) {
+        message.set('status', 'sent').set('sent_at', normalized.occurredAt);
+      }
+      await message.save();
+      const senderId = clean(value(message, 'created_by', ''));
+      if (senderId) await this.realtime?.emit?.('mail:delivery:event', { message_id: idOf(message), event: normalized.eventType, recipient: normalized.recipient }, [senderId]);
+      await this.activity?.log?.({ req, actorId: '', action: `delivery.${normalized.eventType}`, message, details: { recipient: normalized.recipient, provider: 'mailgun' } });
+    }
+
+    return { event, message, duplicate: false };
+  }
+}
+
+
+================================================
+FILE PATH: ./MailCenterService.js
+================================================
+
+// app/Services/Mail/MailCenterService.js
+
+import { dotenv } from '#dotenv';
+
+dotenv.cascadeConfigSync();
+
+
+import MailRealtimeService from './MailRealtimeService.js';
+import MailRealtimeTicketService from './MailRealtimeTicketService.js';
+import MailUploadService from './MailUploadService.js';
+import MailActivityService from './MailActivityService.js';
+import MailboxService from './MailboxService.js';
+import MailDispatchService from './MailDispatchService.js';
+import MailInboundService from './MailInboundService.js';
+
+export default class MailCenterService {
+  constructor({ mail = null, storage = null, events = null, ws = null, cache = null, logger = console } = {}) {
+    this.mail = mail;
+    this.storage = storage;
+    this.events = events;
+    this.ws = ws;
+    this.cache = cache;
+    this.logger = logger || console;
+
+    this.realtime = new MailRealtimeService({ events, ws, logger: this.logger });
+    this.tickets = new MailRealtimeTicketService();
+    this.uploads = new MailUploadService({ storage, logger: this.logger });
+    this.activity = new MailActivityService({ events, logger: this.logger });
+    this.mailbox = new MailboxService({
+      mail,
+      storage,
+      events,
+      ws,
+      cache,
+      logger: this.logger,
+      realtime: this.realtime,
+      activity: this.activity,
+      uploads: this.uploads,
+    });
+    this.dispatch = new MailDispatchService({
+      mail,
+      storage,
+      mailbox: this.mailbox,
+      uploads: this.uploads,
+      realtime: this.realtime,
+      activity: this.activity,
+      logger: this.logger,
+    });
+    this.inbound = new MailInboundService({
+      uploads: this.uploads,
+      realtime: this.realtime,
+      activity: this.activity,
+      logger: this.logger,
+    });
+  }
+
+  health() {
+    let mailHealth = null;
+    try { mailHealth = this.mail?.health?.() || null; } catch {}
+    return {
+      service: 'mail-center',
+      status: 'ok',
+      mail: mailHealth,
+      realtime: process.env.MAIL_REALTIME !== 'false',
+      attachment_disk: this.uploads.diskName,
+      checked_at: new Date().toISOString(),
+    };
+  }
+}
+
+
+================================================
+FILE PATH: ./MailRealtimeTicketService.js
+================================================
+
+// app/Services/Mail/MailRealtimeTicketService.js
+
+
+import { dotenv } from '#dotenv';
+
+dotenv.cascadeConfigSync();
+
+import crypto from 'node:crypto';
+import { httpError } from './MailSupport.js';
+
+function b64url(value) { return Buffer.from(value).toString('base64url'); }
+function decode(value) { return Buffer.from(String(value || ''), 'base64url').toString('utf8'); }
+
+export default class MailRealtimeTicketService {
+  constructor(options = {}) {
+    this.secret = String(options.secret || process.env.MAIL_REALTIME_SECRET || process.env.APP_KEY || '');
+    this.ttl = Math.max(30, Number(options.ttl || process.env.MAIL_REALTIME_TICKET_TTL || 180));
+  }
+
+  issue(userId) {
+    if (!this.secret) throw httpError(500, 'Mail realtime secret is not configured.', 'MAIL_REALTIME_SECRET_MISSING');
+    const now = Math.floor(Date.now() / 1000);
+    const payload = { sub: String(userId), iat: now, exp: now + this.ttl, nonce: crypto.randomBytes(10).toString('hex') };
+    const encoded = b64url(JSON.stringify(payload));
+    const signature = crypto.createHmac('sha256', this.secret).update(encoded).digest('base64url');
+    return `${encoded}.${signature}`;
+  }
+
+  verify(ticket) {
+    if (!this.secret) throw httpError(500, 'Mail realtime secret is not configured.', 'MAIL_REALTIME_SECRET_MISSING');
+    const [encoded, signature] = String(ticket || '').split('.');
+    if (!encoded || !signature) throw httpError(401, 'Invalid mail realtime ticket.', 'MAIL_REALTIME_TICKET_INVALID');
+    const expected = crypto.createHmac('sha256', this.secret).update(encoded).digest('base64url');
+    const a = Buffer.from(signature);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) throw httpError(401, 'Invalid mail realtime ticket.', 'MAIL_REALTIME_TICKET_INVALID');
+    let payload;
+    try { payload = JSON.parse(decode(encoded)); }
+    catch { throw httpError(401, 'Invalid mail realtime ticket.', 'MAIL_REALTIME_TICKET_INVALID'); }
+    if (!payload?.sub || Number(payload.exp || 0) < Math.floor(Date.now() / 1000)) {
+      throw httpError(401, 'Mail realtime ticket expired.', 'MAIL_REALTIME_TICKET_EXPIRED');
+    }
+    return payload;
+  }
+}
+
+
+================================================
+FILE PATH: ./MailActivityService.js
+================================================
+
+// app/Services/Mail/MailActivityService.js
+
+import { dotenv } from '#dotenv';
+
+dotenv.cascadeConfigSync();
+
+import MailActivityLog from '#models/MailActivityLog.js';
+import { currentUserId, idOf, requestMeta, safePayload } from './MailSupport.js';
+
+export default class MailActivityService {
+  constructor({ events = null, logger = console } = {}) {
+    this.events = events;
+    this.logger = logger || console;
+  }
+
+  async log({ req = null, actorId = '', action, message = null, thread = null, mailboxItem = null, before = null, after = null, details = {} }) {
+    if (!action) return null;
+    const meta = requestMeta(req);
+    try {
+      const row = await MailActivityLog.create({
+        actor_id: actorId || currentUserId(req),
+        action,
+        message_id: message?.get?.('_id') || message?._id || null,
+        thread_id: thread?.get?.('_id') || thread?._id || message?.get?.('thread_id') || message?.thread_id || null,
+        mailbox_item_id: mailboxItem?.get?.('_id') || mailboxItem?._id || null,
+        before: before ? safePayload(before) : null,
+        after: after ? safePayload(after) : null,
+        details: safePayload(details),
+        ...meta,
+      });
+      try {
+        await Promise.resolve(this.events?.dispatch?.(`mail:${action}`, {
+          activity_id: idOf(row),
+          actor_id: actorId || currentUserId(req),
+          message_id: message ? idOf(message) : '',
+          thread_id: thread ? idOf(thread) : '',
+          details: safePayload(details),
+        }));
+      } catch {}
+      return row;
+    } catch (error) {
+      this.logger?.warn?.('[MailActivityService] Could not write activity log:', error?.message || error);
+      return null;
+    }
+  }
+}
+
+
+================================================
+FILE PATH: ./MailboxService.js
+================================================
+
+// app/Services/Mail/MailboxService.js
+
+
+import { dotenv } from '#dotenv';
+
+dotenv.cascadeConfigSync();
+
+import { User } from '#models/User.js';
+import MailThread from '#models/MailThread.js';
+import MailMessage from '#models/MailMessage.js';
+import MailMailboxItem from '#models/MailMailboxItem.js';
+import MailAttachment from '#models/MailAttachment.js';
+import MailLabel from '#models/MailLabel.js';
+import MailAlias from '#models/MailAlias.js';
+import MailDeliveryEvent from '#models/MailDeliveryEvent.js';
+import MailActivityLog from '#models/MailActivityLog.js';
+import {
+  arr,
+  bool,
+  clean,
+  currentUserId,
+  formatAddress,
+  httpError,
+  idOf,
+  isAdmin,
+  lower,
+  normalizeEmail,
+  number,
+  objectId,
+  publicUser,
+  value,
+} from './MailSupport.js';
+import MailUploadService from './MailUploadService.js';
+
+const FOLDERS = new Set(['inbox', 'sent', 'drafts', 'archive', 'spam', 'trash']);
+const DEFAULT_LABELS = Object.freeze([
+  { name: 'Personal', slug: 'personal', color: 'success', order: 10 },
+  { name: 'Work', slug: 'work', color: 'primary', order: 20 },
+  { name: 'Important', slug: 'important', color: 'warning', order: 30 },
+  { name: 'Private', slug: 'private', color: 'danger', order: 40 },
+]);
+
+function plain(model) {
+  if (!model) return null;
+  if (typeof model.toJSON === 'function') return model.toJSON();
+  if (typeof model.toObject === 'function') return model.toObject();
+  return { ...model };
+}
+
+function dateValue(valueToFormat) {
+  const date = valueToFormat ? new Date(valueToFormat) : null;
+  return date && !Number.isNaN(date.getTime()) ? date.toISOString() : null;
+}
+
+function addressDto(item) {
+  if (!item) return null;
+  return {
+    address: normalizeEmail(item.address || item.email),
+    name: clean(item.name || item.display_name, 180),
+    user_id: clean(item.user_id || item.userId, 100),
+  };
+}
+
+function folderFromQuery(input) {
+  const folder = lower(input || 'inbox');
+  if (folder === 'starred') return 'starred';
+  return FOLDERS.has(folder) ? folder : 'inbox';
+}
+
+function labelSlug(label) {
+  return MailLabel.slugify(label);
+}
+
+export default class MailboxService {
+  constructor({
+    mail = null,
+    storage = null,
+    events = null,
+    ws = null,
+    cache = null,
+    logger = console,
+    realtime = null,
+    activity = null,
+    uploads = null,
+  } = {}) {
+    this.mail = mail;
+    this.storage = storage;
+    this.events = events;
+    this.ws = ws;
+    this.cache = cache;
+    this.logger = logger || console;
+    this.realtime = realtime;
+    this.activity = activity;
+    this.uploads = uploads || new MailUploadService({ storage, logger });
+    this.perPage = Math.max(10, Math.min(100, Number(process.env.MAIL_CENTER_PER_PAGE || 30)));
+  }
+
+  async ensureMailbox(user) {
+    if (!user) throw httpError(401, 'Unauthenticated.', 'UNAUTHENTICATED');
+    const uid = idOf(user);
+    const email = normalizeEmail(value(user, 'email', ''));
+    const name = clean(value(user, 'name', value(user, 'fullName', '')), 180);
+
+    if (email) {
+      const alias = await MailAlias.byAddress(email);
+      if (!alias) {
+        await MailAlias.create({
+          user_id: uid,
+          address: email,
+          display_name: name,
+          primary: true,
+          active: true,
+          verified_at: value(user, 'email_verified_at', null),
+        });
+      } else if (value(alias, 'user_id', '') !== uid) {
+        this.logger?.warn?.(`[MailboxService] Alias ${email} belongs to a different user.`);
+      }
+    }
+
+    const existing = await MailLabel.forUser(uid).get();
+    const slugs = new Set(existing.map((label) => lower(value(label, 'slug', ''))));
+    for (const definition of DEFAULT_LABELS) {
+      if (slugs.has(definition.slug)) continue;
+      await MailLabel.create({ user_id: uid, ...definition, system: true, active: true });
+    }
+  }
+
+  async counts(userId) {
+    const uid = clean(userId, 100);
+    const countFolder = (folder) => MailMailboxItem.inFolder(uid, folder).count();
+    const [inbox, sent, drafts, archive, spam, trash, starred, unread] = await Promise.all([
+      countFolder('inbox'),
+      countFolder('sent'),
+      countFolder('drafts'),
+      countFolder('archive'),
+      countFolder('spam'),
+      countFolder('trash'),
+      MailMailboxItem.forUser(uid).where('starred', true).where('folder', '!=', 'trash').count(),
+      MailMailboxItem.unreadFor(uid).count(),
+    ]);
+    return { inbox, sent, drafts, archive, spam, trash, starred, unread };
+  }
+
+  async bootstrap(user, options = {}) {
+    await this.ensureMailbox(user);
+    const uid = idOf(user);
+    const [counts, labels, aliases] = await Promise.all([
+      this.counts(uid),
+      MailLabel.forUser(uid).orderBy('order', 'asc').orderBy('name', 'asc').get(),
+      MailAlias.forUser(uid).orderBy('primary', 'desc').get(),
+    ]);
+
+    let health = null;
+    try { health = this.mail?.health?.() || null; } catch {}
+
+    return {
+      user: publicUser(user),
+      counts,
+      labels: labels.map((label) => ({
+        id: idOf(label),
+        name: value(label, 'name', ''),
+        slug: value(label, 'slug', ''),
+        color: value(label, 'color', 'primary'),
+        system: value(label, 'system', false) === true,
+      })),
+      aliases: aliases.map((alias) => ({
+        id: idOf(alias),
+        address: value(alias, 'address', ''),
+        display_name: value(alias, 'display_name', ''),
+        primary: value(alias, 'primary', false) === true,
+        verified: !!value(alias, 'verified_at', null),
+      })),
+      provider: health ? {
+        status: health.status,
+        ready: health.ready,
+        default: health.default,
+        sandbox: health.sandbox,
+      } : null,
+      config: {
+        per_page: this.perPage,
+        max_attachment_bytes: this.uploads.maxFileBytes,
+        max_attachments: this.uploads.maxFiles,
+        realtime: process.env.MAIL_REALTIME !== 'false',
+        poll_ms: Math.max(15_000, Number(process.env.MAIL_POLL_MS || 60_000)),
+      },
+      ...options,
+    };
+  }
+
+  async searchMessageIds(query) {
+    const q = clean(query, 200);
+    if (!q) return null;
+    const rows = await MailMessage.query()
+      .whereAny(['subject', 'snippet', 'text'], 'like', `%${q}%`)
+      .select('_id')
+      .take(1000)
+      .get();
+    return rows.map((row) => value(row, '_id', null)).filter(Boolean);
+  }
+
+  async list(user, options = {}) {
+    const uid = idOf(user);
+    if (!uid) throw httpError(401, 'Unauthenticated.', 'UNAUTHENTICATED');
+    const folder = folderFromQuery(options.folder);
+    const page = Math.max(1, number(options.page, 1));
+    const perPage = Math.max(10, Math.min(100, number(options.per_page || options.perPage, this.perPage)));
+    const label = labelSlug(options.label || '');
+    const query = clean(options.q || options.search, 200);
+    const messageIds = await this.searchMessageIds(query);
+
+    let mailboxQuery = MailMailboxItem.forUser(uid);
+    if (folder === 'starred') mailboxQuery = mailboxQuery.where('starred', true).where('folder', '!=', 'trash');
+    else mailboxQuery = mailboxQuery.where('folder', folder);
+    if (label) mailboxQuery = mailboxQuery.where('labels', label);
+    if (bool(options.unread, false)) mailboxQuery = mailboxQuery.where('unread', true);
+    if (messageIds) {
+      if (messageIds.length === 0) return { data: [], meta: { total: 0, per_page: perPage, current_page: page, last_page: 0, from: 0, to: 0 } };
+      mailboxQuery = mailboxQuery.whereIn('message_id', messageIds);
+    }
+
+    const result = await mailboxQuery.latest('updatedAt').paginate(perPage, page);
+    const items = result.data || [];
+    const ids = items.map((item) => value(item, 'message_id', null)).filter(Boolean);
+    const messages = ids.length ? await MailMessage.query().whereIn('_id', ids).get() : [];
+    const messageMap = new Map(messages.map((message) => [idOf(message), message]));
+
+    return {
+      data: items.map((item) => this.messageListDto(messageMap.get(idOf(value(item, 'message_id', ''))), item, uid)).filter(Boolean),
+      meta: result.meta,
+    };
+  }
+
+  messageListDto(message, mailboxItem, viewerId) {
+    if (!message || !mailboxItem) return null;
+    const from = addressDto(value(message, 'from', null));
+    const to = arr(value(message, 'to', [])).map(addressDto).filter(Boolean);
+    const sender = clean(value(message, 'created_by', '')) === viewerId || from?.user_id === viewerId;
+    const counterpart = sender ? (to[0] || from) : from;
+
+    return {
+      id: idOf(message),
+      thread_id: idOf(value(message, 'thread_id', '')),
+      mailbox_item_id: idOf(mailboxItem),
+      folder: value(mailboxItem, 'folder', 'inbox'),
+      unread: value(mailboxItem, 'unread', true) === true,
+      starred: value(mailboxItem, 'starred', false) === true,
+      important: value(mailboxItem, 'important', false) === true,
+      labels: arr(value(mailboxItem, 'labels', [])),
+      subject: value(message, 'subject', '') || '(No subject)',
+      snippet: value(message, 'snippet', ''),
+      status: value(message, 'status', 'received'),
+      direction: value(message, 'direction', 'inbound'),
+      from,
+      to,
+      counterpart,
+      attachment_count: number(value(message, 'attachment_count', 0), 0),
+      has_attachments: value(message, 'has_attachments', false) === true,
+      occurred_at: dateValue(
+        value(message, 'received_at', null)
+        || value(message, 'sent_at', null)
+        || value(message, 'scheduled_at', null)
+        || value(message, 'createdAt', null),
+      ),
+      updated_at: dateValue(value(message, 'updatedAt', null)),
+    };
+  }
+
+  async mailboxItem(userId, messageId) {
+    const oid = objectId(messageId);
+    if (!oid) return null;
+    return MailMailboxItem.forUser(userId).where('message_id', oid).first();
+  }
+
+  async show(user, messageId, options = {}) {
+    const uid = idOf(user);
+    const item = await this.mailboxItem(uid, messageId);
+    if (!item) throw httpError(404, 'Message not found.', 'MAIL_MESSAGE_NOT_FOUND');
+    const message = await MailMessage.find(messageId);
+    if (!message) throw httpError(404, 'Message not found.', 'MAIL_MESSAGE_NOT_FOUND');
+
+    if (value(item, 'unread', true) === true && options.markRead !== false) {
+      item.markRead();
+      await item.save();
+      await this.realtime?.emit?.('mail:message:read', { message_id: idOf(message), unread: false }, [uid]);
+    }
+
+    const threadId = value(message, 'thread_id', null);
+    let threadMessages = [message];
+    if (threadId) {
+      const threadItems = await MailMailboxItem.forUser(uid).where('thread_id', threadId).get();
+      const threadMessageIds = threadItems.map((row) => value(row, 'message_id', null)).filter(Boolean);
+      if (threadMessageIds.length) {
+        threadMessages = await MailMessage.query().whereIn('_id', threadMessageIds).orderBy('createdAt', 'asc').get();
+      }
+    }
+
+    const attachments = await MailAttachment.forMessage(value(message, '_id', null)).get();
+    let events = [];
+    const senderAddress = value(message, 'from', {}) || {};
+    const sender = clean(value(message, 'created_by', '')) === uid || clean(value(senderAddress, 'user_id', '')) === uid;
+    if (sender || isAdmin(user)) events = await MailDeliveryEvent.forMessage(value(message, '_id', null)).take(100).get();
+
+    return {
+      message: this.messageDto(message, item, uid, attachments, events),
+      thread: threadMessages.map((row) => this.messageDto(row, null, uid, [], [])),
+    };
+  }
+
+  messageDto(message, mailboxItem, viewerId, attachments = [], deliveryEvents = []) {
+    const sender = clean(value(message, 'created_by', '')) === viewerId
+      || clean(value(value(message, 'from', {}), 'user_id', '')) === viewerId;
+    const bcc = sender ? arr(value(message, 'bcc', [])).map(addressDto).filter(Boolean) : [];
+    return {
+      id: idOf(message),
+      thread_id: idOf(value(message, 'thread_id', '')),
+      mailbox_item_id: mailboxItem ? idOf(mailboxItem) : '',
+      folder: mailboxItem ? value(mailboxItem, 'folder', '') : '',
+      unread: mailboxItem ? value(mailboxItem, 'unread', false) === true : false,
+      starred: mailboxItem ? value(mailboxItem, 'starred', false) === true : false,
+      important: mailboxItem ? value(mailboxItem, 'important', false) === true : false,
+      labels: mailboxItem ? arr(value(mailboxItem, 'labels', [])) : [],
+      direction: value(message, 'direction', 'inbound'),
+      status: value(message, 'status', 'received'),
+      provider: value(message, 'provider', ''),
+      provider_message_id: value(message, 'provider_message_id', ''),
+      message_id_header: value(message, 'message_id_header', ''),
+      in_reply_to: value(message, 'in_reply_to', ''),
+      references: arr(value(message, 'references', [])),
+      from: addressDto(value(message, 'from', null)),
+      to: arr(value(message, 'to', [])).map(addressDto).filter(Boolean),
+      cc: arr(value(message, 'cc', [])).map(addressDto).filter(Boolean),
+      bcc,
+      reply_to: addressDto(value(message, 'reply_to', null)),
+      subject: value(message, 'subject', '') || '(No subject)',
+      text: value(message, 'text', ''),
+      html: value(message, 'html', ''),
+      snippet: value(message, 'snippet', ''),
+      attachment_count: number(value(message, 'attachment_count', 0), 0),
+      attachments: attachments.map(MailUploadService.dto),
+      scheduled_at: dateValue(value(message, 'scheduled_at', null)),
+      sent_at: dateValue(value(message, 'sent_at', null)),
+      received_at: dateValue(value(message, 'received_at', null)),
+      delivered_at: dateValue(value(message, 'delivered_at', null)),
+      failed_at: dateValue(value(message, 'failed_at', null)),
+      failure_reason: value(message, 'failure_reason', ''),
+      created_at: dateValue(value(message, 'createdAt', null)),
+      updated_at: dateValue(value(message, 'updatedAt', null)),
+      delivery_events: deliveryEvents.map((event) => ({
+        id: idOf(event),
+        type: value(event, 'event_type', ''),
+        recipient: value(event, 'recipient', ''),
+        severity: value(event, 'severity', 'info'),
+        occurred_at: dateValue(value(event, 'occurred_at', value(event, 'createdAt', null))),
+      })),
+    };
+  }
+
+  async changeState(user, messageId, payload = {}, req = null) {
+    const uid = idOf(user);
+    const item = await this.mailboxItem(uid, messageId);
+    if (!item) throw httpError(404, 'Message not found.', 'MAIL_MESSAGE_NOT_FOUND');
+    const action = lower(payload.action || payload.state, 80);
+    const before = plain(item);
+
+    switch (action) {
+      case 'read': item.markRead(); break;
+      case 'unread': item.markUnread(); break;
+      case 'star': item.star(); break;
+      case 'unstar': item.unstar(); break;
+      case 'important': item.set('important', true); break;
+      case 'not-important': item.set('important', false); break;
+      case 'archive': item.moveTo('archive'); break;
+      case 'trash': item.moveTo('trash'); break;
+      case 'restore': item.restore(); break;
+      case 'spam': item.moveTo('spam'); break;
+      case 'inbox': item.moveTo('inbox'); break;
+      case 'add-label': {
+        const slug = labelSlug(payload.label);
+        if (slug) item.set('labels', [...new Set([...arr(value(item, 'labels', [])), slug])]);
+        break;
+      }
+      case 'remove-label': {
+        const slug = labelSlug(payload.label);
+        item.set('labels', arr(value(item, 'labels', [])).filter((entry) => entry !== slug));
+        break;
+      }
+      case 'delete-permanently': {
+        if (value(item, 'folder', '') !== 'trash') throw httpError(409, 'Move the message to Trash before deleting it permanently.', 'MAIL_DELETE_REQUIRES_TRASH');
+        await item.delete();
+        await this.activity?.log?.({ req, action: 'message.permanently_deleted', mailboxItem: item, before });
+        await this.realtime?.emit?.('mail:mailbox:changed', { action, message_id: messageId }, [uid]);
+        return { deleted: true };
+      }
+      default: throw httpError(422, 'Unsupported mailbox action.', 'MAIL_ACTION_INVALID', { action });
+    }
+
+    await item.save();
+    await this.activity?.log?.({ req, action: `message.${action}`, mailboxItem: item, before, after: plain(item) });
+    await this.realtime?.emit?.('mail:mailbox:changed', { action, message_id: messageId }, [uid]);
+    return { item: plain(item) };
+  }
+
+  async bulk(user, payload = {}, req = null) {
+    const ids = [...new Set(arr(payload.message_ids || payload.messageIds || payload.ids).map(String).filter(Boolean))].slice(0, 500);
+    if (!ids.length) throw httpError(422, 'Select at least one message.', 'MAIL_MESSAGES_REQUIRED');
+    const results = [];
+    for (const id of ids) {
+      try { results.push({ id, ok: true, result: await this.changeState(user, id, payload, req) }); }
+      catch (error) { results.push({ id, ok: false, message: error?.message || String(error), code: error?.code || 'MAIL_ACTION_FAILED' }); }
+      if ((results.length & 31) === 0) await new Promise((resolve) => setImmediate(resolve));
+    }
+    return results;
+  }
+
+  async contacts(user, options = {}) {
+    const query = clean(options.q || options.search, 120);
+    let usersQuery = User.query().where('status', 'active');
+    if (query) usersQuery = usersQuery.whereAny(['name', 'first_name', 'last_name', 'email', 'username'], 'like', `%${query}%`);
+    const users = await usersQuery.orderBy('name', 'asc').take(Math.max(10, Math.min(200, number(options.limit, 100)))).get();
+    return users.map(publicUser).filter((item) => item?.email);
+  }
+
+  async createLabel(user, payload = {}, req = null) {
+    const uid = idOf(user);
+    const name = clean(payload.name, 80);
+    if (!name) throw httpError(422, 'Label name is required.', 'MAIL_LABEL_NAME_REQUIRED');
+    const slug = MailLabel.slugify(payload.slug || name);
+    let label = await MailLabel.forUser(uid).where('slug', slug).first();
+    if (label) {
+      label.set('active', true).set('name', name).set('color', clean(payload.color, 40) || 'primary');
+      await label.save();
+    } else {
+      label = await MailLabel.create({ user_id: uid, name, slug, color: clean(payload.color, 40) || 'primary', order: number(payload.order, 100), system: false, active: true });
+    }
+    await this.activity?.log?.({ req, action: 'label.created', details: { label_id: idOf(label), name, slug } });
+    return label;
+  }
+
+  async deleteLabel(user, labelId, req = null) {
+    const uid = idOf(user);
+    const label = await MailLabel.find(labelId);
+    if (!label || value(label, 'user_id', '') !== uid) throw httpError(404, 'Label not found.', 'MAIL_LABEL_NOT_FOUND');
+    if (value(label, 'system', false) === true) throw httpError(409, 'System labels cannot be deleted.', 'MAIL_LABEL_SYSTEM');
+    label.set('active', false);
+    await label.save();
+    const items = await MailMailboxItem.forUser(uid).where('labels', value(label, 'slug', '')).get();
+    for (const item of items) {
+      item.set('labels', arr(value(item, 'labels', [])).filter((slug) => slug !== value(label, 'slug', '')));
+      await item.save();
+    }
+    await this.activity?.log?.({ req, action: 'label.deleted', details: { label_id: idOf(label) } });
+    return label;
+  }
+
+  async activityForMessage(user, messageId, options = {}) {
+    const uid = idOf(user);
+    const item = await this.mailboxItem(uid, messageId);
+    if (!item) throw httpError(404, 'Message not found.', 'MAIL_MESSAGE_NOT_FOUND');
+    const rows = await MailActivityLog.forMessage(objectId(messageId)).take(Math.max(10, Math.min(200, number(options.limit, 100)))).get();
+    return rows.map((row) => ({
+      id: idOf(row),
+      action: value(row, 'action', ''),
+      actor_id: value(row, 'actor_id', ''),
+      details: value(row, 'details', {}),
+      created_at: dateValue(value(row, 'createdAt', null)),
+    }));
+  }
+}
+
+
+================================================
+FILE PATH: ./MailDispatchService.js
+================================================
+
+// app/Services/Mail/MailDispatchService.js
+
+import { dotenv } from '#dotenv';
+
+dotenv.cascadeConfigSync();
+
+import crypto from 'node:crypto';
+import { User } from '#models/User.js';
+import MailThread from '#models/MailThread.js';
+import MailMessage from '#models/MailMessage.js';
+import MailMailboxItem from '#models/MailMailboxItem.js';
+import MailAttachment from '#models/MailAttachment.js';
+import MailAlias from '#models/MailAlias.js';
+import {
+  arr,
+  clean,
+  currentUserId,
+  formatAddress,
+  httpError,
+  idOf,
+  idempotencyKey,
+  lower,
+  normalizeEmail,
+  normalizeSubject,
+  number,
+  objectId,
+  parseAddressList,
+  randomToken,
+  sanitizeHtml,
+  snippetFrom,
+  value,
+} from './MailSupport.js';
+
+function plain(model) {
+  if (!model) return null;
+  if (typeof model.toJSON === 'function') return model.toJSON();
+  if (typeof model.toObject === 'function') return model.toObject();
+  return { ...model };
+}
+
+function parseDate(input) {
+  if (!input) return null;
+  const date = input instanceof Date ? input : new Date(input);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function messageHeaderId(domain = 'mamaafricavip.com') {
+  const safeDomain = clean(domain, 250).replace(/^@/, '') || 'mamaafricavip.com';
+  return `<${Date.now()}.${crypto.randomBytes(12).toString('hex')}@${safeDomain}>`;
+}
+
+function uniqueAddresses(groups = []) {
+  const seen = new Set();
+  const result = [];
+  for (const group of groups) {
+    for (const item of arr(group)) {
+      const address = normalizeEmail(item?.address || item?.email || item);
+      if (!address || seen.has(address)) continue;
+      seen.add(address);
+      result.push(address);
+    }
+  }
+  return result;
+}
+
+export default class MailDispatchService {
+  constructor({
+    mail = null,
+    storage = null,
+    mailbox = null,
+    uploads = null,
+    realtime = null,
+    activity = null,
+    logger = console,
+  } = {}) {
+    this.mail = mail;
+    this.storage = storage;
+    this.mailbox = mailbox;
+    this.uploads = uploads;
+    this.realtime = realtime;
+    this.activity = activity;
+    this.logger = logger || console;
+    this.internalDelivery = lower(process.env.MAIL_INTERNAL_DELIVERY || 'app');
+    this.defaultProvider = clean(process.env.MAIL_PROVIDER || process.env.MAIL_DEFAULT_PROVIDER || 'mailgun', 80);
+    this.defaultFrom = normalizeEmail(process.env.MAIL_FROM_ADDRESS || process.env.AUTH_MAIL_FROM || '');
+    this.defaultFromName = clean(process.env.MAIL_FROM_NAME || process.env.APP_NAME || 'Mama Africa VIP', 180);
+    this.sendAsUser = process.env.MAIL_SEND_AS_USER === 'true';
+  }
+
+  actorAddress(actor) {
+    const email = normalizeEmail(value(actor, 'email', ''));
+    const name = clean(value(actor, 'name', value(actor, 'fullName', '')), 180);
+    if (!email) throw httpError(422, 'Your account does not have a valid email address.', 'MAIL_SENDER_EMAIL_INVALID');
+    return { address: email, name, user_id: idOf(actor) };
+  }
+
+  async resolveRecipients(groups = {}) {
+    const all = uniqueAddresses([groups.to, groups.cc, groups.bcc]);
+    const users = all.length ? await User.query().whereIn('email', all).where('status', 'active').get() : [];
+    const aliases = all.length ? await MailAlias.query().whereIn('address', all).where('active', true).get() : [];
+    const userMap = new Map();
+
+    for (const user of users) userMap.set(normalizeEmail(value(user, 'email', '')), user);
+    for (const alias of aliases) {
+      const address = normalizeEmail(value(alias, 'address', ''));
+      if (userMap.has(address)) continue;
+      const user = await User.find(value(alias, 'user_id', '')).catch(() => null);
+      if (user && value(user, 'status', 'active') === 'active') userMap.set(address, user);
+    }
+
+    const split = (items) => {
+      const internal = [];
+      const external = [];
+      for (const item of items) {
+        const user = userMap.get(item.address) || null;
+        if (user && this.internalDelivery === 'app') internal.push({ ...item, user_id: idOf(user), user });
+        else external.push(item);
+      }
+      return { internal, external };
+    };
+
+    return {
+      to: split(groups.to || []),
+      cc: split(groups.cc || []),
+      bcc: split(groups.bcc || []),
+      userMap,
+    };
+  }
+
+  parsePayload(payload = {}) {
+    const to = parseAddressList(payload.to || payload.recipients);
+    const cc = parseAddressList(payload.cc);
+    const bcc = parseAddressList(payload.bcc);
+    const subject = clean(payload.subject, 500);
+    const html = sanitizeHtml(payload.html || payload.body_html || payload.body || '');
+    const text = clean(payload.text || payload.body_text || '', 2_000_000) || snippetFrom({ html }, 2_000_000);
+    const scheduledAt = parseDate(payload.scheduled_at || payload.schedule_at || payload.scheduleAt);
+    const draftToken = clean(payload.draft_token || payload.draftToken, 200) || randomToken('mail_draft_');
+
+    return {
+      to,
+      cc,
+      bcc,
+      subject,
+      html,
+      text,
+      scheduledAt,
+      draftToken,
+      threadId: clean(payload.thread_id || payload.threadId, 100),
+      messageId: clean(payload.message_id || payload.messageId || payload.id, 100),
+      inReplyTo: clean(payload.in_reply_to || payload.inReplyTo, 1000),
+      references: arr(payload.references).map((item) => clean(item, 1000)).filter(Boolean),
+      priority: ['high', 'low'].includes(lower(payload.priority)) ? lower(payload.priority) : 'normal',
+      provider: clean(payload.provider || this.defaultProvider, 80),
+      clientRequestId: clean(payload.client_request_id || payload.clientRequestId, 200),
+      replyTo: normalizeEmail(payload.reply_to || payload.replyTo),
+    };
+  }
+
+  validateCompose(data, { requireRecipients = true } = {}) {
+    if (requireRecipients && data.to.length + data.cc.length + data.bcc.length === 0) {
+      throw httpError(422, 'At least one recipient is required.', 'MAIL_RECIPIENT_REQUIRED');
+    }
+    if (!data.subject && !data.text && !data.html) {
+      throw httpError(422, 'Add a subject or message body.', 'MAIL_CONTENT_REQUIRED');
+    }
+    if (data.scheduledAt && data.scheduledAt.getTime() < Date.now() + 30_000) {
+      data.scheduledAt = null;
+    }
+  }
+
+  async findThread(data, actor, recipients) {
+    if (data.threadId && objectId(data.threadId)) {
+      const thread = await MailThread.find(data.threadId);
+      if (thread) return thread;
+    }
+
+    const participants = uniqueAddresses([[this.actorAddress(actor)], data.to, data.cc, data.bcc]);
+    return MailThread.create({
+      subject: data.subject,
+      normalized_subject: normalizeSubject(data.subject),
+      participant_addresses: participants,
+      participant_user_ids: [...new Set([
+        idOf(actor),
+        ...Array.from(recipients.userMap.values()).map(idOf),
+      ].filter(Boolean))],
+      last_message_at: null,
+      message_count: 0,
+      snippet: snippetFrom(data),
+      created_by: idOf(actor),
+      active: true,
+    });
+  }
+
+  async ensureMailboxItem({ userId, message, folder, unread, threadId = null }) {
+    const uid = clean(userId, 100);
+    let item = await MailMailboxItem.forUser(uid).where('message_id', value(message, '_id', null)).first();
+    if (item) {
+      item
+        .set('folder', folder)
+        .set('unread', unread)
+        .set('thread_id', threadId || value(message, 'thread_id', null));
+      await item.save();
+      return item;
+    }
+    return MailMailboxItem.create({
+      user_id: uid,
+      message_id: value(message, '_id', null),
+      thread_id: threadId || value(message, 'thread_id', null),
+      folder,
+      unread,
+      starred: false,
+      important: false,
+      muted: false,
+      labels: [],
+    });
+  }
+
+  async saveDraft({ actor, payload = {}, req = null }) {
+    if (!actor) throw httpError(401, 'Unauthenticated.', 'UNAUTHENTICATED');
+    const data = this.parsePayload(payload);
+    this.validateCompose(data, { requireRecipients: false });
+    const sender = this.actorAddress(actor);
+    const recipients = await this.resolveRecipients(data);
+    let message = data.messageId ? await MailMessage.find(data.messageId) : null;
+    const wasExisting = !!message;
+
+    if (message && clean(value(message, 'created_by', '')) !== idOf(actor)) {
+      throw httpError(404, 'Draft not found.', 'MAIL_DRAFT_NOT_FOUND');
+    }
+    if (message && !['draft', 'scheduled', 'failed', 'cancelled'].includes(value(message, 'status', 'draft'))) {
+      throw httpError(409, 'Only drafts, scheduled messages, and failed messages may be edited.', 'MAIL_DRAFT_IMMUTABLE');
+    }
+
+    let thread = message
+      ? await MailThread.find(value(message, 'thread_id', null)).catch(() => null)
+      : null;
+    if (!thread) thread = await this.findThread(data, actor, recipients);
+
+    const values = {
+      thread_id: value(thread, '_id', null),
+      direction: 'outbound',
+      status: 'draft',
+      provider: data.provider,
+      idempotency_key: data.clientRequestId || value(message, 'idempotency_key', '') || randomToken('mail_'),
+      message_id_header: value(message, 'message_id_header', '') || messageHeaderId(process.env.MAIL_MESSAGE_ID_DOMAIN || 'mamaafricavip.com'),
+      in_reply_to: data.inReplyTo,
+      references: data.references,
+      from: sender,
+      to: data.to,
+      cc: data.cc,
+      bcc: data.bcc,
+      reply_to: data.replyTo ? { address: data.replyTo, name: '', user_id: '' } : null,
+      subject: data.subject,
+      text: data.text,
+      html: data.html,
+      snippet: snippetFrom(data),
+      headers: {},
+      metadata: { draft_token: data.draftToken, priority: data.priority },
+      scheduled_at: null,
+      created_by: idOf(actor),
+      updated_by: idOf(actor),
+    };
+
+    const before = plain(message);
+    if (message) {
+      for (const [key, item] of Object.entries(values)) message.set(key, item);
+      await message.save();
+    } else {
+      message = await MailMessage.create(values);
+    }
+
+    const attachments = await this.uploads.attachDraftFiles({
+      draftToken: data.draftToken,
+      userId: idOf(actor),
+      messageId: value(message, '_id', null),
+    });
+    const allAttachments = await MailAttachment.forMessage(value(message, '_id', null)).get();
+    message
+      .set('attachment_count', allAttachments.length)
+      .set('has_attachments', allAttachments.length > 0)
+      .set('size_bytes', data.text.length + data.html.length + allAttachments.reduce((sum, item) => sum + number(value(item, 'size', 0), 0), 0));
+    await message.save();
+
+    const mailboxItem = await this.ensureMailboxItem({ userId: idOf(actor), message, folder: 'drafts', unread: false, threadId: value(thread, '_id', null) });
+    thread
+      .set('subject', data.subject)
+      .set('snippet', snippetFrom(data))
+      .set('participant_addresses', uniqueAddresses([[sender], data.to, data.cc, data.bcc]));
+    await thread.save();
+
+    await this.activity?.log?.({ req, action: wasExisting ? 'draft.saved' : 'draft.created', message, thread, mailboxItem, before, after: plain(message), details: { attachment_count: allAttachments.length } });
+    await this.realtime?.emit?.('mail:draft:saved', { message_id: idOf(message), folder: 'drafts' }, [idOf(actor)]);
+
+    return { message, thread, mailboxItem, attachments: allAttachments.length ? allAttachments : attachments, draftToken: data.draftToken };
+  }
+
+  async send({ actor, payload = {}, req = null }) {
+    if (!actor) throw httpError(401, 'Unauthenticated.', 'UNAUTHENTICATED');
+    const data = this.parsePayload(payload);
+    this.validateCompose(data, { requireRecipients: true });
+    const sender = this.actorAddress(actor);
+    const recipients = await this.resolveRecipients(data);
+    let message = data.messageId ? await MailMessage.find(data.messageId) : null;
+
+    if (message && clean(value(message, 'created_by', '')) !== idOf(actor)) throw httpError(404, 'Draft not found.', 'MAIL_DRAFT_NOT_FOUND');
+    if (message && !['draft', 'scheduled', 'failed', 'cancelled'].includes(value(message, 'status', 'draft'))) {
+      throw httpError(409, 'This message has already been sent.', 'MAIL_ALREADY_SENT');
+    }
+
+    let thread = message
+      ? await MailThread.find(value(message, 'thread_id', null)).catch(() => null)
+      : null;
+    if (!thread) thread = await this.findThread(data, actor, recipients);
+    const scheduled = data.scheduledAt && data.scheduledAt.getTime() > Date.now() + 30_000;
+    const key = data.clientRequestId || value(message, 'idempotency_key', '') || idempotencyKey([idOf(actor), data.draftToken, data.subject, Date.now()]);
+
+    if (!message && key) {
+      const duplicate = await MailMessage.query().where('idempotency_key', key).first();
+      if (duplicate) return { message: duplicate, thread: await MailThread.find(value(duplicate, 'thread_id', null)), duplicate: true };
+    }
+
+    const values = {
+      thread_id: value(thread, '_id', null),
+      direction: 'outbound',
+      status: scheduled ? 'scheduled' : 'queued',
+      provider: data.provider,
+      idempotency_key: key,
+      message_id_header: value(message, 'message_id_header', '') || messageHeaderId(process.env.MAIL_MESSAGE_ID_DOMAIN || 'mamaafricavip.com'),
+      in_reply_to: data.inReplyTo,
+      references: data.references,
+      from: sender,
+      to: data.to,
+      cc: data.cc,
+      bcc: data.bcc,
+      reply_to: { address: data.replyTo || sender.address, name: sender.name, user_id: sender.user_id },
+      subject: data.subject,
+      text: data.text,
+      html: data.html,
+      snippet: snippetFrom(data),
+      headers: { 'X-Mama-Africa-Mail': '1' },
+      metadata: { draft_token: data.draftToken, priority: data.priority },
+      scheduled_at: scheduled ? data.scheduledAt : null,
+      failure_reason: '',
+      failed_at: null,
+      created_by: idOf(actor),
+      updated_by: idOf(actor),
+    };
+
+    const before = plain(message);
+    if (message) {
+      for (const [field, item] of Object.entries(values)) message.set(field, item);
+      await message.save();
+    } else message = await MailMessage.create(values);
+
+    await this.uploads.attachDraftFiles({ draftToken: data.draftToken, userId: idOf(actor), messageId: value(message, '_id', null) });
+    const attachments = await MailAttachment.forMessage(value(message, '_id', null)).get();
+    message
+      .set('attachment_count', attachments.length)
+      .set('has_attachments', attachments.length > 0)
+      .set('size_bytes', data.text.length + data.html.length + attachments.reduce((sum, item) => sum + number(value(item, 'size', 0), 0), 0));
+    await message.save();
+
+    const senderItem = await this.ensureMailboxItem({ userId: idOf(actor), message, folder: 'sent', unread: false, threadId: value(thread, '_id', null) });
+    await this.activity?.log?.({ req, action: scheduled ? 'message.scheduled' : 'message.queued', message, thread, mailboxItem: senderItem, before, after: plain(message) });
+
+    if (scheduled) {
+      thread.set('last_message_id', value(message, '_id', null)).set('last_message_at', data.scheduledAt).set('snippet', snippetFrom(data));
+      await thread.save();
+      await this.realtime?.emit?.('mail:message:scheduled', { message_id: idOf(message), scheduled_at: data.scheduledAt.toISOString() }, [idOf(actor)]);
+      return { message, thread, scheduled: true };
+    }
+
+    return this.dispatchStoredMessage(message, { actor, req, recipients, attachments });
+  }
+
+  async buildProviderMessage(message, external, attachments) {
+    if (!this.mail) throw httpError(503, 'Mail service is unavailable.', 'MAIL_SERVICE_UNAVAILABLE');
+    await this.mail.ready?.();
+    const provider = clean(value(message, 'provider', '') || this.defaultProvider, 80);
+    const canonicalFrom = value(message, 'from', {});
+    const transportFrom = this.sendAsUser ? normalizeEmail(canonicalFrom.address) : this.defaultFrom;
+    if (!transportFrom) throw httpError(500, 'MAIL_FROM_ADDRESS is not configured.', 'MAIL_FROM_MISSING');
+
+    const senderName = this.sendAsUser
+      ? clean(canonicalFrom.name, 180)
+      : `${clean(canonicalFrom.name || this.defaultFromName, 150)} via ${this.defaultFromName}`.slice(0, 180);
+
+    let builder = this.mail
+      .using(provider)
+      .from(transportFrom, senderName)
+      .subject(value(message, 'subject', ''))
+      .text(value(message, 'text', ''))
+      .html(value(message, 'html', ''))
+      .replyTo(value(value(message, 'reply_to', {}), 'address', normalizeEmail(canonicalFrom.address)))
+      .idempotencyKey(value(message, 'idempotency_key', idOf(message)))
+      .header('Message-ID', value(message, 'message_id_header', ''))
+      .header('X-Mama-Africa-Mail-Message', idOf(message))
+      .metadata({ app: 'mama-africa-vip', mail_message_id: idOf(message), thread_id: idOf(value(message, 'thread_id', '')) });
+
+    const priority = value(value(message, 'metadata', {}), 'priority', 'normal');
+    if (typeof builder.priority === 'function') builder = builder.priority(priority);
+    if (value(message, 'in_reply_to', '')) builder = builder.header('In-Reply-To', value(message, 'in_reply_to', ''));
+    if (arr(value(message, 'references', [])).length) builder = builder.header('References', arr(value(message, 'references', [])).join(' '));
+
+    for (const item of external.to) builder = builder.to(item.address, { name: item.name || undefined });
+    for (const item of external.cc) builder = builder.cc(item.address, { name: item.name || undefined });
+    for (const item of external.bcc) builder = builder.bcc(item.address, { name: item.name || undefined });
+
+    for (const attachment of attachments) {
+      const stream = await this.uploads.read(attachment);
+      builder = builder.attachStream(
+        value(attachment, 'filename', 'attachment'),
+        stream,
+        value(attachment, 'mime_type', 'application/octet-stream'),
+      );
+    }
+
+    return builder;
+  }
+
+  async deliverInternal(message, recipients, req = null) {
+    const userIds = [];
+    const allInternal = [
+      ...recipients.to.internal,
+      ...recipients.cc.internal,
+      ...recipients.bcc.internal,
+    ];
+    const unique = new Map();
+    for (const item of allInternal) if (item.user_id) unique.set(item.user_id, item);
+
+    for (const [userId] of unique) {
+      if (userId === clean(value(message, 'created_by', ''))) continue;
+      await this.ensureMailboxItem({ userId, message, folder: 'inbox', unread: true, threadId: value(message, 'thread_id', null) });
+      userIds.push(userId);
+    }
+
+    if (userIds.length) {
+      await this.realtime?.emit?.('mail:message:received', {
+        message_id: idOf(message),
+        thread_id: idOf(value(message, 'thread_id', '')),
+        subject: value(message, 'subject', ''),
+      }, userIds);
+    }
+    return userIds;
+  }
+
+  async dispatchStoredMessage(message, context = {}) {
+    if (!message) throw httpError(404, 'Message not found.', 'MAIL_MESSAGE_NOT_FOUND');
+    if (['sent', 'delivered', 'received'].includes(value(message, 'status', ''))) return { message, duplicate: true };
+
+    const actor = context.actor || await User.find(value(message, 'created_by', '')).catch(() => null);
+    if (!actor) throw httpError(422, 'Message sender is unavailable.', 'MAIL_SENDER_UNAVAILABLE');
+    const recipients = context.recipients || await this.resolveRecipients({
+      to: arr(value(message, 'to', [])),
+      cc: arr(value(message, 'cc', [])),
+      bcc: arr(value(message, 'bcc', [])),
+    });
+    const attachments = context.attachments || await MailAttachment.forMessage(value(message, '_id', null)).get();
+    const external = {
+      to: recipients.to.external,
+      cc: recipients.cc.external,
+      bcc: recipients.bcc.external,
+    };
+    const externalCount = external.to.length + external.cc.length + external.bcc.length;
+    const now = new Date();
+
+    message.set('status', 'sending').set('updated_by', idOf(actor));
+    await message.save();
+
+    try {
+      let providerResult = null;
+      if (externalCount > 0) {
+        const builder = await this.buildProviderMessage(message, external, attachments);
+        providerResult = await builder.send({ provider: value(message, 'provider', this.defaultProvider) });
+        message
+          .set('provider', providerResult?.provider || value(message, 'provider', this.defaultProvider))
+          .set('provider_message_id', clean(providerResult?.id || providerResult?.messageId || providerResult?.message_id, 500));
+      }
+
+      const internalUsers = await this.deliverInternal(message, recipients, context.req);
+      message
+        .set('status', 'sent')
+        .set('sent_at', now)
+        .set('scheduled_at', null)
+        .set('failure_reason', '')
+        .set('failed_at', null);
+      await message.save();
+
+      const thread = await MailThread.find(value(message, 'thread_id', null)).catch(() => null);
+      if (thread) {
+        const count = await MailMessage.query().where('thread_id', value(message, 'thread_id', null)).count();
+        thread
+          .set('last_message_id', value(message, '_id', null))
+          .set('last_message_at', now)
+          .set('message_count', count)
+          .set('snippet', value(message, 'snippet', ''))
+          .set('subject', value(message, 'subject', ''));
+        await thread.save();
+      }
+
+      await this.activity?.log?.({ req: context.req, action: 'message.sent', message, thread, details: { provider: providerResult?.provider || '', external_count: externalCount, internal_count: internalUsers.length } });
+      await this.realtime?.emit?.('mail:message:sent', { message_id: idOf(message), status: 'sent' }, [idOf(actor)]);
+      return { message, thread, providerResult, internalUsers, sent: true };
+    } catch (error) {
+      message
+        .set('status', 'failed')
+        .set('failed_at', new Date())
+        .set('failure_reason', clean(error?.message || error, 2000));
+      await message.save();
+      await this.activity?.log?.({ req: context.req, action: 'message.failed', message, details: { code: error?.code || '', message: error?.message || String(error) } });
+      await this.realtime?.emit?.('mail:message:failed', { message_id: idOf(message), status: 'failed', message: error?.message || 'Mail delivery failed.' }, [idOf(actor)]);
+      throw error;
+    }
+  }
+
+  async cancelScheduled(actor, messageId, req = null) {
+    const message = await MailMessage.find(messageId);
+    if (!message || clean(value(message, 'created_by', '')) !== idOf(actor)) throw httpError(404, 'Scheduled message not found.', 'MAIL_MESSAGE_NOT_FOUND');
+    if (value(message, 'status', '') !== 'scheduled') throw httpError(409, 'Only scheduled messages may be cancelled.', 'MAIL_NOT_SCHEDULED');
+    message.set('status', 'cancelled').set('scheduled_at', null).set('updated_by', idOf(actor));
+    await message.save();
+    const item = await MailMailboxItem.forUser(idOf(actor)).where('message_id', value(message, '_id', null)).first();
+    if (item) { item.set('folder', 'drafts'); await item.save(); }
+    await this.activity?.log?.({ req, action: 'message.schedule_cancelled', message, mailboxItem: item });
+    await this.realtime?.emit?.('mail:message:schedule_cancelled', { message_id: idOf(message) }, [idOf(actor)]);
+    return message;
+  }
+
+  async dispatchDue({ limit = 100 } = {}) {
+    const due = await MailMessage.scheduled()
+      .where('scheduled_at', '<=', new Date())
+      .orderBy('scheduled_at', 'asc')
+      .take(Math.max(1, Math.min(500, number(limit, 100))))
+      .get();
+    const results = [];
+    for (const message of due) {
+      try { results.push({ id: idOf(message), ok: true, result: await this.dispatchStoredMessage(message) }); }
+      catch (error) { results.push({ id: idOf(message), ok: false, message: error?.message || String(error), code: error?.code || 'MAIL_DISPATCH_FAILED' }); }
+      if ((results.length & 15) === 0) await new Promise((resolve) => setImmediate(resolve));
+    }
+    return results;
+  }
+}

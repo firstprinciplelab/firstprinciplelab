@@ -1,0 +1,86 @@
+{
+  "name": "rawnode-jwt-enterprise-upgrade",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "check": "node tools/check-source.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "test:security": "node --test --test-concurrency=1 tests/security.test.js",
+    "bench": "node benchmarks/run.js",
+    "check:types": "tsc -p tsconfig.types.json",
+    "test:contract": "node --test --test-concurrency=1 tests/contract.test.js tests/exports.test.js",
+    "test:enterprise": "node --test --test-concurrency=1 tests/enterprise.test.js tests/runtime.test.js tests/jwks.test.js tests/advanced.test.js",
+    "ci:zero-deps": "node -e \"const p=require('./package.json');const bad=['dependencies','optionalDependencies','peerDependencies'].filter(k=>p[k]&&Object.keys(p[k]).length);if(bad.length){console.error('Zero-dependency violation:',bad);process.exit(2)}console.log('Zero-dependency contract: OK')\"",
+    "validate": "npm run check && npm run check:types && npm test && npm run ci:zero-deps"
+  },
+  "dependencies": {},
+  "optionalDependencies": {},
+  "peerDependencies": {},
+  "imports": {
+    "#jwt": "./src/jwt/public.js"
+  },
+  "bin": {
+    "rawnode-jwt": "./bin/rawnode-jwt.js"
+  },
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./src/jwt/public.js"
+    },
+    "./rawnode": {
+      "types": "./types/rawnode.d.ts",
+      "import": "./src/jwt/index.js"
+    },
+    "./runtime": {
+      "types": "./types/index.d.ts",
+      "import": "./src/jwt/runtime/JwtRuntime.js"
+    },
+    "./middleware": {
+      "types": "./types/index.d.ts",
+      "import": "./src/jwt/middleware/auth.js"
+    },
+    "./jwe": {
+      "types": "./types/index.d.ts",
+      "import": "./src/jwt/jwe/index.js"
+    },
+    "./dpop": {
+      "types": "./types/index.d.ts",
+      "import": "./src/jwt/oauth/dpop.js"
+    },
+    "./console": {
+      "types": "./types/index.d.ts",
+      "import": "./src/jwt/console/index.js"
+    },
+    "./provider": {
+      "types": "./types/index.d.ts",
+      "import": "./src/foundation/providers/JwtServiceProvider.js"
+    },
+    "./config": {
+      "types": "./types/config.d.ts",
+      "import": "./config/jwt.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "config/jwt.js",
+    "src/jwt",
+    "src/foundation/providers/JwtServiceProvider.js",
+    "types",
+    "docs",
+    "README.md",
+    "CHANGELOG.md",
+    "UPGRADE.md",
+    "COMPATIBILITY.md",
+    "SECURITY.md",
+    "LICENSE",
+    "benchmarks/latest-results.json",
+    "IMPLEMENTATION_REPORT.md"
+  ],
+  "license": "ISC"
+}

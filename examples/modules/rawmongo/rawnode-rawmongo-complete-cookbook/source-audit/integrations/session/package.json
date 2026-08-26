@@ -1,0 +1,95 @@
+{
+  "name": "@rawnode/session",
+  "version": "3.1.0",
+  "description": "RawNode zero-dependency, encrypted, distributed, enterprise session platform",
+  "keywords": [
+    "rawnode",
+    "session",
+    "csrf",
+    "redis",
+    "mongo",
+    "zero-dependency",
+    "enterprise"
+  ],
+  "homepage": "https://rawnode.org",
+  "license": "MIT",
+  "author": "RawNode",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "main": "./index.js",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "bin": {
+    "rawnode-session": "./bin/rawnode-session.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    },
+    "./session": {
+      "types": "./src/session/index.d.ts",
+      "import": "./src/session/index.js"
+    },
+    "./facade": {
+      "types": "./src/session/facade.d.ts",
+      "import": "./src/session/facade.js"
+    },
+    "./context": {
+      "types": "./src/session/context.d.ts",
+      "import": "./src/session/context.js"
+    },
+    "./testing": {
+      "types": "./src/session/testing/index.d.ts",
+      "import": "./src/session/testing/index.js"
+    },
+    "./provider": {
+      "types": "./src/foundation/providers/SessionServiceProvider.d.ts",
+      "import": "./src/foundation/providers/SessionServiceProvider.js"
+    },
+    "./config": {
+      "types": "./config/session.d.ts",
+      "import": "./config/session.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "config",
+    "contracts",
+    "database",
+    "docs",
+    "src",
+    "types",
+    "index.js",
+    "index.d.ts",
+    "README.md",
+    "ARCHITECTURE.md",
+    "COMPATIBILITY.md",
+    "UPGRADE.md",
+    "SECURITY.md",
+    "OPERATIONS.md",
+    "CHANGELOG.md",
+    "IMPLEMENTATION_REPORT.md",
+    "MANIFEST.json",
+    "VALIDATION.json",
+    "LICENSE",
+    "OVERLAY.json"
+  ],
+  "scripts": {
+    "test": "node tools/run-tests.js",
+    "test:contract": "node --test tests/contract/*.test.js",
+    "check": "node tools/check-source.js && node tools/check-exports.js && node tools/check-compatibility.js && node tools/check-zero-deps.js",
+    "check:types": "node tools/check-types.js",
+    "bench": "node benchmarks/session-benchmark.js --json",
+    "doctor": "node bin/rawnode-session.js doctor",
+    "validate": "node tools/validate.js",
+    "check:consumer": "node tools/check-package-consumer.js"
+  },
+  "dependencies": {},
+  "optionalDependencies": {},
+  "peerDependencies": {}
+}

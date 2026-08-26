@@ -1,0 +1,32 @@
+@extends('layouts.app')
+
+@section('title', $title ?? 'RawNode Editor Studio')
+
+@push('styles')
+<link rel="stylesheet" href="/assets/css/editor/studio.css">
+@endpush
+
+@section('content')
+<raw-editor-studio data-document-id="{{ $documentId }}">
+  <raw-editor
+    document-id="{{ $documentId }}"
+    data-editor-canvas
+    aria-label="Document editor"
+  ></raw-editor>
+</raw-editor-studio>
+@endsection
+
+@push('scripts')
+<script type="module">
+  import { defineRawEditorStudio, bootEditorStudio } from '#editor/studio';
+  import { createEditorStudioRuntime } from '#editor/app';
+
+  defineRawEditorStudio();
+  const root = document.querySelector('raw-editor-studio');
+  const runtime = await createEditorStudioRuntime({
+    root,
+    documentId: root.dataset.documentId,
+  });
+  globalThis.RawNodeEditorStudio = await bootEditorStudio({ root, ...runtime });
+</script>
+@endpush

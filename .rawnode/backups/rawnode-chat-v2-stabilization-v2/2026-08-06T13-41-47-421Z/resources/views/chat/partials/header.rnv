@@ -1,0 +1,35 @@
+<!-- resources/views/chat/partials/header.rnv -->
+<header class="rn-chat-header">
+  <button
+    class="btn btn-sm btn-outline-secondary d-lg-none"
+    type="button"
+    data-chat-action="toggle-sidebar"
+    aria-label="Open room list"
+  >
+    ☰
+  </button>
+
+  <div class="rn-chat-header-copy">
+    <h1 class="h5 mb-0" data-chat-room-name>General</h1>
+    <p class="mb-0 text-body-secondary small" data-chat-room-description>The default public room.</p>
+  </div>
+
+  <div class="rn-chat-header-actions">
+    <span class="rn-chat-member-count" aria-live="polite">
+      <span data-chat-member-count>0</span> online
+    </span>
+    <span class="rn-chat-connection" data-chat-connection-state="offline" aria-live="polite">
+      <span class="rn-chat-connection-dot" aria-hidden="true"></span>
+      <span data-chat-connection-label>Offline</span>
+    </span>
+    <button
+      class="btn btn-sm btn-outline-secondary"
+      type="button"
+      data-chat-action="toggle-diagnostics"
+      aria-controls="rn-chat-diagnostics"
+      aria-expanded="false"
+    >
+      Diagnostics
+    </button>
+  </div>
+</header>

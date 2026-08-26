@@ -1,0 +1,63 @@
+--- a/src/sdspa/server/SdspaManager.js	2026-08-07 13:08:25.881786406 +0000
++++ b/src/sdspa/server/SdspaManager.js	2026-08-07 13:22:56.219328714 +0000
+@@ -46,6 +46,7 @@
+     this.view = options.view || new SdspaViewAdapter({ app });
+     this.live = options.live || new SdspaLiveAdapter({ app });
+     this.renderer = options.renderer || new SdspaPageRenderer({ app, view: this.view, live: this.live });
++    this.experience = options.experience || safeResolve(app, 'sdspa.experience');
+     this.closed = false;
+     this.lastError = null;
+   }
+@@ -60,8 +61,24 @@
+     return null;
+   }
+ 
+-  async renderRoute({ req, res, router, routePath, ComponentClass, options = {} }) {
++  async renderRoute({ req, res, router, route = null, routePath, ComponentClass, options = {} }) {
+     if (!this.isEnabled()) return null;
++
++    const prepared = await this.experience?.prepareRoute?.({
++      req,
++      res,
++      router,
++      route,
++      routePath,
++      ComponentClass,
++      options,
++    });
++    if (prepared) {
++      routePath = prepared.routePath || routePath;
++      ComponentClass = prepared.ComponentClass || ComponentClass;
++      options = prepared.options || options;
++    }
++
+     const stop = this.metrics.time('server_render_duration_ms');
+     this.metrics.increment('request_total');
+     const request = this.protocol.request(req);
+@@ -265,7 +282,17 @@
+ 
+     if (!page) {
+       const sourceHtml = String(html ?? '');
+-      const supplied = context.options && typeof context.options === 'object' ? context.options : {};
++      let supplied = context.options && typeof context.options === 'object' ? context.options : {};
++      const prepared = await this.experience?.prepareDocument?.({
++        req,
++        res,
++        route: context.route || req?.route || null,
++        routePath: context.routePath || req?.route?.path || req?.url || '/',
++        source: context.source || context.view || supplied.view || null,
++        options: supplied,
++        context,
++      });
++      if (prepared?.options) supplied = prepared.options;
+       // const discoveredTarget = extractMarkedSelector(sourceHtml, 'data-rn-sdspa-target') || this.options.target;
+       // const discoveredLayoutTarget = extractMarkedSelector(sourceHtml, 'data-rn-sdspa-shell') || this.options.layoutTarget;
+       // const target = String(await resolveMaybe(supplied.target ?? supplied.sdspaTarget, discoveredTarget, req, res) || '#app');
+@@ -404,6 +431,7 @@
+       assets: this.assets.snapshot(),
+       metrics: this.metrics.snapshot(),
+       trace: this.trace.snapshot(),
++      experience: this.experience?.snapshot?.() || null,
+       lastError: this.lastError,
+     };
+   }

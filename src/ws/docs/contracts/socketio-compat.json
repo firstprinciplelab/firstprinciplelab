@@ -1,0 +1,25 @@
+{
+  "name": "SocketIOSkin -> RealtimeIO Compatibility Map",
+  "version": "1.0.0",
+  "surface": {
+    "SocketIOSkin.attach(httpServer)": "RealtimeIO.attach(httpServer)",
+    "SocketIOSkin.plug(coreConn, req)": "RealtimeIO.plug(coreConn, req)",
+    "SocketIOSkin.of(namespace)": "RealtimeIO.of(namespace)",
+    "SocketIOSkin.use(mw)": "RealtimeIO.use(mw)",
+    "SocketIOSkin.to(room).emit(event, data)": "RealtimeIO.of('/').to(room).emit(event, data)",
+    "io.on('connection', fn)": "RealtimeIO.on('connection', fn)",
+    "namespace.on('connection', fn)": "Namespace.on('connection', fn)"
+  },
+  "socket": {
+    "socket.on(event, fn)": "EventSocket.on(event, fn)",
+    "socket.emit(event, data, ack?)": "EventSocket.emit(event, data, ack?)",
+    "socket.systemEmit(event, data, ack?)": "EventSocket.systemEmit(event, data, ack?)",
+    "socket.join(room)": "RoomManager.join(room, socket)",
+    "socket.leave(room)": "RoomManager.leave(room, socket)",
+    "socket.to(room).emit(event, data)": "RoomManager.broadcast(room, packet, sender=socket)"
+  },
+  "notes": [
+    "Reserved RTC events (rtc:*) are blocked for application-level emit() and are only emitted via systemEmit() or broadcast paths.",
+    "RealtimeIO middleware is async and buffers inbound packets until middleware passes."
+  ]
+}

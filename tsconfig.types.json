@@ -1,0 +1,62 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "allowJs": false,
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "rawnode-session": [
+        "./types/index.d.ts"
+      ],
+      "rawnode-session/testing": [
+        "./types/testing.d.ts"
+      ],
+      "rawnode-session/config": [
+        "./types/config.d.ts"
+      ],
+      "rawnode-session/provider": [
+        "./types/provider.d.ts"
+      ],
+      "@rawnode/session": [
+        "./types/index.d.ts"
+      ],
+      "@rawnode/session/testing": [
+        "./types/testing.d.ts"
+      ],
+      "@rawnode/session/config": [
+        "./types/config.d.ts"
+      ],
+      "@rawnode/session/provider": [
+        "./types/provider.d.ts"
+      ],
+      "@rawnode/session/facade": [
+        "./src/session/facade.d.ts"
+      ],
+      "@rawnode/session/context": [
+        "./src/session/context.d.ts"
+      ],
+      "rawnode-session/facade": [
+        "./src/session/facade.d.ts"
+      ],
+      "rawnode-session/context": [
+        "./src/session/context.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "tests/types/**/*.ts",
+    "types/**/*.d.ts",
+    "index.d.ts",
+    "src/**/*.d.ts",
+    "config/**/*.d.ts"
+  ]
+}

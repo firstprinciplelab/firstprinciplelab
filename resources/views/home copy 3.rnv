@@ -1,0 +1,1381 @@
+@extends('layouts.front')
+
+@section('title')
+RawNode — Node.js Extended
+@endsection
+
+@section('description')
+RawNode is a sovereign, zero-dependency, dual-nature application platform built directly from Node.js primitives—with independent server and browser MVC runtimes.
+@endsection
+
+@section('content')
+<section class="rn-home-hero" id="home">
+    <div class="container-xxl">
+        <div class="rn-home-hero-shell">
+            <div class="rn-home-hero-copy">
+                <div class="rn-home-eyebrow">
+                    <span class="rn-home-eyebrow-dot"></span>
+                    Node.js Extended · Sovereign · Zero dependencies
+                </div>
+
+                <h1>
+                    Primitive Node.js.<br />
+                    <span>Engineered Beyond.</span>
+                </h1>
+
+                <p class="rn-home-hero-lead">
+                    RawNode extends native Node.js into a complete <strong>universal application platform</strong>. Use an unopinionated,
+                    primitive-first core—or adopt a batteries-included full-stack MVC framework—without leaving the
+                    Node.js platform.
+                </p>
+
+                <div class="rn-home-positioning" aria-label="RawNode positioning">
+                    <strong>Native Node.js. Fully extended.</strong>
+                    <span>One architecture. Two native runtimes. One view language. One source of truth.</span>
+                </div>
+
+                <div class="rn-home-hero-actions">
+                    <a href="{{ quickStartUrl ?? '/docs/1.x/quick-start' }}" class="btn rn-home-btn-primary">
+                        Get Started
+                        <i class="icon-base ti tabler-arrow-right"></i>
+                    </a>
+                    <a href="{{ docsUrl ?? '/docs/1.x' }}" class="btn rn-home-btn-secondary"> Read the Docs </a>
+                </div>
+
+                <div class="rn-home-version-strip" aria-label="RawNode releases">
+                    <a
+                        href="{{ stableReleaseUrl ?? releasesUrl ?? '#' }}"
+                        class="rn-home-version-pill rn-home-version-pill-stable"
+                    >
+                        <span>{{ stableVersion ?? 'v1.x' }}</span>
+                        Stable
+                    </a>
+                    <a
+                        href="{{ nextReleaseUrl ?? '/docs/next' }}"
+                        class="rn-home-version-pill rn-home-version-pill-next"
+                    >
+                        <span>{{ nextVersion ?? 'Next' }}</span>
+                        Preview
+                    </a>
+                </div>
+
+                <div class="rn-home-runtime-points">
+                    <span
+                        ><i class="icon-base ti tabler-package-off"></i> No third-party runtime or development
+                        dependencies</span
+                    >
+                    <span><i class="icon-base ti tabler-adjustments-code"></i> Dual-nature architecture</span>
+                    <span><i class="icon-base ti tabler-arrows-split-2"></i> Architecturally isomorphic</span>
+                </div>
+            </div>
+
+            <div class="rn-home-code-card" data-rn-code-demo>
+                <div class="rn-home-code-tabs" role="tablist" aria-label="RawNode examples">
+                    <button type="button" class="active" data-code-tab="http" role="tab" aria-selected="true">
+                        HTTP
+                    </button>
+
+                    <button type="button" data-code-tab="websocket" role="tab" aria-selected="false">Websocket</button>
+                    <button type="button" data-code-tab="tcp" role="tab" aria-selected="false">TCP</button>
+
+                    <button type="button" data-code-tab="udp" role="tab" aria-selected="false">UDP</button>
+
+                    <button type="button" data-code-tab="rawmongo" role="tab" aria-selected="false">RawMongo</button>
+                    <button type="button" data-code-tab="reactive" role="tab" aria-selected="false">Reactive</button>
+                    <button type="button" data-code-tab="live" role="tab" aria-selected="false">Live</button>
+                    <button type="button" data-code-tab="redis" role="tab" aria-selected="false">Redis</button>
+                     <button type="button" data-code-tab="events" role="tab" aria-selected="false">Events</button>
+                    <button type="button" data-code-tab="rnfs" role="tab" aria-selected="false">RNFS</button>
+                    <button type="button" data-code-tab="view" role="tab" aria-selected="false">View</button>
+                    <button type="button" data-code-tab="test" role="tab" aria-selected="false">Test</button>
+                    <button type="button" data-code-tab="cache" role="tab" aria-selected="false">Cache</button>
+                    <button type="button" data-code-tab="pm" role="tab" aria-selected="false">PM</button>
+                    <button type="button" data-code-tab="env" role="tab" aria-selected="false">Env</button>
+                     <button type="button" data-code-tab="config" role="tab" aria-selected="false">Config</button>
+                     <button type="button" data-code-tab="colors" role="tab" aria-selected="false">Colors</button>
+                    <button type="button" data-code-tab="payment" role="tab" aria-selected="false">Payment</button>
+                    <button type="button" data-code-tab="phone" role="tab" aria-selected="false">Phone</button>
+                    <button type="button" data-code-tab="mail" role="tab" aria-selected="false">Mail</button>
+                     <button type="button" data-code-tab="jwt" role="tab" aria-selected="false">JWT</button>
+                      <button type="button" data-code-tab="faker" role="tab" aria-selected="false">Faker</button>
+                    <button type="button" data-code-tab="unified" role="tab" aria-selected="false">Unified</button>
+                </div>
+
+                <div class="rn-home-code-panels">
+
+
+
+                 <section class="rn-home-code-panel active" data-code-panel="events" role="tabpanel">
+                        <div class="rn-home-code-meta">
+                            <span>//routes/web.js</span>
+                            <button type="button" data-copy-code aria-label="Copy HTTP example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+<pre><code><span class="tok-keyword">import</span> { AdvancedEventDispatcher } <span class="tok-keyword">from</span> <span class="tok-string">'#events'</span>;
+
+<span class="tok-keyword">const</span> events = <span class="tok-keyword">new</span> <span class="tok-method">AdvancedEventDispatcher</span>({profile: <span class="tok-string">'production'</span>});
+
+events
+  .<span class="tok-method">when</span>(<span class="tok-string">'order:paid'</span>)
+  .<span class="tok-method">priority</span>(<span class="tok-number">100</span>)
+  .<span class="tok-method">listen</span>(<span class="tok-keyword">async</span> ({ orderId }) =&gt;<span class="tok-string">`receipt:${orderId}`</span>);
+
+<span class="tok-keyword">const</span> report = <span class="tok-keyword">await</span> events.<span class="tok-method">dispatchParallelWith</span>(
+  { concurrency: <span class="tok-number">4</span> },
+  <span class="tok-string">'order:paid'</span>,
+  { orderId: <span class="tok-string">'ord_42'</span>, total: <span class="tok-number">149</span> }
+);
+
+console.<span class="tok-method">log</span>(<span class="tok-string">`⚡ ${report.invoked} listeners · ${report.errorCount} errors`</span>);
+
+<span class="tok-keyword">await</span> events.<span class="tok-method">close</span>();</code></pre>
+                    </section>
+
+
+                 <section class="rn-home-code-panel active" data-code-panel="faker" role="tabpanel">
+                        <div class="rn-home-code-meta">
+                            <span>//routes/web.js</span>
+                            <button type="button" data-copy-code aria-label="Copy HTTP example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+<pre><code><span class="tok-keyword">const</span> faker = app.<span class="tok-method">faker</span>().<span class="tok-method">withSeed</span>(<span class="tok-string">'launch-checkout'</span>);
+
+<span class="tok-keyword">const</span> checkout = <span class="tok-keyword">await</span> faker.scenario.<span class="tok-method">run</span>(
+  <span class="tok-string">'commerce.checkout'</span>,
+  {
+    itemCount: <span class="tok-number">3</span>,
+    status: <span class="tok-string">'paid'</span>,
+  }
+);
+
+console.<span class="tok-method">log</span>(<span class="tok-string">`🧪 ${checkout.customer.fullName} · ${checkout.cart.items.length} items · ${checkout.payment.status}`</span>);
+
+faker.<span class="tok-method">close</span>();</code></pre>
+                    </section>
+                
+                    <section class="rn-home-code-panel active" data-code-panel="http" role="tabpanel">
+                        <div class="rn-home-code-meta">
+                            <span>//routes/web.js</span>
+                            <button type="button" data-copy-code aria-label="Copy HTTP example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code>
+<span class="tok-keyword">import</span> { Router } <span class="tok-keyword">from</span> <span class="tok-string">'#Router'</span>;
+<span class="tok-keyword">import</span> CollectionController <span class="tok-keyword">from</span> <span class="tok-string">'#controllers/Docs/RawMongo/CollectionController.js'</span>;
+
+Router.<span class="tok-method">get</span>(<span class="tok-string">'/health'</span>, <span class="tok-keyword">async</span> (req, res) =&gt; {
+  <span class="tok-keyword">return</span> res.<span class="tok-method">json</span>({
+    ok: <span class="tok-boolean">true</span>,
+    runtime: <span class="tok-string">'RawNode'</span>,
+  });
+}).<span class="tok-method">name</span>(<span class="tok-string">'health'</span>);
+
+
+Router.<span class="tok-method">group</span>({prefix: <span class="tok-string">'/docs/1.x/rawmongo/collection'</span>,as: <span class="tok-string">'docs.v1.x'</span>,}, () =&gt; {
+  Router.<span class="tok-method">get</span>(<span class="tok-string">'/'</span>,[CollectionController, <span class="tok-string">'index'</span>]).<span class="tok-method">name</span>(<span class="tok-string">'docs.v1.x.rawmongo.collection.index'</span>);
+});
+
+
+</code></pre>
+                    </section>
+
+                     <section class="rn-home-code-panel" data-code-panel="jwt" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span>// routes/ws.js</span>
+                            <button type="button" data-copy-code aria-label="Copy RawMongo example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                     <pre><code><span class="tok-keyword">const</span> jwt = app.<span class="tok-method">resolve</span>(<span class="tok-string">'jwt.runtime'</span>);
+
+<span class="tok-keyword">const</span> token = <span class="tok-keyword">await</span> jwt
+  .<span class="tok-method">profile</span>(<span class="tok-string">'access'</span>)
+  .<span class="tok-method">token</span>()
+  .<span class="tok-method">issuer</span>(<span class="tok-string">'https://auth.rawnode.org'</span>)
+  .<span class="tok-method">subject</span>(<span class="tok-string">'user:42'</span>)
+  .<span class="tok-method">audience</span>(<span class="tok-string">'rawnode-api'</span>)
+  .<span class="tok-method">tenant</span>(<span class="tok-string">'acme'</span>)
+  .<span class="tok-method">id</span>()
+  .<span class="tok-method">expiresIn</span>(<span class="tok-string">'15m'</span>)
+  .<span class="tok-method">algorithm</span>(<span class="tok-string">'HS256'</span>)
+  .<span class="tok-method">sign</span>();
+
+<span class="tok-keyword">const</span> verified = <span class="tok-keyword">await</span> jwt
+  .<span class="tok-method">profile</span>(<span class="tok-string">'access'</span>)
+  .<span class="tok-method">verifier</span>(token)
+  .<span class="tok-method">fromIssuer</span>(<span class="tok-string">'https://auth.rawnode.org'</span>)
+  .<span class="tok-method">forAudience</span>(<span class="tok-string">'rawnode-api'</span>)
+  .<span class="tok-method">require</span>(<span class="tok-string">'sub'</span>, <span class="tok-string">'exp'</span>, <span class="tok-string">'iat'</span>)
+  .<span class="tok-method">complete</span>()
+  .<span class="tok-method">verify</span>();
+
+console.<span class="tok-method">log</span>(<span class="tok-string">`🔐 ${verified.payload.sub} · ${verified.header.alg} · access granted`</span>);</code></pre>
+                    </section>
+
+                    <section class="rn-home-code-panel" data-code-panel="websocket" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span>// routes/ws.js</span>
+                            <button type="button" data-copy-code aria-label="Copy RawMongo example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-keyword">import</span> Ws <span class="tok-keyword">from</span> <span class="tok-string">'#routes-ws'</span>;
+<span class="tok-keyword">import</span> ChatController <span class="tok-keyword">from</span> <span class="tok-string">'#ws-controllers/ChatController.js'</span>;
+
+Ws.<span class="tok-method">namespace</span>(<span class="tok-string">'/chat'</span>, { name: <span class="tok-string">'ws.chat.'</span> }, () =&gt; {
+  Ws.<span class="tok-method">connection</span>([ChatController, <span class="tok-string">'connected'</span>]).<span class="tok-method">name</span>(<span class="tok-string">'connected'</span>);
+
+  Ws.<span class="tok-method">event</span>(<span class="tok-string">'room:join'</span>, [ChatController, <span class="tok-string">'join'</span>]).<span class="tok-method">name</span>(<span class="tok-string">'room.join'</span>).<span class="tok-method">ack</span>(<span class="tok-string">'required'</span>);
+
+  Ws.<span class="tok-method">event</span>(<span class="tok-string">'message:send'</span>, [ChatController, <span class="tok-string">'send'</span>]).<span class="tok-method">name</span>(<span class="tok-string">'message.send'</span>).<span class="tok-method">ack</span>(<span class="tok-string">'required'</span>);
+
+  Ws.<span class="tok-method">disconnect</span>([ChatController, <span class="tok-string">'disconnected'</span>]).<span class="tok-method">name</span>(<span class="tok-string">'disconnected'</span>);
+});</code></pre>
+                    </section>
+
+                    <section class="rn-home-code-panel" data-code-panel="tcp" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span>//routes/tcp.js</span>
+                            <button type="button" data-copy-code aria-label="Copy RawMongo example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-string">'use strict'</span>;
+
+<span class="tok-keyword">import</span> Tcp <span class="tok-keyword">from</span> <span class="tok-string">'#routes-tcp'</span>;
+<span class="tok-keyword">import</span> UserController <span class="tok-keyword">from</span> <span class="tok-string">'#tcp-controllers/UserController.js'</span>;
+
+Tcp.<span class="tok-method">group</span>({ prefix: <span class="tok-string">'/v1'</span>, name: <span class="tok-string">'tcp.v1.'</span> }, () =&gt; {
+  Tcp.<span class="tok-method">get</span>(<span class="tok-string">'/users/:id'</span>, [UserController, <span class="tok-string">'show'</span>]).<span class="tok-method">name</span>(<span class="tok-string">'users.show'</span>).<span class="tok-method">where</span>(<span class="tok-string">'id'</span>, /^\d+$/);
+});
+
+Tcp.<span class="tok-method">event</span>(<span class="tok-string">'user:presence'</span>, [UserController, <span class="tok-string">'presence'</span>])
+  .<span class="tok-method">name</span>(<span class="tok-string">'tcp.user.presence'</span>)
+  .<span class="tok-method">ack</span>(<span class="tok-string">'required'</span>);</code></pre>
+                    </section>
+
+                    <section class="rn-home-code-panel" data-code-panel="udp" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span>//routes/udp.js</span>
+                            <button type="button" data-copy-code aria-label="Copy RawMongo example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-string">'use strict'</span>;
+
+<span class="tok-keyword">import</span> Udp <span class="tok-keyword">from</span> <span class="tok-string">'#routes-udp'</span>;
+<span class="tok-keyword">import</span> TelemetryController <span class="tok-keyword">from</span> <span class="tok-string">'#udp-controllers/TelemetryController.js'</span>;
+
+Udp.<span class="tok-method">route</span>(<span class="tok-string">'ping'</span>, [TelemetryController, <span class="tok-string">'ping'</span>])
+  .<span class="tok-method">name</span>(<span class="tok-string">'udp.ping'</span>)
+  .<span class="tok-method">reliability</span>(<span class="tok-string">'reliable'</span>)
+  .<span class="tok-method">response</span>(<span class="tok-string">'required'</span>);
+
+Udp.<span class="tok-method">group</span>({ prefix: <span class="tok-string">'device'</span>, name: <span class="tok-string">'udp.device.'</span> }, () =&gt; {
+  Udp.<span class="tok-method">route</span>(<span class="tok-string">':deviceId.telemetry'</span>, [TelemetryController, <span class="tok-string">'ingest'</span>])
+    .<span class="tok-method">name</span>(<span class="tok-string">'telemetry.ingest'</span>)
+    .<span class="tok-method">response</span>(<span class="tok-string">'required'</span>)
+    .<span class="tok-method">maxPayload</span>(<span class="tok-string">'64kb'</span>);
+});</code></pre>
+                    </section>
+
+                    <section class="rn-home-code-panel" data-code-panel="rawmongo" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span>//app/Models/Product.js</span>
+                            <button type="button" data-copy-code aria-label="Copy RawMongo example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-keyword">import</span> { Model } <span class="tok-keyword">from</span> <span class="tok-string">'#rawmongo'</span>;
+
+<span class="tok-keyword">class</span> <span class="tok-class">Product</span> <span class="tok-keyword">extends</span> Model {
+  <span class="tok-keyword">static</span> <span class="tok-keyword">get</span> collectionName() {
+    <span class="tok-keyword">return</span> <span class="tok-string">'products'</span>;
+  }
+}
+
+<span class="tok-keyword">const</span> products = <span class="tok-keyword">await</span> Product
+  .<span class="tok-method">query</span>()
+  .<span class="tok-method">where</span>(<span class="tok-string">'active'</span>, <span class="tok-boolean">true</span>)
+  .<span class="tok-method">take</span>(<span class="tok-number">20</span>)
+  .<span class="tok-method">get</span>();</code></pre>
+                    </section>
+
+
+                    <section class="rn-home-code-panel" data-code-panel="colors" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span>//resources/assets/js/app.js</span>
+                            <button type="button" data-copy-code aria-label="Copy Reactive example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-keyword">const</span> colors = app.<span class="tok-method">colors</span>();
+
+colors.<span class="tok-method">defineTheme</span>(<span class="tok-string">'rawnode'</span>, {
+  extends: <span class="tok-string">'default'</span>,
+  roles: {
+    brand: [<span class="tok-string">'bold'</span>, { fg: <span class="tok-string">'#1a3f1d'</span> }],
+  },
+});
+
+colors.<span class="tok-method">useTheme</span>(<span class="tok-string">'rawnode'</span>);
+
+<span class="tok-keyword">const</span> headline = colors
+  .<span class="tok-method">gradient</span>([<span class="tok-string">'#1a3f1d'</span>, <span class="tok-string">'#67c56b'</span>])
+  .<span class="tok-method">apply</span>(<span class="tok-string">'RawNode is Node.js Extended'</span>);
+
+console.<span class="tok-method">log</span>(
+  colors.<span class="tok-method">box</span>(headline, {
+    title: <span class="tok-string">'Engineered Beyond'</span>,
+    width: <span class="tok-number">48</span>,
+  }).<span class="tok-method">render</span>()
+);</code></pre>
+                    </section>
+
+                    <section class="rn-home-code-panel" data-code-panel="reactive" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span>//resources/assets/js/app.js</span>
+                            <button type="button" data-copy-code aria-label="Copy Reactive example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-keyword">import</span> { signal, computed } <span class="tok-keyword">from</span> <span class="tok-string">'#reactivity'</span>;
+<span class="tok-keyword">import</span> { Router } <span class="tok-keyword">from</span> <span class="tok-string">'#RouteServiceProvider.js'</span>;
+<span class="tok-keyword">import</span> DashboardController <span class="tok-keyword">from</span> <span class="tok-string">'#controllers/DashboardController.js'</span>;
+
+<span class="tok-keyword">const</span> count = <span class="tok-method">signal</span>(<span class="tok-number">0</span>);
+<span class="tok-keyword">const</span> doubled = <span class="tok-method">computed</span>(() =&gt; count.value * <span class="tok-number">2</span>);
+
+Router.<span class="tok-method">get</span>(<span class="tok-string">'/dashboard'</span>, [DashboardController,<span class="tok-string">'index'</span>]);</code></pre>
+                    </section>
+
+
+                    <section class="rn-home-code-panel" data-code-panel="config" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span>resources/views/dashboard.rnv</span>
+                            <button type="button" data-copy-code aria-label="Copy Live example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+<pre><code><span class="tok-keyword">import</span> { createConfig } <span class="tok-keyword">from</span> <span class="tok-string">'#config'</span>;
+
+<span class="tok-keyword">const</span> config = <span class="tok-method">createConfig</span>({profile: <span class="tok-string">'production'</span>});
+
+config.<span class="tok-method">loadSnapshot</span>({
+  app: {
+    name: <span class="tok-string">'RawNode'</span>,
+    port: <span class="tok-string">'3000'</span>,
+  },
+  features: {
+    realtime: <span class="tok-boolean">false</span>,
+  },
+}, {
+  allowSet: <span class="tok-boolean">true</span>,
+});
+
+config.<span class="tok-method">subscribe</span>(<span class="tok-string">'features.**'</span>, (_value, context) =&gt; {
+  console.<span class="tok-method">log</span>(<span class="tok-string">'⚡ Config updated:'</span>, context.changedPaths);
+});
+
+<span class="tok-keyword">await</span> config.<span class="tok-method">transaction</span>((tx) =&gt;tx.<span class="tok-method">set</span>(<span class="tok-string">'features.realtime'</span>, <span class="tok-boolean">true</span>));
+
+config.<span class="tok-method">freeze</span>();
+
+console.<span class="tok-method">log</span>(<span class="tok-string">`🚀 ${config('app').get('name')} · :${config.getInteger('app.port')}`</span>);</code></pre>
+                    </section>
+
+                    <section class="rn-home-code-panel" data-code-panel="live" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span>resources/views/dashboard.rnv</span>
+                            <button type="button" data-copy-code aria-label="Copy Live example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-comment">&lt;!-- Server-backed component state --&gt;</span>
+<span class="tok-tag">&lt;section</span> <span class="tok-attr">class</span>=<span class="tok-string">"dashboard"</span><span class="tok-tag">&gt;</span>
+  &#64;live(<span class="tok-string">'RevenueCounter'</span>, {
+    period: <span class="tok-string">'today'</span>,
+  })
+<span class="tok-tag">&lt;/section&gt;</span></code></pre>
+                    </section>
+
+                    <section class="rn-home-code-panel" data-code-panel="redis" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span>//routes/web.js</span>
+                            <button type="button" data-copy-code aria-label="Copy Live example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-keyword">import</span> createClient, { codecs } <span class="tok-keyword">from</span> <span class="tok-string">'#redis'</span>;
+
+<span class="tok-keyword">const</span> redis = <span class="tok-method">createClient</span>({
+  url: process.env.REDIS_URL || <span class="tok-string">'redis://127.0.0.1:6379'</span>,
+  profile: <span class="tok-string">'enterprise'</span>,
+});
+
+<span class="tok-keyword">const</span> cache = redis.<span class="tok-method">namespace</span>(<span class="tok-string">'app'</span>).<span class="tok-method">withCodec</span>(codecs.<span class="tok-method">json</span>());
+
+<span class="tok-keyword">await</span> cache.<span class="tok-method">set</span>(<span class="tok-string">'user:42'</span>,{ name: <span class="tok-string">'Ada'</span> },<span class="tok-string">'EX'</span>,<span class="tok-number">300</span>);
+
+<span class="tok-keyword">const</span> user = <span class="tok-keyword">await</span> cache.<span class="tok-method">get</span>(<span class="tok-string">'user:42'</span>);</code></pre>
+                    </section>
+
+                    <section class="rn-home-code-panel" data-code-panel="rnfs" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <button type="button" data-copy-code aria-label="Copy View example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-string">'use strict'</span>;
+
+<span class="tok-comment">// app/storage/files.js</span>
+
+<span class="tok-keyword">import</span> { createRNFS } <span class="tok-keyword">from</span> <span class="tok-string">'#fs'</span>;
+
+<span class="tok-keyword">const</span> storage = <span class="tok-method">createRNFS</span>({
+  mounts: {
+    local: { driver: <span class="tok-string">'local'</span>, root: <span class="tok-string">'./storage/app'</span> },
+  },
+});
+
+<span class="tok-keyword">await</span> storage.<span class="tok-method">write</span>(<span class="tok-string">'local://local/docs/readme.txt'</span>,<span class="tok-string">'RawNode FS'</span>);
+
+<span class="tok-keyword">const</span> file = <span class="tok-keyword">await</span> storage.<span class="tok-method">stat</span>(<span class="tok-string">'local://local/docs/readme.txt'</span>);
+
+<span class="tok-keyword">await</span> storage.<span class="tok-method">close</span>();</code></pre>
+                    </section>
+
+
+                    <section class="rn-home-code-panel" data-code-panel="phone" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span class="tok-comment"
+                                >&lt;!-- resources/views/dashboard/index.rnv · Shared source --&gt;</span
+                            >
+                            <button type="button" data-copy-code aria-label="Copy View example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+<pre><code><span class="tok-keyword">const</span> delivery = <span class="tok-keyword">await</span> app
+  .<span class="tok-method">phone</span>()
+  .<span class="tok-method">sendDetailed</span>({
+    to: <span class="tok-string">'+1 202 555 0142'</span>,
+    message: <span class="tok-string">'Your RawNode verification code is 482913'</span>,
+    idempotencyKey: <span class="tok-string">'verify:user:42'</span>,
+  });
+
+console.<span class="tok-method">log</span>(<span class="tok-string">'⚡ SMS delivery:'</span>,delivery.<span class="tok-method">toJSON</span>());</code></pre>
+                    </section>
+
+                    <section class="rn-home-code-panel" data-code-panel="view" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span class="tok-comment"
+                                >&lt;!-- resources/views/dashboard/index.rnv · Shared source --&gt;</span
+                            >
+                            <button type="button" data-copy-code aria-label="Copy View example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code>
+<span class="tok-method">&#64;extends</span>(<span class="tok-string">'layouts.app'</span>)
+
+<span class="tok-method">&#64;section</span>(<span class="tok-string">'content'</span>)
+  &lt;h1&gt;&#123;&#123; title &#125;&#125;&lt;/h1&gt;
+
+  <span class="tok-keyword">&#64;if</span>(user.active)
+    &lt;span class=<span class="tok-string">"badge"</span>&gt;Active&lt;/span&gt;
+  <span class="tok-keyword">&#64;endif</span>
+<span class="tok-method">&#64;endsection</span></code></pre>
+                    </section>
+
+                    <section class="rn-home-code-panel" data-code-panel="test" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span class="tok-comment">// tests/unit/cart.test.js</span>
+                            <button type="button" data-copy-code aria-label="Copy View example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-string">'use strict'</span>;
+
+<span class="tok-keyword">import</span> { describe, test, expect } <span class="tok-keyword">from</span> <span class="tok-string">'#test'</span>;
+
+<span class="tok-keyword">const</span> calculateTotal = (items) =&gt;
+  items.<span class="tok-method">reduce</span>((total, item) =&gt; total + item.price * item.quantity, <span class="tok-number">0</span>);
+
+<span class="tok-method">describe</span>(<span class="tok-string">'Cart totals'</span>, () =&gt; {
+  <span class="tok-method">test</span>(<span class="tok-string">'calculates the total price'</span>, <span class="tok-keyword">async</span> () =&gt; {
+    <span class="tok-keyword">const</span> total = <span class="tok-method">calculateTotal</span>([
+      { price: <span class="tok-number">25</span>, quantity: <span class="tok-number">2</span> },
+      { price: <span class="tok-number">10</span>, quantity: <span class="tok-number">1</span> },
+    ]);
+
+    <span class="tok-method">expect</span>(total).<span class="tok-method">toBe</span>(<span class="tok-number">60</span>);
+  });
+});</code></pre>
+                    </section>
+
+                    <section class="rn-home-code-panel" data-code-panel="cache" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span class="tok-comment">// tests/unit/cart.test.js</span>
+                            <button type="button" data-copy-code aria-label="Copy View example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-keyword">const</span> cache = app.<span class="tok-method">cache</span>(<span class="tok-string">'app'</span>).<span class="tok-method">tenant</span>(<span class="tok-string">'acme'</span>).<span class="tok-method">namespace</span>(<span class="tok-string">'dashboard'</span>)
+  .<span class="tok-method">tags</span>([<span class="tok-string">'analytics'</span>, <span class="tok-string">'realtime'</span>])
+  .<span class="tok-method">ttl</span>(<span class="tok-string">'5m'</span>)
+  .<span class="tok-method">swr</span>(<span class="tok-string">'1m'</span>);
+
+<span class="tok-keyword">const</span> metrics = <span class="tok-keyword">await</span> cache.<span class="tok-method">remember</span>(<span class="tok-string">'launch-metrics'</span>,<span class="tok-keyword">async</span> () =&gt; Analytics.<span class="tok-method">snapshot</span>());
+
+console.<span class="tok-method">log</span>(<span class="tok-string">`⚡ ${metrics.requests} requests · served at cache speed`</span>);</code></pre>
+                    </section>
+
+                    <section class="rn-home-code-panel" data-code-panel="pm" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span class="tok-comment">// tests/unit/cart.test.js</span>
+                            <button type="button" data-copy-code aria-label="Copy View example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-keyword">const</span> pm = app.<span class="tok-method">pm</span>();
+
+<span class="tok-keyword">await</span> pm.<span class="tok-method">start</span>(<span class="tok-string">'rawnode.process.mjs'</span>, {name: <span class="tok-string">'api'</span>,instances: <span class="tok-number">4</span>});
+
+<span class="tok-comment">// Readiness-gated, zero-downtime replacement</span>
+<span class="tok-keyword">await</span> pm.<span class="tok-method">reload</span>(<span class="tok-string">'api'</span>);
+
+<span class="tok-keyword">const</span> status = <span class="tok-keyword">await</span> pm.<span class="tok-method">status</span>(<span class="tok-string">'api'</span>);
+
+console.<span class="tok-method">log</span>(<span class="tok-string">`⚡ ${status.activeInstances}/${status.desiredInstances} workers online`</span>);</code></pre>
+                    </section>
+
+                    <section class="rn-home-code-panel" data-code-panel="env" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span class="tok-comment">// tests/unit/cart.test.js</span>
+                            <button type="button" data-copy-code aria-label="Copy View example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-keyword">const</span> env = app.<span class="tok-method">dotenv</span>();
+
+<span class="tok-keyword">await</span> env.<span class="tok-method">ready</span>();
+
+<span class="tok-keyword">const</span> runtime = {
+  name: env.<span class="tok-method">string</span>(<span class="tok-string">'APP_NAME'</span>, <span class="tok-string">'RawNode'</span>),
+  port: env.<span class="tok-method">int</span>(<span class="tok-string">'PORT'</span>, <span class="tok-number">3000</span>),
+  secure: env.<span class="tok-method">bool</span>(<span class="tok-string">'APP_SECURE'</span>, <span class="tok-boolean">true</span>),
+  timeout: env.<span class="tok-method">duration</span>(<span class="tok-string">'REQUEST_TIMEOUT'</span>, <span class="tok-number">5000</span>),
+};
+
+<span class="tok-keyword">const</span> snapshot = env.<span class="tok-method">snapshot</span>();
+
+console.<span class="tok-method">log</span>(<span class="tok-string">`⚡ ${runtime.name} · :${runtime.port} · ${snapshot.size} verified variables`</span>);</code></pre>
+                    </section>
+
+                    <section class="rn-home-code-panel" data-code-panel="payment" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span class="tok-comment">// tests/unit/cart.test.js</span>
+                            <button type="button" data-copy-code aria-label="Copy View example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-keyword">const</span> charge = <span class="tok-keyword">await</span> app.<span class="tok-method">payment</span>().<span class="tok-method">execute</span>(<span class="tok-string">'charge'</span>, {
+    provider: <span class="tok-string">'stripe'</span>,
+    amount: <span class="tok-number">4900</span>,
+    currency: <span class="tok-string">'USD'</span>,
+    paymentMethod: <span class="tok-string">'pm_visa'</span>,
+    idempotencyKey: <span class="tok-string">'order:42'</span>,
+    metadata: { orderId: <span class="tok-string">'42'</span> },
+  });
+
+console.<span class="tok-method">log</span>(<span class="tok-string">`⚡ ${charge.status} · ${charge.id}`</span>);</code></pre>
+                    </section>
+
+                    <section class="rn-home-code-panel" data-code-panel="mail" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span class="tok-comment">// tests/unit/cart.test.js</span>
+                            <button type="button" data-copy-code aria-label="Copy View example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-keyword">await</span> app
+  .<span class="tok-method">mail</span>()
+  .<span class="tok-method">providerPolicy</span>(<span class="tok-string">'failover'</span>)
+  .<span class="tok-method">from</span>(<span class="tok-string">'hello@rawnode.org'</span>, <span class="tok-string">'RawNode'</span>)
+  .<span class="tok-method">to</span>(<span class="tok-string">'ada@example.com'</span>)
+  .<span class="tok-method">subject</span>(<span class="tok-string">'Welcome to the future 🚀'</span>)
+  .<span class="tok-method">view</span>(<span class="tok-string">'mail.welcome'</span>, { name: <span class="tok-string">'Ada'</span> })
+  .<span class="tok-method">tag</span>(<span class="tok-string">'onboarding'</span>)
+  .<span class="tok-method">priority</span>(<span class="tok-string">'high'</span>)
+  .<span class="tok-method">idempotencyKey</span>(<span class="tok-string">'welcome:user:42'</span>)
+  .<span class="tok-method">queue</span>();</code></pre>
+                    </section>
+
+                    <section class="rn-home-code-panel" data-code-panel="unified" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span class="tok-comment">// tests/unit/cart.test.js</span>
+                            <button type="button" data-copy-code aria-label="Copy View example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-keyword">import</span> Unified <span class="tok-keyword">from</span> <span class="tok-string">'#unified'</span>;
+
+<span class="tok-keyword">const</span> app = <span class="tok-method">Unified</span>({profile: <span class="tok-string">'production'</span>});
+
+app.<span class="tok-method">get</span>(<span class="tok-string">'/'</span>, (_req, res) =&gt; {res.<span class="tok-method">type</span>(<span class="tok-string">'text/plain'</span>).<span class="tok-method">send</span>(<span class="tok-string">'Hello from RawNode Unified HTTP'</span>);});
+
+<span class="tok-comment">// WebSocket</span>
+app.ws.<span class="tok-method">on</span>(<span class="tok-string">'connection'</span>, (socket) =&gt; {
+  socket.<span class="tok-method">emit</span>(<span class="tok-string">'server:welcome'</span>, {socketId: socket.id});
+});
+
+<span class="tok-comment">// RawNode TCP</span>
+app.tcp.<span class="tok-method">on</span>(<span class="tok-string">'connection'</span>, (socket) =&gt; {
+  socket.<span class="tok-method">emit</span>(<span class="tok-string">'server:welcome'</span>, {socketId: socket.id});
+});
+
+<span class="tok-comment">// RawNode UDP/RUDP</span>
+<span class="tok-comment">// Handler arguments: (body, response, request)</span>
+app.udp.<span class="tok-method">on</span>(<span class="tok-string">'ping'</span>, (_body, response) =&gt; {
+  response.<span class="tok-method">reply</span>({pong: <span class="tok-boolean">true</span>,time: Date.<span class="tok-method">now</span>()});
+});
+
+<span class="tok-keyword">await</span> app.<span class="tok-method">start</span>({host: <span class="tok-string">'0.0.0.0'</span>,port: <span class="tok-number">3000</span>});
+
+<span class="tok-keyword">const</span> endpoints = app.<span class="tok-method">addresses</span>();
+
+console.<span class="tok-method">log</span>(<span class="tok-string">`⚡ HTTP + WebSocket + TCP + UDP · one port :${endpoints.primary.port}`</span>);
+</code></pre>
+                    </section>
+                    {{--
+                    <section class="rn-home-code-panel" data-code-panel="realtime" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span>//app/Providers/RealtimeServiceProvider.js</span>
+                            <button type="button" data-copy-code aria-label="Copy realtime example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-keyword">const</span> io = app.<span class="tok-method">resolve</span>(<span class="tok-string">'ws'</span>);
+
+io.<span class="tok-method">of</span>(<span class="tok-string">'/operations'</span>)
+  .<span class="tok-method">on</span>(<span class="tok-string">'connection'</span>, (socket) =&gt; {
+    socket.<span class="tok-method">join</span>(<span class="tok-string">'staff'</span>);
+    socket.<span class="tok-method">emit</span>(<span class="tok-string">'ready'</span>, {
+      connected: <span class="tok-boolean">true</span>,
+    });
+  });</code></pre>
+                    </section>
+                    --}}
+                </div>
+
+                <div class="rn-home-code-footer">
+                    <span><i class="icon-base ti tabler-terminal-2"></i> JavaScript / ESM</span>
+                    <a href="{{ quickStartUrl ?? '/docs/1.x/quick-start' }}"
+                        >Explore the framework <i class="icon-base ti tabler-arrow-right"></i
+                    ></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="rn-home-section rn-home-module-section" id="modules">
+    <div class="container-xxl">
+        <div class="rn-home-section-heading">
+            <span class="rn-home-kicker">One coherent ecosystem</span>
+            <h2>Everything serious applications need.</h2>
+            <p>Use the complete platform or select only the sovereign primitives your application requires.</p>
+        </div>
+
+        <div class="rn-home-module-grid">
+
+         <a class="rn-home-module-card rn-home-module-card-featured" href="{{ unifiedUrl ?? '/docs/1.x/unified' }}">
+                <span class="rn-home-module-badge"> One endpoint · Four protocols </span>
+
+                <span class="rn-home-module-icon">
+                    <i class="icon-base ti tabler-server-bolt"></i>
+                </span>
+
+                <h3>Unified Server</h3>
+
+                <p>
+                    Run HTTP, WebSocket, RawNode TCP, and UDP/RUDP through one coordinated application endpoint. Unified
+                    preserves each native protocol engine while centralizing startup, readiness, health, metrics,
+                    draining, and graceful shutdown on the same host and numeric port.
+                </p>
+
+                <span>
+                    Explore Unified Server
+                    <i class="icon-base ti tabler-arrow-right"></i>
+                </span>
+            </a>
+
+
+             <a class="rn-home-module-card rn-home-module-card-featured" href="{{ routingUrl ?? '/docs/1.x/routing' }}">
+                <span class="rn-home-module-badge"> Protocol-native MVC </span>
+
+                <span class="rn-home-module-icon">
+                    <i class="icon-base ti tabler-route"></i>
+                </span>
+
+                <h3>Routing</h3>
+
+                <p>
+                    Define HTTP requests, WebSocket events, TCP events and RPC operations, and UDP/RUDP messages through
+                    one coherent routing architecture. Fluent groups, named routes, middleware, controllers,
+                    constraints, acknowledgements, policies, and diagnostics preserve each protocol’s native semantics.
+                </p>
+
+                <span>
+                    Explore Routing
+                    <i class="icon-base ti tabler-arrow-right"></i>
+                </span>
+            </a>
+
+             <a
+                class="rn-home-module-card rn-home-module-card-featured"
+                href="{{ isomorphismUrl ?? '/docs/1.x/architecture/isomorphism' }}"
+            >
+                <span class="rn-home-module-badge">Distinctive architecture</span>
+                <span class="rn-home-module-icon"><i class="icon-base ti tabler-arrows-split-2"></i></span>
+                <h3>Isomorphic MVC</h3>
+                <p>
+                    Independent backend and browser runtimes preserve the same MVC structure, routing conventions,
+                    controller organization, middleware model, and view language—without mixing responsibilities.
+                </p>
+                <span>Explore Isomorphism <i class="icon-base ti tabler-arrow-right"></i></span>
+            </a>
+
+
+
+             <a class="rn-home-module-card" href="{{ foundationUrl ?? '/docs/1.x/foundation' }}">
+                <span class="rn-home-module-icon"><i class="icon-base ti tabler-building-arch"></i></span>
+                <h3>Foundation</h3>
+                <p>Application lifecycle, service container, providers, configuration, events, and the CLI.</p>
+                <span>Explore Foundation <i class="icon-base ti tabler-arrow-right"></i></span>
+            </a>
+
+             <a class="rn-home-module-card" href="{{ httpUrl ?? '/docs/1.x/http' }}">
+                <span class="rn-home-module-icon"><i class="icon-base ti tabler-world-www"></i></span>
+                <h3>HTTP &amp; Protocols</h3>
+                <p>Radix routing, middleware, sessions, uploads, HTTP, WebSocket, TCP, and UDP.</p>
+                <span>Explore HTTP <i class="icon-base ti tabler-arrow-right"></i></span>
+            </a>
+
+
+             <a
+                class="rn-home-module-card rn-home-module-card-featured"
+                href="{{ eventsUrl ?? '/docs/1.x#primitive-events' }}"
+            >
+                <span class="rn-home-module-badge"> Platform nervous system </span>
+
+                <span class="rn-home-module-icon">
+                    <i class="icon-base ti tabler-bell-code"></i>
+                </span>
+
+                <h3>Events &amp; Observability</h3>
+
+                <p>
+                    Unify domain, lifecycle, HTTP, WebSocket, TCP, and UDP signals through RawNode’s event backbone.
+                    Contextual dispatch, wildcards, history, metrics, health, diagnostics, Redis bridging, durable
+                    delivery, queues, workflows, and event sourcing make the entire platform observable without coupling
+                    its protocol engines.
+                </p>
+
+                <span>
+                    Explore RawNode Events
+                    <i class="icon-base ti tabler-arrow-right"></i>
+                </span>
+            </a>
+
+
+           
+
+           
+            <a class="rn-home-module-card" href="{{ rawmongoUrl ?? '/docs/1.x/rawmongo' }}">
+                <span class="rn-home-module-badge"> RawMongo · Raw BSON </span>
+
+                <span class="rn-home-module-icon">
+                    <i class="icon-base ti tabler-database"></i>
+                </span>
+
+                <h3>RawMongo &amp; BSON</h3>
+
+                <p>
+                    A native MongoDB wire-protocol driver and full data platform powered by RawNode’s production BSON
+                    engine—with queries, models, relationships, repositories, transactions, migrations, GridFS,
+                    ObjectId, EJSON, streaming codecs, and Mongo-compatible binary types.
+                </p>
+
+                <span>
+                    Explore RawMongo &amp; BSON
+                    <i class="icon-base ti tabler-arrow-right"></i>
+                </span>
+            </a>
+
+             <a class="rn-home-module-card" href="{{ servicesUrl ?? '/docs/1.x/services' }}">
+                <span class="rn-home-module-icon"><i class="icon-base ti tabler-box-multiple"></i></span>
+                <h3>Application Services</h3>
+                <p>Cache, filesystem, mail, logging, payments, queues, scheduling, testing, and observability.</p>
+                <span>Explore Services <i class="icon-base ti tabler-arrow-right"></i></span>
+            </a>
+
+
+            <a class="rn-home-module-card" href="{{ securityUrl ?? '/docs/1.x/security' }}">
+                <span class="rn-home-module-icon"><i class="icon-base ti tabler-shield-lock"></i></span>
+                <h3>Security</h3>
+                <p>Authentication, RBAC, policies, hashing, JWT, sessions, validation, and audit trails.</p>
+                <span>Explore Security <i class="icon-base ti tabler-arrow-right"></i></span>
+            </a>
+
+            <a class="rn-home-module-card" href="{{ realtimeUrl ?? '/docs/1.x/realtime' }}">
+                <span class="rn-home-module-icon"><i class="icon-base ti tabler-broadcast"></i></span>
+                <h3>Realtime</h3>
+                <p>Events, WebSocket rooms, Live components, Redis bridges, presence, and clustered fanout.</p>
+                <span>Explore Realtime <i class="icon-base ti tabler-arrow-right"></i></span>
+            </a>
+
+            <a
+                class="rn-home-module-card rn-home-module-card-featured"
+                href="{{ reactiveUrl ?? '/docs/1.x/reactive' }}"
+            >
+                <span class="rn-home-module-badge">Frontend runtime</span>
+                <span class="rn-home-module-icon"><i class="icon-base ti tabler-atom"></i></span>
+                <h3>Reactive</h3>
+                <p>
+                    Fine-grained state, stores, routing, caching, persistence, offline queues, hydration, and
+                    browser-native MVC—from minimal signals to complete frontend applications.
+                </p>
+                <span>Explore Reactive <i class="icon-base ti tabler-arrow-right"></i></span>
+            </a>
+
+            <a class="rn-home-module-card" href="{{ viewUrl ?? '/docs/1.x/view' }}">
+                <span class="rn-home-module-icon"><i class="icon-base ti tabler-template"></i></span>
+                <h3>View / RNV</h3>
+                <p>
+                    Laravel Blade-like templates, layouts, components, Markdown, streaming, hydration, and a shared view
+                    language rooted in <code>resources/views/*</code>.
+                </p>
+                <span>Explore View <i class="icon-base ti tabler-arrow-right"></i></span>
+            </a>
+
+             <!-- Config, Dotenv, Logger & Colors -->
+            <a class="rn-home-module-card" href="{{ configurationUrl ?? '/docs/1.x/config' }}">
+                <span class="rn-home-module-badge"> Config · Dotenv · Logger · Colors </span>
+
+                <span class="rn-home-module-icon">
+                    <i class="icon-base ti tabler-adjustments-code"></i>
+                </span>
+
+                <h3>Configuration &amp; Observability</h3>
+
+                <p>
+                    Manage typed configuration and environment snapshots, audit and protect sensitive values, emit
+                    structured contextual logs through production transports, and deliver terminal-aware semantic output
+                    across development, diagnostics, automation, and operations.
+                </p>
+
+                <span>
+                    Explore Application Foundation
+                    <i class="icon-base ti tabler-arrow-right"></i>
+                </span>
+            </a>
+            <a class="rn-home-module-card rn-home-module-card-featured" href="{{ consoleUrl ?? '/docs/1.x/console' }}">
+                <span class="rn-home-module-badge"> Developer productivity </span>
+
+                <span class="rn-home-module-icon">
+                    <i class="icon-base ti tabler-terminal-2"></i>
+                </span>
+
+                <h3>CLI/Console</h3>
+
+                <p>
+                    Operate RawNode through a zero-dependency, provider-aware command platform. Start Unified
+                    applications, scaffold protocol controllers, middleware and policies, inspect routes, run doctors
+                    and diagnostics, and execute module commands through one consistent
+                    <code>node raw</code> workflow.
+                </p>
+
+                <span>
+                    Explore CLI &amp; Console
+                    <i class="icon-base ti tabler-arrow-right"></i>
+                </span>
+            </a>
+
+            <!-- Test & Faker -->
+            <a class="rn-home-module-card" href="{{ testingUrl ?? '/docs/1.x/test' }}">
+                <span class="rn-home-module-badge"> Test · Faker </span>
+
+                <span class="rn-home-module-icon">
+                    <i class="icon-base ti tabler-test-pipe"></i>
+                </span>
+
+                <h3>Test &amp; Faker</h3>
+
+                <p>
+                    Run worker-isolated tests with assertions, coverage, snapshots, mocks, fixtures, HTTP and
+                    integration tooling, and performance checks—then generate deterministic or secure synthetic data
+                    with scoped uniqueness, streaming, and observability.
+                </p>
+
+                <span>
+                    Explore Test &amp; Faker
+                    <i class="icon-base ti tabler-arrow-right"></i>
+                </span>
+            </a>
+
+           
+
+            <!-- RawNode PM -->
+            <a class="rn-home-module-card" href="{{ pmUrl ?? '/docs/1.x/pm' }}">
+                <span class="rn-home-module-badge"> RawNode-aware operations </span>
+
+                <span class="rn-home-module-icon">
+                    <i class="icon-base ti tabler-server-cog"></i>
+                </span>
+
+                <h3>Process Manager</h3>
+
+                <p>
+                    Supervise single-process and clustered RawNode applications with start, stop, restart,
+                    readiness-gated rolling reloads, scaling, log streaming, monitoring, health, metrics, diagnostics,
+                    saved process state, resurrection, and system startup integration.
+                </p>
+
+                <span>
+                    Explore RawNode PM
+                    <i class="icon-base ti tabler-arrow-right"></i>
+                </span>
+            </a>
+
+            <!-- Validator & Editor -->
+            <a class="rn-home-module-card" href="{{ validationEditorUrl ?? '/docs/1.x/validator' }}">
+                <span class="rn-home-module-badge"> Validator · Editor </span>
+
+                <span class="rn-home-module-icon">
+                    <i class="icon-base ti tabler-file-check"></i>
+                </span>
+
+                <h3>Validation &amp; Content Workflows</h3>
+
+                <p>
+                    Protect application boundaries with compiled schemas, coercion, sanitization, bounded asynchronous
+                    rules, worker offloading, and diagnostics—then build tenant-aware, versioned document workflows with
+                    operations, revisions, audit history, persistence, and outbox integration.
+                </p>
+
+                <span>
+                    Explore Validator &amp; Editor
+                    <i class="icon-base ti tabler-arrow-right"></i>
+                </span>
+            </a>
+
+            <!-- FS, Mail, Payment & Phone -->
+            <a class="rn-home-module-card" href="{{ businessServicesUrl ?? '/docs/1.x/fs' }}">
+                <span class="rn-home-module-badge"> FS · Mail · Payment · Phone </span>
+
+                <span class="rn-home-module-icon">
+                    <i class="icon-base ti tabler-building-store"></i>
+                </span>
+
+                <h3>Storage, Messaging &amp; Commerce</h3>
+
+                <p>
+                    Use RNFS for stream-first, policy-aware storage; RawNode Mail for provider-neutral delivery, queues,
+                    templates, attachments, and webhooks; Payment for idempotent transactions, ledgers, and retries; and
+                    Phone for normalized telephony and messaging workflows.
+                </p>
+
+                <span>
+                    Explore Business Services
+                    <i class="icon-base ti tabler-arrow-right"></i>
+                </span>
+            </a>
+
+            
+        </div>
+    </div>
+</section>
+
+<section class="rn-home-section rn-home-dual-section" id="platform">
+    <div class="container-xxl">
+        <div class="rn-home-section-heading">
+            <span class="rn-home-kicker">Dual-nature by design</span>
+            <h2>Use the primitives. Or use the platform.</h2>
+            <p>
+                RawNode never forces one level of abstraction. Start close to Node.js, then adopt structure only where
+                it creates leverage.
+            </p>
+        </div>
+
+        <div class="rn-home-dual-grid">
+            <article class="rn-home-dual-card">
+                <div class="rn-home-dual-card-head">
+                    <span class="rn-home-dual-icon"><i class="icon-base ti tabler-box"></i></span>
+                    <span class="rn-home-dual-badge">Unopinionated</span>
+                </div>
+                <h3>Primitive-first core</h3>
+                <p>Compose the exact capabilities you need as standalone, native-to-Node.js modules.</p>
+                <ul>
+                    <li>Direct control over runtime behavior</li>
+                    <li>Independent HTTP, data, realtime, security, and service primitives</li>
+                    <li>No mandatory application structure</li>
+                    <li>No third-party framework dependency graph</li>
+                </ul>
+            </article>
+
+            <div class="rn-home-dual-connector" aria-hidden="true">
+                <span><i class="icon-base ti tabler-arrows-exchange"></i></span>
+                <small>Same primitives</small>
+            </div>
+
+            <article class="rn-home-dual-card rn-home-dual-card-framework">
+                <div class="rn-home-dual-card-head">
+                    <span class="rn-home-dual-icon"><i class="icon-base ti tabler-building-community"></i></span>
+                    <span class="rn-home-dual-badge">Batteries included</span>
+                </div>
+                <h3>Production-ready MVC platform</h3>
+                <p>
+                    Adopt conventions, lifecycle, providers, controllers, models, views, policies, CLI tooling, and
+                    enterprise operations as one coherent framework.
+                </p>
+                <ul>
+                    <li>Laravel-like structure and developer joy</li>
+                    <li>Application lifecycle, DI, providers, middleware, and facades</li>
+                    <li>Backend and frontend MVC runtimes</li>
+                    <li>Production defaults without surrendering Node.js control</li>
+                </ul>
+            </article>
+        </div>
+
+        <blockquote class="rn-home-canonical-statement">
+            <span class="rn-home-canonical-label">Canonical definition</span>
+            
+
+
+            <p>RawNode is <strong>Node.js Extended</strong>—a sovereign, self-contained <strong>universal application platform</strong> and framework ecosystem <strong>for Node.js</strong>, built directly from Node.js primitives, with no third-party runtime or development dependencies. Its dual-nature architecture pairs an unopinionated, primitive-first core with an opinionated, batteries-included full-stack MVC framework, preserving native Node.js control and performance while adding production-ready structure, protocols, data systems, tooling, and true full-stack architectural isomorphism.
+            </p>
+        </blockquote>
+    </div>
+</section>
+
+<section class="rn-home-section rn-home-isomorphism-section" id="isomorphism">
+    <div class="container-xxl">
+        <div class="rn-home-isomorphism-shell">
+            <div class="rn-home-isomorphism-heading">
+                <span class="rn-home-kicker">True full-stack architectural isomorphism</span>
+                <h2>One architecture. Two native runtimes.</h2>
+                <p>
+                    RawNode does not blur server and browser responsibilities. The backend remains server-native. The
+                    frontend remains browser-native. What they share is the application model: MVC structure, routing
+                    and controller conventions, middleware patterns, one Blade-like RNV language, and one source of
+                    views under <code>resources/views/*</code>.
+                </p>
+            </div>
+
+            <div class="rn-home-isomorphism-manifesto" aria-label="RawNode isomorphism principles">
+                <span>Same architecture.</span>
+                <span>Same design language.</span>
+                <span>Same view language.</span>
+                <span>Same view source.</span>
+                <span>Different runtimes.</span>
+                <span>No runtime confusion.</span>
+            </div>
+
+            <div class="rn-home-isomorphism-grid">
+                <div class="rn-home-architecture-map" aria-label="Backend and frontend architecture mapping">
+                    <div class="rn-home-architecture-map-head">
+                        <span><i class="icon-base ti tabler-server"></i> Backend MVC</span>
+                        <span><i class="icon-base ti tabler-browser"></i> Frontend MVC</span>
+                    </div>
+
+                    <div class="rn-home-architecture-row">
+                        <span>Server Router</span><i class="icon-base ti tabler-arrows-exchange"></i
+                        ><span>Browser Router</span>
+                    </div>
+                    <div class="rn-home-architecture-row">
+                        <span>Server Controllers</span><i class="icon-base ti tabler-arrows-exchange"></i
+                        ><span>Browser Controllers</span>
+                    </div>
+                    <div class="rn-home-architecture-row">
+                        <span>Server Models</span><i class="icon-base ti tabler-arrows-exchange"></i
+                        ><span>Client Models / Stores</span>
+                    </div>
+                    <div class="rn-home-architecture-row">
+                        <span>Server Middleware</span><i class="icon-base ti tabler-arrows-exchange"></i
+                        ><span>Client Middleware / Guards</span>
+                    </div>
+                    <div class="rn-home-architecture-row">
+                        <span>Server View Engine</span><i class="icon-base ti tabler-arrows-exchange"></i
+                        ><span>Browser View Engine</span>
+                    </div>
+                    <div class="rn-home-architecture-row rn-home-architecture-row-shared">
+                        <span><code>resources/views/*</code></span
+                        ><i class="icon-base ti tabler-link"></i><span><code>resources/views/*</code></span>
+                    </div>
+                </div>
+
+                <div class="rn-home-iso-code-card">
+                    <div class="rn-home-iso-tabs" role="tablist" aria-label="Independent RawNode runtimes">
+                        <button type="button" class="active" data-iso-tab="frontend" role="tab" aria-selected="true">
+                            Frontend MVC
+                        </button>
+                        <button type="button" data-iso-tab="backend" role="tab" aria-selected="false">
+                            Backend MVC
+                        </button>
+                        <button type="button" data-iso-tab="view" role="tab" aria-selected="false">Shared View</button>
+                    </div>
+
+                    <section class="rn-home-iso-panel active" data-iso-panel="frontend" role="tabpanel">
+                        <div class="rn-home-code-meta">
+                            <span>resources/assets/js/routes/web.js · Browser only</span>
+                            <button type="button" data-copy-code aria-label="Copy frontend MVC example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-comment">// 100% browser-native MVC</span>
+<span class="tok-keyword">import</span> { Router } <span class="tok-keyword">from</span> <span class="tok-string">'#RouteServiceProvider.js'</span>;
+<span class="tok-keyword">import</span> AdminController <span class="tok-keyword">from</span>
+  <span class="tok-string">'#controllers/Docs/RawMongo/AdminController.js'</span>;
+
+Router.<span class="tok-method">group</span>({ prefix: <span class="tok-string">'/docs/1.x/rawmongo/admin'</span> }, () =&gt; {
+  Router.<span class="tok-method">get</span>(<span class="tok-string">'/security'</span>, [
+    AdminController,
+    <span class="tok-string">'security'</span>,
+  ]);
+});</code></pre>
+                    </section>
+
+                    <section class="rn-home-iso-panel" data-iso-panel="backend" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span>routes/docs/rawmongo.js · Server only</span>
+                            <button type="button" data-copy-code aria-label="Copy backend MVC example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-comment">// 100% server-native MVC</span>
+<span class="tok-keyword">import</span> { Router } <span class="tok-keyword">from</span> <span class="tok-string">'#Router'</span>;
+<span class="tok-keyword">import</span> AdminController <span class="tok-keyword">from</span>
+  <span class="tok-string">'#controllers/Docs/RawMongo/AdminController.js'</span>;
+
+Router.<span class="tok-method">group</span>({ prefix: <span class="tok-string">'/docs/1.x/rawmongo/admin'</span> }, () =&gt; {
+  Router.<span class="tok-method">get</span>(<span class="tok-string">'/security'</span>, [
+    AdminController,
+    <span class="tok-string">'security'</span>,
+  ]);
+});</code></pre>
+                    </section>
+
+                    <section class="rn-home-iso-panel" data-iso-panel="view" role="tabpanel" hidden>
+                        <div class="rn-home-code-meta">
+                            <span>resources/views/dashboard/index.rnv · Shared source</span>
+                            <button type="button" data-copy-code aria-label="Copy shared view example">
+                                <i class="icon-base ti tabler-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code><span class="tok-comment">&lt;!-- One Blade-like RNV language --&gt;</span>
+&#64;extends(<span class="tok-string">'layouts.app'</span>)
+
+&#64;section(<span class="tok-string">'content'</span>)
+  <span class="tok-tag">&lt;h1&gt;</span>&#123;&#123; title &#125;&#125;<span class="tok-tag">&lt;/h1&gt;</span>
+
+  &#64;if(user.active)
+    <span class="tok-tag">&lt;span</span> <span class="tok-attr">class</span>=<span class="tok-string">"badge"</span><span class="tok-tag">&gt;</span>Active<span class="tok-tag">&lt;/span&gt;</span>
+  &#64;endif
+&#64;endsection</code></pre>
+                    </section>
+
+                    <div class="rn-home-code-footer">
+                        <span
+                            ><i class="icon-base ti tabler-arrows-split-2"></i> Independent runtimes, shared
+                            architecture</span
+                        >
+                        <a href="{{ isomorphismUrl ?? '/docs/1.x/architecture/isomorphism' }}"
+                            >Read the architecture <i class="icon-base ti tabler-arrow-right"></i
+                        ></a>
+                    </div>
+                </div>
+            </div>
+
+            <p class="rn-home-isomorphism-summary">
+                <strong
+                    >RawNode provides isomorphic MVC across independent server and browser runtimes, unifying
+                    architecture and views without mixing runtime responsibilities.</strong
+                >
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="rn-home-section rn-home-why-section" id="why-rawnode">
+    <div class="container-xxl">
+        <div class="rn-home-why-grid">
+            <div class="rn-home-why-copy">
+                <span class="rn-home-kicker">The central philosophy</span>
+                <h2>RawNode does not replace Node.js. It completes the application platform around it.</h2>
+                <p>
+                    Stay close to the runtime while gaining the conventions, modularity, lifecycle, tooling, and
+                    production systems required by ambitious applications.
+                </p>
+                <a href="{{ philosophyUrl ?? '/docs/1.x/core-philosophy' }}" class="rn-home-text-link">
+                    Read the core philosophy <i class="icon-base ti tabler-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="rn-home-principle-grid">
+                <article>
+                    <i class="icon-base ti tabler-crown"></i>
+                    <h3>Sovereign by design</h3>
+                    <p>
+                        Self-contained, inspectable, self-hostable, and independent of an external framework runtime or
+                        dependency stack.
+                    </p>
+                </article>
+                <article>
+                    <i class="icon-base ti tabler-cpu"></i>
+                    <h3>Primitive-first</h3>
+                    <p>
+                        Built directly on Node.js modules so control, performance, and runtime behavior remain visible.
+                    </p>
+                </article>
+                <article>
+                    <i class="icon-base ti tabler-wave-sine"></i>
+                    <h3>Non-blocking by design</h3>
+                    <p>
+                        Async lifecycle hooks, streams, bounded work, backpressure, and event-loop-aware architecture.
+                    </p>
+                </article>
+                <article>
+                    <i class="icon-base ti tabler-heart-handshake"></i>
+                    <h3>Developer joyful</h3>
+                    <p>
+                        Laravel-like conventions, fluent APIs, generated structure, diagnostics, and
+                        documentation—without leaving JavaScript.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="rn-home-section rn-home-protocol-section">
+    <div class="container-xxl">
+        <div class="rn-home-protocol-shell">
+            <div>
+                <span class="rn-home-kicker">One runtime, every protocol</span>
+                <h2>Build the whole system, not just the request handler.</h2>
+                <p>
+                    Run HTTP, WebSocket, TCP, and UDP services through one application lifecycle and one dependency
+                    container.
+                </p>
+            </div>
+            <div class="rn-home-protocol-list">
+                <a class="" href="{{'/docs/1.x/servers/http' }}">
+                    <span><i class="icon-base ti tabler-world-www"></i> HTTP</span>
+                </a>
+
+                <a class="" href="{{'/docs/1.x/servers/websocket' }}">
+                    <span><i class="icon-base ti tabler-plug-connected"></i> WebSocket</span>
+                </a>
+
+                <a class="" href="{{'/docs/1.x/servers/tcp' }}">
+                    <span><i class="icon-base ti tabler-arrows-exchange"></i> TCP</span>
+                </a>
+
+                <a class="" href="{{'/docs/1.x/servers/udp' }}">
+                    <span><i class="icon-base ti tabler-broadcast"></i> UDP</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="rn-home-section rn-home-protocol-section">
+    <div class="container-xxl">
+        <div class="rn-home-protocol-shell">
+            <div>
+                <span class="rn-home-kicker"> One host. One port. Four protocols. </span>
+
+                <h2>One endpoint for your entire application network.</h2>
+
+                <p>
+                    <a class="" href="{{'/docs/1.x/rawnode-unified' }}">
+                        <strong>RawNode Unified</strong>
+                    </a>
+                    Server (RUS) runs HTTP, WebSocket, TCP, and UDP/RUDP on the exact same host and numeric port. Each
+                    protocol keeps its native engine, while startup, readiness, health, metrics, draining, and graceful
+                    shutdown are coordinated through one production lifecycle—simplifying deployment, firewall rules,
+                    service discovery, and operations.
+                </p>
+                <a class="" href="{{'/docs/1.x/rawnode-unified' }}">
+                    <span>Explore RawNode Unified <i class="icon-base ti tabler-arrow-right"></i></span>
+                </a>
+            </div>
+
+            <div class="rn-home-protocol-list" aria-label="Protocols available through the RawNode Unified endpoint">
+                <a class="" href="{{'/docs/1.x/servers/http' }}">
+                    <span>
+                        <i class="icon-base ti tabler-world-www"></i>
+                        HTTP
+                    </span>
+                </a>
+                <a class="" href="{{'/docs/1.x/servers/websocket' }}">
+                    <span>
+                        <i class="icon-base ti tabler-plug-connected"></i>
+                        WebSocket
+                    </span>
+                </a>
+                <a class="" href="{{'/docs/1.x/servers/tcp' }}">
+                    <span>
+                        <i class="icon-base ti tabler-arrows-exchange"></i>
+                        TCP
+                    </span>
+                </a>
+                <a class="" href="{{'/docs/1.x/servers/udp' }}">
+                    <span>
+                        <i class="icon-base ti tabler-broadcast"></i>
+                        UDP / RUDP
+                    </span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="rn-home-section rn-home-cta-section">
+    <div class="container-xxl">
+        <div class="rn-home-cta-shell">
+            <div>
+                <span class="rn-home-kicker">Ready to build?</span>
+                <h2>Start primitive. Scale into the full platform.</h2>
+                <p>
+                    Follow the quick start, understand the lifecycle, and adopt only the RawNode layers your application
+                    needs.
+                </p>
+            </div>
+            <div class="rn-home-cta-actions">
+                <a href="{{ quickStartUrl ?? '/docs/1.x/quick-start' }}" class="btn rn-home-btn-primary">
+                    Quick Start <i class="icon-base ti tabler-arrow-right"></i>
+                </a>
+                <a
+                    href="{{ githubUrl ?? 'https://github.com/rawnode' }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn rn-home-btn-secondary"
+                >
+                    <i class="icon-base ti tabler-brand-github"></i> GitHub
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@endsection
+@section('pagescript')
+ <script>
+    console.log('it works ....!')
+ </script>
+@endsection

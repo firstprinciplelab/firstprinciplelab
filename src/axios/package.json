@@ -1,0 +1,104 @@
+{
+  "name": "@rawnodejs/axios",
+  "version": "2.0.0",
+  "description": "RawNode zero-dependency, compatibility-preserving enterprise HTTP client runtime",
+  "keywords": [
+    "rawnode",
+    "axios",
+    "http-client",
+    "zero-dependency",
+    "enterprise",
+    "streams",
+    "resilience"
+  ],
+  "homepage": "https://rawnode.org",
+  "license": "MIT",
+  "author": "RawNode",
+  "type": "module",
+  "main": "./index.cjs",
+  "module": "./index.js",
+  "types": "./types/index.d.ts",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "bin": {
+    "axios": "./bin/index.js",
+    "rawnode-axios": "./bin/rawnode-axios.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./index.js",
+      "require": "./index.cjs"
+    },
+    "./client": {
+      "types": "./types/client.d.ts",
+      "import": "./src/enterprise/client/index.js"
+    },
+    "./testing": {
+      "types": "./types/testing.d.ts",
+      "import": "./src/enterprise/testing/index.js"
+    },
+    "./security": {
+      "types": "./types/security.d.ts",
+      "import": "./src/enterprise/security/index.js"
+    },
+    "./observability": {
+      "types": "./types/observability.d.ts",
+      "import": "./src/enterprise/observability/index.js"
+    },
+    "./integrations": {
+      "types": "./types/integrations.d.ts",
+      "import": "./src/enterprise/integrations/index.js"
+    },
+    "./config": {
+      "types": "./types/config.d.ts",
+      "import": "./config/axios.js"
+    },
+    "./legacy": {
+      "types": "./types/legacy.d.ts",
+      "import": "./src/enterprise/compat/legacy-export.js",
+      "require": "./src/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "config",
+    "contracts",
+    "docs",
+    "src",
+    "types",
+    "tsconfig.types.json",
+    "tools",
+    "tests",
+    "benchmarks",
+    "index.js",
+    "index.cjs",
+    "README.md",
+    "CHANGELOG.md",
+    "UPGRADE.md",
+    "COMPATIBILITY.md",
+    "MANIFEST.json",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node tools/run-tests.js",
+    "test:contract": "node --test tests/contract/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:integration": "node --test tests/integration/*.test.js",
+    "test:security": "node --test tests/security/*.test.js",
+    "check": "node tools/check-source.js && node tools/check-exports.js && node tools/check-zero-deps.js",
+    "check:types": "node tools/check-types.js",
+    "doctor": "node bin/rawnode-axios.js doctor",
+    "bench": "node benchmarks/http-client.js",
+    "prepack": "npm run check && npm test && npm run check:types",
+    "ci:zero-deps": "node tools/check-zero-deps.js",
+    "check:consumer": "node tools/check-package-consumer.js",
+    "manifest": "node tools/build-manifest.js"
+  },
+  "dependencies": {},
+  "optionalDependencies": {},
+  "peerDependencies": {}
+}

@@ -1,0 +1,49 @@
+<article
+  class="rn-metric-card"
+  data-rn-key="metric-card-{{ $props.metricId }}"
+>
+  <header>
+    <span>{{ $props.label }}</span>
+    <strong>
+      {{ $props.value }}{{ $props.unit }}
+    </strong>
+  </header>
+
+  <p>Child-local clicks: {{ localClicks }}</p>
+  <p>Prop reconciliation cycles: {{ propUpdates }}</p>
+  <p>Shared sibling pulse: {{ $props.pulse }}</p>
+
+  @if(lastChangedProps?.length)
+    <p>
+      Changed props:
+      {{ lastChangedProps.join(', ') }}
+    </p>
+  @endif
+
+  @if($props.lastDescendantEvent?.metricId && $props.lastDescendantEvent.metricId !== $props.metricId)
+    <p>
+      Sibling {{ $props.lastDescendantEvent.label }}
+      last reported
+      {{ $props.lastDescendantEvent.localClicks }}
+      click(s).
+    </p>
+  @endif
+
+  <div class="rn-metric-card__actions">
+    <button
+      type="button"
+      rn-click="incrementLocal"
+      rn-loading.attr="disabled"
+    >
+      Increment this child only
+    </button>
+
+    <button
+      type="button"
+      rn-click="resetLocal"
+      rn-loading.attr="disabled"
+    >
+      Reset local state
+    </button>
+  </div>
+</article>

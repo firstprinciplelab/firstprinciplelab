@@ -1,0 +1,139 @@
+
+
+================================================
+FILE PATH: ./SendWelcomeEmail.js
+================================================
+
+'use strict';
+
+/**
+ * Used by config:
+ *   "@listeners/SendWelcomeEmail"
+ *
+ * EventServiceProvider will instantiate this class once and reuse it.
+ * It will call .handle(eventObj).
+ */
+export default class SendWelcomeEmail {
+  constructor(app) {
+    this.app = app;
+    this.logger = app?.resolve?.('logger') || console;
+    this.mailer = app?.resolve?.('mailer') || null; // optional
+  }
+
+  async handle(event) {
+    const user = event?.user;
+    if (!user) return;
+
+    // Keep non-blocking: mailer should be async (Promise)
+    if (this.mailer?.send) {
+      await this.mailer.send({
+        to: user.email,
+        subject: 'Welcome!',
+        text: `Hi ${user.name || ''} — welcome to RawNode.`
+      });
+    } else {
+      this.logger.info('[SendWelcomeEmail] mailer not configured; would email:', user.email);
+    }
+  }
+}
+
+
+================================================
+FILE PATH: ./AuditBillingEvents.js
+================================================
+
+'use strict';
+
+export default class AuditBillingEvents {
+  constructor(app) {
+    this.app = app;
+    this.logger = app?.resolve?.('logger') || console;
+  }
+
+  // Called because config uses "@...@onPaid"
+  onPaid(eventOrOrder) {
+    const order = eventOrOrder?.order || eventOrOrder;
+    const id = order?.id ?? order?._id ?? null;
+
+    this.logger.info('[Billing] order paid', { id });
+  }
+}
+
+
+================================================
+FILE PATH: ./LogHttpLifecycle.js
+================================================
+
+'use strict';
+
+export default class LogHttpLifecycle {
+  constructor(app) {
+    this.app = app;
+    this.logger = app?.resolve?.('logger') || console;
+  }
+
+  onRequest(req, res) {
+    // If your Kernel runs inside EventBus context, you can correlate:
+    const events = this.app?.resolve?.('events');
+    const ctxId = events?.getContextId?.() ?? null;
+
+    this.logger.info('[HTTP] received', {
+      ctxId,
+      method: req?.method,
+      path: (typeof req?.path === 'function' ? req.path() : req?.path) || req?.url
+    });
+  }
+
+  onFinished(req, res, meta) {
+    const events = this.app?.resolve?.('events');
+    const ctxId = events?.getContextId?.() ?? null;
+
+    this.logger.info('[HTTP] finished', {
+      ctxId,
+      statusCode: meta?.statusCode ?? res?.raw?.statusCode,
+      durationMs: meta?.durationMs
+    });
+  }
+}
+
+
+================================================
+FILE PATH: ./UserDomainAudit.js
+================================================
+
+'use strict';
+
+export default class UserDomainAudit {
+  constructor(app) {
+    this.app = app;
+    this.logger = app?.resolve?.('logger') || console;
+  }
+
+  handle(eventName, firstArg, ...rest) {
+    const events = this.app?.resolve?.('events');
+    const ctxId = events?.getContextId?.() ?? null;
+
+    // firstArg could be:
+    // - a class-based event (UserRegistered)
+    // - a payload object (if dispatch('user:...', payload))
+    this.logger.info('[UserDomainAudit]', {
+      ctxId,
+      eventName,
+      kind: firstArg?.constructor?.name || typeof firstArg
+    });
+  }
+}
+
+
+================================================
+FILE PATH: ./DebugAnyEvent.js
+================================================
+
+'use strict';
+
+export default function DebugAnyEvent(eventName, ...args) {
+  // Keep this cheap: this runs for EVERY event if enabled.
+  // Use only for dev / debugging.
+  if (eventName?.startsWith?.('internal:')) return;
+  console.log('[AnyEvent]', eventName, args.length);
+}

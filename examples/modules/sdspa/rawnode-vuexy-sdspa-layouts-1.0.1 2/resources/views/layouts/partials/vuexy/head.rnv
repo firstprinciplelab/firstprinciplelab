@@ -1,0 +1,98 @@
+<meta charset="utf-8">
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0"
+>
+<meta name="robots" content="{{ robots || 'index, follow' }}">
+<meta name="description" content="{{ description || page?.description || 'RawNode official documentation.' }}">
+<meta name="csrf-token" content="{{ csrfToken || csrf || '' }}">
+<meta name="theme-color" content="{{ themeColor || '#0f172a' }}">
+
+<title>@yield('title', title || page?.title || 'RawNode')</title>
+
+<link
+  rel="icon"
+  type="image/x-icon"
+  href="/assets/img/favicon/favicon.ico"
+  data-rn-core
+  data-rn-asset="rawnode:favicon"
+  data-rn-asset-scope="application"
+>
+
+<link
+  rel="stylesheet"
+  href="/assets/vendor/fonts/iconify-icons.css"
+  data-rn-core
+  data-rn-asset="vuexy:iconify-icons"
+  data-rn-asset-scope="application"
+>
+<link
+  rel="stylesheet"
+  href="/assets/vendor/libs/node-waves/node-waves.css"
+  data-rn-core
+  data-rn-asset="vuexy:node-waves-css"
+  data-rn-asset-scope="application"
+>
+<link
+  rel="stylesheet"
+  href="/assets/vendor/libs/pickr/pickr-themes.css"
+  data-rn-core
+  data-rn-asset="vuexy:pickr-css"
+  data-rn-asset-scope="application"
+>
+<link
+  rel="stylesheet"
+  href="/assets/vendor/css/core.css"
+  data-rn-core
+  data-rn-asset="vuexy:core-css"
+  data-rn-asset-scope="application"
+>
+<link
+  rel="stylesheet"
+  href="/assets/css/demo.css"
+  data-rn-core
+  data-rn-asset="vuexy:demo-css"
+  data-rn-asset-scope="application"
+>
+<link
+  rel="stylesheet"
+  href="/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css"
+  data-rn-core
+  data-rn-asset="vuexy:perfect-scrollbar-css"
+  data-rn-asset-scope="application"
+>
+<link
+  rel="stylesheet"
+  href="/assets/css/rawnode-docs.css"
+  data-rn-core
+  data-rn-asset="rawnode:docs-shell-css"
+  data-rn-asset-scope="application"
+>
+
+@stack('styles')
+@yield('head')
+
+<script
+  src="/assets/vendor/js/helpers.js"
+  data-rn-core
+  data-rn-asset="vuexy:helpers"
+  data-rn-asset-scope="application"
+></script>
+
+@if(enableTemplateCustomizer === true)
+<script
+  src="/assets/vendor/js/template-customizer.js"
+  data-rn-core
+  data-rn-asset="vuexy:template-customizer"
+  data-rn-asset-scope="application"
+></script>
+@endif
+
+<script
+  src="/assets/js/config.js"
+  data-rn-core
+  data-rn-asset="vuexy:config"
+  data-rn-asset-scope="application"
+></script>
+
+@importmap

@@ -1,0 +1,16 @@
+<section raw-live="directive-gallery">
+  <button rn-click.prevent.once="save('now')">Save once</button>
+  <form rn-submit.prevent="submit"><button type="submit">Submit</button></form>
+  <input rn-model="profile.name" />
+  <input rn-model.lazy="profile.email" />
+  <textarea rn-model.defer="profile.notes"></textarea>
+  <button rn-click.debounce:300="search">Debounced</button>
+  <button rn-click.throttle:500="refresh">Throttled</button>
+  <div rn-loading>Working…</div>
+  <div rn-loading.class="is-loading">Class target</div>
+  <div rn-loading.attr="aria-busy">Attribute target</div>
+  <div rn-poll.2s="refresh">Polled</div>
+  <div rn-intersect="load">Observed once</div>
+  <div rn-intersect.repeat="refreshVisible">Observed repeatedly</div>
+  <div raw-ignore data-rn-owner="client">Live does not morph this region.</div>
+</section>

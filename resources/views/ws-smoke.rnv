@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+
+  <title>{{ title }}</title>
+
+  @importmap
+
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family:
+        Inter,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: #e9f1f7;
+      background:
+        radial-gradient(
+          circle at 15% 0%,
+          rgba(105, 185, 87, .18),
+          transparent 30rem
+        ),
+        #0b111a;
+    }
+
+    .rn-ws-smoke {
+      width: min(58rem, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: clamp(2rem, 7vw, 5rem) 0;
+    }
+
+    .rn-ws-smoke-card {
+      overflow: hidden;
+      border: 1px solid rgba(145, 168, 191, .22);
+      border-radius: 1.1rem;
+      background: rgba(17, 26, 38, .96);
+      box-shadow: 0 1.5rem 5rem rgba(0, 0, 0, .32);
+    }
+
+    .rn-ws-smoke-header,
+    .rn-ws-smoke-content {
+      padding: clamp(1.25rem, 4vw, 2rem);
+    }
+
+    .rn-ws-smoke-header {
+      border-bottom: 1px solid rgba(145, 168, 191, .16);
+      background: rgba(12, 20, 30, .9);
+    }
+
+    .rn-ws-smoke-kicker {
+      margin: 0 0 .65rem;
+      color: #8bd873;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 4vw, 3rem);
+    }
+
+    .rn-ws-smoke-lead {
+      max-width: 46rem;
+      margin: .85rem 0 0;
+      color: #aebcca;
+      line-height: 1.7;
+    }
+
+    .rn-ws-smoke-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .8rem;
+      margin: 0 0 1.35rem;
+    }
+
+    .rn-ws-smoke-meta div,
+    .rn-ws-smoke-checks li {
+      border: 1px solid rgba(145, 168, 191, .16);
+      border-radius: .8rem;
+      background: #0e1722;
+    }
+
+    .rn-ws-smoke-meta div {
+      min-width: 0;
+      padding: .8rem;
+    }
+
+    dt {
+      color: #7f90a3;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    dd {
+      overflow: hidden;
+      margin: .35rem 0 0;
+      color: #dce8f1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: .8rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rn-ws-smoke-checks {
+      display: grid;
+      gap: .65rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .rn-ws-smoke-checks li {
+      display: grid;
+      grid-template-columns: 1.25rem minmax(0, .72fr) minmax(0, 1.28fr);
+      align-items: center;
+      gap: .75rem;
+      padding: .85rem 1rem;
+    }
+
+    .rn-ws-smoke-indicator {
+      width: .72rem;
+      height: .72rem;
+      border-radius: 50%;
+      background: #68788a;
+      box-shadow: 0 0 0 .25rem rgba(104, 120, 138, .12);
+    }
+
+    [data-status="running"] .rn-ws-smoke-indicator {
+      background: #f0b95d;
+      box-shadow: 0 0 0 .25rem rgba(240, 185, 93, .13);
+    }
+
+    [data-status="passed"] .rn-ws-smoke-indicator {
+      background: #79cf66;
+      box-shadow: 0 0 0 .25rem rgba(121, 207, 102, .14);
+    }
+
+    [data-status="failed"] .rn-ws-smoke-indicator {
+      background: #ef7076;
+      box-shadow: 0 0 0 .25rem rgba(239, 112, 118, .14);
+    }
+
+    .rn-ws-smoke-checks strong {
+      font-size: .9rem;
+    }
+
+    .rn-ws-smoke-checks span:last-child {
+      color: #9dabb9;
+      font-size: .86rem;
+      line-height: 1.45;
+    }
+
+    .rn-ws-smoke-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .7rem;
+      margin-top: 1.25rem;
+    }
+
+    button {
+      border: 1px solid rgba(105, 185, 87, .45);
+      border-radius: .7rem;
+      padding: .72rem 1rem;
+      color: #08110a;
+      background: #84ca69;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .45;
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(132, 202, 105, .55);
+      outline-offset: 3px;
+    }
+
+    pre {
+      overflow: auto;
+      min-height: 12rem;
+      max-height: 26rem;
+      margin: 1.25rem 0 0;
+      padding: 1rem;
+      border: 1px solid rgba(145, 168, 191, .16);
+      border-radius: .8rem;
+      color: #cbd9e5;
+      background: #081019;
+      font: 400 .78rem/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 700px) {
+      .rn-ws-smoke-meta {
+        grid-template-columns: 1fr;
+      }
+
+      .rn-ws-smoke-checks li {
+        grid-template-columns: 1.1rem 1fr;
+      }
+
+      .rn-ws-smoke-checks span:last-child {
+        grid-column: 2;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="rn-ws-smoke">
+    <article class="rn-ws-smoke-card">
+      <header class="rn-ws-smoke-header">
+        <p class="rn-ws-smoke-kicker">
+          RawNode · WsRouter · RawSocketClient
+        </p>
+
+        <h1>{{ title }}</h1>
+
+        <p class="rn-ws-smoke-lead">
+          This page tests one provider-owned WebSocket connection, one backend
+          WsRouter connection route, one browser command, one server reply
+          event, and one required acknowledgement. It uses no database,
+          controller class, room, frontend route manifest, or application
+          service.
+        </p>
+      </header>
+
+      <div class="rn-ws-smoke-content">
+        <dl class="rn-ws-smoke-meta">
+          <div>
+            <dt>Endpoint</dt>
+            <dd id="ws-smoke-endpoint">—</dd>
+          </div>
+
+          <div>
+            <dt>Namespace</dt>
+            <dd id="ws-smoke-namespace">{{ wsSmoke.namespace }}</dd>
+          </div>
+
+          <div>
+            <dt>Socket ID</dt>
+            <dd id="ws-smoke-socket-id">—</dd>
+          </div>
+        </dl>
+
+        <ol class="rn-ws-smoke-checks" aria-label="Communication checks">
+          <li data-check="transport" data-status="waiting">
+            <span class="rn-ws-smoke-indicator" aria-hidden="true"></span>
+            <strong>WebSocket transport</strong>
+            <span data-check-message>Waiting…</span>
+          </li>
+
+          <li data-check="server" data-status="waiting">
+            <span class="rn-ws-smoke-indicator" aria-hidden="true"></span>
+            <strong>Backend WsRouter push</strong>
+            <span data-check-message>Waiting for smoke:server…</span>
+          </li>
+
+          <li data-check="command" data-status="waiting">
+            <span class="rn-ws-smoke-indicator" aria-hidden="true"></span>
+            <strong>Browser command</strong>
+            <span data-check-message>Waiting to send smoke:echo…</span>
+          </li>
+
+          <li data-check="reply" data-status="waiting">
+            <span class="rn-ws-smoke-indicator" aria-hidden="true"></span>
+            <strong>Backend reply event</strong>
+            <span data-check-message>Waiting for smoke:reply…</span>
+          </li>
+
+          <li data-check="ack" data-status="waiting">
+            <span class="rn-ws-smoke-indicator" aria-hidden="true"></span>
+            <strong>Required acknowledgement</strong>
+            <span data-check-message>Waiting for the WsRouter ACK…</span>
+          </li>
+        </ol>
+
+        <div class="rn-ws-smoke-actions">
+          <button
+            id="ws-smoke-run"
+            type="button"
+            disabled
+          >
+            Run echo again
+          </button>
+        </div>
+
+        <pre
+          id="ws-smoke-log"
+          aria-live="polite"
+        >Booting RawNode WebSocket smoke test…</pre>
+      </div>
+    </article>
+  </main>
+
+  <script
+    type="application/json"
+    id="ws-smoke-config"
+  >@json(wsSmoke)</script>
+
+  <script
+    type="module"
+    src="{{ asset('js/ws-smoke.js') }}?v=1"
+  ></script>
+</body>
+</html>

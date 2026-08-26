@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "baseUrl": ".",
+    "paths": {
+      "rawnode-fs": ["./types/index.d.ts"],
+      "rawnode-fs/provider": ["./types/provider.d.ts"],
+      "rawnode-fs/drivers": ["./types/drivers.d.ts"],
+      "rawnode-fs/contracts": ["./types/contracts.d.ts"],
+      "rawnode-fs/operation": ["./types/operation.d.ts"],
+      "rawnode-fs/metadata": ["./types/metadata.d.ts"],
+      "rawnode-fs/security": ["./types/security.d.ts"],
+      "rawnode-fs/observability": ["./types/observability.d.ts"],
+      "rawnode-fs/config": ["./types/config.d.ts"],
+      "rawnode-fs/testing": ["./types/testing.d.ts"]
+    }
+  },
+  "include": ["types/**/*.d.ts", "tests/types/**/*.ts"]
+}

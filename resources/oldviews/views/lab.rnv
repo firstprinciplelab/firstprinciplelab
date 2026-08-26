@@ -1,0 +1,54 @@
+@extends('layouts.docs')
+
+@section('title')
+{{ pageTitle ?? 'Documentation Page' }}
+@endsection
+
+@section('description')
+{{ pageDescription ?? 'RawNode framework documentation.' }}
+@endsection
+
+@section('breadcrumbs')
+<ol class="breadcrumb breadcrumb-style2 mb-4">
+  <li class="breadcrumb-item">
+    <a href="/docs">Docs</a>
+  </li>
+  <li class="breadcrumb-item">
+    <a href="{{ sectionUrl }}">{{ sectionName }}</a>
+  </li>
+  <li class="breadcrumb-item active">
+    {{ pageTitle }}
+  </li>
+</ol>
+@endsection
+
+@section('pageheader')
+<header class="docs-page-header mb-6">
+  <span class="badge bg-label-primary">
+    {{ docsVersion ?? '1.x' }}
+  </span>
+
+  <h1 class="display-5 mt-3 mb-3">
+    {{ pageTitle }}
+  </h1>
+
+  <p class="lead text-body-secondary mb-0">
+    {{ pageDescription }}
+  </p>
+</header>
+@endsection
+
+@section('content')
+<h2>Overview</h2>
+
+<p>
+  Documentation content goes here.
+</p>
+
+<pre data-filename="app.js"><code class="language-js">
+import { Application } from '#foundation';
+
+const app = new Application(process.cwd());
+await app.boot();
+</code></pre>
+@endsection

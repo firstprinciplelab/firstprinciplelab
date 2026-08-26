@@ -1,0 +1,3 @@
+'use strict';
+import { randomId } from '../intelligence/safe.js';
+export class BrowserTransitionTransaction{constructor(input={}){this.id=input.id||randomId('visual-transition');this.state='created';this.controller=new AbortController();this.source=null;this.destination=null;this.history=[{state:this.state,at:performance.now()}];}move(state,detail={}){this.state=state;this.history.push({state,at:performance.now(),...detail});return this;}cancel(reason='cancelled'){this.controller.abort(reason);this.move('cancelled',{reason});}snapshot(){return Object.freeze({id:this.id,state:this.state,history:[...this.history],source:this.source,destination:this.destination});}}export default BrowserTransitionTransaction;

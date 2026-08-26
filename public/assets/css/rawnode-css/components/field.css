@@ -1,0 +1,252 @@
+
+/* resources/assets/css/rawnode-css/components/field.css */
+
+/* ---------------------------------------------
+   rn-field
+   A thin wrapper that composes:
+   - .rn-label
+   - .rn-input / .rn-select / textarea
+   - .rn-hint / .rn-help (incl rn-error/rn-success)
+   Without owning those primitives.
+--------------------------------------------- */
+
+.rn-field,
+[rn-field] {
+  --rn-field-gap: 0.375rem;
+  --rn-field-help-mt: 0.125rem;
+  --rn-field-inline-gap: 0.75rem;
+  --rn-field-label-w: auto;
+  --rn-field-label-color: var(--rn-muted);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--rn-field-gap);
+}
+
+/* Optional structure wrapper (recommended for inline layouts) */
+.rn-field-control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rn-field-gap);
+  width: 100%;
+  min-width: 0;
+}
+
+/* Label inside a field: allow field to override color */
+.rn-field > .rn-label,
+[rn-field] > .rn-label {
+  margin: 0;
+  color: var(--rn-field-label-color, var(--rn-muted));
+}
+
+/* If label is actually a <label>, hint it's clickable */
+.rn-field > label.rn-label,
+[rn-field] > label.rn-label {
+  cursor: pointer;
+}
+
+/* Add a tiny offset if label is directly followed by a control */
+.rn-field > .rn-label + .rn-input,
+.rn-field > .rn-label + .rn-select,
+.rn-field > .rn-label + textarea,
+[rn-field] > .rn-label + .rn-input,
+[rn-field] > .rn-label + .rn-select,
+[rn-field] > .rn-label + textarea {
+  margin-top: 0.125rem;
+}
+
+/* Inline layout: label on the left, control on the right */
+.rn-field[rn-inline],
+[rn-field][rn-inline] {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--rn-field-inline-gap);
+}
+
+.rn-field[rn-inline] > .rn-label,
+[rn-field][rn-inline] > .rn-label {
+  flex: 0 0 var(--rn-field-label-w);
+  padding-top: var(--rn-control-py, 0.55rem);
+  line-height: 1.2;
+}
+
+.rn-field[rn-inline] > .rn-field-control,
+[rn-field][rn-inline] > .rn-field-control {
+  flex: 1 1 auto;
+}
+
+/* If user doesn't wrap, make direct controls expand */
+.rn-field[rn-inline] > .rn-input,
+.rn-field[rn-inline] > .rn-select,
+.rn-field[rn-inline] > textarea,
+[rn-field][rn-inline] > .rn-input,
+[rn-field][rn-inline] > .rn-select,
+[rn-field][rn-inline] > textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Help/hint spacing */
+.rn-field .rn-hint,
+.rn-field .rn-help,
+[rn-field] .rn-hint,
+[rn-field] .rn-help {
+  margin: var(--rn-field-help-mt) 0 0 0;
+}
+
+/* Required marker (opt-in) */
+.rn-field[rn-required] > .rn-label::after,
+[rn-field][rn-required] > .rn-label::after {
+  content: " *";
+  color: var(--rn-error, #dc2626);
+  font-weight: 700;
+}
+
+/* ---------------------------------------------
+   State propagation (field => control + messaging)
+--------------------------------------------- */
+
+/* Label tint (subtle but useful) */
+.rn-field[rn-error],
+[rn-field][rn-error] {
+  --rn-field-label-color: var(--rn-error, #dc2626);
+}
+
+.rn-field[rn-success],
+[rn-field][rn-success] {
+  --rn-field-label-color: var(--rn-success, #059669);
+}
+
+/* Only show state-specific help when the field is in that state */
+.rn-field .rn-help[rn-error],
+.rn-field .rn-help[rn-success],
+[rn-field] .rn-help[rn-error],
+[rn-field] .rn-help[rn-success] {
+  display: none;
+}
+
+.rn-field[rn-error] .rn-help[rn-error],
+[rn-field][rn-error] .rn-help[rn-error] {
+  display: block;
+}
+
+.rn-field[rn-success] .rn-help[rn-success],
+[rn-field][rn-success] .rn-help[rn-success] {
+  display: block;
+}
+
+/* Disabled wrapper (visual + interaction gate)
+   Note: for full semantics, also set disabled on the actual input/select. */
+.rn-field[rn-disabled] .rn-input,
+.rn-field[rn-disabled] .rn-select,
+.rn-field[rn-disabled] textarea,
+[rn-field][rn-disabled] .rn-input,
+[rn-field][rn-disabled] .rn-select,
+[rn-field][rn-disabled] textarea {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+  background: var(--rn-disabled-bg, #f3f4f6);
+}
+
+/* Error propagation (no need to duplicate rn-error on the control) */
+.rn-field[rn-error] .rn-input,
+.rn-field[rn-error] .rn-select,
+.rn-field[rn-error] textarea,
+[rn-field][rn-error] .rn-input,
+[rn-field][rn-error] .rn-select,
+[rn-field][rn-error] textarea {
+  border-color: var(--rn-error, #dc2626);
+}
+
+.rn-field[rn-error] .rn-input:focus,
+.rn-field[rn-error] .rn-select:focus,
+.rn-field[rn-error] textarea:focus,
+[rn-field][rn-error] .rn-input:focus,
+[rn-field][rn-error] .rn-select:focus,
+[rn-field][rn-error] textarea:focus {
+  border-color: var(--rn-error, #dc2626);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.3);
+  box-shadow: var(--rn-ring-error, 0 0 0 3px color-mix(
+    in srgb,
+    var(--rn-error, #dc2626) 30%,
+    transparent
+  ));
+}
+
+@supports selector(:focus-visible) {
+  .rn-field[rn-error] .rn-input:focus,
+  .rn-field[rn-error] .rn-select:focus,
+  .rn-field[rn-error] textarea:focus,
+  [rn-field][rn-error] .rn-input:focus,
+  [rn-field][rn-error] .rn-select:focus,
+  [rn-field][rn-error] textarea:focus {
+    box-shadow: none;
+  }
+
+  .rn-field[rn-error] .rn-input:focus-visible,
+  .rn-field[rn-error] .rn-select:focus-visible,
+  .rn-field[rn-error] textarea:focus-visible,
+  [rn-field][rn-error] .rn-input:focus-visible,
+  [rn-field][rn-error] .rn-select:focus-visible,
+  [rn-field][rn-error] textarea:focus-visible {
+    border-color: var(--rn-error, #dc2626);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.3);
+    box-shadow: var(--rn-ring-error, 0 0 0 3px color-mix(
+      in srgb,
+      var(--rn-error, #dc2626) 30%,
+      transparent
+    ));
+  }
+}
+
+/* Success propagation */
+.rn-field[rn-success] .rn-input,
+.rn-field[rn-success] .rn-select,
+.rn-field[rn-success] textarea,
+[rn-field][rn-success] .rn-input,
+[rn-field][rn-success] .rn-select,
+[rn-field][rn-success] textarea {
+  border-color: var(--rn-success, #059669);
+}
+
+.rn-field[rn-success] .rn-input:focus,
+.rn-field[rn-success] .rn-select:focus,
+.rn-field[rn-success] textarea:focus,
+[rn-field][rn-success] .rn-input:focus,
+[rn-field][rn-success] .rn-select:focus,
+[rn-field][rn-success] textarea:focus {
+  border-color: var(--rn-success, #059669);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.25);
+  box-shadow: var(--rn-ring-success, 0 0 0 3px color-mix(
+    in srgb,
+    var(--rn-success, #059669) 25%,
+    transparent
+  ));
+}
+
+@supports selector(:focus-visible) {
+  .rn-field[rn-success] .rn-input:focus,
+  .rn-field[rn-success] .rn-select:focus,
+  .rn-field[rn-success] textarea:focus,
+  [rn-field][rn-success] .rn-input:focus,
+  [rn-field][rn-success] .rn-select:focus,
+  [rn-field][rn-success] textarea:focus {
+    box-shadow: none;
+  }
+
+  .rn-field[rn-success] .rn-input:focus-visible,
+  .rn-field[rn-success] .rn-select:focus-visible,
+  .rn-field[rn-success] textarea:focus-visible,
+  [rn-field][rn-success] .rn-input:focus-visible,
+  [rn-field][rn-success] .rn-select:focus-visible,
+  [rn-field][rn-success] textarea:focus-visible {
+    border-color: var(--rn-success, #059669);
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.25);
+    box-shadow: var(--rn-ring-success, 0 0 0 3px color-mix(
+      in srgb,
+      var(--rn-success, #059669) 25%,
+      transparent
+    ));
+  }
+}

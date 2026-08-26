@@ -1,0 +1,7 @@
+{
+  "example": 49,
+  "source": "examples/fs/21-observability/example-49-audit.mjs",
+  "exitCode": 0,
+  "stdout": "{\n  \"ok\": true,\n  \"actor\": true,\n  \"tenantContext\": \"tenant is retained in operation events; mutation audit record contains actor, operationId, object identity and size\",\n  \"successRecords\": 2,\n  \"failureBehavior\": \"Core operation failures emit fs:operation:error; mutation audit records are post-commit only\",\n  \"redaction\": true,\n  \"queue\": {\n    \"enabled\": true,\n    \"ready\": true,\n    \"closed\": false,\n    \"queueDepth\": 0,\n    \"queuedBytes\": 0,\n    \"limits\": {\n      \"maxQueueItems\": 8,\n      \"maxQueueBytes\": 65536,\n      \"maxEventBytes\": 4096\n    },\n    \"stats\": {\n      \"appended\": 2,\n      \"failed\": 0,\n      \"rejected\": 0,\n      \"dropped\": 0,\n      \"highWaterItems\": 1,\n      \"highWaterBytes\": 145\n    }\n  },\n  \"tamperChain\": {\n    \"ok\": true,\n    \"entries\": 2,\n    \"prevHash\": \"9170c707bbc738222788c7b478856c8e31fc9f9e71642771f400e74405ad1d91\"\n  }\n}\n",
+  "stderr": ""
+}

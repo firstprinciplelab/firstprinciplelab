@@ -1,0 +1,197 @@
+RawNode SDSPA Application Experience 1.0.0 — Validation
+Executed: 2026-08-07T14:11:40Z
+
+== JavaScript syntax ==
+Checked 236 JavaScript files: OK
+
+== node:test ==
+TAP version 13
+# Subtest: inline route, page class, and convention-only page compile to the same shell contract
+ok 1 - inline route, page class, and convention-only page compile to the same shell contract
+  ---
+  duration_ms: 10.271798
+  type: 'test'
+  ...
+# Subtest: inheritance, explicit clearing, array append, and field origins are deterministic
+ok 2 - inheritance, explicit clearing, array append, and field origins are deterministic
+  ---
+  duration_ms: 2.477891
+  type: 'test'
+  ...
+# Subtest: authorization remains server-side and contexts do not leak between requests
+ok 3 - authorization remains server-side and contexts do not leak between requests
+  ---
+  duration_ms: 5.754486
+  type: 'test'
+  ...
+# Subtest: production manifest imports only bounded, fingerprinted definition modules
+ok 4 - production manifest imports only bounded, fingerprinted definition modules
+  ---
+  duration_ms: 40.053493
+  type: 'test'
+  ...
+# Subtest: prepareView injects inherited application, shell, page, and navigation data before rendering
+ok 5 - prepareView injects inherited application, shell, page, and navigation data before rendering
+  ---
+  duration_ms: 2.34189
+  type: 'test'
+  ...
+# Subtest: page context exposes navigation mode, IDs, route matching, URL generation, and request-scoped resolution
+ok 6 - page context exposes navigation mode, IDs, route matching, URL generation, and request-scoped resolution
+  ---
+  duration_ms: 2.105439
+  type: 'test'
+  ...
+# Subtest: navigation feedback acknowledges a click and clears pending state at ready
+ok 7 - navigation feedback acknowledges a click and clears pending state at ready
+  ---
+  duration_ms: 12.084804
+  type: 'test'
+  ...
+# Subtest: duplicate active navigation returns the existing promise instead of issuing another fetch
+ok 8 - duplicate active navigation returns the existing promise instead of issuing another fetch
+  ---
+  duration_ms: 1.204144
+  type: 'test'
+  ...
+# Subtest: Response.render compiles shell and page data before View rendering and wraps a convention-only fragment
+ok 9 - Response.render compiles shell and page data before View rendering and wraps a convention-only fragment
+  ---
+  duration_ms: 32.85622
+  type: 'test'
+  ...
+# Subtest: Response.docs applies the same effective descriptor before Markdown documentation rendering
+ok 10 - Response.docs applies the same effective descriptor before Markdown documentation rendering
+  ---
+  duration_ms: 9.792279
+  type: 'test'
+  ...
+# Subtest: one route and one view use the fluent happy path without shell boilerplate
+ok 11 - one route and one view use the fluent happy path without shell boilerplate
+  ---
+  duration_ms: 1.809381
+  type: 'test'
+  ...
+# Subtest: application-aware groups propagate full paths, names, and inherited defaults
+ok 12 - application-aware groups propagate full paths, names, and inherited defaults
+  ---
+  duration_ms: 0.493371
+  type: 'test'
+  ...
+# Subtest: Router.spa, Router.sdspa, and Router.liveSpa remain compatible aliases
+ok 13 - Router.spa, Router.sdspa, and Router.liveSpa remain compatible aliases
+  ---
+  duration_ms: 0.244422
+  type: 'test'
+  ...
+# Subtest: RouteRegistrar exposes SDSPA methods under prefixes
+ok 14 - RouteRegistrar exposes SDSPA methods under prefixes
+  ---
+  duration_ms: 0.338131
+  type: 'test'
+  ...
+# Subtest: minimal page generation creates only a page definition and a view
+ok 15 - minimal page generation creates only a page definition and a view
+  ---
+  duration_ms: 1.705247
+  type: 'test'
+  ...
+# Subtest: page browser module and route are generated only when explicitly requested
+ok 16 - page browser module and route are generated only when explicitly requested
+  ---
+  duration_ms: 0.353964
+  type: 'test'
+  ...
+# Subtest: application generation is convention-first and does not create a browser module by default
+ok 17 - application generation is convention-first and does not create a browser module by default
+  ---
+  duration_ms: 0.348346
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 150.764367
+
+== Type declarations ==
+TypeScript declarations: OK
+
+== Installer roundtrip ==
+{
+  "schemaVersion": 1,
+  "package": "rawnode-sdspa-experience-1.0.0",
+  "target": "/tmp/rawnode-sdspa-overlay-LFeC9t",
+  "steps": [
+    {
+      "name": "dry-run",
+      "status": "DRY-RUN",
+      "summary": {
+        "update": 16,
+        "create": 25
+      }
+    },
+    {
+      "name": "apply",
+      "status": "APPLIED",
+      "changed": 41
+    },
+    {
+      "name": "reapply",
+      "status": "APPLIED",
+      "changed": 0
+    },
+    {
+      "name": "rollback-dry-run",
+      "status": "DRY-RUN",
+      "summary": {
+        "remove": 25,
+        "restore": 16
+      }
+    },
+    {
+      "name": "rollback",
+      "status": "ROLLED-BACK",
+      "result": {
+        "archivedManifest": ".rawnode/installations/rolled-back/rawnode-sdspa-experience-1.0.0-2026-08-07T14-11-47-061Z.json",
+        "installationManifestRemoved": true,
+        "restored": 16,
+        "removed": 25
+      }
+    }
+  ],
+  "ok": true
+}
+
+== Real-browser harness ==
+{
+  "schemaVersion": 1,
+  "executedAt": "2026-08-07T14:11:47.117Z",
+  "chromium": "/usr/bin/chromium",
+  "browserPolicy": {
+    "managed": true,
+    "files": [
+      "/etc/chromium/policies/managed/.policy_merge/001_base_extensions.json",
+      "/etc/chromium/policies/managed/.policy_merge/001_base_miscellaneous.json",
+      "/etc/chromium/policies/managed/.policy_merge/001_base_url_blocklist.json",
+      "/etc/chromium/policies/managed/.policy_merge_backup/001_base_extensions.json",
+      "/etc/chromium/policies/managed/.policy_merge_backup/001_base_miscellaneous.json",
+      "/etc/chromium/policies/managed/.policy_merge_backup/001_base_url_blocklist.json",
+      "/etc/chromium/policies/managed/000_policy_merge.json"
+    ],
+    "urlBlocklist": [
+      "*"
+    ],
+    "blocksAllUrls": true
+  },
+  "checks": [],
+  "network": [],
+  "console": [],
+  "ok": false,
+  "skipped": true,
+  "reason": "Chromium is managed by an environment policy whose URLBlocklist contains \"*\". Real HTTP navigation cannot execute in this environment; run the same harness on an unrestricted Chromium installation."
+}

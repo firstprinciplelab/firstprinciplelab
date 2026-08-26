@@ -1,0 +1,4 @@
+@extends('editor::layouts.studio')
+@section('content')
+<raw-editor-studio data-definition="{{ definition.id }}" data-document-id="{{ document.id }}"><raw-editor document-id="{{ document.id }}" endpoint="{{ endpoint }}" realtime="true" realtime-url="{{ realtimeUrl }}" actor-id="{{ actor.id }}"></raw-editor></raw-editor-studio>
+@endsection

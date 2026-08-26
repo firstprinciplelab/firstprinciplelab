@@ -1,0 +1,131 @@
+--- a/resources/assets/js/sdspa/client/SdspaClient.js	2026-08-07 13:08:26.454250709 +0000
++++ b/resources/assets/js/sdspa/client/SdspaClient.js	2026-08-07 13:27:30.901878148 +0000
+@@ -3,6 +3,7 @@
+ import { FocusScrollManager } from '../dom/FocusScrollManager.js';
+ import { HeadManager } from '../dom/HeadManager.js';
+ import { IntegrationManager } from '../integrations/IntegrationManager.js';
++import { NavigationExperience } from '../experience/NavigationExperience.js';
+ import { ResponseParser } from '../protocol/ResponseParser.js';
+ import { EventBus } from '../support/EventBus.js';
+ import { SdspaNavigationCancelled, SdspaProtocolError } from '../support/errors.js';
+@@ -31,6 +32,7 @@
+     this.head = options.head || new HeadManager({ document: this.document });
+     this.focus = options.focus || new FocusScrollManager({ document: this.document, window: this.window });
+     this.integrations = options.integrations || null;
++    this.experience = options.experience || null;
+     this.prefetchManager = null;
+     this.currentPage = null;
+     this.currentActivation = null;
+@@ -50,6 +52,13 @@
+     const client = new SdspaClient(options);
+     client.assetRuntime = client.assetRuntime || await AssetRuntime.create({ document: client.document });
+     client.integrations = client.integrations || new IntegrationManager({ assetRuntime: client.assetRuntime, document: client.document });
++    client.experience = client.experience || new NavigationExperience({
++      client,
++      events: client.events,
++      document: client.document,
++      window: client.window,
++      config: client.config.experience,
++    });
+     client.prefetchManager = new PrefetchManager({ ...client.config.prefetch, prefetch: (url, prefetchOptions) => client.prefetchUrl(url, prefetchOptions) });
+     return client;
+   }
+@@ -61,11 +70,13 @@
+     if (this.destroyed) throw new Error('Destroyed SDSPA client cannot be restarted.');
+     this._claimAuthority();
+     this._installListeners();
++    this.experience?.start?.();
+     try {
+       await this._activateInitialPage();
+       this.started = true;
+       return this;
+     } catch (error) {
++      this.experience?.destroy?.();
+       for (const remove of this.listeners.splice(0)) {
+         try { remove(); } catch {}
+       }
+@@ -82,6 +93,7 @@
+     this.started = false;
+     this.activeNavigation?.controller?.abort?.('destroyed');
+     this.prefetchManager?.clear?.();
++    this.experience?.destroy?.();
+     for (const remove of this.listeners.splice(0)) remove();
+     try { await this.integrations?.deactivate?.(this.currentActivation, { reason: 'destroyed', client: this }); } catch {}
+     this.currentActivation = null;
+@@ -98,15 +110,25 @@
+       this._hardNavigate(target.href);
+       return null;
+     }
++    const method = String(options.method || 'GET').toUpperCase();
+     if (target.href === this.window.location.href && !options.force && !options.form) return this.currentPage;
++    if (
++      !options.force &&
++      this.activeNavigation?.navigation?.metadata?.url === target.href &&
++      this.activeNavigation?.navigation?.metadata?.method === method
++    ) {
++      return await this.activeNavigation.promise;
++    }
+     this.activeNavigation?.controller?.abort?.(new SdspaNavigationCancelled('Superseded by a newer navigation.'));
+     const controller = new AbortController();
+     const navigation = this.state.begin({
+       id: options.navigationId,
+       url: target.href,
+-      method: String(options.method || 'GET').toUpperCase(),
++      method,
+       popstate: options.popstate === true,
+       prefetch: false,
++      source: options.source || null,
++      sourceElement: options.sourceElement || null,
+     });
+     const operation = this._performNavigation(target, { ...options, controller, navigation, signal: controller.signal });
+     this.activeNavigation = { controller, navigation, promise: operation };
+@@ -158,6 +180,7 @@
+       cache: this.cache.snapshot(),
+       assets: this.assetRuntime?.snapshot?.() || null,
+       integrations: this.integrations?.snapshot?.() || null,
++      experience: this.experience?.snapshot?.() || null,
+       metrics: { ...this.metrics },
+       listeners: this.listeners.length,
+       traces: this.traces.slice(-this.config.trace.historyLimit),
+@@ -364,7 +387,7 @@
+       const anchor = event.target?.closest?.('a');
+       if (!shouldInterceptAnchor(anchor, event)) return;
+       event.preventDefault();
+-      this.navigate(anchor.href, { source: 'click' }).catch(() => {});
++      this.navigate(anchor.href, { source: 'click', sourceElement: anchor }).catch(() => {});
+     }, true);
+     listen(this.document, 'submit', (event) => {
+       const form = event.target;
+@@ -376,8 +399,8 @@
+       const data = new FormData(form, submitter || undefined);
+       if (method === 'GET') {
+         action.search = new URLSearchParams([...data].map(([key, value]) => [key, String(value)])).toString();
+-        this.navigate(action.href, { method, form, source: 'form' }).catch(() => {});
+-      } else this.navigate(action.href, { method, body: data, form, source: 'form' }).catch(() => {});
++        this.navigate(action.href, { method, form, source: 'form', sourceElement: submitter || form }).catch(() => {});
++      } else this.navigate(action.href, { method, body: data, form, source: 'form', sourceElement: submitter || form }).catch(() => {});
+     }, true);
+     listen(this.window, 'popstate', (event) => {
+       const state = this.history.read(event.state);
+@@ -453,6 +476,21 @@
+     security: { sameOrigin: true, allowedModulePrefixes: ['#', '/', './', '../'] },
+     trace: { enabled: false, historyLimit: 100 },
+     fallback: { hardReload: true },
++    experience: {
++      feedback: {
++        enabled: true,
++        delayMs: 120,
++        minimumVisibleMs: 180,
++        progressSelector: '#rn-sdspa-progress,[data-rn-sdspa-progress]',
++        announce: true,
++        errorUi: true,
++      },
++      duplicateWindowMs: 750,
++      dirtyForms: {
++        enabled: true,
++        message: 'You have unsaved changes. Leave this page?',
++      },
++    },
+   };
+ }
+ function mergeConfig(...values) {

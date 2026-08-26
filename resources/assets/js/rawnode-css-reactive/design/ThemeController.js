@@ -1,0 +1,22 @@
+'use strict';
+
+import { signal } from '../../reactive/libs/reactivity.js';
+
+function safeTheme(value){const text=String(value||'').trim();if(!/^[A-Za-z0-9._-]{1,128}$/.test(text))throw new TypeError('Invalid CSS theme name.');return text;}
+function flatten(input,prefix='',out={}){for(const [key,value] of Object.entries(input||{})){const path=prefix?`${prefix}.${key}`:key;if(value&&typeof value==='object'&&!Array.isArray(value))flatten(value,path,out);else out[path]=value;}return out;}
+function variable(name,prefix='rn'){return `--${prefix}-${String(name).replace(/[^A-Za-z0-9_-]/g,'-').replaceAll('.','-')}`;}
+export class ThemeController {
+  constructor(options={}){this.attribute=options.attribute||'data-rn-theme';this.prefix=options.prefix||'rn';this.storageKey=options.storageKey||'rawnode.css.theme';this.channelName=options.channelName||'rawnode.css.theme.v1';this.target=options.target||globalThis.document?.documentElement||null;this.current=signal(null);this.revision=0;this.channel=null;this.storageListener=null;this.realtimeOff=null;this.started=false;this.persist=options.persist!==false;this.crossTab=options.crossTab!==false;this.tokens=new Map();}
+  start(){if(this.started)return this;this.started=true;const stored=this.persist?this.load():null;if(stored?.theme)this.apply(stored.theme,stored.values||{},{revision:stored.revision||0,broadcast:false,persist:false});if(this.crossTab&&typeof BroadcastChannel==='function'){this.channel=new BroadcastChannel(this.channelName);this.channel.addEventListener('message',(event)=>this.receive(event.data));}else if(this.crossTab&&globalThis.addEventListener){this.storageListener=(event)=>{if(event.key!==`${this.channelName}:message`||!event.newValue)return;try{this.receive(JSON.parse(event.newValue));}catch{}};addEventListener('storage',this.storageListener);}return this;}
+  apply(theme,values={},options={}){const name=safeTheme(theme);const revision=Number(options.revision||Date.now());if(revision<this.revision)return false;this.revision=revision;this.current.set(name);this.target?.setAttribute?.(this.attribute,name);for(const [token,value] of Object.entries(flatten(values))){const key=variable(token,this.prefix);this.target?.style?.setProperty?.(key,String(value));this.tokens.set(token,value);}const payload={type:'theme',theme:name,values:{...flatten(values)},revision,at:Date.now()};if(options.persist!==false&&this.persist)this.save(payload);if(options.broadcast!==false&&this.crossTab)this.broadcast(payload);globalThis.document?.dispatchEvent?.(new CustomEvent('rawnode:css:theme',{detail:payload}));return true;}
+  receive(payload){if(!payload||payload.type!=='theme')return false;return this.apply(payload.theme,payload.values||{},{revision:payload.revision,broadcast:false,persist:true});}
+  attachRealtime(runtime=globalThis.RawNode?.live||globalThis.RawNode?.ws||null){this.detachRealtime();const handler=(payload)=>{const envelope=payload?.detail||payload;if(!envelope?.theme)return;this.apply(envelope.theme,envelope.values||{},{revision:envelope.revision,broadcast:true,persist:true});};if(typeof runtime?.on==='function'){const off=runtime.on('css:theme:update',handler);this.realtimeOff=typeof off==='function'?off:()=>runtime.off?.('css:theme:update',handler);}else if(typeof runtime?.addEventListener==='function'){runtime.addEventListener('css:theme:update',handler);this.realtimeOff=()=>runtime.removeEventListener?.('css:theme:update',handler);}return this;}
+  detachRealtime(){try{this.realtimeOff?.();}catch{}this.realtimeOff=null;}
+  save(payload){try{localStorage.setItem(this.storageKey,JSON.stringify(payload));}catch{}}
+  load(){try{return JSON.parse(localStorage.getItem(this.storageKey)||'null');}catch{return null;}}
+  broadcast(payload){if(this.channel)this.channel.postMessage(payload);else try{const key=`${this.channelName}:message`;localStorage.setItem(key,JSON.stringify(payload));localStorage.removeItem(key);}catch{}}
+  snapshot(){return Object.freeze({theme:this.current(),revision:this.revision,tokens:Object.fromEntries(this.tokens),started:this.started,transport:this.channel?'broadcast-channel':this.crossTab?'storage':'none'});}
+  close(){this.detachRealtime();this.channel?.close?.();this.channel=null;if(this.storageListener)globalThis.removeEventListener?.('storage',this.storageListener);this.storageListener=null;this.started=false;}
+}
+export function createThemeController(options={}){return new ThemeController(options).start();}
+export default ThemeController;

@@ -1,0 +1,9 @@
+<section class="rn-counter" aria-labelledby="counter-title">
+  <h1 id="counter-title">RawNode Live Counter</h1>
+  <output aria-live="polite" aria-atomic="true">{{ count }}</output>
+  <div role="group" aria-label="Counter actions">
+    <button type="button" rn-click="decrement" rn-loading.attr="aria-busy">−</button>
+    <button type="button" rn-click="reset" rn-loading.attr="aria-busy">Reset</button>
+    <button type="button" rn-click="increment" rn-loading.attr="aria-busy">+</button>
+  </div>
+</section>

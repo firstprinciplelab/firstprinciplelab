@@ -1,0 +1,3 @@
+'use strict';import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
+const files=['LiveInstallCommand.js','LiveDoctorCommand.js','LiveHealthCommand.js','LiveMetricsCommand.js','LiveManifestCommand.js','LiveRoomsCommand.js','LiveStateCommand.js','LiveFlushCommand.js','LiveInspectCommand.js','LiveActionCommand.js','LivePublishAssetsCommand.js'];
+test('current Live command signatures are documented from source',async()=>{for(const file of files){const source=await readFile(`reference/console/commands/${file}`,'utf8');assert.match(source,/signature\s*=/,file);} });

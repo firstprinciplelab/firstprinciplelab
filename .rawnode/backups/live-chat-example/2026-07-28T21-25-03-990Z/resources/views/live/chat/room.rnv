@@ -1,0 +1,85 @@
+<section
+  class="rn-chat-room"
+  data-live-chat-room
+  data-room="{{ room }}"
+  aria-labelledby="rn-chat-heading"
+>
+  <header class="rn-chat-room__header">
+    <div>
+      <p class="rn-chat-room__eyebrow">RawNode Live · RawMongo</p>
+      <h2 id="rn-chat-heading" class="rn-chat-room__title">{{ title || 'RawNode Live Chat' }}</h2>
+    </div>
+
+    <div class="rn-chat-room__meta" aria-label="Chat statistics">
+      <span class="rn-chat-pill">
+        <span class="rn-chat-pill__dot" aria-hidden="true"></span>
+        {{ total || 0 }} message{{ Number(total || 0) === 1 ? '' : 's' }}
+      </span>
+      <button type="button" class="rn-chat-icon-button" data-chat-refresh title="Refresh messages" aria-label="Refresh messages">
+        ↻
+      </button>
+    </div>
+  </header>
+
+  @if(error)
+    <div class="rn-chat-server-error" data-chat-server-error role="alert">
+      {{ error }}
+    </div>
+  @endif
+
+  <div
+    class="rn-chat-messages"
+    data-chat-messages
+    role="log"
+    aria-live="polite"
+    aria-relevant="additions removals"
+    tabindex="0"
+  >
+    @forelse(messages as message)
+      <article
+        class="rn-chat-message"
+        data-chat-message
+        data-message-id="{{ message.id }}"
+        data-client-id="{{ message.clientId }}"
+      >
+        <div class="rn-chat-message__avatar" aria-hidden="true">
+          {{ message.initials }}
+        </div>
+
+        <div class="rn-chat-message__content">
+          <header class="rn-chat-message__header">
+            <strong class="rn-chat-message__sender">{{ message.senderName }}</strong>
+            <time class="rn-chat-message__time" datetime="{{ message.createdAt }}">
+              {{ message.timeLabel }}
+            </time>
+          </header>
+
+          <p class="rn-chat-message__body">{{ message.body }}</p>
+        </div>
+
+        <button
+          type="button"
+          class="rn-chat-message__delete"
+          data-chat-delete
+          data-message-id="{{ message.id }}"
+          hidden
+          aria-label="Delete your message"
+          title="Delete your message"
+        >
+          ×
+        </button>
+      </article>
+    @empty
+      <div class="rn-chat-empty" data-chat-empty>
+        <span class="rn-chat-empty__icon" aria-hidden="true">💬</span>
+        <h3>No messages yet</h3>
+        <p>Start the conversation. Every open tab in this room will update in real time.</p>
+      </div>
+    @endforelse
+  </div>
+
+  <footer class="rn-chat-room__footer">
+    <span>Showing the latest {{ limit || 100 }} messages</span>
+    <time datetime="{{ loadedAt || '' }}" data-chat-loaded-at>{{ loadedAt ? 'Updated just now' : '' }}</time>
+  </footer>
+</section>

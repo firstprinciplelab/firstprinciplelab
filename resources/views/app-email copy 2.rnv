@@ -1,0 +1,461 @@
+@extends('layouts.app')
+
+@section('title')
+Email Center | Mama Africa VIP
+@endsection
+
+@section('vendorstyle')
+<link rel="stylesheet" href="{{asset('vendor/libs/perfect-scrollbar/perfect-scrollbar.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/quill/katex.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/quill/editor.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/select2/select2.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/flatpickr/flatpickr.css')}}" data-rn-head />
+@endsection
+
+@section('pagestyle')
+<link rel="stylesheet" href="{{asset('vendor/css/pages/app-email.css')}}" data-rn-head />
+<style data-rn-head>
+  #mail-center-page {
+    --mav-mail-border: color-mix(in srgb, var(--bs-border-color) 82%, transparent);
+    --mav-mail-soft: color-mix(in srgb, var(--bs-body-bg) 74%, var(--bs-primary) 4%);
+    --mav-mail-hover: color-mix(in srgb, var(--bs-primary) 10%, transparent);
+    min-height: min(78vh, 920px);
+    overflow: hidden;
+  }
+
+  #mail-center-page .app-email-sidebar,
+  #mail-center-page .app-emails-list,
+  #mail-center-page .app-email-view {
+    min-height: min(78vh, 920px);
+  }
+
+  #mail-center-page .mail-folder-link,
+  #mail-center-page .mail-label-link {
+    color: var(--bs-body-color);
+    border-radius: .65rem;
+    padding: .55rem .75rem;
+    transition: background-color .16s ease, color .16s ease;
+  }
+
+  #mail-center-page .mail-folder-link:hover,
+  #mail-center-page .mail-label-link:hover,
+  #mail-center-page .mail-folder-link.active,
+  #mail-center-page .mail-label-link.active {
+    background: var(--mav-mail-hover);
+    color: var(--bs-primary);
+  }
+
+  #mail-center-page .mail-list-shell {
+    position: relative;
+    min-height: 420px;
+  }
+
+  #mail-center-page .mail-message-row {
+    display: grid;
+    grid-template-columns: auto auto minmax(145px, 230px) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .75rem;
+    padding: .85rem 1rem;
+    border-bottom: 1px solid var(--mav-mail-border);
+    cursor: pointer;
+    transition: background-color .14s ease;
+  }
+
+  #mail-center-page .mail-message-row:hover,
+  #mail-center-page .mail-message-row.is-selected {
+    background: var(--mav-mail-hover);
+  }
+
+  #mail-center-page .mail-message-row.is-unread {
+    background: color-mix(in srgb, var(--bs-primary) 7%, transparent);
+  }
+
+  #mail-center-page .mail-message-row.is-unread .mail-row-name,
+  #mail-center-page .mail-message-row.is-unread .mail-row-subject {
+    font-weight: 700;
+    color: var(--bs-heading-color);
+  }
+
+  #mail-center-page .mail-row-summary {
+    min-width: 0;
+    display: flex;
+    gap: .4rem;
+    align-items: baseline;
+  }
+
+  #mail-center-page .mail-row-subject,
+  #mail-center-page .mail-row-snippet,
+  #mail-center-page .mail-row-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  #mail-center-page .mail-detail-body,
+  #mail-center-page .mail-thread-message-body {
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  #mail-center-page .mail-thread-message {
+    border: 1px solid var(--mav-mail-border);
+    border-radius: .9rem;
+    background: var(--mav-mail-soft);
+  }
+
+  #mail-center-page .mail-empty-state {
+    min-height: 360px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  #mail-center-page .mail-attachment-card {
+    border: 1px solid var(--mav-mail-border);
+    border-radius: .75rem;
+    padding: .75rem;
+    background: var(--mav-mail-soft);
+  }
+
+  #mail-center-page .mail-sidebar-scroll,
+  #mail-center-page .mail-message-scroll,
+  #mail-center-page .mail-detail-scroll {
+    overflow: auto;
+    max-height: calc(100vh - 14rem);
+  }
+
+  #mailComposeModal .ql-editor,
+  #mailReplyEditor .ql-editor {
+    min-height: 170px;
+  }
+
+  #mailComposeModal .modal-dialog {
+    max-width: 860px;
+  }
+
+  @media (max-width: 1199.98px) {
+    #mail-center-page .app-email-view {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      background: var(--bs-card-bg);
+      transform: translateX(100%);
+      transition: transform .2s ease;
+    }
+
+    #mail-center-page .app-email-view.show {
+      transform: translateX(0);
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    #mail-center-page .mail-message-row {
+      grid-template-columns: auto auto minmax(0, 1fr) auto;
+    }
+
+    #mail-center-page .mail-row-name {
+      display: none;
+    }
+  }
+</style>
+@endsection
+
+@section('content')
+<div
+  class="app-email card"
+  id="mail-center-page"
+  data-bootstrap-url="/admin/mail/bootstrap"
+  data-messages-url="/admin/mail/messages"
+  data-message-url="/admin/mail/messages/:id"
+  data-send-url="/admin/mail/messages/send"
+  data-draft-url="/admin/mail/drafts"
+  data-draft-update-url="/admin/mail/drafts/:id"
+  data-reply-url="/admin/mail/messages/:id/reply"
+  data-state-url="/admin/mail/messages/:id/state"
+  data-bulk-url="/admin/mail/messages/bulk"
+  data-contacts-url="/admin/mail/contacts"
+  data-labels-url="/admin/mail/labels"
+  data-attachment-url="/admin/mail/attachments"
+  data-attachment-delete-url="/admin/mail/attachments/:id"
+  data-activity-url="/admin/mail/messages/:id/activity"
+  data-cancel-schedule-url="/admin/mail/messages/:id/cancel-schedule"
+  data-ticket-url="/admin/mail/realtime-ticket"
+>
+  <div id="mail-center-alert" class="position-absolute top-0 start-50 translate-middle-x mt-3" style="z-index:1090;min-width:min(92%,600px)"></div>
+
+  <div class="row g-0 position-relative">
+    <aside class="col-lg-2 app-email-sidebar border-end flex-grow-0" id="app-email-sidebar">
+      <div class="p-3 d-grid border-bottom">
+        <button type="button" class="btn btn-primary" id="btn-mail-compose">
+          <i class="icon-base ti tabler-pencil me-1"></i> Compose
+        </button>
+      </div>
+
+      <div class="mail-sidebar-scroll p-3" id="mail-sidebar-scroll">
+        <nav class="d-grid gap-1" id="mail-folder-list" aria-label="Mailbox folders">
+          <button type="button" class="btn mail-folder-link active d-flex align-items-center text-start" data-mail-folder="inbox">
+            <i class="icon-base ti tabler-inbox me-2"></i><span class="flex-grow-1">Inbox</span><span class="badge bg-label-primary rounded-pill" data-count="inbox">0</span>
+          </button>
+          <button type="button" class="btn mail-folder-link d-flex align-items-center text-start" data-mail-folder="sent">
+            <i class="icon-base ti tabler-send me-2"></i><span class="flex-grow-1">Sent</span><span class="badge bg-label-secondary rounded-pill" data-count="sent">0</span>
+          </button>
+          <button type="button" class="btn mail-folder-link d-flex align-items-center text-start" data-mail-folder="drafts">
+            <i class="icon-base ti tabler-file-pencil me-2"></i><span class="flex-grow-1">Drafts</span><span class="badge bg-label-warning rounded-pill" data-count="drafts">0</span>
+          </button>
+          <button type="button" class="btn mail-folder-link d-flex align-items-center text-start" data-mail-folder="starred">
+            <i class="icon-base ti tabler-star me-2"></i><span class="flex-grow-1">Starred</span><span class="badge bg-label-info rounded-pill" data-count="starred">0</span>
+          </button>
+          <button type="button" class="btn mail-folder-link d-flex align-items-center text-start" data-mail-folder="archive">
+            <i class="icon-base ti tabler-archive me-2"></i><span class="flex-grow-1">Archive</span><span class="badge bg-label-secondary rounded-pill" data-count="archive">0</span>
+          </button>
+          <button type="button" class="btn mail-folder-link d-flex align-items-center text-start" data-mail-folder="spam">
+            <i class="icon-base ti tabler-alert-octagon me-2"></i><span class="flex-grow-1">Spam</span><span class="badge bg-label-danger rounded-pill" data-count="spam">0</span>
+          </button>
+          <button type="button" class="btn mail-folder-link d-flex align-items-center text-start" data-mail-folder="trash">
+            <i class="icon-base ti tabler-trash me-2"></i><span class="flex-grow-1">Trash</span><span class="badge bg-label-secondary rounded-pill" data-count="trash">0</span>
+          </button>
+        </nav>
+
+        <div class="d-flex align-items-center justify-content-between mt-4 mb-2 px-2">
+          <span class="small text-uppercase text-body-secondary">Labels</span>
+          <button type="button" class="btn btn-sm btn-icon btn-text-secondary rounded-pill" id="btn-mail-add-label" title="Add label">
+            <i class="icon-base ti tabler-plus"></i>
+          </button>
+        </div>
+        <div class="d-grid gap-1" id="mail-label-list"></div>
+
+        <div class="mt-4 p-3 rounded border" id="mail-provider-card">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge rounded-pill bg-label-secondary" id="mail-provider-status">Offline</span>
+            <small class="text-body-secondary">Mail service</small>
+          </div>
+          <small class="text-body-secondary d-block text-truncate" id="mail-primary-address">—</small>
+        </div>
+      </div>
+    </aside>
+
+    <section class="col app-emails-list border-end" id="mail-list-panel">
+      <div class="emails-list-header border-bottom p-3">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <button type="button" class="btn btn-icon btn-text-secondary d-lg-none" data-bs-toggle="sidebar" data-target="#app-email-sidebar" data-overlay>
+            <i class="icon-base ti tabler-menu-2"></i>
+          </button>
+          <div class="input-group input-group-merge flex-grow-1">
+            <span class="input-group-text"><i class="icon-base ti tabler-search"></i></span>
+            <input type="search" class="form-control" id="mail-search-input" placeholder="Search this mailbox" autocomplete="off" />
+          </div>
+          <button type="button" class="btn btn-icon btn-text-secondary" id="btn-mail-refresh" title="Refresh">
+            <i class="icon-base ti tabler-refresh"></i>
+          </button>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between gap-2">
+          <div class="d-flex align-items-center gap-1">
+            <div class="form-check mb-0 ms-1">
+              <input class="form-check-input" type="checkbox" id="mail-select-all" />
+            </div>
+            <button type="button" class="btn btn-sm btn-icon btn-text-secondary" data-mail-bulk="read" title="Mark read"><i class="icon-base ti tabler-mail-opened"></i></button>
+            <button type="button" class="btn btn-sm btn-icon btn-text-secondary" data-mail-bulk="archive" title="Archive"><i class="icon-base ti tabler-archive"></i></button>
+            <button type="button" class="btn btn-sm btn-icon btn-text-danger" data-mail-bulk="trash" title="Move to trash"><i class="icon-base ti tabler-trash"></i></button>
+          </div>
+          <div class="d-flex align-items-center gap-2 small text-body-secondary">
+            <span id="mail-list-range">0–0 of 0</span>
+            <button type="button" class="btn btn-sm btn-icon btn-text-secondary" id="btn-mail-prev" aria-label="Previous page"><i class="icon-base ti tabler-chevron-left"></i></button>
+            <button type="button" class="btn btn-sm btn-icon btn-text-secondary" id="btn-mail-next" aria-label="Next page"><i class="icon-base ti tabler-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mail-list-shell mail-message-scroll" id="mail-message-scroll">
+        <div id="mail-list-loading" class="mail-empty-state">
+          <div><span class="spinner-border text-primary mb-3" role="status"></span><p class="mb-0 text-body-secondary">Loading mailbox…</p></div>
+        </div>
+        <div id="mail-message-list"></div>
+        <div id="mail-list-empty" class="mail-empty-state d-none">
+          <div>
+            <div class="avatar avatar-xl bg-label-primary rounded-circle mx-auto mb-3"><span class="avatar-initial"><i class="icon-base ti tabler-mail-off icon-32px"></i></span></div>
+            <h5 class="mb-1">Nothing here yet</h5>
+            <p class="text-body-secondary mb-0" id="mail-empty-copy">This mailbox folder is empty.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="col-xl-5 app-email-view d-none d-xl-block" id="mail-detail-panel">
+      <div class="mail-empty-state" id="mail-detail-empty">
+        <div>
+          <div class="avatar avatar-xl bg-label-primary rounded-circle mx-auto mb-3"><span class="avatar-initial"><i class="icon-base ti tabler-mail-opened icon-32px"></i></span></div>
+          <h5 class="mb-1">Select an email</h5>
+          <p class="text-body-secondary mb-0">Choose a message to read, reply, or manage it.</p>
+        </div>
+      </div>
+
+      <div id="mail-detail-content" class="d-none h-100">
+        <header class="p-3 border-bottom d-flex align-items-center justify-content-between gap-2">
+          <div class="d-flex align-items-center gap-2 min-w-0">
+            <button type="button" class="btn btn-icon btn-text-secondary d-xl-none" id="btn-mail-detail-back"><i class="icon-base ti tabler-arrow-left"></i></button>
+            <div class="min-w-0">
+              <h5 class="mb-0 text-truncate" id="mail-detail-subject">—</h5>
+              <small class="text-body-secondary" id="mail-detail-status">—</small>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-1">
+            <button type="button" class="btn btn-icon btn-text-secondary" id="btn-mail-star" title="Star"><i class="icon-base ti tabler-star"></i></button>
+            <button type="button" class="btn btn-icon btn-text-secondary" id="btn-mail-archive" title="Archive"><i class="icon-base ti tabler-archive"></i></button>
+            <button type="button" class="btn btn-icon btn-text-danger" id="btn-mail-trash" title="Trash"><i class="icon-base ti tabler-trash"></i></button>
+          </div>
+        </header>
+
+        <div class="mail-detail-scroll p-3" id="mail-detail-scroll">
+          <div id="mail-thread-list" class="d-grid gap-3"></div>
+
+          <div class="card mt-4" id="mail-reply-card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+              <h6 class="mb-0">Reply</h6>
+              <span class="small text-body-secondary" id="mail-reply-to-label"></span>
+            </div>
+            <div class="card-body">
+              <div id="mailReplyEditor" class="border rounded"></div>
+              <div class="d-flex justify-content-end mt-3">
+                <button type="button" class="btn btn-primary" id="btn-mail-reply"><i class="icon-base ti tabler-send me-1"></i> Send Reply</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Compose -->
+<div class="modal fade" id="mailComposeModal" tabindex="-1" aria-labelledby="mailComposeTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header border-bottom">
+        <div>
+          <h5 class="modal-title" id="mailComposeTitle">New Message</h5>
+          <small class="text-body-secondary" id="mail-compose-save-status">Draft not saved</small>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <form id="mail-compose-form" data-no-sdspa data-rn-ajax onsubmit="return false;">
+          <input type="hidden" id="mail-compose-message-id" />
+          <input type="hidden" id="mail-compose-thread-id" />
+          <input type="hidden" id="mail-compose-draft-token" />
+          <input type="hidden" id="mail-compose-in-reply-to" />
+          <div id="mail-compose-alert" class="mb-3"></div>
+
+          <div class="mb-3">
+            <label class="form-label" for="mail-compose-from">From</label>
+            <select class="form-select" id="mail-compose-from"></select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="mail-compose-to">To</label>
+            <select class="form-select" id="mail-compose-to" multiple data-placeholder="Recipients"></select>
+          </div>
+
+          <div class="d-flex gap-2 mb-3">
+            <button type="button" class="btn btn-sm btn-label-secondary" id="btn-mail-toggle-cc">CC</button>
+            <button type="button" class="btn btn-sm btn-label-secondary" id="btn-mail-toggle-bcc">BCC</button>
+          </div>
+
+          <div class="mb-3 d-none" id="mail-compose-cc-row">
+            <label class="form-label" for="mail-compose-cc">CC</label>
+            <select class="form-select" id="mail-compose-cc" multiple></select>
+          </div>
+
+          <div class="mb-3 d-none" id="mail-compose-bcc-row">
+            <label class="form-label" for="mail-compose-bcc">BCC</label>
+            <select class="form-select" id="mail-compose-bcc" multiple></select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="mail-compose-subject">Subject</label>
+            <input type="text" class="form-control" id="mail-compose-subject" maxlength="500" placeholder="Subject" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Message</label>
+            <div class="border rounded overflow-hidden">
+              <div id="mail-compose-toolbar" class="border-bottom px-2 py-1">
+                <span class="ql-formats">
+                  <button type="button" class="ql-bold"></button>
+                  <button type="button" class="ql-italic"></button>
+                  <button type="button" class="ql-underline"></button>
+                  <button type="button" class="ql-list" value="ordered"></button>
+                  <button type="button" class="ql-list" value="bullet"></button>
+                  <button type="button" class="ql-link"></button>
+                </span>
+              </div>
+              <div id="mail-compose-editor"></div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="mail-compose-files">Attachments</label>
+            <input type="file" class="form-control" id="mail-compose-files" multiple accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt,.csv,.json,.xls,.xlsx,.docx,.zip" />
+            <div class="form-text">Private attachments; maximum limits are enforced by the server.</div>
+            <div class="d-grid gap-2 mt-2" id="mail-compose-attachment-list"></div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="mail-compose-priority">Priority</label>
+              <select class="form-select" id="mail-compose-priority">
+                <option value="normal">Normal</option>
+                <option value="high">High</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="mail-compose-schedule">Schedule (optional)</label>
+              <input type="datetime-local" class="form-control" id="mail-compose-schedule" />
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer border-top justify-content-between">
+        <button type="button" class="btn btn-label-secondary" id="btn-mail-save-draft"><i class="icon-base ti tabler-device-floppy me-1"></i> Save Draft</button>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary" id="btn-mail-send"><i class="icon-base ti tabler-send me-1"></i> Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Label modal -->
+<div class="modal fade" id="mailLabelModal" tabindex="-1" aria-labelledby="mailLabelTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="mailLabelTitle">Create Label</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <form id="mail-label-form" data-no-sdspa data-rn-ajax onsubmit="return false;">
+          <div id="mail-label-alert" class="mb-3"></div>
+          <div class="mb-3"><label class="form-label" for="mail-label-name">Name</label><input type="text" class="form-control" id="mail-label-name" maxlength="80" required /></div>
+          <div><label class="form-label" for="mail-label-color">Color</label><select class="form-select" id="mail-label-color"><option value="primary">Primary</option><option value="success">Success</option><option value="warning">Warning</option><option value="danger">Danger</option><option value="info">Info</option><option value="secondary">Secondary</option></select></div>
+        </form>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-primary" id="btn-mail-label-save">Save</button></div>
+    </div>
+  </div>
+</div>
+@endsection
+
+@section('vendorscript')
+<script src="{{asset('vendor/libs/perfect-scrollbar/perfect-scrollbar.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/quill/katex.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/quill/quill.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/select2/select2.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/flatpickr/flatpickr.js')}}" data-rn-page-script></script>
+@endsection
+
+@section('pagescript')
+<script type="module" src="{{asset('js/app-email.js')}}?v=mail-center-enterprise-2" data-rn-page-script></script>
+@endsection

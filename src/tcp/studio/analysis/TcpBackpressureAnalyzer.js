@@ -1,0 +1,3 @@
+'use strict';
+export class TcpBackpressureAnalyzer { analyze(registry){const issues=[];for(const entry of registry.all()){const policy=entry.backpressure;if(!policy)continue;if(policy.strategy==='inherit')issues.push({code:'TCP_BACKPRESSURE_INHERITED',severity:'info',definition:entry.id,message:`Operation [${entry.id}] inherits runtime backpressure policy.`});if(policy.maxQueuedMessages<0||policy.maxBufferedBytes<0)issues.push({code:'TCP_BACKPRESSURE_BOUND_INVALID',severity:'error',definition:entry.id,message:`Operation [${entry.id}] has invalid backpressure bounds.`});}return{ok:!issues.some((entry)=>entry.severity==='error'),issues};} }
+export default TcpBackpressureAnalyzer;

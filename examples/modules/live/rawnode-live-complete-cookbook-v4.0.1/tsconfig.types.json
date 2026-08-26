@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "allowJs": false,
+    "baseUrl": ".",
+    "paths": {
+      "#live": ["./vendor/types/live/index.d.ts"],
+      "#rawnode-live/browser": ["./vendor/types/live/browser.d.ts"],
+      "#rawnode-live-protocol": ["./vendor/types/live/client-protocol.d.ts"]
+    },
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+  },
+  "include": [
+    "tests/types/**/*.ts",
+    "vendor/types/**/*.d.ts"
+  ]
+}

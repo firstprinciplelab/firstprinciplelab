@@ -1,0 +1,2556 @@
+
+
+================================================
+FILE PATH: ./RawEditor.js
+================================================
+
+// resources/assets/js/editor/RawEditor.js
+
+import DocsCode from '../components/DocsCode.js';
+import { RawEditorState } from './RawEditorState.js';
+import {
+  createClientId,
+  updateBlockOperation,
+  insertBlockOperation,
+  removeBlockOperation,
+  applyClientOperation,
+} from './operations.js';
+import { EditorRealtimeClient } from './EditorRealtimeClient.js';
+if (!customElements.get('docs-code')) {
+  customElements.define('docs-code', DocsCode);
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function escapeAttr(value) {
+  return escapeHtml(value).replace(/`/g, '&#096;');
+}
+
+function escapeScriptText(value) {
+  return String(value ?? '').replace(/<\/script/gi, '<\\/script');
+}
+
+function blockText(block) {
+  return Array.isArray(block?.children)
+    ? block.children.map((child) => child?.text || '').join('')
+    : '';
+}
+
+function textChildren(text) {
+  return [{ text: String(text ?? '') }];
+}
+
+function debounce(fn, ms) {
+  let timer = null;
+
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), ms);
+  };
+}
+
+export class RawEditor extends HTMLElement {
+   static get observedAttributes() {
+    return ['document-id', 'endpoint', 'readonly', 'realtime', 'realtime-url', 'actor-id'];
+  }
+
+  constructor() {
+    super();
+
+    this.attachShadow({ mode: 'open' });
+
+    this.state = new RawEditorState(null);
+       this.endpoint = '';
+    this.documentId = '';
+    this.readonly = false;
+    this.pending = new Map();
+
+    this.clientId = createClientId('client');
+    this.actorId = '';
+    this.realtimeEnabled = false;
+    this.realtimeUrl = '';
+    this.realtimeClient = null;
+
+    this.operationQueue = [];
+    this.operationFlushActive = false;
+
+    this._saveDebounced = debounce((operation) => this.sendOperation(operation), 350);
+    this._unsubscribe = null;
+  }
+
+  connectedCallback() {
+    this.documentId = this.getAttribute('document-id') || this.getAttribute('doc') || 'demo';
+       this.endpoint = this.getAttribute('endpoint') || `/api/editor/${encodeURIComponent(this.documentId)}`;
+    this.readonly = this.hasAttribute('readonly');
+    this.realtimeEnabled = this.hasAttribute('realtime');
+    this.realtimeUrl = this.getAttribute('realtime-url') || window.RawNodeEditor?.realtimeUrl || '';
+    this.actorId = this.getAttribute('actor-id') || this.clientId;
+
+    this._unsubscribe = this.state.subscribe(() => this.render());
+
+    this.load();
+  }
+
+  disconnectedCallback() {
+    if (this._unsubscribe) this._unsubscribe();
+    this._unsubscribe = null;
+
+    this.realtimeClient?.close?.();
+    this.realtimeClient = null;
+  }
+
+  attributeChangedCallback() {
+    if (!this.isConnected) return;
+
+    this.documentId = this.getAttribute('document-id') || this.getAttribute('doc') || this.documentId;
+    this.endpoint = this.getAttribute('endpoint') || `/api/editor/${encodeURIComponent(this.documentId)}`;
+    this.readonly = this.hasAttribute('readonly');
+
+    this.load();
+  }
+
+  async load() {
+    try {
+      const response = await fetch(this.endpoint, {
+        headers: { accept: 'application/json' },
+      });
+
+      const payload = await response.json();
+
+         if (payload?.document) {
+        this.state.set(payload.document);
+        this.setupRealtime();
+      }
+    } catch (error) {
+      console.error('[raw-editor] load failed', error);
+      this.renderError(error);
+    }
+  }
+
+   async sendOperation(operation) {
+    if (!operation || this.readonly) return;
+
+    const op = {
+      ...operation,
+      actorId: operation.actorId || this.actorId || this.clientId,
+    };
+
+    if (op.type === 'update_block' && op.blockId) {
+      const existing = this.operationQueue.find((queued) => (
+        queued.type === 'update_block' &&
+        queued.blockId === op.blockId
+      ));
+
+      if (existing) {
+        existing.patch = {
+          ...(existing.patch || {}),
+          ...(op.patch || {}),
+        };
+        existing.timestamp = Date.now();
+        return this.flushOperations();
+      }
+    }
+
+    this.operationQueue.push(op);
+    return this.flushOperations();
+  }
+
+  async flushOperations() {
+    if (this.operationFlushActive) return;
+    this.operationFlushActive = true;
+
+    try {
+      while (this.operationQueue.length) {
+        const current = this.state.get();
+        const raw = this.operationQueue.shift();
+
+        const op = {
+          ...raw,
+          documentId: current?.id || raw.documentId || this.documentId,
+          baseVersion: Number.isFinite(Number(current?.version))
+            ? current.version
+            : raw.baseVersion,
+          actorId: raw.actorId || this.actorId || this.clientId,
+        };
+
+        const payload = await this.postOperation(op);
+
+        if (payload?.document) {
+          this.state.set(payload.document);
+        }
+      }
+    } catch (error) {
+      console.error('[raw-editor] operation failed', error);
+      this.operationQueue.length = 0;
+      await this.load();
+    } finally {
+      this.operationFlushActive = false;
+    }
+  }
+
+  async postOperation(operation) {
+    const response = await fetch(`${this.endpoint}/ops`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify({ operation }),
+    });
+
+    const payload = await response.json();
+
+    if (!response.ok || payload?.ok === false) {
+      const error = new Error(payload?.error?.message || 'Editor operation failed');
+      error.payload = payload;
+      throw error;
+    }
+
+    return payload;
+  }
+
+  setupRealtime() {
+    if (!this.realtimeEnabled || this.realtimeClient || !this.documentId) return;
+
+    this.realtimeClient = new EditorRealtimeClient({
+      url: this.realtimeUrl,
+      documentId: this.documentId,
+      actorId: this.actorId || this.clientId,
+
+      onJoined: (payload) => {
+        const current = this.state.get();
+
+        if (
+          payload?.document &&
+          (!current || Number(payload.document.version || 0) > Number(current.version || 0))
+        ) {
+          this.state.set(payload.document);
+        }
+      },
+
+      onOperation: (payload) => {
+        this.handleRemoteOperation(payload);
+      },
+
+      onError: (error) => {
+        console.warn('[raw-editor] realtime error', error);
+      },
+    });
+
+    this.realtimeClient.connect();
+  }
+
+  handleRemoteOperation(payload = {}) {
+    const operation = payload.operation || null;
+    if (!operation) return;
+
+    const actorId = payload.actorId || operation.actorId || null;
+    if (actorId && actorId === (this.actorId || this.clientId)) return;
+
+    const current = this.state.get();
+    if (!current) return;
+
+    const next = applyClientOperation(current, operation, payload.version);
+    this.state.set(next);
+  }
+
+  render() {
+    const doc = this.state.get();
+
+    if (!doc) {
+      this.shadowRoot.innerHTML = this.styles() + `<div class="rn-editor-shell">Loading editor...</div>`;
+      return;
+    }
+
+    this.shadowRoot.innerHTML = [
+      this.styles(),
+      `<section class="rn-editor-shell" data-document="${escapeAttr(doc.id)}">`,
+      this.toolbar(),
+      `<div class="rn-editor-canvas" part="canvas">`,
+      doc.blocks.map((block, index) => this.renderBlock(block, index)).join(''),
+      `</div>`,
+      `</section>`,
+    ].join('');
+
+    this.bindEvents();
+  }
+
+  renderError(error) {
+    this.shadowRoot.innerHTML = [
+      this.styles(),
+      `<div class="rn-editor-error">`,
+      `<strong>Editor failed to load.</strong>`,
+      `<span>${escapeHtml(error?.message || error)}</span>`,
+      `</div>`,
+    ].join('');
+  }
+
+  toolbar() {
+    if (this.readonly) return '';
+
+    return [
+      `<div class="rn-editor-toolbar" part="toolbar">`,
+      `<button type="button" data-rn-add="paragraph">Paragraph</button>`,
+      `<button type="button" data-rn-add="heading">Heading</button>`,
+      `<button type="button" data-rn-add="quote">Quote</button>`,
+      `<button type="button" data-rn-add="code">Code</button>`,
+      `</div>`,
+    ].join('');
+  }
+
+  renderBlock(block, index) {
+    const type = block?.type || 'paragraph';
+
+    if (type === 'heading') return this.renderTextBlock(block, index, 'h2');
+    if (type === 'quote') return this.renderTextBlock(block, index, 'blockquote');
+    if (type === 'code') return this.renderCodeBlock(block, index);
+
+    return this.renderTextBlock(block, index, 'p');
+  }
+
+  renderTextBlock(block, index, tag) {
+    const text = blockText(block);
+    const level = block?.type === 'heading' ? Math.max(1, Math.min(6, Number(block.level || 2))) : null;
+    const realTag = level ? `h${level}` : tag;
+
+    return [
+      `<div class="rn-editor-block" data-block-id="${escapeAttr(block.id)}" data-index="${index}" data-type="${escapeAttr(block.type)}">`,
+      `<${realTag} class="rn-editor-text" contenteditable="${this.readonly ? 'false' : 'true'}" data-rn-edit="text">${escapeHtml(text)}</${realTag}>`,
+      this.blockControls(block),
+      `</div>`,
+    ].join('');
+  }
+
+  renderCodeBlock(block, index) {
+    const attrs = block.attrs || {};
+    const lang = attrs.lang || 'js';
+    const theme = attrs.theme || 'vs-modern';
+    const code = String(block.code || '');
+
+    return [
+      `<div class="rn-editor-block rn-editor-block--code" data-block-id="${escapeAttr(block.id)}" data-index="${index}" data-type="code">`,
+      `<textarea class="rn-editor-code-input" data-rn-edit="code" spellcheck="false" ${this.readonly ? 'readonly' : ''}>${escapeHtml(code)}</textarea>`,
+      `<docs-code lang="${escapeAttr(lang)}" theme="${escapeAttr(theme)}" line-numbers ssr>`,
+      `<script type="text/plain">${escapeScriptText(code)}</script>`,
+      `</docs-code>`,
+      this.blockControls(block),
+      `</div>`,
+    ].join('');
+  }
+
+  blockControls(block) {
+    if (this.readonly) return '';
+
+        return [
+      `<div class="rn-editor-block-controls">`,
+      `<button type="button" data-rn-move-up="${escapeAttr(block.id)}" aria-label="Move block up">↑</button>`,
+      `<button type="button" data-rn-move-down="${escapeAttr(block.id)}" aria-label="Move block down">↓</button>`,
+      `<button type="button" data-rn-remove="${escapeAttr(block.id)}" aria-label="Remove block">×</button>`,
+      `</div>`,
+    ].join('');
+  }
+
+  bindEvents() {
+    if (this.readonly) return;
+
+    this.shadowRoot.querySelectorAll('[data-rn-edit="text"]').forEach((node) => {
+      node.addEventListener('input', (event) => {
+        const blockEl = event.currentTarget.closest('.rn-editor-block');
+        const blockId = blockEl?.getAttribute('data-block-id');
+        if (!blockId) return;
+
+        const doc = this.state.get();
+        const block = this.state.block(blockId);
+        const text = event.currentTarget.textContent || '';
+
+        const patch = {
+          children: textChildren(text),
+        };
+
+        // this.state.replaceBlock(blockId, { ...block, ...patch });
+
+        // const op = updateBlockOperation(doc, blockId, patch);
+        // this._saveDebounced(op);
+
+                this.state.replaceBlock(blockId, { ...block, ...patch }, { emit: false });
+
+        const op = updateBlockOperation(doc, blockId, patch);
+        this._saveDebounced(op);
+      });
+    });
+
+    this.shadowRoot.querySelectorAll('[data-rn-edit="code"]').forEach((node) => {
+      node.addEventListener('input', (event) => {
+        const blockEl = event.currentTarget.closest('.rn-editor-block');
+        const blockId = blockEl?.getAttribute('data-block-id');
+        if (!blockId) return;
+
+        const doc = this.state.get();
+        const block = this.state.block(blockId);
+        const code = event.currentTarget.value || '';
+
+        const patch = { code };
+
+
+                this.state.replaceBlock(blockId, { ...block, ...patch }, { emit: false });
+
+        const op = updateBlockOperation(doc, blockId, patch);
+        this._saveDebounced(op);
+      });
+    });
+
+    this.shadowRoot.querySelectorAll('[data-rn-add]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const type = button.getAttribute('data-rn-add');
+        this.addBlock(type);
+      });
+    });
+
+        this.shadowRoot.querySelectorAll('[data-rn-move-up]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const blockId = button.getAttribute('data-rn-move-up');
+        this.moveBlock(blockId, 'up');
+      });
+    });
+
+    this.shadowRoot.querySelectorAll('[data-rn-move-down]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const blockId = button.getAttribute('data-rn-move-down');
+        this.moveBlock(blockId, 'down');
+      });
+    });
+
+    this.shadowRoot.querySelectorAll('[data-rn-remove]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const blockId = button.getAttribute('data-rn-remove');
+        this.removeBlock(blockId);
+      });
+    });
+  }
+
+  addBlock(type) {
+    const doc = this.state.get();
+    if (!doc) return;
+
+    const block = this.createBlock(type);
+    const index = doc.blocks.length;
+
+    this.state.set({
+      ...doc,
+      blocks: [...doc.blocks, block],
+    });
+
+    const op = insertBlockOperation(doc, index, block);
+    this.sendOperation(op);
+  }
+
+  removeBlock(blockId) {
+    const doc = this.state.get();
+    if (!doc || doc.blocks.length <= 1) return;
+
+    this.state.set({
+      ...doc,
+      blocks: doc.blocks.filter((block) => block.id !== blockId),
+    });
+
+    const op = removeBlockOperation(doc, blockId);
+    this.sendOperation(op);
+  }
+
+    moveBlock(blockId, direction) {
+    const doc = this.state.get();
+    if (!doc || !Array.isArray(doc.blocks)) return;
+
+    const from = doc.blocks.findIndex((block) => block.id === blockId);
+    if (from === -1) return;
+
+    const to = direction === 'up'
+      ? Math.max(0, from - 1)
+      : Math.min(doc.blocks.length - 1, from + 1);
+
+    if (from === to) return;
+
+    const blocks = [...doc.blocks];
+    const [block] = blocks.splice(from, 1);
+    blocks.splice(to, 0, block);
+
+    this.state.set({
+      ...doc,
+      blocks,
+    });
+
+    const op = {
+      id: createClientId('op'),
+      type: 'move_block',
+      documentId: doc.id,
+      blockId,
+      toIndex: to,
+      baseVersion: doc.version,
+      timestamp: Date.now(),
+    };
+
+    this.sendOperation(op);
+  }
+
+  createBlock(type) {
+    const id = `blk_${Date.now().toString(36)}_${Math.floor(Math.random() * 0xfffff).toString(36)}`;
+
+    if (type === 'heading') {
+      return {
+        id,
+        type: 'heading',
+        level: 2,
+        children: [{ text: 'Heading' }],
+      };
+    }
+
+    if (type === 'quote') {
+      return {
+        id,
+        type: 'quote',
+        children: [{ text: 'Quote' }],
+      };
+    }
+
+    if (type === 'code') {
+      return {
+        id,
+        type: 'code',
+        code: `console.log('RawNode Editor');`,
+        attrs: {
+          lang: 'js',
+          theme: 'vs-modern',
+          lineNumbers: true,
+        },
+      };
+    }
+
+    return {
+      id,
+      type: 'paragraph',
+      children: [{ text: 'New paragraph' }],
+    };
+  }
+
+  styles() {
+    return `
+<style>
+:host {
+  display: block;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #111827;
+}
+
+.rn-editor-shell {
+  border: 1px solid rgba(15, 23, 42, .12);
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.rn-editor-toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  border-bottom: 1px solid rgba(15, 23, 42, .1);
+  background: #f8fafc;
+}
+
+.rn-editor-toolbar button,
+.rn-editor-block-controls button {
+  border: 1px solid rgba(15, 23, 42, .16);
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.rn-editor-canvas {
+  padding: 24px;
+}
+
+.rn-editor-block {
+  position: relative;
+  margin: 0 0 14px;
+  border-radius: 12px;
+}
+
+.rn-editor-block:hover {
+  outline: 1px dashed rgba(37, 99, 235, .35);
+  outline-offset: 6px;
+}
+
+.rn-editor-text {
+  outline: none;
+  margin: 0;
+  line-height: 1.7;
+}
+
+h1.rn-editor-text,
+h2.rn-editor-text,
+h3.rn-editor-text,
+h4.rn-editor-text,
+h5.rn-editor-text,
+h6.rn-editor-text {
+  line-height: 1.22;
+  margin: 0;
+}
+
+blockquote.rn-editor-text {
+  border-left: 4px solid rgba(37, 99, 235, .35);
+  padding-left: 14px;
+  color: #475569;
+}
+
+.rn-editor-code-input {
+  width: 100%;
+  min-height: 120px;
+  box-sizing: border-box;
+  border: 1px solid rgba(15, 23, 42, .12);
+  border-radius: 12px;
+  padding: 12px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  margin-bottom: 10px;
+}
+
+.rn-editor-block-controls {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  display: none;
+}
+
+.rn-editor-block:hover .rn-editor-block-controls {
+  display: block;
+}
+
+.rn-editor-error {
+  padding: 16px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+docs-code {
+  display: block;
+}
+</style>
+`;
+  }
+}
+
+================================================
+FILE PATH: ./studio/BlockInserter.js
+================================================
+
+const element=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;};
+const FALLBACK=[['Text','paragraph'],['Heading','heading'],['Quote','blockquote'],['Code','codeBlock'],['Bulleted list','bulletList'],['Numbered list','orderedList'],['Task list','taskList'],['Image','image'],['Table','table'],['Callout','callout'],['Columns','columns'],['Divider','horizontalRule'],['Details','details']];
+export class BlockInserter{
+ constructor({nodes=[],onInsert=()=>{}}={}){this.nodes=(nodes.length?nodes:FALLBACK.map(([label,name])=>({name,label,group:'Core'}))).map((x)=>({...x,label:x.label??x.title??x.name}));this.onInsert=onInsert;this.abort=new AbortController();}
+ mount(root){const search=element('input','rn-editor-panel-search');search.type='search';search.placeholder='Search blocks';search.setAttribute('aria-label','Search blocks');const list=element('div','rn-editor-block-list');list.setAttribute('role','list');root.replaceChildren(search,list);const render=()=>{const query=search.value.trim().toLowerCase();list.replaceChildren();for(const node of this.nodes.filter((x)=>!query||`${x.label} ${x.name} ${x.group??''}`.toLowerCase().includes(query))){const button=element('button','rn-editor-block-item');button.type='button';button.dataset.blockType=node.name;button.setAttribute('role','listitem');const label=element('strong',null,node.label);const detail=element('small',null,node.description??node.group??'Block');button.append(label,detail);button.addEventListener('click',()=>this.onInsert(node),{signal:this.abort.signal});list.append(button);}if(!list.childElementCount)list.append(element('p','rn-editor-panel-empty','No matching blocks'));};search.addEventListener('input',render,{signal:this.abort.signal});render();return()=>this.destroy();}
+ destroy(){this.abort.abort();}
+}
+
+
+================================================
+FILE PATH: ./studio/CommentsPanel.js
+================================================
+
+export class CommentsPanel{
+ constructor({client,documentId,actor=null}={}){this.client=client;this.documentId=documentId;this.actor=actor;this.threads=[];this.abort=new AbortController();}
+ mount(root){this.root=root;this.#shell();this.off=this.client?.on?.('comment',(value)=>{const thread=value?.payload?.thread??value?.thread;if(thread)this.upsert(thread);});return()=>this.destroy();}
+ setThreads(threads){this.threads=[...threads];this.render();}
+ upsert(thread){const index=this.threads.findIndex((x)=>x.id===thread.id);if(index<0)this.threads.push(thread);else this.threads[index]=thread;this.render();}
+ #shell(){const form=document.createElement('form');form.className='rn-editor-comment-form';const input=document.createElement('textarea');input.rows=2;input.placeholder='Add a comment';input.setAttribute('aria-label','Comment');const submit=document.createElement('button');submit.type='submit';submit.textContent='Comment';form.append(input,submit);this.list=document.createElement('div');this.list.className='rn-editor-comment-list';this.root.replaceChildren(form,this.list);form.addEventListener('submit',async(event)=>{event.preventDefault();const body=input.value.trim();if(!body)return;submit.disabled=true;try{const anchor=this.root.closest('raw-editor-studio')?.editorElement?.getSelection?.()??null;const result=await this.client?.comment?.('create',{input:{body,anchor}});const thread=result?.payload?.thread??result?.thread;if(thread)this.upsert(thread);input.value='';}finally{submit.disabled=false;}},{signal:this.abort.signal});this.render();}
+ render(){if(!this.list)return;this.list.replaceChildren();for(const thread of this.threads.filter((x)=>x.status!=='archived')){const article=document.createElement('article');article.className='rn-editor-comment';const meta=document.createElement('small');meta.textContent=thread.status;article.append(meta);for(const comment of thread.comments??[]){const body=document.createElement('p');body.textContent=comment.body;article.append(body);}const resolve=document.createElement('button');resolve.type='button';resolve.textContent=thread.status==='resolved'?'Reopen':'Resolve';resolve.addEventListener('click',()=>this.client?.comment?.('resolve',{threadId:thread.id,input:{resolved:thread.status!=='resolved'}}),{signal:this.abort.signal});article.append(resolve);this.list.append(article);}if(!this.list.childElementCount){const empty=document.createElement('p');empty.className='rn-editor-panel-empty';empty.textContent='No comments yet.';this.list.append(empty);}}
+ destroy(){this.abort.abort();this.off?.();}
+}
+
+
+================================================
+FILE PATH: ./studio/CommandRegistry.js
+================================================
+
+export class StudioCommandError extends Error{constructor(message,code='ERR_EDITOR_STUDIO_COMMAND'){super(message);this.name='StudioCommandError';this.code=code;}}
+export class StudioCommandRegistry{
+ #commands=new Map();
+ register(command){if(!command||typeof command.id!=='string'||!command.id)throw new StudioCommandError('Command id is required.');if(typeof command.execute!=='function')throw new StudioCommandError(`Command "${command.id}" requires execute().`);if(this.#commands.has(command.id))throw new StudioCommandError(`Command "${command.id}" is already registered.`);this.#commands.set(command.id,Object.freeze({...command}));return()=>this.#commands.delete(command.id);}
+ registerMany(commands){return commands.map((x)=>this.register(x));}
+ get(id){return this.#commands.get(id)??null;}
+ list({query='',context={}}={}){const needle=query.trim().toLowerCase();return[...this.#commands.values()].filter((x)=>!x.when||x.when(context)).filter((x)=>!needle||`${x.label??x.id} ${x.description??''} ${(x.keywords??[]).join(' ')}`.toLowerCase().includes(needle)).sort((a,b)=>(a.group??'').localeCompare(b.group??'')||(a.order??100)-(b.order??100)||(a.label??a.id).localeCompare(b.label??b.id));}
+ async execute(id,context={},...args){const command=this.get(id);if(!command)throw new StudioCommandError(`Unknown command "${id}".`,'ERR_EDITOR_STUDIO_COMMAND_NOT_FOUND');if(command.when&&!command.when(context))throw new StudioCommandError(`Command "${id}" is unavailable.`,'ERR_EDITOR_STUDIO_COMMAND_UNAVAILABLE');return command.execute(context,...args);}
+}
+
+
+================================================
+FILE PATH: ./studio/EditorPluginHost.js
+================================================
+
+export class EditorPluginHost{
+ #plugins=[];#cleanups=[];
+ constructor({capabilities=new Set(),policy=async()=>true}={}){this.capabilities=capabilities;this.policy=policy;}
+ async install(plugin,context={}){if(!plugin||typeof plugin.name!=='string')throw new TypeError('Studio plugin requires a name.');for(const capability of plugin.requires??[])if(!this.capabilities.has(capability))throw new Error(`Studio plugin "${plugin.name}" requires capability "${capability}".`);if(!await this.policy('plugin.install',plugin,context))throw new Error(`Studio plugin "${plugin.name}" is not permitted.`);const cleanup=await plugin.mount?.(Object.freeze({...context,capabilities:this.capabilities}));this.#plugins.push(plugin);if(typeof cleanup==='function')this.#cleanups.push(cleanup);return plugin;}
+ async destroy(){for(const cleanup of this.#cleanups.splice(0).reverse())await cleanup();for(const plugin of this.#plugins.splice(0).reverse())await plugin.teardown?.();}
+}
+
+
+================================================
+FILE PATH: ./studio/DocumentOutline.js
+================================================
+
+const heading=(block)=>block.type==='heading';
+function collect(blocks,out=[]){for(const block of blocks??[]){if(heading(block))out.push({id:block.id,level:block.attrs?.level??2,text:block.text?.trim()||'Untitled heading'});if(block.children)collect(block.children,out);}return out;}
+export class DocumentOutline{
+ constructor({editor,onSelect=null}={}){this.editor=editor;this.onSelect=onSelect;this.abort=new AbortController();}
+ mount(root){this.root=root;this.render();this.editor?.addEventListener?.('change',()=>this.render(),{signal:this.abort.signal});return()=>this.destroy();}
+ render(){const documentValue=this.editor?.getDocument?.()??this.editor?.value??{};const rows=collect(documentValue.blocks);this.root.replaceChildren();if(!rows.length){const empty=document.createElement('p');empty.className='rn-editor-panel-empty';empty.textContent='Add headings to build an outline.';this.root.append(empty);return;}const nav=document.createElement('nav');nav.setAttribute('aria-label','Document outline');for(const row of rows){const button=document.createElement('button');button.type='button';button.className='rn-editor-outline-item';button.style.setProperty('--outline-depth',String(Math.max(0,row.level-1)));button.textContent=row.text;button.addEventListener('click',()=>{this.editor?.focusBlock?.(row.id);this.onSelect?.(row);});nav.append(button);}this.root.append(nav);}
+ destroy(){this.abort.abort();}
+}
+
+
+================================================
+FILE PATH: ./studio/EditorStudioApplication.js
+================================================
+
+import { StudioCommandRegistry } from './CommandRegistry.js';
+import { CommandPalette } from './CommandPalette.js';
+import { defineRawEditorStudio } from './RawEditorStudioElement.js';
+import { StudioPanelRegistry } from './StudioPanelRegistry.js';
+import { BlockInserter } from './BlockInserter.js';
+import { DocumentOutline } from './DocumentOutline.js';
+import { InspectorPanel } from './InspectorPanel.js';
+import { CommentsPanel } from './CommentsPanel.js';
+import { SlashCommandController } from './SlashCommandController.js';
+import { AutosaveCoordinator } from './AutosaveCoordinator.js';
+import { EditorPluginHost } from './EditorPluginHost.js';
+import { EditorDefinitionClient } from './EditorDefinitionClient.js';
+import { EditorHistoryPanel } from './EditorHistoryPanel.js';
+import { EditorPresencePanel } from './EditorPresencePanel.js';
+import { EditorWorkflowPanel } from './EditorWorkflowPanel.js';
+import { EditorPreviewPanel } from './EditorPreviewPanel.js';
+import { EditorDefinitionPanel } from './EditorDefinitionPanel.js';
+
+export class EditorStudioApplication {
+  #off = [];
+  #destroyed = false;
+  #shortcut;
+
+  constructor({
+    root,
+    editor,
+    realtime = null,
+    definition = null,
+    definitionUrl = null,
+    definitionRequired = false,
+    commands = [],
+    extensions = null,
+    panels = [],
+    plugins = [],
+    capabilities = ['editor', 'commands', 'panels'],
+    autosave = 1_500,
+    onSave = null,
+    onPublish = null,
+    onPreview = null,
+    onHistory = null,
+    onRestore = null,
+    onWorkflow = null,
+    onTransition = null,
+  } = {}) {
+    if (!root) throw new TypeError('EditorStudioApplication requires a root element.');
+    this.root = root;
+    this.editor = editor ?? root.editorElement ?? root.querySelector('raw-editor');
+    if (!this.editor) throw new TypeError('Studio requires a <raw-editor> instance.');
+    this.realtime = realtime;
+    this.extensions = extensions;
+    this.plugins = plugins;
+    this.onSave = onSave;
+    this.onPublish = onPublish;
+    this.onPreview = onPreview;
+    this.onHistory = onHistory;
+    this.onRestore = onRestore;
+    this.onWorkflow = onWorkflow;
+    this.onTransition = onTransition;
+    this.definitionClient = new EditorDefinitionClient({ definition, url: definitionUrl, required: definitionRequired });
+    this.definition = null;
+    this.registry = new StudioCommandRegistry();
+    this.panels = new StudioPanelRegistry();
+    this.pluginHost = new EditorPluginHost({ capabilities: new Set(capabilities) });
+    this.#registerCommands();
+    this.registry.registerMany(commands);
+    this.#registerPanels();
+    for (const panel of panels) this.panels.register(panel);
+    this.palette = new CommandPalette({ registry: this.registry, context: () => this.context() });
+    this.slash = new SlashCommandController({ editor: this.editor, registry: this.registry, palette: this.palette });
+    this.autosave = new AutosaveCoordinator({ delay: autosave, save: (document) => this.#performSave(document), onStatus: (status) => this.#autosaveStatus(status) });
+    this.#shortcut = (event) => this.#handleShortcut(event);
+  }
+
+  async boot() {
+    if (this.#destroyed) throw new Error('Studio application is destroyed.');
+    this.definition = await this.definitionClient.load({ signal: this.root.ownerDocument?.defaultView?.AbortSignal?.timeout?.(15_000) });
+    if (this.definition) {
+      this.definitionClient.apply(this.editor, { manifest: this.definition });
+      this.root.dataset.definition = this.definition.id;
+      this.root.setDefinition?.(this.definition);
+      this.#registerDefinitionCommands(this.definition);
+    }
+    this.palette.mount(this.root);
+    this.panels.mount(this.root, this.context());
+    this.#off.push(this.slash.mount());
+
+    const command = (event) => this.execute(event.detail.id).catch((error) => this.#error(error));
+    this.root.addEventListener('editor-studio:command', command);
+    this.#off.push(() => this.root.removeEventListener('editor-studio:command', command));
+
+    const title = (event) => { this.editor.setTitle?.(event.detail.title); this.#changed(); };
+    this.root.addEventListener('editor-studio:title', title);
+    this.#off.push(() => this.root.removeEventListener('editor-studio:title', title));
+
+    const change = () => this.#changed();
+    this.editor.addEventListener?.('change', change);
+    this.#off.push(() => this.editor.removeEventListener?.('change', change));
+
+    document.addEventListener('keydown', this.#shortcut);
+    this.#off.push(() => document.removeEventListener('keydown', this.#shortcut));
+
+    if (this.realtime) {
+      this.#off.push(this.realtime.on('status', ({ status }) => this.root.setStatus?.(status, status === 'online' ? 'All changes synced' : status)));
+      this.#off.push(this.realtime.on('presence', (value) => this.#presence(value)));
+      this.#off.push(this.realtime.on('transaction', () => this.#refreshPanels()));
+      await this.realtime.connect();
+    }
+
+    for (const plugin of this.plugins) await this.pluginHost.install(plugin, this.context());
+    this.root.setStatus?.('ready', 'Ready');
+    this.root.dispatchEvent(new CustomEvent('editor-studio:ready', { detail: { studio: this, definition: this.definition }, bubbles: true }));
+    return this;
+  }
+
+  context() {
+    return {
+      studio: this,
+      root: this.root,
+      editor: this.editor,
+      realtime: this.realtime,
+      extensions: this.extensions,
+      definition: this.definition,
+      selection: this.editor.getSelection?.(),
+      document: this.editor.getDocument?.() ?? this.editor.value,
+      commands: this.registry,
+      panels: this.panels,
+    };
+  }
+
+  async execute(id, ...args) {
+    this.root.dispatchEvent(new CustomEvent('editor-studio:command-before', { detail: { id } }));
+    const result = await this.registry.execute(id, this.context(), ...args);
+    this.root.dispatchEvent(new CustomEvent('editor-studio:command-after', { detail: { id, result } }));
+    return result;
+  }
+  async save() { return this.autosave.flush(this.editor.getDocument?.() ?? this.editor.value); }
+  async destroy() { if (this.#destroyed) return; this.#destroyed = true; this.autosave.destroy(); for (const off of this.#off.splice(0)) off?.(); this.panels.destroy(); await this.pluginHost.destroy(); this.palette.destroy(); await this.realtime?.destroy?.(); }
+
+  #registerPanels() {
+    this.panels.register({ id: 'inserter', slot: 'studio-inserter', side: 'left', order: 10, mount: (root) => new BlockInserter({ nodes: this.#extensionNodes(), onInsert: (node) => this.#insertBlock(node) }).mount(root) });
+    this.panels.register({ id: 'outline', slot: 'studio-outline', side: 'left', order: 20, mount: (root) => new DocumentOutline({ editor: this.editor }).mount(root) });
+    this.panels.register({ id: 'block', slot: 'studio-block-inspector', side: 'right', order: 10, mount: (root) => new InspectorPanel({ editor: this.editor, schema: this.extensions, onPatch: (blockId, patch) => this.#patchBlock(blockId, patch) }).mount(root) });
+    this.panels.register({ id: 'definition', slot: 'studio-definition', side: 'right', order: 15, mount: (root) => new EditorDefinitionPanel({ manifest: this.definition }).mount(root) });
+    this.panels.register({ id: 'comments', slot: 'studio-comments', side: 'right', order: 30, mount: (root) => new CommentsPanel({ client: this.realtime, documentId: this.realtime?.documentId ?? this.root.dataset.documentId }).mount(root) });
+    this.panels.register({ id: 'history', slot: 'studio-history', side: 'right', order: 40, mount: (root, context) => new EditorHistoryPanel({ load: this.onHistory, restore: this.onRestore }).mount(root, context) });
+    this.panels.register({ id: 'workflow', slot: 'studio-workflow', side: 'right', order: 50, mount: (root, context) => new EditorWorkflowPanel({ workflow: this.definition?.workflow, state: context.document?.status || 'draft', transition: this.onTransition }).mount(root, context) });
+    this.panels.register({ id: 'presence', slot: 'studio-presence', side: 'right', order: 60, mount: (root) => new EditorPresencePanel({ client: this.realtime }).mount(root) });
+    this.panels.register({ id: 'preview', slot: 'studio-preview', side: 'right', order: 70, mount: (root, context) => new EditorPreviewPanel({ render: this.onPreview }).mount(root, context) });
+  }
+
+  #extensionNodes() { const nodes = this.extensions?.nodes; if (nodes instanceof Map) return [...nodes.values()]; if (nodes && typeof nodes === 'object') return Object.values(nodes); return (this.definition?.blocks || []).map((entry) => ({ name: entry.type, text: entry.capabilities?.includes?.('text') !== false })); }
+  #insertBlock(node) { const block = { id: crypto.randomUUID(), type: node.name, attrs: {}, text: node.text ? '' : undefined }; if (typeof this.editor.insertBlock === 'function') this.editor.insertBlock(block); else this.editor.dispatchEvent(new CustomEvent('editor:insert-block', { detail: { block }, bubbles: true })); this.editor.focus?.(); }
+  #patchBlock(blockId, patch) { if (typeof this.editor.updateBlock === 'function') this.editor.updateBlock(blockId, patch); else this.editor.dispatchEvent(new CustomEvent('editor:update-block', { detail: { blockId, patch }, bubbles: true })); }
+  #refreshPanels() { this.editor.dispatchEvent?.(new CustomEvent('change', { detail: { remote: true } })); }
+  #changed() { this.autosave.schedule(this.editor.getDocument?.() ?? this.editor.value); }
+  async #performSave(document) { const result = await (this.onSave?.(document, this.context()) ?? this.editor.save?.(document)); return result ?? document; }
+  #autosaveStatus(status) { const labels = { dirty: 'Unsaved changes', saving: 'Saving…', saved: 'All changes saved', retrying: 'Save interrupted; retrying…', error: 'Save failed' }; this.root.setStatus?.(status, labels[status] ?? status); }
+  #error(error) { this.root.dispatchEvent(new CustomEvent('editor-studio:error', { detail: error, bubbles: true })); console.error('[RawNode Editor Studio]', error); }
+  #presence(value) { const target = this.root.querySelector('[data-studio-presence]'); const members = value?.members ?? (value?.member ? [value.member] : []); if (target) target.textContent = members.length ? `${members.length} collaborator${members.length === 1 ? '' : 's'}` : ''; }
+  #handleShortcut(event) { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); this.palette.open(); } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') { event.preventDefault(); this.save().catch((error) => this.#error(error)); } }
+  #registerDefinitionCommands(manifest) { for (const item of manifest.commands || []) { const command = typeof item === 'string' ? { id: item, label: item } : item; if (!command?.id || this.registry.has?.(command.id)) continue; this.registry.register({ ...command, execute: (context, ...args) => context.editor?.commands?.execute?.(command.action || command.id, ...args) }); } }
+  #registerCommands() { this.registry.registerMany([
+    { id: 'studio.palette', label: 'Open command palette', group: 'Studio', shortcut: 'Mod-K', execute: () => this.palette.open() },
+    { id: 'studio.toggleInspector', label: 'Toggle inspector', group: 'Studio', execute: () => this.root.togglePanel?.('inspector') },
+    { id: 'studio.insert', label: 'Open block inserter', group: 'Studio', execute: () => this.root.togglePanel?.('left', true) },
+    { id: 'document.save', label: 'Save document', group: 'Document', shortcut: 'Mod-S', execute: () => this.save() },
+    { id: 'document.publish', label: 'Publish document', group: 'Document', execute: (context) => this.onPublish?.(context.document, context) },
+    { id: 'document.preview', label: 'Preview document', group: 'Document', execute: (context) => this.onPreview?.(context.document, context) },
+    { id: 'history.undo', label: 'Undo', group: 'History', execute: ({ editor }) => editor.undo?.() ?? editor.commands?.execute?.('undo') },
+    { id: 'history.redo', label: 'Redo', group: 'History', execute: ({ editor }) => editor.redo?.() ?? editor.commands?.execute?.('redo') },
+    { id: 'mark.bold', label: 'Bold', group: 'Format', execute: ({ editor }) => editor.commands?.execute?.('toggleBold') ?? editor.toggleMark?.('bold') },
+    { id: 'mark.italic', label: 'Italic', group: 'Format', execute: ({ editor }) => editor.commands?.execute?.('toggleItalic') ?? editor.toggleMark?.('italic') },
+    { id: 'block.link', label: 'Insert link', group: 'Insert', execute: ({ editor }) => editor.commands?.execute?.('link') },
+  ]); }
+}
+
+export async function bootEditorStudio(options = {}) { defineRawEditorStudio(); const root = typeof options.root === 'string' ? document.querySelector(options.root) : options.root; if (!root) throw new Error('RawNode Editor Studio root not found.'); const application = new EditorStudioApplication({ ...options, root }); await application.boot(); return application; }
+
+
+================================================
+FILE PATH: ./studio/EditorPreviewPanel.js
+================================================
+
+'use strict';
+export class EditorPreviewPanel {
+  constructor(options = {}) { this.renderPreview = options.render || null; this.abort = new AbortController(); }
+  mount(root, context = {}) { this.root=root; this.context=context; const button=document.createElement('button');button.type='button';button.textContent='Refresh preview';this.frame=document.createElement('iframe');this.frame.setAttribute('sandbox','');this.frame.title='Document preview';button.addEventListener('click',()=>this.refresh(),{signal:this.abort.signal});root.replaceChildren(button,this.frame);void this.refresh();return()=>this.destroy(); }
+  async refresh(){ if(!this.renderPreview)return; const value=await this.renderPreview(this.context); this.frame.srcdoc=String(value?.formats?.page || value?.formats?.html || value?.html || value || ''); }
+  destroy(){this.abort.abort();}
+}
+export default EditorPreviewPanel;
+
+
+================================================
+FILE PATH: ./studio/RawEditorStudioElement.js
+================================================
+
+const el=(tag,{className,text,attrs}={})=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;for(const[k,v]of Object.entries(attrs??{}))node.setAttribute(k,v);return node;};
+const iconLabel=(label)=>el('span',{className:'rn-editor-studio__button-label',text:label});
+
+export class RawEditorStudioElement extends HTMLElement{
+ #built=false;#abort=new AbortController();
+ connectedCallback(){if(this.#built)return;this.#built=true;this.classList.add('rn-editor-studio');this.#render();}
+ disconnectedCallback(){this.#abort.abort();}
+ get editorElement(){return this.querySelector('raw-editor,[data-editor-canvas]');}
+ setStatus(status,message=status){this.dataset.status=status;this.querySelector('[data-studio-status]')?.replaceChildren(document.createTextNode(message));}
+ setTitle(title){const input=this.querySelector('[data-document-title]');if(input&&input.value!==title)input.value=title??'';}
+ setDefinition(manifest){this.dataset.definition=manifest?.id||'';const target=this.querySelector('[data-studio-definition-badge]');if(target)target.textContent=manifest?`${manifest.title||manifest.id} · ${manifest.mode} · v${manifest.version}`:'';}
+ togglePanel(panel,force){const element=this.querySelector(`[data-studio-panel="${CSS.escape(panel)}"]`);if(!element)return false;const visible=force??element.hidden;element.hidden=!visible;this.dispatchEvent(new CustomEvent('editor-studio:panel',{detail:{panel,visible},bubbles:true}));return visible;}
+ #button(command,label,{pressed=false,title=label}={}){const button=el('button',{className:'rn-editor-studio__button',attrs:{type:'button','data-command':command,title,'aria-label':title}});if(pressed)button.setAttribute('aria-pressed','false');button.append(iconLabel(label));return button;}
+ #render(){
+  const skip=el('a',{className:'rn-editor-studio__skip',text:'Skip to editor',attrs:{href:'#rawnode-editor-canvas'}});
+  const header=el('header',{className:'rn-editor-studio__header'});const brand=el('div',{className:'rn-editor-studio__brand'});brand.append(el('span',{className:'rn-editor-studio__logo',text:'RN',attrs:{'aria-hidden':'true'}}),el('strong',{text:'RawNode Studio'}),el('small',{attrs:{'data-studio-definition-badge':''}}));
+  const title=el('input',{className:'rn-editor-studio__title',attrs:{type:'text','data-document-title':'','aria-label':'Document title',placeholder:'Untitled'}});
+  const actions=el('div',{className:'rn-editor-studio__header-actions'});actions.append(this.#button('document.preview','Preview'),this.#button('document.save','Save'),this.#button('document.publish','Publish'));
+  header.append(brand,title,actions);
+  const toolbar=el('nav',{className:'rn-editor-studio__toolbar',attrs:{'aria-label':'Editor toolbar'}});toolbar.append(this.#button('history.undo','Undo'),this.#button('history.redo','Redo'),this.#button('mark.bold','Bold',{pressed:true}),this.#button('mark.italic','Italic',{pressed:true}),this.#button('block.link','Link'),this.#button('studio.insert','Add block'),this.#button('studio.palette','Commands'),this.#button('studio.toggleInspector','Inspector',{pressed:true}));
+  const workspace=el('div',{className:'rn-editor-studio__workspace'});
+  const left=el('aside',{className:'rn-editor-studio__sidebar rn-editor-studio__sidebar--left',attrs:{'data-studio-panel':'left','aria-label':'Document tools'}});left.append(this.#panel('Insert','studio-inserter'),this.#panel('Outline','studio-outline'));
+  const main=el('main',{className:'rn-editor-studio__canvas',attrs:{id:'rawnode-editor-canvas'}});const paper=el('section',{className:'rn-editor-studio__paper',attrs:{'aria-label':'Document canvas'}});let editor=this.querySelector(':scope > raw-editor');if(!editor){editor=el('raw-editor',{attrs:{'data-editor-canvas':'','aria-label':'Document editor'}});}paper.append(editor);main.append(paper);
+  const right=el('aside',{className:'rn-editor-studio__sidebar rn-editor-studio__sidebar--right',attrs:{'data-studio-panel':'inspector','aria-label':'Inspector'}});right.append(this.#panel('Block','studio-block-inspector'),this.#panel('Definition','studio-definition'),this.#panel('Comments','studio-comments'),this.#panel('History','studio-history'),this.#panel('Workflow','studio-workflow'),this.#panel('Presence','studio-presence'),this.#panel('Preview','studio-preview'));
+  workspace.append(left,main,right);
+  const status=el('footer',{className:'rn-editor-studio__statusbar'});status.append(el('span',{text:'Ready',attrs:{'data-studio-status':'','role':'status','aria-live':'polite'}}),el('span',{attrs:{'data-studio-presence':'','aria-label':'Collaborators'}}),el('span',{text:'Protocol v3'}));
+  this.replaceChildren(skip,header,toolbar,workspace,status);
+  this.addEventListener('click',(event)=>{const button=event.target.closest('[data-command]');if(button)this.dispatchEvent(new CustomEvent('editor-studio:command',{detail:{id:button.dataset.command,source:button},bubbles:true}));},{signal:this.#abort.signal});
+  title.addEventListener('change',()=>this.dispatchEvent(new CustomEvent('editor-studio:title',{detail:{title:title.value},bubbles:true})),{signal:this.#abort.signal});
+ }
+ #panel(title,slotName){const section=el('section',{className:'rn-editor-studio__panel'});section.append(el('h2',{className:'rn-editor-studio__panel-title',text:title}));const slot=el('div',{className:'rn-editor-studio__panel-content',attrs:{'data-studio-slot':slotName}});section.append(slot);return section;}
+}
+export function defineRawEditorStudio(tagName='raw-editor-studio'){if(!customElements.get(tagName))customElements.define(tagName,RawEditorStudioElement);return customElements.get(tagName);}
+
+
+================================================
+FILE PATH: ./studio/index.js
+================================================
+
+export * from './CommandRegistry.js';
+export * from './CommandPalette.js';
+export * from './RawEditorStudioElement.js';
+export * from './EditorStudioApplication.js';
+export * from './StudioPanelRegistry.js';
+export * from './BlockInserter.js';
+export * from './DocumentOutline.js';
+export * from './InspectorPanel.js';
+export * from './CommentsPanel.js';
+export * from './SlashCommandController.js';
+export * from './AutosaveCoordinator.js';
+export * from './EditorPluginHost.js';
+export * from './EditorDefinitionClient.js';
+export * from './EditorHistoryPanel.js';
+export * from './EditorPresencePanel.js';
+export * from './EditorWorkflowPanel.js';
+export * from './EditorPreviewPanel.js';
+export * from './EditorDefinitionPanel.js';
+
+
+================================================
+FILE PATH: ./studio/EditorDefinitionClient.js
+================================================
+
+'use strict';
+
+const ALLOWED_MODES = new Set(['plain-text', 'markdown', 'block', 'structured', 'template', 'collaborative']);
+
+export class EditorDefinitionClient {
+  constructor(options = {}) {
+    this.fetch = options.fetch || globalThis.fetch?.bind(globalThis);
+    this.source = options.definition || null;
+    this.url = options.url || null;
+    this.required = options.required === true;
+    this.manifest = null;
+  }
+
+  async load(options = {}) {
+    if (this.manifest && options.refresh !== true) return this.manifest;
+    let input = options.definition || this.source;
+    if (!input && (options.url || this.url)) {
+      if (!this.fetch) throw new Error('EditorDefinitionClient cannot fetch a manifest in this runtime.');
+      const response = await this.fetch(options.url || this.url, { headers: { Accept: 'application/json' }, credentials: 'same-origin', signal: options.signal });
+      if (!response.ok) throw new Error(`Editor definition manifest request failed (${response.status}).`);
+      input = await response.json();
+    }
+    if (!input) {
+      if (this.required) throw new Error('Editor definition manifest is required.');
+      return null;
+    }
+    this.manifest = Object.freeze(validate(input));
+    return this.manifest;
+  }
+
+  apply(editor, options = {}) {
+    const manifest = options.manifest || this.manifest;
+    if (!manifest || !editor) return false;
+    editor.dataset.definition = manifest.id;
+    editor.dataset.definitionVersion = String(manifest.version || 1);
+    editor.dataset.schemaVersion = String(manifest.documentSchemaVersion || manifest.schemaVersion || 1);
+    editor.dataset.editorMode = manifest.mode;
+    if (typeof editor.setDefinition === 'function') editor.setDefinition(manifest);
+    return true;
+  }
+
+  allowsPanel(id) { const panels = this.manifest?.client?.panels; return !Array.isArray(panels) || panels.includes(id); }
+  allowsCommand(id) { const commands = this.manifest?.commands; return !Array.isArray(commands) || !commands.length || commands.some((entry) => (entry?.id || entry) === id); }
+  snapshot() { return this.manifest ? { id: this.manifest.id, version: this.manifest.version, mode: this.manifest.mode, fingerprint: this.manifest.fingerprint, blocks: this.manifest.blocks?.length || 0, marks: this.manifest.marks?.length || 0 } : null; }
+}
+
+function validate(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Editor definition manifest must be an object.');
+  const id = String(input.id || '').trim();
+  const mode = String(input.mode || 'block').toLowerCase();
+  if (!id) throw new TypeError('Editor definition manifest id is required.');
+  if (!ALLOWED_MODES.has(mode)) throw new TypeError(`Unsupported editor definition mode [${mode}].`);
+  const blocks = Object.freeze(normalizeTypes(input.blocks));
+  const marks = Object.freeze(normalizeTypes(input.marks));
+  const client = Object.freeze({ ...(input.client || {}), panels: Object.freeze([...(input.client?.panels || [])]) });
+  return { ...input, id, mode, version: positive(input.version, 1), documentSchemaVersion: positive(input.documentSchemaVersion ?? input.schemaVersion, 1), blocks, marks, toolbar: Object.freeze([...(input.toolbar || [])]), commands: Object.freeze([...(input.commands || [])]), client };
+}
+function normalizeTypes(input) { return (Array.isArray(input) ? input : []).map((entry) => typeof entry === 'string' ? Object.freeze({ type: entry }) : Object.freeze({ ...(entry || {}) })).filter((entry) => entry.type); }
+function positive(value, fallback) { const number = Number(value); return Number.isSafeInteger(number) && number > 0 ? number : fallback; }
+
+export default EditorDefinitionClient;
+
+
+================================================
+FILE PATH: ./studio/SlashCommandController.js
+================================================
+
+export class SlashCommandController{
+ constructor({editor,registry,palette}={}){this.editor=editor;this.registry=registry;this.palette=palette;this.abort=new AbortController();}
+ mount(){this.editor?.addEventListener?.('editor:slash-command',(event)=>this.palette.open(event.detail?.query??''),{signal:this.abort.signal});this.editor?.addEventListener?.('beforeinput',(event)=>{if(event.inputType==='insertText'&&event.data==='/'&&this.editor?.isAtBlockStart?.())queueMicrotask(()=>this.palette.open('/'));},{signal:this.abort.signal});return()=>this.destroy();}
+ destroy(){this.abort.abort();}
+}
+
+
+================================================
+FILE PATH: ./studio/CommandPalette.js
+================================================
+
+export class CommandPalette{
+ constructor({registry,context=()=>({})}={}){this.registry=registry;this.context=context;this.abort=new AbortController();this.element=this.#build();}
+ mount(parent=document.body){parent.append(this.element);return this;}
+ open(query=''){this.element.hidden=false;this.input.value=query;this.#render();this.input.focus();this.element.dispatchEvent(new CustomEvent('editor-studio:palette-open'));}
+ close(){this.element.hidden=true;this.input.value='';this.list.replaceChildren();this.element.dispatchEvent(new CustomEvent('editor-studio:palette-close'));}
+ destroy(){this.abort.abort();this.element.remove();}
+ #build(){const root=document.createElement('div');root.className='rn-editor-palette';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Command palette');const panel=document.createElement('div');panel.className='rn-editor-palette__panel';this.input=document.createElement('input');this.input.type='search';this.input.placeholder='Type a command…';this.input.className='rn-editor-palette__input';this.input.setAttribute('aria-label','Search commands');this.list=document.createElement('div');this.list.className='rn-editor-palette__list';this.list.setAttribute('role','listbox');panel.append(this.input,this.list);root.append(panel);const signal=this.abort.signal;this.input.addEventListener('input',()=>this.#render(),{signal});root.addEventListener('click',(event)=>{if(event.target===root)this.close();},{signal});root.addEventListener('keydown',(event)=>this.#key(event),{signal});return root;}
+ #render(){const commands=this.registry.list({query:this.input.value,context:this.context()});this.list.replaceChildren();for(const command of commands){const button=document.createElement('button');button.type='button';button.className='rn-editor-palette__item';button.setAttribute('role','option');button.dataset.command=command.id;const label=document.createElement('span');label.textContent=command.label??command.id;const detail=document.createElement('small');detail.textContent=command.description??command.shortcut??'';button.append(label,detail);button.addEventListener('click',()=>this.#execute(command.id),{signal:this.abort.signal});this.list.append(button);}if(!commands.length){const empty=document.createElement('p');empty.className='rn-editor-palette__empty';empty.textContent='No matching commands';this.list.append(empty);}}
+ async #execute(id){this.close();try{await this.registry.execute(id,this.context());}catch(error){this.element.dispatchEvent(new CustomEvent('editor-studio:error',{detail:error,bubbles:true}));}}
+ #key(event){const items=[...this.list.querySelectorAll('button')];const index=items.indexOf(document.activeElement);if(event.key==='Escape'){event.preventDefault();this.close();}else if(event.key==='ArrowDown'){event.preventDefault();(items[index+1]??items[0])?.focus();}else if(event.key==='ArrowUp'){event.preventDefault();(items[index-1]??items.at(-1))?.focus();}else if(event.key==='Enter'&&document.activeElement===this.input){event.preventDefault();items[0]?.click();}}
+}
+
+
+================================================
+FILE PATH: ./studio/EditorDefinitionPanel.js
+================================================
+
+'use strict';
+export class EditorDefinitionPanel {
+  constructor(options = {}) { this.manifest = options.manifest || null; }
+  mount(root){ this.root=root; this.render(); return()=>{}; }
+  update(manifest){this.manifest=manifest;this.render();}
+  render(){this.root?.replaceChildren();if(!this.root)return;const manifest=this.manifest;if(!manifest){const p=document.createElement('p');p.className='rn-editor-panel-empty';p.textContent='Definition manifest unavailable.';this.root.append(p);return;}const dl=document.createElement('dl');for(const [key,value] of [['Definition',manifest.id],['Mode',manifest.mode],['Version',manifest.version],['Schema',manifest.documentSchemaVersion],['Fingerprint',manifest.fingerprint]]){const dt=document.createElement('dt');dt.textContent=key;const dd=document.createElement('dd');dd.textContent=String(value ?? '');dl.append(dt,dd);}this.root.append(dl);}
+}
+export default EditorDefinitionPanel;
+
+
+================================================
+FILE PATH: ./studio/EditorHistoryPanel.js
+================================================
+
+'use strict';
+export class EditorHistoryPanel {
+  constructor(options = {}) { this.load = options.load || null; this.restore = options.restore || null; this.limit = options.limit || 50; this.abort = new AbortController(); }
+  mount(root, context = {}) { this.root = root; this.context = context; this.renderLoading(); void this.refresh(); return () => this.destroy(); }
+  async refresh() { try { const value = await this.load?.(this.context, { limit: this.limit }); this.render(Array.isArray(value) ? value : value?.revisions || value?.history || []); } catch (error) { this.renderError(error); } }
+  render(items) { this.root.replaceChildren(); if (!items.length) return this.root.append(empty('No revisions yet.')); const list = document.createElement('ol'); list.className = 'rn-editor-history'; for (const item of items) { const row = document.createElement('li'); const button = document.createElement('button'); button.type = 'button'; button.textContent = `Version ${item.version ?? '?'}${item.actorId ? ` — ${item.actorId}` : ''}`; button.addEventListener('click', () => this.restore?.(item.version, this.context), { signal: this.abort.signal }); const meta = document.createElement('small'); meta.textContent = item.createdAt || item.timestamp || ''; row.append(button, meta); list.append(row); } this.root.append(list); }
+  renderLoading(){ this.root.replaceChildren(empty('Loading history…')); }
+  renderError(error){ this.root.replaceChildren(empty(error?.message || 'History unavailable.')); }
+  destroy(){ this.abort.abort(); }
+}
+function empty(text){ const value=document.createElement('p'); value.className='rn-editor-panel-empty'; value.textContent=text; return value; }
+export default EditorHistoryPanel;
+
+
+================================================
+FILE PATH: ./studio/EditorWorkflowPanel.js
+================================================
+
+'use strict';
+export class EditorWorkflowPanel {
+  constructor(options = {}) { this.workflow = options.workflow || null; this.transition = options.transition || null; this.state = options.state || 'draft'; this.abort = new AbortController(); }
+  mount(root, context = {}) { this.root = root; this.context = context; this.render(); return () => this.destroy(); }
+  update(input = {}) { this.workflow = input.workflow || this.workflow; this.state = input.state || this.state; this.render(); }
+  render(){ this.root.replaceChildren(); const status=document.createElement('p'); status.className='rn-editor-workflow-state'; status.textContent=`State: ${this.state}`; this.root.append(status); const targets=this.workflow?.transitions?.[this.state] || []; for(const target of targets){ const button=document.createElement('button'); button.type='button'; button.textContent=`Move to ${String(target).replaceAll('_',' ')}`; button.addEventListener('click',async()=>{ const reason=globalThis.prompt?.(`Reason for transition to ${target}`) || ''; if(this.workflow?.requireReason && !reason)return; button.disabled=true; try{await this.transition?.(target,{...this.context,reason});this.state=target;this.render();}finally{button.disabled=false;} },{signal:this.abort.signal}); this.root.append(button); } }
+  destroy(){this.abort.abort();}
+}
+export default EditorWorkflowPanel;
+
+
+================================================
+FILE PATH: ./studio/StudioPanelRegistry.js
+================================================
+
+export class StudioPanelRegistry{
+ #panels=new Map();#cleanups=[];
+ register(panel){if(!panel||typeof panel.id!=='string'||!panel.id)throw new TypeError('Panel id is required.');if(typeof panel.mount!=='function')throw new TypeError(`Panel "${panel.id}" requires mount().`);if(this.#panels.has(panel.id))throw new Error(`Studio panel "${panel.id}" is already registered.`);this.#panels.set(panel.id,Object.freeze({side:'right',order:100,...panel}));return()=>this.#panels.delete(panel.id);}
+ list(side=null){return[...this.#panels.values()].filter((x)=>!side||x.side===side).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));}
+ mount(root,context){for(const panel of this.list()){const slot=root.querySelector(`[data-studio-slot="${CSS.escape(panel.slot??panel.id)}"]`);if(!slot)continue;const cleanup=panel.mount(slot,context);if(typeof cleanup==='function')this.#cleanups.push(cleanup);}}
+ destroy(){for(const cleanup of this.#cleanups.splice(0))cleanup();this.#panels.clear();}
+}
+
+
+================================================
+FILE PATH: ./studio/InspectorPanel.js
+================================================
+
+function field(label,name,value,type='text'){const wrap=document.createElement('label');wrap.className='rn-editor-inspector-field';const title=document.createElement('span');title.textContent=label;const input=document.createElement('input');input.name=name;input.type=type;if(type==='checkbox')input.checked=Boolean(value);else input.value=value??'';wrap.append(title,input);return{wrap,input};}
+export class InspectorPanel{
+ constructor({editor,schema=null,onPatch=null}={}){this.editor=editor;this.schema=schema;this.onPatch=onPatch;this.abort=new AbortController();this.selection=null;}
+ mount(root){this.root=root;this.editor?.addEventListener?.('selectionchange',(event)=>{this.selection=event.detail;this.render();},{signal:this.abort.signal});this.editor?.addEventListener?.('change',()=>this.render(),{signal:this.abort.signal});this.render();return()=>this.destroy();}
+ render(){this.root.replaceChildren();const block=this.#selectedBlock();if(!block){const empty=document.createElement('p');empty.className='rn-editor-panel-empty';empty.textContent='Select a block to inspect it.';this.root.append(empty);return;}const type=document.createElement('p');type.className='rn-editor-inspector-type';type.textContent=block.type;this.root.append(type);const definition=this.schema?.nodes?.get?.(block.type)??this.schema?.nodes?.[block.type];const attrs=definition?.attrs??Object.fromEntries(Object.keys(block.attrs??{}).map((key)=>[key,{}]));for(const[name,descriptor]of Object.entries(attrs)){const value=block.attrs?.[name]??descriptor.default;const inputType=typeof value==='boolean'?'checkbox':typeof value==='number'?'number':'text';const{wrap,input}=field(descriptor.label??name,name,value,inputType);input.addEventListener('change',()=>{const next=inputType==='checkbox'?input.checked:inputType==='number'?Number(input.value):input.value;this.onPatch?.(block.id,{attrs:{...(block.attrs??{}),[name]:next}});},{signal:this.abort.signal});this.root.append(wrap);}}
+ #selectedBlock(){const id=this.selection?.blockId??this.editor?.getSelectedBlock?.()?.id;if(!id)return this.editor?.getSelectedBlock?.()??null;const documentValue=this.editor?.getDocument?.()??this.editor?.value;const stack=[...(documentValue?.blocks??[])];while(stack.length){const block=stack.shift();if(block.id===id)return block;stack.unshift(...(block.children??[]));}return null;}
+ destroy(){this.abort.abort();}
+}
+
+
+================================================
+FILE PATH: ./studio/AutosaveCoordinator.js
+================================================
+
+export class AutosaveCoordinator{
+ #timer=null;#generation=0;#inflight=null;
+ constructor({save,delay=1500,onStatus=()=>{},retry={attempts:3,baseDelay:500}}={}){if(typeof save!=='function')throw new TypeError('AutosaveCoordinator requires save().');this.save=save;this.delay=delay;this.onStatus=onStatus;this.retry=retry;}
+ schedule(value){clearTimeout(this.#timer);const generation=++this.#generation;this.onStatus('dirty');this.#timer=setTimeout(()=>this.flush(value,generation),this.delay);}
+ async flush(value,generation=this.#generation){clearTimeout(this.#timer);if(generation!==this.#generation)return null;if(this.#inflight)await this.#inflight.catch(()=>{});this.#inflight=this.#attempt(value,generation);try{return await this.#inflight;}finally{this.#inflight=null;}}
+ async #attempt(value,generation){let error;for(let attempt=0;attempt<this.retry.attempts;attempt++){if(generation!==this.#generation)return null;try{this.onStatus('saving');const result=await this.save(value);this.onStatus('saved');return result;}catch(cause){error=cause;this.onStatus('retrying');if(attempt+1<this.retry.attempts)await new Promise((resolve)=>setTimeout(resolve,this.retry.baseDelay*2**attempt));}}this.onStatus('error');throw error;}
+ destroy(){clearTimeout(this.#timer);this.#generation++;}
+}
+
+
+================================================
+FILE PATH: ./studio/EditorPresencePanel.js
+================================================
+
+'use strict';
+export class EditorPresencePanel {
+  constructor(options = {}) { this.client = options.client || null; this.members = []; this.abort = new AbortController(); }
+  mount(root) { this.root = root; this.render(); this.off = this.client?.on?.('presence', (value) => { this.members = value?.members || (value?.member ? [value.member] : []); this.render(); }); return () => this.destroy(); }
+  render(){ this.root.replaceChildren(); if (!this.members.length) return this.root.append(empty('No other collaborators online.')); const list=document.createElement('ul'); list.className='rn-editor-presence'; for(const member of this.members){ const row=document.createElement('li'); const label=document.createElement('span'); label.textContent=String(member.name || member.actorId || member.id || 'Collaborator'); const state=document.createElement('small'); state.textContent=member.status || 'online'; row.append(label,state); list.append(row); } this.root.append(list); }
+  destroy(){ this.abort.abort(); this.off?.(); }
+}
+function empty(text){const value=document.createElement('p');value.className='rn-editor-panel-empty';value.textContent=text;return value;}
+export default EditorPresencePanel;
+
+
+================================================
+FILE PATH: ./studio/app.js
+================================================
+
+import { EditorRealtimeClient, RawSocketTransport } from '../enterprise/index.js';
+
+function resolveSocketClient(explicit){if(explicit)return explicit;return globalThis.RawNode?.ws?.client??globalThis.rawnode?.ws?.client??globalThis.RawSocketClient?.default??null;}
+export async function createEditorStudioRuntime({root,documentId,socketClient=null,editor=null,offlineQueue=null,realtime=true}={}){
+ const editorElement=editor??root?.editorElement??root?.querySelector?.('raw-editor');if(!editorElement)throw new Error('RawNode Editor element was not found.');
+ let realtimeClient=null;if(realtime){const socket=resolveSocketClient(socketClient);if(socket){const transport=new RawSocketTransport(socket);realtimeClient=new EditorRealtimeClient({transport,documentId,offlineQueue,applySnapshot:(document)=>editorElement.setDocument?.(document),applyRemote:(transaction)=>editorElement.applyTransaction?.(transaction),rebase:(remote,pending)=>editorElement.rebaseRemote?.(remote,pending)});}}
+ return{editor:editorElement,realtime:realtimeClient,onSave:async(document)=>{const result=await editorElement.save?.(document);return result??document;}};
+}
+
+
+================================================
+FILE PATH: ./enterprise.pre-editor-enterprise/NativeWebSocketCompatibilityAdapter.js
+================================================
+
+import { EventHub } from './EventHub.js';
+import { EditorTransportError } from './RawSocketTransport.js';
+
+/**
+ * Explicit legacy adapter. This is the only enterprise Editor file permitted
+ * to construct a native WebSocket. New applications must inject RawSocketTransport.
+ */
+export class NativeWebSocketCompatibilityAdapter{
+ #url;#protocols;#socket=null;#events=new EventHub();#pending=new Map();#counter=0;
+ constructor(url,{protocols,ackTimeout=10_000,WebSocketImpl=globalThis.WebSocket}={}){if(!WebSocketImpl)throw new EditorTransportError('WebSocket is unavailable.');this.#url=url;this.#protocols=protocols;this.WebSocketImpl=WebSocketImpl;this.ackTimeout=ackTimeout;}
+ get connected(){return this.#socket?.readyState===this.WebSocketImpl.OPEN;}
+ on(event,listener){return this.#events.on(event,listener);}
+ async connect(){if(this.connected)return this;if(this.#socket)await this.disconnect();return new Promise((resolve,reject)=>{const socket=new this.WebSocketImpl(this.#url,this.#protocols);this.#socket=socket;socket.addEventListener('open',()=>{this.#events.emit('connected');resolve(this);},{once:true});socket.addEventListener('error',(event)=>{this.#events.emit('error',event);reject(new EditorTransportError('Legacy WebSocket connection failed.'));},{once:true});socket.addEventListener('close',(event)=>{this.#events.emit('disconnected',event);for(const pending of this.#pending.values())pending.reject(new EditorTransportError('Legacy WebSocket closed.'));this.#pending.clear();});socket.addEventListener('message',(event)=>this.#message(event.data));});}
+ async disconnect(reason='editor-client-disconnect'){this.#socket?.close(1000,reason);this.#socket=null;}
+ request(event,payload,{timeout=this.ackTimeout}={}){if(!this.connected)throw new EditorTransportError('Legacy WebSocket is not connected.');const requestId=`legacy-${Date.now()}-${++this.#counter}`;return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{this.#pending.delete(requestId);reject(new EditorTransportError(`ACK timed out for "${event}".`,'ERR_EDITOR_ACK_TIMEOUT'));},timeout);this.#pending.set(requestId,{resolve:(v)=>{clearTimeout(timer);resolve(v);},reject:(e)=>{clearTimeout(timer);reject(e);}});this.#socket.send(JSON.stringify({event,payload,requestId,ack:true}));});}
+ send(event,payload){if(!this.connected)throw new EditorTransportError('Legacy WebSocket is not connected.');this.#socket.send(JSON.stringify({event,payload}));}
+ destroy(){this.disconnect();this.#events.clear();}
+ #message(raw){let message;try{message=JSON.parse(raw);}catch{return;}if(message.requestId&&this.#pending.has(message.requestId)){const pending=this.#pending.get(message.requestId);this.#pending.delete(message.requestId);if(message.ok===false)pending.reject(new EditorTransportError(message.error?.message??'Legacy request failed.',message.error?.code));else pending.resolve(message.payload??message);return;}this.#events.emit(message.event??message.type,message.payload??message);}
+}
+
+
+================================================
+FILE PATH: ./enterprise.pre-editor-enterprise/ClipboardPipeline.js
+================================================
+
+const TEXT_TYPES=new Set(['text/plain','text/markdown']);
+export class ClipboardPipeline{
+ constructor({parseHTML=null,parseText=null,serializeHTML=null,serializeText=null,maxBytes=2_000_000}={}){this.parseHTML=parseHTML;this.parseText=parseText;this.serializeHTML=serializeHTML;this.serializeText=serializeText;this.maxBytes=maxBytes;}
+ async read(event,context={}){const data=event.clipboardData;if(!data)return null;const html=data.getData('text/html');const text=data.getData('text/plain');if(new Blob([html||text]).size>this.maxBytes)throw new RangeError('Clipboard payload exceeds editor limit.');if(html&&this.parseHTML)return this.parseHTML(html,context);if(this.parseText)return this.parseText(text,context);return{text};}
+ async write(event,selection,context={}){const data=event.clipboardData;if(!data)return false;const text=await this.serializeText?.(selection,context)??String(selection?.text??'');const html=await this.serializeHTML?.(selection,context);data.setData('text/plain',text);if(html)data.setData('text/html',html);event.preventDefault();return true;}
+}
+
+
+================================================
+FILE PATH: ./enterprise.pre-editor-enterprise/index.js
+================================================
+
+export * from './EventHub.js';
+export * from './RawSocketTransport.js';
+export * from './NativeWebSocketCompatibilityAdapter.js';
+export * from './EditorRealtimeClient.js';
+export * from './SelectionController.js';
+export * from './ClipboardPipeline.js';
+export * from './InputController.js';
+
+
+================================================
+FILE PATH: ./enterprise.pre-editor-enterprise/EventHub.js
+================================================
+
+export class EventHub{
+ #listeners=new Map();
+ on(event,listener){if(typeof listener!=='function')throw new TypeError('listener must be a function.');const set=this.#listeners.get(event)??new Set();set.add(listener);this.#listeners.set(event,set);return()=>this.off(event,listener);}
+ once(event,listener){const off=this.on(event,(...args)=>{off();listener(...args);});return off;}
+ off(event,listener){const set=this.#listeners.get(event);set?.delete(listener);if(set?.size===0)this.#listeners.delete(event);}
+ emit(event,...args){for(const listener of [...(this.#listeners.get(event)??[])]){try{listener(...args);}catch(error){queueMicrotask(()=>{throw error;});}}}
+ clear(){this.#listeners.clear();}
+}
+
+
+================================================
+FILE PATH: ./enterprise.pre-editor-enterprise/EditorRealtimeClient.js
+================================================
+
+import { EventHub } from './EventHub.js';
+
+const protocolEnvelope=(type,payload,{requestId,documentId}={})=>({protocol:'rawnode.editor',version:3,type,payload,requestId:requestId??crypto.randomUUID(),documentId:documentId??null,timestamp:Date.now()});
+export class EditorRealtimeClientError extends Error{constructor(message,code='ERR_EDITOR_CLIENT',details={}){super(message);this.name='EditorRealtimeClientError';this.code=code;this.details=details;}}
+
+export class EditorRealtimeClient{
+ #transport;#events=new EventHub();#off=[];#queue=[];#draining=false;#destroyed=false;#rejoin=false;
+ constructor({transport,documentId,clientId=crypto.randomUUID(),user=null,initialVersion=0,maxPending=256,applyRemote=null,applySnapshot=null,rebase=null,offlineQueue=null}={}){
+  if(!transport)throw new TypeError('EditorRealtimeClient requires a transport.');if(!documentId)throw new TypeError('documentId is required.');
+  this.#transport=transport;this.documentId=documentId;this.clientId=clientId;this.user=user;this.serverVersion=initialVersion;this.maxPending=maxPending;this.applyRemote=applyRemote;this.applySnapshot=applySnapshot;this.rebase=rebase;this.offlineQueue=offlineQueue;this.status='idle';this.#bind();
+ }
+ get connected(){return this.#transport.connected;}get pending(){return this.#queue.length+(this.#draining?1:0);}
+ on(event,listener){return this.#events.on(event,listener);}
+ #bind(){
+  const bind=(event,handler)=>this.#off.push(this.#transport.on(event,handler));
+  bind('editor:transaction',(value)=>this.#remoteTransaction(value));bind('editor:presence',(value)=>this.#events.emit('presence',value));bind('editor:comment',(value)=>this.#events.emit('comment',value));
+  bind('disconnected',(reason)=>{this.status='offline';this.#rejoin=true;this.#events.emit('status',{status:this.status,reason});});
+  bind('connected',()=>{if(this.#rejoin)this.join().catch((error)=>this.#events.emit('error',error));});bind('error',(error)=>this.#events.emit('error',error));bind('backpressure',(value)=>this.#events.emit('backpressure',value));
+ }
+ async connect({presence={}}={}){if(this.#destroyed)throw new EditorRealtimeClientError('Client is destroyed.');this.status='connecting';this.#events.emit('status',{status:this.status});await this.#transport.connect();return this.join({presence});}
+ async join({presence={}}={}){
+  const reply=await this.#transport.request('editor:join',protocolEnvelope('editor:join',{documentId:this.documentId,presence,version:this.serverVersion},{documentId:this.documentId}));const envelope=reply?.payload?.protocol?reply.payload:reply;
+  const data=envelope?.payload??envelope;if(data?.document){this.serverVersion=data.serverVersion??data.document.version??this.serverVersion;await this.applySnapshot?.(data.document);}
+  this.status='online';this.#rejoin=false;this.#events.emit('status',{status:this.status});this.#events.emit('joined',data);await this.#restoreOffline();this.#drain();return data;
+ }
+ submit(transaction){
+  if(this.#destroyed)return Promise.reject(new EditorRealtimeClientError('Client is destroyed.'));if(this.pending>=this.maxPending)return Promise.reject(new EditorRealtimeClientError('Editor transaction queue is full.','ERR_EDITOR_BACKPRESSURE',{maxPending:this.maxPending}));
+  return new Promise((resolve,reject)=>{this.#queue.push({transaction:{...transaction,clientId:this.clientId,baseVersion:transaction.baseVersion??this.serverVersion},resolve,reject});if(!this.connected||this.status!=='online')this.offlineQueue?.put?.(transaction).catch?.((error)=>this.#events.emit('error',error));this.#events.emit('pending',{count:this.pending});this.#drain();});
+ }
+ async #drain(){if(this.#draining||this.status!=='online'||!this.connected)return;this.#draining=true;try{while(this.#queue.length&&this.status==='online'&&this.connected){const item=this.#queue.shift();try{const reply=await this.#transport.request('editor:transact',protocolEnvelope('editor:transact',{transaction:item.transaction},{documentId:this.documentId}));const data=reply?.payload??reply;this.serverVersion=data?.documentVersion??data?.version??this.serverVersion+1;await this.offlineQueue?.delete?.(item.transaction.id);item.resolve(data);this.#events.emit('ack',data);}catch(error){if(!this.connected||error?.code==='ERR_EDITOR_ACK_TIMEOUT'){this.#queue.unshift(item);this.status='offline';break;}item.reject(error);this.#events.emit('rejected',{transaction:item.transaction,error});}}}finally{this.#draining=false;this.#events.emit('pending',{count:this.pending});}}
+ async #remoteTransaction(envelope){const data=envelope?.payload??envelope;const transaction=data?.transaction;if(!transaction)return;if(transaction.clientId===this.clientId){this.serverVersion=data.documentVersion??this.serverVersion;return;}let remote=transaction;if(this.#queue.length&&this.rebase)remote=await this.rebase(remote,this.#queue.map((x)=>x.transaction));await this.applyRemote?.(remote);this.serverVersion=data.documentVersion??this.serverVersion+1;this.#events.emit('transaction',remote);}
+ async sync(){const reply=await this.#transport.request('editor:sync',protocolEnvelope('editor:sync',{version:this.serverVersion},{documentId:this.documentId}));const data=reply?.payload??reply;for(const tx of data?.transactions??[])await this.#remoteTransaction({payload:{transaction:tx,documentVersion:tx.version}});return data;}
+ updatePresence(state){if(this.status!=='online')return;return this.#transport.send('editor:presence',protocolEnvelope('editor:presence',{state},{documentId:this.documentId}));}
+ async comment(action,input={}){return this.#transport.request('editor:comment',protocolEnvelope('editor:comment',{action,...input},{documentId:this.documentId}));}
+ async #restoreOffline(){const rows=await this.offlineQueue?.list?.(this.documentId);if(!Array.isArray(rows))return;for(const transaction of rows)if(!this.#queue.some((x)=>x.transaction.id===transaction.id))this.#queue.push({transaction,resolve:()=>{},reject:(e)=>this.#events.emit('error',e)});}
+ async disconnect(){if(this.status==='online')await this.#transport.request('editor:leave',protocolEnvelope('editor:leave',{documentId:this.documentId},{documentId:this.documentId})).catch(()=>{});await this.#transport.disconnect();this.status='closed';}
+ async destroy(){if(this.#destroyed)return;this.#destroyed=true;await this.disconnect().catch(()=>{});for(const off of this.#off.splice(0))off?.();this.#transport.destroy?.();for(const item of this.#queue.splice(0))item.reject(new EditorRealtimeClientError('Client was destroyed.'));this.#events.clear();}
+}
+
+
+================================================
+FILE PATH: ./enterprise.pre-editor-enterprise/RawSocketTransport.js
+================================================
+
+import { EventHub } from './EventHub.js';
+
+export class EditorTransportError extends Error{constructor(message,code='ERR_EDITOR_TRANSPORT',details={}){super(message);this.name='EditorTransportError';this.code=code;this.details=details;}}
+
+/**
+ * Thin adapter over the existing RawSocketClient. It owns no WebSocket and
+ * delegates reconnects, ACKs, framing, authentication and backpressure to the
+ * canonical client.
+ */
+export class RawSocketTransport{
+ #socket;#events=new EventHub();#unsubscribers=[];#connected=false;
+ constructor(socket,{ackTimeout=10_000}={}){if(!socket)throw new TypeError('RawSocketTransport requires a RawSocketClient instance.');this.#socket=socket;this.ackTimeout=ackTimeout;this.#bridge();}
+ get socket(){return this.#socket;}get connected(){return this.#connected||Boolean(this.#socket.connected??this.#socket.isConnected?.());}
+ #bridge(){
+  const bind=(source,target=source)=>{if(typeof this.#socket.on!=='function')return;const handler=(payload)=>{if(target==='connected')this.#connected=true;if(target==='disconnected')this.#connected=false;this.#events.emit(target,payload);};const result=this.#socket.on(source,handler);this.#unsubscribers.push(typeof result==='function'?result:()=>this.#socket.off?.(source,handler));};
+  for(const [source,target]of[['connect','connected'],['connected','connected'],['open','connected'],['disconnect','disconnected'],['disconnected','disconnected'],['close','disconnected'],['error','error'],['reconnecting','reconnecting'],['backpressure','backpressure'],['editor:transaction','editor:transaction'],['editor:presence','editor:presence'],['editor:comment','editor:comment'],['editor:sync:delta','editor:sync:delta']])bind(source,target);
+ }
+ on(event,listener){return this.#events.on(event,listener);}
+ async connect(){if(this.connected)return this;if(typeof this.#socket.connect==='function')await this.#socket.connect();else if(typeof this.#socket.open==='function')await this.#socket.open();this.#connected=true;return this;}
+ async disconnect(reason='editor-client-disconnect'){if(typeof this.#socket.disconnect==='function')await this.#socket.disconnect(reason);else if(typeof this.#socket.close==='function')await this.#socket.close(1000,reason);this.#connected=false;}
+ async request(event,payload,{timeout=this.ackTimeout,signal}={}){
+  if(signal?.aborted)throw signal.reason??new DOMException('Aborted','AbortError');
+  if(typeof this.#socket.request==='function')return this.#withTimeout(this.#socket.request(event,payload,{timeout,signal}),timeout,event,signal);
+  if(typeof this.#socket.emitWithAck==='function')return this.#withTimeout(this.#socket.emitWithAck(event,payload,{timeout,signal}),timeout,event,signal);
+  if(typeof this.#socket.sendWithAck==='function')return this.#withTimeout(this.#socket.sendWithAck(event,payload,{timeout,signal}),timeout,event,signal);
+  if(typeof this.#socket.emit!=='function'&&typeof this.#socket.send!=='function')throw new EditorTransportError('RawSocketClient has no ACK-capable request method.','ERR_EDITOR_TRANSPORT_API');
+  return this.#withTimeout(new Promise((resolve,reject)=>{
+   let settled=false;const ack=(value,error)=>{if(settled)return;settled=true;if(error)reject(error);else if(value?.ok===false)reject(new EditorTransportError(value.error?.message??value.message??'Editor request rejected.',value.error?.code??'ERR_EDITOR_ACK',value));else resolve(value);};
+   try{const method=typeof this.#socket.emit==='function'?'emit':'send';const result=this.#socket[method](event,payload,ack,{ack:true,timeout});if(result&&typeof result.then==='function')result.then((value)=>{if(!settled){settled=true;resolve(value);}},reject);}catch(error){reject(error);}
+  }),timeout,event,signal);
+ }
+ send(event,payload){if(typeof this.#socket.emit==='function')return this.#socket.emit(event,payload);if(typeof this.#socket.send==='function')return this.#socket.send(event,payload);throw new EditorTransportError('RawSocketClient cannot send events.');}
+ destroy(){for(const off of this.#unsubscribers.splice(0))off?.();this.#events.clear();}
+ #withTimeout(promise,timeout,event,signal){return new Promise((resolve,reject)=>{let done=false;const finish=(fn,value)=>{if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener?.('abort',onAbort);fn(value);};const onAbort=()=>finish(reject,signal.reason??new DOMException('Aborted','AbortError'));const timer=setTimeout(()=>finish(reject,new EditorTransportError(`ACK timed out for "${event}".`,'ERR_EDITOR_ACK_TIMEOUT',{event,timeout})),timeout);timer.unref?.();signal?.addEventListener?.('abort',onAbort,{once:true});Promise.resolve(promise).then((v)=>finish(resolve,v),(e)=>finish(reject,e));});}
+}
+
+
+================================================
+FILE PATH: ./enterprise.pre-editor-enterprise/SelectionController.js
+================================================
+
+export class SelectionController{
+ constructor(root,{onChange=()=>{}}={}){if(!root)throw new TypeError('SelectionController requires a root element.');this.root=root;this.onChange=onChange;this.abort=new AbortController();this.document=root.ownerDocument;this.document.addEventListener('selectionchange',()=>this.#changed(),{signal:this.abort.signal});}
+ get(){const selection=this.document.getSelection?.();if(!selection||selection.rangeCount===0)return null;const range=selection.getRangeAt(0);if(!this.root.contains(range.commonAncestorContainer))return null;const anchor=this.#point(range.startContainer,range.startOffset);const focus=this.#point(range.endContainer,range.endOffset);return anchor&&focus?{anchor,focus,collapsed:range.collapsed}:null;}
+ restore(saved){if(!saved)return false;const start=this.#resolve(saved.anchor);const end=this.#resolve(saved.focus);if(!start||!end)return false;const range=this.document.createRange();range.setStart(start.node,start.offset);range.setEnd(end.node,end.offset);const selection=this.document.getSelection();selection.removeAllRanges();selection.addRange(range);return true;}
+ destroy(){this.abort.abort();}
+ #changed(){const value=this.get();if(value)this.onChange(value);}
+ #point(node,offset){const element=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement;const block=element?.closest?.('[data-block-id]');if(!block||!this.root.contains(block))return null;const walker=this.document.createTreeWalker(block,NodeFilter.SHOW_TEXT);let absolute=0,current;while((current=walker.nextNode())){if(current===node)return{blockId:block.dataset.blockId,offset:absolute+offset};absolute+=current.data.length;}return{blockId:block.dataset.blockId,offset:absolute};}
+ #resolve(point){const block=this.root.querySelector(`[data-block-id="${CSS.escape(point.blockId)}"]`);if(!block)return null;const walker=this.document.createTreeWalker(block,NodeFilter.SHOW_TEXT);let left=point.offset,current;while((current=walker.nextNode())){if(left<=current.data.length)return{node:current,offset:left};left-=current.data.length;}return{node:block,offset:block.childNodes.length};}
+}
+
+
+================================================
+FILE PATH: ./enterprise.pre-editor-enterprise/InputController.js
+================================================
+
+export class EditorInputController{
+ constructor(root,{dispatch,clipboard=null,selection=null,keymap=new Map(),readOnly=false}={}){if(!root)throw new TypeError('EditorInputController requires a root.');if(typeof dispatch!=='function')throw new TypeError('dispatch must be a function.');this.root=root;this.dispatch=dispatch;this.clipboard=clipboard;this.selection=selection;this.keymap=keymap;this.readOnly=readOnly;this.composing=false;this.abort=new AbortController();this.#bind();}
+ setReadOnly(value){this.readOnly=Boolean(value);this.root.setAttribute('aria-readonly',String(this.readOnly));}
+ destroy(){this.abort.abort();}
+ #bind(){const signal=this.abort.signal;this.root.addEventListener('compositionstart',()=>{this.composing=true;},{signal});this.root.addEventListener('compositionend',(event)=>{this.composing=false;this.dispatch({type:'input.composition',data:event.data,selection:this.selection?.get()});},{signal});this.root.addEventListener('beforeinput',(event)=>this.#beforeInput(event),{signal});this.root.addEventListener('keydown',(event)=>this.#keyDown(event),{signal});this.root.addEventListener('paste',(event)=>this.#paste(event),{signal});this.root.addEventListener('copy',(event)=>this.clipboard?.write(event,this.selection?.get()),{signal});this.root.addEventListener('cut',(event)=>{if(this.readOnly)return;this.clipboard?.write(event,this.selection?.get()).then(()=>this.dispatch({type:'selection.delete',selection:this.selection?.get()}));},{signal});}
+ #beforeInput(event){if(this.readOnly){event.preventDefault();return;}if(this.composing||event.isComposing)return;const map={insertText:'text.insert',insertParagraph:'block.split',insertLineBreak:'text.break',deleteContentBackward:'text.deleteBackward',deleteContentForward:'text.deleteForward',deleteByCut:'selection.delete',historyUndo:'history.undo',historyRedo:'history.redo',formatBold:'mark.toggleBold',formatItalic:'mark.toggleItalic'};const type=map[event.inputType];if(!type)return;event.preventDefault();this.dispatch({type,text:event.data??null,selection:this.selection?.get(),nativeInputType:event.inputType});}
+ #keyDown(event){if(this.composing)return;const key=[event.metaKey||event.ctrlKey?'Mod':null,event.altKey?'Alt':null,event.shiftKey?'Shift':null,event.key.length===1?event.key.toLowerCase():event.key].filter(Boolean).join('-');const command=this.keymap.get?.(key)??this.keymap[key];if(!command)return;event.preventDefault();this.dispatch({type:'command',command,key,selection:this.selection?.get()});}
+ async #paste(event){if(this.readOnly)return;event.preventDefault();const content=await this.clipboard?.read(event,{selection:this.selection?.get()});if(content)this.dispatch({type:'clipboard.insert',content,selection:this.selection?.get()});}
+}
+
+
+================================================
+FILE PATH: ./RawEditorState.js
+================================================
+
+// resources/assets/js/editor/RawEditorState.js
+
+export class RawEditorState {
+  constructor(document = null) {
+    this.document = document;
+    this.subscribers = new Set();
+  }
+
+  get() {
+    return this.document;
+  }
+
+  set(document) {
+    this.document = document;
+    this.emit();
+  }
+
+  update(fn) {
+    this.set(fn(this.document));
+  }
+
+  subscribe(fn) {
+    if (typeof fn !== 'function') return () => {};
+    this.subscribers.add(fn);
+    fn(this.document);
+    return () => this.subscribers.delete(fn);
+  }
+
+  emit() {
+    for (const fn of this.subscribers) {
+      try {
+        fn(this.document);
+      } catch (error) {
+        console.error('[RawEditorState] subscriber error', error);
+      }
+    }
+  }
+
+  block(blockId) {
+    return this.document?.blocks?.find((block) => block.id === blockId) || null;
+  }
+
+    replaceBlock(blockId, nextBlock, options = {}) {
+    if (!this.document) return;
+
+    const nextDocument = {
+      ...this.document,
+      blocks: this.document.blocks.map((block) => block.id === blockId ? nextBlock : block),
+    };
+
+    if (options.emit === false) {
+      this.document = nextDocument;
+      return;
+    }
+
+    this.set(nextDocument);
+  }
+
+  // replaceBlock(blockId, nextBlock) {
+  //   if (!this.document) return;
+
+  //   this.update((doc) => ({
+  //     ...doc,
+  //     blocks: doc.blocks.map((block) => block.id === blockId ? nextBlock : block),
+  //   }));
+  // }
+}
+
+================================================
+FILE PATH: ./app/plugins/TablePlugin.js
+================================================
+
+'use strict';
+export default Object.freeze({ name: 'table', version: '1.0.0', capabilities: ['editor'], async install(context) { return context; }, async destroy() {} });
+
+
+================================================
+FILE PATH: ./app/register.js
+================================================
+
+'use strict';
+export async function registerEditorDefinitions(registry) {
+  const modules = import.meta.glob ? import.meta.glob('./definitions/*Client.js') : {};
+  for (const load of Object.values(modules)) registry.register?.((await load()).default);
+  return registry;
+}
+export default registerEditorDefinitions;
+
+
+================================================
+FILE PATH: ./app/definitions/PlainTextEditorClient.js
+================================================
+
+'use strict';
+export default Object.freeze({
+  id: 'plain-text', version: 1, mode: 'plain-text', documentSchemaVersion: 1,
+  blocks: [],
+  marks: [],
+  toolbar: ['history.undo','history.redo','mark.bold','mark.italic','block.link','studio.insert'],
+  panels: ['outline','block','definition','comments','history','workflow','presence','preview'],
+});
+
+
+================================================
+FILE PATH: ./app/definitions/ArticleEditorClient.js
+================================================
+
+'use strict';
+export default Object.freeze({
+  id: 'article', version: 1, mode: 'block', documentSchemaVersion: 1,
+  blocks: [{"type": "paragraph"}, {"type": "heading"}, {"type": "quote"}, {"type": "code"}, {"type": "image"}],
+  marks: [{"type": "bold"}, {"type": "italic"}, {"type": "code"}, {"type": "link"}],
+  toolbar: ['history.undo','history.redo','mark.bold','mark.italic','block.link','studio.insert'],
+  panels: ['outline','block','definition','comments','history','workflow','presence','preview'],
+});
+
+
+================================================
+FILE PATH: ./app/definitions/DocumentationEditorClient.js
+================================================
+
+'use strict';
+export default Object.freeze({
+  id: 'documentation', version: 1, mode: 'structured', documentSchemaVersion: 1,
+  blocks: [{"type": "paragraph"}, {"type": "heading"}, {"type": "quote"}, {"type": "code"}, {"type": "image"}],
+  marks: [{"type": "bold"}, {"type": "italic"}, {"type": "code"}, {"type": "link"}],
+  toolbar: ['history.undo','history.redo','mark.bold','mark.italic','block.link','studio.insert'],
+  panels: ['outline','block','definition','comments','history','workflow','presence','preview'],
+});
+
+
+================================================
+FILE PATH: ./app/definitions/TechnicalArticleEditorClient.js
+================================================
+
+'use strict';
+export default Object.freeze({
+  id: 'technical-article', version: 1, mode: 'block', documentSchemaVersion: 1,
+  blocks: [{"type": "paragraph"}, {"type": "heading"}, {"type": "quote"}, {"type": "code"}, {"type": "image"}],
+  marks: [{"type": "bold"}, {"type": "italic"}, {"type": "code"}, {"type": "link"}],
+  toolbar: ['history.undo','history.redo','mark.bold','mark.italic','block.link','studio.insert'],
+  panels: ['outline','block','definition','comments','history','workflow','presence','preview'],
+});
+
+
+================================================
+FILE PATH: ./app/definitions/CollaborativeDocumentEditorClient.js
+================================================
+
+'use strict';
+export default Object.freeze({
+  id: 'collaborative-document', version: 1, mode: 'collaborative', documentSchemaVersion: 1,
+  blocks: [{"type": "paragraph"}, {"type": "heading"}, {"type": "quote"}, {"type": "code"}, {"type": "image"}],
+  marks: [{"type": "bold"}, {"type": "italic"}, {"type": "code"}, {"type": "link"}],
+  toolbar: ['history.undo','history.redo','mark.bold','mark.italic','block.link','studio.insert'],
+  panels: ['outline','block','definition','comments','history','workflow','presence','preview'],
+});
+
+
+================================================
+FILE PATH: ./app/definitions/BlogPostEditorClient.js
+================================================
+
+'use strict';
+export default Object.freeze({
+  id: 'blog-post', version: 1, mode: 'block', documentSchemaVersion: 1,
+  blocks: [{"type": "paragraph"}, {"type": "heading"}, {"type": "quote"}, {"type": "code"}, {"type": "image"}],
+  marks: [{"type": "bold"}, {"type": "italic"}, {"type": "code"}, {"type": "link"}],
+  toolbar: ['history.undo','history.redo','mark.bold','mark.italic','block.link','studio.insert'],
+  panels: ['outline','block','definition','comments','history','workflow','presence','preview'],
+});
+
+
+================================================
+FILE PATH: ./app/definitions/MarkdownEditorClient.js
+================================================
+
+'use strict';
+export default Object.freeze({
+  id: 'markdown', version: 1, mode: 'markdown', documentSchemaVersion: 1,
+  blocks: [],
+  marks: [],
+  toolbar: ['history.undo','history.redo','mark.bold','mark.italic','block.link','studio.insert'],
+  panels: ['outline','block','definition','comments','history','workflow','presence','preview'],
+});
+
+
+================================================
+FILE PATH: ./app/definitions/EmailTemplateEditorClient.js
+================================================
+
+'use strict';
+export default Object.freeze({
+  id: 'email-template', version: 1, mode: 'template', documentSchemaVersion: 1,
+  blocks: [{"type": "paragraph"}, {"type": "heading"}, {"type": "quote"}, {"type": "code"}, {"type": "image"}],
+  marks: [{"type": "bold"}, {"type": "italic"}, {"type": "code"}, {"type": "link"}],
+  toolbar: ['history.undo','history.redo','mark.bold','mark.italic','block.link','studio.insert'],
+  panels: ['outline','block','definition','comments','history','workflow','presence','preview'],
+});
+
+
+================================================
+FILE PATH: ./enterprise/NativeWebSocketCompatibilityAdapter.js
+================================================
+
+import { EventHub } from './EventHub.js';
+import { EditorTransportError } from './RawSocketTransport.js';
+
+/**
+ * Explicit legacy adapter. This is the only enterprise Editor file permitted
+ * to construct a native WebSocket. New applications must inject RawSocketTransport.
+ */
+export class NativeWebSocketCompatibilityAdapter{
+ #url;#protocols;#socket=null;#events=new EventHub();#pending=new Map();#counter=0;
+ constructor(url,{protocols,ackTimeout=10_000,WebSocketImpl=globalThis.WebSocket}={}){if(!WebSocketImpl)throw new EditorTransportError('WebSocket is unavailable.');this.#url=url;this.#protocols=protocols;this.WebSocketImpl=WebSocketImpl;this.ackTimeout=ackTimeout;}
+ get connected(){return this.#socket?.readyState===this.WebSocketImpl.OPEN;}
+ on(event,listener){return this.#events.on(event,listener);}
+ async connect(){if(this.connected)return this;if(this.#socket)await this.disconnect();return new Promise((resolve,reject)=>{const socket=new this.WebSocketImpl(this.#url,this.#protocols);this.#socket=socket;socket.addEventListener('open',()=>{this.#events.emit('connected');resolve(this);},{once:true});socket.addEventListener('error',(event)=>{this.#events.emit('error',event);reject(new EditorTransportError('Legacy WebSocket connection failed.'));},{once:true});socket.addEventListener('close',(event)=>{this.#events.emit('disconnected',event);for(const pending of this.#pending.values())pending.reject(new EditorTransportError('Legacy WebSocket closed.'));this.#pending.clear();});socket.addEventListener('message',(event)=>this.#message(event.data));});}
+ async disconnect(reason='editor-client-disconnect'){this.#socket?.close(1000,reason);this.#socket=null;}
+ request(event,payload,{timeout=this.ackTimeout}={}){if(!this.connected)throw new EditorTransportError('Legacy WebSocket is not connected.');const requestId=`legacy-${Date.now()}-${++this.#counter}`;return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{this.#pending.delete(requestId);reject(new EditorTransportError(`ACK timed out for "${event}".`,'ERR_EDITOR_ACK_TIMEOUT'));},timeout);this.#pending.set(requestId,{resolve:(v)=>{clearTimeout(timer);resolve(v);},reject:(e)=>{clearTimeout(timer);reject(e);}});this.#socket.send(JSON.stringify({event,payload,requestId,ack:true}));});}
+ send(event,payload){if(!this.connected)throw new EditorTransportError('Legacy WebSocket is not connected.');this.#socket.send(JSON.stringify({event,payload}));}
+ destroy(){this.disconnect();this.#events.clear();}
+ #message(raw){let message;try{message=JSON.parse(raw);}catch{return;}if(message.requestId&&this.#pending.has(message.requestId)){const pending=this.#pending.get(message.requestId);this.#pending.delete(message.requestId);if(message.ok===false)pending.reject(new EditorTransportError(message.error?.message??'Legacy request failed.',message.error?.code));else pending.resolve(message.payload??message);return;}this.#events.emit(message.event??message.type,message.payload??message);}
+}
+
+
+================================================
+FILE PATH: ./enterprise/ClipboardPipeline.js
+================================================
+
+const TEXT_TYPES=new Set(['text/plain','text/markdown']);
+export class ClipboardPipeline{
+ constructor({parseHTML=null,parseText=null,serializeHTML=null,serializeText=null,maxBytes=2_000_000}={}){this.parseHTML=parseHTML;this.parseText=parseText;this.serializeHTML=serializeHTML;this.serializeText=serializeText;this.maxBytes=maxBytes;}
+ async read(event,context={}){const data=event.clipboardData;if(!data)return null;const html=data.getData('text/html');const text=data.getData('text/plain');if(new Blob([html||text]).size>this.maxBytes)throw new RangeError('Clipboard payload exceeds editor limit.');if(html&&this.parseHTML)return this.parseHTML(html,context);if(this.parseText)return this.parseText(text,context);return{text};}
+ async write(event,selection,context={}){const data=event.clipboardData;if(!data)return false;const text=await this.serializeText?.(selection,context)??String(selection?.text??'');const html=await this.serializeHTML?.(selection,context);data.setData('text/plain',text);if(html)data.setData('text/html',html);event.preventDefault();return true;}
+}
+
+
+================================================
+FILE PATH: ./enterprise/index.js
+================================================
+
+export * from './EventHub.js';
+export * from './RawSocketTransport.js';
+export * from './NativeWebSocketCompatibilityAdapter.js';
+export * from './EditorRealtimeClient.js';
+export * from './SelectionController.js';
+export * from './ClipboardPipeline.js';
+export * from './InputController.js';
+
+
+================================================
+FILE PATH: ./enterprise/EventHub.js
+================================================
+
+export class EventHub{
+ #listeners=new Map();
+ on(event,listener){if(typeof listener!=='function')throw new TypeError('listener must be a function.');const set=this.#listeners.get(event)??new Set();set.add(listener);this.#listeners.set(event,set);return()=>this.off(event,listener);}
+ once(event,listener){const off=this.on(event,(...args)=>{off();listener(...args);});return off;}
+ off(event,listener){const set=this.#listeners.get(event);set?.delete(listener);if(set?.size===0)this.#listeners.delete(event);}
+ emit(event,...args){for(const listener of [...(this.#listeners.get(event)??[])]){try{listener(...args);}catch(error){queueMicrotask(()=>{throw error;});}}}
+ clear(){this.#listeners.clear();}
+}
+
+
+================================================
+FILE PATH: ./enterprise/EditorRealtimeClient.js
+================================================
+
+import { EventHub } from './EventHub.js';
+
+const protocolEnvelope=(type,payload,{requestId,documentId}={})=>({protocol:'rawnode.editor',version:3,type,payload,requestId:requestId??crypto.randomUUID(),documentId:documentId??null,timestamp:Date.now()});
+export class EditorRealtimeClientError extends Error{constructor(message,code='ERR_EDITOR_CLIENT',details={}){super(message);this.name='EditorRealtimeClientError';this.code=code;this.details=details;}}
+
+export class EditorRealtimeClient{
+ #transport;#events=new EventHub();#off=[];#queue=[];#draining=false;#destroyed=false;#rejoin=false;
+ constructor({transport,documentId,clientId=crypto.randomUUID(),user=null,initialVersion=0,maxPending=256,applyRemote=null,applySnapshot=null,rebase=null,offlineQueue=null}={}){
+  if(!transport)throw new TypeError('EditorRealtimeClient requires a transport.');if(!documentId)throw new TypeError('documentId is required.');
+  this.#transport=transport;this.documentId=documentId;this.clientId=clientId;this.user=user;this.serverVersion=initialVersion;this.maxPending=maxPending;this.applyRemote=applyRemote;this.applySnapshot=applySnapshot;this.rebase=rebase;this.offlineQueue=offlineQueue;this.status='idle';this.#bind();
+ }
+ get connected(){return this.#transport.connected;}get pending(){return this.#queue.length+(this.#draining?1:0);}
+ on(event,listener){return this.#events.on(event,listener);}
+ #bind(){
+  const bind=(event,handler)=>this.#off.push(this.#transport.on(event,handler));
+  bind('editor:transaction',(value)=>this.#remoteTransaction(value));bind('editor:presence',(value)=>this.#events.emit('presence',value));bind('editor:comment',(value)=>this.#events.emit('comment',value));
+  bind('disconnected',(reason)=>{this.status='offline';this.#rejoin=true;this.#events.emit('status',{status:this.status,reason});});
+  bind('connected',()=>{if(this.#rejoin)this.join().catch((error)=>this.#events.emit('error',error));});bind('error',(error)=>this.#events.emit('error',error));bind('backpressure',(value)=>this.#events.emit('backpressure',value));
+ }
+ async connect({presence={}}={}){if(this.#destroyed)throw new EditorRealtimeClientError('Client is destroyed.');this.status='connecting';this.#events.emit('status',{status:this.status});await this.#transport.connect();return this.join({presence});}
+ async join({presence={}}={}){
+  const reply=await this.#transport.request('editor:join',protocolEnvelope('editor:join',{documentId:this.documentId,presence,version:this.serverVersion},{documentId:this.documentId}));const envelope=reply?.payload?.protocol?reply.payload:reply;
+  const data=envelope?.payload??envelope;if(data?.document){this.serverVersion=data.serverVersion??data.document.version??this.serverVersion;await this.applySnapshot?.(data.document);}
+  this.status='online';this.#rejoin=false;this.#events.emit('status',{status:this.status});this.#events.emit('joined',data);await this.#restoreOffline();this.#drain();return data;
+ }
+ submit(transaction){
+  if(this.#destroyed)return Promise.reject(new EditorRealtimeClientError('Client is destroyed.'));if(this.pending>=this.maxPending)return Promise.reject(new EditorRealtimeClientError('Editor transaction queue is full.','ERR_EDITOR_BACKPRESSURE',{maxPending:this.maxPending}));
+  return new Promise((resolve,reject)=>{this.#queue.push({transaction:{...transaction,clientId:this.clientId,baseVersion:transaction.baseVersion??this.serverVersion},resolve,reject});if(!this.connected||this.status!=='online')this.offlineQueue?.put?.(transaction).catch?.((error)=>this.#events.emit('error',error));this.#events.emit('pending',{count:this.pending});this.#drain();});
+ }
+ async #drain(){if(this.#draining||this.status!=='online'||!this.connected)return;this.#draining=true;try{while(this.#queue.length&&this.status==='online'&&this.connected){const item=this.#queue.shift();try{const reply=await this.#transport.request('editor:transact',protocolEnvelope('editor:transact',{transaction:item.transaction},{documentId:this.documentId}));const data=reply?.payload??reply;this.serverVersion=data?.documentVersion??data?.version??this.serverVersion+1;await this.offlineQueue?.delete?.(item.transaction.id);item.resolve(data);this.#events.emit('ack',data);}catch(error){if(!this.connected||error?.code==='ERR_EDITOR_ACK_TIMEOUT'){this.#queue.unshift(item);this.status='offline';break;}item.reject(error);this.#events.emit('rejected',{transaction:item.transaction,error});}}}finally{this.#draining=false;this.#events.emit('pending',{count:this.pending});}}
+ async #remoteTransaction(envelope){const data=envelope?.payload??envelope;const transaction=data?.transaction;if(!transaction)return;if(transaction.clientId===this.clientId){this.serverVersion=data.documentVersion??this.serverVersion;return;}let remote=transaction;if(this.#queue.length&&this.rebase)remote=await this.rebase(remote,this.#queue.map((x)=>x.transaction));await this.applyRemote?.(remote);this.serverVersion=data.documentVersion??this.serverVersion+1;this.#events.emit('transaction',remote);}
+ async sync(){const reply=await this.#transport.request('editor:sync',protocolEnvelope('editor:sync',{version:this.serverVersion},{documentId:this.documentId}));const data=reply?.payload??reply;for(const tx of data?.transactions??[])await this.#remoteTransaction({payload:{transaction:tx,documentVersion:tx.version}});return data;}
+ updatePresence(state){if(this.status!=='online')return;return this.#transport.send('editor:presence',protocolEnvelope('editor:presence',{state},{documentId:this.documentId}));}
+ async comment(action,input={}){return this.#transport.request('editor:comment',protocolEnvelope('editor:comment',{action,...input},{documentId:this.documentId}));}
+ async #restoreOffline(){const rows=await this.offlineQueue?.list?.(this.documentId);if(!Array.isArray(rows))return;for(const transaction of rows)if(!this.#queue.some((x)=>x.transaction.id===transaction.id))this.#queue.push({transaction,resolve:()=>{},reject:(e)=>this.#events.emit('error',e)});}
+ async disconnect(){if(this.status==='online')await this.#transport.request('editor:leave',protocolEnvelope('editor:leave',{documentId:this.documentId},{documentId:this.documentId})).catch(()=>{});await this.#transport.disconnect();this.status='closed';}
+ async destroy(){if(this.#destroyed)return;this.#destroyed=true;await this.disconnect().catch(()=>{});for(const off of this.#off.splice(0))off?.();this.#transport.destroy?.();for(const item of this.#queue.splice(0))item.reject(new EditorRealtimeClientError('Client was destroyed.'));this.#events.clear();}
+}
+
+
+================================================
+FILE PATH: ./enterprise/RawSocketTransport.js
+================================================
+
+import { EventHub } from './EventHub.js';
+
+export class EditorTransportError extends Error{constructor(message,code='ERR_EDITOR_TRANSPORT',details={}){super(message);this.name='EditorTransportError';this.code=code;this.details=details;}}
+
+/**
+ * Thin adapter over the existing RawSocketClient. It owns no WebSocket and
+ * delegates reconnects, ACKs, framing, authentication and backpressure to the
+ * canonical client.
+ */
+export class RawSocketTransport{
+ #socket;#events=new EventHub();#unsubscribers=[];#connected=false;
+ constructor(socket,{ackTimeout=10_000}={}){if(!socket)throw new TypeError('RawSocketTransport requires a RawSocketClient instance.');this.#socket=socket;this.ackTimeout=ackTimeout;this.#bridge();}
+ get socket(){return this.#socket;}get connected(){return this.#connected||Boolean(this.#socket.connected??this.#socket.isConnected?.());}
+ #bridge(){
+  const bind=(source,target=source)=>{if(typeof this.#socket.on!=='function')return;const handler=(payload)=>{if(target==='connected')this.#connected=true;if(target==='disconnected')this.#connected=false;this.#events.emit(target,payload);};const result=this.#socket.on(source,handler);this.#unsubscribers.push(typeof result==='function'?result:()=>this.#socket.off?.(source,handler));};
+  for(const [source,target]of[['connect','connected'],['connected','connected'],['open','connected'],['disconnect','disconnected'],['disconnected','disconnected'],['close','disconnected'],['error','error'],['reconnecting','reconnecting'],['backpressure','backpressure'],['editor:transaction','editor:transaction'],['editor:presence','editor:presence'],['editor:comment','editor:comment'],['editor:sync:delta','editor:sync:delta']])bind(source,target);
+ }
+ on(event,listener){return this.#events.on(event,listener);}
+ async connect(){if(this.connected)return this;if(typeof this.#socket.connect==='function')await this.#socket.connect();else if(typeof this.#socket.open==='function')await this.#socket.open();this.#connected=true;return this;}
+ async disconnect(reason='editor-client-disconnect'){if(typeof this.#socket.disconnect==='function')await this.#socket.disconnect(reason);else if(typeof this.#socket.close==='function')await this.#socket.close(1000,reason);this.#connected=false;}
+ async request(event,payload,{timeout=this.ackTimeout,signal}={}){
+  if(signal?.aborted)throw signal.reason??new DOMException('Aborted','AbortError');
+  if(typeof this.#socket.request==='function')return this.#withTimeout(this.#socket.request(event,payload,{timeout,signal}),timeout,event,signal);
+  if(typeof this.#socket.emitWithAck==='function')return this.#withTimeout(this.#socket.emitWithAck(event,payload,{timeout,signal}),timeout,event,signal);
+  if(typeof this.#socket.sendWithAck==='function')return this.#withTimeout(this.#socket.sendWithAck(event,payload,{timeout,signal}),timeout,event,signal);
+  if(typeof this.#socket.emit!=='function'&&typeof this.#socket.send!=='function')throw new EditorTransportError('RawSocketClient has no ACK-capable request method.','ERR_EDITOR_TRANSPORT_API');
+  return this.#withTimeout(new Promise((resolve,reject)=>{
+   let settled=false;const ack=(value,error)=>{if(settled)return;settled=true;if(error)reject(error);else if(value?.ok===false)reject(new EditorTransportError(value.error?.message??value.message??'Editor request rejected.',value.error?.code??'ERR_EDITOR_ACK',value));else resolve(value);};
+   try{const method=typeof this.#socket.emit==='function'?'emit':'send';const result=this.#socket[method](event,payload,ack,{ack:true,timeout});if(result&&typeof result.then==='function')result.then((value)=>{if(!settled){settled=true;resolve(value);}},reject);}catch(error){reject(error);}
+  }),timeout,event,signal);
+ }
+ send(event,payload){if(typeof this.#socket.emit==='function')return this.#socket.emit(event,payload);if(typeof this.#socket.send==='function')return this.#socket.send(event,payload);throw new EditorTransportError('RawSocketClient cannot send events.');}
+ destroy(){for(const off of this.#unsubscribers.splice(0))off?.();this.#events.clear();}
+ #withTimeout(promise,timeout,event,signal){return new Promise((resolve,reject)=>{let done=false;const finish=(fn,value)=>{if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener?.('abort',onAbort);fn(value);};const onAbort=()=>finish(reject,signal.reason??new DOMException('Aborted','AbortError'));const timer=setTimeout(()=>finish(reject,new EditorTransportError(`ACK timed out for "${event}".`,'ERR_EDITOR_ACK_TIMEOUT',{event,timeout})),timeout);timer.unref?.();signal?.addEventListener?.('abort',onAbort,{once:true});Promise.resolve(promise).then((v)=>finish(resolve,v),(e)=>finish(reject,e));});}
+}
+
+
+================================================
+FILE PATH: ./enterprise/SelectionController.js
+================================================
+
+export class SelectionController{
+ constructor(root,{onChange=()=>{}}={}){if(!root)throw new TypeError('SelectionController requires a root element.');this.root=root;this.onChange=onChange;this.abort=new AbortController();this.document=root.ownerDocument;this.document.addEventListener('selectionchange',()=>this.#changed(),{signal:this.abort.signal});}
+ get(){const selection=this.document.getSelection?.();if(!selection||selection.rangeCount===0)return null;const range=selection.getRangeAt(0);if(!this.root.contains(range.commonAncestorContainer))return null;const anchor=this.#point(range.startContainer,range.startOffset);const focus=this.#point(range.endContainer,range.endOffset);return anchor&&focus?{anchor,focus,collapsed:range.collapsed}:null;}
+ restore(saved){if(!saved)return false;const start=this.#resolve(saved.anchor);const end=this.#resolve(saved.focus);if(!start||!end)return false;const range=this.document.createRange();range.setStart(start.node,start.offset);range.setEnd(end.node,end.offset);const selection=this.document.getSelection();selection.removeAllRanges();selection.addRange(range);return true;}
+ destroy(){this.abort.abort();}
+ #changed(){const value=this.get();if(value)this.onChange(value);}
+ #point(node,offset){const element=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement;const block=element?.closest?.('[data-block-id]');if(!block||!this.root.contains(block))return null;const walker=this.document.createTreeWalker(block,NodeFilter.SHOW_TEXT);let absolute=0,current;while((current=walker.nextNode())){if(current===node)return{blockId:block.dataset.blockId,offset:absolute+offset};absolute+=current.data.length;}return{blockId:block.dataset.blockId,offset:absolute};}
+ #resolve(point){const block=this.root.querySelector(`[data-block-id="${CSS.escape(point.blockId)}"]`);if(!block)return null;const walker=this.document.createTreeWalker(block,NodeFilter.SHOW_TEXT);let left=point.offset,current;while((current=walker.nextNode())){if(left<=current.data.length)return{node:current,offset:left};left-=current.data.length;}return{node:block,offset:block.childNodes.length};}
+}
+
+
+================================================
+FILE PATH: ./enterprise/InputController.js
+================================================
+
+export class EditorInputController{
+ constructor(root,{dispatch,clipboard=null,selection=null,keymap=new Map(),readOnly=false}={}){if(!root)throw new TypeError('EditorInputController requires a root.');if(typeof dispatch!=='function')throw new TypeError('dispatch must be a function.');this.root=root;this.dispatch=dispatch;this.clipboard=clipboard;this.selection=selection;this.keymap=keymap;this.readOnly=readOnly;this.composing=false;this.abort=new AbortController();this.#bind();}
+ setReadOnly(value){this.readOnly=Boolean(value);this.root.setAttribute('aria-readonly',String(this.readOnly));}
+ destroy(){this.abort.abort();}
+ #bind(){const signal=this.abort.signal;this.root.addEventListener('compositionstart',()=>{this.composing=true;},{signal});this.root.addEventListener('compositionend',(event)=>{this.composing=false;this.dispatch({type:'input.composition',data:event.data,selection:this.selection?.get()});},{signal});this.root.addEventListener('beforeinput',(event)=>this.#beforeInput(event),{signal});this.root.addEventListener('keydown',(event)=>this.#keyDown(event),{signal});this.root.addEventListener('paste',(event)=>this.#paste(event),{signal});this.root.addEventListener('copy',(event)=>this.clipboard?.write(event,this.selection?.get()),{signal});this.root.addEventListener('cut',(event)=>{if(this.readOnly)return;this.clipboard?.write(event,this.selection?.get()).then(()=>this.dispatch({type:'selection.delete',selection:this.selection?.get()}));},{signal});}
+ #beforeInput(event){if(this.readOnly){event.preventDefault();return;}if(this.composing||event.isComposing)return;const map={insertText:'text.insert',insertParagraph:'block.split',insertLineBreak:'text.break',deleteContentBackward:'text.deleteBackward',deleteContentForward:'text.deleteForward',deleteByCut:'selection.delete',historyUndo:'history.undo',historyRedo:'history.redo',formatBold:'mark.toggleBold',formatItalic:'mark.toggleItalic'};const type=map[event.inputType];if(!type)return;event.preventDefault();this.dispatch({type,text:event.data??null,selection:this.selection?.get(),nativeInputType:event.inputType});}
+ #keyDown(event){if(this.composing)return;const key=[event.metaKey||event.ctrlKey?'Mod':null,event.altKey?'Alt':null,event.shiftKey?'Shift':null,event.key.length===1?event.key.toLowerCase():event.key].filter(Boolean).join('-');const command=this.keymap.get?.(key)??this.keymap[key];if(!command)return;event.preventDefault();this.dispatch({type:'command',command,key,selection:this.selection?.get()});}
+ async #paste(event){if(this.readOnly)return;event.preventDefault();const content=await this.clipboard?.read(event,{selection:this.selection?.get()});if(content)this.dispatch({type:'clipboard.insert',content,selection:this.selection?.get()});}
+}
+
+
+================================================
+FILE PATH: ./index.js
+================================================
+
+
+// resources/assets/js/editor/index.js
+
+import { RawEditor } from './RawEditor.js';
+
+if (!customElements.get('raw-editor')) {
+  customElements.define('raw-editor', RawEditor);
+}
+
+window.RawNodeEditor = {
+  ...(window.RawNodeEditor || {}),
+  RawEditor,
+};
+
+export * as Enterprise from './enterprise/index.js';
+
+export * as Studio from './studio/index.js';
+
+
+================================================
+FILE PATH: ./studio.pre-editor-enterprise/BlockInserter.js
+================================================
+
+const element=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;};
+const FALLBACK=[['Text','paragraph'],['Heading','heading'],['Quote','blockquote'],['Code','codeBlock'],['Bulleted list','bulletList'],['Numbered list','orderedList'],['Task list','taskList'],['Image','image'],['Table','table'],['Callout','callout'],['Columns','columns'],['Divider','horizontalRule'],['Details','details']];
+export class BlockInserter{
+ constructor({nodes=[],onInsert=()=>{}}={}){this.nodes=(nodes.length?nodes:FALLBACK.map(([label,name])=>({name,label,group:'Core'}))).map((x)=>({...x,label:x.label??x.title??x.name}));this.onInsert=onInsert;this.abort=new AbortController();}
+ mount(root){const search=element('input','rn-editor-panel-search');search.type='search';search.placeholder='Search blocks';search.setAttribute('aria-label','Search blocks');const list=element('div','rn-editor-block-list');list.setAttribute('role','list');root.replaceChildren(search,list);const render=()=>{const query=search.value.trim().toLowerCase();list.replaceChildren();for(const node of this.nodes.filter((x)=>!query||`${x.label} ${x.name} ${x.group??''}`.toLowerCase().includes(query))){const button=element('button','rn-editor-block-item');button.type='button';button.dataset.blockType=node.name;button.setAttribute('role','listitem');const label=element('strong',null,node.label);const detail=element('small',null,node.description??node.group??'Block');button.append(label,detail);button.addEventListener('click',()=>this.onInsert(node),{signal:this.abort.signal});list.append(button);}if(!list.childElementCount)list.append(element('p','rn-editor-panel-empty','No matching blocks'));};search.addEventListener('input',render,{signal:this.abort.signal});render();return()=>this.destroy();}
+ destroy(){this.abort.abort();}
+}
+
+
+================================================
+FILE PATH: ./studio.pre-editor-enterprise/CommentsPanel.js
+================================================
+
+export class CommentsPanel{
+ constructor({client,documentId,actor=null}={}){this.client=client;this.documentId=documentId;this.actor=actor;this.threads=[];this.abort=new AbortController();}
+ mount(root){this.root=root;this.#shell();this.off=this.client?.on?.('comment',(value)=>{const thread=value?.payload?.thread??value?.thread;if(thread)this.upsert(thread);});return()=>this.destroy();}
+ setThreads(threads){this.threads=[...threads];this.render();}
+ upsert(thread){const index=this.threads.findIndex((x)=>x.id===thread.id);if(index<0)this.threads.push(thread);else this.threads[index]=thread;this.render();}
+ #shell(){const form=document.createElement('form');form.className='rn-editor-comment-form';const input=document.createElement('textarea');input.rows=2;input.placeholder='Add a comment';input.setAttribute('aria-label','Comment');const submit=document.createElement('button');submit.type='submit';submit.textContent='Comment';form.append(input,submit);this.list=document.createElement('div');this.list.className='rn-editor-comment-list';this.root.replaceChildren(form,this.list);form.addEventListener('submit',async(event)=>{event.preventDefault();const body=input.value.trim();if(!body)return;submit.disabled=true;try{const anchor=this.root.closest('raw-editor-studio')?.editorElement?.getSelection?.()??null;const result=await this.client?.comment?.('create',{input:{body,anchor}});const thread=result?.payload?.thread??result?.thread;if(thread)this.upsert(thread);input.value='';}finally{submit.disabled=false;}},{signal:this.abort.signal});this.render();}
+ render(){if(!this.list)return;this.list.replaceChildren();for(const thread of this.threads.filter((x)=>x.status!=='archived')){const article=document.createElement('article');article.className='rn-editor-comment';const meta=document.createElement('small');meta.textContent=thread.status;article.append(meta);for(const comment of thread.comments??[]){const body=document.createElement('p');body.textContent=comment.body;article.append(body);}const resolve=document.createElement('button');resolve.type='button';resolve.textContent=thread.status==='resolved'?'Reopen':'Resolve';resolve.addEventListener('click',()=>this.client?.comment?.('resolve',{threadId:thread.id,input:{resolved:thread.status!=='resolved'}}),{signal:this.abort.signal});article.append(resolve);this.list.append(article);}if(!this.list.childElementCount){const empty=document.createElement('p');empty.className='rn-editor-panel-empty';empty.textContent='No comments yet.';this.list.append(empty);}}
+ destroy(){this.abort.abort();this.off?.();}
+}
+
+
+================================================
+FILE PATH: ./studio.pre-editor-enterprise/CommandRegistry.js
+================================================
+
+export class StudioCommandError extends Error{constructor(message,code='ERR_EDITOR_STUDIO_COMMAND'){super(message);this.name='StudioCommandError';this.code=code;}}
+export class StudioCommandRegistry{
+ #commands=new Map();
+ register(command){if(!command||typeof command.id!=='string'||!command.id)throw new StudioCommandError('Command id is required.');if(typeof command.execute!=='function')throw new StudioCommandError(`Command "${command.id}" requires execute().`);if(this.#commands.has(command.id))throw new StudioCommandError(`Command "${command.id}" is already registered.`);this.#commands.set(command.id,Object.freeze({...command}));return()=>this.#commands.delete(command.id);}
+ registerMany(commands){return commands.map((x)=>this.register(x));}
+ get(id){return this.#commands.get(id)??null;}
+ list({query='',context={}}={}){const needle=query.trim().toLowerCase();return[...this.#commands.values()].filter((x)=>!x.when||x.when(context)).filter((x)=>!needle||`${x.label??x.id} ${x.description??''} ${(x.keywords??[]).join(' ')}`.toLowerCase().includes(needle)).sort((a,b)=>(a.group??'').localeCompare(b.group??'')||(a.order??100)-(b.order??100)||(a.label??a.id).localeCompare(b.label??b.id));}
+ async execute(id,context={},...args){const command=this.get(id);if(!command)throw new StudioCommandError(`Unknown command "${id}".`,'ERR_EDITOR_STUDIO_COMMAND_NOT_FOUND');if(command.when&&!command.when(context))throw new StudioCommandError(`Command "${id}" is unavailable.`,'ERR_EDITOR_STUDIO_COMMAND_UNAVAILABLE');return command.execute(context,...args);}
+}
+
+
+================================================
+FILE PATH: ./studio.pre-editor-enterprise/EditorPluginHost.js
+================================================
+
+export class EditorPluginHost{
+ #plugins=[];#cleanups=[];
+ constructor({capabilities=new Set(),policy=async()=>true}={}){this.capabilities=capabilities;this.policy=policy;}
+ async install(plugin,context={}){if(!plugin||typeof plugin.name!=='string')throw new TypeError('Studio plugin requires a name.');for(const capability of plugin.requires??[])if(!this.capabilities.has(capability))throw new Error(`Studio plugin "${plugin.name}" requires capability "${capability}".`);if(!await this.policy('plugin.install',plugin,context))throw new Error(`Studio plugin "${plugin.name}" is not permitted.`);const cleanup=await plugin.mount?.(Object.freeze({...context,capabilities:this.capabilities}));this.#plugins.push(plugin);if(typeof cleanup==='function')this.#cleanups.push(cleanup);return plugin;}
+ async destroy(){for(const cleanup of this.#cleanups.splice(0).reverse())await cleanup();for(const plugin of this.#plugins.splice(0).reverse())await plugin.teardown?.();}
+}
+
+
+================================================
+FILE PATH: ./studio.pre-editor-enterprise/DocumentOutline.js
+================================================
+
+const heading=(block)=>block.type==='heading';
+function collect(blocks,out=[]){for(const block of blocks??[]){if(heading(block))out.push({id:block.id,level:block.attrs?.level??2,text:block.text?.trim()||'Untitled heading'});if(block.children)collect(block.children,out);}return out;}
+export class DocumentOutline{
+ constructor({editor,onSelect=null}={}){this.editor=editor;this.onSelect=onSelect;this.abort=new AbortController();}
+ mount(root){this.root=root;this.render();this.editor?.addEventListener?.('change',()=>this.render(),{signal:this.abort.signal});return()=>this.destroy();}
+ render(){const documentValue=this.editor?.getDocument?.()??this.editor?.value??{};const rows=collect(documentValue.blocks);this.root.replaceChildren();if(!rows.length){const empty=document.createElement('p');empty.className='rn-editor-panel-empty';empty.textContent='Add headings to build an outline.';this.root.append(empty);return;}const nav=document.createElement('nav');nav.setAttribute('aria-label','Document outline');for(const row of rows){const button=document.createElement('button');button.type='button';button.className='rn-editor-outline-item';button.style.setProperty('--outline-depth',String(Math.max(0,row.level-1)));button.textContent=row.text;button.addEventListener('click',()=>{this.editor?.focusBlock?.(row.id);this.onSelect?.(row);});nav.append(button);}this.root.append(nav);}
+ destroy(){this.abort.abort();}
+}
+
+
+================================================
+FILE PATH: ./studio.pre-editor-enterprise/EditorStudioApplication.js
+================================================
+
+import { StudioCommandRegistry } from './CommandRegistry.js';
+import { CommandPalette } from './CommandPalette.js';
+import { defineRawEditorStudio } from './RawEditorStudioElement.js';
+import { StudioPanelRegistry } from './StudioPanelRegistry.js';
+import { BlockInserter } from './BlockInserter.js';
+import { DocumentOutline } from './DocumentOutline.js';
+import { InspectorPanel } from './InspectorPanel.js';
+import { CommentsPanel } from './CommentsPanel.js';
+import { SlashCommandController } from './SlashCommandController.js';
+import { AutosaveCoordinator } from './AutosaveCoordinator.js';
+import { EditorPluginHost } from './EditorPluginHost.js';
+
+export class EditorStudioApplication {
+  #off = [];
+  #destroyed = false;
+  #shortcut;
+
+  constructor({
+    root,
+    editor,
+    realtime = null,
+    commands = [],
+    extensions = null,
+    panels = [],
+    plugins = [],
+    capabilities = ['editor', 'commands', 'panels'],
+    autosave = 1_500,
+    onSave = null,
+    onPublish = null,
+    onPreview = null,
+  } = {}) {
+    if (!root) throw new TypeError('EditorStudioApplication requires a root element.');
+    this.root = root;
+    this.editor = editor ?? root.editorElement ?? root.querySelector('raw-editor');
+    if (!this.editor) throw new TypeError('Studio requires a <raw-editor> instance.');
+    this.realtime = realtime;
+    this.extensions = extensions;
+    this.plugins = plugins;
+    this.onSave = onSave;
+    this.onPublish = onPublish;
+    this.onPreview = onPreview;
+    this.registry = new StudioCommandRegistry();
+    this.panels = new StudioPanelRegistry();
+    this.pluginHost = new EditorPluginHost({ capabilities: new Set(capabilities) });
+    this.#registerCommands();
+    this.registry.registerMany(commands);
+    this.#registerPanels();
+    for (const panel of panels) this.panels.register(panel);
+    this.palette = new CommandPalette({ registry: this.registry, context: () => this.context() });
+    this.slash = new SlashCommandController({ editor: this.editor, registry: this.registry, palette: this.palette });
+    this.autosave = new AutosaveCoordinator({
+      delay: autosave,
+      save: (document) => this.#performSave(document),
+      onStatus: (status) => this.#autosaveStatus(status),
+    });
+    this.#shortcut = (event) => this.#handleShortcut(event);
+  }
+
+  async boot() {
+    if (this.#destroyed) throw new Error('Studio application is destroyed.');
+    this.palette.mount(this.root);
+    this.panels.mount(this.root, this.context());
+    this.#off.push(this.slash.mount());
+
+    const command = (event) => this.execute(event.detail.id).catch((error) => this.#error(error));
+    this.root.addEventListener('editor-studio:command', command);
+    this.#off.push(() => this.root.removeEventListener('editor-studio:command', command));
+
+    const title = (event) => {
+      this.editor.setTitle?.(event.detail.title);
+      this.#changed();
+    };
+    this.root.addEventListener('editor-studio:title', title);
+    this.#off.push(() => this.root.removeEventListener('editor-studio:title', title));
+
+    const change = () => this.#changed();
+    this.editor.addEventListener?.('change', change);
+    this.#off.push(() => this.editor.removeEventListener?.('change', change));
+
+    document.addEventListener('keydown', this.#shortcut);
+    this.#off.push(() => document.removeEventListener('keydown', this.#shortcut));
+
+    if (this.realtime) {
+      this.#off.push(this.realtime.on('status', ({ status }) => this.root.setStatus?.(status, status === 'online' ? 'All changes synced' : status)));
+      this.#off.push(this.realtime.on('presence', (value) => this.#presence(value)));
+      this.#off.push(this.realtime.on('transaction', () => this.#refreshPanels()));
+      await this.realtime.connect();
+    }
+
+    for (const plugin of this.plugins) await this.pluginHost.install(plugin, this.context());
+    this.root.setStatus?.('ready', 'Ready');
+    this.root.dispatchEvent(new CustomEvent('editor-studio:ready', { detail: { studio: this }, bubbles: true }));
+    return this;
+  }
+
+  context() {
+    return {
+      studio: this,
+      root: this.root,
+      editor: this.editor,
+      realtime: this.realtime,
+      extensions: this.extensions,
+      selection: this.editor.getSelection?.(),
+      document: this.editor.getDocument?.() ?? this.editor.value,
+      commands: this.registry,
+      panels: this.panels,
+    };
+  }
+
+  async execute(id, ...args) {
+    this.root.dispatchEvent(new CustomEvent('editor-studio:command-before', { detail: { id } }));
+    const result = await this.registry.execute(id, this.context(), ...args);
+    this.root.dispatchEvent(new CustomEvent('editor-studio:command-after', { detail: { id, result } }));
+    return result;
+  }
+
+  async save() {
+    return this.autosave.flush(this.editor.getDocument?.() ?? this.editor.value);
+  }
+
+  async destroy() {
+    if (this.#destroyed) return;
+    this.#destroyed = true;
+    this.autosave.destroy();
+    for (const off of this.#off.splice(0)) off?.();
+    this.panels.destroy();
+    await this.pluginHost.destroy();
+    this.palette.destroy();
+    await this.realtime?.destroy?.();
+  }
+
+  #registerPanels() {
+    this.panels.register({
+      id: 'inserter', slot: 'studio-inserter', side: 'left', order: 10,
+      mount: (root) => new BlockInserter({
+        nodes: this.#extensionNodes(),
+        onInsert: (node) => this.#insertBlock(node),
+      }).mount(root),
+    });
+    this.panels.register({
+      id: 'outline', slot: 'studio-outline', side: 'left', order: 20,
+      mount: (root) => new DocumentOutline({ editor: this.editor }).mount(root),
+    });
+    this.panels.register({
+      id: 'block', slot: 'studio-block-inspector', side: 'right', order: 10,
+      mount: (root) => new InspectorPanel({
+        editor: this.editor,
+        schema: this.extensions,
+        onPatch: (blockId, patch) => this.#patchBlock(blockId, patch),
+      }).mount(root),
+    });
+    this.panels.register({
+      id: 'comments', slot: 'studio-comments', side: 'right', order: 30,
+      mount: (root) => new CommentsPanel({
+        client: this.realtime,
+        documentId: this.realtime?.documentId ?? this.root.dataset.documentId,
+      }).mount(root),
+    });
+  }
+
+  #extensionNodes() {
+    const nodes = this.extensions?.nodes;
+    if (nodes instanceof Map) return [...nodes.values()];
+    if (nodes && typeof nodes === 'object') return Object.values(nodes);
+    return [];
+  }
+
+  #insertBlock(node) {
+    const block = { id: crypto.randomUUID(), type: node.name, attrs: {}, text: node.text ? '' : undefined };
+    if (typeof this.editor.insertBlock === 'function') this.editor.insertBlock(block);
+    else this.editor.dispatchEvent(new CustomEvent('editor:insert-block', { detail: { block }, bubbles: true }));
+    this.editor.focus?.();
+  }
+
+  #patchBlock(blockId, patch) {
+    if (typeof this.editor.updateBlock === 'function') this.editor.updateBlock(blockId, patch);
+    else this.editor.dispatchEvent(new CustomEvent('editor:update-block', { detail: { blockId, patch }, bubbles: true }));
+  }
+
+  #refreshPanels() {
+    this.editor.dispatchEvent?.(new CustomEvent('change', { detail: { remote: true } }));
+  }
+
+  #changed() {
+    this.autosave.schedule(this.editor.getDocument?.() ?? this.editor.value);
+  }
+
+  async #performSave(document) {
+    const result = await (this.onSave?.(document, this.context()) ?? this.editor.save?.(document));
+    return result ?? document;
+  }
+
+  #autosaveStatus(status) {
+    const labels = {
+      dirty: 'Unsaved changes', saving: 'Saving…', saved: 'All changes saved',
+      retrying: 'Save interrupted; retrying…', error: 'Save failed',
+    };
+    this.root.setStatus?.(status, labels[status] ?? status);
+  }
+
+  #error(error) {
+    this.root.dispatchEvent(new CustomEvent('editor-studio:error', { detail: error, bubbles: true }));
+    console.error('[RawNode Editor Studio]', error);
+  }
+
+  #presence(value) {
+    const target = this.root.querySelector('[data-studio-presence]');
+    const members = value?.members ?? (value?.member ? [value.member] : []);
+    if (target) target.textContent = members.length ? `${members.length} collaborator${members.length === 1 ? '' : 's'}` : '';
+  }
+
+  #handleShortcut(event) {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault(); this.palette.open();
+    } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
+      event.preventDefault(); this.save().catch((error) => this.#error(error));
+    }
+  }
+
+  #registerCommands() {
+    this.registry.registerMany([
+      { id: 'studio.palette', label: 'Open command palette', group: 'Studio', shortcut: 'Mod-K', execute: () => this.palette.open() },
+      { id: 'studio.toggleInspector', label: 'Toggle inspector', group: 'Studio', execute: () => this.root.togglePanel?.('inspector') },
+      { id: 'studio.insert', label: 'Open block inserter', group: 'Studio', execute: () => this.root.togglePanel?.('left', true) },
+      { id: 'document.save', label: 'Save document', group: 'Document', shortcut: 'Mod-S', execute: () => this.save() },
+      { id: 'document.publish', label: 'Publish document', group: 'Document', execute: (context) => this.onPublish?.(context.document, context) },
+      { id: 'document.preview', label: 'Preview document', group: 'Document', execute: (context) => this.onPreview?.(context.document, context) },
+      { id: 'history.undo', label: 'Undo', group: 'History', execute: ({ editor }) => editor.undo?.() ?? editor.commands?.execute?.('undo') },
+      { id: 'history.redo', label: 'Redo', group: 'History', execute: ({ editor }) => editor.redo?.() ?? editor.commands?.execute?.('redo') },
+      { id: 'mark.bold', label: 'Bold', group: 'Format', execute: ({ editor }) => editor.commands?.execute?.('toggleBold') ?? editor.toggleMark?.('bold') },
+      { id: 'mark.italic', label: 'Italic', group: 'Format', execute: ({ editor }) => editor.commands?.execute?.('toggleItalic') ?? editor.toggleMark?.('italic') },
+      { id: 'block.link', label: 'Insert link', group: 'Insert', execute: ({ editor }) => editor.commands?.execute?.('link') },
+    ]);
+  }
+}
+
+export async function bootEditorStudio(options = {}) {
+  defineRawEditorStudio();
+  const root = typeof options.root === 'string' ? document.querySelector(options.root) : options.root;
+  if (!root) throw new Error('RawNode Editor Studio root not found.');
+  const application = new EditorStudioApplication({ ...options, root });
+  await application.boot();
+  return application;
+}
+
+
+================================================
+FILE PATH: ./studio.pre-editor-enterprise/RawEditorStudioElement.js
+================================================
+
+const el=(tag,{className,text,attrs}={})=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;for(const[k,v]of Object.entries(attrs??{}))node.setAttribute(k,v);return node;};
+const iconLabel=(label)=>el('span',{className:'rn-editor-studio__button-label',text:label});
+
+export class RawEditorStudioElement extends HTMLElement{
+ #built=false;#abort=new AbortController();
+ connectedCallback(){if(this.#built)return;this.#built=true;this.classList.add('rn-editor-studio');this.#render();}
+ disconnectedCallback(){this.#abort.abort();}
+ get editorElement(){return this.querySelector('raw-editor,[data-editor-canvas]');}
+ setStatus(status,message=status){this.dataset.status=status;this.querySelector('[data-studio-status]')?.replaceChildren(document.createTextNode(message));}
+ setTitle(title){const input=this.querySelector('[data-document-title]');if(input&&input.value!==title)input.value=title??'';}
+ togglePanel(panel,force){const element=this.querySelector(`[data-studio-panel="${CSS.escape(panel)}"]`);if(!element)return false;const visible=force??element.hidden;element.hidden=!visible;this.dispatchEvent(new CustomEvent('editor-studio:panel',{detail:{panel,visible},bubbles:true}));return visible;}
+ #button(command,label,{pressed=false,title=label}={}){const button=el('button',{className:'rn-editor-studio__button',attrs:{type:'button','data-command':command,title,'aria-label':title}});if(pressed)button.setAttribute('aria-pressed','false');button.append(iconLabel(label));return button;}
+ #render(){
+  const skip=el('a',{className:'rn-editor-studio__skip',text:'Skip to editor',attrs:{href:'#rawnode-editor-canvas'}});
+  const header=el('header',{className:'rn-editor-studio__header'});const brand=el('div',{className:'rn-editor-studio__brand'});brand.append(el('span',{className:'rn-editor-studio__logo',text:'RN',attrs:{'aria-hidden':'true'}}),el('strong',{text:'RawNode Studio'}));
+  const title=el('input',{className:'rn-editor-studio__title',attrs:{type:'text','data-document-title':'','aria-label':'Document title',placeholder:'Untitled'}});
+  const actions=el('div',{className:'rn-editor-studio__header-actions'});actions.append(this.#button('document.preview','Preview'),this.#button('document.save','Save'),this.#button('document.publish','Publish'));
+  header.append(brand,title,actions);
+  const toolbar=el('nav',{className:'rn-editor-studio__toolbar',attrs:{'aria-label':'Editor toolbar'}});toolbar.append(this.#button('history.undo','Undo'),this.#button('history.redo','Redo'),this.#button('mark.bold','Bold',{pressed:true}),this.#button('mark.italic','Italic',{pressed:true}),this.#button('block.link','Link'),this.#button('studio.insert','Add block'),this.#button('studio.palette','Commands'),this.#button('studio.toggleInspector','Inspector',{pressed:true}));
+  const workspace=el('div',{className:'rn-editor-studio__workspace'});
+  const left=el('aside',{className:'rn-editor-studio__sidebar rn-editor-studio__sidebar--left',attrs:{'data-studio-panel':'left','aria-label':'Document tools'}});left.append(this.#panel('Insert','studio-inserter'),this.#panel('Outline','studio-outline'));
+  const main=el('main',{className:'rn-editor-studio__canvas',attrs:{id:'rawnode-editor-canvas'}});const paper=el('section',{className:'rn-editor-studio__paper',attrs:{'aria-label':'Document canvas'}});let editor=this.querySelector(':scope > raw-editor');if(!editor){editor=el('raw-editor',{attrs:{'data-editor-canvas':'','aria-label':'Document editor'}});}paper.append(editor);main.append(paper);
+  const right=el('aside',{className:'rn-editor-studio__sidebar rn-editor-studio__sidebar--right',attrs:{'data-studio-panel':'inspector','aria-label':'Inspector'}});right.append(this.#panel('Block','studio-block-inspector'),this.#panel('Document','studio-document-inspector'),this.#panel('Comments','studio-comments'));
+  workspace.append(left,main,right);
+  const status=el('footer',{className:'rn-editor-studio__statusbar'});status.append(el('span',{text:'Ready',attrs:{'data-studio-status':'','role':'status','aria-live':'polite'}}),el('span',{attrs:{'data-studio-presence':'','aria-label':'Collaborators'}}),el('span',{text:'Protocol v3'}));
+  this.replaceChildren(skip,header,toolbar,workspace,status);
+  this.addEventListener('click',(event)=>{const button=event.target.closest('[data-command]');if(button)this.dispatchEvent(new CustomEvent('editor-studio:command',{detail:{id:button.dataset.command,source:button},bubbles:true}));},{signal:this.#abort.signal});
+  title.addEventListener('change',()=>this.dispatchEvent(new CustomEvent('editor-studio:title',{detail:{title:title.value},bubbles:true})),{signal:this.#abort.signal});
+ }
+ #panel(title,slotName){const section=el('section',{className:'rn-editor-studio__panel'});section.append(el('h2',{className:'rn-editor-studio__panel-title',text:title}));const slot=el('div',{className:'rn-editor-studio__panel-content',attrs:{'data-studio-slot':slotName}});section.append(slot);return section;}
+}
+export function defineRawEditorStudio(tagName='raw-editor-studio'){if(!customElements.get(tagName))customElements.define(tagName,RawEditorStudioElement);return customElements.get(tagName);}
+
+
+================================================
+FILE PATH: ./studio.pre-editor-enterprise/index.js
+================================================
+
+export * from './CommandRegistry.js';
+export * from './CommandPalette.js';
+export * from './RawEditorStudioElement.js';
+export * from './EditorStudioApplication.js';
+export * from './StudioPanelRegistry.js';
+export * from './BlockInserter.js';
+export * from './DocumentOutline.js';
+export * from './InspectorPanel.js';
+export * from './CommentsPanel.js';
+export * from './SlashCommandController.js';
+export * from './AutosaveCoordinator.js';
+export * from './EditorPluginHost.js';
+
+
+================================================
+FILE PATH: ./studio.pre-editor-enterprise/SlashCommandController.js
+================================================
+
+export class SlashCommandController{
+ constructor({editor,registry,palette}={}){this.editor=editor;this.registry=registry;this.palette=palette;this.abort=new AbortController();}
+ mount(){this.editor?.addEventListener?.('editor:slash-command',(event)=>this.palette.open(event.detail?.query??''),{signal:this.abort.signal});this.editor?.addEventListener?.('beforeinput',(event)=>{if(event.inputType==='insertText'&&event.data==='/'&&this.editor?.isAtBlockStart?.())queueMicrotask(()=>this.palette.open('/'));},{signal:this.abort.signal});return()=>this.destroy();}
+ destroy(){this.abort.abort();}
+}
+
+
+================================================
+FILE PATH: ./studio.pre-editor-enterprise/CommandPalette.js
+================================================
+
+export class CommandPalette{
+ constructor({registry,context=()=>({})}={}){this.registry=registry;this.context=context;this.abort=new AbortController();this.element=this.#build();}
+ mount(parent=document.body){parent.append(this.element);return this;}
+ open(query=''){this.element.hidden=false;this.input.value=query;this.#render();this.input.focus();this.element.dispatchEvent(new CustomEvent('editor-studio:palette-open'));}
+ close(){this.element.hidden=true;this.input.value='';this.list.replaceChildren();this.element.dispatchEvent(new CustomEvent('editor-studio:palette-close'));}
+ destroy(){this.abort.abort();this.element.remove();}
+ #build(){const root=document.createElement('div');root.className='rn-editor-palette';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Command palette');const panel=document.createElement('div');panel.className='rn-editor-palette__panel';this.input=document.createElement('input');this.input.type='search';this.input.placeholder='Type a command…';this.input.className='rn-editor-palette__input';this.input.setAttribute('aria-label','Search commands');this.list=document.createElement('div');this.list.className='rn-editor-palette__list';this.list.setAttribute('role','listbox');panel.append(this.input,this.list);root.append(panel);const signal=this.abort.signal;this.input.addEventListener('input',()=>this.#render(),{signal});root.addEventListener('click',(event)=>{if(event.target===root)this.close();},{signal});root.addEventListener('keydown',(event)=>this.#key(event),{signal});return root;}
+ #render(){const commands=this.registry.list({query:this.input.value,context:this.context()});this.list.replaceChildren();for(const command of commands){const button=document.createElement('button');button.type='button';button.className='rn-editor-palette__item';button.setAttribute('role','option');button.dataset.command=command.id;const label=document.createElement('span');label.textContent=command.label??command.id;const detail=document.createElement('small');detail.textContent=command.description??command.shortcut??'';button.append(label,detail);button.addEventListener('click',()=>this.#execute(command.id),{signal:this.abort.signal});this.list.append(button);}if(!commands.length){const empty=document.createElement('p');empty.className='rn-editor-palette__empty';empty.textContent='No matching commands';this.list.append(empty);}}
+ async #execute(id){this.close();try{await this.registry.execute(id,this.context());}catch(error){this.element.dispatchEvent(new CustomEvent('editor-studio:error',{detail:error,bubbles:true}));}}
+ #key(event){const items=[...this.list.querySelectorAll('button')];const index=items.indexOf(document.activeElement);if(event.key==='Escape'){event.preventDefault();this.close();}else if(event.key==='ArrowDown'){event.preventDefault();(items[index+1]??items[0])?.focus();}else if(event.key==='ArrowUp'){event.preventDefault();(items[index-1]??items.at(-1))?.focus();}else if(event.key==='Enter'&&document.activeElement===this.input){event.preventDefault();items[0]?.click();}}
+}
+
+
+================================================
+FILE PATH: ./studio.pre-editor-enterprise/StudioPanelRegistry.js
+================================================
+
+export class StudioPanelRegistry{
+ #panels=new Map();#cleanups=[];
+ register(panel){if(!panel||typeof panel.id!=='string'||!panel.id)throw new TypeError('Panel id is required.');if(typeof panel.mount!=='function')throw new TypeError(`Panel "${panel.id}" requires mount().`);if(this.#panels.has(panel.id))throw new Error(`Studio panel "${panel.id}" is already registered.`);this.#panels.set(panel.id,Object.freeze({side:'right',order:100,...panel}));return()=>this.#panels.delete(panel.id);}
+ list(side=null){return[...this.#panels.values()].filter((x)=>!side||x.side===side).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));}
+ mount(root,context){for(const panel of this.list()){const slot=root.querySelector(`[data-studio-slot="${CSS.escape(panel.slot??panel.id)}"]`);if(!slot)continue;const cleanup=panel.mount(slot,context);if(typeof cleanup==='function')this.#cleanups.push(cleanup);}}
+ destroy(){for(const cleanup of this.#cleanups.splice(0))cleanup();this.#panels.clear();}
+}
+
+
+================================================
+FILE PATH: ./studio.pre-editor-enterprise/InspectorPanel.js
+================================================
+
+function field(label,name,value,type='text'){const wrap=document.createElement('label');wrap.className='rn-editor-inspector-field';const title=document.createElement('span');title.textContent=label;const input=document.createElement('input');input.name=name;input.type=type;if(type==='checkbox')input.checked=Boolean(value);else input.value=value??'';wrap.append(title,input);return{wrap,input};}
+export class InspectorPanel{
+ constructor({editor,schema=null,onPatch=null}={}){this.editor=editor;this.schema=schema;this.onPatch=onPatch;this.abort=new AbortController();this.selection=null;}
+ mount(root){this.root=root;this.editor?.addEventListener?.('selectionchange',(event)=>{this.selection=event.detail;this.render();},{signal:this.abort.signal});this.editor?.addEventListener?.('change',()=>this.render(),{signal:this.abort.signal});this.render();return()=>this.destroy();}
+ render(){this.root.replaceChildren();const block=this.#selectedBlock();if(!block){const empty=document.createElement('p');empty.className='rn-editor-panel-empty';empty.textContent='Select a block to inspect it.';this.root.append(empty);return;}const type=document.createElement('p');type.className='rn-editor-inspector-type';type.textContent=block.type;this.root.append(type);const definition=this.schema?.nodes?.get?.(block.type)??this.schema?.nodes?.[block.type];const attrs=definition?.attrs??Object.fromEntries(Object.keys(block.attrs??{}).map((key)=>[key,{}]));for(const[name,descriptor]of Object.entries(attrs)){const value=block.attrs?.[name]??descriptor.default;const inputType=typeof value==='boolean'?'checkbox':typeof value==='number'?'number':'text';const{wrap,input}=field(descriptor.label??name,name,value,inputType);input.addEventListener('change',()=>{const next=inputType==='checkbox'?input.checked:inputType==='number'?Number(input.value):input.value;this.onPatch?.(block.id,{attrs:{...(block.attrs??{}),[name]:next}});},{signal:this.abort.signal});this.root.append(wrap);}}
+ #selectedBlock(){const id=this.selection?.blockId??this.editor?.getSelectedBlock?.()?.id;if(!id)return this.editor?.getSelectedBlock?.()??null;const documentValue=this.editor?.getDocument?.()??this.editor?.value;const stack=[...(documentValue?.blocks??[])];while(stack.length){const block=stack.shift();if(block.id===id)return block;stack.unshift(...(block.children??[]));}return null;}
+ destroy(){this.abort.abort();}
+}
+
+
+================================================
+FILE PATH: ./studio.pre-editor-enterprise/AutosaveCoordinator.js
+================================================
+
+export class AutosaveCoordinator{
+ #timer=null;#generation=0;#inflight=null;
+ constructor({save,delay=1500,onStatus=()=>{},retry={attempts:3,baseDelay:500}}={}){if(typeof save!=='function')throw new TypeError('AutosaveCoordinator requires save().');this.save=save;this.delay=delay;this.onStatus=onStatus;this.retry=retry;}
+ schedule(value){clearTimeout(this.#timer);const generation=++this.#generation;this.onStatus('dirty');this.#timer=setTimeout(()=>this.flush(value,generation),this.delay);}
+ async flush(value,generation=this.#generation){clearTimeout(this.#timer);if(generation!==this.#generation)return null;if(this.#inflight)await this.#inflight.catch(()=>{});this.#inflight=this.#attempt(value,generation);try{return await this.#inflight;}finally{this.#inflight=null;}}
+ async #attempt(value,generation){let error;for(let attempt=0;attempt<this.retry.attempts;attempt++){if(generation!==this.#generation)return null;try{this.onStatus('saving');const result=await this.save(value);this.onStatus('saved');return result;}catch(cause){error=cause;this.onStatus('retrying');if(attempt+1<this.retry.attempts)await new Promise((resolve)=>setTimeout(resolve,this.retry.baseDelay*2**attempt));}}this.onStatus('error');throw error;}
+ destroy(){clearTimeout(this.#timer);this.#generation++;}
+}
+
+
+================================================
+FILE PATH: ./studio.pre-editor-enterprise/app.js
+================================================
+
+import { EditorRealtimeClient, RawSocketTransport } from '../enterprise/index.js';
+
+function resolveSocketClient(explicit){if(explicit)return explicit;return globalThis.RawNode?.ws?.client??globalThis.rawnode?.ws?.client??globalThis.RawSocketClient?.default??null;}
+export async function createEditorStudioRuntime({root,documentId,socketClient=null,editor=null,offlineQueue=null,realtime=true}={}){
+ const editorElement=editor??root?.editorElement??root?.querySelector?.('raw-editor');if(!editorElement)throw new Error('RawNode Editor element was not found.');
+ let realtimeClient=null;if(realtime){const socket=resolveSocketClient(socketClient);if(socket){const transport=new RawSocketTransport(socket);realtimeClient=new EditorRealtimeClient({transport,documentId,offlineQueue,applySnapshot:(document)=>editorElement.setDocument?.(document),applyRemote:(transaction)=>editorElement.applyTransaction?.(transaction),rebase:(remote,pending)=>editorElement.rebaseRemote?.(remote,pending)});}}
+ return{editor:editorElement,realtime:realtimeClient,onSave:async(document)=>{const result=await editorElement.save?.(document);return result??document;}};
+}
+
+
+================================================
+FILE PATH: ./EditorRealtimeClient.js
+================================================
+
+// resources/assets/js/editor/EditorRealtimeClient.js
+
+function defaultRealtimeUrl() {
+  const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+  return `${protocol}://${window.location.host}`;
+}
+
+function parseMessage(raw) {
+  let value = raw;
+
+  if (typeof raw === 'string') {
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
+
+  if (Array.isArray(value)) {
+    return {
+      event: value[0],
+      payload: value[1] || {},
+    };
+  }
+
+  if (value && typeof value === 'object') {
+    return {
+      event: value.event || value.type,
+      payload: value.payload || value.data || value,
+    };
+  }
+
+  return null;
+}
+
+export class EditorRealtimeClient {
+  constructor({
+    url = '',
+    documentId,
+    actorId,
+    onJoined = null,
+    onOperation = null,
+    onCursor = null,
+    onError = null,
+    logger = console,
+  } = {}) {
+    this.url = url || defaultRealtimeUrl();
+    this.documentId = String(documentId || '');
+    this.actorId = actorId ? String(actorId) : null;
+
+    this.onJoined = onJoined;
+    this.onOperation = onOperation;
+    this.onCursor = onCursor;
+    this.onError = onError;
+    this.logger = logger || console;
+
+    this.socket = null;
+    this.queue = [];
+    this.connected = false;
+    this.closed = false;
+  }
+
+  connect() {
+    if (this.socket || this.closed) return this;
+
+    this.socket = new WebSocket(this.url);
+
+    this.socket.addEventListener('open', () => {
+      this.connected = true;
+      this.send('editor:join', {
+        documentId: this.documentId,
+        actorId: this.actorId,
+      });
+      this.flush();
+    });
+
+    this.socket.addEventListener('message', (event) => {
+      const message = parseMessage(event.data);
+      if (!message?.event) return;
+
+      this.handle(message.event, message.payload || {});
+    });
+
+    this.socket.addEventListener('error', (event) => {
+      this.onError?.(event);
+    });
+
+    this.socket.addEventListener('close', () => {
+      this.connected = false;
+      this.socket = null;
+    });
+
+    return this;
+  }
+
+  handle(event, payload) {
+    if (event === 'editor:joined') {
+      this.onJoined?.(payload);
+      return;
+    }
+
+    if (event === 'editor:op') {
+      this.onOperation?.(payload);
+      return;
+    }
+
+    if (event === 'editor:cursor') {
+      this.onCursor?.(payload);
+      return;
+    }
+
+    if (event === 'editor:op:error') {
+      this.onError?.(payload);
+    }
+  }
+
+  send(event, payload = {}) {
+    const frame = JSON.stringify([event, payload]);
+
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
+      this.queue.push(frame);
+      return false;
+    }
+
+    this.socket.send(frame);
+    return true;
+  }
+
+  flush() {
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
+
+    while (this.queue.length) {
+      this.socket.send(this.queue.shift());
+    }
+  }
+
+  cursor(cursor) {
+    return this.send('editor:cursor', {
+      documentId: this.documentId,
+      actorId: this.actorId,
+      cursor,
+    });
+  }
+
+  close() {
+    this.closed = true;
+
+    try {
+      this.send('editor:leave', {
+        documentId: this.documentId,
+        actorId: this.actorId,
+      });
+    } catch {
+      // ignore
+    }
+
+    try {
+      this.socket?.close?.();
+    } catch {
+      // ignore
+    }
+
+    this.socket = null;
+    this.connected = false;
+    this.queue.length = 0;
+  }
+}
+
+================================================
+FILE PATH: ./operations.js
+================================================
+
+// resources/assets/js/editor/operations.js
+
+let seq = 0;
+
+export function createClientId(prefix = 'op') {
+  seq = (seq + 1) >>> 0;
+  return `${prefix}_${Date.now().toString(36)}_${seq.toString(36)}_${Math.floor(Math.random() * 0xfffff).toString(36)}`;
+}
+
+export function updateBlockOperation(document, blockId, patch) {
+  return {
+    id: createClientId('op'),
+    type: 'update_block',
+    documentId: document.id,
+    blockId,
+    baseVersion: document.version,
+    patch,
+    timestamp: Date.now(),
+  };
+}
+
+export function insertBlockOperation(document, index, block) {
+  return {
+    id: createClientId('op'),
+    type: 'insert_block',
+    documentId: document.id,
+    baseVersion: document.version,
+    index,
+    block,
+    timestamp: Date.now(),
+  };
+}
+
+export function removeBlockOperation(document, blockId) {
+  return {
+    id: createClientId('op'),
+    type: 'remove_block',
+    documentId: document.id,
+    blockId,
+    baseVersion: document.version,
+    timestamp: Date.now(),
+  };
+}
+
+export function moveBlockOperation(document, blockId, toIndex) {
+  return {
+    id: createClientId('op'),
+    type: 'move_block',
+    documentId: document.id,
+    blockId,
+    toIndex,
+    baseVersion: document.version,
+    timestamp: Date.now(),
+  };
+}
+
+export function applyClientOperation(document, operation, version = null) {
+  if (!document || !operation) return document;
+
+  const op = operation;
+
+  const next = {
+    ...document,
+    blocks: Array.isArray(document.blocks) ? [...document.blocks] : [],
+    meta: document.meta && typeof document.meta === 'object' ? { ...document.meta } : {},
+  };
+
+  const findIndex = (blockId) => {
+    const id = String(blockId || '');
+    return next.blocks.findIndex((block) => String(block.id) === id);
+  };
+
+  if (op.type === 'replace_document' && op.document) {
+    return {
+      ...op.document,
+      id: document.id,
+      version: version ?? ((Number(document.version) || 0) + 1),
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  if (op.type === 'insert_block' && op.block) {
+    const index = Number.isFinite(Number(op.index))
+      ? Math.max(0, Math.min(next.blocks.length, Math.trunc(Number(op.index))))
+      : next.blocks.length;
+
+    next.blocks.splice(index, 0, op.block);
+  }
+
+  if (op.type === 'update_block' && op.blockId) {
+    const index = findIndex(op.blockId);
+
+    if (index !== -1) {
+      const current = next.blocks[index];
+      const patch = op.patch && typeof op.patch === 'object' ? op.patch : {};
+
+      next.blocks[index] = {
+        ...current,
+        ...patch,
+        id: current.id,
+        type: patch.type || current.type,
+      };
+    }
+  }
+
+  if (op.type === 'remove_block' && op.blockId) {
+    const index = findIndex(op.blockId);
+    if (index !== -1) next.blocks.splice(index, 1);
+  }
+
+  if (op.type === 'move_block' && op.blockId) {
+    const from = findIndex(op.blockId);
+
+    if (from !== -1) {
+      const [block] = next.blocks.splice(from, 1);
+      const to = Number.isFinite(Number(op.toIndex))
+        ? Math.max(0, Math.min(next.blocks.length, Math.trunc(Number(op.toIndex))))
+        : next.blocks.length;
+
+      next.blocks.splice(to, 0, block);
+    }
+  }
+
+  if (op.type === 'set_meta' && op.meta && typeof op.meta === 'object') {
+    next.meta = {
+      ...next.meta,
+      ...op.meta,
+    };
+  }
+
+  if (!next.blocks.length) {
+    next.blocks.push({
+      id: createClientId('blk'),
+      type: 'paragraph',
+      children: [{ text: '' }],
+    });
+  }
+
+  next.version = version ?? ((Number(document.version) || 0) + 1);
+  next.updatedAt = new Date().toISOString();
+
+  return next;
+}

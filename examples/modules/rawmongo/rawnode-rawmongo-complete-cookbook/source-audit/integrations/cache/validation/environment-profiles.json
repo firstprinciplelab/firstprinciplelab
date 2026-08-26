@@ -1,0 +1,75 @@
+{
+  "ok": true,
+  "development": {
+    "name": "development",
+    "state": "ready",
+    "profile": "enterprise",
+    "defaultStore": "app",
+    "redis": {
+      "enabled": false,
+      "required": false,
+      "binding": "redis.cache",
+      "readyTimeoutMs": 5000
+    },
+    "invalidation": {
+      "enabled": false,
+      "required": false,
+      "startTimeoutMs": 5000,
+      "channel": "rawnode:cache:invalidate"
+    },
+    "configuredStores": [
+      "app",
+      "sessions",
+      "views",
+      "auth",
+      "rateLimit"
+    ],
+    "instantiatedStores": [
+      "app",
+      "views",
+      "auth",
+      "rateLimit"
+    ],
+    "readiness": {
+      "ok": true,
+      "failures": []
+    },
+    "commands": 18
+  },
+  "production": {
+    "name": "production",
+    "state": "ready",
+    "profile": "production",
+    "defaultStore": "app",
+    "redis": {
+      "enabled": true,
+      "required": true,
+      "binding": "redis.cache",
+      "readyTimeoutMs": 10000
+    },
+    "invalidation": {
+      "enabled": true,
+      "required": true,
+      "startTimeoutMs": 10000,
+      "channel": "rawnode:cache:invalidate"
+    },
+    "configuredStores": [
+      "app",
+      "sessions",
+      "views",
+      "auth",
+      "rateLimit"
+    ],
+    "instantiatedStores": [
+      "app",
+      "sessions",
+      "auth",
+      "rateLimit"
+    ],
+    "readiness": {
+      "ok": true,
+      "failures": []
+    },
+    "commands": 18
+  }
+}

@@ -1,0 +1,156 @@
+
+
+================================================
+FILE PATH: ./studio/TcpBackpressureInspector.js
+================================================
+
+"use strict";
+export class TcpBackpressureInspector {
+    constructor(runtime) {
+        this.runtime = runtime;
+    }
+    async snapshot() {
+        const value = await this.runtime.doctor();
+        return Object.freeze({ area: "backpressure", value: value.validation?.analyses?.backpressure || null });
+    }
+}
+export default TcpBackpressureInspector;
+
+
+================================================
+FILE PATH: ./studio/TcpRouteInspector.js
+================================================
+
+"use strict";
+export class TcpRouteInspector {
+    constructor(runtime) {
+        this.runtime = runtime;
+    }
+    async all() {
+        const value = await this.runtime.catalog();
+        return (value.definitions || []).filter((entry) =>
+            ["rpc", "command", "event", "broadcast"].includes(entry.kind)
+        );
+    }
+}
+export default TcpRouteInspector;
+
+
+================================================
+FILE PATH: ./studio/TcpFrameInspector.js
+================================================
+
+"use strict";
+export class TcpFrameInspector {
+    inspect(frame) {
+        const value = frame instanceof Uint8Array ? frame : new TextEncoder().encode(String(frame ?? ""));
+        return Object.freeze({ bytes: value.byteLength, preview: Array.from(value.slice(0, 32)) });
+    }
+}
+export default TcpFrameInspector;
+
+
+================================================
+FILE PATH: ./studio/TcpPresenceInspector.js
+================================================
+
+"use strict";
+export class TcpPresenceInspector {
+    constructor(runtime) {
+        this.runtime = runtime;
+    }
+    async snapshot() {
+        const value = await this.runtime.catalog();
+        return Object.freeze({ definitions: (value.definitions || []).filter((entry) => entry.kind === "presence") });
+    }
+}
+export default TcpPresenceInspector;
+
+
+================================================
+FILE PATH: ./studio/index.js
+================================================
+
+'use strict';
+export * from './TcpStudioRuntime.js';
+export * from './TcpConnectionInspector.js';
+export * from './TcpRouteInspector.js';
+export * from './TcpFrameInspector.js';
+export * from './TcpBackpressureInspector.js';
+export * from './TcpPresenceInspector.js';
+export * from './TcpDurabilityInspector.js';
+
+
+================================================
+FILE PATH: ./studio/TcpDurabilityInspector.js
+================================================
+
+"use strict";
+export class TcpDurabilityInspector {
+    constructor(runtime) {
+        this.runtime = runtime;
+    }
+    async snapshot() {
+        const value = await this.runtime.catalog();
+        return Object.freeze({ definitions: (value.definitions || []).filter((entry) => entry.kind === "durability") });
+    }
+}
+export default TcpDurabilityInspector;
+
+
+================================================
+FILE PATH: ./studio/TcpConnectionInspector.js
+================================================
+
+"use strict";
+export class TcpConnectionInspector {
+    constructor(runtime) {
+        this.runtime = runtime;
+    }
+    async snapshot() {
+        const value = await this.runtime.doctor();
+        return Object.freeze({ area: "connections", value: value.runtime?.health || value.runtime || null });
+    }
+}
+export default TcpConnectionInspector;
+
+
+================================================
+FILE PATH: ./studio/TcpStudioRuntime.js
+================================================
+
+"use strict";
+export class TcpStudioRuntime {
+    constructor(options = {}) {
+        this.base = String(options.base || "").replace(/\/+$/, "");
+        this.token = String(options.token || "");
+        this.snapshotValue = options.snapshot || null;
+        this.controller = new AbortController();
+    }
+    headers() {
+        return this.token ? { authorization: `Bearer ${this.token}` } : {};
+    }
+    async request(path) {
+        const response = await fetch(`${this.base}${path}`, {
+            headers: this.headers(),
+            signal: this.controller.signal,
+            cache: "no-store",
+            credentials: "same-origin",
+        });
+        if (!response.ok) throw new Error(`TCP Studio request failed with ${response.status}.`);
+        return response.json();
+    }
+    doctor() {
+        return this.request("/internal/tcp-studio/doctor");
+    }
+    catalog() {
+        return this.request("/internal/tcp-studio/catalog");
+    }
+    snapshot() {
+        return this.snapshotValue || Object.freeze({ transport: "http-or-websocket-control-plane", rawTcp: false });
+    }
+    close() {
+        this.controller.abort();
+    }
+}
+export default TcpStudioRuntime;

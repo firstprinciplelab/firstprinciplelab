@@ -1,0 +1,2193 @@
+{
+  "schemaVersion": 1,
+  "release": "rawnode-storage-studio-enterprise-v1.0.0",
+  "transactionId": "20260731070822415-99589-6dd5f3b8",
+  "root": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org",
+  "installedAt": "2026-07-31T07:08:22.440Z",
+  "groups": [
+    "core",
+    "config",
+    "examples"
+  ],
+  "force": true,
+  "preexistingDirectories": [
+    "",
+    ".env.d",
+    "app",
+    "app/Http",
+    "app/Http/Controllers",
+    "config",
+    "database",
+    "database/migrations",
+    "resources",
+    "resources/views",
+    "routes",
+    "src",
+    "src/fs",
+    "src/fs/src",
+    "src/fs/src/fs",
+    "tests"
+  ],
+  "entries": [
+    {
+      "group": "config",
+      "target": ".env.d/71-storage-studio.env.example",
+      "source": "overlay/optional-config/.env.d/71-storage-studio.env.example",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e7d774562445c36249e64ea63d8a91805a7d85e72e9137b1c2f94661573c91a5",
+        "mode": 420
+      }
+    },
+    {
+      "group": "config",
+      "target": "config/storage.studio.enterprise.example.js",
+      "source": "overlay/optional-config/config/storage.studio.enterprise.example.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "153bdcb292993214d2cb453ac1d15eb2d895a71f6af56bee550cdc8a7a101f08",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "config/storage-studio.js",
+      "source": "overlay/core/config/storage-studio.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "897af4ca0a087c9fc3cbd669ac00dd7c300a0f20d68a5919b8cb3d5e4ce9e119",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "database/migrations/_resolve-storage-schema.js",
+      "source": "overlay/core/database/migrations/_resolve-storage-schema.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "12904f6d708f66bef0d180d75b6405a1fc41b4c0b7e13c2226e2bbcf42d5a4fc",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "database/migrations/20260731000000_create_storage_studio_collections.js",
+      "source": "overlay/core/database/migrations/20260731000000_create_storage_studio_collections.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "52951097797074d9b23e28b8eaed42b5165631ae7243870ebf68d51ac3fb1afa",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/index.js",
+      "source": "overlay/core/src/fs/src/fs/index.js",
+      "action": "replace",
+      "backup": ".rawnode/backups/rawnode-storage-studio-enterprise-v1.0.0/20260731070822415-99589-6dd5f3b8/src/fs/src/fs/index.js",
+      "before": {
+        "exists": true,
+        "sha256": "9f6f28012e0667e04b5b20d237045fb25b0e94666c7bf0741562a2769d252b9f",
+        "mode": 420,
+        "bytes": 1144
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d77a3c5088aa94ee73f0aa93928dc7320f69326021ee934239cd942650149c1a",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/RNFSServiceProvider.js",
+      "source": "overlay/core/src/fs/src/fs/RNFSServiceProvider.js",
+      "action": "replace",
+      "backup": ".rawnode/backups/rawnode-storage-studio-enterprise-v1.0.0/20260731070822415-99589-6dd5f3b8/src/fs/src/fs/RNFSServiceProvider.js",
+      "before": {
+        "exists": true,
+        "sha256": "cd3a0ed38754dc8fc629167ef7bcc7e0869f3f104c8508afdb1eac871539fefa",
+        "mode": 420,
+        "bytes": 41218
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8487125a42b60e7d547e595dae26d9d0d270d11e8031ce0a383e2221efd7d101",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/console/index.js",
+      "source": "overlay/core/src/fs/src/fs/studio/console/index.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "deb8bc957ad2a0d7cab0873c0630090d654a4021e4d985c9ad0b85f97090d9e9",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/console/StorageStudioCommands.js",
+      "source": "overlay/core/src/fs/src/fs/studio/console/StorageStudioCommands.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8deb9160280448556563bbd207e5cd30fa27aac975095f72ca8d8f20045286c9",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/contracts/StorageCollectionDefinition.js",
+      "source": "overlay/core/src/fs/src/fs/studio/contracts/StorageCollectionDefinition.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "1ca565907369163688d41c4eb4e46e5cb95b29fcb364d6d765d20e9d569f0698",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/contracts/StorageDriverDefinition.js",
+      "source": "overlay/core/src/fs/src/fs/studio/contracts/StorageDriverDefinition.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "fd11502fb9883491d39238949e565df069c805a2f26fbeed07ede2b7ab5fd434",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/contracts/StoragePipelineDefinition.js",
+      "source": "overlay/core/src/fs/src/fs/studio/contracts/StoragePipelineDefinition.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d892b6f1472c8eca53330fe604ffc47e626f1b24296b48cc4075cd2bf9791c73",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/contracts/StoragePolicyDefinition.js",
+      "source": "overlay/core/src/fs/src/fs/studio/contracts/StoragePolicyDefinition.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d912e76925a8cdcbe9770985b0a22f2dd1a2c1b5248bd94c92f3e7df8ca3aee3",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/contracts/StorageVariableContract.js",
+      "source": "overlay/core/src/fs/src/fs/studio/contracts/StorageVariableContract.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "2e02b3d1712c6b21799ce3f758b8f1d7ccf592198c3f16606bb7fdaa5a955d8e",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/contracts/StorageVariantDefinition.js",
+      "source": "overlay/core/src/fs/src/fs/studio/contracts/StorageVariantDefinition.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "2a1177ccf3e98bfc4e929dfeae07ac811b7f0537be3d9311c8e3b5ad3a1329c9",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/contracts/StoredAssetDefinition.js",
+      "source": "overlay/core/src/fs/src/fs/studio/contracts/StoredAssetDefinition.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "50595caed9fce2d5fe15bc1a225e3fc6f8cc056024a8a716ee15ac5018c9028b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/downloads/ConditionalRequestEvaluator.js",
+      "source": "overlay/core/src/fs/src/fs/studio/downloads/ConditionalRequestEvaluator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "138d3f547965c9b80342cf186a1dff451f7b46a09320a2125b0374944bf4ea8f",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/downloads/DownloadAuthorization.js",
+      "source": "overlay/core/src/fs/src/fs/studio/downloads/DownloadAuthorization.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "65af6dd9042849c6139e694343445ae1859b87ed3ea147d37494c1922662c35c",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/downloads/DownloadService.js",
+      "source": "overlay/core/src/fs/src/fs/studio/downloads/DownloadService.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "58b5a5810c2b2e6a5997ffc315f6f86a6a63069d63e8ac14c267809526051496",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/downloads/RangeResponsePlanner.js",
+      "source": "overlay/core/src/fs/src/fs/studio/downloads/RangeResponsePlanner.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "369c4723852a2420dcc963c0857fcc8b9359595c99d254392b09bcb4ed240cca",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/errors/StorageStudioError.js",
+      "source": "overlay/core/src/fs/src/fs/studio/errors/StorageStudioError.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "50e2971ba7d98676641e6391aaf33019b064e3270a8c2422685af80e20d74cec",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/events/StorageEventBridge.js",
+      "source": "overlay/core/src/fs/src/fs/studio/events/StorageEventBridge.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "ea0df102e978e243af4c67cd11571f1793d775e63103e6517b88b6d4be872641",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/generation/StorageGenerator.js",
+      "source": "overlay/core/src/fs/src/fs/studio/generation/StorageGenerator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "2723d60bb39ebed9965eb74a235b23d9333597ed35d46a206fe303936a347394",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/http/StorageDownloadHandler.js",
+      "source": "overlay/core/src/fs/src/fs/studio/http/StorageDownloadHandler.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3cf47ccc55f0a266fed79268d86c5de07d5adc8186ec7d0c332e453eca57455b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/http/StorageRouteRegistrar.js",
+      "source": "overlay/core/src/fs/src/fs/studio/http/StorageRouteRegistrar.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f6fa34b82a6bc2338d31097cdaa0864e307521404099c31214709267a8d729f9",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/http/StorageUploadHandler.js",
+      "source": "overlay/core/src/fs/src/fs/studio/http/StorageUploadHandler.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "b2eb2ea5b886f241cf2c3264c8e9251b2ec279b4b3fa39af27dc1d5fc853a6d2",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/index.d.ts",
+      "source": "overlay/core/src/fs/src/fs/studio/index.d.ts",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "98b9e2e026203a6a31d28e0edac9583d693a0b2c8d1cdca8c332ec404dce4f69",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/index.js",
+      "source": "overlay/core/src/fs/src/fs/studio/index.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "2ed8f0702ffa69d4e6af122f11fcb101d455dd19cd842451ecf55b7053bf56a7",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/index.mjs",
+      "source": "overlay/core/src/fs/src/fs/studio/index.mjs",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "485d6aef26f53e98b05ce52a7b2397d43d4ab7f9f822f96204f6a714d41184d6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/integrity/AssetManifestVerifier.js",
+      "source": "overlay/core/src/fs/src/fs/studio/integrity/AssetManifestVerifier.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "1ed1f7047f70954e9c12fccca4416ca45907ddec9284b5224e7a474cbb6e0430",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/integrity/DuplicateDetector.js",
+      "source": "overlay/core/src/fs/src/fs/studio/integrity/DuplicateDetector.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "562ad08d8632dbdf361381a5d8228ab2ef3bfa69d1bc931be564029670c95926",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/integrity/IntegrityScanner.js",
+      "source": "overlay/core/src/fs/src/fs/studio/integrity/IntegrityScanner.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "bffdbb582dbab433a75a783cbcc238438b0aacff48b6339d115bc0dea7f0168a",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/integrity/IntegrityService.js",
+      "source": "overlay/core/src/fs/src/fs/studio/integrity/IntegrityService.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d9e1c470d01293774c8915a3b74fb167c76429b51b3aabb66d90a36d226350ac",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/lifecycle/OrphanDetector.js",
+      "source": "overlay/core/src/fs/src/fs/studio/lifecycle/OrphanDetector.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "506308dce67fe6e803912afc168e762b3759f5d2c57dc13d75d9ef0461478594",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/lifecycle/QuarantineManager.js",
+      "source": "overlay/core/src/fs/src/fs/studio/lifecycle/QuarantineManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "7351f14ddc306665f531323188213906bca98eef1197c8d52b9d395e2d0d71c0",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/lifecycle/RetentionManager.js",
+      "source": "overlay/core/src/fs/src/fs/studio/lifecycle/RetentionManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "9881b5f6a30b75f281f89a3567c6093486c287525051868f3205c91b21cc7ba4",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/lifecycle/SoftDeleteManager.js",
+      "source": "overlay/core/src/fs/src/fs/studio/lifecycle/SoftDeleteManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d6d65a36ce0506780dbd3c64b37f0b71752a0f0306bc2ca8ca48d3f4449f4541",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/lifecycle/StorageReconciler.js",
+      "source": "overlay/core/src/fs/src/fs/studio/lifecycle/StorageReconciler.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "835464f3f9705628a4c0c3c53e4dc93c3f72312f1df1ce3d28755ec8f6b9fa2d",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/media/ContentTypeDetector.js",
+      "source": "overlay/core/src/fs/src/fs/studio/media/ContentTypeDetector.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "9e6237b890d36bfb07b8408cce13589326ef9dea5f4970a1eab47d00ea18bcdd",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/media/DocumentInspector.js",
+      "source": "overlay/core/src/fs/src/fs/studio/media/DocumentInspector.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "97d6db54c8108e7a809803528ccd9bddf7e3d8d5f451ba92d782c5ef008328cd",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/media/ImageInspector.js",
+      "source": "overlay/core/src/fs/src/fs/studio/media/ImageInspector.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3c7f19ce11f884559fbaa0d1bda9eabd23044f762763ca78e614e2928ceb48aa",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/media/MediaInspector.js",
+      "source": "overlay/core/src/fs/src/fs/studio/media/MediaInspector.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8c7eaced1b4400afa37bf9251a6c5d746de934490b434a8c5b9eb3e06b15585b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/media/MediaProcessingQueue.js",
+      "source": "overlay/core/src/fs/src/fs/studio/media/MediaProcessingQueue.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "0bc1e67b095c723d45a9a55d23c8cd155e4efffe401e425f8b7dd6aa8406f57e",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/media/MediaProcessorContract.js",
+      "source": "overlay/core/src/fs/src/fs/studio/media/MediaProcessorContract.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e39714f8d82efcbfc5e28110275ba522f3514ceda75f8d482326f3345c8ffc16",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/media/MediaVariantPlanner.js",
+      "source": "overlay/core/src/fs/src/fs/studio/media/MediaVariantPlanner.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f799f8c4969b8984ea7cd140f5075b455305293d9d66cf1f4fcd9fdb46b1ac9a",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/media/VideoInspector.js",
+      "source": "overlay/core/src/fs/src/fs/studio/media/VideoInspector.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "96de9b3345f90b31fa0725ad1acbae4939189eac52af5d24dee76ccbde9ff52e",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/operations/StorageCommandGuard.js",
+      "source": "overlay/core/src/fs/src/fs/studio/operations/StorageCommandGuard.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a5b57acff180084b3a6cf63bde0bfda87d4856fb65af30552d5696c53a629e7f",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/operations/StorageLinkManager.js",
+      "source": "overlay/core/src/fs/src/fs/studio/operations/StorageLinkManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "37ca4fe886dced773822892076f80338a57cac0bef48255b58f37352a4ffc762",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/operations/StorageOperations.js",
+      "source": "overlay/core/src/fs/src/fs/studio/operations/StorageOperations.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "95e6fe8e874cd2a88d102d911a80ee64deccde7bb5ad5e4755956f4653402199",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/package.json",
+      "source": "overlay/core/src/fs/src/fs/studio/package.json",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "afaad99581e73da34fd1af3aeaa473455ffdb0ee2ea61c4523accb6bc7e3323e",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/preview/StoragePreviewManager.js",
+      "source": "overlay/core/src/fs/src/fs/studio/preview/StoragePreviewManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "4feab86ecfa190d9dae2ad62e55eaab3b5ad10c14bd0259bf00f00dec35e3fde",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/preview/StorageStudioServer.js",
+      "source": "overlay/core/src/fs/src/fs/studio/preview/StorageStudioServer.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "99f1aadd1379f480257f936a3885031773c4ad48ca8908d4a4898eb4bdd05956",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/realtime/StorageProgressBroadcaster.js",
+      "source": "overlay/core/src/fs/src/fs/studio/realtime/StorageProgressBroadcaster.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "1203fdf243b0283a1fc82745bdb9b05feea9c5fd78eef2b187f3d36b2b9be246",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/registry/StorageAssetRegistry.js",
+      "source": "overlay/core/src/fs/src/fs/studio/registry/StorageAssetRegistry.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "4e26d871b8079b1ebf921985d3f39f36390bb235d65d697ccda90114a7ef55cb",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/registry/StorageCollectionRegistry.js",
+      "source": "overlay/core/src/fs/src/fs/studio/registry/StorageCollectionRegistry.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "dca13ce223ac5e9df80a97044915a74665c5d53c3df6404735a959e9e96a773b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/registry/StorageManifestManager.js",
+      "source": "overlay/core/src/fs/src/fs/studio/registry/StorageManifestManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "9386195d8d98eafd45c7fe19820357d30cedc8c04d57275b37d868302398d49a",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/registry/StorageStoryLoader.js",
+      "source": "overlay/core/src/fs/src/fs/studio/registry/StorageStoryLoader.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8929529f2a487557c67c1f817b9cf1e145b679581e0ab69e158d945e05aa5538",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/rendering/StorageMarkdownRenderer.js",
+      "source": "overlay/core/src/fs/src/fs/studio/rendering/StorageMarkdownRenderer.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "80f0d01a033fdc5c7c1f0dfc86147b187acd155f988df5bd915f3003afa47519",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/rendering/StorageRenderResult.js",
+      "source": "overlay/core/src/fs/src/fs/studio/rendering/StorageRenderResult.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "98dd65148ca7822f20c23293f47449ad5a5dc657ace9fe3b85d52517976e7531",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/rendering/StorageViewRenderer.js",
+      "source": "overlay/core/src/fs/src/fs/studio/rendering/StorageViewRenderer.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "032b30a5f233dc74667146f1fa8137ea0f10a3543b89142388852af4d21e2369",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/StorageStudioManager.js",
+      "source": "overlay/core/src/fs/src/fs/studio/StorageStudioManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "2b214ecf81aba37b44c66d30a5010dd5d79775808ff65eb993fac284134e44c6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/support/index.js",
+      "source": "overlay/core/src/fs/src/fs/studio/support/index.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c9d6d81f491850dbbe1ed144982ae62974c16f2c5b2a7aa6f09d73d66903d587",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/testing/StorageScenario.js",
+      "source": "overlay/core/src/fs/src/fs/studio/testing/StorageScenario.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "01b3876b7d2f096752bb614a17f01f5154738d8bcb898a90599d507090bb247f",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/testing/StorageScenarioRunner.js",
+      "source": "overlay/core/src/fs/src/fs/studio/testing/StorageScenarioRunner.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d20167c6c9c51f559052704896d9a484d6850dad98038c9c99cd9d9a4e09b1da",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/testing/StorageSnapshotManager.js",
+      "source": "overlay/core/src/fs/src/fs/studio/testing/StorageSnapshotManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f2f99a97d9b89450e290216f12fe61750e91d0b74433dca64ed96e20f85edf40",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/uploads/DirectUploadCoordinator.js",
+      "source": "overlay/core/src/fs/src/fs/studio/uploads/DirectUploadCoordinator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a3043541a56faf8bae6df5dd5e4766c0b5a8fb8e92ede2afba17839940a9d81e",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/uploads/MultipartUploadCoordinator.js",
+      "source": "overlay/core/src/fs/src/fs/studio/uploads/MultipartUploadCoordinator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "2828ebca6a1cf7a17276a71ce7aaf0b9ae5032f54b9f721f5b143626928db05b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/uploads/UploadAdmissionService.js",
+      "source": "overlay/core/src/fs/src/fs/studio/uploads/UploadAdmissionService.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "b10c8547acbab7fa5d1309c96ad65a6414d57302ffe9969e43ad9413d4ab8f2b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/uploads/UploadSession.js",
+      "source": "overlay/core/src/fs/src/fs/studio/uploads/UploadSession.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "defac524425bc70128d0fb01c1505d28d5a692fe1e8a02495d87d9f67d2d1c32",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/uploads/UploadSessionManager.js",
+      "source": "overlay/core/src/fs/src/fs/studio/uploads/UploadSessionManager.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "966319b852796ee7f07b7547c3f1da32d5670f40fb0bd6a73b65e6da3c6b783c",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/validation/StorageAssetValidator.js",
+      "source": "overlay/core/src/fs/src/fs/studio/validation/StorageAssetValidator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "cfd633190177cea3116b431d565ec8e83e3529447ddbe2dc3755e9b48499238b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/validation/StorageContentValidator.js",
+      "source": "overlay/core/src/fs/src/fs/studio/validation/StorageContentValidator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e3990a125c4af4ce57230d821473c9cdba316c8e19488cea7c61f1102b5e3ea9",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/validation/StorageLintReport.js",
+      "source": "overlay/core/src/fs/src/fs/studio/validation/StorageLintReport.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3c4690e09926b12d08f9f16489f921582c5630a46032f2e6fe8f4681fe43a158",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/validation/StoragePolicyValidator.js",
+      "source": "overlay/core/src/fs/src/fs/studio/validation/StoragePolicyValidator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "16cf9f087418619b0824c65dc0fb56a7457970e6aafc80539ababe5f6210812e",
+        "mode": 420
+      }
+    },
+    {
+      "group": "core",
+      "target": "src/fs/src/fs/studio/validation/StorageVariableValidator.js",
+      "source": "overlay/core/src/fs/src/fs/studio/validation/StorageVariableValidator.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "ea7c17c1dc17517d627fb65d42c7d367013c628ab23db706307869035337de91",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Http/Controllers/Storage/AssetController.js",
+      "source": "overlay/examples/app/Http/Controllers/Storage/AssetController.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "cac7eef6d5c40113bb643d5035848676007f6f70a17bde1df7a09e6376bd8d33",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Http/Controllers/Storage/DownloadController.js",
+      "source": "overlay/examples/app/Http/Controllers/Storage/DownloadController.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3c2206d33cab2c5cd87ee3034c26308723ce8d48bebc44902dc248647a7ebd92",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Http/Controllers/Storage/UploadController.js",
+      "source": "overlay/examples/app/Http/Controllers/Storage/UploadController.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "b5a71540b387979e2c24cdac45fcd591720b1a5779384cce3802018e5d3dd7b9",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Storage/Assets/Documents/PrivateDocument.js",
+      "source": "overlay/examples/app/Storage/Assets/Documents/PrivateDocument.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c02c8b30b60569fc40bf61514ff2ff9958f20d88d4af090fd14ed98603e3afc6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Storage/Assets/Images/ProductImage.js",
+      "source": "overlay/examples/app/Storage/Assets/Images/ProductImage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "7d6106a8cc64df60c55c51b88e9705d4136264d583d32727f352c829fa266d44",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Storage/Assets/Videos/LessonVideo.js",
+      "source": "overlay/examples/app/Storage/Assets/Videos/LessonVideo.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "40feeb4b15da69911d5a00cf2d0853e508ffb2740b845de62c01ce27d1935b43",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Storage/Collections/ProductGallery.js",
+      "source": "overlay/examples/app/Storage/Collections/ProductGallery.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "860680a04fc31534e69d7255c72b8ff11adca0841c6fce47b53458e0baace861",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Storage/Listeners/GenerateAssetVariants.js",
+      "source": "overlay/examples/app/Storage/Listeners/GenerateAssetVariants.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "003b397400696eefcccb636278e83bccaf59cffbf6c638f71cb0957904a1af68",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Storage/Listeners/HandleIntegrityFailure.js",
+      "source": "overlay/examples/app/Storage/Listeners/HandleIntegrityFailure.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e0077f902c353426126779e37444547605de0311ea166028e331338990643ece",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Storage/Listeners/RecordStorageAudit.js",
+      "source": "overlay/examples/app/Storage/Listeners/RecordStorageAudit.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "867e127307f56f58d6ce9f00c8a99ec2526c9d43a94a9fd4d98eb90a333f0245",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Storage/Pipelines/ImageAdmissionPipeline.js",
+      "source": "overlay/examples/app/Storage/Pipelines/ImageAdmissionPipeline.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3a76a54e27962039f7e941b98318562319053d78ceefb63e904dd6122d33e359",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Storage/Pipelines/VideoAdmissionPipeline.js",
+      "source": "overlay/examples/app/Storage/Pipelines/VideoAdmissionPipeline.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "ff7d9f6f1cb25687e3da0202427d5038de40936e3ebb8a52c6111c273c34e883",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Storage/Policies/PrivateDocumentPolicy.js",
+      "source": "overlay/examples/app/Storage/Policies/PrivateDocumentPolicy.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "5c2f808cba1303ccf7fcc9b118451a0013960224a7762d249692f967bf0b4920",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "app/Storage/Policies/PublicAssetPolicy.js",
+      "source": "overlay/examples/app/Storage/Policies/PublicAssetPolicy.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "3ea93e0eb16e8702a4012ad7473d0d8a4d9707d21f2ce84b22920b288bf6023a",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/storage/stories/lesson-video/default.js",
+      "source": "overlay/examples/resources/storage/stories/lesson-video/default.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "cfd33900b79b1e209168b889bcd716113cb9a28f6fb10c4096c57b14ea7631c4",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/storage/stories/lesson-video/interrupted-upload.js",
+      "source": "overlay/examples/resources/storage/stories/lesson-video/interrupted-upload.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d93fbfa3b45148c26d1b3b795864ddf1f6ffc42849a03ec9c0c0754d570d25a0",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/storage/stories/private-document/default.js",
+      "source": "overlay/examples/resources/storage/stories/private-document/default.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6f1a6a9c3ddc5a92eb57b1652ee9245433abb75b530745483ee21577eb5c939f",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/storage/stories/private-document/quarantined.js",
+      "source": "overlay/examples/resources/storage/stories/private-document/quarantined.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "fa8c12644db8f4fd5cdd4086d0dd02921c1cdab34c0fe78930c413153667498f",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/storage/stories/product-image/default.js",
+      "source": "overlay/examples/resources/storage/stories/product-image/default.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "d96f1be295f309accfcc6e7308aeab89076facfb355d15b934add0449bfb8889",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/storage/stories/product-image/invalid-content-type.js",
+      "source": "overlay/examples/resources/storage/stories/product-image/invalid-content-type.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6210945b01c28c12031cb0dfc5cbfdbb64b382c2773db07f8703302a62630ee3",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/storage/stories/product-image/oversized.js",
+      "source": "overlay/examples/resources/storage/stories/product-image/oversized.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "10ee5f2987360df9474a06547398562db457f119256224ba8b4194a88b8dfaaf",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/assets/show.rnv",
+      "source": "overlay/examples/resources/views/storage/assets/show.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "52ff36a64dc29843f84d965a4fdabb8b1099d2d2d03d1df75f9e5471690900b8",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/browser/collection.rnv",
+      "source": "overlay/examples/resources/views/storage/browser/collection.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e6bf7ab1e5e904ba0d310aa8c3457db2604db84ab34307c164ccb7284be04460",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/browser/index.rnv",
+      "source": "overlay/examples/resources/views/storage/browser/index.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a5fa9af3c4408352a359e0af85ebba6857e3a76c1c2d6ee4fbd01351c7bbffd6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/components/asset-card.rnv",
+      "source": "overlay/examples/resources/views/storage/components/asset-card.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "cadcf463b2b0cb75937a6cdf8041595ca7db70bc45154cadb711cc07f5dce81b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/components/file-icon.rnv",
+      "source": "overlay/examples/resources/views/storage/components/file-icon.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "522c575b8431fb1cdbd2b2f91591af64f91300ca307c83eded854b06e60a203b",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/components/file-size.rnv",
+      "source": "overlay/examples/resources/views/storage/components/file-size.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "c1669ada61238425e3387f55f89090f76b18530ea7fd1cf4e8de516120216a82",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/components/integrity-badge.rnv",
+      "source": "overlay/examples/resources/views/storage/components/integrity-badge.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "02fe7b890664743e34c7808e692e170dd0f8cf240f1e789f73b02d53f0898a4e",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/components/metadata-table.rnv",
+      "source": "overlay/examples/resources/views/storage/components/metadata-table.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "59cbad2f2329669ce9aed783bf52a6fb5dc1754f7da7fbf754bbeb27749cff69",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/components/upload-progress.rnv",
+      "source": "overlay/examples/resources/views/storage/components/upload-progress.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a005baa425cdb9c584c2ef39c5f16e83ff6d2eecbcb2fd62971549c9be25ac3c",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/components/variant-list.rnv",
+      "source": "overlay/examples/resources/views/storage/components/variant-list.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a2a44cd7c924608fa1c4ef0e38570f6c3baac9a1921bb3065e7b1e9639316971",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/layouts/asset.rnv",
+      "source": "overlay/examples/resources/views/storage/layouts/asset.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "f851d822931676b87a92afcca05319eb23c131820d0e3833029aea6b220b5a16",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/layouts/browser.rnv",
+      "source": "overlay/examples/resources/views/storage/layouts/browser.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "64286d1c9ad65678fcd0d4783161d114ebbf55a415487932ee69524b2628cbd4",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/media/document.rnv",
+      "source": "overlay/examples/resources/views/storage/media/document.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "18b42907f61757c09686be0a0290a31a96b270be3c437ff298ea65851fa4fb21",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/media/image.rnv",
+      "source": "overlay/examples/resources/views/storage/media/image.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "1e00f82bd910cfe4866fc63bba760b5c42290add577310ec1c3d8375c55d519d",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/media/video.rnv",
+      "source": "overlay/examples/resources/views/storage/media/video.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "210cc193353cb0392f5feff91cf4270b2f5b4fe773c2a05f3d391be95dfef507",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/reports/integrity.rnv",
+      "source": "overlay/examples/resources/views/storage/reports/integrity.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "e13f03029de222529b971a4f82a09ad6b83224d76ad20e42a5545293be0cd3b6",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/reports/reconciliation.rnv",
+      "source": "overlay/examples/resources/views/storage/reports/reconciliation.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "304d48288df16cc679b07ec32d5302a0a60af52804b98c90c15fc94cca426c6c",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/reports/storage-usage.md",
+      "source": "overlay/examples/resources/views/storage/reports/storage-usage.md",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "25020098788282e0f07c151f309e633b45eb8c29ed60e8f2408736e55abe3d3a",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "resources/views/storage/uploads/progress.rnv",
+      "source": "overlay/examples/resources/views/storage/uploads/progress.rnv",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "7c625ae71c8fe2628bd712bff02ede4866ef69cb19ae556d62dd32e80d680c30",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "routes/http/storage.js",
+      "source": "overlay/examples/routes/http/storage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "4e4a65d9930187b7f8abbde10e35fa267552acdcee2180ec706074905c062f76",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "routes/ws/storage.js",
+      "source": "overlay/examples/routes/ws/storage.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "a00ac4b59f2f1bc8afbc86d304433fe80260af98cf8dc43d6931037a52aaa7d8",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "tests/Storage/LessonVideo.test.js",
+      "source": "overlay/examples/tests/Storage/LessonVideo.test.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "6d00766652eee2f2edfb4b46d20e7d90e25243877f0e6294caabb9d89eee8998",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "tests/Storage/PrivateDocument.test.js",
+      "source": "overlay/examples/tests/Storage/PrivateDocument.test.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "eadc52ecb376579b36ae948f5d80b97062661f06fe8ae78a95fb79b39d32e167",
+        "mode": 420
+      }
+    },
+    {
+      "group": "examples",
+      "target": "tests/Storage/ProductImage.test.js",
+      "source": "overlay/examples/tests/Storage/ProductImage.test.js",
+      "action": "create",
+      "backup": null,
+      "before": {
+        "exists": false,
+        "sha256": null,
+        "mode": null,
+        "bytes": 0
+      },
+      "after": {
+        "exists": true,
+        "sha256": "8f8170ef51403ff2fed86a36fbabc80e73c1349a304455808cb99185518e266c",
+        "mode": 420
+      }
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+@extends('layouts.app')
+
+@section('title')
+{{ course.title }}
+@endsection
+
+@section('description')
+{{ course.summary }}
+@endsection
+
+@section('pagestyle')
+<link
+  rel="stylesheet"
+  href="{{asset('css/rawnode-learn.css')}}?v={{ learnAssetVersion ?? '1' }}"
+  data-rn-head />
+@endsection
+
+@section('content')
+<div
+  class="rn-learn-course-detail"
+  data-authenticated="{{ user ? 'true' : 'false' }}"
+  data-enroll-url="/learn/api/courses/:id/enroll"
+  data-bookmark-url="/learn/api/courses/:id/bookmark"
+  data-restart-url="/learn/api/courses/:id/restart"
+  data-login-url="/auth-login-cover"
+  style="--rn-course-accent: {{ course.accent }};">
+  <div id="learn-course-alert" class="mb-5" aria-live="polite"></div>
+
+  <nav aria-label="Breadcrumb" class="mb-5">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="/learn">Learn</a></li>
+      <li class="breadcrumb-item"><a href="/learn/courses">Courses</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ course.title }}</li>
+    </ol>
+  </nav>
+
+  <section class="rn-course-detail-hero mb-6">
+    <div class="row g-6 align-items-center position-relative">
+      <div class="col-xl-8">
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <span class="badge bg-label-primary">{{ course.category_label }}</span>
+          <span class="badge bg-label-secondary">{{ course.level_label }}</span>
+          <span class="badge bg-label-info">{{ course.format_label }}</span>
+          @if(course.certificate)
+            <span class="badge bg-label-success">Certificate</span>
+          @endif
+        </div>
+
+        <h1 class="display-5 mb-4">{{ course.title }}</h1>
+        <p class="lead text-body-secondary mb-5">{{ course.summary }}</p>
+
+        <div class="rn-course-detail-meta mb-5">
+          <span><i class="icon-base ti tabler-clock"></i>{{ course.duration_display }}</span>
+          <span><i class="icon-base ti tabler-list-details"></i>{{ course.lesson_count }} lessons</span>
+          <span><i class="icon-base ti tabler-code"></i>{{ course.project_count }} projects</span>
+          <span><i class="icon-base ti tabler-star-filled text-warning"></i>{{ course.rating_average }} ({{ course.rating_count }})</span>
+        </div>
+
+        <div class="d-flex flex-wrap gap-3">
+          @if(course.is_enrolled)
+            <a href="#course-curriculum-section" class="btn btn-primary btn-lg">
+              {{ course.cta_label }}
+              <i class="icon-base ti tabler-arrow-right ms-2"></i>
+            </a>
+          @else
+            <button class="btn btn-primary btn-lg" data-course-action="enroll" data-course-id="{{ course.id }}">
+              Start this course
+              <i class="icon-base ti tabler-player-play ms-2"></i>
+            </button>
+          @endif
+
+          <button
+            type="button"
+            class="btn btn-label-secondary btn-lg"
+            data-course-action="bookmark"
+            data-course-id="{{ course.id }}"
+            aria-pressed="{{ course.is_bookmarked ? 'true' : 'false' }}">
+            <i class="icon-base ti {{ course.is_bookmarked ? 'tabler-bookmark-filled' : 'tabler-bookmark' }} me-2"></i>
+            {{ course.is_bookmarked ? 'Saved' : 'Save course' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="col-xl-4">
+        <div class="rn-course-detail-cover">
+          <span class="rn-course-cover-pattern" aria-hidden="true"></span>
+          <i class="icon-base ti {{ course.icon }}"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="row g-6">
+    <div class="col-xl-8">
+      <section class="card mb-6">
+        <div class="card-body p-6">
+          <h2 class="h3 mb-4">About this course</h2>
+          <p class="text-body-secondary mb-0">{{ course.description || course.summary }}</p>
+        </div>
+      </section>
+
+      @if(course.outcomes && course.outcomes.length)
+        <section class="card mb-6">
+          <div class="card-body p-6">
+            <h2 class="h3 mb-4">What you will learn</h2>
+            <div class="row g-3">
+              @foreach(course.outcomes as outcome)
+                <div class="col-md-6">
+                  <div class="d-flex gap-3">
+                    <i class="icon-base ti tabler-circle-check text-primary mt-1"></i>
+                    <span>{{ outcome }}</span>
+                  </div>
+                </div>
+              @endforeach
+            </div>
+          </div>
+        </section>
+      @endif
+
+      <section class="card" id="course-curriculum-section">
+        <div class="card-body p-6">
+          <h2 class="h3 mb-4">Course curriculum</h2>
+
+          @if(course.curriculum && course.curriculum.length)
+            <div class="accordion" id="courseCurriculum">
+              @foreach(course.curriculum as section)
+                <div class="accordion-item">
+                  <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#section-{{ section.order }}" data-rn-no-sdspa>
+                      <span class="me-3">{{ section.order }}.</span>
+                      {{ section.title }}
+                      <span class="badge bg-label-secondary ms-auto me-4">{{ section.lessons?.length ?? 0 }} lessons</span>
+                    </button>
+                  </h3>
+
+                  <div id="section-{{ section.order }}" class="accordion-collapse collapse" data-bs-parent="#courseCurriculum">
+                    <div class="accordion-body">
+                      @foreach(section.lessons as lesson)
+                        <div class="rn-course-lesson-row">
+                          <i class="icon-base ti {{ lesson.type === 'video' ? 'tabler-player-play' : lesson.type === 'project' ? 'tabler-code' : 'tabler-file-text' }}"></i>
+                          <span>{{ lesson.title }}</span>
+                          <small>{{ lesson.duration ?? '' }}</small>
+                        </div>
+                      @endforeach
+                    </div>
+                  </div>
+                </div>
+              @endforeach
+            </div>
+          @else
+            <p class="text-body-secondary mb-0">The detailed curriculum will be published soon.</p>
+          @endif
+        </div>
+      </section>
+    </div>
+
+    <aside class="col-xl-4">
+      <div class="card rn-course-detail-sidebar">
+        <div class="card-body p-5">
+          <h2 class="h5 mb-4">Course details</h2>
+
+          <dl class="rn-course-detail-list">
+            <div><dt>Instructor</dt><dd>{{ course.instructor.name }}</dd></div>
+            <div><dt>RawNode version</dt><dd>{{ course.rawnode_version }}</dd></div>
+            <div><dt>Language</dt><dd>{{ course.language.toUpperCase() }}</dd></div>
+            <div><dt>Access</dt><dd>{{ course.free ? 'Free' : 'Premium' }}</dd></div>
+          </dl>
+
+          @if(course.prerequisites && course.prerequisites.length)
+            <hr class="my-5" />
+            <h3 class="h6 mb-3">Prerequisites</h3>
+            <ul class="ps-4 mb-0">
+              @foreach(course.prerequisites as prerequisite)
+                <li class="mb-2">{{ prerequisite }}</li>
+              @endforeach
+            </ul>
+          @endif
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+@endsection
+
+@section('pagescript')
+<script
+  src="{{asset('js/learn-courses.js')}}?v={{ learnAssetVersion ?? '1' }}"
+  data-rn-page-script></script>
+@endsection

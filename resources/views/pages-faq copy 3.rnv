@@ -1,0 +1,117 @@
+@extends('layouts.app')
+
+@section('title', 'FAQ | Mama Africa VIP')
+
+@section('pagestyle')
+  <link rel="stylesheet" href="{{asset('vendor/css/pages/page-faq.css')}}" data-rn-head />
+@endsection
+
+@section('vendorstyle')
+  <link rel="stylesheet" href="{{asset('vendor/libs/perfect-scrollbar/perfect-scrollbar.css')}}" data-rn-head />
+@endsection
+
+@section('content')
+<div
+  class="container-xxl flex-grow-1 container-p-y"
+  id="faq-page"
+  data-faqs-url="/admin/faqs"
+>
+  <div class="faq-header d-flex flex-column justify-content-center align-items-center h-px-300 position-relative">
+    <img
+      src="{{asset('assets/img/pages/header.png')}}"
+      class="scaleX-n1-rtl faq-banner-img z-n1 rounded"
+      alt="background image"
+    />
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <h4 class="text-center mb-0">Hello, how can we help?</h4>
+      <span id="faq-source-badge" class="badge bg-label-secondary">Loading</span>
+    </div>
+    <p class="text-center mb-0 px-4">Search help articles or choose a category to quickly find the answer you need.</p>
+    <div class="input-wrapper mt-4 input-group input-group-merge">
+      <span class="input-group-text" id="faq-search-addon"><i class="icon-base ti tabler-search icon-xs"></i></span>
+      <input
+        type="text"
+        class="form-control"
+        id="faq-search-input"
+        placeholder="Search articles..."
+        aria-label="Search articles"
+        aria-describedby="faq-search-addon"
+        autocomplete="off"
+      />
+    </div>
+    <small id="faq-result-count" class="text-muted mt-3">Loading answers...</small>
+  </div>
+
+  <div class="row mt-6">
+    <div class="col-lg-3 col-md-4 col-12 mb-md-0 mb-4">
+      <div class="d-flex justify-content-between flex-column nav-align-left mb-2 mb-md-0">
+        <ul class="nav nav-pills flex-column gap-1" id="faq-category-nav" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link active" type="button">
+              <i class="icon-base ti tabler-loader-2 icon-sm faq-nav-icon me-1_5"></i>
+              <span class="align-middle">Loading...</span>
+            </button>
+          </li>
+        </ul>
+
+        <div class="d-none d-md-block">
+          <div class="mt-4">
+            <img
+              src="{{asset('assets/img/illustrations/girl-sitting-with-laptop.png')}}"
+              class="img-fluid"
+              width="270"
+              alt="FAQ Image"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-9 col-md-8 col-12">
+      <div id="faq-empty-state" class="alert alert-warning d-none" role="alert">
+        No FAQ answers matched your search. Try a different keyword.
+      </div>
+      <div class="tab-content p-0" id="faq-category-content">
+        <div class="card">
+          <div class="card-body text-center py-6">Loading FAQs...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row my-6">
+    <div class="col-12 text-center my-6">
+      <div class="badge bg-label-primary">Question?</div>
+      <h4 class="my-2">You still have a question?</h4>
+      <p class="mb-0">If you cannot find the answer in our FAQ, contact the manager or system administrator.</p>
+    </div>
+  </div>
+  <div class="row justify-content-center gap-md-0 gap-6">
+    <div class="col-md-6">
+      <div class="py-6 rounded bg-faq-section text-center">
+        <span class="badge bg-label-primary p-2">
+          <i class="icon-base ti tabler-phone icon-26px mx-50 mt-50"></i>
+        </span>
+        <h5 class="mt-4 mb-1"><a class="text-heading" href="tel:+250000000000">+250 000 000 000</a></h5>
+        <p class="mb-0">Manager / support contact</p>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="py-6 rounded bg-faq-section text-center">
+        <span class="badge bg-label-primary p-2">
+          <i class="icon-base ti tabler-mail icon-26px mx-50 mt-50"></i>
+        </span>
+        <h5 class="mt-4 mb-1"><a class="text-heading" href="mailto:support@rawnodejs.com">support@rawnodejs.com</a></h5>
+        <p class="mb-0">Best way to get a quick answer</p>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
+
+@section('vendorscript')
+@endsection
+
+@section('pagescript')
+  <script src="{{asset('js/pages-faq.js')}}?v=rawnode-faq-1" data-rn-page-script></script>
+@endsection

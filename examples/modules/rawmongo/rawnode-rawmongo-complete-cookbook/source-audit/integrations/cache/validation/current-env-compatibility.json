@@ -1,0 +1,31 @@
+{
+  "state": "ready",
+  "profile": "compat",
+  "defaultStore": "app",
+  "redis": {
+    "enabled": false,
+    "required": false,
+    "binding": "redis.cache",
+    "readyTimeoutMs": 5000
+  },
+  "invalidation": {
+    "enabled": false,
+    "required": false,
+    "startTimeoutMs": 1500,
+    "channel": "rawnode:cache:invalidate"
+  },
+  "readiness": {
+    "ok": true,
+    "state": "ready",
+    "profile": "compat",
+    "lazy": true,
+    "invalidation": {
+      "enabled": false,
+      "started": false
+    },
+    "stores": {},
+    "failures": [],
+    "checkedAt": "2026-07-27T04:56:27.020Z"
+  },
+  "commands": 18
+}

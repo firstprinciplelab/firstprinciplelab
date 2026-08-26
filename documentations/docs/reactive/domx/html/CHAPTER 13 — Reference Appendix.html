@@ -1,0 +1,984 @@
+<!-- ========================================================= -->
+<!-- CHAPTER 13 — Reference Appendix (PART 1)                 -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Section 1 (Glossary)                             -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="chapter-13-reference">
+    <h3 class="category-title">
+        CHAPTER 13 — Reference Appendix
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-13-reference">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+    <p class="category-description">
+        <em>(Production-Grade, Enterprise-Level Documentation)</em>
+    </p>
+</div>
+
+<hr />
+
+<div class="category-info" id="glossary">
+    <h3 class="category-title">
+        1. Glossary
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#glossary">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        Below is a precise glossary of DomX terminology, grounded strictly in the implementation of <code>domx.js</code>.
+    </p>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Term</th>
+                    <th>Meaning in DomX</th>
+                    <th>Where you see it</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>DomX / <code>$()</code></strong></td>
+                    <td>The selector function returning a DomX collection (wrapper around a de-duplicated <code>Element[]</code>).</td>
+                    <td><code>$(sel, root)</code> returns <code>new DomX(toArray(sel, root))</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>Collection</strong></td>
+                    <td>A <code>DomX</code> instance holding a private array <code>._</code> of unique Elements.</td>
+                    <td><code>class DomX { constructor(nodes) { ... this._ = [] ... } }</code></td>
+                </tr>
+                <tr>
+                    <td><strong>Wrapper / DomX wrapper</strong></td>
+                    <td>The <code>DomX</code> object (not a DOM node) that exposes chainable methods.</td>
+                    <td><code>unwrapRoot()</code> recognizes objects with <code>{ el }</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong><code>el</code></strong></td>
+                    <td>Getter for the first element in the collection (or <code>null</code>).</td>
+                    <td><code>get el() { return this._[0] ?? null; }</code> + back-compat defineProperty.</td>
+                </tr>
+                <tr>
+                    <td><strong>Cleanup</strong></td>
+                    <td>A disposer function stored in a per-element bucket (WeakMap) and executed when disposed.</td>
+                    <td><code>cleanup()</code>, <code>dispose()</code>, auto-dispose pipeline.</td>
+                </tr>
+                <tr>
+                    <td><strong>Tree cleanup</strong></td>
+                    <td>Run cleanups for an element <strong>and all descendants</strong>.</td>
+                    <td><code>runTreeCleanups(root)</code> (descendants + root).</td>
+                </tr>
+                <tr>
+                    <td><strong>Descendant cleanup</strong></td>
+                    <td>Run cleanups for descendants only (not including root).</td>
+                    <td><code>runDescendantCleanups(root)</code> via <code>querySelectorAll("*")</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>Auto-dispose</strong></td>
+                    <td>Optional MutationObserver-based cleanup when nodes leave DOM outside DomX APIs.</td>
+                    <td><code>configureDomxAutoDispose()</code> + <code>AUTO_DISPOSE</code> state.</td>
+                </tr>
+                <tr>
+                    <td><strong>Scheduler policy (<code>domx.policy</code>)</strong></td>
+                    <td>Shared <code>{ mode, sliceMs }</code> object used by cooperative scheduling.</td>
+                    <td><code>POLICY</code> + <code>configureDomxScheduler()</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong><code>mode</code></strong></td>
+                    <td>Cooperative yield mode: <code>"microtask"</code> | <code>"raf"</code> | <code>"idle"</code>.</td>
+                    <td>Used by <code>configureDomxScheduler()</code>, <code>timeSlice()</code>, pipeline.</td>
+                </tr>
+                <tr>
+                    <td><strong><code>sliceMs</code></strong></td>
+                    <td>Time budget (ms) per slice of chunked operations.</td>
+                    <td>Used by <code>timeSlice()</code> and related code paths.</td>
+                </tr>
+                <tr>
+                    <td><strong>Pipeline (measure/mutate)</strong></td>
+                    <td>FastDOM-like queue: run reads (measure) before writes (mutate).</td>
+                    <td><code>MEASURE_Q</code>, <code>MUTATE_Q</code>, <code>flushDomxPipeline()</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>Phase events</strong></td>
+                    <td>Events of the form <code>"&lt;name&gt;:start"</code> / <code>"&lt;name&gt;:end"</code> emitted around wrapped operations.</td>
+                    <td><code>phase()</code> / <code>phaseAsync()</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>Directive-phase events</strong></td>
+                    <td><code>directive:&lt;phase&gt;</code> events used for directive lifecycle instrumentation.</td>
+                    <td><code>directivePhase()</code> in DomX + emissions in directives module.</td>
+                </tr>
+                <tr>
+                    <td><strong>Safe-by-default strings</strong></td>
+                    <td>Strings become <strong>Text nodes</strong> unless <code>unsafe:true</code> is explicitly passed.</td>
+                    <td><code>toNode(x, { unsafe })</code>.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<hr />
+
+<!-- END PART 1 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 13 — Reference Appendix (PART 2)                 -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Section 2 — DomX Global Event Bus                -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="domx-global-event-bus">
+    <h3 class="category-title">
+        2. DomX Global Event Bus
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#domx-global-event-bus">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX includes a global, never-throw, ultra-tiny event bus:
+    </p>
+
+    <ul>
+        <li><code>on(event, handler)</code> → subscribes, returns an <strong>unsubscribe</strong> function</li>
+        <li><code>off(event, handler)</code> → removes the handler</li>
+        <li><code>emit(event, payload)</code> → invokes all listeners, returns how many handlers were called</li>
+    </ul>
+
+    <p class="category-content">
+        <strong>Confirmed behaviors:</strong>
+    </p>
+
+    <ul>
+        <li>Event names are always stringified (<code>String(event)</code>).</li>
+        <li>Handlers are stored in a <code>Set</code>, preventing duplicate registration by identity.</li>
+        <li><code>emit()</code> <strong>swallows handler errors</strong> and continues execution.</li>
+        <li><code>emit()</code> returns the number of handlers attempted (not the number of handlers that “succeeded”).</li>
+    </ul>
+
+    <h4 class="category-description">Bus signatures (confirmed)</h4>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+on(event: string, handler: (payload: any) => void): () => void
+off(event: string, handler: Function): void
+emit(event: string, payload?: any): number
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        These are the backbone of:
+    </p>
+
+    <ul>
+        <li><strong>Phase events</strong> (<code>mutate:start</code>, <code>mutate:end</code>, …)</li>
+        <li><strong>Insert events</strong> (<code>insert:start</code>, <code>insert:end</code>)</li>
+        <li><strong>Pipeline events</strong> (<code>pipeline:measure:start</code>, …)</li>
+        <li><strong>Directive lifecycle events</strong> (<code>directive:* </code>)</li>
+        <li><strong>Plugin lifecycle</strong> (<code>plugin:install</code>, <code>plugin:uninstall</code>)</li>
+    </ul>
+</div>
+
+<hr />
+
+<!-- END PART 2 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 13 — Reference Appendix (PART 3)                 -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Section 3 — Event Name Catalog                   -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="event-name-catalog">
+    <h3 class="category-title">
+        3. Event Name Catalog
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#event-name-catalog">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        This catalog lists every event that DomX emits internally, plus the directive lifecycle events 
+        emitted by the directives layer through DomX’s bus.
+    </p>
+
+    <!-- ============================= -->
+    <!-- 3.1 Patterns                 -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">3.1 Event name patterns</h4>
+
+    <h4 class="category-description">A) Phase wrapper pattern</h4>
+
+    <p class="category-content">
+        For any <code>phase("&lt;name&gt;", ctx, fn)</code>, DomX may emit:
+    </p>
+
+    <ul>
+        <li><code>"&lt;name&gt;:start"</code></li>
+        <li><code>"&lt;name&gt;:end"</code></li>
+    </ul>
+
+    <p class="category-content">
+        …but only if listeners exist (<code>hasListeners()</code> check).
+    </p>
+
+    <p class="category-content">
+        DomX wraps operations such as:
+    </p>
+
+    <ul>
+        <li><code>"mutate"</code> — most DOM writes</li>
+        <li><code>"remove"</code> — DOM removal</li>
+        <li><code>"htmlUnsafe"</code> — unsafe HTML injection</li>
+        <li><code>"pipeline:&lt;label&gt;"</code> — measure/mutate flushes</li>
+    </ul>
+
+    <h4 class="category-description">B) Insert events</h4>
+
+    <p class="category-content">
+        Insert APIs can emit:
+    </p>
+
+    <ul>
+        <li><code>"insert:start"</code></li>
+        <li><code>"insert:end"</code></li>
+    </ul>
+
+    <p class="category-content">
+        …but only for <strong>Element</strong> nodes (<code>nodeType === 1</code>).
+    </p>
+
+    <div class="note js-note">
+        <h4 class="note-title">Warning</h4>
+        <p class="note-description">
+            If you insert a string (→ Text node) or a DocumentFragment (e.g., unsafe HTML via <code>&lt;template&gt;</code> parsing),
+            insert events will <strong>not</strong> fire for those children.
+        </p>
+    </div>
+
+    <!-- ============================= -->
+    <!-- 3.2 Built-in events           -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">3.2 Built-in events (DomX module)</h4>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Status</th>
+                    <th>When it fires</th>
+                    <th>Payload shape</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>plugin:install</code></td>
+                    <td>✅ Confirmed</td>
+                    <td>When <code>use(plugin)</code> installs a plugin</td>
+                    <td><code>{ plugin }</code></td>
+                </tr>
+                <tr>
+                    <td><code>plugin:uninstall</code></td>
+                    <td>✅ Confirmed</td>
+                    <td>When plugin uninstaller runs</td>
+                    <td><code>{ plugin }</code></td>
+                </tr>
+                <tr>
+                    <td><code>dispose:auto</code></td>
+                    <td>✅ Confirmed</td>
+                    <td>When auto-dispose cleans a disconnected element subtree</td>
+                    <td><code>{ el }</code></td>
+                </tr>
+                <tr>
+                    <td><code>insert:start</code></td>
+                    <td>✅ Confirmed</td>
+                    <td>Before an insert operation</td>
+                    <td><code>{ el, parent, op }</code></td>
+                </tr>
+                <tr>
+                    <td><code>insert:end</code></td>
+                    <td>✅ Confirmed</td>
+                    <td>After an insert operation</td>
+                    <td><code>{ el, parent, op }</code></td>
+                </tr>
+                <tr>
+                    <td><code>&lt;phase&gt;:start</code></td>
+                    <td>✓ Confirmed</td>
+                    <td>Before any wrapped operation</td>
+                    <td><code>ctx</code> object provided by caller</td>
+                </tr>
+                <tr>
+                    <td><code>&lt;phase&gt;:end</code></td>
+                    <td>✓ Confirmed</td>
+                    <td>After any wrapped operation</td>
+                    <td><code>ctx</code> object</td>
+                </tr>
+                <tr>
+                    <td><code>pipeline:measure:start</code></td>
+                    <td>✓ Confirmed</td>
+                    <td>When flushing measure queue</td>
+                    <td><code>{ op:"pipeline", label:"measure", count:number }</code></td>
+                </tr>
+                <tr>
+                    <td><code>pipeline:measure:end</code></td>
+                    <td>✓ Confirmed</td>
+                    <td>When measure queue completes</td>
+                    <td>Same <code>ctx</code></td>
+                </tr>
+                <tr>
+                    <td><code>pipeline:mutate:start</code></td>
+                    <td>✓ Confirmed</td>
+                    <td>Before mutate queue starts</td>
+                    <td><code>{ op:"pipeline", label:"mutate", count:number }</code></td>
+                </tr>
+                <tr>
+                    <td><code>pipeline:mutate:end</code></td>
+                    <td>✓ Confirmed</td>
+                    <td>After mutate queue completes</td>
+                    <td>Same <code>ctx</code></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h4 class="category-description">Insert <code>op</code> values</h4>
+
+    <p class="category-content">
+        DomX sets <code>payload.op</code> for insert operations to one of:
+    </p>
+
+    <ul>
+        <li><code>"append"</code></li>
+        <li><code>"prepend"</code></li>
+        <li><code>"before"</code></li>
+        <li><code>"after"</code></li>
+        <li><code>"replaceWith"</code></li>
+        <li><code>"appendTo"</code></li>
+        <li><code>"prependTo"</code></li>
+    </ul>
+
+    <!-- ============================= -->
+    <!-- 3.3 Directive lifecycle       -->
+    <!-- ============================= -->
+
+    <h4 class="category-description">3.3 Directive lifecycle events (emitted through DomX)</h4>
+
+    <p class="category-content">
+        DomX exposes <code>domx.directive(phase, meta)</code>, which emits:
+    </p>
+
+    <div class="code-highlight">
+<pre><code class="language-js">emit(`directive:${String(phase)}`, meta)</code></pre>
+    </div>
+
+    <p class="category-content">
+        Separately, the directives layer also imports <code>emit</code> from DomX and emits events of the same form.
+    </p>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Directive Lifecycle Event</th>
+                    <th>Status</th>
+                    <th>Typical Payload</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>directive:mount:start</code></td>
+                    <td>✓ Confirmed</td>
+                    <td><code>{ el, name, arg, mods, mod, expr, value? }</code></td>
+                </tr>
+                <tr>
+                    <td><code>directive:mount:end</code></td>
+                    <td>✓ Confirmed</td>
+                    <td>Same meta (value sometimes included)</td>
+                </tr>
+                <tr>
+                    <td><code>directive:update:start</code></td>
+                    <td>✓ Confirmed</td>
+                    <td>Meta + <code>{ value }</code></td>
+                </tr>
+                <tr>
+                    <td><code>directive:update:end</code></td>
+                    <td>✓ Confirmed</td>
+                    <td>Meta + <code>{ value }</code></td>
+                </tr>
+                <tr>
+                    <td><code>directive:unmount:start</code></td>
+                    <td>✓ Confirmed</td>
+                    <td><code>{ el, name, arg, mods, mod, expr }</code></td>
+                </tr>
+                <tr>
+                    <td><code>directive:unmount:end</code></td>
+                    <td>✓ Confirmed</td>
+                    <td>Same meta</td>
+                </tr>
+                <tr>
+                    <td><code>directive:error</code></td>
+                    <td>✓ Confirmed</td>
+                    <td><code>{ phase, error, value? }</code></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="note js-note">
+        <h4 class="note-title">Tip</h4>
+        <p class="note-description">
+            The DomX event bus forms a unified channel for DOM updates and directive lifecycle — ideal for devtools.
+        </p>
+    </div>
+</div>
+
+<hr />
+
+<!-- END PART 3 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 13 — Reference Appendix (PART 4)                 -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Section 4 — Plugin Contract Appendix             -->
+<!-- ========================================================= -->
+
+<div class="category-info" id="plugin-contract-appendix">
+    <h3 class="category-title">
+        4. Plugin Contract Appendix
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#plugin-contract-appendix">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX provides two plugin “interfaces”:
+    </p>
+
+    <ol>
+        <li><strong>Installer interface</strong>: <code>install(domx)</code> / <code>uninstall(domx)</code></li>
+        <li><strong>Hook method conventions</strong>: names that DomX actually calls during operations</li>
+    </ol>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 4.1 Installer interface       -->
+<!-- ============================= -->
+
+<div class="category-info" id="plugin-installer-interface">
+    <h3 class="category-title">
+        4.1 Installer interface (formal, confirmed)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#plugin-installer-interface">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        A plugin object may define:
+    </p>
+
+    <ul>
+        <li><code>install(domx)</code> — optional setup; if it returns a function, that becomes an additional uninstaller</li>
+        <li><code>uninstall(domx)</code> — optional teardown handler</li>
+    </ul>
+
+    <p class="category-content">
+        DomX guarantees:
+    </p>
+
+    <ul>
+        <li>Plugins are <strong>idempotent</strong> by object identity (stored in a <code>Set</code>).</li>
+        <li>Errors inside plugin install/uninstall are swallowed.</li>
+        <li>Events <code>plugin:install</code> and <code>plugin:uninstall</code> are emitted (best-effort).</li>
+    </ul>
+
+    <h4 class="category-description">Minimal plugin skeleton</h4>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { use } from "./domx.js";
+
+const uninstall = use({
+  install(domx) {
+    // setup logic
+    return () => {
+      // cleanup from install()
+    };
+  },
+  uninstall(domx) {
+    // teardown logic
+  }
+});
+
+// later
+uninstall();
+</code></pre>
+    </div>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 4.2 Hook method conventions    -->
+<!-- ============================= -->
+
+<div class="category-info" id="plugin-hook-methods">
+    <h3 class="category-title">
+        4.2 Hook method conventions (called by DomX)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#plugin-hook-methods">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX uses an internal <code>plug(name, ...args)</code> dispatcher.
+        If a plugin defines a method with the matching name, DomX invokes it and <strong>swallows errors</strong>.
+    </p>
+
+    <p class="category-content">
+        These hook names are <strong>confirmed</strong> in <code>domx.js</code> because DomX explicitly calls them:
+    </p>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Hook Method</th>
+                    <th>Status</th>
+                    <th>Called When</th>
+                    <th>Arguments</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>beforeHtml</code></td>
+                    <td>✅ Confirmed</td>
+                    <td>Before unsafe <code>innerHTML</code> writes</td>
+                    <td><code>(el, nextHtml)</code></td>
+                </tr>
+                <tr>
+                    <td><code>afterHtml</code></td>
+                    <td>✅ Confirmed</td>
+                    <td>After unsafe <code>innerHTML</code> writes</td>
+                    <td><code>(el)</code></td>
+                </tr>
+                <tr>
+                    <td><code>onUpdate</code></td>
+                    <td>✅ Confirmed</td>
+                    <td>After many DOM update operations (text/html/bind updates, empty, etc.)</td>
+                    <td><code>(el)</code></td>
+                </tr>
+                <tr>
+                    <td><code>onEventBind</code></td>
+                    <td>✅ Confirmed</td>
+                    <td>After <code>.on()</code> binds a DOM listener</td>
+                    <td><code>(el, type)</code></td>
+                </tr>
+                <tr>
+                    <td><code>onDelegateBind</code></td>
+                    <td>✅ Confirmed</td>
+                    <td>After <code>.delegate()</code> registers a delegated listener</td>
+                    <td><code>(root, selector, type)</code></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="note js-note">
+        <h4 class="note-title">Note</h4>
+        <p class="note-description">
+            These hooks are convention-based — they exist because DomX calls them today.
+            They are not declared in a central “plugin API contract” file.
+        </p>
+    </div>
+</div>
+
+<hr />
+
+<!-- END PART 4 -->
+
+<!-- ========================================================= -->
+<!-- CHAPTER 13 — Reference Appendix (PART 5)                 -->
+<!-- STRICT VSDocs STRUCTURE • ZERO CONTENT MODIFIED          -->
+<!-- Covers: Sections 5–9                                     -->
+<!-- ========================================================= -->
+
+<!-- ============================= -->
+<!-- 5. Global Bridge Reference    -->
+<!-- ============================= -->
+
+<div class="category-info" id="global-bridge-reference">
+    <h3 class="category-title">
+        5. Global Bridge Reference (<code>__DX__</code> / <code>__DOMX__</code>)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#global-bridge-reference">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        DomX publishes a tiny global bridge so plugins or external scripts can:
+    </p>
+
+    <ul>
+        <li>extend <code>DomX.prototype</code> <strong>even if loaded before DomX</strong></li>
+        <li>access the <code>domx</code> namespace globally</li>
+    </ul>
+
+    <p class="category-content"><strong>Confirmed behavior:</strong></p>
+
+    <ul>
+        <li>If missing, DomX initializes <code>__DX__</code> as <code>{ proto:null, wait:[], domx:null }</code>.</li>
+        <li>If <code>__DX__.proto</code> is null, DomX assigns <code>DomX.prototype</code> to it.</li>
+        <li>DomX calls each queued function in <code>__DX__.wait</code> with <code>DomX.prototype</code>.</li>
+        <li>DomX then sets <code>__DX__.domx = domx</code>.</li>
+        <li>DomX ensures <code>__DOMX__</code> is an alias to <code>__DX__</code>.</li>
+    </ul>
+
+    <h4 class="category-description">Prototype extension before DomX loads</h4>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-html">
+<script>
+  // Safe pre-load queue
+  globalThis.__DX__ = globalThis.__DX__ || { proto:null, wait:[], domx:null };
+  __DX__.wait.push((proto) => {
+    proto.flash = function (msg) {
+      return this.addClass("flash").text(msg);
+    };
+  });
+</script>
+
+<script type="module">
+  import $ from "./domx.js";
+  $(".toast").flash("Hello");
+</script>
+</code></pre>
+    </div>
+
+    <div class="note js-note">
+        <h4 class="note-title">Warning</h4>
+        <p class="note-description">
+            Prototype extension is global and permanent. Ensure naming uniqueness and avoid clobbering existing methods.
+        </p>
+    </div>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 6. State Shape Snapshots      -->
+<!-- ============================= -->
+
+<div class="category-info" id="state-snapshots">
+    <h3 class="category-title">
+        6. State Shape Snapshots
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#state-snapshots">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        These snapshots are ideal for devtools, debugging, or writing diagnostic plugins.
+    </p>
+
+    <h4 class="category-description">6.1 <code>domx</code> namespace snapshot</h4>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+import { domx } from "./domx.js";
+console.log(domx);
+</code></pre>
+    </div>
+
+    <p class="category-content">Confirmed keys (initial set):</p>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+{
+  policy: { mode, sliceMs },
+  configureScheduler,
+
+  // global bus
+  on, off, emit,
+
+  // auto-dispose
+  autoDispose: {
+    enabled,
+    observer,
+    root,
+    pending,
+    scheduled,
+    running,
+    subtree
+  },
+  configureAutoDispose,
+
+  // pipeline
+  pipeline: { mode, sliceMs },
+  configurePipeline,
+  flushPipeline,
+  measure,
+  mutate,
+
+  // directives bridge
+  directive,
+
+  // core exports
+  $, DomX, use,
+
+  // plus any plugin-added fields…
+}
+</code></pre>
+    </div>
+
+    <h4 class="category-description">6.2 Auto-dispose snapshot (<code>domx.autoDispose</code>)</h4>
+
+    <p class="category-content">
+        Auto-dispose is off by default. When enabled:
+    </p>
+
+    <ul>
+        <li><strong>enabled</strong>: whether feature is active</li>
+        <li><strong>observer</strong>: the MutationObserver instance (or <code>null</code>)</li>
+        <li><strong>root</strong>: observed root element</li>
+        <li><strong>pending</strong>: removed nodes awaiting cleanup</li>
+        <li><strong>scheduled</strong>: microtask flush scheduled?</li>
+        <li><strong>running</strong>: a cleanup flush currently in progress?</li>
+        <li><strong>subtree</strong>: whether subtree removals are watched</li>
+    </ul>
+
+    <h4 class="category-description">6.3 Pipeline snapshot (<code>domx.pipeline</code>)</h4>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+import { domx } from "./domx.js";
+console.log(domx.pipeline); // { mode, sliceMs }
+</code></pre>
+    </div>
+
+    <p class="category-content">
+        Defaults:
+    </p>
+
+    <ul>
+        <li><code>mode: "raf"</code> when RAF exists; otherwise <code>"microtask"</code></li>
+        <li><code>sliceMs: 7</code></li>
+    </ul>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 7. Cleanup Trigger Matrix     -->
+<!-- ============================= -->
+
+<div class="category-info" id="cleanup-matrix">
+    <h3 class="category-title">
+        7. Cleanup Trigger Matrix
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#cleanup-matrix">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <p class="category-content">
+        This matrix documents exactly <strong>when DomX triggers cleanup operations</strong>.
+    </p>
+
+    <div class="note js-note">
+        <h4 class="note-title">Note</h4>
+        <p class="note-description">
+            DomX cleanups run only when DomX (or auto-dispose) initiates cleanup.  
+            Native DOM removals do not trigger cleanup unless auto-dispose is enabled.
+        </p>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Operation</th>
+                    <th>Descendant cleanups?</th>
+                    <th>Root cleanups?</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>.cleanup(fn)</code></td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td>Registers cleanup only.</td>
+                </tr>
+                <tr>
+                    <td><code>.dispose()</code></td>
+                    <td>✅ yes</td>
+                    <td>✅ yes</td>
+                    <td>Tree cleanup (element + descendants).</td>
+                </tr>
+                <tr>
+                    <td><code>.text(v)</code></td>
+                    <td>✅ yes (if children existed)</td>
+                    <td>❌ no</td>
+                    <td>Replaces children but not root listeners/effects.</td>
+                </tr>
+                <tr>
+                    <td><code>.html(v, { unsafe:false })</code></td>
+                    <td>✅ yes (if children existed)</td>
+                    <td>❌ no</td>
+                    <td>Safe mode uses <code>textContent</code>.</td>
+                </tr>
+                <tr>
+                    <td><code>.htmlUnsafe(v)</code></td>
+                    <td>✅ yes (if children existed)</td>
+                    <td>❌ no</td>
+                    <td>Unsafe HTML path; beforeHtml/afterHtml plugin hooks.</td>
+                </tr>
+                <tr>
+                    <td><code>.empty()</code></td>
+                    <td>✅ yes</td>
+                    <td>✅ yes</td>
+                    <td>Hard reset.</td>
+                </tr>
+                <tr>
+                    <td><code>.remove()</code></td>
+                    <td>✅ yes</td>
+                    <td>✅ yes</td>
+                    <td>Deep cleanup then DOM removal.</td>
+                </tr>
+                <tr>
+                    <td><code>.replaceWith(x)</code></td>
+                    <td>✅ yes (descendants only)</td>
+                    <td>⚠️ no</td>
+                    <td>Does <strong>not</strong> deep-dispose root. Consider manual disposal or auto-dispose.</td>
+                </tr>
+                <tr>
+                    <td>Auto-dispose</td>
+                    <td>✅ yes</td>
+                    <td>✅ yes</td>
+                    <td>Triggered when removed nodes remain disconnected.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 8. Reference Snippets         -->
+<!-- ============================= -->
+
+<div class="category-info" id="reference-snippets">
+    <h3 class="category-title">
+        8. Reference Snippets (Devtools &amp; Instrumentation)
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#reference-snippets">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <h4 class="category-description">8.1 Log DOM mutation phases</h4>
+
+    <div class="code-highlight">
+<span class="copy-code js-copy-to-clipboard">copy</span>
+<pre><code class="language-js">
+import { on } from "./domx.js";
+
+const offStart = on("mutate:start", (ctx) => console.log("[mutate:start]", ctx));
+const offEnd   = on("mutate:end",   (ctx) => console.log("[mutate:end]", ctx));
+
+// later: offStart(); offEnd();
+</code></pre>
+    </div>
+
+    <h4 class="category-description">8.2 Track insert operations</h4>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+import { on } from "./domx.js";
+
+on("insert:start", ({ el, parent, op }) => {
+  console.log("[insert:start]", op, el, "→", parent);
+});
+
+on("insert:end", ({ el, parent, op }) => {
+  console.log("[insert:end]", op, el, "→", parent);
+});
+</code></pre>
+    </div>
+
+    <h4 class="category-description">8.3 Log pipeline measure/mutate flushes</h4>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+import { on, domx } from "./domx.js";
+
+domx.configurePipeline({ mode: "raf", sliceMs: 7 });
+
+on("pipeline:measure:start", (ctx) => console.log("measure batch:", ctx.count));
+on("pipeline:mutate:start",  (ctx) => console.log("mutate batch:", ctx.count));
+</code></pre>
+    </div>
+
+    <h4 class="category-description">8.4 Minimal <code>onUpdate</code> instrumentation plugin</h4>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+import { use } from "./domx.js";
+
+use({
+  onUpdate(el) {
+    el.dataset.updatedAt = String(Date.now());
+  }
+});
+</code></pre>
+    </div>
+
+    <h4 class="category-description">8.5 Observe directive lifecycle events</h4>
+
+    <div class="code-highlight">
+<pre><code class="language-js">
+import { on } from "./domx.js";
+
+on("directive:mount:start", (meta) => console.log("directive mount start:", meta));
+on("directive:error", (meta) => console.warn("directive error:", meta));
+</code></pre>
+    </div>
+</div>
+
+<hr />
+
+<!-- ============================= -->
+<!-- 9. Summary                    -->
+<!-- ============================= -->
+
+<div class="category-info" id="chapter-13-summary">
+    <h3 class="category-title">
+        9. Summary
+        <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-13-summary">
+            <i class="fa fa-link"></i>
+        </a>
+    </h3>
+
+    <ul>
+        <li>DomX defines clear terminology for collections, cleanup, scheduler policy, and pipeline behavior.</li>
+        <li>The global event bus (<code>on/off/emit</code>) emits predictable events for DOM updates, pipeline, and directives.</li>
+        <li>The plugin hook contract is based on real <code>plug(name,...)</code> calls inside DomX.</li>
+        <li>The global bridge (<code>__DX__</code> / <code>__DOMX__</code>) enables load-order-agnostic extension.</li>
+        <li>State snapshots (<code>domx.policy</code>, <code>domx.autoDispose</code>, <code>domx.pipeline</code>) help devtools/debuggers.</li>
+        <li>The cleanup trigger matrix clarifies exactly which operations dispose which resources.</li>
+    </ul>
+</div>
+
+<hr />
+
+<!-- END CHAPTER 13 — PART 5 -->

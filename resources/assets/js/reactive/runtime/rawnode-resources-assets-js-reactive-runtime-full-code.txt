@@ -1,0 +1,349 @@
+
+
+================================================
+FILE PATH: ./RuntimeError.js
+================================================
+
+
+'use strict';
+
+export class ReactiveError extends Error {
+  constructor(message, options = {}) {
+    super(message, { cause: options.cause });
+    this.name = options.name || 'ReactiveError';
+    this.code = options.code || 'REACTIVE_ERROR';
+    this.subsystem = options.subsystem || 'runtime';
+    this.operation = options.operation || null;
+    this.runtimeId = options.runtimeId || null;
+    this.navigationId = options.navigationId || null;
+    this.componentId = options.componentId || null;
+    this.recoverable = options.recoverable !== false;
+    this.details = options.details || null;
+  }
+
+  toJSON() {
+    return {
+      name: this.name, code: this.code, message: this.message, subsystem: this.subsystem,
+      operation: this.operation, runtimeId: this.runtimeId, navigationId: this.navigationId,
+      componentId: this.componentId, recoverable: this.recoverable, details: this.details,
+    };
+  }
+}
+
+export function reactiveError(code, message, options = {}) {
+  return new ReactiveError(message, { ...options, code });
+}
+
+
+================================================
+FILE PATH: ./RuntimeBuilder.js
+================================================
+
+
+'use strict';
+
+import { deepMerge } from '../internal/utils.js';
+import { ReactiveRuntime } from './ReactiveRuntime.js';
+
+export class RuntimeBuilder {
+  constructor(options = {}) { this.options = { ...options }; this.plugins = []; this.services = []; this.assets = []; }
+  profile(value) { this.options.profile = value; return this; }
+  buildId(value) { this.options.buildId = value; return this; }
+  environment(value) { this.options.environment = value; return this; }
+  server(value = true) { this.options.server = value; return this; }
+  configure(pathOrObject, value = undefined) {
+    if (typeof pathOrObject === 'object') this.options = deepMerge(this.options, pathOrObject);
+    else { const parts = String(pathOrObject).split('.'); let target = this.options; while (parts.length > 1) { const part = parts.shift(); target = target[part] ||= {}; } target[parts[0]] = value; }
+    return this;
+  }
+  use(plugin, options = {}) { this.plugins.push([plugin, options]); return this; }
+  provide(name, value) { this.services.push([name, value]); return this; }
+  manifest(entries) { this.assets.push(...(Array.isArray(entries) ? entries : [entries])); return this; }
+  async create({ boot = true } = {}) {
+    const runtime = new ReactiveRuntime({ ...this.options, assets: { ...(this.options.assets || {}), manifest: this.assets } });
+    for (const [name, value] of this.services) runtime.provide(name, value);
+    for (const [plugin, options] of this.plugins) await runtime.use(plugin, options);
+    if (boot) await runtime.boot();
+    return runtime;
+  }
+}
+export function runtime(options = {}) { return new RuntimeBuilder(options); }
+
+
+================================================
+FILE PATH: ./index.js
+================================================
+
+
+'use strict';
+export * from './RuntimeError.js';
+export * from './RuntimeConfiguration.js';
+export * from './RuntimeCapabilities.js';
+export * from './RuntimeRegistry.js';
+export * from './RuntimeErrorHandler.js';
+export * from './ReactiveRuntime.js';
+export * from './RuntimeBuilder.js';
+
+
+================================================
+FILE PATH: ./RuntimeConfiguration.js
+================================================
+
+
+'use strict';
+
+import { deepFreeze, deepMerge } from '../internal/utils.js';
+
+const BASE = Object.freeze({
+  profile: 'compat', id: null, buildId: null, environment: 'production', server: false,
+  scheduler: { budgetMs: 6, maxTasksPerSlice: 256, maxQueuedTasks: 20_000, maxQueuedBytes: 32 * 1024 * 1024, overflow: 'reject' },
+  assets: { maxRecords: 10_000 },
+  security: { profile: 'compat', requireTrustedHtml: false },
+  metrics: { enabled: true, maxSeries: 2048 },
+  errors: { historyLimit: 256, throwUnhandled: false },
+  compatibility: { globals: false, legacyEquality: true },
+});
+
+const PROFILES = Object.freeze({
+  compat: {},
+  development: { environment: 'development', security: { profile: 'compat' }, metrics: { enabled: true }, errors: { throwUnhandled: true } },
+  production: { environment: 'production', security: { profile: 'production', requireTrustedHtml: false }, scheduler: { overflow: 'reject' } },
+  strict: { environment: 'production', security: { profile: 'strict', requireTrustedHtml: true, csp: { strict: true, allowEval: false } }, compatibility: { globals: false, legacyEquality: false } },
+  test: { environment: 'test', scheduler: { budgetMs: Infinity, maxTasksPerSlice: Infinity }, metrics: { enabled: false }, errors: { throwUnhandled: true } },
+});
+
+export class RuntimeConfiguration {
+  constructor(options = {}) {
+    const profile = options.profile || 'compat';
+    if (!PROFILES[profile]) throw new TypeError(`Unknown RawNode Reactive profile: ${profile}`);
+    this.value = deepFreeze(deepMerge(BASE, PROFILES[profile], options, { profile }));
+    this.validate();
+  }
+  validate() {
+    const value = this.value;
+    for (const [path, number] of [
+      ['scheduler.maxQueuedTasks', value.scheduler.maxQueuedTasks], ['scheduler.maxQueuedBytes', value.scheduler.maxQueuedBytes], ['assets.maxRecords', value.assets.maxRecords],
+    ]) if (!(Number(number) > 0)) throw new RangeError(`${path} must be greater than zero.`);
+    return this;
+  }
+  get(path, fallback = undefined) { let value = this.value; for (const part of String(path).split('.')) value = value?.[part]; return value === undefined ? fallback : value; }
+  toJSON() { return this.value; }
+  static profile(name, overrides = {}) { return new RuntimeConfiguration({ ...overrides, profile: name }); }
+}
+
+
+================================================
+FILE PATH: ./RuntimeCapabilities.js
+================================================
+
+
+'use strict';
+
+export function detectRuntimeCapabilities() {
+  return Object.freeze({
+    dom: typeof document !== 'undefined', window: typeof window !== 'undefined', server: typeof process !== 'undefined' && !!process.versions?.node,
+    fetch: typeof fetch === 'function', streams: typeof ReadableStream === 'function', webSocket: typeof WebSocket === 'function', worker: typeof Worker === 'function',
+    serviceWorker: typeof navigator !== 'undefined' && 'serviceWorker' in navigator, indexedDB: typeof indexedDB !== 'undefined', broadcastChannel: typeof BroadcastChannel === 'function',
+    intersectionObserver: typeof IntersectionObserver === 'function', resizeObserver: typeof ResizeObserver === 'function', mutationObserver: typeof MutationObserver === 'function',
+    requestIdleCallback: typeof requestIdleCallback === 'function', viewTransitions: typeof document !== 'undefined' && typeof document.startViewTransition === 'function',
+    trustedTypes: typeof trustedTypes !== 'undefined', adoptedStyleSheets: typeof Document !== 'undefined' && 'adoptedStyleSheets' in Document.prototype,
+    crypto: !!globalThis.crypto, structuredClone: typeof structuredClone === 'function', asyncDispose: typeof Symbol.asyncDispose === 'symbol',
+  });
+}
+
+
+================================================
+FILE PATH: ./RuntimeRegistry.js
+================================================
+
+
+'use strict';
+
+export class RuntimeRegistry {
+  constructor(name, options = {}) { this.name = name; this.entries = new Map(); this.frozen = false; this.duplicate = options.duplicate || 'reject'; }
+  set(name, value, options = {}) {
+    if (this.frozen) throw new Error(`${this.name} registry is frozen.`);
+    const key = String(name);
+    if (this.entries.has(key) && options.replace !== true && this.duplicate === 'reject') throw new Error(`${this.name} already registered: ${key}`);
+    this.entries.set(key, value); return value;
+  }
+  get(name) { return this.entries.get(String(name)); }
+  has(name) { return this.entries.has(String(name)); }
+  delete(name) { if (this.frozen) throw new Error(`${this.name} registry is frozen.`); return this.entries.delete(String(name)); }
+  values() { return this.entries.values(); }
+  entriesArray() { return [...this.entries.entries()]; }
+  freeze() { this.frozen = true; return this; }
+  clear() { if (!this.frozen) this.entries.clear(); }
+  snapshot() { return { name: this.name, size: this.entries.size, frozen: this.frozen, keys: [...this.entries.keys()] }; }
+}
+
+
+================================================
+FILE PATH: ./ReactiveRuntime.js
+================================================
+
+
+'use strict';
+
+import * as Reactive from '../libs/reactivity.js';
+import { EventBus } from '../internal/EventBus.js';
+import { createId } from '../internal/utils.js';
+import { RuntimeConfiguration } from './RuntimeConfiguration.js';
+import { detectRuntimeCapabilities } from './RuntimeCapabilities.js';
+import { RuntimeRegistry } from './RuntimeRegistry.js';
+import { RuntimeErrorHandler } from './RuntimeErrorHandler.js';
+import { RuntimeScope } from '../lifecycle/RuntimeScope.js';
+import { Scheduler } from '../scheduler/Scheduler.js';
+import { ReactiveMetrics } from '../observability/ReactiveMetrics.js';
+import { ReactiveHealth } from '../observability/ReactiveHealth.js';
+import { TraceContext } from '../observability/TraceContext.js';
+import { ReactiveSecurityPolicy } from '../security/ReactiveSecurityPolicy.js';
+import { PluginManager } from '../plugins/PluginManager.js';
+import { AssetManager } from '../assets/AssetManager.js';
+
+export class ReactiveRuntime extends EventBus {
+  constructor(options = {}) {
+    const configurationInput = options instanceof RuntimeConfiguration
+      ? options
+      : (() => {
+          const value = { ...options };
+          if (options.scheduler instanceof Scheduler) delete value.scheduler;
+          if (options.assets instanceof AssetManager) delete value.assets;
+          if (options.security instanceof ReactiveSecurityPolicy) delete value.security;
+          return value;
+        })();
+    const configuration = configurationInput instanceof RuntimeConfiguration
+      ? configurationInput
+      : new RuntimeConfiguration(configurationInput);
+    super({ maxListeners: options.maxListeners || 500 });
+    this.configuration = configuration;
+    this.config = configuration.value;
+    this.id = this.config.id || createId('runtime');
+    this.state = 'created';
+    this.capabilities = detectRuntimeCapabilities();
+    this.errors = new RuntimeErrorHandler({ ...this.config.errors, reporter: options.errorReporter });
+    this.metrics = new ReactiveMetrics({ prefix: 'rawnode_reactive', ...this.config.metrics });
+    this.traces = new TraceContext(options.tracing);
+    this.security = options.security instanceof ReactiveSecurityPolicy ? options.security : new ReactiveSecurityPolicy({ ...this.config.security, ...(options.security || {}), imports: { buildId: this.config.buildId, ...(this.config.security?.imports || {}), ...(options.security?.imports || {}) } });
+    this.scheduler = options.scheduler instanceof Scheduler ? options.scheduler : new Scheduler({ ...this.config.scheduler, errorHandler: (error, info) => this.handleError(error, { subsystem: 'scheduler', details: info }) });
+    this.rootScope = new RuntimeScope({ id: `${this.id}:application`, type: 'application', runtime: this, errorHandler: (error, info) => this.handleError(error, { subsystem: 'lifecycle', details: info }) });
+    this.scopes = new Map([[this.rootScope.id, this.rootScope]]);
+    this.services = new RuntimeRegistry('service', { duplicate: 'replace' });
+    this.components = new RuntimeRegistry('component');
+    this.directives = new RuntimeRegistry('directive');
+    this.routes = new RuntimeRegistry('route');
+    this.signals = new RuntimeRegistry('signal', { duplicate: 'replace' });
+    this.resources = new RuntimeRegistry('resource', { duplicate: 'replace' });
+    this.assets = options.assets instanceof AssetManager ? options.assets : new AssetManager({ ...this.config.assets, ...(options.assets || {}), security: this.security, metrics: this.metrics });
+    this.plugins = new PluginManager(this, { onError: (error, info) => this.handleError(error, { subsystem: 'plugins', details: info }) });
+    this.health = new ReactiveHealth(this);
+    this.router = null;
+    this.live = null;
+    this.activeScope = this.rootScope;
+    this._reactivityPluginOff = Reactive.install({
+      onSignalCreate: () => this.metrics.increment('signals_created'),
+      onSignalSet: () => this.metrics.increment('signal_updates'),
+      onEffectRun: () => this.metrics.increment('effects_run'),
+      onEffectDispose: () => this.metrics.increment('effects_disposed'),
+      onError: (error, context) => this.handleError(error, { subsystem: 'reactivity', details: context, handled: true }),
+    });
+    this.provide('runtime', this); this.provide('scheduler', this.scheduler); this.provide('assets', this.assets); this.provide('security', this.security); this.provide('metrics', this.metrics);
+  }
+
+  provide(name, value, options = {}) { return this.services.set(name, value, { replace: options.replace !== false }); }
+  resolve(name, fallback = undefined) { return this.services.has(name) ? this.services.get(name) : fallback; }
+  has(name) { return this.services.has(name); }
+
+  scope(type, options = {}) {
+    const parent = options.parent || this.activeScope || this.rootScope;
+    const scope = parent.child(type, { ...options, runtime: this });
+    this.scopes.set(scope.id, scope);
+    scope.once('closed', () => this.scopes.delete(scope.id));
+    return scope;
+  }
+  async withScope(scope, callback) { const previous = this.activeScope; this.activeScope = scope; try { return await callback(scope); } finally { this.activeScope = previous; } }
+
+  signal(initial, options = {}) {
+    const value = Reactive.signal(initial, { ...options, equals: options.equals || (this.config.compatibility.legacyEquality ? undefined : Object.is) });
+    if (options.name) this.signals.set(options.name, value, { replace: options.replace === true });
+    return value;
+  }
+  computed(getter, options = {}) { return Reactive.computed(getter, options.deps, options); }
+  effect(fn, options = {}) { const stop = Reactive.effect(fn, options.deps, options); (options.scope || this.activeScope || this.rootScope).effect(stop); return stop; }
+  watch(source, callback, options = {}) { const stop = Reactive.watch(source, callback, options); (options.scope || this.activeScope || this.rootScope).effect(stop); return stop; }
+  batch(fn) { return Reactive.batch(fn); }
+  nextTick(fn) { return Reactive.nextTick(fn); }
+  snapshotSignals() { const output = {}; for (const [name, value] of this.signals.entriesArray()) { try { output[name] = value(); } catch {} } return output; }
+  restoreSignals(snapshot = {}) { for (const [name, value] of Object.entries(snapshot)) { const existing = this.signals.get(name); if (existing?.set) existing.set(value); else this.signal(value, { name }); } }
+
+  component(name, definition) { if (arguments.length === 1 && typeof name !== 'string') { definition = name; name = definition.name; } return this.components.set(name, definition); }
+  directive(name, definition) { return this.directives.set(name, definition); }
+
+  async boot() {
+    if (this.state === 'running') return this;
+    if (this.state !== 'created') throw new Error(`Runtime cannot boot from state ${this.state}.`);
+    this.state = 'booting';
+    const span = this.traces.start('runtime.boot', { attributes: { runtimeId: this.id } });
+    try {
+      await this.plugins.start();
+      await this.plugins.hooks.emit('runtime:boot', { runtime: this });
+      this.state = 'running'; this.emit('booted', this); span.end('ok'); return this;
+    } catch (error) { this.state = 'failed'; span.end('error', { message: error.message }); this.handleError(error, { subsystem: 'runtime', operation: 'boot' }); throw error; }
+  }
+
+  use(plugin, options) { return this.plugins.use(plugin, options); }
+  handleError(error, context = {}) { this.metrics.increment('errors', 1, { subsystem: context.subsystem || 'runtime' }); this.emit('runtimeError', error, context); return this.errors.handle(error, { ...context, runtimeId: this.id }); }
+  snapshot() {
+    return {
+      id: this.id, state: this.state, profile: this.config.profile, capabilities: this.capabilities,
+      scopes: { active: this.scopes.size, entries: [...this.scopes.values()].map((scope) => scope.snapshot()) },
+      scheduler: this.scheduler.snapshot(), assets: this.assets.snapshot(), plugins: this.plugins.snapshot(),
+      services: this.services.snapshot(), components: { registered: this.components.entries.size }, directives: { registered: this.directives.entries.size },
+      signals: { named: this.signals.entries.size }, resources: { size: this.resources.entries.size }, errors: this.errors.history.length,
+    };
+  }
+
+  async close(reason = undefined) {
+    if (this.state === 'closed' || this.state === 'closing') return;
+    this.state = 'closing';
+    const errors = [];
+    try { await this.plugins.hooks.emit('runtime:closing', { runtime: this, reason }); } catch (error) { errors.push(error); }
+    for (const close of [() => this.live?.close?.(), () => this.router?.close?.(), () => this.assets.close(), () => this.plugins.close(), () => this.scheduler.close(), () => this.rootScope.close(reason)]) {
+      try { await close(); } catch (error) { errors.push(error); }
+    }
+    this._reactivityPluginOff?.(); this._reactivityPluginOff = null;
+    this.services.clear(); this.components.clear(); this.directives.clear(); this.routes.clear(); this.signals.clear(); this.resources.clear();
+    this.state = 'closed'; this.emit('closed', this); super.close();
+    if (errors.length === 1) throw errors[0]; if (errors.length > 1) throw new AggregateError(errors, 'Runtime did not close cleanly.');
+  }
+  async [Symbol.asyncDispose]() { await this.close(); }
+}
+
+export function createReactiveRuntime(options = {}) { return new ReactiveRuntime(options); }
+export default createReactiveRuntime;
+
+
+================================================
+FILE PATH: ./RuntimeErrorHandler.js
+================================================
+
+
+'use strict';
+
+import { ReactiveError } from './RuntimeError.js';
+import { redact } from '../internal/utils.js';
+
+export class RuntimeErrorHandler {
+  constructor(options = {}) { this.limit = Math.max(0, Number(options.historyLimit) || 256); this.throwUnhandled = options.throwUnhandled === true; this.reporter = options.reporter || null; this.history = []; }
+  handle(error, context = {}) {
+    const normalized = error instanceof ReactiveError ? error : new ReactiveError(error?.message || String(error), { cause: error, code: context.code, subsystem: context.subsystem, operation: context.operation, runtimeId: context.runtimeId, navigationId: context.navigationId, componentId: context.componentId, details: redact(context.details || null) });
+    const entry = { at: new Date().toISOString(), error: normalized.toJSON(), stack: normalized.stack };
+    if (this.limit) { this.history.push(entry); if (this.history.length > this.limit) this.history.shift(); }
+    try { this.reporter?.(normalized, context); } catch {}
+    if (this.throwUnhandled && context.handled !== true) throw normalized;
+    globalThis.console?.error?.(`[rawnode-reactive:${normalized.subsystem}]`, normalized);
+    return normalized;
+  }
+  snapshot() { return this.history.slice(); }
+  clear() { this.history.length = 0; }
+}

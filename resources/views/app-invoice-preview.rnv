@@ -1,0 +1,415 @@
+@extends('layouts.app')
+
+@section('title')
+Invoice Preview
+@endsection
+
+@section('vendorstyle')
+<link rel="stylesheet" href="{{asset('vendor/libs/flatpickr/flatpickr.css')}}" data-rn-head />
+@endsection
+
+@section('pagestyle')
+<link rel="stylesheet" href="{{asset('vendor/css/pages/app-invoice.css')}}" data-rn-head />
+<style data-rn-head>
+  #invoice-preview-page .invoice-preview-header {
+    background: rgba(var(--bs-primary-rgb), .08);
+    border: 1px solid rgba(var(--bs-primary-rgb), .16);
+  }
+  #invoice-preview-page .invoice-brand-mark {
+    width: 46px;
+    height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: .85rem;
+    background: linear-gradient(135deg, rgba(var(--bs-primary-rgb), .18), rgba(var(--bs-warning-rgb), .15));
+    border: 1px solid rgba(var(--bs-primary-rgb), .22);
+  }
+  #invoice-preview-page .invoice-status-card {
+    border: 1px solid var(--bs-border-color);
+    background: rgba(var(--bs-body-color-rgb), .025);
+  }
+  #invoice-preview-page .invoice-line-description {
+    max-width: 360px;
+    white-space: normal;
+  }
+  #invoice-preview-page .invoice-activity-list {
+    max-height: 390px;
+    overflow: auto;
+  }
+  #invoice-preview-page .invoice-payment-list,
+  #invoice-preview-page .invoice-delivery-list {
+    max-height: 300px;
+    overflow: auto;
+  }
+  #invoice-preview-page .invoice-empty-state {
+    padding: 2rem;
+    border: 1px dashed var(--bs-border-color);
+    border-radius: .85rem;
+    color: var(--bs-secondary-color);
+    text-align: center;
+  }
+  #invoice-preview-page .invoice-loading {
+    min-height: 420px;
+    display: grid;
+    place-items: center;
+  }
+  @media print {
+    .layout-menu, .layout-navbar, .content-footer, .invoice-actions, #invoice-preview-alert,
+    #invoice-payment-history-card, #invoice-activity-card { display: none !important; }
+    .layout-page, .content-wrapper, .container-xxl { padding: 0 !important; margin: 0 !important; }
+    #invoice-preview-page .col-xl-9 { width: 100% !important; }
+    #invoice-preview-page .card { box-shadow: none !important; border: 0 !important; }
+  }
+</style>
+@endsection
+
+@section('content')
+<div
+  id="invoice-preview-page"
+  data-invoice-id="{{invoiceId || ''}}"
+  data-preview-url="/admin/invoices/:id/preview"
+  data-latest-url="/admin/invoices/latest/preview"
+  data-payment-url="/admin/invoices/:id/payments"
+  data-send-url="/admin/invoices/:id/send"
+  data-print-url="/admin/invoices/:id/print"
+  data-download-url="/admin/invoices/:id/download"
+  data-list-url="/app-invoice-list"
+  data-edit-url="/app-invoice-edit?id=:id"
+>
+  <div id="invoice-preview-alert" class="mb-4"></div>
+
+  <div id="invoice-preview-loading" class="card invoice-loading">
+    <div class="text-center">
+      <div class="spinner-border text-primary mb-3" role="status"></div>
+      <div class="text-body-secondary">Loading invoice…</div>
+    </div>
+  </div>
+
+  <div id="invoice-preview-content" class="d-none">
+    <div class="row invoice-preview g-6">
+      <div class="col-xl-9 col-md-8 col-12">
+        <div class="card invoice-preview-card p-sm-8 p-5">
+          <div class="card-body invoice-preview-header rounded p-5">
+            <div class="d-flex justify-content-between flex-xl-row flex-column gap-5 align-items-xl-center align-items-start">
+              <div class="d-flex align-items-start gap-3">
+                <span class="invoice-brand-mark text-primary">
+                  <i class="icon-base ti tabler-building-store icon-30px"></i>
+                </span>
+                <div>
+                  <h4 class="mb-1" id="invoice-company-name">Mama Africa VIP</h4>
+                  <div class="text-body-secondary" id="invoice-company-address"></div>
+                  <div class="text-body-secondary" id="invoice-company-contact"></div>
+                  <div class="text-body-secondary" id="invoice-company-tin"></div>
+                </div>
+              </div>
+
+              <div class="text-xl-end">
+                <div class="d-flex flex-wrap justify-content-xl-end gap-2 mb-3">
+                  <span class="badge" id="invoice-status-badge">Draft</span>
+                  <span class="badge" id="invoice-payment-badge">Unpaid</span>
+                  <span class="badge" id="invoice-delivery-badge">Not sent</span>
+                </div>
+                <h4 class="mb-2" id="invoice-number">Invoice</h4>
+                <div class="text-heading mb-1">
+                  <span class="text-body-secondary">Issued:</span>
+                  <span class="fw-medium" id="invoice-issued-date">—</span>
+                </div>
+                <div class="text-heading">
+                  <span class="text-body-secondary">Due:</span>
+                  <span class="fw-medium" id="invoice-due-date">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-body px-0 py-6">
+            <div class="row g-6">
+              <div class="col-xl-6 col-12">
+                <h6 class="text-uppercase text-body-secondary mb-3">Invoice To</h6>
+                <h5 class="mb-2" id="invoice-client-name">Walk-in customer</h5>
+                <div class="mb-1" id="invoice-client-address"></div>
+                <div class="mb-1" id="invoice-client-phone"></div>
+                <div id="invoice-client-email"></div>
+              </div>
+
+              <div class="col-xl-6 col-12">
+                <h6 class="text-uppercase text-body-secondary mb-3">Payment Details</h6>
+                <table class="table table-borderless table-sm mb-0">
+                  <tbody>
+                    <tr>
+                      <td class="ps-0 text-body-secondary">Total Due</td>
+                      <td class="text-end fw-semibold" id="invoice-balance-header">—</td>
+                    </tr>
+                    <tr>
+                      <td class="ps-0 text-body-secondary">Bank</td>
+                      <td class="text-end" id="invoice-bank-name">—</td>
+                    </tr>
+                    <tr>
+                      <td class="ps-0 text-body-secondary">Account</td>
+                      <td class="text-end" id="invoice-bank-account">—</td>
+                    </tr>
+                    <tr>
+                      <td class="ps-0 text-body-secondary">Mobile Money</td>
+                      <td class="text-end" id="invoice-mobile-money">—</td>
+                    </tr>
+                    <tr>
+                      <td class="ps-0 text-body-secondary">Order</td>
+                      <td class="text-end" id="invoice-order-number">—</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-responsive border rounded">
+            <table class="table m-0 align-middle">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Description</th>
+                  <th class="text-end">Unit Price</th>
+                  <th class="text-end">Qty</th>
+                  <th class="text-end">Total</th>
+                </tr>
+              </thead>
+              <tbody id="invoice-line-items"></tbody>
+            </table>
+          </div>
+
+          <div class="row mt-6 g-6">
+            <div class="col-lg-7">
+              <p class="mb-2">
+                <span class="fw-semibold text-heading me-2">Salesperson:</span>
+                <span id="invoice-salesperson">Mama Africa VIP Team</span>
+              </p>
+              <p class="text-body-secondary mb-0" id="invoice-thank-you">Thank you for your business.</p>
+            </div>
+            <div class="col-lg-5">
+              <table class="table table-borderless table-sm mb-0">
+                <tbody>
+                  <tr><td class="ps-0">Subtotal</td><td class="text-end" id="invoice-subtotal">—</td></tr>
+                  <tr><td class="ps-0">Discount</td><td class="text-end" id="invoice-discount">—</td></tr>
+                  <tr><td class="ps-0 border-bottom pb-3">Tax</td><td class="text-end border-bottom pb-3" id="invoice-tax">—</td></tr>
+                  <tr><td class="ps-0 pt-3 fw-semibold">Total</td><td class="text-end pt-3 fw-semibold" id="invoice-total">—</td></tr>
+                  <tr><td class="ps-0">Paid</td><td class="text-end text-success" id="invoice-paid">—</td></tr>
+                  <tr><td class="ps-0 fw-semibold">Balance Due</td><td class="text-end fw-semibold text-danger" id="invoice-balance">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <hr class="my-6" />
+          <div>
+            <p class="mb-2"><span class="fw-semibold text-heading">Note:</span> <span id="invoice-notes">—</span></p>
+            <p class="mb-0"><span class="fw-semibold text-heading">Terms:</span> <span id="invoice-terms">—</span></p>
+          </div>
+        </div>
+
+        <div class="card mt-6" id="invoice-payment-history-card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="mb-1">Payment History</h5>
+              <small class="text-body-secondary">Immutable payment records for this invoice</small>
+            </div>
+            <span class="badge bg-label-primary" id="invoice-payment-count">0 payments</span>
+          </div>
+          <div class="card-body invoice-payment-list" id="invoice-payment-list"></div>
+        </div>
+
+        <div class="card mt-6" id="invoice-activity-card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="mb-1">Activity & Delivery</h5>
+              <small class="text-body-secondary">Payments, sends, downloads, prints, and status changes</small>
+            </div>
+          </div>
+          <div class="card-body invoice-activity-list" id="invoice-activity-list"></div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-4 col-12 invoice-actions">
+        <div class="card position-sticky" style="top:1.5rem">
+          <div class="card-body">
+            <a href="/app-invoice-list" class="btn btn-label-secondary d-grid w-100 mb-3" id="invoice-back-link">
+              <i class="icon-base ti tabler-arrow-left me-1"></i> Back to Invoices
+            </a>
+
+            <button type="button" class="btn btn-primary d-grid w-100 mb-3" id="btn-send-invoice">
+              <span class="d-flex align-items-center justify-content-center text-nowrap">
+                <i class="icon-base ti tabler-send icon-xs me-2"></i>Send Invoice
+              </span>
+            </button>
+
+            <a class="btn btn-label-secondary d-grid w-100 mb-3" id="invoice-download-link" href="#">
+              <i class="icon-base ti tabler-download me-1"></i> Download PDF
+            </a>
+
+            <div class="d-flex gap-3 mb-3">
+              <a class="btn btn-label-secondary d-grid w-100" target="_blank" id="invoice-print-link" href="#">
+                <i class="icon-base ti tabler-printer me-1"></i> Print
+              </a>
+              <a class="btn btn-label-secondary d-grid w-100" id="invoice-edit-link" href="#">
+                <i class="icon-base ti tabler-edit me-1"></i> Edit
+              </a>
+            </div>
+
+            <button type="button" class="btn btn-success d-grid w-100" id="btn-add-payment">
+              <span class="d-flex align-items-center justify-content-center text-nowrap">
+                <i class="icon-base ti tabler-cash-banknote icon-xs me-2"></i>Add Payment
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+          <div class="col-12">
+            <div class="card invoice-status-card">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <small class="text-body-secondary">Total</small>
+                    <h5 class="mb-0" id="invoice-side-total">—</h5>
+                  </div>
+                  <span class="avatar-initial rounded bg-label-primary p-2"><i class="icon-base ti tabler-receipt"></i></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="card invoice-status-card">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <small class="text-body-secondary">Outstanding</small>
+                    <h5 class="mb-0" id="invoice-side-balance">—</h5>
+                  </div>
+                  <span class="avatar-initial rounded bg-label-danger p-2"><i class="icon-base ti tabler-alert-circle"></i></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="card invoice-status-card">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <small class="text-body-secondary">Last Sent</small>
+                    <h6 class="mb-0" id="invoice-side-sent">Never</h6>
+                  </div>
+                  <span class="avatar-initial rounded bg-label-info p-2"><i class="icon-base ti tabler-mail-forward"></i></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="sendInvoiceOffcanvas" aria-labelledby="sendInvoiceOffcanvasTitle">
+    <div class="offcanvas-header border-bottom">
+      <div>
+        <h5 class="offcanvas-title" id="sendInvoiceOffcanvasTitle">Send Invoice</h5>
+        <small class="text-body-secondary">A PDF copy will be attached automatically.</small>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div id="invoice-send-alert" class="mb-4"></div>
+      <form id="invoice-send-form" data-no-sdspa data-rn-ajax onsubmit="return false;">
+        <div class="mb-4">
+          <label for="invoice-from" class="form-label">From</label>
+          <input type="email" class="form-control" id="invoice-from" readonly />
+        </div>
+        <div class="mb-4">
+          <label for="invoice-to" class="form-label">To</label>
+          <input type="email" class="form-control" id="invoice-to" placeholder="customer@example.com" required />
+        </div>
+        <div class="mb-4">
+          <label for="invoice-subject" class="form-label">Subject</label>
+          <input type="text" class="form-control" id="invoice-subject" maxlength="500" required />
+        </div>
+        <div class="mb-4">
+          <label for="invoice-message" class="form-label">Message</label>
+          <textarea class="form-control" id="invoice-message" rows="9" maxlength="100000"></textarea>
+        </div>
+        <div class="mb-5">
+          <span class="badge bg-label-primary">
+            <i class="icon-base ti tabler-file-type-pdf icon-xs me-1"></i>
+            PDF invoice attached
+          </span>
+        </div>
+        <div class="d-flex gap-3">
+          <button type="button" class="btn btn-primary" id="btn-confirm-send-invoice">
+            <i class="icon-base ti tabler-send me-1"></i> Send Invoice
+          </button>
+          <button type="button" class="btn btn-label-secondary" data-bs-dismiss="offcanvas">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="addPaymentOffcanvas" aria-labelledby="addPaymentOffcanvasTitle">
+    <div class="offcanvas-header border-bottom">
+      <div>
+        <h5 class="offcanvas-title" id="addPaymentOffcanvasTitle">Add Payment</h5>
+        <small class="text-body-secondary">Record a payment against this invoice.</small>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div id="invoice-payment-alert" class="mb-4"></div>
+      <form id="invoice-payment-form" data-no-sdspa data-rn-ajax onsubmit="return false;">
+        <div class="mb-4">
+          <label class="form-label" for="invoice-payment-balance">Outstanding Balance</label>
+          <input type="text" class="form-control" id="invoice-payment-balance" readonly />
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="invoice-payment-amount">Payment Amount</label>
+          <input type="number" min="0" step="0.01" class="form-control invoice-amount" id="invoice-payment-amount" required />
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="invoice-payment-date">Payment Date</label>
+          <input type="text" class="form-control invoice-date" id="invoice-payment-date" required />
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="invoice-payment-method">Payment Method</label>
+          <select class="form-select" id="invoice-payment-method">
+            <option value="cash">Cash</option>
+            <option value="mobile_money">Mobile Money</option>
+            <option value="card">Card</option>
+            <option value="bank_transfer">Bank Transfer</option>
+            <option value="credit">Credit</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="invoice-payment-reference">Reference</label>
+          <input type="text" class="form-control" id="invoice-payment-reference" maxlength="240" placeholder="Transaction or receipt reference" />
+        </div>
+        <div class="mb-5">
+          <label class="form-label" for="invoice-payment-notes">Notes</label>
+          <textarea class="form-control" id="invoice-payment-notes" rows="4" maxlength="4000"></textarea>
+        </div>
+        <div class="d-flex gap-3">
+          <button type="button" class="btn btn-success" id="btn-confirm-payment">
+            <i class="icon-base ti tabler-check me-1"></i> Record Payment
+          </button>
+          <button type="button" class="btn btn-label-secondary" data-bs-dismiss="offcanvas">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+@endsection
+
+@section('vendorscript')
+<script src="{{asset('vendor/libs/moment/moment.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/flatpickr/flatpickr.js')}}" data-rn-page-script></script>
+@endsection
+
+@section('pagescript')
+<script src="{{asset('js/app-invoice-preview.js')}}?v=invoice-preview-enterprise-1" data-rn-page-script></script>
+@endsection

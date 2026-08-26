@@ -1,0 +1,2138 @@
+/* ==========================================================================
+   RawNode Docs — Modern Theme Override (Laravel-ish Dark)
+   For: VSDocs template (override AFTER style.min.css)
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+
+/* -----------------------------
+   0) Design tokens
+-------------------------------- */
+
+:root {
+    /* Brand accent (Light mode stays “RawNode Blue” by default) */
+    --primary: #3b82f6;
+    --primary-hover: #60a5fa;
+
+    /* Light surfaces */
+    --bg-body: #ffffff;
+    --bg-sidebar: #fafafa;
+    --bg-card: #ffffff;
+
+    /* Text */
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+
+    /* Borders / radius / shadow */
+    --border-color: #e4e4e7;
+    --radius: 12px;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+    --shadow: 0 12px 30px rgba(2, 6, 23, 0.10);
+
+    /* Focus ring */
+    --ring: 0 0 0 3px rgba(59, 130, 246, 0.25);
+
+    /* Code */
+    --code-bg: #0b1220;
+    --code-text: #e5e7eb;
+    --code-border: rgba(148, 163, 184, 0.18);
+
+    /* “Glass” blur strength */
+    --glass-blur: 14px;
+}
+
+/* -----------------------------
+   1) Dark mode tokens (Laravel-ish)
+   Toggle is: body.dark
+-------------------------------- */
+
+body.dark {
+    /* If you want Laravel-like accent (red), keep these: */
+    --primary: #ff2d20;
+    --primary-hover: #ff5b52;
+
+    /* If you want to KEEP your current blue accent instead,
+       uncomment the two lines below and remove the red above: */
+    /* --primary: #60a5fa; */
+    /* --primary-hover: #93c5fd; */
+
+    /* Deep ink background + neutral slate surfaces */
+    --bg-body: #0b1020; /* ink */
+    --bg-sidebar: rgba(10, 14, 26, 0.72);
+    --bg-card: rgba(15, 23, 42, 0.74);
+
+    --text-main: rgba(248, 250, 252, 0.92);
+    --text-muted: rgba(148, 163, 184, 0.88);
+
+    --border-color: rgba(148, 163, 184, 0.16);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+
+    --ring: 0 0 0 3px rgba(255, 45, 32, 0.22);
+
+    --code-bg: rgba(2, 6, 23, 0.88); /* slate-950-ish */
+    --code-text: rgba(226, 232, 240, 0.95);
+    --code-border: rgba(148, 163, 184, 0.16);
+
+    color-scheme: dark;
+
+    /* Sleek gradient glow (subtle, Laravel-ish vibe, not neon) */
+    background-attachment: fixed;
+    background-color: var(--bg-body) !important;
+    background-image:
+        radial-gradient(800px 500px at 15% 10%, rgba(255, 45, 32, 0.16), transparent 60%),
+        radial-gradient(900px 600px at 90% 15%, rgba(99, 102, 241, 0.16), transparent 62%),
+        radial-gradient(700px 500px at 50% 110%, rgba(56, 189, 248, 0.08), transparent 55%),
+        linear-gradient(180deg, #0b1020 0%, #070a14 100%) !important;
+}
+
+/* -----------------------------
+   2) Global base styles
+-------------------------------- */
+
+html, body {
+    height: 100%;
+}
+
+body {
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif !important;
+    color: var(--text-main) !important;
+    background-color: var(--bg-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+
+    transition: background-color 0.35s ease, color 0.25s ease !important;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: inherit !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.025em;
+    color: var(--text-main) !important;
+}
+
+/* Links */
+a {
+    color: var(--primary) !important;
+    text-decoration: none;
+}
+a:hover {
+    color: var(--primary-hover) !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Selection */
+::selection {
+    background: rgba(59, 130, 246, 0.22);
+}
+body.dark ::selection {
+    background: rgba(255, 45, 32, 0.22);
+}
+
+/* Focus ring (keyboard users) */
+:where(a, button, input, textarea, select, .button):focus-visible {
+    outline: none !important;
+    box-shadow: var(--ring) !important;
+    border-radius: 8px;
+}
+
+/* -----------------------------
+   3) Layout / containers
+-------------------------------- */
+
+#content {
+    padding: 80px 0 !important;
+}
+
+.category-info {
+    border-bottom: 1px solid var(--border-color) !important;
+    margin-bottom: 40px;
+}
+
+.category-title {
+    font-size: 2.4em !important;
+    letter-spacing: -0.03em;
+}
+
+/* -----------------------------
+   4) Header + sidebar (glass + clean)
+-------------------------------- */
+
+.one-page-sidebar {
+    background-color: var(--bg-sidebar) !important;
+    border-right: 1px solid var(--border-color) !important;
+    box-shadow: none !important;
+
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+}
+
+.header-one-page {
+    background-color: rgba(255, 255, 255, 0.75) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+}
+body.dark .header-one-page {
+    background-color: rgba(10, 14, 26, 0.68) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+}
+
+/* Sidebar nav */
+.one-page-nav li {
+    border-bottom: none !important;
+}
+
+.one-page-nav li a {
+    padding: 10px 14px !important;
+    margin: 4px 12px;
+    border-radius: 10px;
+    font-weight: 550 !important;
+    color: var(--text-muted) !important;
+
+    transition: background-color 0.2s ease, color 0.2s ease !important;
+}
+
+.one-page-nav li.is-active > a {
+    background-color: rgba(59, 130, 246, 0.10) !important;
+    color: var(--primary) !important;
+}
+body.dark .one-page-nav li.is-active > a {
+    background-color: rgba(255, 45, 32, 0.14) !important;
+    color: rgba(255, 255, 255, 0.96) !important;
+}
+
+.one-page-nav li a:after {
+    display: none !important;
+}
+
+/* Top nav menu visibility fixes */
+.menu > li > a {
+    font-weight: 600 !important;
+}
+body.dark .menu > li > a {
+    color: rgba(255, 255, 255, 0.92) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+body.dark .menu ul li a {
+    color: rgba(248, 250, 252, 0.92) !important;
+    background-color: rgba(15, 23, 42, 0.96) !important;
+}
+body.dark .menu ul li {
+    border-bottom: 1px solid rgba(148, 163, 184, 0.10) !important;
+}
+
+/* -----------------------------
+   5) Cards / accordions / callouts
+-------------------------------- */
+
+.accordion {
+    border: none !important;
+    background: transparent !important;
+}
+
+.accordion-item {
+    background-color: var(--bg-card) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: var(--radius) !important;
+    margin-bottom: 12px !important;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm) !important;
+
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+
+.accordion-item.active {
+    box-shadow: var(--shadow) !important;
+    border-color: rgba(59, 130, 246, 0.40) !important;
+}
+body.dark .accordion-item.active {
+    border-color: rgba(255, 45, 32, 0.42) !important;
+}
+
+.accordion-title {
+    padding: 18px 22px !important;
+    font-size: 15px !important;
+    font-weight: 650 !important;
+    color: var(--text-main) !important;
+    background: transparent !important;
+
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.accordion-title:after {
+    position: static !important;
+    content: "\f107" !important;
+    font-size: 14px !important;
+    color: var(--text-muted) !important;
+    transition: transform 0.25s ease !important;
+}
+
+.accordion-item.active .accordion-title:after {
+    transform: rotate(180deg) !important;
+    color: var(--primary) !important;
+}
+
+.accordion-description {
+    padding: 0 22px 18px 22px !important;
+    font-size: 15px !important;
+    line-height: 1.7 !important;
+    color: var(--text-muted) !important;
+    border-top: none !important;
+}
+
+/* Notes / callouts */
+.note {
+    background-color: rgba(241, 245, 249, 0.75) !important;
+    border: 1px solid var(--border-color) !important;
+    border-left: 4px solid var(--primary) !important;
+    box-shadow: var(--shadow-sm) !important;
+    border-radius: var(--radius) !important;
+}
+body.dark .note {
+    background-color: rgba(15, 23, 42, 0.70) !important;
+    border-left-color: var(--primary) !important;
+}
+
+.note-title {
+    font-weight: 800 !important;
+    text-transform: uppercase;
+    font-size: 0.82em !important;
+    letter-spacing: 0.08em;
+}
+
+/* -----------------------------
+   6) Code blocks (sleek + readable)
+-------------------------------- */
+
+.code-highlight pre[class*="language-"] {
+    background-color: var(--code-bg) !important;
+    border: 1px solid var(--code-border) !important;
+    border-radius: var(--radius) !important;
+    padding: 22px !important;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35) !important;
+}
+
+code[class*="language-"] {
+    text-shadow: none !important;
+    color: var(--code-text) !important;
+}
+
+code {
+    /* inline code */
+    padding: 0.15em 0.35em;
+    border-radius: 8px;
+    background: rgba(148, 163, 184, 0.14);
+    color: inherit;
+}
+body.dark code {
+    background: rgba(148, 163, 184, 0.12);
+}
+
+.code-highlight .copy-code {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: rgba(255, 255, 255, 0.92) !important;
+    border: 1px solid rgba(148, 163, 184, 0.20) !important;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    margin: 10px;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 7px 12px !important;
+}
+
+/* -----------------------------
+   7) Buttons (modern + visible in dark)
+-------------------------------- */
+
+.button {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px !important;
+    font-size: 14px !important;
+    font-weight: 650 !important;
+    border-radius: 10px !important;
+    border: 1px solid var(--border-color) !important;
+
+    background: rgba(255, 255, 255, 0.85) !important;
+    background-image: none !important;
+    color: var(--text-main) !important;
+
+    opacity: 1 !important;
+    visibility: visible !important;
+
+    box-shadow: var(--shadow-sm) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+    text-decoration: none !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+}
+
+body.dark .button {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(148, 163, 184, 0.20) !important;
+    color: rgba(248, 250, 252, 0.92) !important;
+}
+
+.button:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: var(--shadow) !important;
+}
+
+.button:active {
+    transform: translateY(0px) !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.button i {
+    margin-right: 10px !important;
+    font-size: 1.05em !important;
+    color: inherit !important;
+}
+
+/* Solid color buttons */
+.button.blue { background-color: #3b82f6 !important; color: #fff !important; border-color: rgba(0,0,0,0.1) !important; }
+.button.blue:hover { background-color: #2563eb !important; }
+
+.button.green { background-color: #10b981 !important; color: #fff !important; border-color: rgba(0,0,0,0.1) !important; }
+.button.green:hover { background-color: #059669 !important; }
+
+.button.orange { background-color: #f59e0b !important; color: #fff !important; border-color: rgba(0,0,0,0.1) !important; }
+.button.orange:hover { background-color: #d97706 !important; }
+
+.button.red { background-color: #ef4444 !important; color: #fff !important; border-color: rgba(0,0,0,0.1) !important; }
+.button.red:hover { background-color: #dc2626 !important; }
+
+.button.purple { background-color: #8b5cf6 !important; color: #fff !important; border-color: rgba(0,0,0,0.1) !important; }
+.button.purple:hover { background-color: #7c3aed !important; }
+
+/* Ghost / stroke buttons */
+.button.stroke {
+    background: transparent !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-main) !important;
+}
+body.dark .button.stroke {
+    border-color: rgba(148, 163, 184, 0.22) !important;
+    color: rgba(248, 250, 252, 0.90) !important;
+}
+.button.stroke:hover {
+    border-color: var(--primary) !important;
+    color: var(--primary) !important;
+    background-color: rgba(59, 130, 246, 0.08) !important;
+}
+body.dark .button.stroke:hover {
+    background-color: rgba(255, 45, 32, 0.10) !important;
+}
+
+/* -----------------------------
+   8) Badges / tags
+-------------------------------- */
+
+.mark.fill {
+    display: inline-block !important;
+    padding: 4px 10px !important;
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+    font-size: 11px !important;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    border: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+body.dark .mark.fill {
+    border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+.mark.fill.blue { background: rgba(59, 130, 246, 0.16) !important; color: rgba(37, 99, 235, 0.95) !important; }
+body.dark .mark.fill.blue { background: rgba(59, 130, 246, 0.18) !important; color: rgba(147, 197, 253, 0.95) !important; }
+
+.mark.fill.green { background: rgba(16, 185, 129, 0.16) !important; color: rgba(5, 150, 105, 0.95) !important; }
+body.dark .mark.fill.green { background: rgba(16, 185, 129, 0.18) !important; color: rgba(110, 231, 183, 0.95) !important; }
+
+.mark.fill.orange { background: rgba(245, 158, 11, 0.18) !important; color: rgba(180, 83, 9, 0.95) !important; }
+body.dark .mark.fill.orange { background: rgba(245, 158, 11, 0.18) !important; color: rgba(253, 230, 138, 0.95) !important; }
+
+/* -----------------------------
+   9) Search + TOC
+-------------------------------- */
+
+.search-input {
+    border-radius: var(--radius) !important;
+    border: 1px solid var(--border-color) !important;
+    padding: 12px 14px !important;
+    background-color: rgba(241, 245, 249, 0.85) !important;
+    color: var(--text-main) !important;
+}
+body.dark .search-input {
+    background-color: rgba(15, 23, 42, 0.72) !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+    color: rgba(248, 250, 252, 0.92) !important;
+}
+
+.table-of-contents {
+    border-radius: var(--radius) !important;
+    border: 1px solid var(--border-color) !important;
+    background-color: rgba(255, 255, 255, 0.65) !important;
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+}
+body.dark .table-of-contents {
+    background-color: rgba(10, 14, 26, 0.55) !important;
+}
+
+/* FAQ filter */
+.faq-filter {
+    border: 1px solid var(--border-color) !important;
+    border-radius: var(--radius) !important;
+    padding-left: 45px !important;
+    margin-bottom: 24px !important;
+    background-color: rgba(241, 245, 249, 0.75) !important;
+}
+body.dark .faq-filter {
+    background-color: rgba(15, 23, 42, 0.70) !important;
+}
+
+.faq-filter:before {
+    left: 15px !important;
+    color: var(--text-muted) !important;
+    background: transparent !important;
+}
+.faq-filter input {
+    font-size: 15px !important;
+    background: transparent !important;
+    color: var(--text-main) !important;
+}
+
+/* -----------------------------
+   10) List view refinement
+-------------------------------- */
+
+.list-item {
+    border-color: var(--border-color) !important;
+    padding-bottom: 24px !important;
+}
+
+.list-item-title a {
+    font-weight: 700 !important;
+    color: var(--text-main) !important;
+}
+
+.list-item-meta a {
+    background-color: rgba(241, 245, 249, 0.85) !important;
+    color: var(--primary) !important;
+    font-weight: 650 !important;
+    font-size: 12px !important;
+    border-radius: 999px !important;
+    padding: 4px 10px !important;
+}
+body.dark .list-item-meta a {
+    background-color: rgba(148, 163, 184, 0.10) !important;
+    color: rgba(248, 250, 252, 0.92) !important;
+}
+
+/* -----------------------------
+   11) Small dark-mode visibility fixes
+-------------------------------- */
+
+body.dark h1, body.dark h2, body.dark h3,
+body.dark h4, body.dark h5, body.dark h6,
+body.dark .logo-text,
+body.dark .accordion-title {
+    color: rgba(255, 255, 255, 0.96) !important;
+}
+
+
+
+/* ==========================================================================
+   Sidebar Header (Logo + Meta) — Dark Mode Inclusion / Glass
+   Append to the END of modern-theme.css
+   ========================================================================== */
+
+/* Sidebar header container */
+.one-page-sidebar-header {
+  padding: 16px 14px 14px !important;
+  border-bottom: 1px solid var(--border-color) !important;
+
+  /* Light mode glass */
+  background: rgba(255, 255, 255, 0.62) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+body.dark .one-page-sidebar-header {
+  /* Dark glass to match sidebar */
+  background: rgba(10, 14, 26, 0.55) !important;
+}
+
+/* Logo block */
+.one-page-logo {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 0 10px 0 !important;
+}
+
+/* Clickable logo area looks like a sleek pill */
+.one-page-logo .logo-image {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+
+  padding: 10px 12px !important;
+  border-radius: 12px !important;
+
+  background: rgba(255, 255, 255, 0.55) !important;
+  border: 1px solid var(--border-color) !important;
+
+  text-decoration: none !important;
+}
+
+body.dark .one-page-logo .logo-image {
+  background: rgba(15, 23, 42, 0.42) !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+}
+
+/* Logo image sizing (prevents weird scaling) */
+.one-page-logo img {
+  display: block !important;
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+/* OPTIONAL: If your logo-text.png is dark/black and disappears in dark mode,
+   enable this “auto-invert”. If your logo is already colored, leave it OFF. */
+
+body.dark .one-page-logo img {
+  filter: brightness(0) invert(1);
+  opacity: 0.92;
+}
+
+
+/* Meta links area */
+.one-page-meta {
+  margin-top: 6px !important;
+}
+
+.one-page-meta-list {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Meta links modern look */
+.one-page-meta-list li a {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+
+  padding: 8px 10px !important;
+  margin: 6px 0 !important;
+
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+
+  color: var(--text-muted) !important;
+  background: transparent !important;
+
+  text-decoration: none !important;
+  font-weight: 600 !important;
+
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
+}
+
+.one-page-meta-list li a:hover {
+  background: rgba(59, 130, 246, 0.08) !important;
+  border-color: rgba(59, 130, 246, 0.18) !important;
+  color: var(--text-main) !important;
+}
+
+body.dark .one-page-meta-list li a:hover {
+  background: rgba(255, 45, 32, 0.10) !important;
+  border-color: rgba(255, 45, 32, 0.20) !important;
+  color: rgba(248, 250, 252, 0.95) !important;
+}
+
+/* Meta icons */
+.one-page-meta-list-icon {
+  color: var(--primary) !important;
+  opacity: 0.95 !important;
+}
+
+/* If template applies weird separators in sidebar header, neutralize them */
+body.dark .one-page-meta-list li {
+  border-bottom: 0 !important;
+}
+
+
+/*********************************************************************************
+   Sidebar Header (Logo + Meta) — Dark Mode Inclusion / Glass
+   Append to the END of modern-theme.css
+   *******************************************************************************/
+.one-page-logo img.logo-dark { display: none !important; }
+body.dark .one-page-logo img.logo-light { display: none !important; }
+body.dark .one-page-logo img.logo-dark { display: block !important; }
+
+
+
+
+/* ==========================================================================
+   Sidebar Layout FIX (Header + Nav should never mingle)
+   Put this at the END of modern-theme.css
+   ========================================================================== */
+
+/* 1) Make the sidebar a column layout:
+      header (top) + nav (scroll) + footer (bottom) */
+.one-page-sidebar {
+  display: flex !important;
+  flex-direction: column !important;
+
+  /* Use dvh when available (mobile safe), fallback to vh */
+  height: 100vh !important;
+  height: 100dvh !important;
+
+  /* Only the nav area scrolls */
+  overflow: hidden !important;
+}
+
+/* Ensure children don't end up side-by-side due to template positioning/floats */
+.one-page-sidebar-header,
+.one-page-nav-wrapper,
+.one-page-sidebar-footer {
+  width: 100% !important;
+  float: none !important;
+}
+
+/* Header: stays at top */
+.one-page-sidebar-header {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+/* Nav wrapper: becomes the scrollable region */
+.one-page-nav-wrapper {
+  flex: 1 1 auto !important;
+  min-height: 0 !important; /* CRITICAL for overflow inside flex parents */
+
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+
+  /* Override template absolute positioning if it exists */
+  position: relative !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  height: auto !important;
+}
+
+/* Footer: sticks to bottom */
+.one-page-sidebar-footer {
+  flex: 0 0 auto !important;
+  margin-top: auto !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+/* If the template uses clearfix assumptions anywhere */
+.one-page-sidebar-header::after {
+  content: "" !important;
+  display: block !important;
+  clear: both !important;
+}
+
+
+/* ==========================================================================
+   Sidebar Header Meta Links — Make them HORIZONTAL (compact + sleek)
+   This prevents header height from exploding and overlapping the nav.
+   ========================================================================== */
+
+.one-page-meta-list {
+  /* Turn the meta links into a nice horizontal row of pills */
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+
+  margin: 12px 0 0 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+
+.one-page-meta-list li {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+.one-page-meta-list li a {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+
+  /* compact pill */
+  padding: 8px 10px !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+
+  border: 1px solid var(--border-color) !important;
+  background: rgba(255, 255, 255, 0.45) !important;
+
+  color: var(--text-muted) !important;
+  font-weight: 650 !important;
+  text-decoration: none !important;
+
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
+}
+
+body.dark .one-page-meta-list li a {
+  background: rgba(15, 23, 42, 0.35) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  color: rgba(226, 232, 240, 0.92) !important;
+}
+
+.one-page-meta-list li a:hover {
+  background: rgba(59, 130, 246, 0.10) !important;
+  border-color: rgba(59, 130, 246, 0.22) !important;
+  color: var(--text-main) !important;
+  text-decoration: none !important;
+}
+
+body.dark .one-page-meta-list li a:hover {
+  background: rgba(255, 45, 32, 0.12) !important;
+  border-color: rgba(255, 45, 32, 0.24) !important;
+  color: rgba(248, 250, 252, 0.96) !important;
+}
+
+/* Meta icons look clean + consistent */
+.one-page-meta-list-icon {
+  color: var(--primary) !important;
+  opacity: 0.95 !important;
+}
+
+
+
+
+
+/* ==========================================================================
+   Light Mode Polish — “RawNode Dawn” (Laravel-ish Light + Glass)
+   Add this to the VERY END of modern-theme.css
+   ========================================================================== */
+
+body:not(.dark) {
+  /* Upgrade light tokens without touching dark mode */
+  --bg-body: #f8fafc; /* soft slate-50 */
+  --bg-sidebar: rgba(255, 255, 255, 0.72);
+  --bg-card: rgba(255, 255, 255, 0.86);
+
+  --text-main: #0b1220;
+  --text-muted: #475569;
+
+  --border-color: rgba(15, 23, 42, 0.10);
+
+  --shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.06);
+  --shadow: 0 18px 60px rgba(2, 6, 23, 0.12);
+
+  --ring: 0 0 0 3px rgba(59, 130, 246, 0.20);
+
+  /* Clean “docs site” background with subtle glow */
+  background-attachment: fixed;
+  background-color: var(--bg-body) !important;
+  background-image:
+    radial-gradient(900px 520px at 12% 8%, rgba(59, 130, 246, 0.12), transparent 60%),
+    radial-gradient(900px 520px at 92% 10%, rgba(99, 102, 241, 0.10), transparent 60%),
+    radial-gradient(800px 520px at 50% 115%, rgba(16, 185, 129, 0.08), transparent 60%),
+    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+}
+
+/* Make sure wrappers don’t paint over the new background */
+body:not(.dark) .page,
+body:not(.dark) .one-page-content {
+  background: transparent !important;
+}
+
+/* ==========================================================================
+   Header + Sidebar (Light Mode) — clearer glass + depth
+   ========================================================================== */
+
+body:not(.dark) .header-one-page {
+  background: rgba(255, 255, 255, 0.70) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  box-shadow:
+    0 1px 0 rgba(15, 23, 42, 0.04),
+    0 10px 30px rgba(2, 6, 23, 0.08) !important;
+
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+body:not(.dark) .one-page-sidebar {
+  background: var(--bg-sidebar) !important;
+  border-right: 1px solid var(--border-color) !important;
+  box-shadow: 0 20px 60px rgba(2, 6, 23, 0.06) !important;
+}
+
+/* Sidebar header: a bit more “intentional” in light mode */
+body:not(.dark) .one-page-sidebar-header {
+  background: rgba(255, 255, 255, 0.70) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+}
+
+/* Logo pill: slightly cleaner in light mode */
+body:not(.dark) .one-page-logo .logo-image {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.06) !important;
+}
+
+/* ==========================================================================
+   Sidebar Nav (Light Mode) — hover/active that feels “Laravel clean”
+   ========================================================================== */
+
+body:not(.dark) .one-page-nav li a {
+  color: rgba(71, 85, 105, 0.95) !important;
+}
+
+body:not(.dark) .one-page-nav li a:hover {
+  background: rgba(59, 130, 246, 0.08) !important;
+  color: rgba(15, 23, 42, 0.95) !important;
+  text-decoration: none !important;
+}
+
+body:not(.dark) .one-page-nav li.is-active > a {
+  background: rgba(59, 130, 246, 0.10) !important;
+  border: 1px solid rgba(59, 130, 246, 0.18) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+/* ==========================================================================
+   Content Headings / Section blocks — more premium
+   ========================================================================== */
+
+body:not(.dark) .category-info {
+  background: rgba(255, 255, 255, 0.60) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-radius: var(--radius) !important;
+  padding: 22px 22px !important;
+  box-shadow: 0 12px 40px rgba(2, 6, 23, 0.06) !important;
+}
+
+body:not(.dark) .category-title {
+  letter-spacing: -0.035em !important;
+}
+
+/* Fragment identifier link (the little chain icon) becomes a sleek pill */
+body:not(.dark) .fragment-identifier {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 999px !important;
+  margin-left: 10px !important;
+
+  background: rgba(255, 255, 255, 0.75) !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+
+  box-shadow: 0 10px 25px rgba(2, 6, 23, 0.06) !important;
+  text-decoration: none !important;
+}
+
+body:not(.dark) .fragment-identifier:hover {
+  background: rgba(59, 130, 246, 0.10) !important;
+  border-color: rgba(59, 130, 246, 0.22) !important;
+}
+
+/* ==========================================================================
+   Cards / Boxes (.box) — modern “docs card” look
+   ========================================================================== */
+
+body:not(.dark) .box {
+  background: var(--bg-card) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: 0 14px 40px rgba(2, 6, 23, 0.08) !important;
+  overflow: hidden !important;
+
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+
+body:not(.dark) .box:hover {
+  transform: translateY(-2px) !important;
+  border-color: rgba(59, 130, 246, 0.18) !important;
+  box-shadow: 0 22px 70px rgba(2, 6, 23, 0.12) !important;
+}
+
+body:not(.dark) .box-title {
+  letter-spacing: -0.02em !important;
+}
+
+/* ==========================================================================
+   Tables — cleaner header + softer zebra
+   ========================================================================== */
+
+body:not(.dark) .table-responsive {
+  border-radius: var(--radius) !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 16px 45px rgba(2, 6, 23, 0.06) !important;
+  background: rgba(255, 255, 255, 0.75) !important;
+}
+
+body:not(.dark) table.table {
+  margin-bottom: 0 !important;
+}
+
+body:not(.dark) .table thead th {
+  background: rgba(248, 250, 252, 0.90) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+  color: rgba(15, 23, 42, 0.92) !important;
+  font-weight: 700 !important;
+}
+
+body:not(.dark) .table-striped > tbody > tr:nth-of-type(odd) {
+  background: rgba(248, 250, 252, 0.65) !important;
+}
+
+/* ==========================================================================
+   File Tree — less “2015”, more “2026”
+   ========================================================================== */
+
+body:not(.dark) .file-tree {
+  border-radius: var(--radius) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  overflow: hidden !important;
+  background: rgba(255, 255, 255, 0.70) !important;
+  box-shadow: 0 16px 45px rgba(2, 6, 23, 0.06) !important;
+}
+
+body:not(.dark) .file-tree-title {
+  background: rgba(248, 250, 252, 0.85) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+  font-weight: 800 !important;
+}
+
+body:not(.dark) .file-tree-list li {
+  border-color: rgba(15, 23, 42, 0.06) !important;
+}
+
+/* ==========================================================================
+   Buttons — extra crisp in light mode
+   ========================================================================== */
+
+body:not(.dark) .button {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(15, 23, 42, 0.10) !important;
+}
+
+body:not(.dark) .button.stroke {
+  background: rgba(255, 255, 255, 0.55) !important;
+}
+
+body:not(.dark) .button.stroke:hover {
+  background: rgba(59, 130, 246, 0.08) !important;
+  border-color: rgba(59, 130, 246, 0.22) !important;
+}
+
+
+
+/* ==========================================================================
+   LIGHT MODE “WOW PACK”
+   - Optional warm Laravel-ish tint (while keeping RawNode blue primary)
+   - Better typography rhythm for docs content
+   - Modern .note callouts with variants (info/success/warn/danger)
+   Append to the VERY END of modern-theme.css
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   A) Optional accent tint toggle (keep RawNode blue primary)
+   -------------------------------------------------------------------------- */
+
+/* Defaults: keep primary blue, but allow a subtle warm glow in the background */
+:root {
+  --warm: #ff2d20; /* Laravel-ish warm */
+  --warm-soft: rgba(255, 45, 32, 0.10);
+
+  /* Typography tokens */
+  --content-font-size: 15.5px;
+  --content-leading: 1.75;
+  --content-paragraph-gap: 1em;
+
+  /* “Readable measure” (only applies on larger screens) */
+  --content-measure: 86ch;
+}
+
+/* OPTIONAL: Add `accent-laravel` to <body class="..."> to increase warm tint.
+   This does NOT replace RawNode blue; it just adds warmth to glows + focus. */
+body:not(.dark).accent-laravel {
+  --warm-soft: rgba(255, 45, 32, 0.16);
+  --ring: 0 0 0 3px rgba(255, 45, 32, 0.18);
+}
+
+/* Light mode background gets an extra warm layer (subtle by default) */
+body:not(.dark) {
+  background-attachment: fixed;
+  background-color: var(--bg-body) !important;
+  background-image:
+    radial-gradient(900px 520px at 12% 8%, rgba(59, 130, 246, 0.12), transparent 60%),
+    radial-gradient(920px 540px at 92% 10%, rgba(99, 102, 241, 0.10), transparent 60%),
+    radial-gradient(820px 520px at 55% 115%, rgba(16, 185, 129, 0.08), transparent 60%),
+    radial-gradient(720px 420px at 28% 0%, var(--warm-soft), transparent 62%),
+    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+}
+
+/* Optional: warm selection when accent-laravel is enabled */
+body:not(.dark).accent-laravel ::selection {
+  background: rgba(255, 45, 32, 0.18) !important;
+}
+
+/* --------------------------------------------------------------------------
+   B) Typography rhythm (docs content only)
+   -------------------------------------------------------------------------- */
+
+/* Apply to the documentation body area (not sidebar / not header menus) */
+#content {
+  font-size: var(--content-font-size) !important;
+  line-height: var(--content-leading) !important;
+}
+
+/* Paragraph rhythm */
+#content p,
+#content .category-content,
+#content .category-description,
+#content .faq-answer,
+#content .box-description,
+#content .note-description {
+  line-height: var(--content-leading) !important;
+}
+
+#content p {
+  margin: 0 0 var(--content-paragraph-gap) 0 !important;
+}
+
+#content p:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* Lists feel more modern + readable */
+#content ul,
+#content ol {
+  margin: 0 0 1.05em 0 !important;
+  padding-left: 1.35em !important;
+}
+
+#content li + li {
+  margin-top: 0.35em !important;
+}
+
+/* Headings spacing (cleaner “docs” cadence) */
+#content h1 { margin: 0.2em 0 0.55em 0 !important; }
+#content h2 { margin: 1.2em 0 0.55em 0 !important; }
+#content h3 { margin: 1.05em 0 0.55em 0 !important; }
+#content h4 { margin: 0.95em 0 0.45em 0 !important; }
+#content h5 { margin: 0.85em 0 0.4em 0 !important; }
+#content h6 { margin: 0.8em 0 0.35em 0 !important; }
+
+/* Make long text blocks easier to scan on wide screens */
+@media (min-width: 992px) {
+  #content .category-content,
+  #content .category-description,
+  #content .faq-answer,
+  #content .note-description {
+    max-width: var(--content-measure);
+  }
+}
+
+/* Subtle separators look more premium */
+#content hr {
+  border: 0 !important;
+  height: 1px !important;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(15, 23, 42, 0.12),
+    transparent
+  ) !important;
+  margin: 1.6em 0 !important;
+}
+
+/* --------------------------------------------------------------------------
+   C) Modernized .note callouts + variants (no HTML restructuring)
+   -------------------------------------------------------------------------- */
+
+/* Base note (defaults to “info”) */
+.note {
+  position: relative !important;
+
+  /* defaults */
+  --note-accent: var(--primary);
+  --note-tint: rgba(59, 130, 246, 0.12);
+  --note-icon: "\f05a"; /* fa-info-circle (FA4) */
+
+  padding: 18px 18px 18px 54px !important;
+  border-radius: var(--radius) !important;
+
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-left: 4px solid var(--note-accent) !important;
+
+  /* subtle “tinted wash” + glass base */
+  background:
+    linear-gradient(90deg, var(--note-tint), transparent 58%),
+    rgba(255, 255, 255, 0.70) !important;
+
+  box-shadow: 0 12px 40px rgba(2, 6, 23, 0.06) !important;
+}
+
+/* Dark mode note keeps your existing vibe, but gets the same structure */
+body.dark .note {
+  --note-tint: rgba(255, 45, 32, 0.12);
+  border-color: rgba(148, 163, 184, 0.16) !important;
+
+  background:
+    linear-gradient(90deg, var(--note-tint), transparent 58%),
+    rgba(15, 23, 42, 0.70) !important;
+}
+
+/* Icon bubble */
+.note::before {
+  content: var(--note-icon);
+  font-family: FontAwesome;
+  font-size: 14px;
+  line-height: 1;
+
+  position: absolute;
+  left: 16px;
+  top: 18px;
+
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+
+  display: grid;
+  place-items: center;
+
+  color: var(--note-accent);
+  background: rgba(255, 255, 255, 0.70);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+
+  box-shadow: 0 10px 25px rgba(2, 6, 23, 0.08);
+}
+
+body.dark .note::before {
+  background: rgba(2, 6, 23, 0.35);
+  border-color: rgba(148, 163, 184, 0.18);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}
+
+/* Title/description polish */
+.note-title {
+  margin: 0 0 6px 0 !important;
+  font-size: 12px !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  font-weight: 850 !important;
+}
+
+.note-description {
+  margin: 0 !important;
+  color: var(--text-muted) !important;
+}
+
+/* ---------- Variants ----------
+   You can activate these by adding a class like:
+   <div class="note note--success"> ... </div>
+
+   OR: use the tiny JS helper below (no markup changes) to auto-tag notes.
+*/
+
+/* Info (explicit) */
+.note.note--info,
+.note.is-info,
+.note.info,
+.note.note-info {
+  --note-accent: #3b82f6;
+  --note-tint: rgba(59, 130, 246, 0.14);
+  --note-icon: "\f05a";
+}
+
+/* Success */
+.note.note--success,
+.note.is-success,
+.note.success,
+.note.note-success {
+  --note-accent: #10b981;
+  --note-tint: rgba(16, 185, 129, 0.16);
+  --note-icon: "\f058"; /* fa-check-circle */
+}
+
+/* Warning */
+.note.note--warn,
+.note.is-warn,
+.note.warn,
+.note.warning,
+.note.note-warning {
+  --note-accent: #f59e0b;
+  --note-tint: rgba(245, 158, 11, 0.18);
+  --note-icon: "\f071"; /* fa-exclamation-triangle */
+}
+
+/* Danger / Error */
+.note.note--danger,
+.note.is-danger,
+.note.danger,
+.note.error,
+.note.note-danger,
+.note.note-error {
+  --note-accent: #ef4444;
+  --note-tint: rgba(239, 68, 68, 0.18);
+  --note-icon: "\f06a"; /* fa-exclamation-circle */
+}
+
+
+/* ==========================================================================
+   FAQ — Modern Cards (Light + Dark)
+   ========================================================================== */
+
+.faq {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.faq-item {
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius) !important;
+  overflow: hidden !important;
+  box-shadow: var(--shadow-sm) !important;
+  margin: 0 0 12px 0 !important;
+  background: var(--bg-card) !important;
+
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+
+.faq-item:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: var(--shadow) !important;
+  border-color: rgba(59, 130, 246, 0.20) !important;
+}
+
+body.dark .faq-item:hover {
+  border-color: rgba(255, 45, 32, 0.26) !important;
+}
+
+/* Question header */
+.faq-question {
+  position: relative !important;
+  margin: 0 !important;
+
+  padding: 16px 48px 14px 18px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+
+  color: var(--text-main) !important;
+  background: transparent !important;
+}
+
+/* Right-side chevron (doesn't require HTML changes) */
+.faq-question::after {
+  content: "\f107" !important; /* FontAwesome chevron-down */
+  font-family: FontAwesome !important;
+  font-size: 14px !important;
+
+  position: absolute !important;
+  right: 16px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+
+  color: var(--text-muted) !important;
+  opacity: 0.95 !important;
+  transition: transform 0.25s ease, color 0.25s ease !important;
+}
+
+/* If your FAQ plugin marks open items, support multiple common class names */
+.faq-item.active .faq-question::after,
+.faq-item.is-active .faq-question::after,
+.faq-item.open .faq-question::after {
+  transform: translateY(-50%) rotate(180deg) !important;
+  color: var(--primary) !important;
+}
+
+/* Divider + answer area */
+.faq-answer {
+  padding: 0 18px 16px 18px !important;
+  color: var(--text-muted) !important;
+  line-height: var(--content-leading, 1.75) !important;
+
+  border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+body.dark .faq-answer {
+  border-top-color: rgba(148, 163, 184, 0.12) !important;
+}
+
+/* Keyword chip inside question */
+.faq-keyword {
+  display: inline-block !important;
+  padding: 2px 10px !important;
+  margin: 0 2px !important;
+
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+  font-size: 0.9em !important;
+
+  background: rgba(59, 130, 246, 0.10) !important;
+  color: rgba(37, 99, 235, 0.95) !important;
+  border: 1px solid rgba(59, 130, 246, 0.14) !important;
+}
+
+body.dark .faq-keyword {
+  background: rgba(255, 45, 32, 0.14) !important;
+  color: rgba(255, 255, 255, 0.95) !important;
+  border-color: rgba(255, 45, 32, 0.18) !important;
+}
+
+
+/* ==========================================================================
+   Code Highlight — Light Mode “GitHub-ish”
+   Keeps your dark mode “Monokai-ish” vibe untouched
+   ========================================================================== */
+
+body:not(.dark) {
+  --code-bg: rgba(248, 250, 252, 0.92);        /* slate-50 */
+  --code-text: rgba(15, 23, 42, 0.92);         /* slate-900 */
+  --code-border: rgba(15, 23, 42, 0.10);
+}
+
+/* Block code */
+body:not(.dark) .code-highlight pre[class*="language-"] {
+  background: var(--code-bg) !important;
+  color: var(--code-text) !important;
+  border: 1px solid var(--code-border) !important;
+
+  box-shadow: 0 16px 45px rgba(2, 6, 23, 0.08) !important;
+}
+
+/* Prism-ish tokens (safe even if not all exist) */
+body:not(.dark) pre[class*="language-"] .token.comment,
+body:not(.dark) code[class*="language-"] .token.comment {
+  color: rgba(71, 85, 105, 0.85) !important;
+}
+
+body:not(.dark) pre[class*="language-"] .token.keyword,
+body:not(.dark) code[class*="language-"] .token.keyword {
+  color: #cf222e !important; /* github-ish red */
+}
+
+body:not(.dark) pre[class*="language-"] .token.string,
+body:not(.dark) code[class*="language-"] .token.string {
+  color: #0a3069 !important; /* deep blue */
+}
+
+body:not(.dark) pre[class*="language-"] .token.function,
+body:not(.dark) code[class*="language-"] .token.function {
+  color: #8250df !important; /* purple */
+}
+
+body:not(.dark) pre[class*="language-"] .token.number,
+body:not(.dark) code[class*="language-"] .token.number {
+  color: #0550ae !important; /* blue */
+}
+
+body:not(.dark) pre[class*="language-"] .token.class-name,
+body:not(.dark) code[class*="language-"] .token.class-name {
+  color: #0550ae !important;
+}
+
+body:not(.dark) pre[class*="language-"] .token.operator,
+body:not(.dark) code[class*="language-"] .token.operator,
+body:not(.dark) pre[class*="language-"] .token.punctuation,
+body:not(.dark) code[class*="language-"] .token.punctuation {
+  color: rgba(15, 23, 42, 0.85) !important;
+}
+
+/* Copy button becomes light-mode friendly */
+body:not(.dark) .code-highlight .copy-code {
+  background: rgba(255, 255, 255, 0.82) !important;
+  color: rgba(15, 23, 42, 0.82) !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+
+  box-shadow: 0 10px 25px rgba(2, 6, 23, 0.08) !important;
+}
+
+body:not(.dark) .code-highlight .copy-code:hover {
+  background: rgba(59, 130, 246, 0.10) !important;
+  border-color: rgba(59, 130, 246, 0.20) !important;
+}
+
+/* Inline code gets a cleaner light-mode chip */
+body:not(.dark) code {
+  background: rgba(15, 23, 42, 0.06) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+
+/* ==========================================================================
+   Header Menu Dropdowns — Glass + Blur (Light + Dark)
+   ========================================================================== */
+
+/* Dropdown panel */
+.menu.sf-menu ul {
+  padding: 8px !important;
+  border-radius: 14px !important;
+
+  border: 1px solid var(--border-color) !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+
+  box-shadow: 0 22px 70px rgba(2, 6, 23, 0.16) !important;
+
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+/* Dark dropdown panel */
+body.dark .menu.sf-menu ul {
+  background: rgba(10, 14, 26, 0.86) !important;
+  border-color: rgba(148, 163, 184, 0.14) !important;
+  box-shadow: 0 22px 80px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Dropdown item rows */
+.menu.sf-menu ul li {
+  border: 0 !important;
+}
+
+.menu.sf-menu ul li + li {
+  margin-top: 2px !important;
+}
+
+/* Dropdown links */
+.menu.sf-menu ul li a {
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
+
+  background: transparent !important;
+  border: 1px solid transparent !important;
+
+  color: rgba(15, 23, 42, 0.90) !important;
+  font-weight: 650 !important;
+
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease !important;
+}
+
+body.dark .menu.sf-menu ul li a {
+  color: rgba(248, 250, 252, 0.92) !important;
+}
+
+/* Hover state */
+.menu.sf-menu ul li a:hover {
+  background: rgba(59, 130, 246, 0.10) !important;
+  border-color: rgba(59, 130, 246, 0.18) !important;
+  transform: translateY(-1px) !important;
+  text-decoration: none !important;
+}
+
+body.dark .menu.sf-menu ul li a:hover {
+  background: rgba(255, 45, 32, 0.12) !important;
+  border-color: rgba(255, 45, 32, 0.22) !important;
+}
+
+/* Optional: small spacing so nested dropdowns don't feel cramped */
+.menu.sf-menu ul ul {
+  margin-left: 8px !important;
+}
+
+
+
+/* ==========================================================================
+   SIDEBAR SEARCH — “Command Palette” (Light + Dark)
+   + Consistent Table + File-Tree Spacing System
+   Append to the VERY END of modern-theme.css
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0) Tiny layout tokens (consistent spacing across “panels”)
+   -------------------------------------------------------------------------- */
+
+:root {
+  --panel-radius: var(--radius);
+  --panel-pad: 16px;
+  --panel-title-pad: 14px 16px;
+  --panel-row-pad: 12px 16px;
+  --panel-gap: 16px;
+
+  /* Command-palette sizing */
+  --cmdk-height: 44px;
+  --cmdk-radius: 14px;
+  --cmdk-icon-left: 16px;
+  --cmdk-pad-left: 44px;
+}
+
+/* --------------------------------------------------------------------------
+   1) Sidebar Search — Command Palette Look
+   -------------------------------------------------------------------------- */
+
+/* Try to catch most sidebar search wrappers (template differences) */
+.one-page-sidebar :is(
+  .search,
+  .sidebar-search,
+  .search-wrapper,
+  .one-page-search,
+  form.search,
+  form.search-form,
+  .search-form
+) {
+  position: relative !important;
+  margin: 12px 12px 10px 12px !important;
+}
+
+/* The input itself */
+.one-page-sidebar .search-input,
+.one-page-sidebar input.search-input {
+  width: 100% !important;
+  box-sizing: border-box !important;
+
+  height: var(--cmdk-height) !important;
+  border-radius: var(--cmdk-radius) !important;
+
+  padding: 0 14px 0 var(--cmdk-pad-left) !important;
+
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+
+  color: var(--text-main) !important;
+  font-weight: 650 !important;
+
+  box-shadow:
+    0 1px 0 rgba(15, 23, 42, 0.04),
+    0 14px 45px rgba(2, 6, 23, 0.08) !important;
+
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+
+  transition:
+    box-shadow 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    transform 0.18s ease !important;
+}
+
+.one-page-sidebar .search-input::placeholder {
+  color: rgba(71, 85, 105, 0.85) !important;
+  font-weight: 550 !important;
+}
+
+/* Dark mode command-palette search */
+body.dark .one-page-sidebar .search-input,
+body.dark .one-page-sidebar input.search-input {
+  background: rgba(15, 23, 42, 0.40) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  color: rgba(248, 250, 252, 0.92) !important;
+
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.03),
+    0 16px 55px rgba(0, 0, 0, 0.45) !important;
+}
+
+body.dark .one-page-sidebar .search-input::placeholder {
+  color: rgba(148, 163, 184, 0.85) !important;
+}
+
+/* Icon (FontAwesome search) — no HTML changes */
+.one-page-sidebar :is(
+  .search,
+  .sidebar-search,
+  .search-wrapper,
+  .one-page-search,
+  form.search,
+  form.search-form,
+  .search-form
+)::before {
+  content: "\f002" !important; /* fa-search */
+  font-family: FontAwesome !important;
+  font-size: 13px !important;
+
+  position: absolute !important;
+  left: var(--cmdk-icon-left) !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+
+  color: var(--text-muted) !important;
+  opacity: 0.92 !important;
+  pointer-events: none !important;
+}
+
+/* “Command palette glow” on focus (wrapper ring + slight lift) */
+.one-page-sidebar :is(
+  .search,
+  .sidebar-search,
+  .search-wrapper,
+  .one-page-search,
+  form.search,
+  form.search-form,
+  .search-form
+):focus-within .search-input {
+  border-color: rgba(59, 130, 246, 0.34) !important;
+  box-shadow:
+    var(--ring),
+    0 22px 70px rgba(2, 6, 23, 0.14) !important;
+  transform: translateY(-1px) !important;
+}
+
+body.dark .one-page-sidebar :is(
+  .search,
+  .sidebar-search,
+  .search-wrapper,
+  .one-page-search,
+  form.search,
+  form.search-form,
+  .search-form
+):focus-within .search-input {
+  border-color: rgba(255, 45, 32, 0.34) !important;
+  box-shadow:
+    var(--ring),
+    0 22px 75px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Remove “search X” cancel button styling weirdness (WebKit) */
+.one-page-sidebar input.search-input::-webkit-search-cancel-button {
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+/* Optional: nicer scrollbar for sidebar (nav + search results) */
+.one-page-sidebar *::-webkit-scrollbar {
+  width: 10px;
+}
+.one-page-sidebar *::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+body.dark .one-page-sidebar *::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.24);
+}
+
+/* --------------------------------------------------------------------------
+   2) Table + File-Tree — Unified Spacing + “Designed” Consistency
+   -------------------------------------------------------------------------- */
+
+/* Make them feel like the same component family */
+#content :is(.table-responsive, .file-tree) {
+  border-radius: var(--panel-radius) !important;
+  overflow: hidden !important;
+  margin: var(--panel-gap) 0 !important;
+}
+
+/* Match internal padding / title bars */
+#content .file-tree-title {
+  padding: var(--panel-title-pad) !important;
+  letter-spacing: -0.015em !important;
+}
+
+#content .file-tree-list li {
+  border-color: rgba(15, 23, 42, 0.06) !important;
+}
+
+/* If file-tree items are links, give them a consistent row feel */
+#content .file-tree-list li a {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: var(--panel-row-pad) !important;
+  text-decoration: none !important;
+}
+
+#content .file-tree-list li a:hover {
+  background: rgba(59, 130, 246, 0.06) !important;
+}
+
+body.dark #content .file-tree-list li a:hover {
+  background: rgba(255, 45, 32, 0.08) !important;
+}
+
+/* Tables: consistent cell padding */
+#content table.table > thead > tr > th,
+#content table.table > tbody > tr > td {
+  padding: var(--panel-row-pad) !important;
+}
+
+/* Table header: match file-tree-title vibe */
+#content .table thead th {
+  letter-spacing: -0.01em !important;
+}
+
+/* Optional: tighten table border tone to match panel borders */
+body:not(.dark) #content .table-responsive {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+body.dark #content .table-responsive {
+  border-color: rgba(148, 163, 184, 0.14) !important;
+}
+
+/* File-tree border tone matches too */
+body:not(.dark) #content .file-tree {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+body.dark #content .file-tree {
+  border-color: rgba(148, 163, 184, 0.14) !important;
+}
+
+/* --------------------------------------------------------------------------
+   3) Micro consistency: make “panel stacks” feel evenly spaced
+   (Tables, file-tree, notes, boxes, accordions, faq cards)
+   -------------------------------------------------------------------------- */
+
+#content :is(.note, .box, .accordion-item, .faq-item, .table-responsive, .file-tree) {
+  margin-bottom: var(--panel-gap) !important;
+}
+
+
+
+/* ==========================================================================
+   FAQ FILTER + RESULTS — Command Palette Results Panel
+   Targets your HTML:
+     <div class="faq-filter" data-target="#my-faq"><input ...></div>
+     <ul class="faq" id="my-faq">...</ul>
+   Append to END of modern-theme.css
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   A) Make the FAQ filter input feel like a palette input
+   -------------------------------------------------------------------------- */
+
+.faq-filter[data-target="#my-faq"] {
+  position: relative !important;
+  margin: 18px 0 12px 0 !important;
+
+  /* cancel older template padding */
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+/* Search icon (no HTML changes) */
+.faq-filter[data-target="#my-faq"]::before {
+  content: "\f002" !important; /* fa-search */
+  font-family: FontAwesome !important;
+  font-size: 13px !important;
+
+  position: absolute !important;
+  left: 16px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+
+  color: var(--text-muted) !important;
+  opacity: 0.92 !important;
+  pointer-events: none !important;
+}
+
+.faq-filter[data-target="#my-faq"] input {
+  width: 100% !important;
+  box-sizing: border-box !important;
+
+  height: var(--cmdk-height, 44px) !important;
+  border-radius: var(--cmdk-radius, 14px) !important;
+
+  padding: 0 14px 0 var(--cmdk-pad-left, 44px) !important;
+
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+
+  color: var(--text-main) !important;
+  font-weight: 650 !important;
+
+  box-shadow:
+    0 1px 0 rgba(15, 23, 42, 0.04),
+    0 14px 45px rgba(2, 6, 23, 0.08) !important;
+
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+
+  transition:
+    box-shadow 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    transform 0.18s ease !important;
+}
+
+.faq-filter[data-target="#my-faq"] input::placeholder {
+  color: rgba(71, 85, 105, 0.85) !important;
+  font-weight: 550 !important;
+}
+
+.faq-filter[data-target="#my-faq"]:focus-within input {
+  border-color: rgba(59, 130, 246, 0.34) !important;
+  box-shadow:
+    var(--ring),
+    0 22px 70px rgba(2, 6, 23, 0.14) !important;
+  transform: translateY(-1px) !important;
+}
+
+body.dark .faq-filter[data-target="#my-faq"] input {
+  background: rgba(15, 23, 42, 0.40) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  color: rgba(248, 250, 252, 0.92) !important;
+
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.03),
+    0 16px 55px rgba(0, 0, 0, 0.45) !important;
+}
+
+body.dark .faq-filter[data-target="#my-faq"] input::placeholder {
+  color: rgba(148, 163, 184, 0.85) !important;
+}
+
+body.dark .faq-filter[data-target="#my-faq"]:focus-within input {
+  border-color: rgba(255, 45, 32, 0.34) !important;
+  box-shadow:
+    var(--ring),
+    0 22px 75px rgba(0, 0, 0, 0.55) !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   B) Results “dropdown panel” look (applies while searching)
+   - We activate this in 3 ways:
+     1) input focused (focus-within)
+     2) input has text (via :has + :placeholder-shown)
+     3) JS adds #my-faq.is-searching (optional helper below)
+   -------------------------------------------------------------------------- */
+
+.faq-filter[data-target="#my-faq"]:focus-within + #my-faq,
+.faq-filter[data-target="#my-faq"]:has(input:not(:placeholder-shown)) + #my-faq,
+#my-faq.is-searching {
+  padding: 8px !important;
+  border-radius: 16px !important;
+
+  border: 1px solid var(--border-color) !important;
+
+  background: rgba(255, 255, 255, 0.72) !important;
+  box-shadow: 0 22px 70px rgba(2, 6, 23, 0.12) !important;
+
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+
+  /* feels like a “results panel” */
+  max-height: min(520px, 62vh) !important;
+  overflow: auto !important;
+}
+
+body.dark .faq-filter[data-target="#my-faq"]:focus-within + #my-faq,
+body.dark .faq-filter[data-target="#my-faq"]:has(input:not(:placeholder-shown)) + #my-faq,
+body.dark #my-faq.is-searching {
+  background: rgba(10, 14, 26, 0.70) !important;
+  border-color: rgba(148, 163, 184, 0.14) !important;
+  box-shadow: 0 22px 80px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* In “results mode” we want rows, not heavy cards */
+.faq-filter[data-target="#my-faq"]:focus-within + #my-faq .faq-item,
+.faq-filter[data-target="#my-faq"]:has(input:not(:placeholder-shown)) + #my-faq .faq-item,
+#my-faq.is-searching .faq-item {
+  margin: 0 !important;
+  border-radius: 14px !important;
+
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+
+  background: transparent !important;
+  overflow: hidden !important;
+}
+
+.faq-filter[data-target="#my-faq"]:focus-within + #my-faq .faq-item + .faq-item,
+.faq-filter[data-target="#my-faq"]:has(input:not(:placeholder-shown)) + #my-faq .faq-item + .faq-item,
+#my-faq.is-searching .faq-item + .faq-item {
+  margin-top: 6px !important;
+}
+
+/* Question row becomes the “result row” */
+.faq-filter[data-target="#my-faq"]:focus-within + #my-faq .faq-question,
+.faq-filter[data-target="#my-faq"]:has(input:not(:placeholder-shown)) + #my-faq .faq-question,
+#my-faq.is-searching .faq-question {
+  padding: 12px 44px 12px 14px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+
+  /* subtle divider feel inside the row */
+  background: rgba(255, 255, 255, 0.35) !important;
+}
+
+body.dark .faq-filter[data-target="#my-faq"]:focus-within + #my-faq .faq-question,
+body.dark .faq-filter[data-target="#my-faq"]:has(input:not(:placeholder-shown)) + #my-faq .faq-question,
+body.dark #my-faq.is-searching .faq-question {
+  background: rgba(15, 23, 42, 0.30) !important;
+}
+
+/* Hover row highlight */
+.faq-filter[data-target="#my-faq"]:focus-within + #my-faq .faq-item:hover,
+.faq-filter[data-target="#my-faq"]:has(input:not(:placeholder-shown)) + #my-faq .faq-item:hover,
+#my-faq.is-searching .faq-item:hover {
+  border-color: rgba(59, 130, 246, 0.22) !important;
+  background: rgba(59, 130, 246, 0.06) !important;
+}
+
+body.dark .faq-filter[data-target="#my-faq"]:focus-within + #my-faq .faq-item:hover,
+body.dark .faq-filter[data-target="#my-faq"]:has(input:not(:placeholder-shown)) + #my-faq .faq-item:hover,
+body.dark #my-faq.is-searching .faq-item:hover {
+  border-color: rgba(255, 45, 32, 0.22) !important;
+  background: rgba(255, 45, 32, 0.08) !important;
+}
+
+/* Keyboard-selected row (optional JS adds .is-selected) */
+#my-faq .faq-item.is-selected {
+  border-color: rgba(59, 130, 246, 0.30) !important;
+  background: rgba(59, 130, 246, 0.08) !important;
+}
+body.dark #my-faq .faq-item.is-selected {
+  border-color: rgba(255, 45, 32, 0.30) !important;
+  background: rgba(255, 45, 32, 0.10) !important;
+}
+
+/* Chevron feels like a palette “disclosure” */
+.faq-filter[data-target="#my-faq"]:focus-within + #my-faq .faq-question::after,
+.faq-filter[data-target="#my-faq"]:has(input:not(:placeholder-shown)) + #my-faq .faq-question::after,
+#my-faq.is-searching .faq-question::after {
+  right: 14px !important;
+  color: var(--text-muted) !important;
+  opacity: 0.95 !important;
+}
+
+/* Answer area inside result row */
+.faq-filter[data-target="#my-faq"]:focus-within + #my-faq .faq-answer,
+.faq-filter[data-target="#my-faq"]:has(input:not(:placeholder-shown)) + #my-faq .faq-answer,
+#my-faq.is-searching .faq-answer {
+  padding: 0 14px 12px 14px !important;
+
+  border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
+  background: transparent !important;
+}
+body.dark .faq-filter[data-target="#my-faq"]:focus-within + #my-faq .faq-answer,
+body.dark .faq-filter[data-target="#my-faq"]:has(input:not(:placeholder-shown)) + #my-faq .faq-answer,
+body.dark #my-faq.is-searching .faq-answer {
+  border-top-color: rgba(148, 163, 184, 0.12) !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   C) Optional “No results” empty state (modern browsers)
+   - Works if your filter hides items via:
+     - style="display: none"
+     - [hidden]
+     - .hidden / .is-hidden
+   -------------------------------------------------------------------------- */
+
+.faq-filter[data-target="#my-faq"]:has(input:not(:placeholder-shown)) + #my-faq:not(
+  :has(.faq-item:not([hidden]):not(.hidden):not(.is-hidden):not([style*="display:none"]):not([style*="display: none"]))
+)::after {
+  content: "No matches. Try a different search." !important;
+  display: block !important;
+
+  padding: 14px 12px !important;
+  margin: 4px !important;
+
+  border-radius: 12px !important;
+  border: 1px dashed rgba(15, 23, 42, 0.14) !important;
+
+  color: var(--text-muted) !important;
+  background: rgba(255, 255, 255, 0.55) !important;
+}
+
+body.dark .faq-filter[data-target="#my-faq"]:has(input:not(:placeholder-shown)) + #my-faq:not(
+  :has(.faq-item:not([hidden]):not(.hidden):not(.is-hidden):not([style*="display:none"]):not([style*="display: none"]))
+)::after {
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  background: rgba(15, 23, 42, 0.35) !important;
+}
+
+/* Small polish: keyword chip stays crisp in results mode */
+.faq-filter[data-target="#my-faq"]:focus-within + #my-faq .faq-keyword,
+.faq-filter[data-target="#my-faq"]:has(input:not(:placeholder-shown)) + #my-faq .faq-keyword,
+#my-faq.is-searching .faq-keyword {
+  border-radius: 999px !important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   DocsCode (custom highlighter) — Theme bridge to Modern Theme tokens
+   This styles the <docs-code> web component via CSS variables (Shadow DOM-safe)
+   Append to the VERY END of modern-theme.css
+   ========================================================================== */
+
+docs-code {
+  /* Match overall card feel */
+  --docs-code-radius: var(--radius);
+  --docs-code-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  --docs-code-pad: 22px;
+
+  /* Sync to your existing global code tokens */
+  --docs-code-bg: var(--code-bg);
+  --docs-code-border: var(--code-border);
+  --docs-code-text: var(--code-text);
+
+  /* Header + controls: subtle glass */
+  --docs-code-header: rgba(255, 255, 255, 0.06);
+  --docs-code-control-bg: rgba(255, 255, 255, 0.08);
+
+  /* Lang pill */
+  --docs-code-pill-bg: rgba(148, 163, 184, 0.14);
+
+  /* Line highlight wash (light mode default is your blue primary) */
+  --docs-code-line-highlight: rgba(59, 130, 246, 0.10);
+}
+
+/* Dark mode: use your Laravel-ish warm accent for line highlight */
+body.dark docs-code {
+  --docs-code-header: rgba(10, 14, 26, 0.68);
+  --docs-code-control-bg: rgba(255, 255, 255, 0.08);
+  --docs-code-pill-bg: rgba(148, 163, 184, 0.12);
+
+  --docs-code-line-highlight: rgba(255, 45, 32, 0.12);
+}
+
+/* Light mode: keep it crisp and readable */
+body:not(.dark) docs-code {
+  --docs-code-header: rgba(255, 255, 255, 0.78);
+  --docs-code-control-bg: rgba(255, 255, 255, 0.82);
+  --docs-code-pill-bg: rgba(15, 23, 42, 0.06);
+}
+
+
+/* Prefer dynamic accent mixing when supported (keeps line highlights in sync if you change --primary) */
+@supports (color: color-mix(in srgb, red, blue)) {
+  docs-code {
+    --docs-code-line-highlight: color-mix(in srgb, var(--primary) 18%, transparent);
+  }
+}
+
+
+
+

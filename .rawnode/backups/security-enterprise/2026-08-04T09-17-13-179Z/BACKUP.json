@@ -1,0 +1,830 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "RawNode Security Enterprise",
+    "version": "1.0.1"
+  },
+  "createdAt": "2026-08-04T09:17:13.421Z",
+  "root": "/Users/ericsonweah/Sites/projects/javascript/node/rawnode/www.rawnode.org",
+  "files": [
+    {
+      "target": "config/security.js",
+      "action": "create",
+      "installedSha256": "348d4de935b159a95adc5a684b2b83c2db706335ea621c6e5f1d54044ff02fe0",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "database/migrations/20260803000000_create_security_incidents_collection.js",
+      "action": "create",
+      "installedSha256": "af087ee67b62b4922fad9ef323af5bc1b868c390c54a9ce38771cbe82525f477",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "database/migrations/20260803000100_create_security_audit_collection.js",
+      "action": "create",
+      "installedSha256": "e82fef5a4f59453d5218659fcf879c710ab008fae4026ce7fde996ebc723151f",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "database/migrations/20260803000200_create_security_quarantine_collection.js",
+      "action": "create",
+      "installedSha256": "292dbff34b3c857e0fa50aaf69779ca87c4be39cfb44be71cad728573ae0785c",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "database/migrations/20260803000300_create_security_posture_and_attestations.js",
+      "action": "create",
+      "installedSha256": "3388fdeb078714d11b4dbbfb46da0dea6870d4a8f188017459c4915ffea57200",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "database/migrations/_resolve-security-schema.js",
+      "action": "create",
+      "installedSha256": "651d5a6d86ee078f215b777c7bc01d0768019f85c1b7cbfa9d3a8cad85ccc92a",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/admission/index.js",
+      "action": "create",
+      "installedSha256": "bde76bcec7a6b79cabc3068d1659001e68f70f2fd5b4d220ad1ec75e0586140c",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/admission/MemoryAdmissionStore.js",
+      "action": "create",
+      "installedSha256": "d55f6e8843f5d0fb59ade87906beac2c9033d819f5403d1f4fa2980f03674164",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/admission/RedisAdmissionStore.js",
+      "action": "create",
+      "installedSha256": "c8a080625ef37534e0d7d23a449c2fa66f92e94f49ce191195079ff90cb3ded8",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/admission/SecurityAdmissionManager.js",
+      "action": "create",
+      "installedSha256": "34bcb4178bf273a567700c9e8a10f91ebf6678c3cfb06a73148a805599c8ff8f",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/admission/SecurityConcurrencyGate.js",
+      "action": "create",
+      "installedSha256": "683945ea6f465468c7e3ecc954956f3844115a81d53d9a1d1b18184506ca43fd",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/audit/index.js",
+      "action": "create",
+      "installedSha256": "455a7c461d4ae4f7b17b8043a719f536bfd0a3d883d79bca845e98a8df85f945",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/audit/SecurityAudit.js",
+      "action": "create",
+      "installedSha256": "ae93a2ad0319b97663322791eaf1f52f0175c4bad749168e4463bfac494692c6",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/audit/SecurityAuditVerifier.js",
+      "action": "create",
+      "installedSha256": "b7ad660e8fd18ca66df680b4e1b4b0ba7b756808c0bf3b258dabb8ad06936fbe",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/audit/SecurityEventBridge.js",
+      "action": "create",
+      "installedSha256": "8b4b71e6d1d944c5a41e7255709f72fc88b0b9c7c65a23248974cff8f4d8741d",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/audit/SecurityRedactor.js",
+      "action": "create",
+      "installedSha256": "d08def0f257d936630ab086b5033544a883864ee5e136f1d06afbe5da7ac3c53",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/audit/sinks/EventBusAuditSink.js",
+      "action": "create",
+      "installedSha256": "b7dc12045d7f3d091fd50989469984bfe9b2e5ec3efd80cd7dbbdd8147f02e92",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/audit/sinks/index.js",
+      "action": "create",
+      "installedSha256": "d074e122a4b3d66026c648b3420a1c3877d7e3b2ac383e8f7fbdb927edd7070b",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/audit/sinks/JsonlAuditSink.js",
+      "action": "create",
+      "installedSha256": "f9f2fed55b97d0128eb3cdeeb0c6bfafb6193a18619cf0a81223a750d4286024",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/audit/sinks/LoggerAuditSink.js",
+      "action": "create",
+      "installedSha256": "c060f1f7241597f6e11988e07a2de68eaa98ccbf4f4fe7324ac13312fe79f6df",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/audit/sinks/MemoryAuditSink.js",
+      "action": "create",
+      "installedSha256": "8f26c1acd4266475989a34b6baf5b9f241b03dd37bc1cd65bef1da0420f6a8a5",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/audit/sinks/RawMongoAuditSink.js",
+      "action": "create",
+      "installedSha256": "8260148dc29af12668f897fcf6af2656c5b3e021f3668b035cdb65ec5f15253c",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/audit/TamperEvidentAuditChain.js",
+      "action": "create",
+      "installedSha256": "50b5b5226911c489c6da946a4adfd729f9d6015787211cada276414692d6618e",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/capabilities/BuiltInCapabilities.js",
+      "action": "create",
+      "installedSha256": "e64f2da18765ee5d950807270cc5163e48cc948b48673291478aa21d147b2509",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/capabilities/ContainerSecurityCapability.js",
+      "action": "create",
+      "installedSha256": "052bf0853745e5df57b1a1517e5714c6db4332bcd4087461fefdc28dfc8de578",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/capabilities/index.js",
+      "action": "create",
+      "installedSha256": "adb443ec6ac210d244df2199836c03e79445ae849574ef87fc8453d8de34cb14",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/capabilities/SecurityCapabilityRegistry.js",
+      "action": "create",
+      "installedSha256": "a4c7f2913bfe04b63856e33e60264fdcc82362aa774ed522ce84791b45e4c6a6",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/cluster/index.js",
+      "action": "create",
+      "installedSha256": "4fc7d190b87d635d2618c0914ac32b6d0a0319fffd6d1738b61ee30b05e7a605",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/cluster/SecurityClusterBridge.js",
+      "action": "create",
+      "installedSha256": "6d45ffdaa3a47ec5866e1bd0365f5c97977374626365061da0c49d533f3028c5",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/compatibility/index.js",
+      "action": "create",
+      "installedSha256": "82b6b8c0e378f41c8b5b2ce5602c0575113d38afba899b00e2059eace2eaf792",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/compatibility/SecurityProfile.js",
+      "action": "create",
+      "installedSha256": "ac7b3e89945c11a4b4af228621199f881dce2e8b507595faca726d21a374e3d8",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/configuration/index.js",
+      "action": "create",
+      "installedSha256": "9cd0c4f45fa3b4c5d6611c237304c8b0957c7c79283c13ec60fe9ec2a869173d",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/configuration/SecurityConfiguration.js",
+      "action": "create",
+      "installedSha256": "5fe2f6af47f229f7abc6adff36a73b204183669486f7b247ef63fff3d52abc03",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/console/index.js",
+      "action": "create",
+      "installedSha256": "d82a6ebeb55dfda0837cf4dba36b5b68ce1a0e6e57e3122db24ded18cca65ce7",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/console/SecurityCommands.js",
+      "action": "create",
+      "installedSha256": "c60321ccb47f3472cace776e1fb5795f264e53c8c76de46fb9759e5141c76eb4",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/context/index.js",
+      "action": "create",
+      "installedSha256": "d959ba38d4ed24635ba74a13297b06e20bcb6d4f2f1231f857f677731c678277",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/context/SecurityContextFactory.js",
+      "action": "create",
+      "installedSha256": "dec34b854b5aedd61bd5fe25f30d8df4ef613e56314f8cccb3899b93034cee1e",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/contracts/index.js",
+      "action": "create",
+      "installedSha256": "d923de6ca7b5538dcd9b44a347bc4237abcec0cde7da625f75b5b792a72ecc71",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/contracts/KeyReference.js",
+      "action": "create",
+      "installedSha256": "1b28a2c1fef701e9710abd575956e151dfa879c94d8332e9c1b780a50735936f",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/contracts/SecurityCapability.js",
+      "action": "create",
+      "installedSha256": "9bae9749c92c02dee8fea1b770a6ce6839efb67d6ff44d69441336d793616bf7",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/contracts/SecurityContext.js",
+      "action": "create",
+      "installedSha256": "12a46a57689726db83809e7312630c99a0aacad8260e3df386710608e9e28955",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/contracts/SecurityDecision.js",
+      "action": "create",
+      "installedSha256": "188cbd53a89bc87981b5178ab8918376c2839300a2d3704c70d526c5cf7ce3d1",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/contracts/SecurityEvent.js",
+      "action": "create",
+      "installedSha256": "f92ca31e65716e383b4832bd719655a64534c7c968a2828c83af773c9f80dfce",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/contracts/SecurityFinding.js",
+      "action": "create",
+      "installedSha256": "4b986f2b6783a660d37bdabed2ccfd5af05f253163b52be64cea7fc7fd56b2c5",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/contracts/SecurityIncident.js",
+      "action": "create",
+      "installedSha256": "d70e1c602b7299aa9e79753be0d77d6b3f548fad7ebb0d2f70b286c9257da5ff",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/createSecurity.js",
+      "action": "create",
+      "installedSha256": "75545b4205d91434ba0b4f11364b346c7e249279ccdfcb7878121f57b9c16d64",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/incidents/index.js",
+      "action": "create",
+      "installedSha256": "9a3bbc6f9952a9f0dd48fb2554f06ebed6886673b9f0491d7071ad2206dfc23d",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/incidents/MemoryIncidentStore.js",
+      "action": "create",
+      "installedSha256": "f8eb150fbd912287b63290b5c2b32c6db22cf42c3d1b5a1312c4b034323fa07d",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/incidents/RawMongoIncidentStore.js",
+      "action": "create",
+      "installedSha256": "511e2f58e6f686ec9497d68c2badc2e888a3cd344260765352601242557cbcf2",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/incidents/SecurityIncidentCoordinator.js",
+      "action": "create",
+      "installedSha256": "128ffdfd68c916b21f2a1b1b519c3c7f4a8112528b177a8be9668bc28f5d0743",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/index.js",
+      "action": "create",
+      "installedSha256": "c55bfc04aeec00e652069f323cab26b395368fa4c3b9769b4098bc1ddcb7a372",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/integrations/index.js",
+      "action": "create",
+      "installedSha256": "6f118324d7ddff43b582f092ba77384d64e4f179033090b14c90e9ab1729fe69",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/integrations/SecurityServiceProvider.js",
+      "action": "create",
+      "installedSha256": "3260c1f867465bddfc6b3a4c1f674815cb54e7c9ce63d96fe440ff57c2f12578",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/keys/index.js",
+      "action": "create",
+      "installedSha256": "a1fbda7588c669320714549e2c3b6cb60d5946f497b59bd17665dfe9f947c0fd",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/keys/SecurityKeyCoordinator.js",
+      "action": "create",
+      "installedSha256": "449880f05b8455a17efb5b34fcbbc2267b5d91217d40cf0dee3f4ddddb403562",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/middleware/EnforceSecurityPolicy.js",
+      "action": "create",
+      "installedSha256": "a95f6996456eebbda85590a9d0fb16e142f574b54bfd7b09124263d67afdfaf1",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/middleware/index.js",
+      "action": "create",
+      "installedSha256": "380f1b1bd238ab1cbfa313364f8b87f2353e29b136eb320cfb7750dc6618a1e9",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/middleware/RequireMfa.js",
+      "action": "create",
+      "installedSha256": "62b4c9b687465b51801cccd367320a12a66dffd64a549b737b4c33d8b124ee4c",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/middleware/RequireRecentAuthentication.js",
+      "action": "create",
+      "installedSha256": "88c93ef76f91aeabadd3f1fa3df87312d0998ed0c392d2e6c0f57a175bae1da5",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/middleware/SecurityContextMiddleware.js",
+      "action": "create",
+      "installedSha256": "7a3fa61f06755b5015198160fc157a5c7f45163836f9fd3e9a61d0ab2c84e79f",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/middleware/SecurityStudioGuard.js",
+      "action": "create",
+      "installedSha256": "e3742122f7eb5e0c9753f58d3296d4e5d5166ef2240c9c9e9f7dbc809e7a8edb",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/observability/index.js",
+      "action": "create",
+      "installedSha256": "ac9194cdee9a29f2c623ac94e36cd0715b24728fe08315c7f9100f029b6e83cd",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/observability/SecurityFlightRecorder.js",
+      "action": "create",
+      "installedSha256": "a1934ff8b7a746194154da19f255c944247afbb12f09cac4851cb4e76cc17d5a",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/observability/SecurityHealth.js",
+      "action": "create",
+      "installedSha256": "4e845c93ac5cd63ef5943019f85e1ed44bf50057067d7cd4e41a3fac8317cbb6",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/observability/SecurityMetrics.js",
+      "action": "create",
+      "installedSha256": "9022f4ba79229afd18812846b8e45224c8294349a049e29832c58ace56408ad5",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/policy/BuiltInPolicies.js",
+      "action": "create",
+      "installedSha256": "240de66152352d65cf31f52c0d5a236d5881339dcb81f421da24e80f9a403b99",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/policy/index.js",
+      "action": "create",
+      "installedSha256": "600ccb1ea381dc1d96bc48b93d9a512a40535cb2e01f54c9902bbf0fafd27720",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/policy/SecurityPolicyBuilder.js",
+      "action": "create",
+      "installedSha256": "af0c2eac865be24ca04b2472c27df743d33c63a96bf7229c1e977c605876fc34",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/policy/SecurityPolicyCompiler.js",
+      "action": "create",
+      "installedSha256": "28f343d17b1afd6d0bf5e20628b0ccf7dfe47c072760de4d4d137f5790869468",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/policy/SecurityPolicyRegistry.js",
+      "action": "create",
+      "installedSha256": "9bdb40d1447fad3cfb3d122f099f7fd03e02fbaecb9c970f64d5469de964c4f6",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/posture/DeploymentAttestor.js",
+      "action": "create",
+      "installedSha256": "641d30ccdfb64eaba5e9bb8067ca7c0e52e1cef7a0c01ffe5cd399d4fa78d1a0",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/posture/index.js",
+      "action": "create",
+      "installedSha256": "f84389811f7d65661cc4826d9cc763860395d736cd868b14dfde62d71b570594",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/posture/SecurityControlCatalog.js",
+      "action": "create",
+      "installedSha256": "1b1b64f001e00130d7eaf70547c17aa3612283c9a9f9508f54a1135b4cf80ce6",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/posture/SecurityDoctor.js",
+      "action": "create",
+      "installedSha256": "60e043720b670a0c2d6fd2724d7cdb4e6f25af2f800fed4e325aff02c7dd5c2c",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/posture/SecurityPostureEngine.js",
+      "action": "create",
+      "installedSha256": "15fef8edc9a9ba2ab8d0094cab6d6cd4ba33ffaf29943f228af447a90bf70de8",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/posture/SecuritySurfaceScanner.js",
+      "action": "create",
+      "installedSha256": "84acd3f6fc02e90af073719a82473ecbc695937a3428ee4b6eca008e93f3c915",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/quarantine/index.js",
+      "action": "create",
+      "installedSha256": "50e3c5dbd56a2d1c6ffb584245af9a59822105a009fe685ea4e9d24f91d75fdc",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/quarantine/MemoryQuarantineStore.js",
+      "action": "create",
+      "installedSha256": "7afda1fd2ad007bed51580b6f9cc5f1c72bccafbbf2b4c10adf1c3d56f1b3482",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/quarantine/RawMongoQuarantineStore.js",
+      "action": "create",
+      "installedSha256": "7ab6aaf054110bb6c79ed7b12b50d1e6b9c6f51e860f8a2171b6be23aa075c48",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/quarantine/RedisQuarantineStore.js",
+      "action": "create",
+      "installedSha256": "a009f9a3a686ae19742971dbecdc1d014bf64e46d59df357eeac943adbb9165e",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/quarantine/SecurityQuarantineRegistry.js",
+      "action": "create",
+      "installedSha256": "0bf546177d35a66fd5fd1107548aee5388bbd494670a1562cbdd93e329e45d6c",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/risk/index.js",
+      "action": "create",
+      "installedSha256": "539bc0f0b098406090c1bb2208326e2a76336409f85e1ff8c44d867461e37233",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/risk/SecurityRiskEngine.js",
+      "action": "create",
+      "installedSha256": "7835e4d2b79847766710e2b261ba7496a12717d691362d85f57a99e15c56bd91",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/risk/SecurityThreatDetector.js",
+      "action": "create",
+      "installedSha256": "9e9c147a2ca4f8c8633799ac95aabeef64c554e4dc706a2fe71051e4088c4488",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/SecurityManager.js",
+      "action": "create",
+      "installedSha256": "f78cdc58b740fe87d756fe6b4228ef1cb15cd5166818ec4b39a0a52fee7b0af2",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/studio/index.js",
+      "action": "create",
+      "installedSha256": "8b59ace56299794d8ceb5a24ddd72b4228b96cde20bc3fd8f151363e86507e6c",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/studio/SecurityStudioController.js",
+      "action": "create",
+      "installedSha256": "12e0ce4193be5805c7a303ba5344751de43de6fe1f1d2ff232b7e5abb2bf27aa",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/studio/SecurityStudioManager.js",
+      "action": "create",
+      "installedSha256": "8f1df92e5b4ae9d0b153f74748b63d257238af8207477717c295fe4236c8cfbb",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/support/errors.js",
+      "action": "create",
+      "installedSha256": "54e3d1cb265b484e4cc23006f4be0ab4ffde12ef46863941ac926fe05818c754",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/support/safe.js",
+      "action": "create",
+      "installedSha256": "2e0ab262b8accffa4b998a89036d0415c13d847887108e9770df290d53cb9b13",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/testing/FakeSecurityClock.js",
+      "action": "create",
+      "installedSha256": "a877552fc6e14a0634ddbd93ad460aa5b38543b45dcce9434b012887cca41f4a",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/testing/FaultCapability.js",
+      "action": "create",
+      "installedSha256": "ac8a6dc0ee73502b31333f5964459c3e191be803cedb2bca14d0933e95bd89d6",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/testing/index.js",
+      "action": "create",
+      "installedSha256": "01e89d855f9c8f7968aca301ca67e0ba125e00e6a2b9db94e36afd2183741048",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/security/testing/SecurityTestHarness.js",
+      "action": "create",
+      "installedSha256": "3a9cd372828fe7a928031a9e24e7748d748e5f71760a6c38744aba727c441c1c",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/foundation/providers/SecurityServiceProvider.js",
+      "action": "create",
+      "installedSha256": "7345454d936dd6886e51735310ca738e0d9551d83a4111fd4d5e92ca83e057f9",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/support/Facades/Security.js",
+      "action": "create",
+      "installedSha256": "d0a44571547b3469e16ddaadabc5bacbb847d6696b3c4449eddbe06a07b56420",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "types/security.d.ts",
+      "action": "create",
+      "installedSha256": "ae528eda3e0cc8b09f51c54d87510fcb8bed1a46440220a8e4650770c38e8144",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "types/security/index.d.ts",
+      "action": "create",
+      "installedSha256": "0908cc02fccd32b0aae757bd62c6b51cb5bcdf3b6251f9c2fff9c713891dfbda",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "tests/security/admission-risk.test.js",
+      "action": "create",
+      "installedSha256": "141bcdb94f13714fafb9e76e5c2f101398ecca9046ed8f703c6b09e57c75e9a5",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "tests/security/audit-verifier.test.js",
+      "action": "create",
+      "installedSha256": "8aa730f67ef42187f046c8bc0c043656304fce5311b24144262218c4196766ef",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "tests/security/audit.test.js",
+      "action": "create",
+      "installedSha256": "4d0f4fec724ea9cd9af37c579cb4044d2a7f5d1177593b6a234396eb363551ad",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "tests/security/cluster-attestation.test.js",
+      "action": "create",
+      "installedSha256": "47eba926904cd36281c45c22331fde5befcd21386ce72a0002d23fc65e50a8db",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "tests/security/configuration.test.js",
+      "action": "create",
+      "installedSha256": "5c2a93fe702dc8a211e1a6a06c35e7f3ae7a60c39ff16b4419fa563fbb0b742a",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "tests/security/event-bridge-performance.test.js",
+      "action": "create",
+      "installedSha256": "d59a1b3b3eac66c78fdcf413fdce3f9fed394a2d38315b32558d8f0d05d8943e",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "tests/security/hardening.test.js",
+      "action": "create",
+      "installedSha256": "28514fe79fa5afc1b5bba0033600e259ebd98786e6bdd5de76cb2815ed02d7ab",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "tests/security/incidents.test.js",
+      "action": "create",
+      "installedSha256": "3904214a8e04aef5b9f250f1ad2564d8b02e477d6a2896e4f232c6fb8daa8fa3",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "tests/security/lifecycle-observability.test.js",
+      "action": "create",
+      "installedSha256": "7eb3fd8ac81f9dd748661b51f3cff4325358e80bebd46dbdcf95f5592b0e0904",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "tests/security/persistence-hardening.test.js",
+      "action": "create",
+      "installedSha256": "bbe76e132d728c0cb642ae8a142566866a336982eeea714a2f94afd7b41fcdf7",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "tests/security/policy-and-context.test.js",
+      "action": "create",
+      "installedSha256": "c3a207fb6a22db6efea76311d5746f4de41be4bb039d8c421399e270062dd909",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "tests/security/provider.test.js",
+      "action": "create",
+      "installedSha256": "776e4f7e0b9b7b5bdfd0f6ec1b1a362938638cbf6e3b13f9aea12bcfc80b040f",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "tests/security/runtime.test.js",
+      "action": "create",
+      "installedSha256": "579e3b44e1d2f94c2d630390f3b8c20cef980998d39ee23e02b529be10e8d181",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "tests/security/types.consumer.ts",
+      "action": "create",
+      "installedSha256": "993adbb919dd23edb5b0bc660349120dc1aa928a8545baeaf062c0a3fd5932ce",
+      "previousSha256": null,
+      "backup": null
+    },
+    {
+      "target": "src/foundation/Application.js",
+      "action": "patch",
+      "installedSha256": "aa5fa5da9be0716aa68cdae693cae95f6d6d7aeddd54e25be50e302c7f7b911c",
+      "previousSha256": "a4f11959f8fb3e377dffddade97d1f07f42698c981659a4d2f93b5d25901217d",
+      "backup": "src/foundation/Application.js"
+    },
+    {
+      "target": "src/foundation/index.js",
+      "action": "patch",
+      "installedSha256": "a1b581eec08e94680049a590367b130d55e7ab78a7790334e1e57cc37de57ad1",
+      "previousSha256": "76056001322ad07e87e81007b546e5ba512f75c8df195ddb823a23931a39f4ae",
+      "backup": "src/foundation/index.js"
+    },
+    {
+      "target": "src/foundation/providers/index.js",
+      "action": "patch",
+      "installedSha256": "05daffc332d7355aed048ca4863f788004c9f67160bf52b45b7bb1d10b075f9d",
+      "previousSha256": "bd53d8016882f0635b340f15e7baaa3cc9a4bcdcaf671f574793d362232ed66e",
+      "backup": "src/foundation/providers/index.js"
+    },
+    {
+      "target": "src/support/index.js",
+      "action": "patch",
+      "installedSha256": "96fcb3331c369a3460296a5987413a4260a3fb2335497714fc49d1e98e230aa9",
+      "previousSha256": "640105ab8052762a65bac5a29d8c39fe66715f963496c0c2e87497ed95eff8a8",
+      "backup": "src/support/index.js"
+    },
+    {
+      "target": "package.json",
+      "action": "patch",
+      "installedSha256": "cbf26e40cc97644f308bd71c5ea5b2c5005589e9ac510a4ee11927881a573665",
+      "previousSha256": "2987162708d2a5b1c654758c40814c5733c73198c69c07e5e402abf939662e3c",
+      "backup": "package.json"
+    }
+  ]
+}

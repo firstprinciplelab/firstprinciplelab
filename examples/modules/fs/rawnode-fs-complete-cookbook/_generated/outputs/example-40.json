@@ -1,0 +1,7 @@
+{
+  "example": 40,
+  "source": "examples/fs/15-encryption/example-40-key-rotation.mjs",
+  "exitCode": 0,
+  "stdout": "{\n  \"ok\": true,\n  \"primary\": \"k2\",\n  \"historicalKeyRevoked\": true,\n  \"workflow\": \"read old ciphertext with historical key, write plaintext through RNFS using new primary key, verify, then revoke old key\",\n  \"diagnostics\": {\n    \"primary\": \"k2\",\n    \"keyIds\": [\n      \"[redacted]\"\n    ]\n  }\n}\n",
+  "stderr": ""
+}

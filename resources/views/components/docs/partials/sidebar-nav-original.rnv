@@ -1,0 +1,39 @@
+@props({
+  items: [],
+  docsNavTree: [],
+  docsSection: null,
+  docsNode: null,
+  docsBasePath: '/docs/1.x',
+  docsCurrentPath: null,
+  maxDepth: 24
+})
+
+@if(Array.isArray(items) && items.length)
+  @component('docs.partials.nav-tree', {
+    items: items,
+    level: 0,
+    maxDepth: maxDepth,
+    docsBasePath: docsBasePath,
+    docsCurrentPath: docsCurrentPath,
+    docsSection: docsSection,
+    docsNode: docsNode
+  })
+  @endcomponent
+@elseif(Array.isArray(docsNavTree) && docsNavTree.length)
+  @component('docs.partials.nav-tree', {
+    items: docsNavTree,
+    level: 0,
+    maxDepth: maxDepth,
+    docsBasePath: docsBasePath,
+    docsCurrentPath: docsCurrentPath,
+    docsSection: docsSection,
+    docsNode: docsNode
+  })
+  @endcomponent
+@else
+  <div class="docs-sidebar-empty px-4 py-5 text-center text-body-secondary">
+    <i class="icon-base ti tabler-list-tree icon-lg mb-2"></i>
+    <p class="mb-1 fw-medium text-heading">Navigation not configured</p>
+    <small>Add a <code>nav</code> tree to this documentation context.</small>
+  </div>
+@endif

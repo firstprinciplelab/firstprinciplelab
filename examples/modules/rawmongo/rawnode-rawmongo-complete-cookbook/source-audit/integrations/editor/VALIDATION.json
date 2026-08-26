@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-07-14T10:37:33.349Z",
+  "status": "passed",
+  "runtime": {
+    "node": "v22.16.0",
+    "platform": "linux",
+    "architecture": "x64"
+  },
+  "commands": {
+    "syntax": {
+      "command": "npm run check",
+      "status": "passed",
+      "files": 88
+    },
+    "tests": {
+      "command": "npm test",
+      "status": "passed",
+      "tests": 37,
+      "passed": 37,
+      "failed": 0
+    },
+    "types": {
+      "command": "npm run check:types",
+      "status": "passed",
+      "mode": "strict NodeNext"
+    },
+    "packageDryRun": {
+      "command": "npm pack --dry-run --json",
+      "status": "passed",
+      "note": "The final archive is checksummed externally after MANIFEST.json is generated."
+    },
+    "benchmark": {
+      "command": "node benchmarks/editor-benchmark.mjs",
+      "status": "passed",
+      "report": "BENCHMARK.json"
+    }
+  },
+  "deploymentValidationRequired": [
+    "RawMongo transaction and fallback behavior in the target topology",
+    "Redis-backed cache, outbox, and multi-node realtime fanout",
+    "Actual RawNode HTTP/WebSocket integration under the application middleware stack",
+    "Real browser IME, selection, clipboard, accessibility, mobile, reconnect, and offline scenarios",
+    "Staging migration rehearsal and editor:doctor against production-like data"
+  ]
+}

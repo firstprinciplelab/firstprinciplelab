@@ -1,0 +1,496 @@
+@extends('layouts.app')
+
+@section('title')
+Edit Invoice
+@endsection
+
+@section('vendorstyle')
+<link rel="stylesheet" href="{{asset('vendor/libs/flatpickr/flatpickr.css')}}" data-rn-head />
+<link rel="stylesheet" href="{{asset('vendor/libs/select2/select2.css')}}" data-rn-head />
+@endsection
+
+@section('pagestyle')
+<link rel="stylesheet" href="{{asset('vendor/css/pages/app-invoice.css')}}" data-rn-head />
+<style data-rn-head>
+  #invoice-edit-page .invoice-edit-header {
+    background: linear-gradient(135deg, rgba(var(--bs-primary-rgb), .13), rgba(var(--bs-warning-rgb), .07));
+    border: 1px solid rgba(var(--bs-primary-rgb), .18);
+  }
+  #invoice-edit-page .invoice-edit-brand {
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: .9rem;
+    color: var(--bs-primary);
+    background: rgba(var(--bs-primary-rgb), .12);
+    border: 1px solid rgba(var(--bs-primary-rgb), .2);
+  }
+  #invoice-edit-page .invoice-editor-card,
+  #invoice-edit-page .invoice-line-card {
+    border: 1px solid var(--bs-border-color);
+    background: rgba(var(--bs-body-color-rgb), .025);
+  }
+  #invoice-edit-page .invoice-line-card {
+    border-radius: .9rem;
+    padding: 1rem;
+  }
+  #invoice-edit-page .invoice-line-grid {
+    display: grid;
+    grid-template-columns: minmax(210px, 1.6fr) minmax(170px, 1.2fr) 90px 90px 120px 100px 100px 120px 42px;
+    gap: .75rem;
+    align-items: end;
+  }
+  #invoice-edit-page .invoice-line-total {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-weight: 700;
+  }
+  #invoice-edit-page .invoice-financial-lock {
+    border: 1px solid rgba(var(--bs-warning-rgb), .26);
+    background: rgba(var(--bs-warning-rgb), .08);
+  }
+  #invoice-edit-page .invoice-empty-lines {
+    padding: 2.2rem;
+    border: 1px dashed var(--bs-border-color);
+    border-radius: .85rem;
+    color: var(--bs-secondary-color);
+    text-align: center;
+  }
+  #invoice-edit-page .invoice-summary-table td {
+    padding-top: .42rem;
+    padding-bottom: .42rem;
+  }
+  #invoice-edit-page .invoice-loading {
+    min-height: 430px;
+    display: grid;
+    place-items: center;
+  }
+  #invoice-edit-page .readonly-field {
+    background: rgba(var(--bs-secondary-rgb), .06) !important;
+    color: var(--bs-secondary-color) !important;
+  }
+  #invoice-edit-page .sticky-actions {
+    position: sticky;
+    top: 1.5rem;
+  }
+  @media (max-width: 1399.98px) {
+    #invoice-edit-page .invoice-line-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    #invoice-edit-page .invoice-line-product,
+    #invoice-edit-page .invoice-line-description {
+      grid-column: span 2;
+    }
+  }
+  @media (max-width: 767.98px) {
+    #invoice-edit-page .invoice-line-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    #invoice-edit-page .invoice-line-product,
+    #invoice-edit-page .invoice-line-description {
+      grid-column: 1 / -1;
+    }
+    #invoice-edit-page .invoice-line-remove {
+      grid-column: 2;
+      justify-self: end;
+    }
+  }
+</style>
+@endsection
+
+@section('content')
+<div
+  id="invoice-edit-page"
+  data-invoice-id="{{invoiceId || ''}}"
+  data-edit-url="/admin/invoices/:id/edit"
+  data-latest-url="/admin/invoices/latest/edit"
+  data-update-url="/admin/invoices/:id"
+  data-products-url="/admin/invoices/catalog/products"
+  data-customers-url="/admin/invoices/catalog/customers"
+  data-preview-url="/app-invoice-preview?id=:id"
+  data-duplicate-url="/admin/invoices/:id/duplicate"
+  data-send-url="/admin/invoices/:id/send"
+  data-payment-url="/admin/invoices/:id/payments"
+  data-download-url="/admin/invoices/:id/download"
+  data-list-url="/app-invoice-list"
+>
+  <div id="invoice-edit-alert" class="mb-4"></div>
+
+  <div id="invoice-local-draft-alert" class="alert alert-warning d-none mb-4" role="alert">
+    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+      <div>
+        <div class="fw-semibold">Unsaved browser changes were found</div>
+        <div class="small">Restore the draft created during this browser session, or discard it and use the server version.</div>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-warning" id="btn-restore-invoice-draft">Restore</button>
+        <button type="button" class="btn btn-sm btn-label-secondary" id="btn-discard-invoice-draft">Discard</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="invoice-edit-loading" class="card invoice-loading">
+    <div class="text-center">
+      <div class="spinner-border text-primary mb-3" role="status"></div>
+      <div class="text-body-secondary">Loading invoice editor…</div>
+    </div>
+  </div>
+
+  <form id="invoice-edit-form" class="d-none" data-no-sdspa data-rn-ajax novalidate>
+    <input type="hidden" id="invoice-edit-version" value="" />
+    <input type="hidden" id="invoice-edit-id" value="" />
+
+    <div class="row g-6">
+      <div class="col-xl-9 col-12">
+        <div class="card invoice-edit-header p-sm-6 p-4 mb-6">
+          <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-4">
+            <div class="d-flex align-items-start gap-3">
+              <span class="invoice-edit-brand">
+                <i class="icon-base ti tabler-file-invoice icon-28px"></i>
+              </span>
+              <div>
+                <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
+                  <h4 class="mb-0" id="invoice-edit-number">Invoice</h4>
+                  <span class="badge" id="invoice-edit-status-badge">Draft</span>
+                  <span class="badge" id="invoice-edit-source-badge">Manual</span>
+                  <span class="badge bg-label-warning d-none" id="invoice-dirty-indicator">Unsaved</span>
+                </div>
+                <div class="text-body-secondary" id="invoice-edit-company">Mama Africa VIP · Kigali, Rwanda</div>
+              </div>
+            </div>
+
+            <div class="row g-3 w-100 w-lg-auto">
+              <div class="col-sm-4">
+                <label class="form-label" for="invoice-edit-status">Status</label>
+                <select id="invoice-edit-status" class="form-select"></select>
+              </div>
+              <div class="col-sm-4">
+                <label class="form-label" for="invoice-edit-issue-date">Issue Date</label>
+                <input id="invoice-edit-issue-date" type="text" class="form-control" placeholder="YYYY-MM-DD" />
+              </div>
+              <div class="col-sm-4">
+                <label class="form-label" for="invoice-edit-due-date">Due Date</label>
+                <input id="invoice-edit-due-date" type="text" class="form-control" placeholder="YYYY-MM-DD" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="invoice-financial-lock" class="invoice-financial-lock rounded p-4 mb-6 d-none">
+          <div class="d-flex gap-3 align-items-start">
+            <i class="icon-base ti tabler-lock icon-24px text-warning"></i>
+            <div>
+              <h6 class="mb-1">Financial fields are protected</h6>
+              <div class="text-body-secondary" id="invoice-financial-lock-message"></div>
+              <div class="small text-body-secondary mt-2">Use <strong>Duplicate as Draft</strong> to create an editable revision without changing the original financial record.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card invoice-editor-card mb-6">
+          <div class="card-header d-flex justify-content-between align-items-center gap-3">
+            <div>
+              <h5 class="mb-1">Customer & Billing</h5>
+              <small class="text-body-secondary">Invoice recipient and billing information</small>
+            </div>
+            <div style="min-width:min(100%,280px)">
+              <select id="invoice-customer-select" class="form-select" aria-label="Choose customer">
+                <option value="">Choose a saved customer…</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row g-4">
+              <div class="col-md-6">
+                <label class="form-label" for="invoice-client-name">Customer Name</label>
+                <input id="invoice-client-name" class="form-control" maxlength="180" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="invoice-client-company">Company</label>
+                <input id="invoice-client-company" class="form-control" maxlength="180" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="invoice-client-email">Email</label>
+                <input id="invoice-client-email" type="email" class="form-control" maxlength="190" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="invoice-client-phone">Phone</label>
+                <input id="invoice-client-phone" class="form-control" maxlength="40" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="invoice-client-tax-id">TIN / Tax ID</label>
+                <input id="invoice-client-tax-id" class="form-control" maxlength="80" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="invoice-address-line1">Address</label>
+                <input id="invoice-address-line1" class="form-control" maxlength="240" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="invoice-address-line2">Address Line 2</label>
+                <input id="invoice-address-line2" class="form-control" maxlength="240" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="invoice-address-city">City</label>
+                <input id="invoice-address-city" class="form-control" maxlength="120" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="invoice-address-state">Province / State</label>
+                <input id="invoice-address-state" class="form-control" maxlength="120" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="invoice-address-postal">Postal Code</label>
+                <input id="invoice-address-postal" class="form-control" maxlength="40" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="invoice-address-country">Country</label>
+                <input id="invoice-address-country" class="form-control" maxlength="120" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card invoice-editor-card mb-6">
+          <div class="card-header d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
+            <div>
+              <h5 class="mb-1">Invoice Items</h5>
+              <small class="text-body-secondary">Prices and totals are recalculated by the server</small>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+              <select id="invoice-currency" class="form-select" style="width:110px"></select>
+              <button type="button" class="btn btn-primary" id="btn-invoice-add-line">
+                <i class="icon-base ti tabler-plus me-1"></i>Add Item
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="invoice-edit-lines" class="d-grid gap-3"></div>
+            <div id="invoice-empty-lines" class="invoice-empty-lines d-none">
+              <i class="icon-base ti tabler-receipt-off icon-32px mb-2"></i>
+              <div>No invoice items yet.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-6">
+          <div class="col-lg-7">
+            <div class="card invoice-editor-card h-100">
+              <div class="card-header">
+                <h5 class="mb-1">Notes & Terms</h5>
+                <small class="text-body-secondary">Customer-facing message and payment conditions</small>
+              </div>
+              <div class="card-body">
+                <div class="mb-4">
+                  <label class="form-label" for="invoice-notes">Customer Note</label>
+                  <textarea id="invoice-notes" class="form-control" rows="4" maxlength="4000"></textarea>
+                </div>
+                <div class="mb-4">
+                  <label class="form-label" for="invoice-terms">Payment Terms</label>
+                  <textarea id="invoice-terms" class="form-control" rows="4" maxlength="4000"></textarea>
+                </div>
+                <div>
+                  <label class="form-label" for="invoice-revision-reason">Revision Reason</label>
+                  <textarea id="invoice-revision-reason" class="form-control" rows="2" maxlength="1000" placeholder="Required for issued, sent, paid, or order-linked invoices"></textarea>
+                  <div class="form-text" id="invoice-revision-help">Explain why this invoice is being changed for the audit trail.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="card invoice-editor-card h-100">
+              <div class="card-header">
+                <h5 class="mb-1">Invoice Summary</h5>
+                <small class="text-body-secondary">Calculated from the item lines</small>
+              </div>
+              <div class="card-body">
+                <table class="table table-borderless invoice-summary-table mb-4">
+                  <tbody>
+                    <tr><td class="ps-0">Subtotal</td><td class="text-end" id="invoice-summary-subtotal">—</td></tr>
+                    <tr><td class="ps-0">Discount</td><td class="text-end" id="invoice-summary-discount">—</td></tr>
+                    <tr><td class="ps-0 border-bottom pb-3">Tax</td><td class="text-end border-bottom pb-3" id="invoice-summary-tax">—</td></tr>
+                    <tr><td class="ps-0 pt-3 fw-semibold">Total</td><td class="text-end pt-3 fw-semibold" id="invoice-summary-total">—</td></tr>
+                    <tr><td class="ps-0">Paid</td><td class="text-end text-success" id="invoice-summary-paid">—</td></tr>
+                    <tr><td class="ps-0 fw-semibold">Balance Due</td><td class="text-end fw-semibold text-danger" id="invoice-summary-balance">—</td></tr>
+                  </tbody>
+                </table>
+
+                <div class="mb-4">
+                  <label class="form-label" for="invoice-po-number">Purchase Order Number</label>
+                  <input id="invoice-po-number" class="form-control" maxlength="120" />
+                </div>
+                <div class="mb-4">
+                  <label class="form-label" for="invoice-payment-terms-days">Payment Due In</label>
+                  <div class="input-group">
+                    <input id="invoice-payment-terms-days" type="number" min="0" max="3650" class="form-control" />
+                    <span class="input-group-text">days</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="form-label" for="invoice-payment-methods">Accepted Payments</label>
+                  <select id="invoice-payment-methods" class="form-select" multiple>
+                    <option value="cash">Cash</option>
+                    <option value="mobile_money">Mobile Money</option>
+                    <option value="card">Card</option>
+                    <option value="bank_transfer">Bank Transfer</option>
+                    <option value="credit">Credit</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-12">
+        <div class="sticky-actions d-grid gap-4">
+          <div class="card">
+            <div class="card-body d-grid gap-3">
+              <button type="button" class="btn btn-primary" id="btn-invoice-save">
+                <i class="icon-base ti tabler-device-floppy me-1"></i>Save Changes
+              </button>
+              <button type="button" class="btn btn-label-primary" id="btn-invoice-save-draft">
+                <i class="icon-base ti tabler-file-pencil me-1"></i>Save as Draft
+              </button>
+              <a href="#" class="btn btn-label-secondary" id="btn-invoice-preview">
+                <i class="icon-base ti tabler-eye me-1"></i>Preview
+              </a>
+              <button type="button" class="btn btn-label-info" id="btn-invoice-send">
+                <i class="icon-base ti tabler-send me-1"></i>Send Invoice
+              </button>
+              <button type="button" class="btn btn-label-success" id="btn-invoice-payment">
+                <i class="icon-base ti tabler-cash me-1"></i>Add Payment
+              </button>
+              <button type="button" class="btn btn-label-warning" id="btn-invoice-duplicate">
+                <i class="icon-base ti tabler-copy me-1"></i>Duplicate as Draft
+              </button>
+              <button type="button" class="btn btn-label-secondary" id="btn-invoice-download">
+                <i class="icon-base ti tabler-download me-1"></i>Download PDF
+              </button>
+              <a href="/app-invoice-list" class="btn btn-label-secondary" id="btn-invoice-back">
+                <i class="icon-base ti tabler-arrow-left me-1"></i>Back to Invoices
+              </a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h6 class="mb-0">Record Integrity</h6></div>
+            <div class="card-body">
+              <div class="d-flex justify-content-between mb-2"><span class="text-body-secondary">Source</span><span class="fw-medium" id="invoice-integrity-source">—</span></div>
+              <div class="d-flex justify-content-between mb-2"><span class="text-body-secondary">Order</span><span class="fw-medium" id="invoice-integrity-order">—</span></div>
+              <div class="d-flex justify-content-between mb-2"><span class="text-body-secondary">Version</span><span class="fw-medium" id="invoice-integrity-version">—</span></div>
+              <div class="d-flex justify-content-between mb-2"><span class="text-body-secondary">Payments</span><span class="fw-medium" id="invoice-integrity-payments">—</span></div>
+              <div class="d-flex justify-content-between"><span class="text-body-secondary">Last Edited</span><span class="fw-medium text-end" id="invoice-integrity-edited">—</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h6 class="mb-0">Display Options</h6></div>
+            <div class="card-body d-grid gap-3">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="invoice-show-payment-terms" checked />
+                <label class="form-check-label" for="invoice-show-payment-terms">Show payment terms</label>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="invoice-show-client-notes" checked />
+                <label class="form-check-label" for="invoice-show-client-notes">Show client notes</label>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="invoice-show-payment-stub" checked />
+                <label class="form-check-label" for="invoice-show-payment-stub">Show payment stub</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="invoiceEditSendOffcanvas" aria-labelledby="invoiceEditSendTitle">
+    <div class="offcanvas-header border-bottom">
+      <div>
+        <h5 class="offcanvas-title" id="invoiceEditSendTitle">Send Invoice</h5>
+        <small class="text-body-secondary">A PDF copy will be attached automatically.</small>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <form id="invoice-edit-send-form" data-no-sdspa data-rn-ajax onsubmit="return false;">
+        <div id="invoice-edit-send-alert" class="mb-4"></div>
+        <div class="mb-4">
+          <label class="form-label" for="invoice-edit-send-to">Recipient</label>
+          <input id="invoice-edit-send-to" type="email" class="form-control" required />
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="invoice-edit-send-subject">Subject</label>
+          <input id="invoice-edit-send-subject" class="form-control" maxlength="240" />
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="invoice-edit-send-message">Message</label>
+          <textarea id="invoice-edit-send-message" class="form-control" rows="8" maxlength="8000"></textarea>
+        </div>
+        <button type="button" id="btn-invoice-send-submit" class="btn btn-primary w-100">
+          <i class="icon-base ti tabler-send me-1"></i>Send Invoice
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="invoiceEditPaymentOffcanvas" aria-labelledby="invoiceEditPaymentTitle">
+    <div class="offcanvas-header border-bottom">
+      <div>
+        <h5 class="offcanvas-title" id="invoiceEditPaymentTitle">Record Payment</h5>
+        <small class="text-body-secondary">Payment entries are preserved in the immutable ledger.</small>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <form id="invoice-edit-payment-form" data-no-sdspa data-rn-ajax onsubmit="return false;">
+        <div id="invoice-edit-payment-alert" class="mb-4"></div>
+        <div class="mb-4">
+          <label class="form-label" for="invoice-edit-payment-amount">Amount</label>
+          <input id="invoice-edit-payment-amount" type="number" class="form-control" min="0" step="0.01" required />
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="invoice-edit-payment-method">Payment Method</label>
+          <select id="invoice-edit-payment-method" class="form-select">
+            <option value="cash">Cash</option>
+            <option value="mobile_money">Mobile Money</option>
+            <option value="card">Card</option>
+            <option value="bank_transfer">Bank Transfer</option>
+            <option value="credit">Credit</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="invoice-edit-payment-date">Payment Date</label>
+          <input id="invoice-edit-payment-date" type="text" class="form-control" />
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="invoice-edit-payment-reference">Reference</label>
+          <input id="invoice-edit-payment-reference" class="form-control" maxlength="240" />
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="invoice-edit-payment-notes">Notes</label>
+          <textarea id="invoice-edit-payment-notes" class="form-control" rows="3" maxlength="2000"></textarea>
+        </div>
+        <button type="button" id="btn-invoice-payment-submit" class="btn btn-success w-100">
+          <i class="icon-base ti tabler-cash me-1"></i>Record Payment
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+@endsection
+
+@section('vendorscript')
+<script src="{{asset('vendor/libs/flatpickr/flatpickr.js')}}" data-rn-page-script></script>
+<script src="{{asset('vendor/libs/select2/select2.js')}}" data-rn-page-script></script>
+@endsection
+
+@section('pagescript')
+<script src="{{asset('js/app-invoice-edit.js')}}?v=invoice-edit-enterprise-2" data-rn-page-script></script>
+@endsection

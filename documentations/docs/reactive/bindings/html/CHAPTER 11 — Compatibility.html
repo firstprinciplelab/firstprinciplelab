@@ -1,0 +1,393 @@
+<div class="category-info helper pt0" id="chapter-11-compatibility">
+  <h3 class="category-title">
+    <strong>CHAPTER 11 — Compatibility</strong>
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#chapter-11-compatibility">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+  <h4 class="category-description">
+    <em>(Production-Grade, Enterprise-Level Documentation)</em>
+  </h4>
+</div>
+
+<hr>
+
+<div class="category-info" id="compatibility-overview">
+  <h3 class="category-title">
+    1. Compatibility Overview
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#compatibility-overview">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content"><code>bindings.js</code> is designed to be <strong>build-free and dependency-free</strong>, but it is still a <strong>DOM-writing runtime module</strong>: it schedules effects and applies <strong>property/attribute/class/style</strong> mutations onto real <code>Element</code> nodes. ✓ Confirmed.</p>
+
+  <p class="category-content">That makes compatibility mostly about:</p>
+
+  <ul class="category-content">
+    <li><strong>Where you run it</strong> (browser vs SSR vs tests)</li>
+    <li><strong>Which APIs exist</strong> (ES Modules, <code>Promise</code>, <code>Set</code>, <code>classList</code>, <code>dataset</code>, <code>requestAnimationFrame</code>, etc.)</li>
+    <li><strong>How you load it</strong> (ESM import vs “global namespace” access)</li>
+  </ul>
+
+  <p class="category-content">
+    <code>bindings.js</code> includes fallbacks for timing/scheduling APIs (microtask/RAF/idle), and exposes an
+    <strong>idempotent</strong> global namespace <code>globalThis.rawnodeReactiveBindings</code> for <code>&lt;script type="module"&gt;</code> workflows.
+    ✓ Confirmed.
+  </p>
+</div>
+
+<div class="category-info" id="runtime-support-matrix">
+  <h3 class="category-title">
+    2. Runtime Support Matrix
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#runtime-support-matrix">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">The table below is the practical compatibility story, strictly derived from the source:</p>
+
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Runtime / Environment</th>
+          <th style="text-align:right;">Works?</th>
+          <th>Status</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Modern Browser (ES Modules)</td>
+          <td style="text-align:right;">✓</td>
+          <td>✓ Confirmed</td>
+          <td>File contains ESM imports/exports and DOM mutations.</td>
+        </tr>
+        <tr>
+          <td>Browser via <code>&lt;script type="module"&gt;</code></td>
+          <td style="text-align:right;">✓</td>
+          <td>✓ Confirmed</td>
+          <td>Module publishes <code>rawnodeReactiveBindings</code> onto <code>globalThis</code>.</td>
+        </tr>
+        <tr>
+          <td>Classic <code>&lt;script&gt;</code> (no module support)</td>
+          <td style="text-align:right;">⚠️</td>
+          <td>⚠️ Needs verification</td>
+          <td>Contains <code>import</code> statements; classic scripts can't parse ESM.</td>
+        </tr>
+        <tr>
+          <td>SSR (Node without DOM) — <strong>import only</strong></td>
+          <td style="text-align:right;">⚠️</td>
+          <td>⚠️ Needs verification</td>
+          <td>Importing is allowed, but calling binders requires DOM APIs.</td>
+        </tr>
+        <tr>
+          <td>SSR (Node) — calling <code>bind(()=&gt;...)</code> legacy overload</td>
+          <td style="text-align:right;">✗</td>
+          <td>✓ Confirmed</td>
+          <td>Calls <code>document.createTextNode</code> without guard.</td>
+        </tr>
+        <tr>
+          <td>Tests with DOM shim (JSDOM / happy-dom)</td>
+          <td style="text-align:right;">✓</td>
+          <td>⚠️ Needs verification</td>
+          <td>Works if DOM constructors/properties exist; caret APIs optional.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description">
+      The <strong>legacy overload</strong> <code>bind(()=&gt;...)</code> is <strong>browser-only</strong>  
+      unless your SSR/test runtime defines <code>document.createTextNode</code>. ✓ Confirmed.
+    </p>
+  </div>
+</div>
+
+<div class="category-info" id="required-js-features">
+  <h3 class="category-title">
+    3. Required JavaScript Features
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#required-js-features">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <h4 class="category-description">Hard requirements (parsing/runtime)</h4>
+
+  <ul class="category-content">
+    <li><strong>ES Modules</strong> (<code>import/export</code>) ✓ Confirmed</li>
+    <li><code>Promise</code> ✓ Confirmed</li>
+    <li><code>Set</code> ✓ Confirmed</li>
+  </ul>
+
+  <h4 class="category-description">Soft requirements (fall back gracefully)</h4>
+
+  <ul class="category-content">
+    <li><code>queueMicrotask</code> (preferred; falls back to <code>Promise.resolve().then</code>) ✓ Confirmed</li>
+    <li><code>performance.now()</code> (preferred; falls back to <code>Date.now()</code>) ✓ Confirmed</li>
+  </ul>
+</div>
+
+<div class="category-info" id="required-dom-apis">
+  <h3 class="category-title">
+    4. Required DOM &amp; Web Platform APIs
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#required-dom-apis">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">Bindings rely on live DOM nodes. Actual binding work requires:</p>
+
+  <h4 class="category-description">Core DOM</h4>
+
+  <ul class="category-content">
+    <li><code>Element</code> nodes (only <code>nodeType === 1</code> is accepted) ✓ Confirmed</li>
+    <li><code>setAttribute</code>, <code>removeAttribute</code>, <code>setAttributeNS</code>, <code>removeAttributeNS</code> ✓ Confirmed</li>
+  </ul>
+
+  <h4 class="category-description">Element capabilities</h4>
+
+  <ul class="category-content">
+    <li><code>classList.add/remove</code> ✓ Confirmed</li>
+    <li><code>style.cssText</code>, <code>setProperty</code>, <code>removeProperty</code> ✓ Confirmed</li>
+    <li><code>dataset</code> ✓ Confirmed</li>
+  </ul>
+
+  <h4 class="category-description">Form APIs (caret preservation)</h4>
+
+  <ul class="category-content">
+    <li><code>.value</code> on text inputs / textarea ✓ Confirmed</li>
+    <li><code>.selectionStart</code>, <code>.selectionEnd</code>, <code>.setSelectionRange()</code> (optional, guarded) ✓ Confirmed</li>
+  </ul>
+
+  <div class="note js-note">
+    <h4 class="note-title">Note</h4>
+    <p class="note-description">
+      Caret preservation is <strong>best-effort</strong>.  
+      Missing selection APIs do not break bindings; the logic is wrapped in try/catch. ✓ Confirmed.
+    </p>
+  </div>
+</div>
+<div class="category-info" id="scheduler-compatibility">
+  <h3 class="category-title">
+    5. Scheduler Compatibility
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#scheduler-compatibility">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="category-subsection" id="scheduler-modes">
+    <h4 class="category-description">5.1 Supported scheduler modes</h4>
+
+    <p class="category-content">
+      The internal scheduler supports three modes:
+    </p>
+
+    <ul class="category-content">
+      <li><code>microtask</code> (default)</li>
+      <li><code>raf</code></li>
+      <li><code>idle</code> (only if <code>requestIdleCallback</code> exists)</li>
+    </ul>
+
+    <p class="category-content">
+      ✓ Confirmed: <code>setBindingScheduler({ mode:"idle" })</code> <strong>only takes effect</strong> if the API exists.  
+      Otherwise the scheduler does <strong>not switch</strong> into idle mode.
+    </p>
+  </div>
+
+  <div class="category-subsection" id="scheduler-fallbacks">
+    <h4 class="category-description">5.2 Fallback behavior (important for older browsers &amp; test shims)</h4>
+
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>API</th>
+            <th>Used for</th>
+            <th>If missing</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>queueMicrotask</code></td>
+            <td>microtask scheduling</td>
+            <td>fallback to <code>Promise.resolve().then()</code></td>
+            <td>still works ✓</td>
+          </tr>
+          <tr>
+            <td><code>requestAnimationFrame</code></td>
+            <td><code>raf</code> mode / <code>postMeasure()</code></td>
+            <td>fallback to <code>setTimeout(fn,0)</code></td>
+            <td>works, less smooth ✓</td>
+          </tr>
+          <tr>
+            <td><code>requestIdleCallback</code></td>
+            <td><code>idle</code> mode</td>
+            <td>mode cannot be enabled</td>
+            <td>falls back to microtask/previous mode ✓</td>
+          </tr>
+          <tr>
+            <td><code>performance.now</code></td>
+            <td>timing/metrics</td>
+            <td>fallback to <code>Date.now</code></td>
+            <td>still works ✓</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note js-note">
+      <h4 class="note-title">Tip</h4>
+      <p class="note-description">
+        In test environments (JSDOM/happy-dom), timing can feel “off.”  
+        Prefer explicitly setting:
+        <br><code>setBindingScheduler({ mode:"microtask", sliceMs:7 })</code>
+      </p>
+    </div>
+  </div>
+
+  <div class="category-subsection" id="directives-alignment">
+    <h4 class="category-description">5.3 Directives alignment (RawNode Reactive integration)</h4>
+
+    <p class="category-content">
+      At initialization, <code>bindings.js</code> reads:
+    </p>
+
+    <ul class="category-content">
+      <li><code>mode = pol.mode || "microtask"</code></li>
+      <li><code>sliceMs = pol.budgetMs|0 || 7</code></li>
+    </ul>
+
+    <p class="category-content">
+      ✓ Confirmed: this happens <strong>once</strong> at module init.
+    </p>
+
+    <div class="note js-note">
+      <h4 class="note-title">Note</h4>
+      <p class="note-description">
+        If your app updates the directive scheduler policy later,  
+        call <code>setBindingScheduler(...)</code> manually to keep them aligned.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="category-info" id="svg-namespaced-compat">
+  <h3 class="category-title">
+    6. SVG / Namespaced Attribute Compatibility
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#svg-namespaced-compat">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">
+    <code>attr()</code> provides minimal namespace mapping:
+  </p>
+
+  <ul class="category-content">
+    <li><code>xlink:*</code> → <code>http://www.w3.org/1999/xlink</code></li>
+    <li><code>xml:*</code> → <code>http://www.w3.org/XML/1998/namespace</code></li>
+  </ul>
+
+  <p class="category-content">
+    ✓ Confirmed: this covers common SVG usage, e.g. <code>xlink:href</code>.
+  </p>
+
+  <div class="note js-note">
+    <h4 class="note-title">Warning</h4>
+    <p class="note-description">
+      Only these two prefixes are recognized.  
+      All other colon-prefixed keys are treated as normal attribute names.
+    </p>
+  </div>
+</div>
+
+<div class="category-info" id="loading-modes">
+  <h3 class="category-title">
+    7. Loading Modes and Global Namespace
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#loading-modes">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <div class="category-subsection" id="esm-import">
+    <h4 class="category-description">7.1 ESM import (recommended)</h4>
+
+    <div class="code-highlight">
+      <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-js js-code">import { bind, text, classMap } from "./bindings.js";</code></pre>
+    </div>
+
+    <p class="category-content">
+      This is the primary, intended runtime mode.  
+      ✓ Confirmed by source (ESM exports).
+    </p>
+  </div>
+
+  <div class="category-subsection" id="script-module-global">
+    <h4 class="category-description">7.2 <code>&lt;script type="module"&gt;</code> + global namespace</h4>
+
+    <p class="category-content">
+      When loaded in a module-enabled browser, the file publishes:
+    </p>
+
+    <div class="code-highlight empty-code">
+      <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-text js-code">globalThis.rawnodeReactiveBindings</code></pre>
+    </div>
+
+    <p class="category-content">✓ Confirmed by the module footer logic.</p>
+
+    <div class="code-highlight">
+      <span class="js-copy-to-clipboard copy-code">copy</span>
+<pre><code class="language-html js-code">&lt;script type="module"&gt;
+  import "/assets/js/reactive/libs/bindings.js";
+  const { bind, text } = globalThis.rawnodeReactiveBindings;
+
+  const state = { msg: () =&gt; "Hello" };
+  text(document.querySelector("#out"), state.msg);
+&lt;/script&gt;
+
+&lt;div id="out"&gt;&lt;/div&gt;</code></pre>
+    </div>
+  </div>
+
+  <div class="category-subsection" id="idempotent-loads">
+    <h4 class="category-description">7.3 Idempotency / multiple loads</h4>
+
+    <p class="category-content">
+      ✓ Confirmed: the module checks if the global already exists and does <strong>not overwrite</strong> it.  
+      This is important in CMS or multi-bundle environments.
+    </p>
+  </div>
+</div>
+
+<div class="category-info" id="compat-summary">
+  <h3 class="category-title">
+    8. Summary
+    <a class="fragment-identifier js-fragment-identifier fragment-identifier-scroll" href="#compat-summary">
+      <i class="fa fa-link"></i>
+    </a>
+  </h3>
+
+  <p class="category-content">
+    Compatibility-wise, <code>bindings.js</code> is deliberately conservative:
+  </p>
+
+  <ul class="category-content">
+    <li>Runs in any modern browser with ES Modules.</li>
+    <li>Gracefully degrades when timing APIs are missing.</li>
+    <li>Requires real DOM <code>Element</code>s to apply bindings.</li>
+    <li>Legacy overload <code>bind(()=&gt;…)</code> is <strong>not SSR-safe</strong> without <code>document</code>.</li>
+    <li>Exports a global namespace for module-based script loading.</li>
+  </ul>
+
+  <p class="category-content">
+    Core implementation anchors: scheduler API fallbacks ✓, DOM requirement ✓, directives policy sync-by-copy ✓,  
+    namespaced attribute handling ✓, idempotent global export ✓.
+  </p>
+</div>

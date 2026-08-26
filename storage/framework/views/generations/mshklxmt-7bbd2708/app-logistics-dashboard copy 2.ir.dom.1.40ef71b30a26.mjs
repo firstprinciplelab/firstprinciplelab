@@ -1,0 +1,17 @@
+"use strict";
+export const bindings = {};
+const __rv_esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const __rv_raw = (ctx, value, context = "html") => (ctx && ctx.$security && typeof ctx.$security.raw === "function") ? ctx.$security.raw(value, { context }) : (value ?? "");
+bindings.textExprs = Object.create(null);
+bindings.htmlExprs = Object.create(null);
+bindings.eventFns = Object.create(null);
+bindings.bindFns = Object.create(null);
+bindings.modelFns = Object.create(null);
+bindings.bindFns["__rv_p0"] = (ctx) => (__rv_esc(ctx.asset('vendor/css/pages/app-logistics-dashboard.css')));
+bindings.bindFns["__rv_p1"] = (ctx) => (__rv_esc(ctx.asset('vendor/libs/perfect-scrollbar/perfect-scrollbar.css')));
+bindings.bindFns["__rv_p2"] = (ctx) => (__rv_esc(ctx.asset('vendor/libs/apex-charts/apex-charts.css')));
+bindings.bindFns["__rv_p3"] = (ctx) => (__rv_esc(ctx.asset('vendor/libs/datatables-bs5/datatables.bootstrap5.css')));
+bindings.bindFns["__rv_p4"] = (ctx) => (__rv_esc(ctx.asset('vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')));
+bindings.bindFns["__rv_p5"] = (ctx) => (__rv_esc(ctx.asset('vendor/libs/apex-charts/apexcharts.js')));
+bindings.bindFns["__rv_p6"] = (ctx) => (__rv_esc(ctx.asset('vendor/libs/datatables-bs5/datatables-bootstrap5.js')));
+bindings.bindFns["__rv_p7"] = (ctx) => (__rv_esc(ctx.asset('js/app-logistics-dashboard.js')));

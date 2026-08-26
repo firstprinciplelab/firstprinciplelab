@@ -1,0 +1,673 @@
+@extends('layouts.front')
+
+@section('title')
+RawNode — Node.js Extended
+@endsection
+
+@section('description')
+RawNode is a sovereign, zero-dependency, dual-nature application platform built directly from Node.js primitives—with independent server and browser MVC runtimes.
+@endsection
+
+@section('content')
+<section class="rn-home-hero" id="home">
+  <div class="container-xxl">
+    <div class="rn-home-hero-shell">
+      <div class="rn-home-hero-copy">
+        <div class="rn-home-eyebrow">
+          <span class="rn-home-eyebrow-dot"></span>
+          Node.js Extended · Sovereign · Zero dependencies
+        </div>
+
+        <h1>
+          Primitive Node.js.<br />
+          <span>Engineered Beyond.</span>
+        </h1>
+
+        <p class="rn-home-hero-lead">
+          RawNode extends native Node.js into a complete application platform. Use an unopinionated, primitive-first core—or adopt a batteries-included full-stack MVC framework—without leaving the Node.js platform.
+        </p>
+
+        <div class="rn-home-positioning" aria-label="RawNode positioning">
+          <strong>Native Node.js. Fully extended.</strong>
+          <span>One architecture. Two native runtimes. One view language. One source of truth.</span>
+        </div>
+
+        <div class="rn-home-hero-actions">
+          <a href="{{ quickStartUrl ?? '/docs/1.x/quick-start' }}" class="btn rn-home-btn-primary">
+            Get Started
+            <i class="icon-base ti tabler-arrow-right"></i>
+          </a>
+          <a href="{{ docsUrl ?? '/docs/1.x' }}" class="btn rn-home-btn-secondary">
+            Read the Docs
+          </a>
+        </div>
+
+        <div class="rn-home-version-strip" aria-label="RawNode releases">
+          <a href="{{ stableReleaseUrl ?? releasesUrl ?? '#' }}" class="rn-home-version-pill rn-home-version-pill-stable">
+            <span>{{ stableVersion ?? 'v1.x' }}</span>
+            Stable
+          </a>
+          <a href="{{ nextReleaseUrl ?? '/docs/next' }}" class="rn-home-version-pill rn-home-version-pill-next">
+            <span>{{ nextVersion ?? 'Next' }}</span>
+            Preview
+          </a>
+        </div>
+
+        <div class="rn-home-runtime-points">
+          <span><i class="icon-base ti tabler-package-off"></i> No third-party runtime or development dependencies</span>
+          <span><i class="icon-base ti tabler-adjustments-code"></i> Dual-nature architecture</span>
+          <span><i class="icon-base ti tabler-arrows-split-2"></i> Architecturally isomorphic</span>
+        </div>
+      </div>
+
+      @include('partials.home-code-demo')
+    </div>
+  </div>
+</section>
+
+<section class="rn-home-section rn-home-module-section" id="modules">
+  <div class="container-xxl">
+    <div class="rn-home-section-heading">
+      <span class="rn-home-kicker">One coherent ecosystem</span>
+      <h2>Everything serious applications need.</h2>
+      <p>Use the complete platform or select only the sovereign primitives your application requires.</p>
+    </div>
+
+    <div class="rn-home-module-grid">
+      <a class="rn-home-module-card" href="{{ foundationUrl ?? '/docs/1.x/foundation' }}">
+        <span class="rn-home-module-icon"><i class="icon-base ti tabler-building-arch"></i></span>
+        <h3>Foundation</h3>
+        <p>Application lifecycle, service container, providers, configuration, events, and the CLI.</p>
+        <span>Explore Foundation <i class="icon-base ti tabler-arrow-right"></i></span>
+      </a>
+
+      <a class="rn-home-module-card" href="{{ httpUrl ?? '/docs/1.x/http' }}">
+        <span class="rn-home-module-icon"><i class="icon-base ti tabler-world-www"></i></span>
+        <h3>HTTP &amp; Protocols</h3>
+        <p>Radix routing, middleware, sessions, uploads, HTTP, WebSocket, TCP, and UDP.</p>
+        <span>Explore HTTP <i class="icon-base ti tabler-arrow-right"></i></span>
+      </a>
+
+      <a class="rn-home-module-card" href="{{ rawmongoUrl ?? '/docs/1.x/rawmongo' }}">
+        <span class="rn-home-module-icon"><i class="icon-base ti tabler-database"></i></span>
+        <h3>RawMongo</h3>
+        <p>Wire-protocol driver, models, relationships, query builder, migrations, schema, and GridFS.</p>
+        <span>Explore RawMongo <i class="icon-base ti tabler-arrow-right"></i></span>
+      </a>
+
+      <a class="rn-home-module-card" href="{{ securityUrl ?? '/docs/1.x/security' }}">
+        <span class="rn-home-module-icon"><i class="icon-base ti tabler-shield-lock"></i></span>
+        <h3>Security</h3>
+        <p>Authentication, RBAC, policies, hashing, JWT, sessions, validation, and audit trails.</p>
+        <span>Explore Security <i class="icon-base ti tabler-arrow-right"></i></span>
+      </a>
+
+      <a class="rn-home-module-card" href="{{ realtimeUrl ?? '/docs/1.x/realtime' }}">
+        <span class="rn-home-module-icon"><i class="icon-base ti tabler-broadcast"></i></span>
+        <h3>Realtime</h3>
+        <p>Events, WebSocket rooms, Live components, Redis bridges, presence, and clustered fanout.</p>
+        <span>Explore Realtime <i class="icon-base ti tabler-arrow-right"></i></span>
+      </a>
+
+      <a class="rn-home-module-card rn-home-module-card-featured" href="{{ reactiveUrl ?? '/docs/1.x/reactive' }}">
+        <span class="rn-home-module-badge">Frontend runtime</span>
+        <span class="rn-home-module-icon"><i class="icon-base ti tabler-atom"></i></span>
+        <h3>Reactive</h3>
+        <p>Fine-grained state, stores, routing, caching, persistence, offline queues, hydration, and browser-native MVC—from minimal signals to complete frontend applications.</p>
+        <span>Explore Reactive <i class="icon-base ti tabler-arrow-right"></i></span>
+      </a>
+
+      <a class="rn-home-module-card" href="{{ viewUrl ?? '/docs/1.x/view' }}">
+        <span class="rn-home-module-icon"><i class="icon-base ti tabler-template"></i></span>
+        <h3>View / RNV</h3>
+        <p>Laravel Blade-like templates, layouts, components, Markdown, streaming, hydration, and a shared view language rooted in <code>resources/views/*</code>.</p>
+        <span>Explore View <i class="icon-base ti tabler-arrow-right"></i></span>
+      </a>
+
+      <a class="rn-home-module-card rn-home-module-card-featured" href="{{ isomorphismUrl ?? '/docs/1.x/architecture/isomorphism' }}">
+        <span class="rn-home-module-badge">Distinctive architecture</span>
+        <span class="rn-home-module-icon"><i class="icon-base ti tabler-arrows-split-2"></i></span>
+        <h3>Isomorphic MVC</h3>
+        <p>Independent backend and browser runtimes preserve the same MVC structure, routing conventions, controller organization, middleware model, and view language—without mixing responsibilities.</p>
+        <span>Explore Isomorphism <i class="icon-base ti tabler-arrow-right"></i></span>
+      </a>
+
+      <a class="rn-home-module-card" href="{{ servicesUrl ?? '/docs/1.x/services' }}">
+        <span class="rn-home-module-icon"><i class="icon-base ti tabler-box-multiple"></i></span>
+        <h3>Application Services</h3>
+        <p>Cache, filesystem, mail, logging, payments, queues, scheduling, testing, and observability.</p>
+        <span>Explore Services <i class="icon-base ti tabler-arrow-right"></i></span>
+      </a>
+
+
+
+     <a
+  class="rn-home-module-card rn-home-module-card-featured"
+  href="{{ unifiedUrl ?? '/docs/1.x/unified' }}"
+>
+  <span class="rn-home-module-badge">
+    One endpoint · Four protocols
+  </span>
+
+  <span class="rn-home-module-icon">
+    <i class="icon-base ti tabler-server-bolt"></i>
+  </span>
+
+  <h3>Unified Server</h3>
+
+  <p>
+    Run HTTP, WebSocket, RawNode TCP, and UDP/RUDP through one
+    coordinated application endpoint. Unified preserves each native
+    protocol engine while centralizing startup, readiness, health,
+    metrics, draining, and graceful shutdown on the same host and
+    numeric port.
+  </p>
+
+  <span>
+    Explore Unified Server
+    <i class="icon-base ti tabler-arrow-right"></i>
+  </span>
+</a>
+
+
+      <a
+  class="rn-home-module-card rn-home-module-card-featured"
+  href="{{ routingUrl ?? '/docs/1.x/routing' }}"
+>
+  <span class="rn-home-module-badge">
+    Protocol-native MVC
+  </span>
+
+  <span class="rn-home-module-icon">
+    <i class="icon-base ti tabler-route"></i>
+  </span>
+
+  <h3>Routing</h3>
+
+  <p>
+    Define HTTP requests, WebSocket events, TCP events and RPC
+    operations, and UDP/RUDP messages through one coherent routing
+    architecture. Fluent groups, named routes, middleware, controllers,
+    constraints, acknowledgements, policies, and diagnostics preserve
+    each protocol’s native semantics.
+  </p>
+
+  <span>
+    Explore Routing
+    <i class="icon-base ti tabler-arrow-right"></i>
+  </span>
+</a>
+
+
+      <a
+  class="rn-home-module-card rn-home-module-card-featured"
+  href="{{ consoleUrl ?? '/docs/1.x/console' }}"
+>
+  <span class="rn-home-module-badge">
+    Developer productivity
+  </span>
+
+  <span class="rn-home-module-icon">
+    <i class="icon-base ti tabler-terminal-2"></i>
+  </span>
+
+  <h3>CLI/Console</h3>
+
+  <p>
+    Operate RawNode through a zero-dependency, provider-aware command
+    platform. Start Unified applications, scaffold protocol controllers,
+    middleware and policies, inspect routes, run doctors and diagnostics,
+    and execute module commands through one consistent
+    <code>node raw</code> workflow.
+  </p>
+
+  <span>
+    Explore CLI &amp; Console
+    <i class="icon-base ti tabler-arrow-right"></i>
+  </span>
+</a>
+
+
+<!-- Test & Faker -->
+<a
+  class="rn-home-module-card"
+  href="{{ testingUrl ?? '/docs/1.x/test' }}"
+>
+  <span class="rn-home-module-badge">
+    Test · Faker
+  </span>
+
+  <span class="rn-home-module-icon">
+    <i class="icon-base ti tabler-test-pipe"></i>
+  </span>
+
+  <h3>Test &amp; Faker</h3>
+
+  <p>
+    Run worker-isolated tests with assertions, coverage, snapshots,
+    mocks, fixtures, HTTP and integration tooling, and performance
+    checks—then generate deterministic or secure synthetic data with
+    scoped uniqueness, streaming, and observability.
+  </p>
+
+  <span>
+    Explore Test &amp; Faker
+    <i class="icon-base ti tabler-arrow-right"></i>
+  </span>
+</a>
+
+
+<!-- Config, Dotenv, Logger & Colors -->
+<a
+  class="rn-home-module-card"
+  href="{{ configurationUrl ?? '/docs/1.x/config' }}"
+>
+  <span class="rn-home-module-badge">
+    Config · Dotenv · Logger · Colors
+  </span>
+
+  <span class="rn-home-module-icon">
+    <i class="icon-base ti tabler-adjustments-code"></i>
+  </span>
+
+  <h3>Configuration &amp; Observability</h3>
+
+  <p>
+    Manage typed configuration and environment snapshots, audit and
+    protect sensitive values, emit structured contextual logs through
+    production transports, and deliver terminal-aware semantic output
+    across development, diagnostics, automation, and operations.
+  </p>
+
+  <span>
+    Explore Application Foundation
+    <i class="icon-base ti tabler-arrow-right"></i>
+  </span>
+</a>
+
+
+<!-- RawNode PM -->
+<a
+  class="rn-home-module-card"
+  href="{{ pmUrl ?? '/docs/1.x/pm' }}"
+>
+  <span class="rn-home-module-badge">
+    RawNode-aware operations
+  </span>
+
+  <span class="rn-home-module-icon">
+    <i class="icon-base ti tabler-server-cog"></i>
+  </span>
+
+  <h3>Process Manager</h3>
+
+  <p>
+    Supervise single-process and clustered RawNode applications with
+    start, stop, restart, readiness-gated rolling reloads, scaling,
+    log streaming, monitoring, health, metrics, diagnostics, saved
+    process state, resurrection, and system startup integration.
+  </p>
+
+  <span>
+    Explore RawNode PM
+    <i class="icon-base ti tabler-arrow-right"></i>
+  </span>
+</a>
+
+
+<!-- FS, Mail, Payment & Phone -->
+<a
+  class="rn-home-module-card"
+  href="{{ businessServicesUrl ?? '/docs/1.x/fs' }}"
+>
+  <span class="rn-home-module-badge">
+    FS · Mail · Payment · Phone
+  </span>
+
+  <span class="rn-home-module-icon">
+    <i class="icon-base ti tabler-building-store"></i>
+  </span>
+
+  <h3>Storage, Messaging &amp; Commerce</h3>
+
+  <p>
+    Use RNFS for stream-first, policy-aware storage; RawNode Mail for
+    provider-neutral delivery, queues, templates, attachments, and
+    webhooks; Payment for idempotent transactions, ledgers, and retries;
+    and Phone for normalized telephony and messaging workflows.
+  </p>
+
+  <span>
+    Explore Business Services
+    <i class="icon-base ti tabler-arrow-right"></i>
+  </span>
+</a>
+
+
+<!-- Validator & Editor -->
+<a
+  class="rn-home-module-card"
+  href="{{ validationEditorUrl ?? '/docs/1.x/validator' }}"
+>
+  <span class="rn-home-module-badge">
+    Validator · Editor
+  </span>
+
+  <span class="rn-home-module-icon">
+    <i class="icon-base ti tabler-file-check"></i>
+  </span>
+
+  <h3>Validation &amp; Content Workflows</h3>
+
+  <p>
+    Protect application boundaries with compiled schemas, coercion,
+    sanitization, bounded asynchronous rules, worker offloading, and
+    diagnostics—then build tenant-aware, versioned document workflows
+    with operations, revisions, audit history, persistence, and outbox
+    integration.
+  </p>
+
+  <span>
+    Explore Validator &amp; Editor
+    <i class="icon-base ti tabler-arrow-right"></i>
+  </span>
+</a>
+
+
+      
+    </div>
+  </div>
+</section>
+
+<section class="rn-home-section rn-home-dual-section" id="platform">
+  <div class="container-xxl">
+    <div class="rn-home-section-heading">
+      <span class="rn-home-kicker">Dual-nature by design</span>
+      <h2>Use the primitives. Or use the platform.</h2>
+      <p>RawNode never forces one level of abstraction. Start close to Node.js, then adopt structure only where it creates leverage.</p>
+    </div>
+
+    <div class="rn-home-dual-grid">
+      <article class="rn-home-dual-card">
+        <div class="rn-home-dual-card-head">
+          <span class="rn-home-dual-icon"><i class="icon-base ti tabler-box"></i></span>
+          <span class="rn-home-dual-badge">Unopinionated</span>
+        </div>
+        <h3>Primitive-first core</h3>
+        <p>Compose the exact capabilities you need as standalone, native-to-Node.js modules.</p>
+        <ul>
+          <li>Direct control over runtime behavior</li>
+          <li>Independent HTTP, data, realtime, security, and service primitives</li>
+          <li>No mandatory application structure</li>
+          <li>No third-party framework dependency graph</li>
+        </ul>
+      </article>
+
+      <div class="rn-home-dual-connector" aria-hidden="true">
+        <span><i class="icon-base ti tabler-arrows-exchange"></i></span>
+        <small>Same primitives</small>
+      </div>
+
+      <article class="rn-home-dual-card rn-home-dual-card-framework">
+        <div class="rn-home-dual-card-head">
+          <span class="rn-home-dual-icon"><i class="icon-base ti tabler-building-community"></i></span>
+          <span class="rn-home-dual-badge">Batteries included</span>
+        </div>
+        <h3>Production-ready MVC platform</h3>
+        <p>Adopt conventions, lifecycle, providers, controllers, models, views, policies, CLI tooling, and enterprise operations as one coherent framework.</p>
+        <ul>
+          <li>Laravel-like structure and developer joy</li>
+          <li>Application lifecycle, DI, providers, middleware, and facades</li>
+          <li>Backend and frontend MVC runtimes</li>
+          <li>Production defaults without surrendering Node.js control</li>
+        </ul>
+      </article>
+    </div>
+
+    <blockquote class="rn-home-canonical-statement">
+      <span class="rn-home-canonical-label">Canonical definition</span>
+      <p>
+        RawNode is <strong>Node.js Extended</strong>—a sovereign, self-contained application platform and framework ecosystem built directly from Node.js primitives, with no third-party runtime or development dependencies. Its dual-nature architecture pairs an unopinionated, primitive-first core with an opinionated, batteries-included full-stack MVC framework, preserving native Node.js control and performance while adding production-ready structure, protocols, data systems, tooling, and true full-stack architectural isomorphism.
+      </p>
+    </blockquote>
+  </div>
+</section>
+
+<section class="rn-home-section rn-home-isomorphism-section" id="isomorphism">
+  <div class="container-xxl">
+    <div class="rn-home-isomorphism-shell">
+      <div class="rn-home-isomorphism-heading">
+        <span class="rn-home-kicker">True full-stack architectural isomorphism</span>
+        <h2>One architecture. Two native runtimes.</h2>
+        <p>
+          RawNode does not blur server and browser responsibilities. The backend remains server-native. The frontend remains browser-native. What they share is the application model: MVC structure, routing and controller conventions, middleware patterns, one Blade-like RNV language, and one source of views under <code>resources/views/*</code>.
+        </p>
+      </div>
+
+      <div class="rn-home-isomorphism-manifesto" aria-label="RawNode isomorphism principles">
+        <span>Same architecture.</span>
+        <span>Same design language.</span>
+        <span>Same view language.</span>
+        <span>Same view source.</span>
+        <span>Different runtimes.</span>
+        <span>No runtime confusion.</span>
+      </div>
+
+      <div class="rn-home-isomorphism-grid">
+        <div class="rn-home-architecture-map" aria-label="Backend and frontend architecture mapping">
+          <div class="rn-home-architecture-map-head">
+            <span><i class="icon-base ti tabler-server"></i> Backend MVC</span>
+            <span><i class="icon-base ti tabler-browser"></i> Frontend MVC</span>
+          </div>
+
+          <div class="rn-home-architecture-row"><span>Server Router</span><i class="icon-base ti tabler-arrows-exchange"></i><span>Browser Router</span></div>
+          <div class="rn-home-architecture-row"><span>Server Controllers</span><i class="icon-base ti tabler-arrows-exchange"></i><span>Browser Controllers</span></div>
+          <div class="rn-home-architecture-row"><span>Server Models</span><i class="icon-base ti tabler-arrows-exchange"></i><span>Client Models / Stores</span></div>
+          <div class="rn-home-architecture-row"><span>Server Middleware</span><i class="icon-base ti tabler-arrows-exchange"></i><span>Client Middleware / Guards</span></div>
+          <div class="rn-home-architecture-row"><span>Server View Engine</span><i class="icon-base ti tabler-arrows-exchange"></i><span>Browser View Engine</span></div>
+          <div class="rn-home-architecture-row rn-home-architecture-row-shared"><span><code>resources/views/*</code></span><i class="icon-base ti tabler-link"></i><span><code>resources/views/*</code></span></div>
+        </div>
+
+        <div class="rn-home-iso-code-card">
+          <div class="rn-home-iso-tabs" role="tablist" aria-label="Independent RawNode runtimes">
+            <button type="button" class="active" data-iso-tab="frontend" role="tab" aria-selected="true">Frontend MVC</button>
+            <button type="button" data-iso-tab="backend" role="tab" aria-selected="false">Backend MVC</button>
+            <button type="button" data-iso-tab="view" role="tab" aria-selected="false">Shared View</button>
+          </div>
+
+          <section class="rn-home-iso-panel active" data-iso-panel="frontend" role="tabpanel">
+            <div class="rn-home-code-meta">
+              <span>resources/assets/js/routes/web.js · Browser only</span>
+              <button type="button" data-copy-code aria-label="Copy frontend MVC example"><i class="icon-base ti tabler-copy"></i> Copy</button>
+            </div>
+            <pre><code><span class="tok-comment">// 100% browser-native MVC</span>
+<span class="tok-keyword">import</span> { Router } <span class="tok-keyword">from</span> <span class="tok-string">'#RouteServiceProvider.js'</span>;
+<span class="tok-keyword">import</span> AdminController <span class="tok-keyword">from</span>
+  <span class="tok-string">'#controllers/Docs/RawMongo/AdminController.js'</span>;
+
+Router.<span class="tok-method">group</span>({ prefix: <span class="tok-string">'/docs/1.x/rawmongo/admin'</span> }, () =&gt; {
+  Router.<span class="tok-method">get</span>(<span class="tok-string">'/security'</span>, [
+    AdminController,
+    <span class="tok-string">'security'</span>,
+  ]);
+});</code></pre>
+          </section>
+
+          <section class="rn-home-iso-panel" data-iso-panel="backend" role="tabpanel" hidden>
+            <div class="rn-home-code-meta">
+              <span>routes/docs/rawmongo.js · Server only</span>
+              <button type="button" data-copy-code aria-label="Copy backend MVC example"><i class="icon-base ti tabler-copy"></i> Copy</button>
+            </div>
+            <pre><code><span class="tok-comment">// 100% server-native MVC</span>
+<span class="tok-keyword">import</span> { Router } <span class="tok-keyword">from</span> <span class="tok-string">'#Router'</span>;
+<span class="tok-keyword">import</span> AdminController <span class="tok-keyword">from</span>
+  <span class="tok-string">'#controllers/Docs/RawMongo/AdminController.js'</span>;
+
+Router.<span class="tok-method">group</span>({ prefix: <span class="tok-string">'/docs/1.x/rawmongo/admin'</span> }, () =&gt; {
+  Router.<span class="tok-method">get</span>(<span class="tok-string">'/security'</span>, [
+    AdminController,
+    <span class="tok-string">'security'</span>,
+  ]);
+});</code></pre>
+          </section>
+
+          <section class="rn-home-iso-panel" data-iso-panel="view" role="tabpanel" hidden>
+            <div class="rn-home-code-meta">
+              <span>resources/views/dashboard/index.rnv · Shared source</span>
+              <button type="button" data-copy-code aria-label="Copy shared view example"><i class="icon-base ti tabler-copy"></i> Copy</button>
+            </div>
+            <pre><code><span class="tok-comment">&lt;!-- One Blade-like RNV language --&gt;</span>
+&#64;extends(<span class="tok-string">'layouts.app'</span>)
+
+&#64;section(<span class="tok-string">'content'</span>)
+  <span class="tok-tag">&lt;h1&gt;</span>&#123;&#123; title &#125;&#125;<span class="tok-tag">&lt;/h1&gt;</span>
+
+  &#64;if(user.active)
+    <span class="tok-tag">&lt;span</span> <span class="tok-attr">class</span>=<span class="tok-string">"badge"</span><span class="tok-tag">&gt;</span>Active<span class="tok-tag">&lt;/span&gt;</span>
+  &#64;endif
+&#64;endsection</code></pre>
+          </section>
+
+          <div class="rn-home-code-footer">
+            <span><i class="icon-base ti tabler-arrows-split-2"></i> Independent runtimes, shared architecture</span>
+            <a href="{{ isomorphismUrl ?? '/docs/1.x/architecture/isomorphism' }}">Read the architecture <i class="icon-base ti tabler-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <p class="rn-home-isomorphism-summary">
+        <strong>RawNode provides isomorphic MVC across independent server and browser runtimes, unifying architecture and views without mixing runtime responsibilities.</strong>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="rn-home-section rn-home-why-section" id="why-rawnode">
+  <div class="container-xxl">
+    <div class="rn-home-why-grid">
+      <div class="rn-home-why-copy">
+        <span class="rn-home-kicker">The central philosophy</span>
+        <h2>RawNode does not replace Node.js. It completes the application platform around it.</h2>
+        <p>
+          Stay close to the runtime while gaining the conventions, modularity, lifecycle, tooling, and production systems required by ambitious applications.
+        </p>
+        <a href="{{ philosophyUrl ?? '/docs/1.x/core-philosophy' }}" class="rn-home-text-link">
+          Read the core philosophy <i class="icon-base ti tabler-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="rn-home-principle-grid">
+        <article>
+          <i class="icon-base ti tabler-crown"></i>
+          <h3>Sovereign by design</h3>
+          <p>Self-contained, inspectable, self-hostable, and independent of an external framework runtime or dependency stack.</p>
+        </article>
+        <article>
+          <i class="icon-base ti tabler-cpu"></i>
+          <h3>Primitive-first</h3>
+          <p>Built directly on Node.js modules so control, performance, and runtime behavior remain visible.</p>
+        </article>
+        <article>
+          <i class="icon-base ti tabler-wave-sine"></i>
+          <h3>Non-blocking by design</h3>
+          <p>Async lifecycle hooks, streams, bounded work, backpressure, and event-loop-aware architecture.</p>
+        </article>
+        <article>
+          <i class="icon-base ti tabler-heart-handshake"></i>
+          <h3>Developer joyful</h3>
+          <p>Laravel-like conventions, fluent APIs, generated structure, diagnostics, and documentation—without leaving JavaScript.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="rn-home-section rn-home-protocol-section">
+  <div class="container-xxl">
+    <div class="rn-home-protocol-shell">
+      <div>
+        <span class="rn-home-kicker">One runtime, every protocol</span>
+        <h2>Build the whole system, not just the request handler.</h2>
+        <p>Run HTTP, WebSocket, TCP, and UDP services through one application lifecycle and one dependency container.</p>
+      </div>
+      <div class="rn-home-protocol-list">
+        <span><i class="icon-base ti tabler-world-www"></i> HTTP</span>
+        <span><i class="icon-base ti tabler-plug-connected"></i> WebSocket</span>
+        <span><i class="icon-base ti tabler-arrows-exchange"></i> TCP</span>
+        <span><i class="icon-base ti tabler-broadcast"></i> UDP</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="rn-home-section rn-home-protocol-section">
+  <div class="container-xxl">
+    <div class="rn-home-protocol-shell">
+      <div>
+        <span class="rn-home-kicker">
+          One host. One port. Four protocols.
+        </span>
+
+        <h2>
+          One endpoint for your entire application network.
+        </h2>
+
+        <p>
+          RawNode Unified runs HTTP, WebSocket, RawNode TCP, and
+          UDP/RUDP on the exact same host and numeric port. Each
+          protocol keeps its native engine, while startup, readiness,
+          health, metrics, draining, and graceful shutdown are
+          coordinated through one production lifecycle—simplifying
+          deployment, firewall rules, service discovery, and
+          operations.
+        </p>
+      </div>
+
+      <div
+        class="rn-home-protocol-list"
+        aria-label="Protocols available through the RawNode Unified endpoint"
+      >
+        <span>
+          <i class="icon-base ti tabler-world-www"></i>
+          HTTP
+        </span>
+
+        <span>
+          <i class="icon-base ti tabler-plug-connected"></i>
+          WebSocket
+        </span>
+
+        <span>
+          <i class="icon-base ti tabler-arrows-exchange"></i>
+          RawNode TCP
+        </span>
+
+        <span>
+          <i class="icon-base ti tabler-broadcast"></i>
+          UDP / RUDP
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="rn-home-section rn-home-cta-section">
+  <div class="container-xxl">
+    <div class="rn-home-cta-shell">
+      <div>
+        <span class="rn-home-kicker">Ready to build?</span>
+        <h2>Start primitive. Scale into the full platform.</h2>
+        <p>Follow the quick start, understand the lifecycle, and adopt only the RawNode layers your application needs.</p>
+      </div>
+      <div class="rn-home-cta-actions">
+        <a href="{{ quickStartUrl ?? '/docs/1.x/quick-start' }}" class="btn rn-home-btn-primary">
+          Quick Start <i class="icon-base ti tabler-arrow-right"></i>
+        </a>
+        <a href="{{ githubUrl ?? 'https://github.com/rawnode' }}" target="_blank" rel="noopener noreferrer" class="btn rn-home-btn-secondary">
+          <i class="icon-base ti tabler-brand-github"></i> GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+@endsection

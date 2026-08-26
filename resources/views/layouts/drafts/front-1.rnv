@@ -1,0 +1,293 @@
+<!doctype html>
+<html
+  lang="{{ lang ?? 'en' }}"
+  class="rawnode-front-layout {{ htmlClass ?? '' }}"
+  dir="{{ dir ?? 'ltr' }}"
+  data-bs-theme="{{ theme ?? 'dark' }}"
+  data-rn-docs-skin="{{ docsSkin ?? 'node-emerald' }}"
+  data-assets-path="{{ assetsPath ?? '/assets/' }}"
+  data-template="front-pages-no-customizer">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, viewport-fit=cover" />
+
+    <title>@yield('title', title ?? 'RawNode — Node.js Extended')</title>
+
+    <meta
+      name="description"
+      content="@yield('description', description ?? 'RawNode is a sovereign, zero-dependency, dual-nature application platform built directly from Node.js primitives.')" />
+    <meta name="robots" content="{{ robots ?? 'index, follow' }}" />
+    <meta name="application-name" content="RawNode" />
+    <meta name="generator" content="RawNode" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="{{ themeColorDark ?? '#0c121c' }}"
+      data-theme-color-dark="{{ themeColorDark ?? '#0c121c' }}"
+      data-theme-color-light="{{ themeColorLight ?? '#f4f7f5' }}" />
+
+    <link rel="canonical" href="{{ canonicalUrl ?? currentUrl ?? '' }}" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RawNode" />
+    <meta property="og:title" content="@yield('title', title ?? 'RawNode')" />
+    <meta
+      property="og:description"
+      content="@yield('description', description ?? 'Native Node.js. Fully extended.')" />
+    <meta property="og:url" content="{{ canonicalUrl ?? currentUrl ?? '' }}" />
+    @if(ogImage)
+      <meta property="og:image" content="{{ ogImage }}" />
+    @endif
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="@yield('title', title ?? 'RawNode')" />
+    <meta
+      name="twitter:description"
+      content="@yield('description', description ?? 'Native Node.js. Fully extended.')" />
+
+    @yield('meta')
+    @stack('meta')
+
+    <link rel="icon" type="image/x-icon" href="{{asset('img/favicon/favicon.ico')}}" />
+    <link rel="apple-touch-icon" href="{{asset('img/favicon/apple-touch-icon.png')}}" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&amp;display=swap"
+      rel="stylesheet" />
+
+    <link rel="stylesheet" href="{{asset('vendor/fonts/iconify-icons.css')}}" />
+    <link rel="stylesheet" href="{{asset('vendor/libs/node-waves/node-waves.css')}}" />
+    <link rel="stylesheet" href="{{asset('vendor/css/core.css')}}" />
+    <link rel="stylesheet" href="{{asset('css/demo.css')}}" />
+    <link rel="stylesheet" href="{{asset('vendor/css/pages/front-page.css')}}" />
+    <link
+      rel="stylesheet"
+      href="{{asset('css/rawnode-home.css')}}?v={{ homeAssetVersion ?? '2' }}"
+      data-rn-core />
+
+    @yield('vendorstyle')
+    @stack('vendorstyle')
+    @yield('pagestyle')
+    @stack('pagestyle')
+    @stack('head')
+
+    <script src="{{asset('vendor/js/helpers.js')}}" data-rn-core></script>
+    <script src="{{asset('js/config.js')}}" data-rn-core></script>
+  </head>
+
+  <body
+    class="rawnode-home-body {{ bodyClass ?? '' }}"
+    data-rn-home
+    data-search-url="{{ docsSearchUrl ?? '/docs/search' }}"
+    data-docs-url="{{ docsUrl ?? '/docs/1.x' }}">
+    <a class="rn-home-skip-link" href="#main-content">Skip to main content</a>
+
+    <nav class="rn-home-navbar" data-rn-home-navbar aria-label="Primary navigation">
+      <div class="container-fluid rn-home-navbar-inner">
+        <a class="rn-home-brand" href="{{ homeUrl ?? '/' }}" aria-label="RawNode home">
+          <span class="rn-home-brand-mark" aria-hidden="true">
+            <svg width="42" height="30" viewBox="0 0 42 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 4.5 16.5 1l8.5 3.5v9L16.5 17 8 13.5v-9Z" fill="currentColor" opacity=".92" />
+              <path d="M17 13.5 25.5 10l8.5 3.5v9L25.5 26 17 22.5v-9Z" fill="currentColor" opacity=".58" />
+              <circle cx="16.5" cy="9" r="2.25" fill="#0c121c" />
+              <circle cx="25.5" cy="18" r="2.25" fill="#0c121c" />
+              <path d="m18.3 10.4 5.35 5.15" stroke="#0c121c" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="rn-home-brand-name">RawNode</span>
+          <span class="rn-home-brand-badge">Node.js Extended</span>
+        </a>
+
+        <button
+          type="button"
+          class="rn-home-nav-toggle"
+          data-bs-toggle="collapse"
+          data-bs-target="#rnHomeNav"
+          aria-controls="rnHomeNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation">
+          <i class="icon-base ti tabler-menu-2"></i>
+        </button>
+
+        <div class="collapse navbar-collapse rn-home-nav-collapse" id="rnHomeNav">
+          <ul class="rn-home-nav-links">
+            <li><a href="{{ learnUrl ?? '/docs/1.x/getting-started' }}">Learn</a></li>
+            <li><a href="{{ aboutUrl ?? '#platform' }}">About</a></li>
+            <li><a href="{{ downloadUrl ?? '/docs/1.x/installation' }}">Download</a></li>
+            <li><a href="{{ blogUrl ?? '/blog' }}">Blog</a></li>
+            <li><a href="{{ docsUrl ?? '/docs/1.x' }}">Docs</a></li>
+            <li>
+              <a href="{{ contributeUrl ?? githubUrl ?? 'https://github.com/rawnode' }}" target="_blank" rel="noopener noreferrer">
+                Contribute <i class="icon-base ti tabler-arrow-up-right icon-14px"></i>
+              </a>
+            </li>
+          </ul>
+
+          <div class="rn-home-nav-actions">
+            <button
+              type="button"
+              class="rn-home-search-trigger"
+              data-rn-home-search-open
+              aria-label="Search RawNode documentation">
+              <i class="icon-base ti tabler-search"></i>
+              <span>Search docs…</span>
+              <kbd>⌘ K</kbd>
+            </button>
+
+            <div class="dropdown">
+              <button
+                type="button"
+                class="rn-home-icon-button dropdown-toggle hide-arrow"
+                id="rn-home-theme"
+                data-bs-toggle="dropdown"
+                aria-label="Change theme">
+                <i class="icon-base ti tabler-moon-stars theme-icon-active" data-icon="moon-stars"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="rn-home-theme">
+                <li>
+                  <button type="button" class="dropdown-item" data-bs-theme-value="light" aria-pressed="false">
+                    <i class="icon-base ti tabler-sun me-2" data-icon="sun"></i>Light
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="dropdown-item" data-bs-theme-value="dark" aria-pressed="true">
+                    <i class="icon-base ti tabler-moon-stars me-2" data-icon="moon-stars"></i>Dark
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="dropdown-item" data-bs-theme-value="system" aria-pressed="false">
+                    <i class="icon-base ti tabler-device-desktop-analytics me-2" data-icon="device-desktop-analytics"></i>System
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <a
+              class="rn-home-icon-button"
+              href="{{ githubUrl ?? 'https://github.com/rawnode' }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="RawNode on GitHub">
+              <i class="icon-base ti tabler-brand-github"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main id="main-content">
+      @yield('content')
+    </main>
+
+    <footer class="rn-home-footer">
+      <div class="container-xxl">
+        <div class="rn-home-footer-top">
+          <div class="rn-home-footer-brand">
+            <a class="rn-home-brand" href="{{ homeUrl ?? '/' }}">
+              <span class="rn-home-brand-mark" aria-hidden="true">
+                <svg width="38" height="27" viewBox="0 0 42 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8 4.5 16.5 1l8.5 3.5v9L16.5 17 8 13.5v-9Z" fill="currentColor" opacity=".92" />
+                  <path d="M17 13.5 25.5 10l8.5 3.5v9L25.5 26 17 22.5v-9Z" fill="currentColor" opacity=".58" />
+                </svg>
+              </span>
+              <span class="rn-home-brand-name">RawNode</span>
+            </a>
+            <p>Native Node.js. Fully extended.</p>
+          </div>
+
+          <div class="rn-home-footer-links">
+            <div>
+              <h6>Learn</h6>
+              <a href="{{ docsUrl ?? '/docs/1.x' }}">Documentation</a>
+              <a href="{{ quickStartUrl ?? '/docs/1.x/quick-start' }}">Quick Start</a>
+              <a href="{{ apiUrl ?? '/docs/1.x/api' }}">API Reference</a>
+            </div>
+            <div>
+              <h6>Project</h6>
+              <a href="{{ githubUrl ?? 'https://github.com/rawnode' }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a href="{{ releasesUrl ?? 'https://github.com/rawnode/releases' }}" target="_blank" rel="noopener noreferrer">Releases</a>
+              <a href="{{ contributeUrl ?? 'https://github.com/rawnode' }}" target="_blank" rel="noopener noreferrer">Contribute</a>
+            </div>
+            <div>
+              <h6>Community</h6>
+              <a href="{{ communityUrl ?? 'https://github.com/rawnode/discussions' }}" target="_blank" rel="noopener noreferrer">Discussions</a>
+              <a href="{{ securityUrl ?? '/docs/1.x/security' }}">Security</a>
+              <a href="{{ supportUrl ?? '/docs/support' }}">Support</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="rn-home-footer-bottom">
+          <div class="rn-home-release-badges">
+            <a href="{{ stableReleaseUrl ?? releasesUrl ?? '#' }}" class="rn-release-badge rn-release-badge-stable">
+              <span>{{ stableVersion ?? 'v1.x' }}</span> Stable
+            </a>
+            <a href="{{ nextReleaseUrl ?? '/docs/next' }}" class="rn-release-badge rn-release-badge-next">
+              <span>{{ nextVersion ?? 'Next' }}</span> Preview
+            </a>
+          </div>
+          <p>
+            © <span data-rn-current-year></span> RawNode contributors.
+            Built directly on Node.js primitives.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <div
+      class="modal fade rn-home-search-modal"
+      id="rnHomeSearchModal"
+      tabindex="-1"
+      aria-labelledby="rnHomeSearchTitle"
+      aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <h5 class="modal-title" id="rnHomeSearchTitle">Search RawNode</h5>
+              <p class="mb-0 text-body-secondary">Guides, API methods, configuration, CLI commands, and examples.</p>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-0">
+            <div class="rn-home-search-input-wrap">
+              <i class="icon-base ti tabler-search"></i>
+              <input
+                type="search"
+                class="form-control"
+                id="rnHomeSearchInput"
+                placeholder="Search documentation…"
+                autocomplete="off" />
+              <kbd>Esc</kbd>
+            </div>
+            <div id="rnHomeSearchResults" class="rn-home-search-results" aria-live="polite">
+              <div class="rn-home-search-empty">
+                <i class="icon-base ti tabler-command"></i>
+                <p>Start typing to search the RawNode documentation.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="{{asset('vendor/libs/popper/popper.js')}}" data-rn-core></script>
+    <script src="{{asset('vendor/js/bootstrap.js')}}" data-rn-core></script>
+    <script src="{{asset('vendor/libs/node-waves/node-waves.js')}}" data-rn-core></script>
+    <script
+      type="module"
+      src="{{asset('js/rawnode-home.js')}}?v={{ homeAssetVersion ?? '2' }}"
+      data-rn-core></script>
+       <script type="module" src="{{ asset('js/app.js') }}"   
+      data-rn-core></script>
+
+    @yield('vendorscript')
+    @stack('vendorscript')
+    @yield('pagescript')
+    @stack('pagescript')
+  </body>
+</html>

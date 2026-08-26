@@ -1,0 +1,165 @@
+{
+  "name": "phone",
+  "version": "1.1.0",
+  "description": "RawNode Phone: zero-dependency, compatibility-first enterprise SMS/MMS delivery",
+  "keywords": [
+    "rawnode",
+    "phone",
+    "sms",
+    "mms",
+    "zero-dependency",
+    "enterprise"
+  ],
+  "homepage": "https://rawnode.org",
+  "license": "MIT",
+  "author": "RawNode",
+  "type": "commonjs",
+  "main": "./index.cjs",
+  "module": "./index.mjs",
+  "types": "./types/index.d.ts",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "rawnode-phone": "./bin/rawnode-phone.js",
+    "phone": "./bin/rawnode-phone.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.cjs"
+    },
+    "./providers": {
+      "types": "./types/providers.d.ts",
+      "import": "./providers.mjs",
+      "require": "./providers.cjs"
+    },
+    "./testing": {
+      "types": "./types/testing.d.ts",
+      "import": "./testing.mjs",
+      "require": "./testing.cjs"
+    },
+    "./config": {
+      "types": "./types/config.d.ts",
+      "import": "./config/phone.mjs",
+      "require": "./config/phone.cjs"
+    },
+    "./inbound": {
+      "types": "./types/inbound.d.ts",
+      "import": "./inbound.mjs",
+      "require": "./inbound.cjs"
+    },
+    "./outbox": {
+      "types": "./types/outbox.d.ts",
+      "import": "./outbox.mjs",
+      "require": "./outbox.cjs"
+    },
+    "./webhooks": {
+      "types": "./types/webhooks.d.ts",
+      "import": "./webhooks.mjs",
+      "require": "./webhooks.cjs"
+    },
+    "./verification": {
+      "types": "./types/verification.d.ts",
+      "import": "./verification.mjs",
+      "require": "./verification.cjs"
+    },
+    "./observability": {
+      "types": "./types/observability.d.ts",
+      "import": "./observability.mjs",
+      "require": "./observability.cjs"
+    },
+    "./integration": {
+      "types": "./types/integrations.d.ts",
+      "import": "./integration.mjs",
+      "require": "./integration.cjs"
+    },
+    "./package.json": "./package.json",
+    "./integrations": {
+      "types": "./types/integrations.d.ts",
+      "import": "./integrations.mjs",
+      "require": "./integrations.cjs"
+    },
+    "./queue": {
+      "types": "./types/queue.d.ts",
+      "import": "./queue.mjs",
+      "require": "./queue.cjs"
+    },
+    "./errors": {
+      "types": "./types/errors.d.ts",
+      "import": "./errors.mjs",
+      "require": "./errors.cjs"
+    },
+    "./reliability": {
+      "types": "./types/reliability.d.ts",
+      "import": "./reliability.mjs",
+      "require": "./reliability.cjs"
+    }
+  },
+  "files": [
+    "bin",
+    "config",
+    "database",
+    "docs",
+    "src",
+    "types",
+    "index.js",
+    "index.cjs",
+    "index.mjs",
+    "README.md",
+    "CHANGELOG.md",
+    "UPGRADE.md",
+    "COMPATIBILITY.md",
+    "LICENSE",
+    "integrations.cjs",
+    "integrations.mjs",
+    "integration.cjs",
+    "integration.mjs",
+    "providers.cjs",
+    "providers.mjs",
+    "testing.cjs",
+    "testing.mjs",
+    "config.mjs",
+    "queue.cjs",
+    "queue.mjs",
+    "errors.cjs",
+    "errors.mjs",
+    "inbound.cjs",
+    "inbound.mjs",
+    "outbox.cjs",
+    "outbox.mjs",
+    "webhooks.cjs",
+    "webhooks.mjs",
+    "verification.cjs",
+    "verification.mjs",
+    "observability.cjs",
+    "observability.mjs",
+    "benchmarks",
+    "MANIFEST.json",
+    "reliability.cjs",
+    "reliability.mjs"
+  ],
+  "scripts": {
+    "test": "node tools/run-tests.cjs all",
+    "test:contract": "node tools/run-tests.cjs contract",
+    "test:unit": "node tools/run-tests.cjs unit",
+    "test:integration": "node tools/run-tests.cjs integration",
+    "check": "node tools/check-source.cjs && node tools/check-imports.cjs && node tools/check-exports.cjs",
+    "check:types": "node tools/check-types.cjs",
+    "doctor": "node ./bin/rawnode-phone.js doctor --json",
+    "bench": "node benchmarks/run.cjs",
+    "prepack": "npm run check && npm test && npm run check:types && npm run ci:zero-deps",
+    "ci:zero-deps": "node tools/verify-zero-dependencies.cjs",
+    "test:e2e": "node tools/run-tests.cjs e2e",
+    "test:types": "node tools/check-types.cjs",
+    "test:smoke": "node tools/run-tests.cjs smoke",
+    "bench:core": "node benchmarks/run.cjs",
+    "bundle:source": "node tools/build-source-bundle.cjs",
+    "manifest": "node tools/build-manifest.cjs"
+  },
+  "dependencies": {},
+  "optionalDependencies": {},
+  "peerDependencies": {}
+}

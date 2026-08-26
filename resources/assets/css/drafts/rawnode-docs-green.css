@@ -1,0 +1,421 @@
+/**
+ * RawNode Official Documentation — Node.js Green Skin
+ *
+ * Matches the background and brand colors of https://nodejs.org/en
+ * Load this file AFTER rawnode-docs-green.css.
+ * Uses the skin selector: <html data-rn-docs-skin="rawnode-green">
+ */
+
+/* --------------------------------------------------------------------------
+ * Node.js brand tokens (bright green, light gray‑green background)
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'] {
+  --rn-green-50: #eaf4e8;
+  --rn-green-100: #c8e3c1;
+  --rn-green-200: #a1d098;
+  --rn-green-300: #7bbd6f;
+  --rn-green-400: #5fa04e;
+  --rn-green-500: #539e43;   /* Node.js official green */
+  --rn-green-600: #43853d;
+  --rn-green-700: #356c30;
+  --rn-green-800: #285324;
+  --rn-green-900: #1b3c18;
+  --rn-green-950: #0c1d0a;
+
+  --rn-lime-300: #9ac267;
+  --rn-lime-400: #7da64a;
+  --rn-mint-400: #5aa87a;
+
+  --rn-brand-primary: var(--rn-green-500);
+  --rn-brand-primary-rgb: 83, 158, 67;
+  --rn-brand-secondary: var(--rn-green-700);
+
+  --rn-brand-gradient: linear-gradient(
+    135deg,
+    #30662c 0%,
+    #43853d 38%,
+    #539e43 70%,
+    #6faa5b 100%
+  );
+
+  --rn-brand-gradient-soft: linear-gradient(
+    135deg,
+    rgba(83, 158, 67, .11),
+    rgba(122, 166, 74, .035)
+  );
+
+  --rn-brand-glow: 0 14px 42px rgba(47, 107, 38, .18);
+  --rn-brand-focus: 0 0 0 .22rem rgba(83, 158, 67, .18);
+}
+
+/* --------------------------------------------------------------------------
+ * Light mode — nodejs.org background (#f3f5f7)
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='light'] {
+  --bs-primary: #539e43;
+  --bs-primary-rgb: 83, 158, 67;
+  --bs-primary-text-emphasis: #356c30;
+  --bs-primary-bg-subtle: #d9ecda;
+  --bs-primary-border-subtle: #aed5b1;
+
+  --bs-link-color: #43853d;
+  --bs-link-color-rgb: 67, 133, 61;
+  --bs-link-hover-color: #356c30;
+  --bs-link-hover-color-rgb: 53, 108, 48;
+
+  --bs-body-bg: #f3f5f7;               /* nodejs.org background */
+  --bs-body-bg-rgb: 243, 245, 247;
+  --bs-body-color: #3a4a3d;
+  --bs-body-color-rgb: 58, 74, 61;
+  --bs-heading-color: #1a3a1e;
+  --bs-emphasis-color: #0e2812;
+
+  --bs-paper-bg: #ffffff;
+  --bs-paper-bg-rgb: 255, 255, 255;
+  --bs-base-color: #1a3a1e;
+  --bs-base-color-rgb: 26, 58, 30;
+
+  --bs-secondary-color: #637a66;
+  --bs-secondary-color-rgb: 99, 122, 102;
+  --bs-secondary-bg: #e7efe8;
+  --bs-secondary-bg-rgb: 231, 239, 232;
+  --bs-tertiary-bg: #dde7de;
+  --bs-tertiary-bg-rgb: 221, 231, 222;
+
+  --bs-border-color: #ced9d0;
+  --bs-border-color-translucent: rgba(18, 57, 31, .08);
+  --bs-focus-ring-color: rgba(83, 158, 67, .22);
+
+  --bs-menu-bg: #ffffff;
+  --bs-menu-bg-rgb: 255, 255, 255;
+  --bs-menu-color: #2e4a32;
+  --bs-menu-color-rgb: 46, 74, 50;
+  --bs-menu-hover-color: #1c5a30;
+  --bs-menu-hover-bg: rgba(83, 158, 67, .06);
+  --bs-menu-sub-active-bg: rgba(83, 158, 67, .09);
+  --bs-menu-sub-active-color: #164f29;
+
+  --rn-docs-code-bg: #0b1e0d;
+  --rn-docs-code-header: #112013;
+  --rn-docs-code-text: #dcecdf;
+  --rn-docs-code-muted: #7f8f82;
+  --rn-docs-border: rgba(22, 74, 39, .14);
+  --rn-docs-border-strong: rgba(22, 74, 39, .24);
+  --rn-docs-muted-surface: rgba(83, 158, 67, .04);
+}
+
+/* --------------------------------------------------------------------------
+ * Dark mode — deep green (kept readable, brand accents)
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] {
+  --bs-primary: #5fa04e;
+  --bs-primary-rgb: 95, 160, 78;
+  --bs-primary-text-emphasis: #9ccf95;
+  --bs-primary-bg-subtle: #142c16;
+  --bs-primary-border-subtle: #2b5630;
+  --bs-primary-contrast: #edf7ef;
+
+  --bs-link-color: #78b571;
+  --bs-link-color-rgb: 120, 181, 113;
+  --bs-link-hover-color: #96c892;
+  --bs-link-hover-color-rgb: 150, 200, 146;
+
+  --bs-body-bg: #0e1c10;
+  --bs-body-bg-rgb: 14, 28, 16;
+  --bs-body-color: #a8bdaa;
+  --bs-body-color-rgb: 168, 189, 170;
+  --bs-heading-color: #dcecdf;
+  --bs-emphasis-color: #f0f8f2;
+
+  --bs-paper-bg: #142018;
+  --bs-paper-bg-rgb: 20, 32, 24;
+  --bs-base-color: #d3e5d7;
+  --bs-base-color-rgb: 211, 229, 215;
+
+  --bs-secondary-color: #718a77;
+  --bs-secondary-color-rgb: 113, 138, 119;
+  --bs-secondary-bg: #142819;
+  --bs-secondary-bg-rgb: 20, 40, 25;
+  --bs-tertiary-bg: #1e3322;
+  --bs-tertiary-bg-rgb: 30, 51, 34;
+
+  --bs-border-color: #243e28;
+  --bs-border-color-translucent: rgba(171, 211, 179, .1);
+  --bs-focus-ring-color: rgba(95, 160, 78, .24);
+
+  --bs-box-shadow: 0 .3rem 1.2rem rgba(0, 0, 0, .34);
+  --bs-box-shadow-sm: 0 .15rem .75rem rgba(0, 0, 0, .3);
+  --bs-box-shadow-lg: 0 1rem 2.8rem rgba(0, 0, 0, .44);
+  --bs-floating-component-shadow: 0 1.1rem 3.2rem rgba(0, 0, 0, .5);
+
+  --bs-menu-bg: #0b1a0d;
+  --bs-menu-bg-rgb: 11, 26, 13;
+  --bs-menu-color: #9fb3a3;
+  --bs-menu-color-rgb: 159, 179, 163;
+  --bs-menu-hover-color: #dcecdf;
+  --bs-menu-hover-bg: rgba(95, 160, 78, .055);
+  --bs-menu-sub-active-bg: rgba(95, 160, 78, .085);
+  --bs-menu-sub-active-color: #c5ddca;
+  --bs-menu-divider-color: rgba(167, 207, 176, .06);
+
+  --rn-docs-code-bg: #020604;
+  --rn-docs-code-header: #07100a;
+  --rn-docs-code-text: #d9eadc;
+  --rn-docs-code-muted: #718777;
+  --rn-docs-border: rgba(126, 177, 138, .11);
+  --rn-docs-border-strong: rgba(126, 177, 138, .2);
+  --rn-docs-muted-surface: rgba(95, 160, 78, .035);
+}
+
+/* --------------------------------------------------------------------------
+ * Canvas background (light mode now uses #f3f5f7 exactly)
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'] body.rawnode-docs-body {
+  background-image:
+    radial-gradient(
+      circle at 10% -8%,
+      rgba(var(--bs-primary-rgb), .06),
+      transparent 34rem
+    ),
+    radial-gradient(
+      circle at 92% 12%,
+      rgba(67, 133, 61, .035),
+      transparent 30rem
+    );
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] body.rawnode-docs-body {
+  background-color: #0e1c10;
+}
+
+/* --------------------------------------------------------------------------
+ * Sidebar, navbar and elevated surfaces
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-sidebar {
+  background:
+    linear-gradient(
+      180deg,
+      #0f2012 0%,
+      #0b1a0d 26%,
+      #091509 100%
+    );
+  box-shadow: .8rem 0 3.2rem rgba(0, 0, 0, .34);
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-brand {
+  background: linear-gradient(
+    135deg,
+    rgba(32, 72, 34, .54),
+    rgba(11, 26, 13, .18)
+  );
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-navbar.navbar-detached {
+  border-color: rgba(126, 177, 138, .12);
+  background: rgba(11, 22, 13, .92);
+  box-shadow: 0 .85rem 2.8rem rgba(0, 0, 0, .38);
+  backdrop-filter: saturate(125%) blur(16px);
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .dropdown-menu,
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .modal-content,
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .offcanvas,
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .card {
+  background-color: #142018;
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-search-trigger {
+  background: rgba(95, 160, 78, .028);
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-search-trigger:hover,
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-search-trigger:focus-visible {
+  background: rgba(95, 160, 78, .065);
+}
+
+/* --------------------------------------------------------------------------
+ * Active navigation — bright green accent
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'] .docs-sidebar .menu-item.active > .menu-link:not(.menu-toggle) {
+  border-color: rgba(147, 198, 143, .14);
+  background: linear-gradient(
+    135deg,
+    #1f4121 0%,
+    #265228 52%,
+    #346a36 100%
+  );
+  box-shadow: 0 .45rem 1.15rem rgba(12, 58, 18, .32);
+  color: #edf7ef;
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-sidebar .menu-item.active > .menu-link:not(.menu-toggle) {
+  color: #edf7ef;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-sidebar .menu-item.open > .menu-link.menu-toggle,
+html[data-rn-docs-skin='rawnode-green'] .docs-sidebar .menu-item.active > .menu-link.menu-toggle {
+  border-color: rgba(var(--bs-primary-rgb), .1);
+  background: rgba(var(--bs-primary-rgb), .075);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-sidebar .menu-item:not(.active) > .menu-link:hover {
+  background: rgba(var(--bs-primary-rgb), .052);
+}
+
+/* --------------------------------------------------------------------------
+ * Brand text and headings
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'] .docs-brand-text,
+html[data-rn-docs-skin='rawnode-green'] .app-brand-text {
+  background: linear-gradient(
+    115deg,
+    #7ab47c 0%,
+    #539e43 48%,
+    #356c30 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-page-header .display-5,
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-page-header h1 {
+  background: linear-gradient(
+    115deg,
+    #dcecdf 0%,
+    #dcecdf 55%,
+    #8ec98a 82%,
+    #5fa04e 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+/* --------------------------------------------------------------------------
+ * Buttons, badges and interactive accents
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'] .btn-primary {
+  background: linear-gradient(
+    135deg,
+    #1f4121 0%,
+    #265228 45%,
+    #3e753f 100%
+  );
+  box-shadow: 0 .45rem 1rem rgba(12, 58, 18, .3);
+  color: #f0f8f2;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .btn-primary:hover,
+html[data-rn-docs-skin='rawnode-green'] .btn-primary:focus-visible {
+  filter: brightness(1.08) saturate(1.02);
+  box-shadow: 0 .6rem 1.35rem rgba(12, 58, 18, .36);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .bg-label-primary,
+html[data-rn-docs-skin='rawnode-green'] .badge.bg-label-primary {
+  border-color: rgba(var(--bs-primary-rgb), .15);
+  background-color: rgba(var(--bs-primary-rgb), .085) !important;
+}
+
+/* --------------------------------------------------------------------------
+ * Reading surfaces, TOC and page navigation
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'][data-bs-theme='dark'] .docs-page-nav-card {
+  background: #142018;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-page-nav-card:hover {
+  border-color: rgba(var(--bs-primary-rgb), .28);
+  background: linear-gradient(
+    135deg,
+    rgba(32, 72, 34, .34),
+    rgba(20, 32, 24, .86)
+  );
+  box-shadow: 0 .75rem 1.8rem rgba(0, 0, 0, .2);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-toc-nav a.active,
+html[data-rn-docs-skin='rawnode-green'] [data-docs-toc] a.active,
+html[data-rn-docs-skin='rawnode-green'] .docs-toc-nav a[aria-current='true'] {
+  background: linear-gradient(
+    90deg,
+    rgba(var(--bs-primary-rgb), .075),
+    transparent
+  );
+}
+
+/* --------------------------------------------------------------------------
+ * Code, tables and callouts
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'] .docs-code,
+html[data-rn-docs-skin='rawnode-green'] .docs-code-block,
+html[data-rn-docs-skin='rawnode-green'] .docs-article-content pre {
+  border-color: rgba(var(--bs-primary-rgb), .12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .018),
+    0 .8rem 2.2rem rgba(0, 0, 0, .22);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-code-header,
+html[data-rn-docs-skin='rawnode-green'] .docs-code-block-header {
+  border-bottom-color: rgba(var(--bs-primary-rgb), .11);
+  background:
+    linear-gradient(
+      90deg,
+      rgba(var(--bs-primary-rgb), .055),
+      transparent 58%
+    ),
+    var(--rn-docs-code-header);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-article-content :not(pre) > code,
+html[data-rn-docs-skin='rawnode-green'] .markdown-body :not(pre) > code {
+  border-color: rgba(var(--bs-primary-rgb), .12);
+  background: rgba(var(--bs-primary-rgb), .055);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-article-content table thead,
+html[data-rn-docs-skin='rawnode-green'] .markdown-body table thead {
+  background: rgba(var(--bs-primary-rgb), .05);
+}
+
+html[data-rn-docs-skin='rawnode-green'] .docs-callout,
+html[data-rn-docs-skin='rawnode-green'] .markdown-alert {
+  background: linear-gradient(
+    90deg,
+    rgba(var(--bs-primary-rgb), .065),
+    rgba(var(--bs-primary-rgb), .018) 44%,
+    transparent
+  );
+}
+
+/* --------------------------------------------------------------------------
+ * Scrollbar and SDSPA progress
+ * -------------------------------------------------------------------------- */
+
+html[data-rn-docs-skin='rawnode-green'] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    var(--rn-green-600),
+    var(--rn-green-800)
+  );
+  background-clip: padding-box;
+}
+
+html[data-rn-docs-skin='rawnode-green'] .rn-sdspa-progress > span,
+html[data-rn-docs-skin='rawnode-green'] #rn-sdspa-progress > span {
+  background: linear-gradient(
+    90deg,
+    #30662c,
+    #539e43
+  );
+  box-shadow: 0 0 .75rem rgba(83, 158, 67, .32);
+}

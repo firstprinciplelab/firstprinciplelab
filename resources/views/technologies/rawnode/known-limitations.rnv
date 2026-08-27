@@ -1,0 +1,130 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="robots" content="index, follow" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-rawnode-page-hero" aria-labelledby="rawnode-limitations-title">
+  <div class="fpl-container fpl-rawnode-page-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode known limitations</p>
+      <h1 id="rawnode-limitations-title">A trustworthy platform states where confidence ends.</h1>
+      <p>
+        This record separates verified source capability from incomplete public evidence, application-specific activation, structural trade-offs, and requirements RawNode may decide not to own.
+      </p>
+    </div>
+    <div class="fpl-rawnode-page-hero__aside">
+      <span>Limitations rule</span>
+      <strong>Missing evidence is itself a public boundary.</strong>
+      <p>Silence must not be converted into maturity, compatibility, security, performance, or adoption claims.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="limitations-current-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Current public limitations</p>
+        <h2 id="limitations-current-title">The flagship experience is intentionally incomplete where authority is incomplete.</h2>
+      </div>
+      <p>These are current public evidence and integration boundaries. They may be resolved, narrowed, expanded, or superseded as the source and institutional records evolve.</p>
+    </div>
+
+    <div class="fpl-limitation-register">
+      <article data-severity="material"><span>Evidence gap</span><h3>No approved per-primitive maturity ledger</h3><p>The canonical inventory verifies source identity and family membership, not a universal Stable or Production Validated status for all {{ primitiveCount }} modules.</p></article>
+      <article data-severity="material"><span>Release gap</span><h3>No authoritative public release lineage yet</h3><p>Package metadata exists, but source revision, included scope, compatibility, migration, security evidence, limitations, rollback, and approval have not been reconciled into public release records.</p></article>
+      <article data-severity="material"><span>Benchmark gap</span><h3>No reviewed comparative benchmark report here</h3><p>Benchmark harness source exists. This experience does not publish superiority numbers without equivalent implementations, frozen environments, raw outputs, review, and limitations.</p></article>
+      <article data-severity="material"><span>Production gap</span><h3>No universal production-validation claim</h3><p>This website exercises a defined public subset. It does not validate every primitive, protocol, profile, data system, distributed capability, or deployment topology.</p></article>
+      <article data-severity="current"><span>Application boundary</span><h3>First Principle Lab currently owns an HTTP public surface</h3><p>WebSocket, TCP, and UDP engines remain available in RawNode, but this application has not declared FPL-specific route graphs or operational ownership for them.</p></article>
+      <article data-severity="current"><span>Publication boundary</span><h3>Source and documentation links still require canonical reconciliation</h3><p>The final public module pages must connect each primitive to the correct package identity, source, docs, release, maturity, benchmarks, and limitations.</p></article>
+      <article data-severity="current"><span>Security boundary</span><h3>No public certification or complete deployment assurance</h3><p>Security architecture and control source are visible, but assurance remains profile-, configuration-, infrastructure-, key-, integration-, and operations-specific.</p></article>
+      <article data-severity="current"><span>Governance boundary</span><h3>Capability ownership decisions are not yet public as a complete register</h3><p>Requirements still need explicit YES, NOT YET, or SHOULD NOT classification when ownership is ambiguous.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--muted" aria-labelledby="limitations-tradeoffs-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading">
+      <p class="fpl-kicker">Structural trade-offs</p>
+      <h2 id="limitations-tradeoffs-title">Primitive ownership reduces hidden dependency cost—but increases explicit engineering responsibility.</h2>
+    </div>
+
+    <div class="fpl-tradeoff-grid">
+      <article><span>Learning</span><h3>More of Node.js remains visible</h3><p>Teams gain direct control, but must understand streams, sockets, events, lifecycle, backpressure, security boundaries, and operational behavior.</p></article>
+      <article><span>Maintenance</span><h3>Native ownership is real ownership</h3><p>Protocol correctness, compatibility, performance, types, docs, security review, testing, and incident response cannot be delegated to a large external ecosystem.</p></article>
+      <article><span>Configuration</span><h3>Profiles make trade-offs explicit</h3><p>Compatibility, enterprise, production, strict, test, or specialized profiles improve clarity but increase the need for disciplined environment governance.</p></article>
+      <article><span>Composition</span><h3>A large platform has interaction costs</h3><p>Lifecycle, routing, SDSPA, Live, Reactive, Events, Security, data, and multiprotocol systems require clear ownership to avoid duplicated authority.</p></article>
+      <article><span>Deployment</span><h3>Multiprotocol operation is infrastructure-sensitive</h3><p>Proxies, TLS, upgrades, UDP reachability, trust boundaries, graceful drain, observability, and protocol-specific failure behavior must be designed intentionally.</p></article>
+      <article><span>Scope</span><h3>Not every useful capability belongs in RawNode</h3><p>A mature decision may use an external service or platform when RawNode ownership would be unsafe, non-generalizable, or operationally inferior.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--night" aria-labelledby="limitations-decision-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse">
+      <p class="fpl-kicker fpl-kicker--inverse">Ownership decision</p>
+      <h2 id="limitations-decision-title">A limitation should lead to a deliberate decision—not uncontrolled expansion.</h2>
+    </div>
+
+    <div class="fpl-limitation-decision-grid">
+      <article><span>YES</span><h3>RawNode already owns it</h3><p>Verify the contract, improve evidence, document the boundary, and preserve compatibility.</p></article>
+      <article><span>NOT YET</span><h3>It belongs in scope but remains incomplete</h3><p>Record the capability gap, research question, candidate design, verification plan, release path, and production revalidation.</p></article>
+      <article><span>SHOULD NOT</span><h3>Another system should own it</h3><p>Preserve the rationale, integration boundary, security model, operational responsibility, and exit strategy.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="limitations-resolution-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Resolution standard</p>
+        <h2 id="limitations-resolution-title">A limitation is resolved only when the public record changes with the evidence.</h2>
+      </div>
+      <p>Implementation alone is insufficient. Verification, release scope, documentation, migration, security, operations, and known residual risk must move together.</p>
+    </div>
+
+    <ol class="fpl-limitation-resolution">
+      <li><span>01</span><strong>Record</strong><p>State the gap, affected versions, environments, users, and consequence.</p></li>
+      <li><span>02</span><strong>Classify</strong><p>Choose YES, NOT YET, or SHOULD NOT and identify the responsible owner.</p></li>
+      <li><span>03</span><strong>Verify</strong><p>Produce correctness, security, performance, compatibility, and operational evidence appropriate to the change.</p></li>
+      <li><span>04</span><strong>Release</strong><p>Publish the source revision, migration, limitations, rollback, and approval record.</p></li>
+      <li><span>05</span><strong>Observe</strong><p>Revalidate in production and reopen the limitation when new evidence requires it.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--muted" aria-labelledby="limitations-record-title">
+  <div class="fpl-container fpl-limitations-record-note">
+    <div>
+      <p class="fpl-kicker">Living record</p>
+      <h2 id="limitations-record-title">This page is part of the technology contract.</h2>
+    </div>
+    <p>
+      Known limitations must remain reachable from overview, maturity, releases, evidence, and security. Resolved items should move into release and revision history rather than disappearing without explanation.
+    </p>
+  </div>
+</section>
+
+<section class="fpl-rawnode-next" aria-labelledby="rawnode-limitations-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div>
+      <p class="fpl-kicker fpl-kicker--inverse">Continue evaluating</p>
+      <h2 id="rawnode-limitations-next-title">Return to the architecture with the boundaries visible.</h2>
+    </div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/architecture">Architecture <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode">RawNode overview <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

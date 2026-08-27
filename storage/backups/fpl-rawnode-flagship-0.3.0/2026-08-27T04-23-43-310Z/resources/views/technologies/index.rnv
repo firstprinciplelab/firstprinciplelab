@@ -1,0 +1,133 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+<section class="fpl-page-hero fpl-page-hero--technologies" aria-labelledby="technologies-page-title">
+  <div class="fpl-container fpl-page-hero__grid">
+    <div class="fpl-page-hero__content">
+      <p class="fpl-eyebrow">Technologies</p>
+      <h1 id="technologies-page-title">Engineer from native foundations upward.</h1>
+      <p class="fpl-page-hero__lede">
+        First Principle Lab technologies turn validated understanding into reusable platforms, primitives, and systems whose ownership, maturity, evidence, and limitations remain visible.
+      </p>
+      <div class="fpl-actions" aria-label="Technology page actions">
+        <a class="fpl-button fpl-button--light" href="#rawnode">Explore the flagship <span aria-hidden="true">↓</span></a>
+        <a class="fpl-button fpl-button--ghost" href="#technology-standards">How technologies earn trust <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <nav class="fpl-page-index fpl-page-index--inverse" aria-label="Technology page contents">
+      <span>Technology portfolio</span>
+      <ol>
+        <li><a href="#rawnode"><b>01</b> RawNode flagship</a></li>
+        <li><a href="#technology-families"><b>02</b> Technology families</a></li>
+        <li><a href="#technology-standards"><b>03</b> Evidence standard</a></li>
+        <li><a href="#technology-record"><b>04</b> Public record state</a></li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<section id="rawnode" class="fpl-page-section fpl-technology-feature" aria-labelledby="rawnode-feature-title">
+  <div class="fpl-container">
+    <div class="fpl-technology-feature__identity">
+      <div>
+        <p class="fpl-kicker">Current flagship technology</p>
+        <h2 id="rawnode-feature-title">RawNode</h2>
+      </div>
+      <p>
+        A primitive-first Node.js application and distributed-systems platform engineered from runtime foundations rather than assembled around a conventional framework stack.
+      </p>
+    </div>
+
+    <div class="fpl-technology-feature__statement">
+      <span>Node.js extended.</span>
+      <strong>Extreme depth internally.<br />Exceptional simplicity externally.</strong>
+    </div>
+
+    <div class="fpl-capability-bands" aria-label="RawNode capability layers">
+      <div><span>Foundation</span><strong>Lifecycle · DI · Configuration · Console</strong></div>
+      <div><span>Protocols</span><strong>HTTP · WebSocket · TCP · UDP · Unified</strong></div>
+      <div><span>Application</span><strong>Routing · View · SDSPA · Live · Reactive</strong></div>
+      <div><span>Systems</span><strong>Data · Cache · Events · Security · Operations</strong></div>
+    </div>
+
+    <p class="fpl-technology-feature__note">
+      The dedicated RawNode flagship experience—architecture, primitive inventory, maturity, releases, evidence, source, documentation, and known limitations—is the next technology implementation slice.
+    </p>
+  </div>
+</section>
+
+<section id="technology-families" class="fpl-page-section fpl-page-section--muted" aria-labelledby="technology-families-title">
+  <div class="fpl-container">
+    <div class="fpl-page-heading fpl-page-heading--split">
+      <div>
+        <p class="fpl-kicker">Technology families</p>
+        <h2 id="technology-families-title">Distinct systems with distinct responsibilities.</h2>
+      </div>
+      <p>RawRust and RawPress are not decorative product names or language ports of RawNode. Each family must justify its own technical scope.</p>
+    </div>
+
+    <div class="fpl-family-grid">
+      <article id="rawrust" class="fpl-family-card">
+        <span>Systems-oriented technology family</span>
+        <h3>RawRust</h3>
+        <p>Engineering for native performance, control, systems safety, and durable technical infrastructure.</p>
+        <dl>
+          <div><dt>Status</dt><dd>Technology family</dd></div>
+          <div><dt>Boundary</dt><dd>Not defined as a RawNode rewrite</dd></div>
+        </dl>
+      </article>
+
+      <article id="rawpress" class="fpl-family-card">
+        <span>WordPress and PHP technology family</span>
+        <h3>RawPress</h3>
+        <p>Stronger application architecture for WordPress and PHP while preserving the foundations those systems should continue to own.</p>
+        <dl>
+          <div><dt>Status</dt><dd>Technology family</dd></div>
+          <div><dt>Boundary</dt><dd>Native foundations before unnecessary replacement</dd></div>
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="technology-standards" class="fpl-page-section" aria-labelledby="technology-standards-title">
+  <div class="fpl-container">
+    <div class="fpl-page-heading">
+      <p class="fpl-kicker">Technology evidence standard</p>
+      <h2 id="technology-standards-title">A technology earns trust through architecture, evidence, and visible limits.</h2>
+    </div>
+
+    <div class="fpl-standard-grid">
+      <article><span>01</span><h3>Research origin</h3><p>Which problem, production observation, or technical question justified the work?</p></article>
+      <article><span>02</span><h3>Architecture</h3><p>What does the technology own, what composes it, and what should remain outside its scope?</p></article>
+      <article><span>03</span><h3>Maturity</h3><p>Which capabilities are exploratory, validated, production candidates, stable, deprecated, or superseded?</p></article>
+      <article><span>04</span><h3>Evidence</h3><p>Which source revision, workload, environment, benchmark, test, or production record supports a claim?</p></article>
+      <article><span>05</span><h3>Limitations</h3><p>Where is the technology incomplete, inappropriate, more costly, or weaker than another approach?</p></article>
+      <article><span>06</span><h3>Release lineage</h3><p>Which version contains the behavior, and how do changes, compatibility, and supersession remain traceable?</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="technology-record" class="fpl-page-section fpl-page-section--night" aria-labelledby="technology-record-title">
+  <div class="fpl-container fpl-truth-state fpl-truth-state--inverse">
+    <div>
+      <p class="fpl-kicker fpl-kicker--inverse">Public technology record</p>
+      <h2 id="technology-record-title">Prominence does not lower the evidence requirement.</h2>
+    </div>
+    <div>
+      <strong>Publication rule</strong>
+      <p>
+        Module counts, maturity labels, benchmarks, production claims, adoption claims, and security claims will be published only after their current source and evidence are verified.
+      </p>
+      <a class="fpl-text-link fpl-text-link--inverse" href="/research">See the research method <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

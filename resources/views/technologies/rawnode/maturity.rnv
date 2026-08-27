@@ -1,0 +1,131 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-rawnode-page-hero" aria-labelledby="rawnode-maturity-title">
+  <div class="fpl-container fpl-rawnode-page-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">Evidence-based maturity</p>
+      <h1 id="rawnode-maturity-title">Source presence is the beginning of a maturity claim—not the end.</h1>
+      <p>
+        RawNode maturity is evaluated per capability and release. A platform-wide label cannot erase differences among modules, profiles, environments, integrations, and evidence quality.
+      </p>
+    </div>
+    <div class="fpl-rawnode-page-hero__aside">
+      <span>Public rule</span>
+      <strong>No universal “production-ready” badge without scoped evidence.</strong>
+      <p>Production validation must name the version, capability, environment, workload, controls, and limitations.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="maturity-states-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Maturity language</p>
+        <h2 id="maturity-states-title">Eight states preserve progress, uncertainty, and supersession.</h2>
+      </div>
+      <p>States describe an evidence position. They do not function as decorative badges or permanent marketing labels.</p>
+    </div>
+
+    <ol class="fpl-maturity-scale">
+      @foreach(maturityStates as state)
+      <li id="maturity-{{ state.id }}">
+        <span>{{ state.label }}</span>
+        <p>{{ state.meaning }}</p>
+      </li>
+      @endforeach
+    </ol>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--muted" aria-labelledby="maturity-evidence-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading">
+      <p class="fpl-kicker">Evidence required</p>
+      <h2 id="maturity-evidence-title">A stronger status requires stronger proof.</h2>
+    </div>
+
+    <div class="fpl-maturity-evidence-grid">
+      <article><span>Contract</span><h3>What is promised?</h3><p>Public API, compatibility profile, configuration, lifecycle, error behavior, and ownership boundary.</p></article>
+      <article><span>Verification</span><h3>Does it behave correctly?</h3><p>Tests, manifests, doctors, type contracts, failure cases, cancellation, limits, and security checks.</p></article>
+      <article><span>Performance</span><h3>How does it behave under load?</h3><p>Workload, latency distribution, throughput, CPU, memory, backpressure, event-loop delay, and failure rate.</p></article>
+      <article><span>Operations</span><h3>Can it be run responsibly?</h3><p>Health, metrics, logs, drain, shutdown, recovery, backup, restore, rollback, and incident evidence.</p></article>
+      <article><span>Production</span><h3>Where has it been validated?</h3><p>Version-specific environment, real constraints, duration, observations, failures, and confidentiality-safe lessons.</p></article>
+      <article><span>Limitations</span><h3>Where should it not be used?</h3><p>Missing capability, weaker trade-offs, incompatible profiles, unresolved risks, and better external ownership.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--night" aria-labelledby="maturity-current-state-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse">
+      <p class="fpl-kicker fpl-kicker--inverse">Current public state</p>
+      <h2 id="maturity-current-state-title">The inventory is verified. The maturity ledger is not yet complete.</h2>
+    </div>
+
+    <div class="fpl-maturity-current-state">
+      <article data-state="verified"><span>Verified</span><h3>Canonical primitive inventory</h3><p>{{ primitiveCount }} modules and {{ primitiveFamilyCount }} families are validated by the current source catalogue.</p></article>
+      <article data-state="verified"><span>Verified</span><h3>Multiple compatibility profiles</h3><p>Source modules expose compatibility, enterprise, production, strict, or specialized profiles according to their own contracts.</p></article>
+      <article data-state="active"><span>Active integration</span><h3>Public HTTP and SDSPA path</h3><p>The First Principle Lab site provides current integration evidence for a defined subset of RawNode—not the whole platform.</p></article>
+      <article data-state="pending"><span>Pending publication</span><h3>Per-primitive maturity</h3><p>Each primitive still requires an approved status, release scope, evidence record, and known limitations.</p></article>
+      <article data-state="pending"><span>Pending publication</span><h3>Production validation register</h3><p>No universal platform-wide production validation claim is made on this page.</p></article>
+      <article data-state="pending"><span>Pending publication</span><h3>Comparative results</h3><p>Benchmark source exists, but reviewed comparative evidence has not yet been published here.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="maturity-dimensions-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Maturity dimensions</p>
+        <h2 id="maturity-dimensions-title">A capability may be mature in one dimension and incomplete in another.</h2>
+      </div>
+      <p>This prevents a good benchmark, complete API, or successful deployment from becoming an unsupported universal conclusion.</p>
+    </div>
+
+    <div class="fpl-maturity-dimensions">
+      <article><strong>API</strong><p>Contract clarity, stability, compatibility, types, errors, and migration behavior.</p></article>
+      <article><strong>Correctness</strong><p>Tests, edge cases, malformed input, concurrency, cancellation, and deterministic behavior.</p></article>
+      <article><strong>Security</strong><p>Threat model, fail-closed behavior, key management, audit, isolation, and deployment posture.</p></article>
+      <article><strong>Performance</strong><p>Relevant workload, tail latency, resource pressure, backpressure, and comparative methodology.</p></article>
+      <article><strong>Operations</strong><p>Health, observability, drain, recovery, durable state, backup, restore, and incident handling.</p></article>
+      <article><strong>Documentation</strong><p>Getting started, architecture, reference, limitations, examples, migration, and support boundaries.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--muted" aria-labelledby="maturity-reversal-title">
+  <div class="fpl-container fpl-reversal-contract">
+    <div>
+      <p class="fpl-kicker">Reversibility</p>
+      <h2 id="maturity-reversal-title">Maturity may move backward when evidence changes.</h2>
+    </div>
+    <p>
+      A regression, security finding, invalid benchmark assumption, operational failure, compatibility break, or stronger reference implementation may require a capability to return to Preview, become Deprecated, or be Superseded. The prior record remains part of institutional memory.
+    </p>
+  </div>
+</section>
+
+<section class="fpl-rawnode-next" aria-labelledby="rawnode-maturity-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div>
+      <p class="fpl-kicker fpl-kicker--inverse">Next</p>
+      <h2 id="rawnode-maturity-next-title">Maturity becomes durable through release records.</h2>
+    </div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/releases">Releases <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/evidence">Evidence <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

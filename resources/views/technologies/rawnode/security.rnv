@@ -1,0 +1,133 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-rawnode-page-hero" aria-labelledby="rawnode-security-title">
+  <div class="fpl-container fpl-rawnode-page-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode security</p>
+      <h1 id="rawnode-security-title">Security is a layered control system—not a product adjective.</h1>
+      <p>
+        RawNode separates identity, authorization, sessions, tokens, hashing, validation, transport controls, posture, policy, audit, admission, risk, incidents, tenancy, and deployment evidence so each boundary remains explicit.
+      </p>
+    </div>
+    <div class="fpl-rawnode-page-hero__aside">
+      <span>Public rule</span>
+      <strong>No “fully secure,” “unhackable,” or universal compliance claim.</strong>
+      <p>Security depends on version, profile, configuration, integration, keys, infrastructure, operations, and evidence.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="security-layers-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Layered security architecture</p>
+        <h2 id="security-layers-title">Focused primitives establish trust; the control plane evaluates the wider posture.</h2>
+      </div>
+      <p>Security boundaries are composed, but they are not interchangeable. Authentication does not replace authorization; hashing does not replace key governance; an audit log does not prevent an unsafe action.</p>
+    </div>
+
+    <div class="fpl-security-layer-map">
+      <article><span>Identity</span><h3>Authentication</h3><p>Accounts, credentials, password authentication, MFA, passkeys, devices, recovery, federation, and assurance.</p></article>
+      <article><span>Authority</span><h3>Access and policy</h3><p>Roles, permissions, explicit effects, resource ownership, organization and tenant scope, workflow state, and server-side decisions.</p></article>
+      <article><span>Continuity</span><h3>Sessions and tokens</h3><p>Rotation, expiry, revocation, registries, device visibility, JWT algorithms, key rings, claims, and credential boundaries.</p></article>
+      <article><span>Cryptography</span><h3>Hash and key use</h3><p>Scrypt, PBKDF2, runtime-supported Argon2id, timing-safe comparison, policy limits, purpose separation, and rotation metadata.</p></article>
+      <article><span>Input</span><h3>Validation and protocol limits</h3><p>Schema contracts, bounded depth and bytes, malformed input, unsafe keys, rate controls, backpressure, and explicit failure behavior.</p></article>
+      <article><span>Control plane</span><h3>Security posture and response</h3><p>Capability probes, policy compilation, admission, risk, threats, incidents, audit integrity, tenancy, and deployment attestation.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--muted" aria-labelledby="security-profiles-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading">
+      <p class="fpl-kicker">Compatibility and enforcement</p>
+      <h2 id="security-profiles-title">Profiles make security trade-offs visible instead of silently changing behavior.</h2>
+      <p>Individual RawNode modules own their profile contracts. The Security control plane currently defines enterprise, production, strict, and FIPS-oriented profiles in addition to compatibility behavior.</p>
+    </div>
+
+    <div class="fpl-security-profile-grid">
+      <article><span>Compatibility</span><h3>Preserve existing behavior</h3><p>Useful during migration and development, with fewer fail-closed requirements and more permissive defaults.</p></article>
+      <article><span>Enterprise</span><h3>Stronger policy and evidence</h3><p>Default-deny policy behavior, audit expectations, diagnostics, and control visibility increase without assuming every distributed dependency exists.</p></article>
+      <article><span>Production</span><h3>Fail closed on declared requirements</h3><p>Required capabilities, posture thresholds, audit integrity, key metadata, request identity, and stricter operational controls become enforceable.</p></article>
+      <article><span>Strict</span><h3>Maximum declared enforcement</h3><p>Distributed admission and incident requirements, tenancy, signed cluster behavior, and stronger posture expectations narrow tolerated ambiguity.</p></article>
+      <article><span>FIPS-oriented</span><h3>Algorithm-policy boundary</h3><p>Profile constraints support a FIPS-oriented configuration path, but environment certification and compliance remain external evidence requirements.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--night" aria-labelledby="security-control-plane-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse">
+      <p class="fpl-kicker fpl-kicker--inverse">Security control plane</p>
+      <h2 id="security-control-plane-title">Observe, decide, record, and respond across module boundaries.</h2>
+    </div>
+
+    <div class="fpl-security-control-grid">
+      <article><span>Context</span><h3>Trusted request identity</h3><p>Request, actor, subject, organization, tenant, network, assurance, operation, and correlation context.</p></article>
+      <article><span>Capabilities</span><h3>Posture evidence</h3><p>Required service discovery, health probes, unavailable capability policy, control mapping, and deployment readiness.</p></article>
+      <article><span>Policy</span><h3>Compiled decisions</h3><p>Explicit effects, unknown-policy behavior, error policy, reusable plans, and fail-closed evaluation where required.</p></article>
+      <article><span>Admission</span><h3>Pressure and concurrency</h3><p>Bounded admission, distributed stores where configured, rate and concurrency gates, and overload behavior.</p></article>
+      <article><span>Risk</span><h3>Threats and incidents</h3><p>Risk scoring, challenge, deny, quarantine, containment, incident timelines, and response evidence.</p></article>
+      <article><span>Audit</span><h3>Integrity and redaction</h3><p>Bounded queues, sinks, redaction, optional tamper-evident chaining, verification, severity policy, and critical-event flushing.</p></article>
+      <article><span>Tenancy</span><h3>Isolation</h3><p>Trusted tenant resolution, scoped controls, isolated admission and incidents, and deny-unresolved behavior in stronger profiles.</p></article>
+      <article><span>Deployment</span><h3>Attestation and keys</h3><p>Purpose-separated keys, rotation metadata, signed cluster messages, deployment evidence, and posture thresholds.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="security-operator-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Operator responsibility</p>
+        <h2 id="security-operator-title">Secure source cannot compensate for unsafe deployment.</h2>
+      </div>
+      <p>The application must still select the correct profile, supply independent keys, configure trust boundaries, protect secrets, monitor controls, test recovery, and review every exposed protocol.</p>
+    </div>
+
+    <div class="fpl-security-operator-grid">
+      <article><strong>Configure</strong><p>Environment, profile, trusted proxies and origins, algorithms, keys, rates, limits, tenancy, sessions, storage, and protocol ownership.</p></article>
+      <article><strong>Verify</strong><p>Run doctors, health checks, control probes, route inspection, audit verification, type and test suites, and deployment attestations.</p></article>
+      <article><strong>Observe</strong><p>Monitor authentication, access, transport, policy, admission, risk, incidents, audit pressure, errors, and dependency health.</p></article>
+      <article><strong>Recover</strong><p>Practice revocation, key rotation, rollback, backup restoration, incident containment, account recovery, and access review.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--muted" aria-labelledby="security-public-state-title">
+  <div class="fpl-container fpl-security-public-state">
+    <div>
+      <p class="fpl-kicker">Current public security state</p>
+      <h2 id="security-public-state-title">Architecture is source-visible. Deployment assurance remains environment-specific.</h2>
+    </div>
+    <div>
+      <p><strong>Supported here:</strong> public explanation of security components, profiles, controls, and required operator responsibilities.</p>
+      <p><strong>Not asserted here:</strong> certification, penetration-test result, vulnerability-free status, universal compliance, or production assurance for every RawNode capability.</p>
+      <a class="fpl-text-link" href="/technologies/rawnode/known-limitations">Review known limitations <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-next" aria-labelledby="rawnode-security-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div>
+      <p class="fpl-kicker fpl-kicker--inverse">Next</p>
+      <h2 id="rawnode-security-next-title">Trust requires visible boundaries.</h2>
+    </div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/known-limitations">Known limitations <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/evidence">Evidence <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

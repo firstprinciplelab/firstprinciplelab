@@ -1,0 +1,134 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-rawnode-page-hero" aria-labelledby="rawnode-primitives-title">
+  <div class="fpl-container fpl-rawnode-page-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">Canonical primitive catalogue</p>
+      <h1 id="rawnode-primitives-title">{{ primitiveCount }} focused modules. {{ primitiveFamilyCount }} architectural families.</h1>
+      <p>
+        The public inventory is projected directly from RawNode’s validated primitive catalogue. A module appears here because its identity, package name, family, aliases, and catalogue completeness are source-defined—not because a marketing page needed another card.
+      </p>
+    </div>
+    <div class="fpl-rawnode-page-hero__aside">
+      <span>Catalogue authority</span>
+      <strong>{{ rawnode.catalogueAuthority }}</strong>
+      <p>{{ rawnode.catalogueSource }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="primitive-families-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Progressive depth</p>
+        <h2 id="primitive-families-title">Families before fragments.</h2>
+      </div>
+      <p>The explorer groups modules by architectural responsibility so visitors can understand the system before studying individual APIs.</p>
+    </div>
+
+    <nav class="fpl-primitive-family-index" aria-label="Primitive families">
+      @foreach(primitiveFamilies as family)
+      <a href="#{{ family.id }}">
+        <span>{{ family.count }}</span>
+        <strong>{{ family.label }}</strong>
+      </a>
+      @endforeach
+    </nav>
+  </div>
+</section>
+
+@foreach(primitiveFamilies as family)
+<section id="{{ family.id }}" class="fpl-primitive-family {{ family.slug === 'networking' || family.slug === 'security' || family.slug === 'tooling' ? 'fpl-primitive-family--muted' : '' }}" aria-labelledby="{{ family.id }}-title">
+  <div class="fpl-container">
+    <header class="fpl-primitive-family__header">
+      <div>
+        <p class="fpl-kicker">{{ family.count }} primitives</p>
+        <h2 id="{{ family.id }}-title">{{ family.label }}</h2>
+      </div>
+      <p>{{ family.description }}</p>
+    </header>
+
+    <div class="fpl-primitive-list" role="list">
+      @foreach(family.modules as module)
+      <article class="fpl-primitive-row" role="listitem" id="primitive-{{ module.slug }}">
+        <div class="fpl-primitive-row__identity">
+          <span>{{ module.packageName }}</span>
+          <h3>{{ module.label }}</h3>
+        </div>
+        <p>{{ module.description }}</p>
+        <div class="fpl-primitive-row__status">
+          @if(module.badge)
+          <span data-tone="{{ module.badgeTone ?? 'neutral' }}">{{ module.badge }}</span>
+          @endif
+          <small>Canonical inventory</small>
+        </div>
+      </article>
+      @endforeach
+    </div>
+  </div>
+</section>
+@endforeach
+
+<section class="fpl-rawnode-section fpl-rawnode-section--night" aria-labelledby="primitive-boundary-title">
+  <div class="fpl-container fpl-primitive-boundary">
+    <div>
+      <p class="fpl-kicker fpl-kicker--inverse">Counting boundary</p>
+      <h2 id="primitive-boundary-title">The canonical count is {{ primitiveCount }}—not every source directory or platform subsystem.</h2>
+      <p>
+        Routes, SDSPA, the Security control plane, Microservice, monitoring, outbound HTTP, code highlighting, and other wider systems may span or compose primitives. They are not silently added to this catalogue.
+      </p>
+    </div>
+
+    <div class="fpl-platform-system-list" role="list" aria-label="Selected wider RawNode platform systems">
+      @foreach(platformSystems as system)
+      <article role="listitem">
+        <strong>{{ system.label }}</strong>
+        <p>{{ system.description }}</p>
+      </article>
+      @endforeach
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="primitive-record-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Next catalogue depth</p>
+        <h2 id="primitive-record-title">Identity is verified. Individual evidence records come next.</h2>
+      </div>
+      <p>Each primitive’s future record should expose purpose, public API status, maturity, dependencies, releases, documentation, source, benchmarks, production evidence, and known limitations.</p>
+    </div>
+
+    <div class="fpl-rawnode-truth-grid">
+      <article data-state="verified"><span>Verified now</span><h3>Identity and family</h3><p>Slug, label, package name, aliases, description, and family ownership come from the canonical catalogue.</p></article>
+      <article data-state="pending"><span>Pending evidence</span><h3>Module maturity</h3><p>No universal Stable or Production Validated label is inferred from source presence.</p></article>
+      <article data-state="pending"><span>Pending evidence</span><h3>Release lineage</h3><p>Per-module versions, compatibility windows, deprecations, and supersession need canonical release records.</p></article>
+      <article data-state="pending"><span>Pending evidence</span><h3>Production validation</h3><p>Validation must identify the capability, source revision, workload, environment, and limitations.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-next" aria-labelledby="rawnode-primitives-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div>
+      <p class="fpl-kicker fpl-kicker--inverse">Next</p>
+      <h2 id="rawnode-primitives-next-title">See what the primitives compose.</h2>
+    </div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/capabilities">Capabilities <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/maturity">Maturity <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

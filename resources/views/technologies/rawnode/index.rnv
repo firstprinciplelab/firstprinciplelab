@@ -1,0 +1,155 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="technology" content="RawNode" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-rawnode-hero" aria-labelledby="rawnode-overview-title">
+  <div class="fpl-container fpl-rawnode-hero__grid">
+    <div class="fpl-rawnode-hero__content">
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">First Principle Lab · Current flagship technology</p>
+      <h1 id="rawnode-overview-title">RawNode</h1>
+      <p class="fpl-rawnode-hero__statement">Node.js Extended.</p>
+      <p class="fpl-rawnode-hero__lede">
+        A primitive-first application and multiprotocol systems platform engineered directly from Node.js and Web Platform foundations—designed to expose the power of the runtime without surrendering structure, developer joy, or operational discipline.
+      </p>
+      <div class="fpl-actions" aria-label="RawNode overview actions">
+        <a class="fpl-button fpl-button--light" href="/technologies/rawnode/architecture">Explore the architecture <span aria-hidden="true">→</span></a>
+        <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/primitives">View the primitives <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <dl class="fpl-rawnode-hero__facts" aria-label="RawNode source-verified facts">
+      <div>
+        <dt>{{ primitiveCount }}</dt>
+        <dd>canonical primitive modules</dd>
+      </div>
+      <div>
+        <dt>{{ primitiveFamilyCount }}</dt>
+        <dd>architectural families</dd>
+      </div>
+      <div>
+        <dt>4</dt>
+        <dd>composable network protocols</dd>
+      </div>
+      <div>
+        <dt>1</dt>
+        <dd>coherent application lifecycle</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="rawnode-why-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Why RawNode exists</p>
+        <h2 id="rawnode-why-title">The runtime is already powerful. The platform should reveal that power—not bury it.</h2>
+      </div>
+      <p>
+        RawNode begins with the capabilities Node.js already owns, then builds explicit application, protocol, data, security, and operational systems around them. Abstraction is earned by repeated need and measurable value.
+      </p>
+    </div>
+
+    <div class="fpl-rawnode-principles">
+      <article>
+        <span>01</span>
+        <h3>Primitive mastery</h3>
+        <p>Core Node.js modules, streams, events, sockets, cryptography, and browser standards remain understandable parts of the architecture.</p>
+      </article>
+      <article>
+        <span>02</span>
+        <h3>Coherent ownership</h3>
+        <p>Lifecycle, routing, rendering, state, security, and operations are designed to compose rather than behave like unrelated packages.</p>
+      </article>
+      <article>
+        <span>03</span>
+        <h3>Explicit performance</h3>
+        <p>Backpressure, limits, cancellation, profiles, metrics, diagnostics, and graceful shutdown are treated as design concerns—not afterthoughts.</p>
+      </article>
+      <article>
+        <span>04</span>
+        <h3>Developer joy with visibility</h3>
+        <p>Fluent APIs and conventions should reduce friction while preserving the ability to inspect what the system owns and how it behaves.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--muted" aria-labelledby="rawnode-composition-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading">
+      <p class="fpl-kicker">Architectural story</p>
+      <h2 id="rawnode-composition-title">Primitives become capabilities. Capabilities become systems.</h2>
+      <p>RawNode is not understood by counting packages alone. Its meaning appears in how the pieces compose across one application lifecycle.</p>
+    </div>
+
+    <ol class="fpl-rawnode-composition" aria-label="RawNode composition model">
+      <li><span>01</span><strong>Node.js foundations</strong><p>HTTP, networking, streams, events, cryptography, workers, files, processes, and native Web Platform APIs.</p></li>
+      <li><span>02</span><strong>Primitive modules</strong><p>Focused, reusable capabilities with explicit scope, contracts, compatibility, diagnostics, and lifecycle.</p></li>
+      <li><span>03</span><strong>Platform systems</strong><p>Routing, SDSPA, Security, Microservice, studios, and other cross-module systems coordinate wider application behavior.</p></li>
+      <li><span>04</span><strong>Applications</strong><p>Public sites, APIs, realtime systems, distributed services, workspaces, and production operations use only the capabilities they need.</p></li>
+      <li><span>05</span><strong>Evidence</strong><p>Tests, benchmarks, production observations, limitations, and release records determine what may be claimed.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--night" aria-labelledby="rawnode-catalogue-title">
+  <div class="fpl-container fpl-rawnode-catalogue-summary">
+    <div>
+      <p class="fpl-kicker fpl-kicker--inverse">Canonical inventory</p>
+      <h2 id="rawnode-catalogue-title">{{ primitiveCount }} primitives are currently verified by the source catalogue.</h2>
+      <p>
+        The count comes from RawNode’s canonical primitive catalogue, which validates module identity, slug, package name, family ownership, aliases, and completeness before the application can publish it.
+      </p>
+      <a class="fpl-text-link fpl-text-link--inverse" href="/technologies/rawnode/primitives">Open the primitive catalogue <span aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="fpl-rawnode-catalogue-summary__distinction">
+      <strong>Primitive count is not platform size.</strong>
+      <p>
+        Wider systems such as protocol routing, SDSPA, the Security control plane, Microservice, diagnostics, and developer studios are presented separately rather than being silently added to the primitive count.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="rawnode-truth-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Current public truth state</p>
+        <h2 id="rawnode-truth-title">Depth is visible. Claims remain scoped.</h2>
+      </div>
+      <p>RawNode is allowed to be strong, incomplete, inappropriate for a requirement, or weaker than a competent alternative. The public record must preserve all four possibilities.</p>
+    </div>
+
+    <div class="fpl-rawnode-truth-grid">
+      <article data-state="verified"><span>Verified</span><h3>Canonical primitive inventory</h3><p>{{ primitiveCount }} modules across {{ primitiveFamilyCount }} families are loaded from the current canonical catalogue.</p></article>
+      <article data-state="active"><span>Active integration</span><h3>First Principle Lab public platform</h3><p>This website is using RawNode’s HTTP, routing, View, and SDSPA path as an active application integration.</p></article>
+      <article data-state="pending"><span>Publication pending</span><h3>Per-module maturity ledger</h3><p>Source presence does not automatically become a Stable or Production Validated designation.</p></article>
+      <article data-state="pending"><span>Publication pending</span><h3>Comparative benchmark results</h3><p>Benchmark harnesses exist, but no public superiority number is asserted on this experience without a reviewed evidence record.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-next" aria-labelledby="rawnode-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div>
+      <p class="fpl-kicker fpl-kicker--inverse">Go deeper</p>
+      <h2 id="rawnode-next-title">See how the system is assembled.</h2>
+    </div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/architecture">Architecture <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/capabilities">Capabilities <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

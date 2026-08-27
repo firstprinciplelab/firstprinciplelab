@@ -4,6 +4,7 @@
 
 import { Router } from '#Router';
 import PublicSiteController from '#controllers/PublicSiteController.js';
+import RawNodeController from '#controllers/RawNodeController.js';
 
 /* -------------------------------------------------------------------------- */
 /*  First Principle Lab public institutional surface                          */
@@ -45,18 +46,72 @@ Router.get('/studio', [PublicSiteController, 'studio'])
   .meta({ public: true, section: 'studio' });
 
 /* -------------------------------------------------------------------------- */
-/*  Temporary technology link-integrity bridges                               */
+/*  RawNode flagship technology experience                                    */
 /* -------------------------------------------------------------------------- */
 
-Router.get('/technologies/rawnode', [PublicSiteController, 'rawnode'])
+Router.get('/technologies/rawnode', [RawNodeController, 'overview'])
   .name('technologies.rawnode')
   .withoutSession()
-  .meta({ public: true, section: 'technologies', bridge: true });
+  .meta({
+    public: true,
+    section: 'technologies',
+    technology: 'rawnode',
+    technologyPage: 'overview',
+  });
 
-Router.get('/technologies/rawnode/architecture', [PublicSiteController, 'rawnodeArchitecture'])
-  .name('technologies.rawnode.architecture')
-  .withoutSession()
-  .meta({ public: true, section: 'technologies', bridge: true });
+Router.group({
+  prefix: '/technologies/rawnode',
+  name: 'technologies.rawnode.',
+  meta: {
+    public: true,
+    section: 'technologies',
+    technology: 'rawnode',
+  },
+}, (router) => {
+  router.get('/architecture', [RawNodeController, 'architecture'])
+    .name('architecture')
+    .withoutSession()
+    .meta({ technologyPage: 'architecture' });
+
+  router.get('/primitives', [RawNodeController, 'primitives'])
+    .name('primitives')
+    .withoutSession()
+    .meta({ technologyPage: 'primitives' });
+
+  router.get('/capabilities', [RawNodeController, 'capabilities'])
+    .name('capabilities')
+    .withoutSession()
+    .meta({ technologyPage: 'capabilities' });
+
+  router.get('/maturity', [RawNodeController, 'maturity'])
+    .name('maturity')
+    .withoutSession()
+    .meta({ technologyPage: 'maturity' });
+
+  router.get('/releases', [RawNodeController, 'releases'])
+    .name('releases')
+    .withoutSession()
+    .meta({ technologyPage: 'releases' });
+
+  router.get('/evidence', [RawNodeController, 'evidence'])
+    .name('evidence')
+    .withoutSession()
+    .meta({ technologyPage: 'evidence' });
+
+  router.get('/security', [RawNodeController, 'security'])
+    .name('security')
+    .withoutSession()
+    .meta({ technologyPage: 'security' });
+
+  router.get('/known-limitations', [RawNodeController, 'knownLimitations'])
+    .name('known-limitations')
+    .withoutSession()
+    .meta({ technologyPage: 'known-limitations' });
+});
+
+/* -------------------------------------------------------------------------- */
+/*  Temporary portfolio link-integrity bridges                                */
+/* -------------------------------------------------------------------------- */
 
 Router.get('/technologies/rawrust', [PublicSiteController, 'rawrust'])
   .name('technologies.rawrust')

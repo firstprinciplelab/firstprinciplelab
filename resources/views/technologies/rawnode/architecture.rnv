@@ -1,0 +1,190 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-rawnode-page-hero" aria-labelledby="rawnode-architecture-title">
+  <div class="fpl-container fpl-rawnode-page-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode architecture</p>
+      <h1 id="rawnode-architecture-title">Primitive foundations. One coherent systems model.</h1>
+      <p>
+        RawNode layers application structure, multiprotocol networking, server-rendered interaction, data, security, and operations over Node.js without making the runtime disappear.
+      </p>
+    </div>
+    <div class="fpl-rawnode-page-hero__aside">
+      <span>Architecture question</span>
+      <strong>What owns each concern—and how does it compose?</strong>
+      <p>The architecture is organized around explicit ownership, lifecycle, and evidence rather than framework fashion.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="rawnode-layers-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading">
+      <p class="fpl-kicker">Layered model</p>
+      <h2 id="rawnode-layers-title">The system grows upward from capabilities Node.js already owns.</h2>
+    </div>
+
+    <div class="fpl-architecture-stack" role="list" aria-label="RawNode architecture layers">
+      <article role="listitem" data-layer="application">
+        <span>06</span>
+        <div><strong>Applications and systems</strong><p>Institutional sites, APIs, realtime applications, workspaces, services, operational tools, and domain systems.</p></div>
+      </article>
+      <article role="listitem" data-layer="operations">
+        <span>05</span>
+        <div><strong>Operations and evidence</strong><p>Console, process management, logging, metrics, health, diagnostics, tests, manifests, security posture, and release evidence.</p></div>
+      </article>
+      <article role="listitem" data-layer="platform">
+        <span>04</span>
+        <div><strong>Platform systems</strong><p>Routes, SDSPA, Security, Microservice, developer studios, compatibility profiles, and cross-module orchestration.</p></div>
+      </article>
+      <article role="listitem" data-layer="application-runtime">
+        <span>03</span>
+        <div><strong>Application runtimes</strong><p>HTTP controllers and middleware, View/RNV, Live, Reactive, events, data access, identity, and state.</p></div>
+      </article>
+      <article role="listitem" data-layer="primitives">
+        <span>02</span>
+        <div><strong>{{ primitiveCount }} canonical primitives</strong><p>Focused modules organized into {{ primitiveFamilyCount }} verified families, each with a bounded responsibility.</p></div>
+      </article>
+      <article role="listitem" data-layer="node">
+        <span>01</span>
+        <div><strong>Node.js and Web Platform foundations</strong><p>Native HTTP, TCP, UDP, streams, events, files, crypto, processes, workers, fetch, URLs, and browser standards.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--muted" aria-labelledby="rawnode-request-flow-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">HTTP application flow</p>
+        <h2 id="rawnode-request-flow-title">A request crosses explicit boundaries.</h2>
+      </div>
+      <p>Each stage may add policy, context, or behavior, but no stage should obscure who owns the final decision.</p>
+    </div>
+
+    <ol class="fpl-architecture-flow" aria-label="RawNode HTTP request flow">
+      <li><span>01</span><strong>Server admission</strong><p>Native HTTP accepts the request under configured limits, timeouts, and transport policy.</p></li>
+      <li><span>02</span><strong>Route match</strong><p>The route tree resolves method, path, parameters, metadata, and the declared handler contract.</p></li>
+      <li><span>03</span><strong>Middleware</strong><p>Context, security, validation, rate policy, and domain concerns run in an explicit pipeline.</p></li>
+      <li><span>04</span><strong>Controller</strong><p>The controller coordinates the use case and returns a typed response result rather than owning transport internals.</p></li>
+      <li><span>05</span><strong>Domain and infrastructure</strong><p>Services, repositories, events, cache, RawMongo, Redis, or other infrastructure execute the application decision.</p></li>
+      <li><span>06</span><strong>Representation</strong><p>View, JSON, stream, file, or SDSPA protocol output is selected without changing the domain result.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--night" aria-labelledby="rawnode-unified-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker fpl-kicker--inverse">Unified endpoint</p>
+        <h2 id="rawnode-unified-title">HTTP, WebSocket, TCP, and UDP can share one numeric port.</h2>
+      </div>
+      <p>RawNode Unified composes the protocols under one lifecycle while preserving protocol-specific contracts, health, metrics, and shutdown behavior.</p>
+    </div>
+
+    <div class="fpl-unified-diagram" role="img" aria-label="RawNode Unified receives traffic on one host and port, classifies it, and dispatches HTTP, WebSocket, TCP, and UDP to their protocol applications.">
+      <div class="fpl-unified-diagram__endpoint">
+        <span>One endpoint</span>
+        <strong>host : port</strong>
+      </div>
+      <div class="fpl-unified-diagram__classifier">
+        <span>Lifecycle and classification</span>
+        <strong>Unified</strong>
+      </div>
+      <div class="fpl-unified-diagram__protocols">
+        <article><span>HTTP</span><strong>Requests and responses</strong></article>
+        <article><span>WebSocket</span><strong>Realtime sessions</strong></article>
+        <article><span>TCP</span><strong>Backpressure-aware streams</strong></article>
+        <article><span>UDP</span><strong>Datagrams and reliability contracts</strong></article>
+      </div>
+    </div>
+
+    <p class="fpl-rawnode-footnote">
+      Multiprotocol capability is optional. An application enables only the protocols whose routes, middleware, security, operational ownership, and failure behavior it actually implements.
+    </p>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="rawnode-lifecycle-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading">
+      <p class="fpl-kicker">Lifecycle</p>
+      <h2 id="rawnode-lifecycle-title">Registration, boot, serving, drain, and teardown are separate responsibilities.</h2>
+    </div>
+
+    <div class="fpl-lifecycle-rail">
+      <article><span>Register</span><p>Declare bindings, routes, commands, contracts, and capabilities without starting transport work.</p></article>
+      <article><span>Boot</span><p>Resolve dependencies, validate configuration, compile registries, and establish readiness.</p></article>
+      <article><span>Serve</span><p>Handle requests and protocol work through prebuilt hot-path structures.</p></article>
+      <article><span>Drain</span><p>Stop new admission, observe active work, and wait within a declared deadline.</p></article>
+      <article><span>Teardown</span><p>Close listeners, stores, workers, subscriptions, and resources in owned order.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--muted" aria-labelledby="rawnode-ownership-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading">
+      <p class="fpl-kicker">Ownership boundaries</p>
+      <h2 id="rawnode-ownership-title">RawNode should own platform mechanics—not every business decision.</h2>
+    </div>
+
+    <div class="fpl-ownership-grid">
+      <article>
+        <span>RawNode owns</span>
+        <ul>
+          <li>Application and provider lifecycle</li>
+          <li>Protocol runtimes and routing contracts</li>
+          <li>Rendering and browser-runtime integration</li>
+          <li>Security, observability, and operational primitives</li>
+          <li>Compatibility and production profiles</li>
+        </ul>
+      </article>
+      <article>
+        <span>The application owns</span>
+        <ul>
+          <li>Domain invariants and data classification</li>
+          <li>Authorization policy and workflow meaning</li>
+          <li>Which protocols and capabilities are enabled</li>
+          <li>Content authority and public claims</li>
+          <li>Deployment configuration and incident response</li>
+        </ul>
+      </article>
+      <article>
+        <span>External systems may own</span>
+        <ul>
+          <li>MongoDB and Redis infrastructure</li>
+          <li>Email, payment, and telephony providers</li>
+          <li>Object storage and edge delivery</li>
+          <li>Operating-system and network controls</li>
+          <li>Capabilities RawNode should not reproduce</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-next" aria-labelledby="rawnode-architecture-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div>
+      <p class="fpl-kicker fpl-kicker--inverse">Next</p>
+      <h2 id="rawnode-architecture-next-title">Inspect the canonical building blocks.</h2>
+    </div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/primitives">Primitives <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/capabilities">Capabilities <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

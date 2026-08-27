@@ -90,17 +90,9 @@ export default class PublicSiteController extends Controller {
   }
 
   /**
-   * Temporary 302 bridges keep existing homepage links useful until dedicated
-   * RawNode, RawRust, and RawPress public records replace these mappings.
+   * Temporary 302 bridges keep the portfolio links useful until dedicated
+   * RawRust and RawPress public records replace these mappings.
    */
-  rawnode() {
-    return this.redirectResult('/technologies#rawnode', 302);
-  }
-
-  rawnodeArchitecture() {
-    return this.redirectResult('/technologies#technology-standards', 302);
-  }
-
   rawrust() {
     return this.redirectResult('/technologies#rawrust', 302);
   }

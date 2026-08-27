@@ -1,0 +1,131 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-rawnode-page-hero" aria-labelledby="rawnode-capabilities-title">
+  <div class="fpl-container fpl-rawnode-page-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">Composable capabilities</p>
+      <h1 id="rawnode-capabilities-title">The platform is defined by what the primitives can accomplish together.</h1>
+      <p>
+        RawNode combines focused modules into application, networking, realtime, data, security, operational, and distributed-systems capabilities. An application adopts the composition it needs rather than activating the entire platform by default.
+      </p>
+    </div>
+    <div class="fpl-rawnode-page-hero__aside">
+      <span>Composition rule</span>
+      <strong>Small modules. Explicit ownership. Wider systems.</strong>
+      <p>Capability is a relationship among primitives, platform systems, application policy, and infrastructure.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="rawnode-capability-map-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading">
+      <p class="fpl-kicker">Capability map</p>
+      <h2 id="rawnode-capability-map-title">A coherent platform without a mandatory all-or-nothing runtime.</h2>
+    </div>
+
+    <div class="fpl-capability-map">
+      @foreach(capabilityAreas as capability)
+      <article id="capability-{{ capability.id }}">
+        <span>{{ capability.label }}</span>
+        <h3>{{ capability.statement }}</h3>
+        <p><strong>Composed from:</strong> {{ capability.composition.join(' · ') }}</p>
+      </article>
+      @endforeach
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--muted" aria-labelledby="rawnode-application-capability-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Application systems</p>
+        <h2 id="rawnode-application-capability-title">Laravel-like structure without abandoning Node.js-native control.</h2>
+      </div>
+      <p>RawNode’s application path brings lifecycle, dependency injection, routes, controllers, views, configuration, events, and an artisan-like console into one coherent model.</p>
+    </div>
+
+    <div class="fpl-capability-detail-grid">
+      <article><span>Lifecycle</span><h3>Application and providers</h3><p>Registration, dependency ordering, asynchronous boot, readiness, drain, teardown, and container ownership are explicit.</p></article>
+      <article><span>HTTP</span><h3>Routes and controllers</h3><p>Radix-trie routing, middleware, named routes, controller results, request context, and response representations form the web boundary.</p></article>
+      <article><span>Presentation</span><h3>View, SDSPA, Live, and Reactive</h3><p>Server-rendered HTML remains authoritative while navigation, local reactivity, and server-driven interaction are progressively added.</p></article>
+      <article><span>Developer experience</span><h3>Console and conventions</h3><p>Commands, generators, diagnostics, configuration, and predictable MVC placement reduce application friction.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--night" aria-labelledby="rawnode-network-capability-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse">
+      <p class="fpl-kicker fpl-kicker--inverse">Networking and realtime</p>
+      <h2 id="rawnode-network-capability-title">Four protocol models can operate independently or under Unified.</h2>
+    </div>
+
+    <div class="fpl-protocol-capabilities">
+      <article><span>HTTP</span><h3>Request-response applications</h3><p>Routing, middleware, content negotiation, streaming, files, views, APIs, and lifecycle-aware responses.</p></article>
+      <article><span>WebSocket</span><h3>Persistent realtime sessions</h3><p>Namespaces, rooms, acknowledgements, presence, middleware, clustering, and client routing.</p></article>
+      <article><span>TCP</span><h3>Backpressure-aware stream protocols</h3><p>Server and client contracts, framing, routing, clustering, presence, and application skins.</p></article>
+      <article><span>UDP</span><h3>Datagram and reliability contracts</h3><p>Codecs, sessions, handshakes, rate admission, bounded reassembly, acknowledgements, and best-effort or reliable delivery.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="rawnode-ownership-decision-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Capability ownership</p>
+        <h2 id="rawnode-ownership-decision-title">Every requested capability must answer one of three questions.</h2>
+      </div>
+      <p>This boundary prevents RawNode from expanding merely because a feature exists elsewhere.</p>
+    </div>
+
+    <div class="fpl-ownership-decisions">
+      <article data-decision="yes"><span>YES</span><h3>RawNode owns it</h3><p>The capability already belongs within the platform and is supported by an explicit source contract.</p></article>
+      <article data-decision="not-yet"><span>NOT YET</span><h3>It belongs, but is incomplete</h3><p>The gap becomes a research and engineering question with verification and revalidation requirements.</p></article>
+      <article data-decision="should-not"><span>SHOULD NOT</span><h3>Another system should own it</h3><p>The correct architecture uses an external capability behind a governed RawNode boundary rather than reproducing it.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--muted" aria-labelledby="rawnode-capability-scope-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading">
+      <p class="fpl-kicker">Scope discipline</p>
+      <h2 id="rawnode-capability-scope-title">Capability availability is not the same as application activation.</h2>
+    </div>
+
+    <div class="fpl-scope-contract">
+      <div><span>Installed</span><p>Source exists in the platform.</p></div>
+      <div><span>Registered</span><p>The application has bound the provider or contract.</p></div>
+      <div><span>Enabled</span><p>Configuration permits the capability in this environment.</p></div>
+      <div><span>Ready</span><p>Dependencies and health checks have completed successfully.</p></div>
+      <div><span>Owned</span><p>The application has routes, policies, operations, and failure handling for it.</p></div>
+      <div><span>Validated</span><p>Evidence supports the declared use under a specific version and environment.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-next" aria-labelledby="rawnode-capabilities-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div>
+      <p class="fpl-kicker fpl-kicker--inverse">Next</p>
+      <h2 id="rawnode-capabilities-next-title">Capability claims require maturity evidence.</h2>
+    </div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/maturity">Maturity <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/evidence">Evidence <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

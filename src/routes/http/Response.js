@@ -1893,7 +1893,12 @@ export class Response {
     }
 
     _applyHtmlResponseDefaults() {
-        this.header("Content-Type", "text/html; charset=utf-8");
+        // SDSPA, Universal View, Docs, and other representation adapters may
+        // already have selected a more specific media type. HTML is only the
+        // default when no upstream layer has established Content-Type.
+        if (!this.getHeader("Content-Type")) {
+            this.header("Content-Type", "text/html; charset=utf-8");
+        }
 
         // Back-compat: older RawNode views expected a permissive default CSP.
         // Production security middleware must be allowed to win, so never overwrite

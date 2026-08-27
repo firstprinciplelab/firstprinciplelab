@@ -1,17 +1,11 @@
-// 'use strict';
+'use strict';
 
-// // routes/udp.js
-// import Udp from '#routes-udp';
-// import TelemetryController from '#udp-controllers/TelemetryController.js';
-
-// Udp.route('ping', [TelemetryController, 'ping'])
-//   .name('udp.ping')
-//   .reliability('reliable')
-//   .response('required');
-
-// Udp.group({ prefix: 'device', name: 'udp.device.' }, () => {
-//   Udp.route(':deviceId.telemetry', [TelemetryController, 'ingest'])
-//     .name('telemetry.ingest')
-//     .response('required')
-//     .maxPayload('64kb');
-// });
+/**
+ * First Principle Lab currently declares no application-level UDP routes.
+ *
+ * RawNode UDP remains installed and available. Add FPL UDP routes only when a
+ * governed application capability owns the complete protocol contract.
+ */
+export default function registerFirstPrincipleLabUdpRoutes() {
+  return undefined;
+}

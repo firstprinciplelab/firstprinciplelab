@@ -73,6 +73,12 @@ export default {
     queryKeys: ['__rawnode_sdspa', '__rawnode_spa', '__rn_sdspa', '__raw_spa_mode'],
     html: true,
     json: true,
+    navigationResponse:
+      String(process.env.SDSPA_NAVIGATION_RESPONSE || 'html')
+        .trim()
+        .toLowerCase() === 'json'
+        ? 'json'
+        : 'html',
     maxManifestBytes: int('SDSPA_MAX_MANIFEST_BYTES', 512 * 1024),
     maxHeaderBytes: int('SDSPA_MAX_HEADER_BYTES', 16 * 1024),
   },

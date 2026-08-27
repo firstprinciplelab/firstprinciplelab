@@ -1,0 +1,97 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+<section class="fpl-page-hero fpl-page-hero--community" aria-labelledby="community-page-title">
+  <div class="fpl-container fpl-page-hero__grid">
+    <div class="fpl-page-hero__content">
+      <p class="fpl-eyebrow">Community</p>
+      <h1 id="community-page-title">Awaken curiosity. Widen technical participation.</h1>
+      <p class="fpl-page-hero__lede">
+        First Principle Lab Community connects people to technical learning, open questions, reproducibility, mentorship, and contribution while remaining focused on the institution’s engineering mission.
+      </p>
+      <div class="fpl-actions" aria-label="Community page actions">
+        <a class="fpl-button fpl-button--primary" href="#community-pathways">Explore participation pathways <span aria-hidden="true">↓</span></a>
+        <a class="fpl-button fpl-button--secondary" href="/academy">Explore Academy <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <nav class="fpl-page-index" aria-label="Community page contents">
+      <span>Community mission</span>
+      <ol>
+        <li><a href="#community-pathways"><b>01</b> Participation pathways</a></li>
+        <li><a href="#community-boundary"><b>02</b> Mission boundary</a></li>
+        <li><a href="#community-principles"><b>03</b> Participation principles</a></li>
+        <li><a href="#community-state"><b>04</b> Programme state</a></li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<section id="community-pathways" class="fpl-page-section" aria-labelledby="community-pathways-title">
+  <div class="fpl-container">
+    <div class="fpl-page-heading fpl-page-heading--split">
+      <div>
+        <p class="fpl-kicker">Participation pathways</p>
+        <h2 id="community-pathways-title">People should be able to move from interest to meaningful technical contribution.</h2>
+      </div>
+      <p>Exact programmes will be published only when their purpose, eligibility, safety, ownership, schedule, and next action are real.</p>
+    </div>
+
+    <div class="fpl-participation-grid">
+      <article><span>Open questions</span><h3>Follow what remains unknown.</h3><p>Discover approved public questions and the evidence required to move them forward.</p></article>
+      <article><span>Reproducibility</span><h3>Test the record.</h3><p>Help repeat methods, challenge assumptions, verify environments, and preserve discrepancies.</p></article>
+      <article><span>Mentorship</span><h3>Connect learning to practice.</h3><p>Support disciplined technical growth through bounded, accountable guidance.</p></article>
+      <article><span>Contribution</span><h3>Build where the work needs help.</h3><p>Participate through approved technology, documentation, research, or programme pathways.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="community-boundary" class="fpl-page-section fpl-page-section--community-band" aria-labelledby="community-boundary-title">
+  <div class="fpl-container fpl-community-boundary">
+    <div>
+      <p class="fpl-kicker">Mission boundary</p>
+      <h2 id="community-boundary-title">A technical community—not a general social network.</h2>
+    </div>
+    <div>
+      <p>Community exists to widen access to technical curiosity, knowledge, building, and contribution.</p>
+      <p>It does not create an unrelated social institution, political movement, ideological organization, or engagement feed without technical purpose.</p>
+    </div>
+  </div>
+</section>
+
+<section id="community-principles" class="fpl-page-section" aria-labelledby="community-principles-title">
+  <div class="fpl-container">
+    <div class="fpl-page-heading">
+      <p class="fpl-kicker">Participation principles</p>
+      <h2 id="community-principles-title">Access and openness still require structure, safety, and authority.</h2>
+    </div>
+
+    <div class="fpl-community-principles">
+      <article><strong>Technical purpose</strong><p>Every programme should connect clearly to learning, research, engineering, or contribution.</p></article>
+      <article><strong>Truthful opportunity</strong><p>Applications, events, mentorship, and contributor pathways must reflect actual capacity.</p></article>
+      <article><strong>Participant safety</strong><p>Conduct, privacy, consent, moderation, and escalation belong in programme design.</p></article>
+      <article><strong>Protected boundaries</strong><p>Restricted research, client evidence, internal work, and personal data remain protected.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="community-state" class="fpl-page-section fpl-page-section--paper-strong" aria-labelledby="community-state-title">
+  <div class="fpl-container fpl-truth-state">
+    <div>
+      <p class="fpl-kicker">Community programme state</p>
+      <h2 id="community-state-title">Participation will open through real, governed pathways.</h2>
+    </div>
+    <div>
+      <strong>Current public state</strong>
+      <p>No events, mentorship places, contributor openings, access programmes, participant counts, or outcomes are being represented as active before verification.</p>
+      <a class="fpl-text-link" href="/studio">See how production returns evidence <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

@@ -1,0 +1,104 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+<section class="fpl-page-hero fpl-page-hero--studio" aria-labelledby="studio-page-title">
+  <div class="fpl-container fpl-page-hero__grid">
+    <div class="fpl-page-hero__content">
+      <p class="fpl-eyebrow">Studio</p>
+      <h1 id="studio-page-title">Build production systems—and return evidence to engineering.</h1>
+      <p class="fpl-page-hero__lede">
+        First Principle Lab Studio applies disciplined architecture, engineering, validation, and delivery to real systems while keeping client interests and confidentiality ahead of institutional promotion.
+      </p>
+      <div class="fpl-actions" aria-label="Studio page actions">
+        <a class="fpl-button fpl-button--light" href="#studio-process">Understand the process <span aria-hidden="true">↓</span></a>
+        <a class="fpl-button fpl-button--ghost" href="#studio-client-rule">Read the client rule <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <nav class="fpl-page-index fpl-page-index--inverse" aria-label="Studio page contents">
+      <span>Studio operating model</span>
+      <ol>
+        <li><a href="#studio-process"><b>01</b> Engagement process</a></li>
+        <li><a href="#studio-capabilities"><b>02</b> Problem classes</a></li>
+        <li><a href="#studio-client-rule"><b>03</b> Client-interest rule</a></li>
+        <li><a href="#studio-state"><b>04</b> Public proof state</a></li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<section id="studio-process" class="fpl-page-section" aria-labelledby="studio-process-title">
+  <div class="fpl-container">
+    <div class="fpl-page-heading fpl-page-heading--split">
+      <div>
+        <p class="fpl-kicker">Production pathway</p>
+        <h2 id="studio-process-title">A governed path from problem to operating system.</h2>
+      </div>
+      <p>The public pathway is understandable; private requirements, risk, architecture, delivery, approvals, and evidence remain inside authorized workflows.</p>
+    </div>
+
+    <ol class="fpl-studio-process" aria-label="Studio engagement process">
+      <li><span>01</span><strong>Inquiry</strong><p>Understand the problem class, context, constraints, and whether the Studio is an appropriate fit.</p></li>
+      <li><span>02</span><strong>Discovery</strong><p>Establish requirements, ownership, users, data, risk, operations, and success criteria.</p></li>
+      <li><span>03</span><strong>Architecture</strong><p>Choose the smallest coherent system and the correct technologies—not the most convenient institutional showcase.</p></li>
+      <li><span>04</span><strong>Engineering</strong><p>Implement with explicit quality, security, observability, testing, and delivery controls.</p></li>
+      <li><span>05</span><strong>Validation</strong><p>Verify function, failure, performance, accessibility, security, deployment, and recovery.</p></li>
+      <li><span>06</span><strong>Delivery and support</strong><p>Preserve approvals, handoff, production evidence, support boundaries, and retrospective learning.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="studio-capabilities" class="fpl-page-section fpl-page-section--muted" aria-labelledby="studio-capabilities-title">
+  <div class="fpl-container">
+    <div class="fpl-page-heading">
+      <p class="fpl-kicker">Problem classes</p>
+      <h2 id="studio-capabilities-title">Architecture and production engineering for technically demanding systems.</h2>
+      <p>These describe the Studio’s intended engineering domain; they do not imply unverified clients, case studies, deployments, or current capacity.</p>
+    </div>
+
+    <div class="fpl-problem-grid">
+      <article><span>Application systems</span><p>Long-lived web platforms, APIs, workflows, and domain-heavy applications.</p></article>
+      <article><span>Distributed and realtime systems</span><p>Protocol, messaging, event, coordination, state, and failure-aware architectures.</p></article>
+      <article><span>Performance and reliability</span><p>Latency, throughput, resource behavior, observability, resilience, and operational readiness.</p></article>
+      <article><span>Security and trust</span><p>Identity, authorization, isolation, audit, data handling, and secure operating boundaries.</p></article>
+      <article><span>Technology transfer</span><p>Turning research and platform capability into systems that teams can understand and operate.</p></article>
+      <article><span>Independent architecture</span><p>Using RawNode only where suitable and using another competent solution where it better serves the work.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="studio-client-rule" class="fpl-page-section fpl-page-section--night" aria-labelledby="studio-client-rule-title">
+  <div class="fpl-container fpl-client-rule">
+    <div>
+      <p class="fpl-kicker fpl-kicker--inverse">The client-interest rule</p>
+      <h2 id="studio-client-rule-title">The correct client solution comes first.</h2>
+    </div>
+    <div class="fpl-client-rule__principles">
+      <article><strong>No forced technology</strong><p>RawNode or another institutional technology is used only when it is an appropriate, supportable choice.</p></article>
+      <article><strong>Confidential by default</strong><p>Client data, requirements, architecture, incidents, documents, and business logic remain protected.</p></article>
+      <article><strong>No unwilling experiments</strong><p>Production users and clients are not test subjects for immature capabilities.</p></article>
+      <article><strong>Governed learning</strong><p>Only authorized, sanitized, independently expressed, and genuinely generalizable lessons may return to institutional research.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="studio-state" class="fpl-page-section" aria-labelledby="studio-state-title">
+  <div class="fpl-container fpl-truth-state">
+    <div>
+      <p class="fpl-kicker">Public Studio proof</p>
+      <h2 id="studio-state-title">Case studies require authorization, evidence, and restraint.</h2>
+    </div>
+    <div>
+      <strong>Current public state</strong>
+      <p>No clients, engagements, delivery outcomes, testimonials, production deployments, or case studies are being represented without verification and disclosure authority.</p>
+      <a class="fpl-text-link" href="/technologies">Explore the technology portfolio <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

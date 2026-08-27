@@ -1,0 +1,240 @@
+<!doctype html>
+
+<html
+  lang="{{ lang ?? 'en' }}"
+  class="fpl-no-js {{ htmlClass ?? '' }}"
+  dir="{{ dir ?? 'ltr' }}"
+  data-theme="{{ theme ?? 'light' }}"
+  data-rn-layout-key="fpl.public"
+  data-rn-sdspa="enabled"
+  data-rn-sdspa-target="#app"
+  data-rn-sdspa-layout-target="#rn-site">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="{{ robots ?? 'index, follow' }}" data-rn-head />
+    <meta name="csrf-token" content="{{ csrfToken ?? csrf ?? '' }}" data-rn-head />
+
+    <title>@yield('title', title ?? 'First Principle Lab')</title>
+    <meta
+      name="description"
+      content="{{ description ?? 'First Principle Lab is a research, engineering, and technology institution focused on foundational software, computation, and digital artificial intelligence.' }}"
+      data-rn-head />
+    <meta name="application-name" content="{{ appName ?? 'First Principle Lab' }}" />
+    <meta name="theme-color" content="{{ themeColor ?? '#f4f1e9' }}" data-rn-head data-rn-spa-head />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="rn-sdspa-target" content="#app" />
+    <meta name="rn-sdspa-layout-target" content="#rn-site" />
+    <meta name="rn-template" content="fpl.public" />
+
+    @yield('meta')
+    @stack('meta')
+
+    <link rel="icon" type="image/x-icon" href="{{asset('img/favicon/favicon.ico')}}" />
+    <link rel="stylesheet" href="{{asset('css/first-principle-lab.css')}}" data-rn-core />
+
+    @yield('vendorstyle')
+    @stack('vendorstyle')
+    @yield('pagestyle')
+    @stack('pagestyle')
+    @stack('head')
+    {!! head ?? '' !!}
+  </head>
+
+  <body class="fpl-site {{ bodyClass ?? '' }}" data-rn-sdspa-body>
+    <a class="fpl-skip-link" href="#app">Skip to main content</a>
+
+    <div id="rn-sdspa-progress" class="fpl-navigation-progress" aria-hidden="true">
+      <span></span>
+    </div>
+    <div id="rn-sdspa-announcer" class="fpl-visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <div
+      id="rn-site"
+      class="fpl-site-shell"
+      data-rn-layout="fpl.public"
+      data-rn-sdspa-shell
+      data-rn-sdspa-region="layout">
+      <header class="fpl-header" data-fpl-header data-rn-sdspa-region="header">
+        <div class="fpl-container fpl-header__inner">
+          <a class="fpl-brand" href="/" aria-label="First Principle Lab home" data-fpl-nav-link>
+            <span class="fpl-brand__symbol" aria-hidden="true">
+              <span></span>
+              <span></span>
+            </span>
+            <span class="fpl-brand__copy">
+              <strong>First Principle Lab</strong>
+              <small>Research · Engineering · Technology</small>
+            </span>
+          </a>
+
+          <button
+            class="fpl-nav-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="fpl-primary-navigation"
+            aria-label="Open navigation"
+            data-fpl-nav-toggle>
+            <span></span>
+            <span></span>
+          </button>
+
+          <nav
+            id="fpl-primary-navigation"
+            class="fpl-primary-navigation"
+            aria-label="Primary navigation"
+            data-fpl-nav
+            data-open="false">
+            <div class="fpl-primary-navigation__links">
+              <a href="/research" data-fpl-nav-link>Research</a>
+              <a href="/technologies" data-fpl-nav-link>Technologies</a>
+              <a href="/publications" data-fpl-nav-link>Publications</a>
+              <a href="/academy" data-fpl-nav-link>Academy</a>
+              <a href="/community" data-fpl-nav-link>Community</a>
+              <a href="/studio" data-fpl-nav-link>Studio</a>
+            </div>
+
+            <div class="fpl-primary-navigation__utility" aria-label="Utility navigation">
+              <a href="/about" data-fpl-nav-link>About</a>
+              <a class="fpl-header-action" href="/technologies/rawnode" data-fpl-nav-link>
+                Explore RawNode
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </nav>
+        </div>
+      </header>
+
+      <main
+        id="app"
+        class="fpl-main"
+        data-rn-sdspa-target
+        data-rn-sdspa-region="content"
+        role="main"
+        tabindex="-1"
+        aria-live="polite"
+        aria-busy="false">
+        @yield('content')
+        {!! $slot ?? slot ?? '' !!}
+      </main>
+
+      <footer class="fpl-footer" data-rn-sdspa-region="footer">
+        <div class="fpl-container">
+          <div class="fpl-footer__primary">
+            <div class="fpl-footer__identity">
+              <a class="fpl-brand fpl-brand--footer" href="/" aria-label="First Principle Lab home">
+                <span class="fpl-brand__symbol" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                </span>
+                <span class="fpl-brand__copy">
+                  <strong>First Principle Lab</strong>
+                  <small>Research from first principles.</small>
+                </span>
+              </a>
+              <p>
+                A technical research, engineering, and technology institution building foundational systems and preserving the knowledge behind them.
+              </p>
+            </div>
+
+            <nav class="fpl-footer__navigation" aria-label="Footer navigation">
+              <div>
+                <strong>Institution</strong>
+                <a href="/about">About</a>
+                <a href="/governance">Governance</a>
+                <a href="/contact">Contact</a>
+              </div>
+              <div>
+                <strong>Work</strong>
+                <a href="/research">Research</a>
+                <a href="/technologies">Technologies</a>
+                <a href="/publications">Publications</a>
+              </div>
+              <div>
+                <strong>Participation</strong>
+                <a href="/academy">Academy</a>
+                <a href="/community">Community</a>
+                <a href="/studio">Studio</a>
+              </div>
+            </nav>
+          </div>
+
+          <div class="fpl-footer__legal">
+            <span>&#169; {{ new Date().getFullYear() }} First Principle Lab LLC.</span>
+            <div>
+              <a href="/privacy">Privacy</a>
+              <a href="/accessibility">Accessibility</a>
+              @yield('footerlinks')
+              @stack('footerlinks')
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="application/json" id="rn-runtime-config">
+      {
+        "app": {
+          "name": "{{ appName ?? 'First Principle Lab' }}",
+          "shell": "fpl.public",
+          "env": "{{ appEnv ?? 'development' }}"
+        },
+        "sdspa": {
+          "enabled": true,
+          "target": "#app",
+          "layoutTarget": "#rn-site",
+          "morph": true,
+          "preserveScroll": true,
+          "titleStrategy": "server",
+          "fallbackReload": true,
+          "debug": false,
+          "head": {
+            "enabled": true,
+            "attr": "data-rn-head",
+            "manageAttr": "data-rn-spa-head",
+            "allowInlineScripts": false
+          },
+          "navigation": {
+            "sameOrigin": true,
+            "interceptLinks": true,
+            "interceptForms": true,
+            "timeoutMs": 30000,
+            "allowedPrefixes": ["/"],
+            "deny": ["/logout"]
+          },
+          "history": {
+            "enabled": true,
+            "restoreOnPop": true
+          },
+          "scroll": {
+            "restore": true,
+            "topOnNavigate": true
+          },
+          "assets": {
+            "enabled": true,
+            "autoStyles": true,
+            "autoScripts": true,
+            "waitForStyles": false,
+            "reloadScripts": true,
+            "instantDomReady": true,
+            "failFast": false,
+            "replayEvents": ["rawnode:page:load", "rawnode:sdspa:page:load"]
+          },
+          "client": {
+            "autoStart": true
+          }
+        }
+      }
+    </script>
+
+    <script type="module" src="{{asset('js/rawnode-sdspa.js')}}" data-rn-core></script>
+    <script type="module" src="{{asset('js/rawnode-reactive.js')}}" data-rn-core></script>
+    <script type="module" src="{{asset('js/first-principle-lab.js')}}" data-rn-core></script>
+
+    @yield('vendorscript')
+    @stack('vendorscript')
+    @yield('pagescript')
+    @stack('pagescript')
+    @stack('scripts')
+  </body>
+</html>

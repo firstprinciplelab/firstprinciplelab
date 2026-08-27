@@ -19,7 +19,11 @@ export class ResponseParser {
       if (!node?.textContent) continue;
       try {
         const parsed = JSON.parse(node.textContent);
-        return this.normalize(parsed.page || parsed, { source: 'initial-document' });
+        const source = this.materializeDocumentPage(
+          { ...(parsed.page || parsed) },
+          documentNode,
+        );
+        return this.normalize(source, { source: 'initial-document' });
       } catch (error) {
         throw new SdspaProtocolError(`Invalid initial SDSPA descriptor in #${id}.`, { cause: error, code: 'SDSPA_INITIAL_DESCRIPTOR_INVALID' });
       }
@@ -47,10 +51,10 @@ export class ResponseParser {
       if (!node?.textContent) continue;
       try {
         const parsed = JSON.parse(node.textContent);
-        const source = { ...(parsed.page || parsed) };
-        source.document = source.document || documentContract(parsedDocument);
-        const target = source.layout?.pageTarget || source.target || '#app';
-        source.html = source.html || this.extractPageHtml(parsedDocument, target);
+        const source = this.materializeDocumentPage(
+          { ...(parsed.page || parsed) },
+          parsedDocument,
+        );
         return this.normalize(source, context);
       } catch (error) {
         if (error instanceof SdspaProtocolError) throw error;
@@ -102,6 +106,31 @@ export class ResponseParser {
     }, { source: 'document-fallback' });
   }
 
+  /* RAWNODE_SDSPA_DOCUMENT_TARGET_MATERIALIZATION:BROWSER_SYNC_BEGIN */
+  materializeDocumentPage(source, documentNode) {
+    const page = source && typeof source === 'object'
+      ? source
+      : {};
+    page.document = page.document || documentContract(documentNode);
+
+    const target = page.layout?.pageTarget || page.target || '#app';
+    const extracted = this.extractPageHtml(documentNode, target);
+    const componentOnly = page.componentOnly === true
+      || page.response === 'component';
+
+    /*
+     * A document response is authoritative for the commit target. This repairs
+     * stale or renderer-fragment descriptors while preserving explicit
+     * component-only payloads.
+     */
+    page.html = componentOnly
+      ? (page.html || extracted)
+      : (extracted || page.html || '');
+
+    return page;
+  }
+  /* RAWNODE_SDSPA_DOCUMENT_TARGET_MATERIALIZATION:BROWSER_SYNC_END */
+
   normalize(input, context = {}) {
     const source = input && typeof input === 'object' ? structuredCloneSafe(input) : {};
     const protocol = Number(source.protocol || source.version || VERSION);
@@ -139,6 +168,14 @@ export class ResponseParser {
       kind: String(source.kind || source.type || 'view'),
       component: source.component || null,
       view: source.view || null,
+      format: normalizeViewFormat(
+        source.format
+        || source.viewFormat
+        || source.meta?.viewFormat
+        || source.meta?.format
+        || inferViewFormat(source.view)
+        || 'rnv',
+      ),
       html: String(source.html ?? source.content ?? source.body ?? ''),
       document: source.document ? normalizeDocument(source.document) : null,
       layout,
@@ -278,6 +315,42 @@ function normalizeDocument(value) {
 function normalizeHead(value) {
   if (typeof value === 'string') return { html: value, title: null, meta: [], links: [], scripts: [] };
   return { html: String(value?.html || ''), title: value?.title || null, meta: value?.meta || [], links: value?.links || [], scripts: value?.scripts || [], canonical: value?.canonical || null, description: value?.description || null };
+}
+function inferViewFormat(view = '') {
+  const value = String(view || '').toLowerCase().split(/[?#]/, 1)[0];
+  return value.endsWith('.md') || value.endsWith('.markdown')
+    ? 'markdown'
+    : value.endsWith('.rnv')
+      ? 'rnv'
+      : null;
+}
+function normalizeViewFormat(value) {
+  const key = String(value || 'rnv')
+    .trim()
+    .toLowerCase()
+    .replace(/^\./, '');
+  const aliases = {
+    rnv: 'rnv',
+    view: 'rnv',
+    template: 'rnv',
+    md: 'markdown',
+    markdown: 'markdown',
+    commonmark: 'markdown',
+    docs: 'docs',
+    doc: 'docs',
+    documentation: 'docs',
+  };
+  const format = aliases[key] || null;
+  if (!format) {
+    throw new SdspaProtocolError(
+      `Unsupported SDSPA view format '${String(value)}'.`,
+      {
+        code: 'SDSPA_VIEW_FORMAT_UNSUPPORTED',
+        details: { supplied: value, supported: ['rnv', 'markdown', 'docs'] },
+      },
+    );
+  }
+  return format;
 }
 function inferType(url = '') { return String(url).split(/[?#]/)[0].endsWith('.css') ? 'style' : String(url).split(/[?#]/)[0].match(/\.(m?js)$/) ? 'module' : 'fetch'; }
 function responseMeta(documentNode, name) { return documentNode.querySelector(`meta[name="${name}"]`)?.content || null; }

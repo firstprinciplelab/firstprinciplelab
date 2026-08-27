@@ -1,14 +1,11 @@
 'use strict';
 
-// routes/tcp.js
-
-import Tcp from '#routes-tcp';
-import UserController from '#tcp-controllers/UserController.js';
-
-Tcp.group({ prefix: '/v1', name: 'tcp.v1.' }, () => {
-  Tcp.get('/users/:id', [UserController, 'show']).name('users.show').where('id', /^\d+$/);
-});
-
-Tcp.event('user:presence', [UserController, 'presence'])
-  .name('tcp.user.presence')
-  .ack('required');
+/**
+ * First Principle Lab currently declares no application-level TCP routes.
+ *
+ * RawNode TCP remains installed and available. Add FPL TCP routes only when a
+ * governed application capability owns the complete protocol contract.
+ */
+export default function registerFirstPrincipleLabTcpRoutes() {
+  return undefined;
+}

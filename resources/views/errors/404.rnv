@@ -1,25 +1,31 @@
-@extends('layouts.app')
+@extends('layouts.public')
 
-@section('title')
-{{ title ?? 'Page Not Found' }}
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
 @endsection
 
 @section('content')
-<section class="card border-0 shadow-sm">
-  <div class="card-body p-6 p-lg-8 text-center">
-    <span class="badge bg-label-warning mb-4">HTTP 404</span>
-
-    <h1 class="display-6 mb-3">
-      {{ title ?? 'Page Not Found' }}
-    </h1>
-
-    <p class="lead text-body-secondary mx-auto mb-5" style="max-width: 44rem;">
-      {{ message ?? 'The requested Learn page could not be found.' }}
+<section class="fpl-error-page" aria-labelledby="not-found-title">
+  <div class="fpl-container fpl-error-page__inner">
+    <p class="fpl-kicker">404 · Page not found</p>
+    <h1 id="not-found-title">This record is not available at the requested address.</h1>
+    <p>
+      The page may not exist, may have moved, or may belong to a later First Principle Lab platform phase.
     </p>
-
-    <a href="{{ backUrl ?? '/learn/courses' }}" class="btn btn-primary">
-      {{ backLabel ?? 'Back to Courses' }}
-    </a>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--primary" href="/">Return home <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--secondary" href="/technologies">Explore technologies <span aria-hidden="true">↗</span></a>
+    </div>
+    <nav aria-label="Available public sections">
+      <a href="/research">Research</a>
+      <a href="/technologies">Technologies</a>
+      <a href="/publications">Publications</a>
+      <a href="/academy">Academy</a>
+      <a href="/community">Community</a>
+      <a href="/studio">Studio</a>
+    </nav>
   </div>
 </section>
 @endsection

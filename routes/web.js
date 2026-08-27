@@ -1,37 +1,84 @@
-"use strict";
+'use strict';
 
 // routes/web.js
 
-import { Router } from "#Router";
-
+import { Router } from '#Router';
+import PublicSiteController from '#controllers/PublicSiteController.js';
 
 /* -------------------------------------------------------------------------- */
-/*  Home/Landing                                                              */
+/*  First Principle Lab public institutional surface                          */
 /* -------------------------------------------------------------------------- */
 
-Router.get('/', (req, res, next) => {
-     res.render('index')
-});
+Router.get('/', [PublicSiteController, 'home'])
+  .name('home')
+  .withoutSession()
+  .meta({ public: true, section: 'home' });
 
-Router.get("/favicon.ico", (req, res) => res.status(204).send());
+Router.get('/research', [PublicSiteController, 'research'])
+  .name('research.index')
+  .withoutSession()
+  .meta({ public: true, section: 'research' });
 
+Router.get('/technologies', [PublicSiteController, 'technologies'])
+  .name('technologies.index')
+  .withoutSession()
+  .meta({ public: true, section: 'technologies' });
 
-Router.get("*", (req, res, next) => {
-    const accept = String(req?.headers?.accept || "");
+Router.get('/publications', [PublicSiteController, 'publications'])
+  .name('publications.index')
+  .withoutSession()
+  .meta({ public: true, section: 'publications' });
 
-    if (!accept.includes("text/html")) {
-        return next();
-    }
+Router.get('/academy', [PublicSiteController, 'academy'])
+  .name('academy.index')
+  .withoutSession()
+  .meta({ public: true, section: 'academy' });
 
-    return res.status(404).render("errors.404", {
-        title: "Page Not Found",
-        message: "The requested documentation page could not be found.",
-        docsVersion: "1.x",
-        docsBase: "/docs/1.x",
-        docsBasePath: "/docs/1.x",
-        backUrl: "/docs/1.x",
-        backLabel: "Back to Documentation",
-    });
-});
+Router.get('/community', [PublicSiteController, 'community'])
+  .name('community.index')
+  .withoutSession()
+  .meta({ public: true, section: 'community' });
+
+Router.get('/studio', [PublicSiteController, 'studio'])
+  .name('studio.index')
+  .withoutSession()
+  .meta({ public: true, section: 'studio' });
+
+/* -------------------------------------------------------------------------- */
+/*  Temporary technology link-integrity bridges                               */
+/* -------------------------------------------------------------------------- */
+
+Router.get('/technologies/rawnode', [PublicSiteController, 'rawnode'])
+  .name('technologies.rawnode')
+  .withoutSession()
+  .meta({ public: true, section: 'technologies', bridge: true });
+
+Router.get('/technologies/rawnode/architecture', [PublicSiteController, 'rawnodeArchitecture'])
+  .name('technologies.rawnode.architecture')
+  .withoutSession()
+  .meta({ public: true, section: 'technologies', bridge: true });
+
+Router.get('/technologies/rawrust', [PublicSiteController, 'rawrust'])
+  .name('technologies.rawrust')
+  .withoutSession()
+  .meta({ public: true, section: 'technologies', bridge: true });
+
+Router.get('/technologies/rawpress', [PublicSiteController, 'rawpress'])
+  .name('technologies.rawpress')
+  .withoutSession()
+  .meta({ public: true, section: 'technologies', bridge: true });
+
+Router.get('/favicon.ico', (_req, res) => res.status(204).send())
+  .name('favicon')
+  .withoutSession();
+
+/* -------------------------------------------------------------------------- */
+/*  Public HTML fallback                                                       */
+/* -------------------------------------------------------------------------- */
+
+Router.get('*', [PublicSiteController, 'notFound'])
+  .name('public.not-found')
+  .withoutSession()
+  .meta({ public: true, fallback: true });
 
 export default Router;

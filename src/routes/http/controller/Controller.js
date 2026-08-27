@@ -5,7 +5,10 @@ import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { performance } from 'node:perf_hooks';
 
-import { SchemaValidator } from '#validator';
+import validator from '#validator';
+
+const {SchemaValidator} = validator
+
 import {
   HttpException,
   BadRequestException,
@@ -17,7 +20,7 @@ import {
   TooManyRequestsException,
   ThrottleException,
   PayloadTooLargeException,
-} from '#http/exceptions/HttpException.js';
+} from '../exceptions/HttpException.js';
 
 export {
   HttpException,

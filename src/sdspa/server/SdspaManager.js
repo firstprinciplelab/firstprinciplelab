@@ -557,7 +557,7 @@ const layoutTarget = String(
     const descriptor = page instanceof SdspaPageDescriptor ? page : new SdspaPageDescriptor(page, { limits: this.options.limits });
     const request = context.request || context.res?.locals?.__rnSdspaRequest || this.protocol.request(context.req || context.res?.req);
     this.protocol.headers(context.res, descriptor, { accepted: request.accepted });
-    if (request.accepted) return this.protocol.send(context.res, html, descriptor, request, { json: this.options.protocol.json });
+    if (request.accepted) return this.protocol.send(context.res, html, descriptor, request);
     return this.protocol.initial(html, descriptor, { client: this.options.client.enabled !== false });
   }
 
@@ -570,7 +570,7 @@ const layoutTarget = String(
 
   _sendDirect(res, document, page, request) {
     const output = request.accepted
-      ? this.protocol.send(res, document, page, request, { json: this.options.protocol.json })
+      ? this.protocol.send(res, document, page, request)
       : this.protocol.initial(document, page, { client: this.options.client.enabled !== false });
     return this._sendString(res, output, page.status);
   }

@@ -1,0 +1,100 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+<section class="fpl-page-hero fpl-page-hero--academy" aria-labelledby="academy-page-title">
+  <div class="fpl-container fpl-page-hero__grid">
+    <div class="fpl-page-hero__content">
+      <p class="fpl-eyebrow">Academy</p>
+      <h1 id="academy-page-title">Train disciplined builders from fundamentals to production.</h1>
+      <p class="fpl-page-hero__lede">
+        First Principle Lab Academy turns mature technical knowledge into structured learning that preserves first principles, practical rigor, and the limits of what is known.
+      </p>
+      <div class="fpl-actions" aria-label="Academy page actions">
+        <a class="fpl-button fpl-button--primary" href="#academy-model">Explore the learning model <span aria-hidden="true">↓</span></a>
+        <a class="fpl-button fpl-button--secondary" href="/community">Explore participation <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <nav class="fpl-page-index" aria-label="Academy page contents">
+      <span>Academy mission</span>
+      <ol>
+        <li><a href="#academy-model"><b>01</b> Learning model</a></li>
+        <li><a href="#academy-focus"><b>02</b> Current focus</a></li>
+        <li><a href="#academy-principles"><b>03</b> Program principles</a></li>
+        <li><a href="#academy-state"><b>04</b> Programme state</a></li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<section id="academy-model" class="fpl-page-section" aria-labelledby="academy-model-title">
+  <div class="fpl-container">
+    <div class="fpl-page-heading fpl-page-heading--split">
+      <div>
+        <p class="fpl-kicker">Disciplined-builder model</p>
+        <h2 id="academy-model-title">Understanding becomes capability through deliberate practice.</h2>
+      </div>
+      <p>Academy is not an empty course marketplace. Every learning path must connect objectives, prerequisites, practice, assessment, and evidence of actual work.</p>
+    </div>
+
+    <ol class="fpl-learning-journey" aria-label="Academy learning journey">
+      <li><span class="fpl-learning-journey__number">01</span><div><strong>Foundations</strong><p>Understand the runtime, protocol, data, security, and systems concepts beneath a tool or framework.</p></div></li>
+      <li><span class="fpl-learning-journey__number">02</span><div><strong>Laboratories</strong><p>Use bounded technical exercises to expose behavior, failure, cost, and trade-offs.</p></div></li>
+      <li><span class="fpl-learning-journey__number">03</span><div><strong>Projects</strong><p>Compose knowledge into maintainable systems with explicit architecture and review.</p></div></li>
+      <li><span class="fpl-learning-journey__number">04</span><div><strong>Production practice</strong><p>Include security, observability, deployment, rollback, reliability, and operational evidence.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="academy-focus" class="fpl-page-section fpl-page-section--muted" aria-labelledby="academy-focus-title">
+  <div class="fpl-container">
+    <div class="fpl-page-heading">
+      <p class="fpl-kicker">Initial learning horizon</p>
+      <h2 id="academy-focus-title">Technical depth for the institution’s present era.</h2>
+      <p>Initial Academy work should follow the same current 1–5 year concentration as the institution.</p>
+    </div>
+
+    <div class="fpl-domain-grid fpl-domain-grid--academy">
+      <article><span>Node.js fundamentals</span><h3>Runtime and networking</h3><p>Core APIs, event-driven design, streams, protocols, backpressure, concurrency, and failure.</p></article>
+      <article><span>Application systems</span><h3>Architecture and data</h3><p>Modularity, dependency ownership, routing, persistence, caching, validation, and state.</p></article>
+      <article><span>Trustworthy production</span><h3>Security and operations</h3><p>Identity, authorization, observability, testing, deployment, recovery, and incident readiness.</p></article>
+      <article><span>Technology-specific study</span><h3>RawNode and future platforms</h3><p>Teach institutional technologies without confusing their conventions with universal fundamentals.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="academy-principles" class="fpl-page-section" aria-labelledby="academy-principles-title">
+  <div class="fpl-container fpl-learning-principles">
+    <div class="fpl-page-heading">
+      <p class="fpl-kicker">Program integrity</p>
+      <h2 id="academy-principles-title">Learning records must represent learning—not page views.</h2>
+    </div>
+    <ul>
+      <li><strong>Clear prerequisites</strong><span>Learners should understand what prior knowledge and tools a program assumes.</span></li>
+      <li><strong>Explicit outcomes</strong><span>Objectives should describe observable technical capability rather than vague exposure.</span></li>
+      <li><strong>Real assessment</strong><span>Progress should come from work, review, and evidence—not passive navigation.</span></li>
+      <li><strong>Preserved limitations</strong><span>Teaching material must distinguish established knowledge from exploratory or technology-specific work.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="academy-state" class="fpl-page-section fpl-page-section--night" aria-labelledby="academy-state-title">
+  <div class="fpl-container fpl-truth-state fpl-truth-state--inverse">
+    <div>
+      <p class="fpl-kicker fpl-kicker--inverse">Academy programme state</p>
+      <h2 id="academy-state-title">The catalogue will follow approved programmes—not precede them.</h2>
+    </div>
+    <div>
+      <strong>Current public state</strong>
+      <p>No courses, instructors, cohorts, credentials, application dates, or learner outcomes are being represented as active before they are verified and approved.</p>
+      <a class="fpl-text-link fpl-text-link--inverse" href="/research">Explore the knowledge source <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

@@ -81,11 +81,14 @@ export default Object.freeze({
   disabledProtocolPolicy: value('ROUTES_DISABLED_PROTOCOL_POLICY', 'skip'),
   expectedFingerprint: value('ROUTES_EXPECTED_FINGERPRINT'),
 
+  // First Principle Lab currently owns an HTTP-only public surface.
+  // Enable a protocol explicitly when its application route file and every
+  // imported controller, middleware, schema, and policy are present.
   protocols: Object.freeze({
     http: bool('ROUTES_HTTP_ENABLED', true),
-    ws: bool('ROUTES_WS_ENABLED', true),
-    tcp: bool('ROUTES_TCP_ENABLED', true),
-    udp: bool('ROUTES_UDP_ENABLED', true),
+    ws: bool('ROUTES_WS_ENABLED', false),
+    tcp: bool('ROUTES_TCP_ENABLED', false),
+    udp: bool('ROUTES_UDP_ENABLED', false),
   }),
 
   // Optional framework route files loaded before the canonical files below.
@@ -96,7 +99,7 @@ export default Object.freeze({
       protocol: 'http',
       file: value('ROUTES_DOCS_FILE', 'routes/docs.js'),
       required: bool('ROUTES_DOCS_REQUIRED', false),
-      enabled: bool('ROUTES_DOCS_ENABLED', true),
+      enabled: bool('ROUTES_DOCS_ENABLED', false),
     }),
   ]),
 

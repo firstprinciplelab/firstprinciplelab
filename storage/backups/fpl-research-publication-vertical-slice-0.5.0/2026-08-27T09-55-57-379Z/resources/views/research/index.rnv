@@ -1,0 +1,111 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+<section class="fpl-page-hero fpl-page-hero--research" aria-labelledby="research-page-title">
+  <div class="fpl-container fpl-page-hero__grid">
+    <div class="fpl-page-hero__content">
+      <p class="fpl-eyebrow">Research</p>
+      <h1 id="research-page-title">Ask the question beneath the convention.</h1>
+      <p class="fpl-page-hero__lede">
+        First Principle Lab investigates technical systems at the level where assumptions, constraints, ownership, failure, and evidence become explicit.
+      </p>
+      <div class="fpl-actions" aria-label="Research page actions">
+        <a class="fpl-button fpl-button--primary" href="#research-method">Understand the method <span aria-hidden="true">↓</span></a>
+        <a class="fpl-button fpl-button--secondary" href="/technologies">Explore technologies <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <nav class="fpl-page-index" aria-label="Research page contents">
+      <span>Research at First Principle Lab</span>
+      <ol>
+        <li><a href="#research-method"><b>01</b> Method</a></li>
+        <li><a href="#research-scope"><b>02</b> Current scope</a></li>
+        <li><a href="#research-outcomes"><b>03</b> Legitimate outcomes</a></li>
+        <li><a href="#research-record"><b>04</b> Public record state</a></li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<section id="research-method" class="fpl-page-section" aria-labelledby="research-method-title">
+  <div class="fpl-container">
+    <div class="fpl-page-heading fpl-page-heading--split">
+      <div>
+        <p class="fpl-kicker">Research method</p>
+        <h2 id="research-method-title">From technical question to traceable institutional knowledge.</h2>
+      </div>
+      <p>
+        The process is not a marketing funnel. It is designed to preserve what was asked, what was tried, what the evidence supports, and what remains unresolved.
+      </p>
+    </div>
+
+    <ol class="fpl-numbered-process fpl-numbered-process--six" aria-label="Research lifecycle">
+      <li><span>01</span><strong>Question</strong><p>Identify the underlying technical problem and why it belongs within the institution’s scope.</p></li>
+      <li><span>02</span><strong>Investigation</strong><p>Separate convention from actual constraints through reasoning, experiments, comparisons, or observation.</p></li>
+      <li><span>03</span><strong>Evidence</strong><p>Preserve methods, environments, source revisions, measurements, limitations, and uncertainty.</p></li>
+      <li><span>04</span><strong>Finding</strong><p>State only what the available evidence supports—including negative or inconclusive results.</p></li>
+      <li><span>05</span><strong>Technology input</strong><p>Translate generalizable findings into architecture, capability, or an explicit decision not to build.</p></li>
+      <li><span>06</span><strong>Publication</strong><p>Release authoritative work only after technical, evidence, confidentiality, and editorial review.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="research-scope" class="fpl-page-section fpl-page-section--muted" aria-labelledby="research-scope-title">
+  <div class="fpl-container">
+    <div class="fpl-page-heading">
+      <p class="fpl-kicker">Current research horizon</p>
+      <h2 id="research-scope-title">Software, computation, and digital AI first.</h2>
+      <p>
+        The initial institutional concentration is intentionally narrower than the long-term technical ambition. Present capabilities and future domains remain visibly distinct.
+      </p>
+    </div>
+
+    <div class="fpl-domain-grid">
+      <article><span>Systems</span><h3>Software architecture</h3><p>Application platforms, runtimes, distributed systems, networking, and developer infrastructure.</p></article>
+      <article><span>Computation</span><h3>Performance and reliability</h3><p>Latency, throughput, resource behavior, failure recovery, observability, and production operations.</p></article>
+      <article><span>Security</span><h3>Trustworthy systems</h3><p>Identity, authorization, data protection, protocol safety, audit, and operational security.</p></article>
+      <article><span>Digital AI</span><h3>Useful, governed intelligence</h3><p>AI systems whose authority, evidence, privacy, and operational boundaries remain explicit.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="research-outcomes" class="fpl-page-section fpl-page-section--night" aria-labelledby="research-outcomes-title">
+  <div class="fpl-container">
+    <div class="fpl-page-heading fpl-page-heading--inverse">
+      <p class="fpl-kicker fpl-kicker--inverse">Evidence discipline</p>
+      <h2 id="research-outcomes-title">The technology is allowed to win, lose, remain incomplete, or change direction.</h2>
+      <p>Research integrity requires more than publishing attractive results.</p>
+    </div>
+
+    <div class="fpl-outcome-grid">
+      <article><strong>Confirmed</strong><p>The evidence supports the proposition within a defined scope and environment.</p></article>
+      <article><strong>Partially supported</strong><p>Some claims hold while others require narrower language, more evidence, or redesign.</p></article>
+      <article><strong>Refuted</strong><p>The evidence contradicts the proposition, benchmark assumption, or architecture decision.</p></article>
+      <article><strong>Inconclusive</strong><p>The work remains useful even when the available evidence cannot justify a conclusion.</p></article>
+      <article><strong>Should not build</strong><p>The capability does not belong in the technology, or another solution is more appropriate.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="research-record" class="fpl-page-section" aria-labelledby="research-record-title">
+  <div class="fpl-container fpl-truth-state">
+    <div>
+      <p class="fpl-kicker">Public research catalogue</p>
+      <h2 id="research-record-title">The record will open when the work is ready to carry authority.</h2>
+    </div>
+    <div>
+      <strong>Current public state</strong>
+      <p>
+        The research record architecture is being established. No projects, researchers, findings, benchmarks, partners, or datasets will be invented to make the catalogue appear populated.
+      </p>
+      <a class="fpl-text-link" href="/publications">Understand the publication model <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

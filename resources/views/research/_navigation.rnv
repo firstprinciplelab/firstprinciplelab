@@ -1,0 +1,17 @@
+<nav class="fpl-knowledge-navigation" aria-label="Research record navigation">
+  <div class="fpl-container fpl-knowledge-navigation__inner">
+    <a class="fpl-knowledge-navigation__identity" href="/research">
+      <span>Knowledge core</span>
+      <strong>Research</strong>
+    </a>
+    <div class="fpl-knowledge-navigation__links" role="list">
+      <a role="listitem" href="/research" data-current="{{ researchPage === 'overview' ? 'true' : 'false' }}" aria-current="{{ researchPage === 'overview' ? 'page' : 'false' }}">Overview</a>
+      <a role="listitem" href="/research/projects" data-current="{{ researchPage === 'projects' || researchPage === 'project' ? 'true' : 'false' }}" aria-current="{{ researchPage === 'projects' || researchPage === 'project' ? 'page' : 'false' }}">Projects</a>
+      <a role="listitem" href="/research/questions/fpl-rq-2026-001" data-current="{{ researchPage === 'question' ? 'true' : 'false' }}" aria-current="{{ researchPage === 'question' ? 'page' : 'false' }}">Question</a>
+      <a role="listitem" href="/research/investigations/fpl-ri-2026-001" data-current="{{ researchPage === 'investigation' ? 'true' : 'false' }}" aria-current="{{ researchPage === 'investigation' ? 'page' : 'false' }}">Investigation</a>
+      <a role="listitem" href="/research/findings/fpl-fd-2026-001" data-current="{{ researchPage === 'finding' ? 'true' : 'false' }}" aria-current="{{ researchPage === 'finding' ? 'page' : 'false' }}">Finding</a>
+      <a role="listitem" href="/research/production-validation/fpl-pv-2026-001" data-current="{{ researchPage === 'production-validation' ? 'true' : 'false' }}" aria-current="{{ researchPage === 'production-validation' ? 'page' : 'false' }}">Validation</a>
+      <a role="listitem" href="/publications/fpl-tr-2026-001" data-current="false" aria-current="false">Publication</a>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,84 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="fpl-record-id" content="{{ record.id }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('research._navigation')
+
+<section class="fpl-knowledge-record-hero" aria-labelledby="research-project-title">
+  <div class="fpl-container fpl-knowledge-record-hero__grid">
+    <div>
+      <p class="fpl-eyebrow">Research project · {{ record.id }}</p>
+      <h1 id="research-project-title">{{ record.title }}</h1>
+      <p class="fpl-knowledge-record-hero__lede">{{ record.summary }}</p>
+      <div class="fpl-actions">
+        <a class="fpl-button fpl-button--primary" href="{{ related.findings[0].canonicalPath }}">Read the finding <span aria-hidden="true">→</span></a>
+        <a class="fpl-button fpl-button--secondary" href="{{ related.publications[0].canonicalPath }}">Open the report candidate <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    @include('knowledge.records._authority')
+  </div>
+</section>
+
+<section class="fpl-knowledge-section" aria-labelledby="project-problem-title">
+  <div class="fpl-container fpl-knowledge-two-column">
+    <div>
+      <p class="fpl-kicker">Problem statement</p>
+      <h2 id="project-problem-title">A correct transport payload became incorrect visible content.</h2>
+      <p>{{ record.data.problemStatement }}</p>
+    </div>
+    <div class="fpl-knowledge-callout" data-state="verified">
+      <span>Recorded outcome</span>
+      <strong>{{ record.status }}</strong>
+      <p>{{ record.data.outcome }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-knowledge-section fpl-knowledge-section--muted" aria-labelledby="project-scope-title">
+  <div class="fpl-container">
+    <div class="fpl-knowledge-heading fpl-knowledge-heading--split">
+      <div><p class="fpl-kicker">Scope and boundary</p><h2 id="project-scope-title">The record is deliberately narrower than a universal RawNode claim.</h2></div>
+      <p>{{ record.data.publicTruthState }}</p>
+    </div>
+    <div class="fpl-scope-columns">
+      <section><h3>Included</h3><ul>@foreach(record.data.scope as item)<li>{{ item }}</li>@endforeach</ul></section>
+      <section><h3>Not established</h3><ul>@foreach(record.data.outOfScope as item)<li>{{ item }}</li>@endforeach</ul></section>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-knowledge-section fpl-knowledge-section--night" aria-labelledby="project-lineage-title">
+  <div class="fpl-container">
+    <div class="fpl-knowledge-heading fpl-knowledge-heading--inverse">
+      <p class="fpl-kicker fpl-kicker--inverse">Research-to-production lineage</p>
+      <h2 id="project-lineage-title">Every stage remains independently addressable.</h2>
+      <p>The project is a graph of authority, not one page pretending to contain the entire history.</p>
+    </div>
+    <ol class="fpl-lineage-track fpl-lineage-track--inverse">
+      <li><span>01</span><a href="{{ related.questions[0].canonicalPath }}"><strong>Question</strong><small>{{ related.questions[0].id }}</small></a></li>
+      <li><span>02</span><a href="{{ related.investigations[0].canonicalPath }}"><strong>Investigation</strong><small>{{ related.investigations[0].id }}</small></a></li>
+      <li><span>03</span><a href="{{ related.evidence[0].canonicalPath }}"><strong>Evidence</strong><small>{{ related.evidence.length }} records</small></a></li>
+      <li><span>04</span><a href="{{ related.findings[0].canonicalPath }}"><strong>Finding</strong><small>{{ related.findings[0].id }}</small></a></li>
+      <li><span>05</span><a href="/technologies/rawnode/capability-gaps/sdspa-representation-ownership-contract"><strong>Technology input</strong><small>RawNode capability</small></a></li>
+      <li><span>06</span><a href="{{ related.productionValidations[0].canonicalPath }}"><strong>Validation</strong><small>Development-scoped</small></a></li>
+      <li><span>07</span><a href="{{ related.publications[0].canonicalPath }}"><strong>Publication</strong><small>{{ related.publications[0].status }}</small></a></li>
+    </ol>
+  </div>
+</section>
+
+<section class="fpl-knowledge-section" aria-labelledby="project-method-title">
+  <div class="fpl-container fpl-knowledge-two-column">
+    <div><p class="fpl-kicker">Method</p><h2 id="project-method-title">Preserve the failure before explaining it.</h2></div>
+    <ol class="fpl-method-list">@foreach(record.data.methodology as item)<li>{{ item }}</li>@endforeach</ol>
+  </div>
+</section>
+
+@include('knowledge.records._relationships')
+@include('knowledge.records._history')
+@endsection

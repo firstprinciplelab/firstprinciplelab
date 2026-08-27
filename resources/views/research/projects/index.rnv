@@ -1,0 +1,53 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('research._navigation')
+
+<section class="fpl-knowledge-catalogue-hero" aria-labelledby="research-projects-title">
+  <div class="fpl-container fpl-knowledge-catalogue-hero__grid">
+    <div>
+      <p class="fpl-eyebrow">Research projects</p>
+      <h1 id="research-projects-title">Stable projects with evidence, findings, and revision history.</h1>
+      <p>Each project remains a typed institutional record rather than a mutable article or a decorative card.</p>
+    </div>
+    <dl class="fpl-knowledge-summary">
+      <div><dt>Public projects</dt><dd>{{ knowledgeSummary.publicProjectCount }}</dd></div>
+      <div><dt>Knowledge records</dt><dd>{{ knowledgeSummary.totalRecords }}</dd></div>
+      <div><dt>Revisions</dt><dd>{{ knowledgeSummary.revisionCount }}</dd></div>
+      <div><dt>Approved publications</dt><dd>{{ knowledgeSummary.approvedPublicationCount }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="fpl-knowledge-section" aria-labelledby="research-project-register-title">
+  <div class="fpl-container">
+    <div class="fpl-knowledge-heading fpl-knowledge-heading--split">
+      <div><p class="fpl-kicker">Project register</p><h2 id="research-project-register-title">Current public research.</h2></div>
+      <p>The register contains only work supported by a concrete lineage. It does not create placeholder programs, teams, partners, or findings.</p>
+    </div>
+
+    <div class="fpl-project-register">
+      @foreach(projects as project)
+      <article>
+        <div class="fpl-project-register__meta"><span>{{ project.id }}</span><strong>{{ project.status }}</strong></div>
+        <h3><a href="{{ project.canonicalPath }}">{{ project.title }}</a></h3>
+        <p>{{ project.summary }}</p>
+        <dl>
+          <div><dt>Question</dt><dd>{{ project.relationships.questions.length }}</dd></div>
+          <div><dt>Evidence</dt><dd>{{ project.relationships.evidence.length }}</dd></div>
+          <div><dt>Findings</dt><dd>{{ project.relationships.findings.length }}</dd></div>
+          <div><dt>Publications</dt><dd>{{ project.relationships.publications.length }}</dd></div>
+        </dl>
+        <a class="fpl-text-link" href="{{ project.canonicalPath }}">Open project record <span aria-hidden="true">→</span></a>
+      </article>
+      @endforeach
+    </div>
+  </div>
+</section>
+@endsection

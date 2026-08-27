@@ -1,0 +1,52 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="fpl-record-id" content="{{ record.id }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('research._navigation')
+
+<section class="fpl-knowledge-record-hero fpl-knowledge-record-hero--validation" aria-labelledby="validation-title">
+  <div class="fpl-container fpl-knowledge-record-hero__grid">
+    <div><p class="fpl-eyebrow">Production-validation record · {{ record.id }}</p><h1 id="validation-title">{{ record.title }}</h1><p class="fpl-knowledge-record-hero__lede">{{ record.summary }}</p><span class="fpl-status-chip" data-state="development">Production Validated: {{ record.data.productionValidated ? 'yes' : 'no' }}</span></div>
+    @include('knowledge.records._authority')
+  </div>
+</section>
+
+<section class="fpl-knowledge-section" aria-labelledby="validation-environment-title">
+  <div class="fpl-container fpl-knowledge-two-column">
+    <div><p class="fpl-kicker">Environment</p><h2 id="validation-environment-title">Development integration, explicitly not universal production evidence.</h2></div>
+    <dl class="fpl-record-definition-list">
+      <div><dt>Application</dt><dd>{{ record.data.environment.application }}</dd></div>
+      <div><dt>Origin</dt><dd>{{ record.data.environment.origin }}</dd></div>
+      <div><dt>Deployment class</dt><dd>{{ record.data.environment.deploymentClass }}</dd></div>
+      <div><dt>Source identity</dt><dd>{{ record.data.environment.sourceIdentity }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="fpl-knowledge-section fpl-knowledge-section--muted" aria-labelledby="validation-workload-title">
+  <div class="fpl-container">
+    <div class="fpl-knowledge-heading fpl-knowledge-heading--split"><div><p class="fpl-kicker">Workload and behavior</p><h2 id="validation-workload-title">The validation names what was exercised and what was observed.</h2></div><p>{{ record.data.validationClass }}</p></div>
+    <div class="fpl-observation-grid">
+      <section><h3>Workload</h3><ul>@foreach(record.data.workload as item)<li>{{ item }}</li>@endforeach</ul></section>
+      <section><h3>Verified behavior</h3><ul>@foreach(record.data.verifiedBehavior as item)<li>{{ item }}</li>@endforeach</ul></section>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-knowledge-section fpl-knowledge-section--night" aria-labelledby="validation-history-title">
+  <div class="fpl-container fpl-knowledge-two-column"><div><p class="fpl-kicker fpl-kicker--inverse">Prior failure state</p><h2 id="validation-history-title">Validation preserves what failed before it records what works.</h2></div><ul class="fpl-limitation-list fpl-limitation-list--inverse">@foreach(record.data.priorFailures as item)<li>{{ item }}</li>@endforeach</ul></div>
+</section>
+
+<section class="fpl-knowledge-section" aria-labelledby="validation-limitations-title">
+  <div class="fpl-container fpl-knowledge-two-column"><div><p class="fpl-kicker">Limitations</p><h2 id="validation-limitations-title">The label does not outrun the environment.</h2></div><ul class="fpl-limitation-list">@foreach(record.data.limitations as item)<li>{{ item }}</li>@endforeach</ul></div>
+</section>
+
+@include('knowledge.records._relationships')
+@include('knowledge.records._history')
+@endsection

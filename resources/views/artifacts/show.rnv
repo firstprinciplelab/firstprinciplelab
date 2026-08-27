@@ -1,0 +1,42 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="fpl-record-id" content="{{ record.id }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('research._navigation')
+
+<section class="fpl-knowledge-record-hero fpl-knowledge-record-hero--artifact" aria-labelledby="artifact-title">
+  <div class="fpl-container fpl-knowledge-record-hero__grid">
+    <div><p class="fpl-eyebrow">Evidence artifact · {{ record.id }}</p><h1 id="artifact-title">{{ record.title }}</h1><p class="fpl-knowledge-record-hero__lede">{{ record.summary }}</p></div>
+    @include('knowledge.records._authority')
+  </div>
+</section>
+
+<section class="fpl-knowledge-section" aria-labelledby="artifact-integrity-title">
+  <div class="fpl-container fpl-artifact-detail">
+    <div><p class="fpl-kicker">Integrity and retention</p><h2 id="artifact-integrity-title">The public record exposes identity without making storage a public file server.</h2><p>{{ record.data.retention }}</p></div>
+    <dl>
+      <div><dt>Filename</dt><dd><code>{{ record.data.filename }}</code></dd></div>
+      <div><dt>Content type</dt><dd>{{ record.data.contentType }}</dd></div>
+      <div><dt>Bytes</dt><dd>{{ record.data.bytes }}</dd></div>
+      <div><dt>Hash algorithm</dt><dd>{{ record.data.hashAlgorithm }}</dd></div>
+      <div class="fpl-artifact-detail__hash"><dt>SHA-256</dt><dd><code>{{ record.data.sha256 }}</code></dd></div>
+      <div><dt>Storage relationship</dt><dd><code>{{ record.data.storagePath }}</code></dd></div>
+      <div><dt>Public download</dt><dd>{{ record.data.publicDownloadEnabled ? 'enabled' : 'not enabled' }}</dd></div>
+      <div><dt>Availability</dt><dd>{{ record.data.availability }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="fpl-knowledge-section fpl-knowledge-section--muted" aria-labelledby="artifact-boundary-title">
+  <div class="fpl-container fpl-knowledge-two-column"><div><p class="fpl-kicker">Disclosure boundary</p><h2 id="artifact-boundary-title">Integrity metadata is public; artifact bytes remain governed.</h2></div><div class="fpl-knowledge-callout" data-state="verified"><span>{{ record.data.confidentiality }}</span><strong>{{ record.data.sanitizationStatus }}</strong><p>The storage path is application-relative metadata. It is not a browser URL and does not bypass future file authorization or retention policy.</p></div></div>
+</section>
+
+@include('knowledge.records._relationships')
+@include('knowledge.records._history')
+@endsection

@@ -1,0 +1,58 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="fpl-record-id" content="{{ record.id }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('research._navigation')
+
+<section class="fpl-knowledge-record-hero fpl-knowledge-record-hero--evidence" aria-labelledby="evidence-title">
+  <div class="fpl-container fpl-knowledge-record-hero__grid">
+    <div>
+      <p class="fpl-eyebrow">Evidence · {{ record.id }}</p>
+      <h1 id="evidence-title">{{ record.title }}</h1>
+      <p class="fpl-knowledge-record-hero__lede">{{ record.summary }}</p>
+      <p class="fpl-evidence-class">{{ record.data.evidenceClass }} · integrity {{ record.data.integrityVerified ? 'verified where artifact-backed' : 'not artifact-backed' }}</p>
+    </div>
+    @include('knowledge.records._authority')
+  </div>
+</section>
+
+<section class="fpl-knowledge-section" aria-labelledby="evidence-observations-title">
+  <div class="fpl-container fpl-knowledge-two-column">
+    <div><p class="fpl-kicker">What this evidence supports</p><h2 id="evidence-observations-title">Observed facts remain separate from the final finding.</h2></div>
+    <ol class="fpl-evidence-observations">@foreach(record.data.observations as item)<li>{{ item }}</li>@endforeach</ol>
+  </div>
+</section>
+
+@if(related.artifacts.length > 0)
+<section class="fpl-knowledge-section fpl-knowledge-section--muted" aria-labelledby="evidence-artifacts-title">
+  <div class="fpl-container">
+    <div class="fpl-knowledge-heading"><p class="fpl-kicker">Integrity artifacts</p><h2 id="evidence-artifacts-title">Hashes preserve identity without pretending that metadata is the result.</h2></div>
+    <div class="fpl-artifact-register">
+      @foreach(related.artifacts as artifact)
+      <article>
+        <span>{{ artifact.data.contentType }}</span>
+        <h3><a href="{{ artifact.canonicalPath }}">{{ artifact.title }}</a></h3>
+        <dl><div><dt>SHA-256</dt><dd><code>{{ artifact.data.sha256 }}</code></dd></div><div><dt>Bytes</dt><dd>{{ artifact.data.bytes }}</dd></div></dl>
+      </article>
+      @endforeach
+    </div>
+  </div>
+</section>
+@endif
+
+<section class="fpl-knowledge-section" aria-labelledby="evidence-limitations-title">
+  <div class="fpl-container fpl-knowledge-two-column">
+    <div><p class="fpl-kicker">Limitations</p><h2 id="evidence-limitations-title">Evidence is useful only when its boundary stays visible.</h2></div>
+    <ul class="fpl-limitation-list">@foreach(record.data.limitations as item)<li>{{ item }}</li>@endforeach</ul>
+  </div>
+</section>
+
+@include('knowledge.records._relationships')
+@include('knowledge.records._history')
+@endsection

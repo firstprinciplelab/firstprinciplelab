@@ -1,0 +1,30 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="robots" content="index, follow" data-rn-head />
+@endsection
+
+@section('content')
+@include('research._navigation')
+
+<section class="fpl-knowledge-record-hero fpl-knowledge-record-hero--revision" aria-labelledby="research-revision-title">
+  <div class="fpl-container fpl-knowledge-record-hero__grid">
+    <div><p class="fpl-eyebrow">Research revision · {{ revision.id }}</p><h1 id="research-revision-title">{{ revision.recordTitle }}</h1><p class="fpl-knowledge-record-hero__lede">Revision {{ revision.number }} · {{ revision.recordedAt }}</p></div>
+    <aside class="fpl-knowledge-authority" aria-label="Revision authority">
+      <div><span>Parent record</span><strong>{{ revision.recordId }}</strong></div>
+      <div><span>Record type</span><strong>{{ revision.recordTypeLabel }}</strong></div>
+      <div><span>Revision status</span><strong>{{ revision.status }}</strong></div>
+      <div><span>Authority class</span><strong>{{ revision.authorityClassification }}</strong></div>
+    </aside>
+  </div>
+</section>
+
+<section class="fpl-knowledge-section" aria-labelledby="research-revision-summary-title">
+  <div class="fpl-container fpl-knowledge-two-column"><div><p class="fpl-kicker">Revision summary</p><h2 id="research-revision-summary-title">{{ revision.summary }}</h2><p><a class="fpl-text-link" href="{{ parentRecord.canonicalPath }}">Return to the current record <span aria-hidden="true">→</span></a></p></div><div><h3>Changed fields</h3><ul class="fpl-limitation-list">@foreach(revision.changedFields as item)<li>{{ item }}</li>@endforeach</ul></div></div>
+</section>
+
+@include('knowledge.records._relationships')
+@endsection

@@ -3,6 +3,7 @@
 import Controller from '#routes-http/controller/Controller.js';
 import RAWNODE_PUBLIC_CATALOGUE from '#app/Technologies/RawNode/RawNodePublicCatalogue.js';
 import RAWNODE_RECORD_REGISTRY from '#app/Technologies/RawNode/Records/RawNodeRecordRegistry.js';
+import { rawNodeKnowledgeRelationships } from '#app/Technologies/RawNode/Records/RawNodeKnowledgeRelationships.js';
 
 const RECORD_VIEWS = Object.freeze({
   primitive: 'technologies.rawnode.records.primitive',
@@ -75,6 +76,7 @@ export default class RawNodeRecordController extends Controller {
       revision: entry,
       parentRecord: parent,
       related: parent ? RAWNODE_RECORD_REGISTRY.related(parent) : null,
+      knowledgeRelationships: parent ? rawNodeKnowledgeRelationships(parent) : Object.freeze([]),
       recordHistory: parent ? RAWNODE_RECORD_REGISTRY.history(parent) : Object.freeze([]),
     });
   }
@@ -101,6 +103,7 @@ export default class RawNodeRecordController extends Controller {
       record,
       recordTypeLabel: RAWNODE_RECORD_REGISTRY.typeLabel(type),
       related: RAWNODE_RECORD_REGISTRY.related(record),
+      knowledgeRelationships: rawNodeKnowledgeRelationships(record),
       recordHistory: RAWNODE_RECORD_REGISTRY.history(record),
     });
   }

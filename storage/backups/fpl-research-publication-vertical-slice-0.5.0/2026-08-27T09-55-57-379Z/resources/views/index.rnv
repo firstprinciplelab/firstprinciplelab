@@ -1,0 +1,322 @@
+@extends('layouts.public')
+
+@section('title')First Principle Lab — Research, Engineering, and Technology@endsection
+
+@section('meta')
+<meta
+  name="description"
+  content="First Principle Lab researches fundamental technical problems, engineers foundational technologies, and validates durable systems under real production constraints."
+  data-rn-head />
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="First Principle Lab — Research from first principles" data-rn-head />
+<meta
+  property="og:description"
+  content="Research from first principles. Engineer for the real world."
+  data-rn-head />
+@endsection
+
+@section('content')
+<section class="fpl-hero" aria-labelledby="fpl-home-title">
+  <div class="fpl-container fpl-hero__grid">
+    <div class="fpl-hero__content">
+      <p class="fpl-eyebrow">Research · Engineering · Technology</p>
+      <h1 id="fpl-home-title">Research from first principles.<br />Engineer for the real world.</h1>
+      <p class="fpl-hero__lede">
+        First Principle Lab investigates fundamental technical problems, develops foundational technologies, and engineers durable systems for real production conditions.
+      </p>
+
+      <div class="fpl-actions" aria-label="Primary actions">
+        <a class="fpl-button fpl-button--primary" href="/technologies">
+          Explore technologies
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a class="fpl-button fpl-button--secondary" href="/research">
+          Explore research
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <dl class="fpl-focus" aria-label="Current institutional focus">
+        <div>
+          <dt>Current focus</dt>
+          <dd>Software systems, computation, and digital AI</dd>
+        </div>
+        <div>
+          <dt>Method</dt>
+          <dd>Evidence, production validation, and durable records</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="fpl-hero__composition" aria-label="First Principle Lab operating thesis">
+      <div class="fpl-orbit fpl-orbit--one" aria-hidden="true"></div>
+      <div class="fpl-orbit fpl-orbit--two" aria-hidden="true"></div>
+      <div class="fpl-principle-card fpl-principle-card--question">
+        <span>01</span>
+        <strong>Question the abstraction.</strong>
+        <p>Begin beneath convention, where the real constraints live.</p>
+      </div>
+      <div class="fpl-principle-card fpl-principle-card--system">
+        <span>02</span>
+        <strong>Engineer the system.</strong>
+        <p>Turn understanding into explicit, observable technology.</p>
+      </div>
+      <div class="fpl-principle-card fpl-principle-card--evidence">
+        <span>03</span>
+        <strong>Preserve the evidence.</strong>
+        <p>Keep methods, limitations, revisions, and production findings traceable.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-proposition fpl-section" aria-labelledby="fpl-proposition-title">
+  <div class="fpl-container fpl-proposition__grid">
+    <div>
+      <p class="fpl-kicker">The institutional proposition</p>
+      <h2 id="fpl-proposition-title">Technical depth should produce durable capability—not unnecessary complexity.</h2>
+    </div>
+    <div class="fpl-proposition__body">
+      <p>
+        We study systems beneath their fashionable abstractions, separate assumptions from evidence, and build only what the problem actually requires.
+      </p>
+      <p>
+        The result is a connected institutional loop: research informs technology, technology meets production, production returns evidence, and that evidence becomes authoritative knowledge.
+      </p>
+      <a class="fpl-text-link" href="/about">
+        Understand First Principle Lab
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="fpl-container">
+    <div class="fpl-principles" aria-label="Institutional engineering principles">
+      <article>
+        <span>Understand</span>
+        <h3>Make the system explicit.</h3>
+        <p>Study ownership, lifecycle, failure, and cost before adding abstraction.</p>
+      </article>
+      <article>
+        <span>Engineer</span>
+        <h3>Build for real conditions.</h3>
+        <p>Security, observability, accessibility, and operations belong in the architecture.</p>
+      </article>
+      <article>
+        <span>Preserve</span>
+        <h3>Keep institutional memory.</h3>
+        <p>Questions, decisions, evidence, releases, and limitations remain traceable over time.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode fpl-section" aria-labelledby="fpl-rawnode-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode__header">
+      <div>
+        <p class="fpl-kicker fpl-kicker--inverse">Current flagship technology</p>
+        <h2 id="fpl-rawnode-title">RawNode</h2>
+      </div>
+      <p>
+        A foundational Node.js platform engineered from runtime primitives upward—bringing application structure, networking, data, security, realtime, and production operations into one coherent system.
+      </p>
+    </div>
+
+    <div class="fpl-rawnode__statement">
+      <p>Node.js extended.</p>
+      <strong>Extreme depth internally.<br />Exceptional simplicity externally.</strong>
+    </div>
+
+    <div class="fpl-rawnode__architecture" aria-label="RawNode capability layers">
+      <div>
+        <span>Foundation</span>
+        <strong>Lifecycle · DI · Configuration</strong>
+      </div>
+      <div>
+        <span>Protocols</span>
+        <strong>HTTP · WebSocket · TCP · UDP</strong>
+      </div>
+      <div>
+        <span>Application</span>
+        <strong>View · SDSPA · Live · Reactive</strong>
+      </div>
+      <div>
+        <span>Systems</span>
+        <strong>Data · Security · Events · Operations</strong>
+      </div>
+    </div>
+
+    <div class="fpl-actions fpl-actions--inverse">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode">
+        Explore RawNode
+        <span aria-hidden="true">↗</span>
+      </a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/architecture">
+        View the architecture
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-method fpl-section" aria-labelledby="fpl-method-title">
+  <div class="fpl-container">
+    <div class="fpl-section-heading">
+      <p class="fpl-kicker">From question to institutional knowledge</p>
+      <h2 id="fpl-method-title">A research-to-production loop that allows the technology to win, lose, or change.</h2>
+      <p>
+        The method is designed to preserve negative, inconclusive, and superseded outcomes—not only attractive results.
+      </p>
+    </div>
+
+    <ol class="fpl-method__steps">
+      <li>
+        <span>01</span>
+        <strong>Question</strong>
+        <p>Identify the underlying technical problem and the assumptions around it.</p>
+      </li>
+      <li>
+        <span>02</span>
+        <strong>Research</strong>
+        <p>Investigate through reasoning, comparison, experiments, and evidence.</p>
+      </li>
+      <li>
+        <span>03</span>
+        <strong>Technology</strong>
+        <p>Turn validated understanding into reusable primitives and systems.</p>
+      </li>
+      <li>
+        <span>04</span>
+        <strong>Production</strong>
+        <p>Operate under real workloads, constraints, failures, and user needs.</p>
+      </li>
+      <li>
+        <span>05</span>
+        <strong>Evidence</strong>
+        <p>Measure what happened, preserve limitations, and record what changed.</p>
+      </li>
+      <li>
+        <span>06</span>
+        <strong>Publication</strong>
+        <p>Release reviewed knowledge that can be read, cited, tested, and revised.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="fpl-portfolio fpl-section" aria-labelledby="fpl-portfolio-title">
+  <div class="fpl-container">
+    <div class="fpl-section-heading fpl-section-heading--split">
+      <div>
+        <p class="fpl-kicker">Technology portfolio</p>
+        <h2 id="fpl-portfolio-title">Foundational technologies with distinct responsibilities.</h2>
+      </div>
+      <p>
+        RawNode is the current flagship. RawRust and RawPress remain separate technology families rather than decorative variations of the same product.
+      </p>
+    </div>
+
+    <div class="fpl-technology-grid">
+      <article class="fpl-technology-card fpl-technology-card--flagship">
+        <div>
+          <span class="fpl-status">Flagship</span>
+          <h3>RawNode</h3>
+          <p>A primitive-first Node.js application and distributed-systems platform.</p>
+        </div>
+        <a href="/technologies/rawnode" aria-label="Explore RawNode">Explore <span aria-hidden="true">↗</span></a>
+      </article>
+
+      <article class="fpl-technology-card">
+        <div>
+          <span class="fpl-status fpl-status--quiet">Technology family</span>
+          <h3>RawRust</h3>
+          <p>Systems-oriented engineering for native performance, control, and durable infrastructure.</p>
+        </div>
+        <a href="/technologies/rawrust" aria-label="Explore RawRust">Explore <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="fpl-technology-card">
+        <div>
+          <span class="fpl-status fpl-status--quiet">Technology family</span>
+          <h3>RawPress</h3>
+          <p>Stronger application architecture for WordPress and PHP while respecting their native foundations.</p>
+        </div>
+        <a href="/technologies/rawpress" aria-label="Explore RawPress">Explore <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-records fpl-section" aria-labelledby="fpl-records-title">
+  <div class="fpl-container fpl-records__grid">
+    <div class="fpl-records__intro">
+      <p class="fpl-kicker">Research and publications</p>
+      <h2 id="fpl-records-title">The record comes before the claim.</h2>
+      <p>
+        Serious technical work must preserve its question, method, environment, evidence, limitations, revision, and relationship to the systems it influenced.
+      </p>
+      <div class="fpl-actions">
+        <a class="fpl-button fpl-button--secondary" href="/research">Research methodology</a>
+        <a class="fpl-text-link" href="/publications">Publication architecture <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <aside class="fpl-records__state" aria-label="Public record catalogue status">
+      <span class="fpl-records__state-label">Public catalogue</span>
+      <strong>Authoritative records are being prepared through the institutional review and publication model.</strong>
+      <p>
+        No researchers, publications, benchmarks, partners, or production claims will be invented to make the catalogue appear complete.
+      </p>
+    </aside>
+  </div>
+</section>
+
+<section class="fpl-missions fpl-section" aria-labelledby="fpl-missions-title">
+  <div class="fpl-container">
+    <div class="fpl-section-heading fpl-section-heading--split">
+      <div>
+        <p class="fpl-kicker">Operating missions</p>
+        <h2 id="fpl-missions-title">Knowledge becomes capacity when people can learn, participate, and build.</h2>
+      </div>
+      <p>
+        Academy, Community, and Studio complete the institutional loop without becoming generic education, social, or agency products.
+      </p>
+    </div>
+
+    <div class="fpl-mission-grid">
+      <article>
+        <span>Academy</span>
+        <h3>Train disciplined builders.</h3>
+        <p>Structured technical learning grounded in fundamentals, laboratories, projects, and production practice.</p>
+        <a href="/academy">Explore Academy <span aria-hidden="true">→</span></a>
+      </article>
+      <article>
+        <span>Community</span>
+        <h3>Awaken technical curiosity.</h3>
+        <p>Mission-aligned programs that widen access, participation, mentorship, and contribution.</p>
+        <a href="/community">Explore Community <span aria-hidden="true">→</span></a>
+      </article>
+      <article>
+        <span>Studio</span>
+        <h3>Build and validate in production.</h3>
+        <p>Production engineering and technology transfer governed by client interest, confidentiality, and evidence.</p>
+        <a href="/studio">Explore Studio <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-closing" aria-labelledby="fpl-closing-title">
+  <div class="fpl-container fpl-closing__inner">
+    <div>
+      <p class="fpl-kicker fpl-kicker--inverse">First Principle Lab</p>
+      <h2 id="fpl-closing-title">Build from understanding. Operate with evidence. Preserve what was learned.</h2>
+    </div>
+    <div class="fpl-actions fpl-actions--inverse">
+      <a class="fpl-button fpl-button--light" href="/about">About the institution</a>
+      <a class="fpl-button fpl-button--ghost" href="/contact">Contact First Principle Lab</a>
+    </div>
+  </div>
+</section>
+@endsection

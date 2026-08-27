@@ -1,0 +1,54 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="fpl-record-id" content="{{ record.id }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('research._navigation')
+
+<section class="fpl-knowledge-record-hero fpl-knowledge-record-hero--finding" aria-labelledby="finding-title">
+  <div class="fpl-container fpl-knowledge-record-hero__grid">
+    <div><p class="fpl-eyebrow">Verified finding · {{ record.id }}</p><h1 id="finding-title">{{ record.title }}</h1><p class="fpl-knowledge-record-hero__lede">{{ record.summary }}</p></div>
+    @include('knowledge.records._authority')
+  </div>
+</section>
+
+<section class="fpl-finding-statement" aria-labelledby="finding-statement-title">
+  <div class="fpl-container">
+    <p class="fpl-kicker">Finding statement</p>
+    <h2 id="finding-statement-title">{{ record.data.findingStatement }}</h2>
+  </div>
+</section>
+
+<section class="fpl-knowledge-section" aria-labelledby="finding-support-title">
+  <div class="fpl-container">
+    <div class="fpl-knowledge-heading fpl-knowledge-heading--split"><div><p class="fpl-kicker">Supported claims</p><h2 id="finding-support-title">What the evidence establishes.</h2></div><p>{{ record.data.findingClass }} · {{ record.status }}</p></div>
+    <ol class="fpl-claim-register fpl-claim-register--supported">@foreach(record.data.supportedClaims as item)<li><span>Supported</span><p>{{ item }}</p></li>@endforeach</ol>
+  </div>
+</section>
+
+<section class="fpl-knowledge-section fpl-knowledge-section--muted" aria-labelledby="finding-boundary-title">
+  <div class="fpl-container">
+    <div class="fpl-knowledge-heading"><p class="fpl-kicker">Unsupported extensions</p><h2 id="finding-boundary-title">What this finding does not establish.</h2></div>
+    <ol class="fpl-claim-register fpl-claim-register--bounded">@foreach(record.data.unsupportedClaims as item)<li><span>Not claimed</span><p>{{ item }}</p></li>@endforeach</ol>
+  </div>
+</section>
+
+<section class="fpl-knowledge-section fpl-knowledge-section--night" aria-labelledby="technology-input-title">
+  <div class="fpl-container fpl-knowledge-two-column">
+    <div><p class="fpl-kicker fpl-kicker--inverse">Technology input</p><h2 id="technology-input-title">The finding becomes an explicit RawNode ownership contract.</h2><p><a class="fpl-text-link fpl-text-link--inverse" href="/technologies/rawnode/capability-gaps/sdspa-representation-ownership-contract">Open the RawNode capability record <span aria-hidden="true">→</span></a></p></div>
+    <ol class="fpl-method-list fpl-method-list--inverse">@foreach(record.data.technologyInput as item)<li>{{ item }}</li>@endforeach</ol>
+  </div>
+</section>
+
+<section class="fpl-knowledge-section" aria-labelledby="finding-limitations-title">
+  <div class="fpl-container fpl-knowledge-two-column"><div><p class="fpl-kicker">Finding limitations</p><h2 id="finding-limitations-title">The conclusion remains environment- and source-specific.</h2></div><ul class="fpl-limitation-list">@foreach(record.data.limitations as item)<li>{{ item }}</li>@endforeach</ul></div>
+</section>
+
+@include('knowledge.records._relationships')
+@include('knowledge.records._history')
+@endsection

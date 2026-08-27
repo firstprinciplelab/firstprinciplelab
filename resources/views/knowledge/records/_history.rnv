@@ -1,0 +1,20 @@
+<section class="fpl-knowledge-section" aria-labelledby="knowledge-history-title">
+  <div class="fpl-container fpl-knowledge-history-layout">
+    <div>
+      <p class="fpl-kicker">Revision history</p>
+      <h2 id="knowledge-history-title">The current record does not erase its prior authority state.</h2>
+      <p>Each revision remains independently addressable and preserves what changed, when it changed, and under which evidence classification.</p>
+    </div>
+    <ol class="fpl-knowledge-revision-list">
+      @foreach(recordHistory as item)
+      <li>
+        <a href="{{ item.canonicalPath }}">
+          <span>Revision {{ item.number }} · {{ item.recordedAt }}</span>
+          <strong>{{ item.summary }}</strong>
+          <small>{{ item.authorityClassification }} · {{ item.status }}</small>
+        </a>
+      </li>
+      @endforeach
+    </ol>
+  </div>
+</section>

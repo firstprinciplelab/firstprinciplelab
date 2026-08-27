@@ -176,7 +176,10 @@ export const RAWNODE_PRODUCTION_VALIDATION_RECORDS = Object.freeze([
       primitives: ['rn-primitive-foundation', 'rn-primitive-http', 'rn-primitive-view'],
       releases: ['rn-release-1.0.0-source-candidate'],
       benchmarks: ['rn-benchmark-fpl-public-ssr-plan-v1'],
-      capabilityGaps: ['rn-gap-authoritative-production-validation'],
+      capabilityGaps: [
+        'rn-gap-authoritative-production-validation',
+        'rn-gap-sdspa-representation-ownership-contract',
+      ],
       governanceDecisions: ['rn-decision-sdspa-navigation-authority', 'rn-decision-fpl-http-route-ownership'],
     },
     revisions: [revision({

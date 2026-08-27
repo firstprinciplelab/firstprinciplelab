@@ -154,6 +154,7 @@ export const RAWNODE_GOVERNANCE_DECISION_RECORDS = Object.freeze([
     ],
     relationships: {
       productionValidations: ['rn-production-fpl-public-web-dev-2026-08'],
+      capabilityGaps: ['rn-gap-sdspa-representation-ownership-contract'],
     },
   }),
   governanceDecision({

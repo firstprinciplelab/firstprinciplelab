@@ -1,0 +1,40 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="fpl-record-id" content="{{ record.id }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('research._navigation')
+
+<section class="fpl-knowledge-record-hero fpl-knowledge-record-hero--question" aria-labelledby="research-question-title">
+  <div class="fpl-container fpl-knowledge-record-hero__grid">
+    <div>
+      <p class="fpl-eyebrow">Research question · {{ record.id }}</p>
+      <h1 id="research-question-title">{{ record.data.question }}</h1>
+      <p class="fpl-knowledge-record-hero__lede">{{ record.summary }}</p>
+    </div>
+    @include('knowledge.records._authority')
+  </div>
+</section>
+
+<section class="fpl-knowledge-section" aria-labelledby="question-rationale-title">
+  <div class="fpl-container fpl-knowledge-two-column">
+    <div><p class="fpl-kicker">Why this question matters</p><h2 id="question-rationale-title">Correct rendering is not enough when representation ownership can still fail.</h2><p>{{ record.data.rationale }}</p></div>
+    <div class="fpl-knowledge-callout" data-state="verified"><span>Answer status</span><strong>{{ record.status }}</strong><p>{{ record.data.answerStatus }}</p></div>
+  </div>
+</section>
+
+<section class="fpl-knowledge-section fpl-knowledge-section--muted" aria-labelledby="question-evidence-title">
+  <div class="fpl-container">
+    <div class="fpl-knowledge-heading"><p class="fpl-kicker">Evidence requirements</p><h2 id="question-evidence-title">The answer had to cross server, transport, and browser boundaries.</h2></div>
+    <ol class="fpl-method-list fpl-method-list--grid">@foreach(record.data.evidenceRequired as item)<li>{{ item }}</li>@endforeach</ol>
+  </div>
+</section>
+
+@include('knowledge.records._relationships')
+@include('knowledge.records._history')
+@endsection

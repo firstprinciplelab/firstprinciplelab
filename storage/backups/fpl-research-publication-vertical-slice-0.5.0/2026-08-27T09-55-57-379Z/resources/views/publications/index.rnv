@@ -1,0 +1,116 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+<section class="fpl-page-hero fpl-page-hero--publications" aria-labelledby="publications-page-title">
+  <div class="fpl-container fpl-page-hero__grid">
+    <div class="fpl-page-hero__content">
+      <p class="fpl-eyebrow">Publications</p>
+      <h1 id="publications-page-title">Authority begins with a preserved record.</h1>
+      <p class="fpl-page-hero__lede">
+        First Principle Lab publications are designed to carry methods, evidence, authorship, limitations, revisions, citation, and supersession—not merely formatted prose.
+      </p>
+      <div class="fpl-actions" aria-label="Publication page actions">
+        <a class="fpl-button fpl-button--primary" href="#publication-record">Examine the record model <span aria-hidden="true">↓</span></a>
+        <a class="fpl-button fpl-button--secondary" href="/research">Trace the research method <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <nav class="fpl-page-index" aria-label="Publication page contents">
+      <span>Publication architecture</span>
+      <ol>
+        <li><a href="#publication-record"><b>01</b> Authoritative record</a></li>
+        <li><a href="#publication-types"><b>02</b> Record classes</a></li>
+        <li><a href="#publication-lifecycle"><b>03</b> Review and revision</a></li>
+        <li><a href="#publication-catalogue"><b>04</b> Catalogue state</a></li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<section id="publication-record" class="fpl-page-section" aria-labelledby="publication-record-title">
+  <div class="fpl-container fpl-publication-layout">
+    <div class="fpl-page-heading">
+      <p class="fpl-kicker">Publication mode</p>
+      <h2 id="publication-record-title">A durable technical record, not a generic article.</h2>
+      <p>Published work must remain readable by people, addressable by machines, and traceable through time.</p>
+    </div>
+
+    <article class="fpl-publication-record" aria-label="Authoritative publication record anatomy">
+      <div class="fpl-publication-record__header">
+        <span>Record anatomy</span>
+        <strong>Stable identity + approved revision</strong>
+      </div>
+      <dl class="fpl-publication-fields">
+        <div><dt>Identity</dt><dd>Canonical identifier and durable URL</dd></div>
+        <div><dt>Authority</dt><dd>Authors, reviewers, approval, and status</dd></div>
+        <div><dt>Substance</dt><dd>Abstract, method, evidence, findings, and limitations</dd></div>
+        <div><dt>Provenance</dt><dd>Source revisions, datasets, artifacts, and relationships</dd></div>
+        <div><dt>History</dt><dd>Version, revision, correction, supersession, and archive state</dd></div>
+        <div><dt>Use</dt><dd>Citation formats, license, print, export, and machine metadata</dd></div>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section id="publication-types" class="fpl-page-section fpl-page-section--muted" aria-labelledby="publication-types-title">
+  <div class="fpl-container">
+    <div class="fpl-page-heading fpl-page-heading--split">
+      <div>
+        <p class="fpl-kicker">Record classes</p>
+        <h2 id="publication-types-title">Different kinds of work require different publication contracts.</h2>
+      </div>
+      <p>These are governed record classes for the publication system, not claims that a populated catalogue already exists.</p>
+    </div>
+
+    <div class="fpl-record-type-grid">
+      <article><span>Technical reports</span><p>Deep architectural, engineering, methodological, or production findings.</p></article>
+      <article><span>Research notes</span><p>Focused questions, observations, early findings, and bounded technical analysis.</p></article>
+      <article><span>Engineering notes</span><p>Implementation decisions, operational lessons, and reusable technical knowledge.</p></article>
+      <article><span>Benchmark reports</span><p>Reproducible comparisons with versions, environment, methodology, and limitations.</p></article>
+      <article><span>Standards</span><p>Approved institutional rules, contracts, taxonomies, and technical governance.</p></article>
+      <article><span>Institutional reports</span><p>Versioned public records of verified institutional activity and direction.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="publication-lifecycle" class="fpl-page-section" aria-labelledby="publication-lifecycle-title">
+  <div class="fpl-container">
+    <div class="fpl-page-heading">
+      <p class="fpl-kicker">Publication lifecycle</p>
+      <h2 id="publication-lifecycle-title">Completion is not publication.</h2>
+      <p>A record becomes public only through explicit authority, evidence review, and visibility policy.</p>
+    </div>
+
+    <ol class="fpl-lifecycle" aria-label="Publication lifecycle">
+      <li><span>Draft</span><p>Authored work remains private or restricted while its evidence and argument develop.</p></li>
+      <li><span>Submitted</span><p>The record enters a known review process with declared authorship and scope.</p></li>
+      <li><span>Reviewed</span><p>Technical, evidence, confidentiality, and editorial requirements are resolved.</p></li>
+      <li><span>Approved</span><p>An authorized decision establishes the release and public visibility.</p></li>
+      <li><span>Published</span><p>A stable identifier, canonical revision, citation metadata, and public projection are created.</p></li>
+      <li><span>Revised or superseded</span><p>Corrections and later authority preserve rather than erase the earlier public record.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="publication-catalogue" class="fpl-page-section fpl-page-section--paper-strong" aria-labelledby="publication-catalogue-title">
+  <div class="fpl-container fpl-truth-state">
+    <div>
+      <p class="fpl-kicker">Public catalogue</p>
+      <h2 id="publication-catalogue-title">No publication will be fabricated to complete the design.</h2>
+    </div>
+    <div>
+      <strong>Current public state</strong>
+      <p>
+        The authoritative publication system and its review model are being prepared. Public records will appear only when the underlying work, ownership, evidence, identifiers, and approval are ready.
+      </p>
+      <a class="fpl-text-link" href="/technologies">Explore the technology portfolio <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

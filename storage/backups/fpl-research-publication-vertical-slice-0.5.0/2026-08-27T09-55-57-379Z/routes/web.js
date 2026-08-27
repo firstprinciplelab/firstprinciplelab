@@ -1,0 +1,205 @@
+'use strict';
+
+// routes/web.js
+
+import { Router } from '#Router';
+import PublicSiteController from '#controllers/PublicSiteController.js';
+import RawNodeController from '#controllers/RawNodeController.js';
+import RawNodeRecordController from '#controllers/RawNodeRecordController.js';
+
+/* -------------------------------------------------------------------------- */
+/*  First Principle Lab public institutional surface                          */
+/* -------------------------------------------------------------------------- */
+
+Router.get('/', [PublicSiteController, 'home'])
+  .name('home')
+  .withoutSession()
+  .meta({ public: true, section: 'home' });
+
+Router.get('/research', [PublicSiteController, 'research'])
+  .name('research.index')
+  .withoutSession()
+  .meta({ public: true, section: 'research' });
+
+Router.get('/technologies', [PublicSiteController, 'technologies'])
+  .name('technologies.index')
+  .withoutSession()
+  .meta({ public: true, section: 'technologies' });
+
+Router.get('/publications', [PublicSiteController, 'publications'])
+  .name('publications.index')
+  .withoutSession()
+  .meta({ public: true, section: 'publications' });
+
+Router.get('/academy', [PublicSiteController, 'academy'])
+  .name('academy.index')
+  .withoutSession()
+  .meta({ public: true, section: 'academy' });
+
+Router.get('/community', [PublicSiteController, 'community'])
+  .name('community.index')
+  .withoutSession()
+  .meta({ public: true, section: 'community' });
+
+Router.get('/studio', [PublicSiteController, 'studio'])
+  .name('studio.index')
+  .withoutSession()
+  .meta({ public: true, section: 'studio' });
+
+/* -------------------------------------------------------------------------- */
+/*  RawNode flagship technology experience                                    */
+/* -------------------------------------------------------------------------- */
+
+Router.get('/technologies/rawnode', [RawNodeController, 'overview'])
+  .name('technologies.rawnode')
+  .withoutSession()
+  .meta({
+    public: true,
+    section: 'technologies',
+    technology: 'rawnode',
+    technologyPage: 'overview',
+  });
+
+Router.group({
+  prefix: '/technologies/rawnode',
+  name: 'technologies.rawnode.',
+  meta: {
+    public: true,
+    section: 'technologies',
+    technology: 'rawnode',
+  },
+}, (router) => {
+  router.get('/architecture', [RawNodeController, 'architecture'])
+    .name('architecture')
+    .withoutSession()
+    .meta({ technologyPage: 'architecture' });
+
+  router.get('/primitives', [RawNodeController, 'primitives'])
+    .name('primitives')
+    .withoutSession()
+    .meta({ technologyPage: 'primitives', recordType: 'primitive' });
+
+  router.get('/primitives/:primitive', [RawNodeRecordController, 'primitive'])
+    .name('primitives.show')
+    .withoutSession()
+    .meta({ technologyPage: 'primitive-record', recordType: 'primitive' });
+
+  router.get('/capabilities', [RawNodeController, 'capabilities'])
+    .name('capabilities')
+    .withoutSession()
+    .meta({ technologyPage: 'capabilities' });
+
+  router.get('/maturity', [RawNodeController, 'maturity'])
+    .name('maturity')
+    .withoutSession()
+    .meta({ technologyPage: 'maturity' });
+
+  router.get('/releases', [RawNodeController, 'releases'])
+    .name('releases')
+    .withoutSession()
+    .meta({ technologyPage: 'releases', recordType: 'release' });
+
+  router.get('/releases/:version', [RawNodeRecordController, 'release'])
+    .name('releases.show')
+    .withoutSession()
+    .meta({ technologyPage: 'release-record', recordType: 'release' });
+
+  router.get('/evidence', [RawNodeController, 'evidence'])
+    .name('evidence')
+    .withoutSession()
+    .meta({ technologyPage: 'evidence' });
+
+  router.get('/benchmarks', [RawNodeController, 'benchmarks'])
+    .name('benchmarks')
+    .withoutSession()
+    .meta({ technologyPage: 'benchmarks', recordType: 'benchmark' });
+
+  router.get('/benchmarks/:record', [RawNodeRecordController, 'benchmark'])
+    .name('benchmarks.show')
+    .withoutSession()
+    .meta({ technologyPage: 'benchmark-record', recordType: 'benchmark' });
+
+  router.get('/production-validation', [RawNodeController, 'productionValidation'])
+    .name('production-validation')
+    .withoutSession()
+    .meta({ technologyPage: 'production-validation', recordType: 'production-validation' });
+
+  router.get('/production-validation/:record', [RawNodeRecordController, 'productionValidation'])
+    .name('production-validation.show')
+    .withoutSession()
+    .meta({ technologyPage: 'production-validation-record', recordType: 'production-validation' });
+
+  router.get('/capability-gaps', [RawNodeController, 'capabilityGaps'])
+    .name('capability-gaps')
+    .withoutSession()
+    .meta({ technologyPage: 'capability-gaps', recordType: 'capability-gap' });
+
+  router.get('/capability-gaps/:record', [RawNodeRecordController, 'capabilityGap'])
+    .name('capability-gaps.show')
+    .withoutSession()
+    .meta({ technologyPage: 'capability-gap-record', recordType: 'capability-gap' });
+
+  router.get('/records', [RawNodeController, 'records'])
+    .name('records')
+    .withoutSession()
+    .meta({ technologyPage: 'records' });
+
+  router.get('/governance', [RawNodeController, 'governance'])
+    .name('governance')
+    .withoutSession()
+    .meta({ technologyPage: 'governance', recordType: 'governance-decision' });
+
+  router.get('/governance/:record', [RawNodeRecordController, 'governanceDecision'])
+    .name('governance.show')
+    .withoutSession()
+    .meta({ technologyPage: 'governance-record', recordType: 'governance-decision' });
+
+  router.get('/history', [RawNodeController, 'history'])
+    .name('history')
+    .withoutSession()
+    .meta({ technologyPage: 'history', recordType: 'revision' });
+
+  router.get('/revisions/:revision', [RawNodeRecordController, 'revision'])
+    .name('revisions.show')
+    .withoutSession()
+    .meta({ technologyPage: 'revision-record', recordType: 'revision' });
+
+  router.get('/security', [RawNodeController, 'security'])
+    .name('security')
+    .withoutSession()
+    .meta({ technologyPage: 'security' });
+
+  router.get('/known-limitations', [RawNodeController, 'knownLimitations'])
+    .name('known-limitations')
+    .withoutSession()
+    .meta({ technologyPage: 'known-limitations' });
+});
+
+/* -------------------------------------------------------------------------- */
+/*  Temporary portfolio link-integrity bridges                                */
+/* -------------------------------------------------------------------------- */
+
+Router.get('/technologies/rawrust', [PublicSiteController, 'rawrust'])
+  .name('technologies.rawrust')
+  .withoutSession()
+  .meta({ public: true, section: 'technologies', bridge: true });
+
+Router.get('/technologies/rawpress', [PublicSiteController, 'rawpress'])
+  .name('technologies.rawpress')
+  .withoutSession()
+  .meta({ public: true, section: 'technologies', bridge: true });
+
+Router.get('/favicon.ico', (_req, res) => res.status(204).send())
+  .name('favicon')
+  .withoutSession();
+
+/* -------------------------------------------------------------------------- */
+/*  Public HTML fallback                                                       */
+/* -------------------------------------------------------------------------- */
+
+Router.get('*', [PublicSiteController, 'notFound'])
+  .name('public.not-found')
+  .withoutSession()
+  .meta({ public: true, fallback: true });
+
+export default Router;

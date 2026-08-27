@@ -4,6 +4,9 @@
 
 import { Router } from '#Router';
 import PublicSiteController from '#controllers/PublicSiteController.js';
+import ResearchController from '#controllers/ResearchController.js';
+import PublicationController from '#controllers/PublicationController.js';
+import KnowledgeRecordController from '#controllers/KnowledgeRecordController.js';
 import RawNodeController from '#controllers/RawNodeController.js';
 import RawNodeRecordController from '#controllers/RawNodeRecordController.js';
 
@@ -16,7 +19,7 @@ Router.get('/', [PublicSiteController, 'home'])
   .withoutSession()
   .meta({ public: true, section: 'home' });
 
-Router.get('/research', [PublicSiteController, 'research'])
+Router.get('/research', [ResearchController, 'index'])
   .name('research.index')
   .withoutSession()
   .meta({ public: true, section: 'research' });
@@ -26,7 +29,7 @@ Router.get('/technologies', [PublicSiteController, 'technologies'])
   .withoutSession()
   .meta({ public: true, section: 'technologies' });
 
-Router.get('/publications', [PublicSiteController, 'publications'])
+Router.get('/publications', [PublicationController, 'index'])
   .name('publications.index')
   .withoutSession()
   .meta({ public: true, section: 'publications' });
@@ -45,6 +48,76 @@ Router.get('/studio', [PublicSiteController, 'studio'])
   .name('studio.index')
   .withoutSession()
   .meta({ public: true, section: 'studio' });
+
+/* -------------------------------------------------------------------------- */
+/*  Research, evidence, publication, artifact, and revision records            */
+/* -------------------------------------------------------------------------- */
+
+Router.group({
+  prefix: '/research',
+  name: 'research.',
+  meta: { public: true, section: 'research', knowledgeCore: true },
+}, (router) => {
+  router.get('/projects', [ResearchController, 'projects'])
+    .name('projects.index')
+    .withoutSession()
+    .meta({ recordType: 'research-project' });
+
+  router.get('/projects/:record/:slug', [KnowledgeRecordController, 'project'])
+    .name('projects.show')
+    .withoutSession()
+    .meta({ recordType: 'research-project', canonical: true });
+
+  router.get('/projects/:record', [KnowledgeRecordController, 'project'])
+    .name('projects.resolve')
+    .withoutSession()
+    .meta({ recordType: 'research-project', canonical: false });
+
+  router.get('/questions/:record', [KnowledgeRecordController, 'question'])
+    .name('questions.show')
+    .withoutSession()
+    .meta({ recordType: 'research-question' });
+
+  router.get('/investigations/:record', [KnowledgeRecordController, 'investigation'])
+    .name('investigations.show')
+    .withoutSession()
+    .meta({ recordType: 'investigation' });
+
+  router.get('/evidence/:record', [KnowledgeRecordController, 'evidence'])
+    .name('evidence.show')
+    .withoutSession()
+    .meta({ recordType: 'evidence' });
+
+  router.get('/findings/:record', [KnowledgeRecordController, 'finding'])
+    .name('findings.show')
+    .withoutSession()
+    .meta({ recordType: 'finding' });
+
+  router.get('/production-validation/:record', [KnowledgeRecordController, 'productionValidation'])
+    .name('production-validation.show')
+    .withoutSession()
+    .meta({ recordType: 'production-validation' });
+
+  router.get('/revisions/:revision', [KnowledgeRecordController, 'researchRevision'])
+    .name('revisions.show')
+    .withoutSession()
+    .meta({ recordType: 'revision' });
+});
+
+Router.get('/publications/revisions/:revision', [KnowledgeRecordController, 'publicationRevision'])
+  .name('publications.revisions.show')
+  .withoutSession()
+  .meta({ public: true, section: 'publications', knowledgeCore: true, recordType: 'revision' });
+
+Router.get('/publications/:record', [KnowledgeRecordController, 'publication'])
+  .name('publications.show')
+  .withoutSession()
+  .meta({ public: true, section: 'publications', knowledgeCore: true, recordType: 'publication' });
+
+Router.get('/artifacts/:record', [KnowledgeRecordController, 'artifact'])
+  .name('artifacts.show')
+  .withoutSession()
+  .meta({ public: true, section: 'research', knowledgeCore: true, recordType: 'artifact' });
 
 /* -------------------------------------------------------------------------- */
 /*  RawNode flagship technology experience                                    */

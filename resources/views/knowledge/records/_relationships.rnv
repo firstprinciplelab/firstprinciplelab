@@ -1,0 +1,93 @@
+<section class="fpl-knowledge-section fpl-knowledge-section--muted" aria-labelledby="knowledge-relationships-title">
+  <div class="fpl-container">
+    <div class="fpl-knowledge-heading fpl-knowledge-heading--split">
+      <div>
+        <p class="fpl-kicker">Relationship graph</p>
+        <h2 id="knowledge-relationships-title">The record remains connected to the work that gives it meaning.</h2>
+      </div>
+      <p>These are explicit stable-record relationships. They are not inferred from page placement, labels, or visual proximity.</p>
+    </div>
+
+    <div class="fpl-knowledge-relationship-groups">
+      @if(related.projects.length > 0)
+      <section><h3>Research projects</h3><div class="fpl-knowledge-link-list">
+        @foreach(related.projects as item)
+        <a href="{{ item.canonicalPath }}"><span>{{ item.status }}</span><strong>{{ item.title }}</strong></a>
+        @endforeach
+      </div></section>
+      @endif
+
+      @if(related.questions.length > 0)
+      <section><h3>Research questions</h3><div class="fpl-knowledge-link-list">
+        @foreach(related.questions as item)
+        <a href="{{ item.canonicalPath }}"><span>{{ item.status }}</span><strong>{{ item.title }}</strong></a>
+        @endforeach
+      </div></section>
+      @endif
+
+      @if(related.investigations.length > 0)
+      <section><h3>Investigations</h3><div class="fpl-knowledge-link-list">
+        @foreach(related.investigations as item)
+        <a href="{{ item.canonicalPath }}"><span>{{ item.status }}</span><strong>{{ item.title }}</strong></a>
+        @endforeach
+      </div></section>
+      @endif
+
+      @if(related.evidence.length > 0)
+      <section><h3>Evidence</h3><div class="fpl-knowledge-link-list">
+        @foreach(related.evidence as item)
+        <a href="{{ item.canonicalPath }}"><span>{{ item.status }}</span><strong>{{ item.title }}</strong></a>
+        @endforeach
+      </div></section>
+      @endif
+
+      @if(related.findings.length > 0)
+      <section><h3>Findings</h3><div class="fpl-knowledge-link-list">
+        @foreach(related.findings as item)
+        <a href="{{ item.canonicalPath }}"><span>{{ item.status }}</span><strong>{{ item.title }}</strong></a>
+        @endforeach
+      </div></section>
+      @endif
+
+      @if(related.productionValidations.length > 0)
+      <section><h3>Production validation</h3><div class="fpl-knowledge-link-list">
+        @foreach(related.productionValidations as item)
+        <a href="{{ item.canonicalPath }}"><span>{{ item.status }}</span><strong>{{ item.title }}</strong></a>
+        @endforeach
+      </div></section>
+      @endif
+
+      @if(related.publications.length > 0)
+      <section><h3>Publications</h3><div class="fpl-knowledge-link-list">
+        @foreach(related.publications as item)
+        <a href="{{ item.canonicalPath }}"><span>{{ item.status }}</span><strong>{{ item.title }}</strong></a>
+        @endforeach
+      </div></section>
+      @endif
+
+      @if(related.artifacts.length > 0)
+      <section><h3>Artifacts</h3><div class="fpl-knowledge-link-list">
+        @foreach(related.artifacts as item)
+        <a href="{{ item.canonicalPath }}"><span>{{ item.data.contentType }}</span><strong>{{ item.title }}</strong></a>
+        @endforeach
+      </div></section>
+      @endif
+
+      @if(related.rawnodeRecords.length > 0)
+      <section><h3>RawNode technology records</h3><div class="fpl-knowledge-link-list">
+        @foreach(related.rawnodeRecords as item)
+        <a href="{{ item.canonicalPath }}"><span>{{ item.type }} · {{ item.status }}</span><strong>{{ item.title }}</strong></a>
+        @endforeach
+      </div></section>
+      @endif
+
+      @if(related.incoming.length > 0)
+      <section><h3>Records that reference this one</h3><div class="fpl-knowledge-link-list">
+        @foreach(related.incoming as item)
+        <a href="{{ item.source.canonicalPath }}"><span>{{ item.relationship }}</span><strong>{{ item.source.title }}</strong></a>
+        @endforeach
+      </div></section>
+      @endif
+    </div>
+  </div>
+</section>

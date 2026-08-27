@@ -1,0 +1,95 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="article" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="citation_title" content="{{ record.title }}" data-rn-head />
+@foreach(record.data.authors as author)
+<meta name="citation_author" content="{{ author.name }}" data-rn-head />
+@endforeach
+<meta name="citation_technical_report_number" content="{{ record.data.identifier }}" data-rn-head />
+<meta name="citation_institution" content="First Principle Lab" data-rn-head />
+<meta name="DC.identifier" content="{{ record.data.identifier }}" data-rn-head />
+<meta name="DC.type" content="{{ record.data.publicationType }}" data-rn-head />
+<meta name="fpl-record-id" content="{{ record.id }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('publications._navigation')
+
+<article class="fpl-publication-reader" aria-labelledby="publication-title">
+  <header class="fpl-publication-reader__hero">
+    <div class="fpl-container fpl-publication-reader__hero-grid">
+      <div>
+        <p class="fpl-eyebrow">{{ record.data.series }} · {{ record.data.identifier }}</p>
+        <div class="fpl-publication-reader__status"><span class="fpl-status-chip" data-state="candidate">{{ record.status }}</span><span>{{ record.data.version }}</span></div>
+        <h1 id="publication-title">{{ record.title }}</h1>
+        <p class="fpl-publication-reader__deck">{{ record.summary }}</p>
+        <div class="fpl-publication-reader__authors">
+          @foreach(record.data.authors as author)
+          <div><strong>{{ author.name }}</strong><span>{{ author.role }} · {{ author.organization }}</span></div>
+          @endforeach
+        </div>
+      </div>
+      @include('knowledge.records._authority')
+    </div>
+  </header>
+
+  <section class="fpl-publication-abstract" aria-labelledby="publication-abstract-title">
+    <div class="fpl-container fpl-publication-abstract__grid">
+      <div><p class="fpl-kicker">Abstract</p><h2 id="publication-abstract-title">A valid page payload can still fail at the representation boundary.</h2></div>
+      <p>{{ record.data.abstract }}</p>
+    </div>
+  </section>
+
+  <div class="fpl-container fpl-publication-reader__layout">
+    <aside class="fpl-publication-toc" aria-label="Table of contents">
+      <span>Contents</span>
+      <ol>
+        @foreach(record.data.sections as sectionRecord)
+        <li><a href="#publication-{{ sectionRecord.id }}"><b>{{ sectionRecord.label }}</b>{{ sectionRecord.title }}</a></li>
+        @endforeach
+        <li><a href="#publication-citation"><b>08</b>Citation and authority</a></li>
+      </ol>
+    </aside>
+
+    <div class="fpl-publication-body">
+      @foreach(record.data.sections as sectionRecord)
+      <section id="publication-{{ sectionRecord.id }}" aria-labelledby="publication-{{ sectionRecord.id }}-title">
+        <p class="fpl-publication-body__number">{{ sectionRecord.label }}</p>
+        <h2 id="publication-{{ sectionRecord.id }}-title">{{ sectionRecord.title }}</h2>
+        @foreach(sectionRecord.paragraphs as paragraph)
+        <p>{{ paragraph }}</p>
+        @endforeach
+      </section>
+      @endforeach
+
+      <section id="publication-citation" aria-labelledby="publication-citation-title">
+        <p class="fpl-publication-body__number">08</p>
+        <h2 id="publication-citation-title">Citation and authority</h2>
+        <p>This record may be cited only as a candidate revision until final publication approval establishes its authoritative publication date and status.</p>
+        <div class="fpl-citation-formats">
+          <section><h3>Plain citation</h3><p>{{ record.data.citation.plain }}</p></section>
+          <section><h3>BibTeX</h3><pre><code>{{ record.data.citation.bibtex }}</code></pre></section>
+          <section><h3>RIS</h3><pre><code>{{ record.data.citation.ris }}</code></pre></section>
+        </div>
+      </section>
+    </div>
+  </div>
+</article>
+
+<section class="fpl-publication-authority-boundary" aria-labelledby="publication-authority-boundary-title">
+  <div class="fpl-container fpl-publication-authority-boundary__grid">
+    <div><p class="fpl-kicker">Publication boundary</p><h2 id="publication-authority-boundary-title">Publicly readable does not mean finally approved.</h2></div>
+    <div><strong>{{ record.authority.reviewStatus }}</strong><p>The report preserves the evidence and citation contract now, while the final approval, publication date, and any later correction remain separate governed transitions.</p></div>
+  </div>
+</section>
+
+@include('knowledge.records._relationships')
+@include('knowledge.records._history')
+
+<section class="fpl-publication-print-note" aria-label="Print and archival note">
+  <div class="fpl-container"><strong>Print and archive</strong><p>The Publication Mode stylesheet preserves a single-column reading order, visible identifiers, evidence relationships, and revision metadata for print output.</p></div>
+</section>
+@endsection

@@ -74,6 +74,17 @@
         </div>
       </section>
       @endif
+
+      @if(knowledgeRelationships.length > 0)
+      <section>
+        <h3>Research and publication lineage</h3>
+        <div class="fpl-record-link-list">
+          @foreach(knowledgeRelationships as item)
+          <a href="{{ item.canonicalPath }}"><span>{{ item.typeLabel }} · {{ item.status }}</span><strong>{{ item.title }}</strong></a>
+          @endforeach
+        </div>
+      </section>
+      @endif
     </div>
   </div>
 </section>

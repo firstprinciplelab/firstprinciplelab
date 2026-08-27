@@ -4,9 +4,12 @@
 <meta property="og:type" content="website" data-rn-head />
 <meta property="og:title" content="{{ title }}" data-rn-head />
 <meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="fpl-public-research-records" content="{{ knowledgeSummary.publicProjectCount }}" data-rn-head />
 @endsection
 
 @section('content')
+@include('research._navigation')
+
 <section class="fpl-page-hero fpl-page-hero--research" aria-labelledby="research-page-title">
   <div class="fpl-container fpl-page-hero__grid">
     <div class="fpl-page-hero__content">
@@ -16,20 +19,45 @@
         First Principle Lab investigates technical systems at the level where assumptions, constraints, ownership, failure, and evidence become explicit.
       </p>
       <div class="fpl-actions" aria-label="Research page actions">
-        <a class="fpl-button fpl-button--primary" href="#research-method">Understand the method <span aria-hidden="true">↓</span></a>
-        <a class="fpl-button fpl-button--secondary" href="/technologies">Explore technologies <span aria-hidden="true">→</span></a>
+        <a class="fpl-button fpl-button--primary" href="{{ lineage.project.canonicalPath }}">Open the first research lineage <span aria-hidden="true">→</span></a>
+        <a class="fpl-button fpl-button--secondary" href="#research-method">Understand the method <span aria-hidden="true">↓</span></a>
       </div>
     </div>
 
     <nav class="fpl-page-index" aria-label="Research page contents">
       <span>Research at First Principle Lab</span>
       <ol>
-        <li><a href="#research-method"><b>01</b> Method</a></li>
-        <li><a href="#research-scope"><b>02</b> Current scope</a></li>
-        <li><a href="#research-outcomes"><b>03</b> Legitimate outcomes</a></li>
-        <li><a href="#research-record"><b>04</b> Public record state</a></li>
+        <li><a href="#featured-research"><b>01</b> First public lineage</a></li>
+        <li><a href="#research-method"><b>02</b> Method</a></li>
+        <li><a href="#research-scope"><b>03</b> Current scope</a></li>
+        <li><a href="#research-outcomes"><b>04</b> Legitimate outcomes</a></li>
       </ol>
     </nav>
+  </div>
+</section>
+
+<section id="featured-research" class="fpl-knowledge-feature" aria-labelledby="featured-research-title">
+  <div class="fpl-container fpl-knowledge-feature__grid">
+    <div class="fpl-knowledge-feature__intro">
+      <p class="fpl-kicker">First public research lineage</p>
+      <span class="fpl-status-chip" data-state="verified">{{ lineage.project.status }}</span>
+      <h2 id="featured-research-title">{{ lineage.project.title }}</h2>
+      <p>{{ lineage.project.summary }}</p>
+      <div class="fpl-actions">
+        <a class="fpl-button fpl-button--primary" href="{{ lineage.project.canonicalPath }}">View the research project <span aria-hidden="true">→</span></a>
+        <a class="fpl-text-link" href="{{ lineage.publication.canonicalPath }}">Read the report candidate <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <ol class="fpl-lineage-track" aria-label="Research-to-publication lineage">
+      <li><span>01</span><a href="{{ lineage.question.canonicalPath }}"><strong>Question</strong><small>{{ lineage.question.id }}</small></a></li>
+      <li><span>02</span><a href="{{ lineage.investigation.canonicalPath }}"><strong>Investigation</strong><small>{{ lineage.investigation.id }}</small></a></li>
+      <li><span>03</span><a href="{{ lineage.evidence[0].canonicalPath }}"><strong>Evidence</strong><small>{{ lineage.evidence.length }} records</small></a></li>
+      <li><span>04</span><a href="{{ lineage.finding.canonicalPath }}"><strong>Finding</strong><small>{{ lineage.finding.id }}</small></a></li>
+      <li><span>05</span><a href="/technologies/rawnode/capability-gaps/sdspa-representation-ownership-contract"><strong>Technology input</strong><small>RawNode capability record</small></a></li>
+      <li><span>06</span><a href="{{ lineage.productionValidation.canonicalPath }}"><strong>Validation</strong><small>Development-scoped</small></a></li>
+      <li><span>07</span><a href="{{ lineage.publication.canonicalPath }}"><strong>Publication</strong><small>{{ lineage.publication.status }}</small></a></li>
+    </ol>
   </div>
 </section>
 
@@ -41,17 +69,17 @@
         <h2 id="research-method-title">From technical question to traceable institutional knowledge.</h2>
       </div>
       <p>
-        The process is not a marketing funnel. It is designed to preserve what was asked, what was tried, what the evidence supports, and what remains unresolved.
+        The process is not a marketing funnel. It preserves what was asked, what was tried, what the evidence supports, and what remains unresolved.
       </p>
     </div>
 
     <ol class="fpl-numbered-process fpl-numbered-process--six" aria-label="Research lifecycle">
       <li><span>01</span><strong>Question</strong><p>Identify the underlying technical problem and why it belongs within the institution’s scope.</p></li>
       <li><span>02</span><strong>Investigation</strong><p>Separate convention from actual constraints through reasoning, experiments, comparisons, or observation.</p></li>
-      <li><span>03</span><strong>Evidence</strong><p>Preserve methods, environments, source revisions, measurements, limitations, and uncertainty.</p></li>
+      <li><span>03</span><strong>Evidence</strong><p>Preserve methods, environments, source revisions, measurements, integrity, limitations, and uncertainty.</p></li>
       <li><span>04</span><strong>Finding</strong><p>State only what the available evidence supports—including negative or inconclusive results.</p></li>
       <li><span>05</span><strong>Technology input</strong><p>Translate generalizable findings into architecture, capability, or an explicit decision not to build.</p></li>
-      <li><span>06</span><strong>Publication</strong><p>Release authoritative work only after technical, evidence, confidentiality, and editorial review.</p></li>
+      <li><span>06</span><strong>Publication</strong><p>Release authoritative work only after the required technical, evidence, confidentiality, and editorial authority exists.</p></li>
     </ol>
   </div>
 </section>
@@ -61,9 +89,7 @@
     <div class="fpl-page-heading">
       <p class="fpl-kicker">Current research horizon</p>
       <h2 id="research-scope-title">Software, computation, and digital AI first.</h2>
-      <p>
-        The initial institutional concentration is intentionally narrower than the long-term technical ambition. Present capabilities and future domains remain visibly distinct.
-      </p>
+      <p>The initial institutional concentration is intentionally narrower than the long-term technical ambition. Present capabilities and future domains remain visibly distinct.</p>
     </div>
 
     <div class="fpl-domain-grid">
@@ -93,18 +119,16 @@
   </div>
 </section>
 
-<section id="research-record" class="fpl-page-section" aria-labelledby="research-record-title">
+<section class="fpl-page-section" aria-labelledby="research-catalogue-title">
   <div class="fpl-container fpl-truth-state">
     <div>
       <p class="fpl-kicker">Public research catalogue</p>
-      <h2 id="research-record-title">The record will open when the work is ready to carry authority.</h2>
+      <h2 id="research-catalogue-title">One complete lineage is more valuable than a catalogue of invented projects.</h2>
     </div>
     <div>
-      <strong>Current public state</strong>
-      <p>
-        The research record architecture is being established. No projects, researchers, findings, benchmarks, partners, or datasets will be invented to make the catalogue appear populated.
-      </p>
-      <a class="fpl-text-link" href="/publications">Understand the publication model <span aria-hidden="true">→</span></a>
+      <strong>{{ knowledgeSummary.totalRecords }} stable knowledge records · {{ knowledgeSummary.revisionCount }} addressable revisions</strong>
+      <p>The current catalogue contains one real project and its linked question, investigation, evidence, finding, development validation, artifacts, and publication candidate. No additional work is implied.</p>
+      <a class="fpl-text-link" href="/research/projects">Browse research projects <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>

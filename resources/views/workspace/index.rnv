@@ -1,0 +1,61 @@
+@extends('layouts.workspace')
+
+@section('title')Workspace — First Principle Lab@endsection
+
+@section('content')
+<section class="fpl-workspace-hero">
+  <div>
+    <p class="fpl-workspace-eyebrow">Authenticated operations</p>
+    <h1>Publication authority becomes visible, reviewable, and auditable.</h1>
+    <p>
+      This workspace turns First Principle Lab’s publication candidate into a
+      versioned state machine with explicit evidence, review, approval, and
+      publication authority.
+    </p>
+  </div>
+  <div class="fpl-workspace-hero__status">
+    <span>Driver</span>
+    <strong>{{ runtime.driver }}</strong>
+    <small>{{ runtime.production ? 'Production mode' : 'Development mode' }}</small>
+  </div>
+</section>
+
+<section class="fpl-workspace-summary" aria-label="Workspace summary">
+  <article>
+    <span>Workflow instances</span>
+    <strong>{{ queue.instances.length }}</strong>
+    <p>Version-bound operational records.</p>
+  </article>
+  <article>
+    <span>Open work</span>
+    <strong>{{ queue.tasks.length }}</strong>
+    <p>Tasks available under the current actor’s roles.</p>
+  </article>
+  <article>
+    <span>Definition</span>
+    <strong>{{ runtime.definition.version }}</strong>
+    <p>Publication Approval Workflow.</p>
+  </article>
+</section>
+
+<section class="fpl-workspace-panel">
+  <header class="fpl-workspace-panel__header">
+    <div>
+      <p class="fpl-workspace-eyebrow">Current publication</p>
+      <h2>RawNode SDSPA Protocol v3 Representation Alignment</h2>
+    </div>
+    <a class="fpl-workspace-button" href="/workspace/publications/fpl-tr-2026-001">
+      Open review workspace
+    </a>
+  </header>
+
+  <div class="fpl-workspace-callout">
+    <strong>Operational boundary</strong>
+    <p>
+      The public candidate remains separate from internal reviews, decisions,
+      tasks, and comments. Only a valid publish transition can compile a public
+      projection.
+    </p>
+  </div>
+</section>
+@endsection

@@ -1,0 +1,370 @@
+@extends('layouts.workspace')
+
+@section('title'){{ workspace.subject.title }} — Publication Review Workspace@endsection
+
+@section('content')
+<section class="fpl-workspace-record-header">
+  <div class="fpl-workspace-record-header__main">
+    <p class="fpl-workspace-eyebrow">Publication candidate · {{ workspace.subject.id }}</p>
+    <h1>{{ workspace.subject.title }}</h1>
+    <p>{{ workspace.subject.summary }}</p>
+  </div>
+
+  <dl class="fpl-workspace-record-meta">
+    <div>
+      <dt>Workflow state</dt>
+      <dd><span class="fpl-status fpl-status--strong">{{ workspace.instance.state }}</span></dd>
+    </div>
+    <div>
+      <dt>Instance version</dt>
+      <dd>{{ workspace.instance.version }}</dd>
+    </div>
+    <div>
+      <dt>Subject revision</dt>
+      <dd>{{ workspace.instance.subjectRevision }}</dd>
+    </div>
+    <div>
+      <dt>Definition</dt>
+      <dd>{{ workspace.definition.id }}@{{ workspace.definition.version }}</dd>
+    </div>
+  </dl>
+</section>
+
+<nav class="fpl-workspace-tabs" aria-label="Publication workspace sections">
+  @foreach(sections as item)
+    <a
+      href="/workspace/publications/{{ workspace.subject.id }}/{{ item }}"
+      @if(section === item) aria-current="page" @endif>
+      {{ item.replaceAll('-', ' ') }}
+    </a>
+  @endforeach
+</nav>
+
+@if(section === 'overview')
+<section class="fpl-workspace-grid fpl-workspace-grid--record">
+  <article class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header">
+      <h2>Publication authority</h2>
+    </header>
+    <dl class="fpl-workspace-definition-list">
+      <div><dt>Author</dt><dd>{{ workspace.subject.authorId }}</dd></div>
+      <div><dt>Canonical public path</dt><dd>{{ workspace.subject.canonicalPath }}</dd></div>
+      <div><dt>Evidence records</dt><dd>{{ workspace.subject.evidenceCount }}</dd></div>
+      <div><dt>Retained artifacts</dt><dd>{{ workspace.subject.artifactCount }}</dd></div>
+      <div><dt>Subject fingerprint</dt><dd><code>{{ workspace.subject.fingerprint }}</code></dd></div>
+      <div><dt>Workflow fingerprint</dt><dd><code>{{ workspace.definition.fingerprint }}</code></dd></div>
+    </dl>
+  </article>
+
+  <aside class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header">
+      <h2>Next governed action</h2>
+    </header>
+    @if(workspace.availableTransitions.length)
+      <p>
+        {{ workspace.availableTransitions[0].label }} is currently available
+        under the authenticated actor’s role and permission set.
+      </p>
+      <a class="fpl-workspace-button" href="/workspace/publications/{{ workspace.subject.id }}/workflow">
+        Open transition controls
+      </a>
+    @else
+      <p>No transition is currently authorized for this actor.</p>
+    @endif
+  </aside>
+</section>
+
+<section class="fpl-workspace-panel">
+  <header class="fpl-workspace-panel__header">
+    <h2>Why workflow exists here</h2>
+  </header>
+  <div class="fpl-workspace-callout">
+    <strong>A record does not become public because its status field says “published.”</strong>
+    <p>
+      Publication authority is derived from the immutable workflow definition,
+      exact subject revision, required reviews, public-disclosure decision,
+      approval, publish transition, and audit chain.
+    </p>
+  </div>
+</section>
+@endif
+
+@if(section === 'evidence')
+<section class="fpl-workspace-panel">
+  <header class="fpl-workspace-panel__header">
+    <div>
+      <p class="fpl-workspace-eyebrow">Evidence completeness</p>
+      <h2>{{ workspace.subject.evidenceCount }} evidence records and {{ workspace.subject.artifactCount }} retained artifacts</h2>
+    </div>
+    <a href="/research/projects/fpl-rp-2026-001/rawnode-sdspa-protocol-v3-representation-alignment">
+      Open public research lineage ↗
+    </a>
+  </header>
+
+  <div class="fpl-workspace-callout">
+    <strong>Revision-bound evidence</strong>
+    <p>
+      Evidence approval applies to {{ workspace.instance.subjectRevision }}.
+      A changed publication revision requires a new or explicitly migrated
+      workflow authority.
+    </p>
+  </div>
+
+  <div class="fpl-workspace-list">
+    @foreach(workspace.subject.record.relationships.evidence as evidenceId)
+      <article>
+        <div>
+          <span>Evidence record</span>
+          <h3>{{ evidenceId }}</h3>
+          <p>Linked through the canonical First Principle Lab Knowledge Core.</p>
+        </div>
+        <a href="/research/evidence/{{ evidenceId }}">Inspect →</a>
+      </article>
+    @endforeach
+  </div>
+</section>
+@endif
+
+@if(section === 'reviews')
+<section class="fpl-workspace-panel">
+  <header class="fpl-workspace-panel__header">
+    <div>
+      <p class="fpl-workspace-eyebrow">Review authority</p>
+      <h2>{{ workspace.snapshot.reviews.length }} committed reviews</h2>
+    </div>
+  </header>
+
+  @if(workspace.snapshot.reviews.length)
+    <div class="fpl-workspace-timeline">
+      @foreach(workspace.snapshot.reviews as review)
+        <article>
+          <span>{{ review.stage }}</span>
+          <div>
+            <h3>{{ review.outcome }}</h3>
+            <p>{{ review.actorName }} · {{ review.createdAt }}</p>
+            @if(review.comments)<blockquote>{{ review.comments }}</blockquote>@endif
+          </div>
+        </article>
+      @endforeach
+    </div>
+  @else
+    <div class="fpl-workspace-empty">
+      <strong>No review decision has been committed yet.</strong>
+      <p>Reviews appear only through authorized review transitions.</p>
+    </div>
+  @endif
+</section>
+@endif
+
+@if(section === 'requirements')
+<section class="fpl-workspace-panel">
+  <header class="fpl-workspace-panel__header">
+    <div>
+      <p class="fpl-workspace-eyebrow">Transition requirements</p>
+      <h2>Requirements for the current state</h2>
+    </div>
+  </header>
+
+  @if(workspace.availableTransitions.length)
+    <div class="fpl-workspace-list">
+      @foreach(workspace.availableTransitions as transition)
+        <article>
+          <div>
+            <span>{{ transition.id }}</span>
+            <h3>{{ transition.label }}</h3>
+            @if(transition.requirements.length)
+              <ul>
+                @foreach(transition.requirements as requirement)
+                  <li><code>{{ requirement }}</code></li>
+                @endforeach
+              </ul>
+            @else
+              <p>No additional domain requirement beyond authorization and concurrency.</p>
+            @endif
+          </div>
+        </article>
+      @endforeach
+    </div>
+  @else
+    <div class="fpl-workspace-empty">
+      <strong>No authorized transition is available.</strong>
+    </div>
+  @endif
+</section>
+@endif
+
+@if(section === 'decisions')
+<section class="fpl-workspace-grid">
+  <article class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header">
+      <h2>Decisions</h2>
+    </header>
+    @if(workspace.snapshot.decisions.length)
+      <div class="fpl-workspace-timeline">
+        @foreach(workspace.snapshot.decisions as decision)
+          <article>
+            <span>{{ decision.kind }}</span>
+            <div>
+              <h3>{{ decision.outcome }}</h3>
+              <p>{{ decision.actorName }} · {{ decision.createdAt }}</p>
+              <p>{{ decision.rationale }}</p>
+            </div>
+          </article>
+        @endforeach
+      </div>
+    @else
+      <p>No governed decision has been recorded.</p>
+    @endif
+  </article>
+
+  <article class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header">
+      <h2>Approvals</h2>
+    </header>
+    @if(workspace.snapshot.approvals.length)
+      <div class="fpl-workspace-timeline">
+        @foreach(workspace.snapshot.approvals as approval)
+          <article>
+            <span>{{ approval.kind }}</span>
+            <div>
+              <h3>{{ approval.outcome }}</h3>
+              <p>{{ approval.actorName }} · {{ approval.createdAt }}</p>
+              <p>{{ approval.reason }}</p>
+            </div>
+          </article>
+        @endforeach
+      </div>
+    @else
+      <p>No publication approval has been recorded.</p>
+    @endif
+  </article>
+</section>
+@endif
+
+@if(section === 'workflow')
+<section class="fpl-workspace-grid fpl-workspace-grid--workflow">
+  <article class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header">
+      <div>
+        <p class="fpl-workspace-eyebrow">State machine</p>
+        <h2>{{ workspace.instance.state }}</h2>
+      </div>
+      <span class="fpl-workspace-count">v{{ workspace.instance.version }}</span>
+    </header>
+
+    <ol class="fpl-workflow-stages">
+      @foreach(Object.values(workspace.definition.states) as state)
+        <li
+          @if(state.id === workspace.instance.state) aria-current="step" @endif
+          data-terminal="{{ state.terminal }}">
+          <span></span>
+          <div>
+            <strong>{{ state.label }}</strong>
+            <small>{{ state.publicStatus ?? 'Internal' }}</small>
+          </div>
+        </li>
+      @endforeach
+    </ol>
+  </article>
+
+  <aside class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header">
+      <h2>Available actions</h2>
+    </header>
+
+    @if(workspace.availableTransitions.length)
+      <div class="fpl-workflow-actions">
+        @foreach(workspace.availableTransitions as transition)
+          <form
+            method="post"
+            action="/workspace/workflows/{{ workspace.instance.id }}/transitions/{{ transition.id }}"
+            data-workflow-form>
+            <input type="hidden" name="_workflow_csrf" value="{{ workspace.csrfToken }}" />
+            <input type="hidden" name="expectedVersion" value="{{ workspace.instance.version }}" />
+            <input type="hidden" name="idempotencyKey" value="" data-idempotency-key />
+            <div>
+              <strong>{{ transition.label }}</strong>
+              <small>{{ transition.id }} → {{ transition.to }}</small>
+            </div>
+            <label>
+              <span>Reason @if(transition.reasonRequired)<em>required</em>@endif</span>
+              <textarea
+                name="reason"
+                rows="3"
+                @if(transition.reasonRequired) required @endif
+                placeholder="Preserve the rationale for this action."></textarea>
+            </label>
+            <button
+              class="fpl-workspace-button"
+              type="submit"
+              @if(transition.destructive) data-destructive="true" @endif>
+              {{ transition.label }}
+            </button>
+          </form>
+        @endforeach
+      </div>
+    @else
+      <div class="fpl-workspace-empty">
+        <strong>No action is authorized for this actor in the current state.</strong>
+      </div>
+    @endif
+  </aside>
+</section>
+@endif
+
+@if(section === 'history')
+<section class="fpl-workspace-panel">
+  <header class="fpl-workspace-panel__header">
+    <div>
+      <p class="fpl-workspace-eyebrow">Append-oriented history</p>
+      <h2>{{ workspace.snapshot.transitions.length }} transitions</h2>
+    </div>
+    <span>Audit head: {{ workspace.snapshot.audit.at(-1)?.hash ?? 'Not established' }}</span>
+  </header>
+
+  @if(workspace.snapshot.transitions.length)
+    <div class="fpl-workspace-timeline">
+      @foreach(workspace.snapshot.transitions as transition)
+        <article>
+          <span>{{ transition.sequence }}</span>
+          <div>
+            <h3>{{ transition.transitionLabel }}</h3>
+            <p>
+              {{ transition.from }} → {{ transition.to }} ·
+              {{ transition.actorName }} · {{ transition.occurredAt }}
+            </p>
+            @if(transition.reason)<blockquote>{{ transition.reason }}</blockquote>@endif
+          </div>
+        </article>
+      @endforeach
+    </div>
+  @else
+    <div class="fpl-workspace-empty">
+      <strong>No transition has been committed.</strong>
+      <p>The workflow instance is still at its immutable initial state.</p>
+    </div>
+  @endif
+</section>
+
+<section class="fpl-workspace-panel">
+  <header class="fpl-workspace-panel__header"><h2>Audit chain</h2></header>
+  <div class="fpl-workspace-table-wrap">
+    <table class="fpl-workspace-table">
+      <thead>
+        <tr><th>Sequence</th><th>Transition</th><th>Actor</th><th>Hash</th></tr>
+      </thead>
+      <tbody>
+        @foreach(workspace.snapshot.audit as audit)
+          <tr>
+            <td>{{ audit.sequence }}</td>
+            <td>{{ audit.transitionId }}</td>
+            <td>{{ audit.actorId }}</td>
+            <td><code>{{ audit.hash }}</code></td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+</section>
+@endif
+@endsection

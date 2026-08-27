@@ -1,0 +1,21 @@
+@extends('layouts.workspace')
+
+@section('title')500 — Workflow operation failed@endsection
+
+@section('content')
+<section class="fpl-workspace-error">
+  <p class="fpl-workspace-eyebrow">Workflow boundary · 500</p>
+  <h1>Workflow operation failed</h1>
+  <p>The workflow operation could not be completed safely. No partial transition should be treated as authoritative.</p>
+
+  <div class="fpl-workspace-error__detail">
+    <strong>{{ error.code ?? 'WORKFLOW_ERROR' }}</strong>
+    <p>{{ error.message ?? 'The workflow request could not be completed.' }}</p>
+  </div>
+
+  <div class="fpl-workspace-error__actions">
+    <a class="fpl-workspace-button" href="/workspace/work-queue">Return to work queue</a>
+    <a href="/workspace/publications/fpl-tr-2026-001/workflow">Open current workflow</a>
+  </div>
+</section>
+@endsection

@@ -9,6 +9,8 @@ import PublicationController from '#controllers/PublicationController.js';
 import KnowledgeRecordController from '#controllers/KnowledgeRecordController.js';
 import RawNodeController from '#controllers/RawNodeController.js';
 import RawNodeRecordController from '#controllers/RawNodeRecordController.js';
+import WorkspaceController from '#controllers/WorkspaceController.js';
+import PublicationWorkflowController from '#controllers/PublicationWorkflowController.js';
 
 /* -------------------------------------------------------------------------- */
 /*  First Principle Lab public institutional surface                          */
@@ -246,6 +248,49 @@ Router.group({
     .name('known-limitations')
     .withoutSession()
     .meta({ technologyPage: 'known-limitations' });
+});
+
+
+/* -------------------------------------------------------------------------- */
+/*  Authenticated publication workflow workspace                              */
+/* -------------------------------------------------------------------------- */
+
+Router.group({
+  prefix: '/workspace',
+  name: 'workspace.',
+  meta: {
+    workspace: true,
+    authenticated: true,
+    workflow: 'publication-approval',
+  },
+}, (router) => {
+  router.get('/', [WorkspaceController, 'index'])
+    .name('index')
+    .meta({ workspacePage: 'overview' });
+
+  router.get('/work-queue', [WorkspaceController, 'workQueue'])
+    .name('work-queue')
+    .meta({ workspacePage: 'work-queue' });
+
+  router.get('/publications/:record', [WorkspaceController, 'publication'])
+    .name('publications.show')
+    .meta({ workspacePage: 'publication', recordType: 'publication' });
+
+  router.get('/publications/:record/:section', [WorkspaceController, 'section'])
+    .name('publications.section')
+    .meta({ workspacePage: 'publication-section', recordType: 'publication' });
+
+  router.post(
+    '/workflows/:instance/transitions/:transition',
+    [PublicationWorkflowController, 'transition'],
+  )
+    .name('workflows.transition')
+    .meta({
+      workspaceMutation: true,
+      workflow: 'publication-approval',
+      csrf: true,
+      idempotent: true,
+    });
 });
 
 /* -------------------------------------------------------------------------- */

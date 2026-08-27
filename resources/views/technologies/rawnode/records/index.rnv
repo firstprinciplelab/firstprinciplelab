@@ -1,0 +1,133 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-rawnode-page-hero" aria-labelledby="rawnode-records-title">
+  <div class="fpl-container fpl-rawnode-page-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode technology record graph</p>
+      <h1 id="rawnode-records-title">A claim becomes durable when its identity, authority, evidence, relationships, and history remain together.</h1>
+      <p>
+        RawNode’s public record system now connects primitive modules, release authority, benchmark methodology, production-validation state, capability gaps, governance decisions, and append-oriented revisions.
+      </p>
+    </div>
+    <div class="fpl-rawnode-page-hero__aside">
+      <span>Registry state</span>
+      <strong>{{ recordSummary.totalRecords }} public records · {{ recordSummary.revisionCount }} addressable revisions</strong>
+      <p>All records are validated during module evaluation and require no database, filesystem, or network lookup on the request path.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="record-types-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Typed records</p>
+        <h2 id="record-types-title">Each record class answers a different institutional question.</h2>
+      </div>
+      <p>Identity is shared; authority and evidence rules remain type-specific. Generic posts do not own technology truth.</p>
+    </div>
+
+    <div class="fpl-record-type-grid">
+      <a href="/technologies/rawnode/primitives">
+        <span>{{ recordSummary.counts.primitive }}</span>
+        <h3>Primitive records</h3>
+        <p>Purpose, package identity, family, source, documentation, maturity boundary, relationships, and revisions.</p>
+      </a>
+      <a href="/technologies/rawnode/releases">
+        <span>{{ recordSummary.counts.release }}</span>
+        <h3>Release records</h3>
+        <p>Version, source revision, scope, compatibility, evidence, migration, rollback, approval, and supersession.</p>
+      </a>
+      <a href="/technologies/rawnode/benchmarks">
+        <span>{{ recordSummary.counts.benchmark }}</span>
+        <h3>Benchmark records</h3>
+        <p>Methodology, planned workloads, frozen environment, raw-output state, limitations, and publication authority.</p>
+      </a>
+      <a href="/technologies/rawnode/production-validation">
+        <span>{{ recordSummary.counts['production-validation'] }}</span>
+        <h3>Production-validation records</h3>
+        <p>System class, version, environment, workload, observations, failures, confidentiality, and limitations.</p>
+      </a>
+      <a href="/technologies/rawnode/capability-gaps">
+        <span>{{ recordSummary.counts['capability-gap'] }}</span>
+        <h3>Capability-gap records</h3>
+        <p>Requirements, current ownership, YES / NOT YET / SHOULD NOT decisions, verification, release, and revalidation.</p>
+      </a>
+      <a href="/technologies/rawnode/governance">
+        <span>{{ recordSummary.counts['governance-decision'] }}</span>
+        <h3>Governance decisions</h3>
+        <p>Questions, context, decisions, alternatives, rationale, evidence, consequences, and supersession.</p>
+      </a>
+      <a href="/technologies/rawnode/history">
+        <span>{{ recordSummary.revisionCount }}</span>
+        <h3>Revision records</h3>
+        <p>Every public change remains addressable and linked to the stable record it revised.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--night" aria-labelledby="record-integrity-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse">
+      <p class="fpl-kicker fpl-kicker--inverse">Integrity boundary</p>
+      <h2 id="record-integrity-title">The registry publishes what is known—and records what is still unresolved.</h2>
+    </div>
+
+    <dl class="fpl-record-integrity-grid">
+      <div><dt>{{ recordSummary.primitiveCount }}</dt><dd>canonical primitive records</dd></div>
+      <div><dt>{{ recordSummary.sourceRelationshipCount }}</dt><dd>verified package-entrypoint relationships</dd></div>
+      <div><dt>{{ recordSummary.sourceRelationshipUnreconciledCount }}</dt><dd>source relationships explicitly unreconciled</dd></div>
+      <div><dt>{{ recordSummary.approvedReleaseCount }}</dt><dd>authoritatively published releases</dd></div>
+      <div><dt>{{ recordSummary.approvedBenchmarkResultCount }}</dt><dd>approved comparative benchmark results</dd></div>
+      <div><dt>{{ recordSummary.productionValidatedCount }}</dt><dd>public Production Validated records</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="record-history-preview-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Recent record changes</p>
+        <h2 id="record-history-preview-title">The first revision establishes the record boundary.</h2>
+      </div>
+      <p>Future source, release, evidence, and governance changes will append revisions instead of silently rewriting the technology’s public history.</p>
+    </div>
+
+    <ol class="fpl-record-revision-list fpl-record-revision-list--compact">
+      @foreach(latestRevisions as item)
+      <li>
+        <div><span>{{ item.recordTypeLabel }}</span><time datetime="{{ item.recordedAt }}">{{ item.recordedAt }}</time></div>
+        <h3><a href="{{ item.canonicalPath }}">{{ item.recordTitle }}</a></h3>
+        <p>{{ item.summary }}</p>
+      </li>
+      @endforeach
+    </ol>
+
+    <a class="fpl-text-link" href="/technologies/rawnode/history">Open complete revision history <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<section class="fpl-rawnode-next" aria-labelledby="rawnode-records-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div>
+      <p class="fpl-kicker fpl-kicker--inverse">Start with a concrete record</p>
+      <h2 id="rawnode-records-next-title">Open the canonical primitive catalogue.</h2>
+    </div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/primitives">Primitive records <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/governance">Governance <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

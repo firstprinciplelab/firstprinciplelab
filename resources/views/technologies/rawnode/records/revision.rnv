@@ -1,0 +1,93 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="robots" content="index, follow" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-record-hero" aria-labelledby="revision-record-title">
+  <div class="fpl-container fpl-record-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode revision record</p>
+      <h1 id="revision-record-title">{{ revision.recordTitle }}</h1>
+      <p class="fpl-record-hero__package">Revision {{ revision.number }} · {{ revision.recordedAt }}</p>
+      <p>{{ revision.summary }}</p>
+    </div>
+    <aside class="fpl-record-authority" aria-label="Revision authority">
+      <div><span>Revision ID</span><strong>{{ revision.id }}</strong></div>
+      <div><span>Parent record</span><strong>{{ revision.recordId }}</strong></div>
+      <div><span>Record type</span><strong>{{ revision.recordTypeLabel }}</strong></div>
+      <div><span>Status</span><strong>{{ revision.status }}</strong></div>
+      <div><span>Authority class</span><strong>{{ revision.authorityClassification }}</strong></div>
+      <div><span>Source revision</span><strong>{{ revision.sourceRevision ?? 'Not recorded' }}</strong></div>
+    </aside>
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="revision-change-title">
+  <div class="fpl-container fpl-record-two-column">
+    <div>
+      <p class="fpl-kicker">Revision summary</p>
+      <h2 id="revision-change-title">{{ revision.summary }}</h2>
+      <p>This revision remains addressable even after the parent record receives a newer current state.</p>
+    </div>
+    <div class="fpl-record-callout" data-state="current">
+      <span>{{ revision.status }}</span>
+      <strong>Revision {{ revision.number }}</strong>
+      <p>Recorded {{ revision.recordedAt }} under {{ revision.authorityClassification }} authority.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--muted" aria-labelledby="revision-fields-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading"><p class="fpl-kicker">Changed fields</p><h2 id="revision-fields-title">The record names which parts of the public contract moved.</h2></div>
+    <div class="fpl-record-chip-list">
+      @foreach(revision.changedFields as item)
+      <span>{{ item }}</span>
+      @endforeach
+    </div>
+    <dl class="fpl-record-definition-list fpl-record-definition-list--inline">
+      <div><dt>Supersedes</dt><dd>{{ revision.supersedes ?? 'No prior revision' }}</dd></div>
+      <div><dt>Current record</dt><dd><a href="{{ revision.recordPath }}">{{ revision.recordTitle }}</a></dd></div>
+    </dl>
+  </div>
+</section>
+
+@if(parentRecord)
+@include('technologies.rawnode.records._relationships')
+@endif
+
+<section class="fpl-record-section" aria-labelledby="revision-lineage-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split"><div><p class="fpl-kicker">Record lineage</p><h2 id="revision-lineage-title">All revisions for this stable record.</h2></div><p>Later revisions will appear here without changing this revision URL.</p></div>
+    <ol class="fpl-record-revision-list">
+      @foreach(recordHistory as item)
+      <li>
+        <div>
+          <span>Revision {{ item.number }}</span>
+          <time datetime="{{ item.recordedAt }}">{{ item.recordedAt }}</time>
+        </div>
+        <h3><a href="{{ item.canonicalPath }}">{{ item.summary }}</a></h3>
+        <p>{{ item.authorityClassification }} · {{ item.status }}</p>
+      </li>
+      @endforeach
+    </ol>
+  </div>
+</section>
+
+<section class="fpl-rawnode-next" aria-labelledby="revision-record-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div><p class="fpl-kicker fpl-kicker--inverse">History</p><h2 id="revision-record-next-title">Return to complete RawNode revision history.</h2></div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/history">Revision history <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="{{ revision.recordPath }}">Current record <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

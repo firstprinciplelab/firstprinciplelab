@@ -1,0 +1,102 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="rawnode-record-id" content="{{ record.id }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-record-hero" aria-labelledby="decision-record-title">
+  <div class="fpl-container fpl-record-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode governance decision</p>
+      <h1 id="decision-record-title">{{ record.title }}</h1>
+      <p class="fpl-record-hero__package">{{ record.authority.classification }} · effective {{ record.data.effectiveAt }}</p>
+      <p>{{ record.data.decision }}</p>
+    </div>
+    @include('technologies.rawnode.records._authority')
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="decision-question-title">
+  <div class="fpl-container fpl-record-two-column">
+    <div>
+      <p class="fpl-kicker">Question</p>
+      <h2 id="decision-question-title">{{ record.data.question }}</h2>
+    </div>
+    <div class="fpl-record-callout" data-state="accepted">
+      <span>Decision</span>
+      <strong>{{ record.data.decision }}</strong>
+      <p>{{ record.data.rationale }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--muted" aria-labelledby="decision-context-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading"><p class="fpl-kicker">Context and alternatives</p><h2 id="decision-context-title">The chosen direction remains understandable only beside the options it rejected.</h2></div>
+    <div class="fpl-record-scope-grid">
+      <section><h3>Context</h3><p>{{ record.data.context }}</p></section>
+      <section>
+        <h3>Alternatives considered</h3>
+        <ul>
+          @foreach(record.data.alternatives as item)
+          <li>{{ item }}</li>
+          @endforeach
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--night" aria-labelledby="decision-evidence-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse"><p class="fpl-kicker fpl-kicker--inverse">Rationale and evidence</p><h2 id="decision-evidence-title">Authority is explicit; support remains inspectable.</h2></div>
+    <div class="fpl-record-scope-grid fpl-record-scope-grid--inverse">
+      <section><h3>Rationale</h3><p>{{ record.data.rationale }}</p></section>
+      <section>
+        <h3>Evidence and authorities</h3>
+        <ul>
+          @foreach(record.data.evidence as item)
+          <li>{{ item }}</li>
+          @endforeach
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="decision-consequences-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split"><div><p class="fpl-kicker">Consequences</p><h2 id="decision-consequences-title">What changes because this decision is current.</h2></div><p>Future reversal must supersede this record rather than erase it.</p></div>
+    <ul class="fpl-record-limitation-list">
+      @foreach(record.data.consequences as item)
+      <li>{{ item }}</li>
+      @endforeach
+    </ul>
+    <dl class="fpl-record-definition-list fpl-record-definition-list--inline">
+      <div><dt>Decision maker</dt><dd>{{ record.data.decisionMaker }}</dd></div>
+      <div><dt>Decided</dt><dd>{{ record.data.decidedAt }}</dd></div>
+      <div><dt>Supersedes</dt><dd>{{ record.data.supersedes ?? 'None' }}</dd></div>
+      <div><dt>Superseded by</dt><dd>{{ record.data.supersededBy ?? 'Current decision' }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+@include('technologies.rawnode.records._relationships')
+@include('technologies.rawnode.records._history')
+
+<section class="fpl-rawnode-next" aria-labelledby="decision-record-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div><p class="fpl-kicker fpl-kicker--inverse">Decision register</p><h2 id="decision-record-next-title">Return to RawNode governance.</h2></div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/governance">Governance <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/history">Revision history <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

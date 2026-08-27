@@ -1,0 +1,135 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="rawnode-record-id" content="{{ record.id }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-record-hero" aria-labelledby="primitive-record-title">
+  <div class="fpl-container fpl-record-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode primitive record · {{ record.data.family.label }}</p>
+      <h1 id="primitive-record-title">{{ record.data.label }}</h1>
+      <p class="fpl-record-hero__package">{{ record.data.packageName }}</p>
+      <p>{{ record.summary }}</p>
+    </div>
+    @include('technologies.rawnode.records._authority')
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="primitive-scope-title">
+  <div class="fpl-container fpl-record-two-column">
+    <div>
+      <p class="fpl-kicker">Purpose and scope</p>
+      <h2 id="primitive-scope-title">A focused primitive inside {{ record.data.family.label }}.</h2>
+      <p>{{ record.summary }}</p>
+      <p>{{ record.data.family.description }}</p>
+    </div>
+    <dl class="fpl-record-definition-list">
+      <div><dt>Catalogue status</dt><dd>{{ record.status }}</dd></div>
+      <div><dt>Public API state</dt><dd>{{ record.data.publicApi.status }}</dd></div>
+      <div><dt>Maturity</dt><dd>{{ record.data.maturity.label }}</dd></div>
+      <div><dt>Dependency state</dt><dd>{{ record.data.dependencies.status }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--muted" aria-labelledby="primitive-relationships-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div><p class="fpl-kicker">Source and documentation</p><h2 id="primitive-relationships-title">Package, source, and documentation remain separate authorities.</h2></div>
+      <p>The documentation route is catalogued, but content completeness and API stability are not inferred from the existence of a link.</p>
+    </div>
+
+    <div class="fpl-source-relationship-grid">
+      <article>
+        <span>Package identity</span>
+        <h3>{{ record.data.package.name }}</h3>
+        <p>{{ record.data.package.status }} · {{ record.data.package.authority }}</p>
+      </article>
+      <article>
+        <span>Documentation relationship</span>
+        @if(record.data.documentation.href)
+        <h3><a href="{{ record.data.documentation.href }}">{{ record.data.documentation.href }}</a></h3>
+        @endif
+        @if(!record.data.documentation.href)
+        <h3><code>{{ record.data.documentation.path }}</code></h3>
+        @endif
+        <p>{{ record.data.documentation.status }} · completeness {{ record.data.documentation.completeness }}</p>
+      </article>
+      <article>
+        <span>Source relationship</span>
+        @if(record.data.source.status === 'verified-package-entrypoint')
+        <h3><code>{{ record.data.source.entrypoint }}</code></h3>
+        <p>Verified against {{ record.data.source.authority }}. Repository root: <code>{{ record.data.source.root }}</code>.</p>
+        @endif
+        @if(record.data.source.status === 'unreconciled')
+        <h3>Canonical entrypoint not yet reconciled</h3>
+        <p>The public record does not guess a source URL or entrypoint.</p>
+        <ul>
+          @foreach(record.data.source.candidates as candidate)
+          <li><code>{{ candidate }}</code> — candidate only</li>
+          @endforeach
+        </ul>
+        @endif
+      </article>
+      <article>
+        <span>API boundary</span>
+        <h3>{{ record.data.publicApi.status }}</h3>
+        <p>{{ record.data.publicApi.statement }}</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--night" aria-labelledby="primitive-capabilities-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse">
+      <p class="fpl-kicker fpl-kicker--inverse">Capability composition</p>
+      <h2 id="primitive-capabilities-title">Family membership is structural. Capability membership is compositional.</h2>
+    </div>
+
+    <div class="fpl-record-capability-list">
+      @foreach(record.data.capabilityAreas as area)
+      <article><span>{{ area.id }}</span><h3>{{ area.label }}</h3><p>{{ area.statement }}</p></article>
+      @endforeach
+      @if(record.data.capabilityAreas.length === 0)
+      <article><span>Unmapped</span><h3>No public capability-area relationship yet</h3><p>The primitive remains canonical; a composition relationship has not been asserted.</p></article>
+      @endif
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="primitive-maturity-title">
+  <div class="fpl-container fpl-record-two-column">
+    <div>
+      <p class="fpl-kicker">Maturity boundary</p>
+      <h2 id="primitive-maturity-title">Source presence is not a maturity label.</h2>
+      <p>{{ record.data.maturity.statement }}</p>
+    </div>
+    <div class="fpl-record-callout" data-state="pending">
+      <span>{{ record.data.maturity.status }}</span>
+      <strong>Per-version evidence remains required.</strong>
+      <p>Correctness, compatibility, security, documentation, performance, operational behavior, and known limitations must be reconciled before a public maturity decision.</p>
+    </div>
+  </div>
+</section>
+
+@include('technologies.rawnode.records._relationships')
+@include('technologies.rawnode.records._history')
+
+<section class="fpl-rawnode-next" aria-labelledby="primitive-record-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div><p class="fpl-kicker fpl-kicker--inverse">Catalogue</p><h2 id="primitive-record-next-title">Return to all {{ rawnode.primitiveCount }} primitive records.</h2></div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/primitives">Primitive catalogue <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/records">Record graph <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

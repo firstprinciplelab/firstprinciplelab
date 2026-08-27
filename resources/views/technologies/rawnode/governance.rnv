@@ -1,0 +1,69 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-rawnode-page-hero" aria-labelledby="rawnode-governance-title">
+  <div class="fpl-container fpl-rawnode-page-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode governance</p>
+      <h1 id="rawnode-governance-title">Architecture remains coherent when decisions stay visible after implementation.</h1>
+      <p>Governance records preserve the question, context, chosen direction, alternatives, rationale, evidence, consequences, and supersession state.</p>
+    </div>
+    <div class="fpl-rawnode-page-hero__aside">
+      <span>Current register</span>
+      <strong>{{ recordSummary.counts['governance-decision'] }} accepted public decisions</strong>
+      <p>These decisions govern the current public record projection; future amendments append revisions and preserve what they replaced.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="governance-register-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div><p class="fpl-kicker">Decision register</p><h2 id="governance-register-title">The rationale is as important as the result.</h2></div>
+      <p>A decision page makes trade-offs reviewable and prevents later code changes from silently rewriting architectural intent.</p>
+    </div>
+
+    <div class="fpl-governance-register">
+      @foreach(governanceDecisionRecords as record)
+      <article>
+        <div><span>{{ record.authority.classification }}</span><code>{{ record.id }}</code></div>
+        <h3><a href="{{ record.canonicalPath }}">{{ record.title }}</a></h3>
+        <p>{{ record.data.decision }}</p>
+        <small>Effective {{ record.data.effectiveAt }} · {{ record.status }}</small>
+      </article>
+      @endforeach
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--night" aria-labelledby="governance-standard-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse"><p class="fpl-kicker fpl-kicker--inverse">Decision standard</p><h2 id="governance-standard-title">A material decision must remain reversible without becoming forgettable.</h2></div>
+    <div class="fpl-record-standard-grid">
+      <article><span>Question</span><h3>What must be decided?</h3><p>The precise uncertainty or conflict rather than a vague implementation preference.</p></article>
+      <article><span>Context</span><h3>Why now?</h3><p>The source, constraints, affected records, and consequences of leaving the matter unresolved.</p></article>
+      <article><span>Alternatives</span><h3>What else was possible?</h3><p>Real competing directions with their costs—not invented strawmen.</p></article>
+      <article><span>Decision</span><h3>What becomes authoritative?</h3><p>The approved direction, scope, effective date, and responsible owner.</p></article>
+      <article><span>History</span><h3>How may it change?</h3><p>Reversal and supersession append a new decision while preserving the prior authority.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-next" aria-labelledby="rawnode-governance-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div><p class="fpl-kicker fpl-kicker--inverse">Institutional memory</p><h2 id="rawnode-governance-next-title">Follow the decisions into revision history.</h2></div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/history">Revision history <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/records">Record graph <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

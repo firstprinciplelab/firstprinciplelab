@@ -68,24 +68,26 @@
 <section class="fpl-rawnode-section fpl-rawnode-section--night" aria-labelledby="release-state-title">
   <div class="fpl-container">
     <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse">
-      <p class="fpl-kicker fpl-kicker--inverse">Current public state</p>
-      <h2 id="release-state-title">The authoritative public release ledger is not yet published.</h2>
+      <p class="fpl-kicker fpl-kicker--inverse">Current public release register</p>
+      <h2 id="release-state-title">{{ recordSummary.counts.release }} source-candidate record · {{ recordSummary.approvedReleaseCount }} authoritatively published releases.</h2>
       <p>
-        RawNode source and package metadata exist, but this First Principle Lab experience will not convert them into a release-history claim until version scope, source revision, compatibility, evidence, security review, limitations, and approval are reconciled.
+        The register now preserves observed version metadata without overstating release authority. A package version may be recorded while source revision, scope, compatibility, security, migration, rollback, and approval remain explicitly pending.
       </p>
     </div>
 
-    <div class="fpl-release-empty-state">
-      <div>
-        <span>Available now</span>
-        <strong>Architecture and source-backed inventory</strong>
-        <p>The current flagship experience can verify the canonical primitive catalogue and selected source contracts.</p>
-      </div>
-      <div>
-        <span>Required next</span>
-        <strong>Release authority register</strong>
-        <p>One canonical record per public version, including package scope, source revision, evidence, migration, rollback, and approval.</p>
-      </div>
+    <div class="fpl-record-register fpl-record-register--inverse">
+      @foreach(releaseRecords as record)
+      <article>
+        <div class="fpl-record-register__meta"><span>{{ record.status }}</span><code>{{ record.id }}</code></div>
+        <h3><a href="{{ record.canonicalPath }}">{{ record.title }}</a></h3>
+        <p>{{ record.summary }}</p>
+        <dl>
+          <div><dt>Publication</dt><dd>{{ record.data.publicationStatus }}</dd></div>
+          <div><dt>Approval</dt><dd>{{ record.data.approval.status }}</dd></div>
+          <div><dt>Source revision</dt><dd>{{ record.data.sourceRevision ?? 'Not reconciled' }}</dd></div>
+        </dl>
+      </article>
+      @endforeach
     </div>
   </div>
 </section>

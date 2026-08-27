@@ -1,0 +1,125 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-rawnode-page-hero" aria-labelledby="rawnode-releases-title">
+  <div class="fpl-container fpl-rawnode-page-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode releases</p>
+      <h1 id="rawnode-releases-title">A release is a versioned evidence boundary.</h1>
+      <p>
+        RawNode release records must preserve what changed, which source produced it, what was verified, what remains excluded, and how an operator can recover when deployment evidence changes.
+      </p>
+    </div>
+    <div class="fpl-rawnode-page-hero__aside">
+      <span>Release rule</span>
+      <strong>A package version alone is not a complete release record.</strong>
+      <p>Compatibility, environment, security, performance, limitations, rollback, and approval belong to the same public lineage.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="release-record-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Canonical release record</p>
+        <h2 id="release-record-title">Every release should answer what exists, what changed, and what may be trusted.</h2>
+      </div>
+      <p>The public ledger will be generated from approved release records rather than inferred from filenames, tags, or a package manifest alone.</p>
+    </div>
+
+    <div class="fpl-release-record-grid">
+      <article><span>Identity</span><h3>Version and status</h3><p>Canonical version, release channel, release date, supersession state, and authoritative owner.</p></article>
+      <article><span>Source</span><h3>Revision and build</h3><p>Repository revision, build identity, manifest integrity, included packages, and reproducible source boundary.</p></article>
+      <article><span>Contract</span><h3>Included and excluded scope</h3><p>Public APIs, compatibility profiles, configuration changes, migrations, deprecations, and explicitly excluded capability.</p></article>
+      <article><span>Verification</span><h3>Correctness and security</h3><p>Tests, type contracts, doctors, manifests, threat checks, vulnerability disposition, and unresolved failures.</p></article>
+      <article><span>Operations</span><h3>Deployment and recovery</h3><p>Environment, migrations, health checks, observability, backup and restore evidence, rollback, and incident guidance.</p></article>
+      <article><span>Evidence</span><h3>Performance and production</h3><p>Relevant workload, benchmark methodology, production validation, accessibility where applicable, and known limitations.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--muted" aria-labelledby="release-lifecycle-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading">
+      <p class="fpl-kicker">Release lifecycle</p>
+      <h2 id="release-lifecycle-title">Release authority is a governed transition—not an upload event.</h2>
+    </div>
+
+    <ol class="fpl-release-lifecycle" aria-label="RawNode public release lifecycle">
+      <li><span>01</span><strong>Scope frozen</strong><p>The intended version, packages, contracts, migrations, and exclusions are identified.</p></li>
+      <li><span>02</span><strong>Verification complete</strong><p>Correctness, compatibility, security, performance, and operational checks produce reviewable evidence.</p></li>
+      <li><span>03</span><strong>Release approved</strong><p>An authorized decision accepts the evidence, limitations, migration path, and rollback plan.</p></li>
+      <li><span>04</span><strong>Published</strong><p>Artifacts, source identity, documentation, integrity information, and the public release record become available together.</p></li>
+      <li><span>05</span><strong>Observed</strong><p>Production behavior, incidents, regressions, adoption constraints, and new capability gaps return to the evidence system.</p></li>
+      <li><span>06</span><strong>Maintained or superseded</strong><p>The release remains supported, becomes deprecated, or is superseded without erasing its prior record.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--night" aria-labelledby="release-state-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse">
+      <p class="fpl-kicker fpl-kicker--inverse">Current public state</p>
+      <h2 id="release-state-title">The authoritative public release ledger is not yet published.</h2>
+      <p>
+        RawNode source and package metadata exist, but this First Principle Lab experience will not convert them into a release-history claim until version scope, source revision, compatibility, evidence, security review, limitations, and approval are reconciled.
+      </p>
+    </div>
+
+    <div class="fpl-release-empty-state">
+      <div>
+        <span>Available now</span>
+        <strong>Architecture and source-backed inventory</strong>
+        <p>The current flagship experience can verify the canonical primitive catalogue and selected source contracts.</p>
+      </div>
+      <div>
+        <span>Required next</span>
+        <strong>Release authority register</strong>
+        <p>One canonical record per public version, including package scope, source revision, evidence, migration, rollback, and approval.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="release-compatibility-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Compatibility</p>
+        <h2 id="release-compatibility-title">A version must explain how existing applications continue to behave.</h2>
+      </div>
+      <p>RawNode modules may expose compatibility, enterprise, production, strict, test, or specialized profiles. A release record must identify which profiles changed and whether migration is required.</p>
+    </div>
+
+    <div class="fpl-release-compatibility-grid">
+      <article><strong>Compatible</strong><p>Existing public behavior remains available under the documented profile and configuration.</p></article>
+      <article><strong>Additive</strong><p>New capability is introduced without removing the prior contract.</p></article>
+      <article><strong>Migration required</strong><p>A deliberate contract or default change includes explicit transition guidance.</p></article>
+      <article><strong>Deprecated</strong><p>The prior contract remains temporarily available with replacement and timing stated.</p></article>
+      <article><strong>Superseded</strong><p>A newer contract becomes authoritative while historical releases remain addressable.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-next" aria-labelledby="rawnode-releases-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div>
+      <p class="fpl-kicker fpl-kicker--inverse">Next</p>
+      <h2 id="rawnode-releases-next-title">A release claim is only as strong as its evidence.</h2>
+    </div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/evidence">Evidence <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/known-limitations">Known limitations <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

@@ -1,0 +1,113 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="rawnode-record-id" content="{{ record.id }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-record-hero" aria-labelledby="production-record-title">
+  <div class="fpl-container fpl-record-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode production-validation record</p>
+      <h1 id="production-record-title">{{ record.title }}</h1>
+      <p class="fpl-record-hero__package">{{ record.data.validationClass }}</p>
+      <p>{{ record.summary }}</p>
+    </div>
+    @include('technologies.rawnode.records._authority')
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="production-classification-title">
+  <div class="fpl-container fpl-record-two-column">
+    <div>
+      <p class="fpl-kicker">Validation classification</p>
+      <h2 id="production-classification-title">{{ record.data.productionValidated ? 'Production Validated' : 'Not Production Validated' }}</h2>
+      <p>This record remains useful because it preserves working behavior, failures, corrections, and explicit boundaries without upgrading a local integration into a production claim.</p>
+    </div>
+    <dl class="fpl-record-definition-list">
+      <div><dt>System class</dt><dd>{{ record.data.systemClass }}</dd></div>
+      <div><dt>Environment</dt><dd>{{ record.data.environment }}</dd></div>
+      <div><dt>Production validated</dt><dd>{{ record.data.productionValidated ? 'Yes' : 'No' }}</dd></div>
+      <div><dt>Confidentiality</dt><dd>{{ record.data.confidentiality.classification }}</dd></div>
+      <div><dt>Sanitization</dt><dd>{{ record.data.confidentiality.sanitizationStatus }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--muted" aria-labelledby="production-scope-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split"><div><p class="fpl-kicker">Technology and workload</p><h2 id="production-scope-title">The record names what was actually exercised.</h2></div><p>No broader primitive, protocol, topology, or operational guarantee is inferred.</p></div>
+    <div class="fpl-record-scope-grid">
+      <section>
+        <h3>Technology scope</h3>
+        <ul>
+          @foreach(record.data.technologyScope as item)
+          <li>{{ item }}</li>
+          @endforeach
+        </ul>
+      </section>
+      <section>
+        <h3>Observed workload</h3>
+        <ul>
+          @foreach(record.data.workload as item)
+          <li>{{ item }}</li>
+          @endforeach
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--night" aria-labelledby="production-observations-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse"><p class="fpl-kicker fpl-kicker--inverse">Operational observations</p><h2 id="production-observations-title">Success and failure remain in the same evidence record.</h2></div>
+    <div class="fpl-record-scope-grid fpl-record-scope-grid--inverse">
+      <section>
+        <h3>Observed behavior</h3>
+        <ul>
+          @foreach(record.data.observations as item)
+          <li>{{ item }}</li>
+          @endforeach
+        </ul>
+      </section>
+      <section>
+        <h3>Failures and corrections</h3>
+        <ul>
+          @foreach(record.data.failures as item)
+          <li>{{ item }}</li>
+          @endforeach
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="production-limitations-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading"><p class="fpl-kicker">Limitations</p><h2 id="production-limitations-title">What this integration cannot establish.</h2></div>
+    <ul class="fpl-record-limitation-list">
+      @foreach(record.data.limitations as item)
+      <li>{{ item }}</li>
+      @endforeach
+    </ul>
+  </div>
+</section>
+
+@include('technologies.rawnode.records._relationships')
+@include('technologies.rawnode.records._history')
+
+<section class="fpl-rawnode-next" aria-labelledby="production-record-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div><p class="fpl-kicker fpl-kicker--inverse">Validation register</p><h2 id="production-record-next-title">Return to all validation records.</h2></div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/production-validation">Validation register <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/capability-gaps">Capability gaps <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

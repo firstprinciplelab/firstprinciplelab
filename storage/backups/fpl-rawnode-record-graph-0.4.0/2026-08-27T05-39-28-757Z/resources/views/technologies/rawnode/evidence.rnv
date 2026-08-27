@@ -1,0 +1,133 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-rawnode-page-hero" aria-labelledby="rawnode-evidence-title">
+  <div class="fpl-container fpl-rawnode-page-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode evidence</p>
+      <h1 id="rawnode-evidence-title">Claims follow evidence. Evidence preserves context.</h1>
+      <p>
+        RawNode is evaluated through source contracts, verification, benchmarks, production observation, comparative engineering, and visible limitations. No single measurement proves the whole platform.
+      </p>
+    </div>
+    <div class="fpl-rawnode-page-hero__aside">
+      <span>Methodological invariant</span>
+      <strong>RawNode is allowed to win, lose, be incomplete, or not own a capability.</strong>
+      <p>A useful result is one that changes understanding—not one that protects a preferred conclusion.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="evidence-classes-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Evidence classes</p>
+        <h2 id="evidence-classes-title">Different questions require different forms of proof.</h2>
+      </div>
+      <p>Source can verify architecture. Tests can verify behavior. Benchmarks can measure a workload. Production can expose operational reality. None should be silently substituted for another.</p>
+    </div>
+
+    <div class="fpl-evidence-class-grid">
+      <article><span>Source</span><h3>Architecture fact</h3><p>Exports, contracts, configuration, profiles, route ownership, lifecycle, limits, and implementation structure verified against a named source revision.</p></article>
+      <article><span>Verification</span><h3>Correctness evidence</h3><p>Unit, integration, type, protocol, security, malformed-input, cancellation, compatibility, and failure-path results.</p></article>
+      <article><span>Measurement</span><h3>Benchmark evidence</h3><p>Reproducible environment, equivalent functionality, workload, warmup, concurrency, latency distribution, throughput, resource behavior, and errors.</p></article>
+      <article><span>Operations</span><h3>Production validation</h3><p>Version-specific deployment, duration, constraints, observability, failures, recovery, user impact, and confidentiality-safe lessons.</p></article>
+      <article><span>Analysis</span><h3>Published finding</h3><p>A reviewed conclusion that states methodology, evidence, uncertainty, limitations, and what the result does not establish.</p></article>
+      <article><span>Boundary</span><h3>Known limitation</h3><p>A documented gap, trade-off, unsupported environment, operational cost, weaker comparison, or explicit SHOULD NOT ownership decision.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--muted" aria-labelledby="benchmark-method-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading">
+      <p class="fpl-kicker">Benchmark method</p>
+      <h2 id="benchmark-method-title">A number without workload and environment is not a durable result.</h2>
+    </div>
+
+    <div class="fpl-benchmark-method">
+      <div><span>01</span><strong>Equivalent requirement</strong><p>Reference systems implement the same meaningful behavior competently.</p></div>
+      <div><span>02</span><strong>Frozen environment</strong><p>Node version, operating system, hardware, network, runtime profile, source revision, and configuration are recorded.</p></div>
+      <div><span>03</span><strong>Declared workload</strong><p>Routes, middleware depth, payload, concurrency, pipelining, duration, warmup, and data conditions are explicit.</p></div>
+      <div><span>04</span><strong>Complete measurements</strong><p>Throughput, p50, p95, p99, maximum latency, CPU, memory, event-loop delay, errors, and non-success responses are retained where relevant.</p></div>
+      <div><span>05</span><strong>Reproducibility</strong><p>Harness, commands, source, raw output, run count, variance, and exclusions remain available for review.</p></div>
+      <div><span>06</span><strong>Scoped conclusion</strong><p>The result states exactly which workload it supports and which broader conclusions it cannot justify.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--night" aria-labelledby="evidence-current-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse">
+      <p class="fpl-kicker fpl-kicker--inverse">Current public evidence register</p>
+      <h2 id="evidence-current-title">What this experience can support today.</h2>
+    </div>
+
+    <div class="fpl-evidence-register">
+      <article data-state="verified"><span>Verified source fact</span><h3>Canonical primitive catalogue</h3><p>{{ primitiveCount }} primitive modules across {{ primitiveFamilyCount }} architectural families are validated by the current catalogue consumed by this application.</p></article>
+      <article data-state="verified"><span>Verified source fact</span><h3>Multiprotocol composition</h3><p>RawNode Unified source demonstrates HTTP, WebSocket, TCP, and UDP composition and verifies the same numeric TCP/UDP port in its combined example.</p></article>
+      <article data-state="active"><span>Active integration</span><h3>First Principle Lab public application</h3><p>HTTP, Routes, View/RNV, and SDSPA are currently exercised by this public platform.</p></article>
+      <article data-state="available"><span>Harness available</span><h3>HTTP benchmark infrastructure</h3><p>Source includes configurable scenarios and latency, throughput, error, and event-loop measurements. This page publishes no comparative result yet.</p></article>
+      <article data-state="pending"><span>Publication pending</span><h3>Per-primitive verification ledger</h3><p>Tests and doctors exist across modules, but a unified public evidence projection has not yet been reconciled and approved.</p></article>
+      <article data-state="pending"><span>Publication pending</span><h3>Production-validation records</h3><p>No client, adoption, certification, or universal production claim is inferred from source presence or this website integration.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section" aria-labelledby="comparative-engineering-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Comparative engineering</p>
+        <h2 id="comparative-engineering-title">Reference implementations must be strong enough to teach us something.</h2>
+      </div>
+      <p>React, Express, conventional Node.js, WordPress/PHP, Rust, and other systems may be valid controls. They must not be intentionally weakened to make RawNode appear superior.</p>
+    </div>
+
+    <div class="fpl-comparison-contract">
+      <article><strong>Comparable function</strong><p>Systems solve the same user and operational problem, not merely the same “hello world” route.</p></article>
+      <article><strong>Comparable competence</strong><p>Each implementation receives appropriate optimization, architecture, caching, and deployment practice.</p></article>
+      <article><strong>Visible disadvantages</strong><p>RawNode costs, missing capabilities, complexity, regressions, and losing results remain part of the report.</p></article>
+      <article><strong>Reversible conclusion</strong><p>New evidence may narrow, overturn, or supersede an earlier result without erasing it.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-section fpl-rawnode-section--muted" aria-labelledby="evidence-pipeline-title">
+  <div class="fpl-container fpl-evidence-pipeline">
+    <div>
+      <p class="fpl-kicker">Evidence pipeline</p>
+      <h2 id="evidence-pipeline-title">From observation to a claim that can survive review.</h2>
+    </div>
+    <ol>
+      <li><span>Observe</span><p>Record the problem, environment, source, and why it matters.</p></li>
+      <li><span>Measure</span><p>Use an appropriate method with bounded, reproducible inputs.</p></li>
+      <li><span>Challenge</span><p>Test alternative explanations, controls, failures, and negative results.</p></li>
+      <li><span>Review</span><p>Reconcile technical, security, methodological, and confidentiality concerns.</p></li>
+      <li><span>Publish</span><p>State the supported conclusion, uncertainty, limitations, version, and supersession behavior.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="fpl-rawnode-next" aria-labelledby="rawnode-evidence-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div>
+      <p class="fpl-kicker fpl-kicker--inverse">Next</p>
+      <h2 id="rawnode-evidence-next-title">Evidence must include security and limits.</h2>
+    </div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/security">Security <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/known-limitations">Known limitations <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

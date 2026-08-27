@@ -1,0 +1,24 @@
+<section class="fpl-record-section" aria-labelledby="record-history-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Revision history</p>
+        <h2 id="record-history-title">Changes remain addressable instead of silently replacing the past.</h2>
+      </div>
+      <p>Each public revision records what changed, when it changed, which authority class applies, and whether it supersedes an earlier revision.</p>
+    </div>
+
+    <ol class="fpl-record-revision-list">
+      @foreach(recordHistory as item)
+      <li>
+        <div>
+          <span>Revision {{ item.number }}</span>
+          <time datetime="{{ item.recordedAt }}">{{ item.recordedAt }}</time>
+        </div>
+        <h3><a href="{{ item.canonicalPath }}">{{ item.summary }}</a></h3>
+        <p>{{ item.authorityClassification }} · {{ item.status }}</p>
+      </li>
+      @endforeach
+    </ol>
+  </div>
+</section>

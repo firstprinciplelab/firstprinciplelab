@@ -1,0 +1,69 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-rawnode-page-hero" aria-labelledby="rawnode-history-title">
+  <div class="fpl-container fpl-rawnode-page-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode revision history</p>
+      <h1 id="rawnode-history-title">The present record should never erase how the institution arrived there.</h1>
+      <p>Every public RawNode record begins with an addressable revision. Future changes append new revisions, source identities, decisions, and supersession links.</p>
+    </div>
+    <div class="fpl-rawnode-page-hero__aside">
+      <span>Current history</span>
+      <strong>{{ recordSummary.revisionCount }} addressable revisions across {{ recordSummary.totalRecords }} records</strong>
+      <p>The first revision establishes each record’s initial authority and public boundary.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="history-register-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div><p class="fpl-kicker">Append-oriented history</p><h2 id="history-register-title">Every revision links back to the stable record it changed.</h2></div>
+      <p>Title and presentation may evolve. Stable IDs, record relationships, and prior revisions remain available for citation and audit.</p>
+    </div>
+
+    <ol class="fpl-record-revision-list fpl-record-revision-list--complete">
+      @foreach(revisionRecords as item)
+      <li>
+        <div><span>{{ item.recordTypeLabel }}</span><time datetime="{{ item.recordedAt }}">{{ item.recordedAt }}</time></div>
+        <h3><a href="{{ item.canonicalPath }}">{{ item.recordTitle }} · Revision {{ item.number }}</a></h3>
+        <p>{{ item.summary }}</p>
+        <small>{{ item.authorityClassification }} · {{ item.status }} · <a href="{{ item.recordPath }}">Open current record</a></small>
+      </li>
+      @endforeach
+    </ol>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--muted" aria-labelledby="history-invariants-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading"><p class="fpl-kicker">History invariants</p><h2 id="history-invariants-title">Revision is preservation—not duplication for its own sake.</h2></div>
+    <div class="fpl-record-standard-grid">
+      <article><span>Identity</span><h3>Stable record IDs persist</h3><p>A display slug may redirect, but the record identity does not depend on mutable wording.</p></article>
+      <article><span>Authority</span><h3>Evidence class remains visible</h3><p>OWNER-DECIDED, VERIFIED, SOURCE-DERIVED, PLANNED, and other classifications are not flattened into one confidence level.</p></article>
+      <article><span>Change</span><h3>Changed fields are named</h3><p>A revision states which parts of the public contract moved.</p></article>
+      <article><span>Supersession</span><h3>Old authority remains addressable</h3><p>Replacement changes what is current without pretending the earlier decision never existed.</p></article>
+      <article><span>Citation</span><h3>Revision URLs are durable</h3><p>Technical writing can identify the exact public state it relied upon.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-next" aria-labelledby="rawnode-history-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div><p class="fpl-kicker fpl-kicker--inverse">Explore</p><h2 id="rawnode-history-next-title">Return to the complete record graph.</h2></div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/records">Technology records <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/governance">Governance <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

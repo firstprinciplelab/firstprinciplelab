@@ -1,0 +1,122 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="rawnode-record-id" content="{{ record.id }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-record-hero" aria-labelledby="benchmark-record-title">
+  <div class="fpl-container fpl-record-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode benchmark record</p>
+      <h1 id="benchmark-record-title">{{ record.title }}</h1>
+      <p class="fpl-record-hero__package">{{ record.data.evidenceClass }} · {{ record.data.resultStatus }}</p>
+      <p>{{ record.summary }}</p>
+    </div>
+    @include('technologies.rawnode.records._authority')
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="benchmark-status-title">
+  <div class="fpl-container fpl-record-two-column">
+    <div>
+      <p class="fpl-kicker">Evidence state</p>
+      <h2 id="benchmark-status-title">{{ record.data.resultStatus }}</h2>
+      <p>This record’s status determines whether it may support a public performance conclusion.</p>
+    </div>
+    <dl class="fpl-record-definition-list">
+      <div><dt>Evidence class</dt><dd>{{ record.data.evidenceClass }}</dd></div>
+      <div><dt>Record status</dt><dd>{{ record.status }}</dd></div>
+      <div><dt>Raw outputs</dt><dd>{{ record.data.rawOutputs.length }}</dd></div>
+      <div><dt>Published conclusions</dt><dd>{{ record.data.conclusions.length }}</dd></div>
+      @if(record.data.sourcePath)
+      <div><dt>Harness source</dt><dd><code>{{ record.data.sourcePath }}</code></dd></div>
+      @endif
+    </dl>
+  </div>
+</section>
+
+@if(record.data.scenarios)
+<section class="fpl-record-section fpl-record-section--muted" aria-labelledby="benchmark-scenarios-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split"><div><p class="fpl-kicker">Declared scenarios</p><h2 id="benchmark-scenarios-title">The harness states what it can exercise.</h2></div><p>Scenario availability is not the same as a reviewed run.</p></div>
+    <div class="fpl-record-chip-list">
+      @foreach(record.data.scenarios as item)
+      <span>{{ item }}</span>
+      @endforeach
+    </div>
+  </div>
+</section>
+@endif
+
+@if(record.data.workloads)
+<section class="fpl-record-section fpl-record-section--muted" aria-labelledby="benchmark-workloads-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split"><div><p class="fpl-kicker">Planned workloads</p><h2 id="benchmark-workloads-title">Application-level work must be measured as application-level work.</h2></div><p>This plan has not yet produced a run.</p></div>
+    <div class="fpl-record-chip-list">
+      @foreach(record.data.workloads as item)
+      <span>{{ item }}</span>
+      @endforeach
+    </div>
+  </div>
+</section>
+@endif
+
+<section class="fpl-record-section fpl-record-section--night" aria-labelledby="benchmark-measurements-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse"><p class="fpl-kicker fpl-kicker--inverse">Measurement contract</p><h2 id="benchmark-measurements-title">The record names the evidence it expects before a conclusion exists.</h2></div>
+    <div class="fpl-record-chip-list fpl-record-chip-list--inverse">
+      @foreach(record.data.measurements as item)
+      <span>{{ item }}</span>
+      @endforeach
+    </div>
+  </div>
+</section>
+
+@if(record.data.environment)
+<section class="fpl-record-section" aria-labelledby="benchmark-environment-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading"><p class="fpl-kicker">Environment and controls</p><h2 id="benchmark-environment-title">Methodology preserves the conditions that shape the number.</h2></div>
+    <div class="fpl-record-data-grid">
+      @foreach(record.data.environment as item)
+      <article><span>{{ item.label }}</span><p>{{ item.value }}</p></article>
+      @endforeach
+      @if(record.data.controls)
+      @foreach(record.data.controls as item)
+      <article><span>{{ item.label }}</span><p>{{ item.value }}</p></article>
+      @endforeach
+      @endif
+    </div>
+  </div>
+</section>
+@endif
+
+<section class="fpl-record-section fpl-record-section--muted" aria-labelledby="benchmark-limitations-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading"><p class="fpl-kicker">Limitations</p><h2 id="benchmark-limitations-title">What this benchmark record cannot prove.</h2></div>
+    <ul class="fpl-record-limitation-list">
+      @foreach(record.data.limitations as item)
+      <li>{{ item }}</li>
+      @endforeach
+    </ul>
+  </div>
+</section>
+
+@include('technologies.rawnode.records._relationships')
+@include('technologies.rawnode.records._history')
+
+<section class="fpl-rawnode-next" aria-labelledby="benchmark-record-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div><p class="fpl-kicker fpl-kicker--inverse">Benchmark register</p><h2 id="benchmark-record-next-title">Return to all benchmark records.</h2></div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/benchmarks">Benchmarks <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/production-validation">Production validation <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

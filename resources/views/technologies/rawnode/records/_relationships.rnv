@@ -1,0 +1,79 @@
+<section class="fpl-record-section fpl-record-section--muted" aria-labelledby="record-relationships-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div>
+        <p class="fpl-kicker">Relationship graph</p>
+        <h2 id="record-relationships-title">This record is part of a wider technical lineage.</h2>
+      </div>
+      <p>Relationships are explicit references between stable records. They are not inferred from page placement or visual proximity.</p>
+    </div>
+
+    <div class="fpl-record-relationship-groups">
+      @if(related.primitives.length > 0)
+      <section>
+        <h3>Primitives</h3>
+        <div class="fpl-record-link-list">
+          @foreach(related.primitives as item)
+          <a href="{{ item.canonicalPath }}"><span>{{ item.status }}</span><strong>{{ item.title }}</strong></a>
+          @endforeach
+        </div>
+      </section>
+      @endif
+
+      @if(related.releases.length > 0)
+      <section>
+        <h3>Releases</h3>
+        <div class="fpl-record-link-list">
+          @foreach(related.releases as item)
+          <a href="{{ item.canonicalPath }}"><span>{{ item.status }}</span><strong>{{ item.title }}</strong></a>
+          @endforeach
+        </div>
+      </section>
+      @endif
+
+      @if(related.benchmarks.length > 0)
+      <section>
+        <h3>Benchmarks</h3>
+        <div class="fpl-record-link-list">
+          @foreach(related.benchmarks as item)
+          <a href="{{ item.canonicalPath }}"><span>{{ item.status }}</span><strong>{{ item.title }}</strong></a>
+          @endforeach
+        </div>
+      </section>
+      @endif
+
+      @if(related.productionValidations.length > 0)
+      <section>
+        <h3>Production validation</h3>
+        <div class="fpl-record-link-list">
+          @foreach(related.productionValidations as item)
+          <a href="{{ item.canonicalPath }}"><span>{{ item.status }}</span><strong>{{ item.title }}</strong></a>
+          @endforeach
+        </div>
+      </section>
+      @endif
+
+      @if(related.capabilityGaps.length > 0)
+      <section>
+        <h3>Capability gaps</h3>
+        <div class="fpl-record-link-list">
+          @foreach(related.capabilityGaps as item)
+          <a href="{{ item.canonicalPath }}"><span>{{ item.status }}</span><strong>{{ item.title }}</strong></a>
+          @endforeach
+        </div>
+      </section>
+      @endif
+
+      @if(related.governanceDecisions.length > 0)
+      <section>
+        <h3>Governance decisions</h3>
+        <div class="fpl-record-link-list">
+          @foreach(related.governanceDecisions as item)
+          <a href="{{ item.canonicalPath }}"><span>{{ item.status }}</span><strong>{{ item.title }}</strong></a>
+          @endforeach
+        </div>
+      </section>
+      @endif
+    </div>
+  </div>
+</section>

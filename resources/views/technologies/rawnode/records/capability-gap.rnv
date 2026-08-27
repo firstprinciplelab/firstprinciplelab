@@ -1,0 +1,77 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="rawnode-record-id" content="{{ record.id }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-record-hero" aria-labelledby="gap-record-title">
+  <div class="fpl-container fpl-record-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode capability-gap record</p>
+      <h1 id="gap-record-title">{{ record.title }}</h1>
+      <p class="fpl-record-hero__package">Ownership decision: {{ record.data.ownershipDecision }}</p>
+      <p>{{ record.summary }}</p>
+    </div>
+    @include('technologies.rawnode.records._authority')
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="gap-requirement-title">
+  <div class="fpl-container fpl-record-two-column">
+    <div>
+      <p class="fpl-kicker">Generalized requirement</p>
+      <h2 id="gap-requirement-title">{{ record.data.requirement }}</h2>
+      <p>{{ record.data.sourceProblem }}</p>
+    </div>
+    <div class="fpl-record-callout" data-decision="{{ record.data.ownershipDecision }}">
+      <span>{{ record.data.ownershipDecision }}</span>
+      <strong>{{ record.data.gap }}</strong>
+      <p>{{ record.data.currentCapability }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--muted" aria-labelledby="gap-analysis-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading"><p class="fpl-kicker">Ownership analysis</p><h2 id="gap-analysis-title">The decision is tied to a requirement and a reference boundary.</h2></div>
+    <dl class="fpl-record-analysis-list">
+      <div><dt>Reference implementation</dt><dd>{{ record.data.referenceImplementation }}</dd></div>
+      <div><dt>Current RawNode capability</dt><dd>{{ record.data.currentCapability }}</dd></div>
+      <div><dt>Gap</dt><dd>{{ record.data.gap }}</dd></div>
+      <div><dt>Generalizability</dt><dd>{{ record.data.generalizability }}</dd></div>
+      <div><dt>Candidate primitive</dt><dd>{{ record.data.candidatePrimitive ?? 'No primitive assigned' }}</dd></div>
+      <div><dt>Research link</dt><dd>{{ record.data.researchLink ?? 'No research record assigned' }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--night" aria-labelledby="gap-resolution-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse"><p class="fpl-kicker fpl-kicker--inverse">Resolution path</p><h2 id="gap-resolution-title">The gap closes only when verification, release, and revalidation agree.</h2></div>
+    <div class="fpl-record-standard-grid">
+      <article><span>Verify</span><h3>Verification plan</h3><p>{{ record.data.verificationPlan }}</p></article>
+      <article><span>Release</span><h3>Release path</h3><p>{{ record.data.releasePath }}</p></article>
+      <article><span>Observe</span><h3>Production revalidation</h3><p>{{ record.data.productionRevalidation }}</p></article>
+    </div>
+  </div>
+</section>
+
+@include('technologies.rawnode.records._relationships')
+@include('technologies.rawnode.records._history')
+
+<section class="fpl-rawnode-next" aria-labelledby="gap-record-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div><p class="fpl-kicker fpl-kicker--inverse">Capability register</p><h2 id="gap-record-next-title">Return to all ownership decisions.</h2></div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/capability-gaps">Capability gaps <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/governance">Governance <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

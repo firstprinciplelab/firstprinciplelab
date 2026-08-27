@@ -38,14 +38,18 @@
     </div>
 
     <div class="fpl-limitation-register">
-      <article data-severity="material"><span>Evidence gap</span><h3>No approved per-primitive maturity ledger</h3><p>The canonical inventory verifies source identity and family membership, not a universal Stable or Production Validated status for all {{ primitiveCount }} modules.</p></article>
-      <article data-severity="material"><span>Release gap</span><h3>No authoritative public release lineage yet</h3><p>Package metadata exists, but source revision, included scope, compatibility, migration, security evidence, limitations, rollback, and approval have not been reconciled into public release records.</p></article>
-      <article data-severity="material"><span>Benchmark gap</span><h3>No reviewed comparative benchmark report here</h3><p>Benchmark harness source exists. This experience does not publish superiority numbers without equivalent implementations, frozen environments, raw outputs, review, and limitations.</p></article>
-      <article data-severity="material"><span>Production gap</span><h3>No universal production-validation claim</h3><p>This website exercises a defined public subset. It does not validate every primitive, protocol, profile, data system, distributed capability, or deployment topology.</p></article>
-      <article data-severity="current"><span>Application boundary</span><h3>First Principle Lab currently owns an HTTP public surface</h3><p>WebSocket, TCP, and UDP engines remain available in RawNode, but this application has not declared FPL-specific route graphs or operational ownership for them.</p></article>
-      <article data-severity="current"><span>Publication boundary</span><h3>Source and documentation links still require canonical reconciliation</h3><p>The final public module pages must connect each primitive to the correct package identity, source, docs, release, maturity, benchmarks, and limitations.</p></article>
-      <article data-severity="current"><span>Security boundary</span><h3>No public certification or complete deployment assurance</h3><p>Security architecture and control source are visible, but assurance remains profile-, configuration-, infrastructure-, key-, integration-, and operations-specific.</p></article>
-      <article data-severity="current"><span>Governance boundary</span><h3>Capability ownership decisions are not yet public as a complete register</h3><p>Requirements still need explicit YES, NOT YET, or SHOULD NOT classification when ownership is ambiguous.</p></article>
+      @foreach(capabilityGapRecords as record)
+      <article data-severity="{{ record.status === 'SHOULD NOT' ? 'current' : 'material' }}">
+        <span>{{ record.status }}</span>
+        <h3><a href="{{ record.canonicalPath }}">{{ record.title }}</a></h3>
+        <p>{{ record.data.gap }}</p>
+      </article>
+      @endforeach
+      <article data-severity="current">
+        <span>Security boundary</span>
+        <h3>No public certification or complete deployment assurance</h3>
+        <p>Security architecture and control source are visible, but assurance remains profile-, configuration-, infrastructure-, key-, integration-, and operations-specific.</p>
+      </article>
     </div>
   </div>
 </section>
@@ -110,7 +114,7 @@
       <h2 id="limitations-record-title">This page is part of the technology contract.</h2>
     </div>
     <p>
-      Known limitations must remain reachable from overview, maturity, releases, evidence, and security. Resolved items should move into release and revision history rather than disappearing without explanation.
+      Known limitations remain reachable from overview, maturity, releases, evidence, and security. Every governed capability gap now has a stable URL, explicit ownership decision, verification path, release path, and revision history. Resolved items move into release and revision history rather than disappearing without explanation.
     </p>
   </div>
 </section>
@@ -122,8 +126,8 @@
       <h2 id="rawnode-limitations-next-title">Return to the architecture with the boundaries visible.</h2>
     </div>
     <div class="fpl-actions">
-      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/architecture">Architecture <span aria-hidden="true">→</span></a>
-      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode">RawNode overview <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/capability-gaps">Capability-gap register <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/history">Revision history <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>

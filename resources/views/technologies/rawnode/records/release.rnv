@@ -1,0 +1,108 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+<meta name="rawnode-record-id" content="{{ record.id }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-record-hero" aria-labelledby="release-record-title">
+  <div class="fpl-container fpl-record-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode release record</p>
+      <h1 id="release-record-title">{{ record.data.version }}</h1>
+      <p class="fpl-record-hero__package">{{ record.data.channel }}</p>
+      <p>{{ record.summary }}</p>
+    </div>
+    @include('technologies.rawnode.records._authority')
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="release-authority-title">
+  <div class="fpl-container fpl-record-two-column">
+    <div>
+      <p class="fpl-kicker">Release authority</p>
+      <h2 id="release-authority-title">Version identity is visible. Release approval remains pending.</h2>
+      <p>The record preserves the package-declared version without converting it into a public Stable or Production Validated release.</p>
+    </div>
+    <dl class="fpl-record-definition-list">
+      <div><dt>Version</dt><dd>{{ record.data.version }}</dd></div>
+      <div><dt>Publication state</dt><dd>{{ record.data.publicationStatus }}</dd></div>
+      <div><dt>Approval</dt><dd>{{ record.data.approval.status }}</dd></div>
+      <div><dt>Source revision</dt><dd>{{ record.data.sourceRevision ?? 'Not reconciled' }}</dd></div>
+      <div><dt>Build identity</dt><dd>{{ record.data.buildIdentity ?? 'Not reconciled' }}</dd></div>
+      <div><dt>Manifest source</dt><dd>{{ record.data.packageManifest }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--muted" aria-labelledby="release-scope-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div><p class="fpl-kicker">Scope reconciliation</p><h2 id="release-scope-title">Included facts and excluded guarantees remain separate.</h2></div>
+      <p>{{ record.data.scope.status }}</p>
+    </div>
+
+    <div class="fpl-record-scope-grid">
+      <section>
+        <h3>Included in this source-candidate record</h3>
+        <ul>
+          @foreach(record.data.scope.included as item)
+          <li>{{ item }}</li>
+          @endforeach
+        </ul>
+      </section>
+      <section>
+        <h3>Not yet authorized</h3>
+        <ul>
+          @foreach(record.data.scope.excluded as item)
+          <li>{{ item }}</li>
+          @endforeach
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--night" aria-labelledby="release-evidence-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse"><p class="fpl-kicker fpl-kicker--inverse">Evidence boundary</p><h2 id="release-evidence-title">A release record is complete only when operational recovery is part of the contract.</h2></div>
+    <div class="fpl-record-standard-grid">
+      <article><span>Compatibility</span><h3>{{ record.data.compatibility.status }}</h3><p>Profiles and migration behavior remain unreconciled.</p></article>
+      <article><span>Correctness</span><h3>{{ record.data.evidence.correctness.length }} attached records</h3><p>No public correctness ledger is attached to this candidate yet.</p></article>
+      <article><span>Security</span><h3>{{ record.data.evidence.security.length }} attached records</h3><p>No approved release-specific security evidence is attached yet.</p></article>
+      <article><span>Performance</span><h3>{{ record.data.evidence.performance.length }} related record</h3><p>The relationship points to methodology, not an approved result.</p></article>
+      <article><span>Production</span><h3>{{ record.data.evidence.production.length }} related record</h3><p>The relationship is pre-production integration evidence.</p></article>
+      <article><span>Rollback</span><h3>{{ record.data.rollback.status }}</h3><p>A public recovery procedure has not yet been approved.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="release-limitations-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading"><p class="fpl-kicker">Known limitations</p><h2 id="release-limitations-title">What this record does not authorize.</h2></div>
+    <ul class="fpl-record-limitation-list">
+      @foreach(record.data.limitations as item)
+      <li>{{ item }}</li>
+      @endforeach
+    </ul>
+  </div>
+</section>
+
+@include('technologies.rawnode.records._relationships')
+@include('technologies.rawnode.records._history')
+
+<section class="fpl-rawnode-next" aria-labelledby="release-record-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div><p class="fpl-kicker fpl-kicker--inverse">Release register</p><h2 id="release-record-next-title">Return to RawNode release authority.</h2></div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/releases">All releases <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/evidence">Evidence <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

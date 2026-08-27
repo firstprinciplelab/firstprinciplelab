@@ -1,0 +1,69 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-rawnode-page-hero" aria-labelledby="rawnode-capability-gaps-title">
+  <div class="fpl-container fpl-rawnode-page-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode capability-gap register</p>
+      <h1 id="rawnode-capability-gaps-title">A missing capability becomes useful when ownership is decided explicitly.</h1>
+      <p>Every gap records the requirement, source problem, current capability, ownership decision, verification path, release path, and production revalidation.</p>
+    </div>
+    <div class="fpl-rawnode-page-hero__aside">
+      <span>Three-way decision</span>
+      <strong>YES · NOT YET · SHOULD NOT</strong>
+      <p>The register prevents both marketing concealment and uncontrolled platform expansion.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="gap-register-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div><p class="fpl-kicker">Current register</p><h2 id="gap-register-title">Public gaps are part of the technology contract.</h2></div>
+      <p>A NOT YET decision creates work. A SHOULD NOT decision protects scope. Neither is a hidden failure.</p>
+    </div>
+
+    <div class="fpl-gap-register">
+      @foreach(capabilityGapRecords as record)
+      <article data-decision="{{ record.data.ownershipDecision }}">
+        <div><span>{{ record.data.ownershipDecision }}</span><code>{{ record.id }}</code></div>
+        <h3><a href="{{ record.canonicalPath }}">{{ record.title }}</a></h3>
+        <p>{{ record.data.gap }}</p>
+        <small>{{ record.data.requirement }}</small>
+      </article>
+      @endforeach
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--muted" aria-labelledby="gap-lifecycle-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading"><p class="fpl-kicker">Gap lifecycle</p><h2 id="gap-lifecycle-title">A gap does not close when code appears.</h2></div>
+    <ol class="fpl-record-process">
+      <li><span>01</span><strong>Generalize</strong><p>Separate a reusable requirement from one project’s incidental implementation detail.</p></li>
+      <li><span>02</span><strong>Decide ownership</strong><p>Choose YES, NOT YET, or SHOULD NOT and preserve the rationale.</p></li>
+      <li><span>03</span><strong>Research and design</strong><p>Define contracts, security, compatibility, limits, observability, and operational responsibility.</p></li>
+      <li><span>04</span><strong>Verify and release</strong><p>Attach correctness, security, benchmark, migration, and rollback evidence to an approved version.</p></li>
+      <li><span>05</span><strong>Revalidate</strong><p>Observe the capability in the intended environment and reopen the gap when evidence changes.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="fpl-rawnode-next" aria-labelledby="rawnode-gaps-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div><p class="fpl-kicker fpl-kicker--inverse">Authority</p><h2 id="rawnode-gaps-next-title">See the decisions governing the register.</h2></div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/governance">Governance decisions <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/known-limitations">Known limitations <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

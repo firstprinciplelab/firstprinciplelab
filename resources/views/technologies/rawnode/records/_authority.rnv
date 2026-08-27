@@ -1,0 +1,26 @@
+<aside class="fpl-record-authority" aria-label="Record authority">
+  <div>
+    <span>Stable ID</span>
+    <strong>{{ record.id }}</strong>
+  </div>
+  <div>
+    <span>Record type</span>
+    <strong>{{ recordTypeLabel }}</strong>
+  </div>
+  <div>
+    <span>Status</span>
+    <strong>{{ record.status }}</strong>
+  </div>
+  <div>
+    <span>Authority class</span>
+    <strong>{{ record.authority.classification }}</strong>
+  </div>
+  <div>
+    <span>Review state</span>
+    <strong>{{ record.authority.reviewStatus }}</strong>
+  </div>
+  <div>
+    <span>Updated</span>
+    <strong>{{ record.updatedAt }}</strong>
+  </div>
+</aside>

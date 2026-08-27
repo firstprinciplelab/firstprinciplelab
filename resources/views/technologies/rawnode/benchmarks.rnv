@@ -1,0 +1,73 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-rawnode-page-hero" aria-labelledby="rawnode-benchmarks-title">
+  <div class="fpl-container fpl-rawnode-page-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode benchmark register</p>
+      <h1 id="rawnode-benchmarks-title">Method, run, analysis, and conclusion are different records.</h1>
+      <p>RawNode benchmark pages preserve what exists without converting a harness or a plan into an unsupported performance result.</p>
+    </div>
+    <div class="fpl-rawnode-page-hero__aside">
+      <span>Current public state</span>
+      <strong>{{ recordSummary.benchmarkMethodologyCount }} methodology · {{ recordSummary.benchmarkPlanCount }} plan · {{ recordSummary.approvedBenchmarkResultCount }} approved results</strong>
+      <p>No comparative performance number is published by this register yet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="benchmark-register-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div><p class="fpl-kicker">Benchmark records</p><h2 id="benchmark-register-title">Every entry states whether it is a method, a plan, a run, or a reviewed result.</h2></div>
+      <p>A benchmark is useful only when the workload, environment, source revision, raw outputs, variance, limitations, and conclusion remain distinguishable.</p>
+    </div>
+
+    <div class="fpl-record-register">
+      @foreach(benchmarkRecords as record)
+      <article>
+        <div class="fpl-record-register__meta"><span>{{ record.status }}</span><code>{{ record.id }}</code></div>
+        <h3><a href="{{ record.canonicalPath }}">{{ record.title }}</a></h3>
+        <p>{{ record.summary }}</p>
+        <dl>
+          <div><dt>Evidence class</dt><dd>{{ record.data.evidenceClass }}</dd></div>
+          <div><dt>Result state</dt><dd>{{ record.data.resultStatus }}</dd></div>
+          <div><dt>Updated</dt><dd>{{ record.updatedAt }}</dd></div>
+        </dl>
+      </article>
+      @endforeach
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--muted" aria-labelledby="benchmark-publication-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading"><p class="fpl-kicker">Publication gate</p><h2 id="benchmark-publication-title">A result becomes public only after the raw run can survive review.</h2></div>
+    <ol class="fpl-record-process">
+      <li><span>01</span><strong>Freeze</strong><p>Versions, hardware, operating system, configuration, workload, source, and controls.</p></li>
+      <li><span>02</span><strong>Run</strong><p>Warm appropriately, retain every raw output, repeat enough times to understand variance, and record failures.</p></li>
+      <li><span>03</span><strong>Challenge</strong><p>Inspect implementation equivalence, optimization, outliers, regressions, and explanations that weaken the preferred conclusion.</p></li>
+      <li><span>04</span><strong>Review</strong><p>Approve methodology, analysis, limitations, and public language separately from the execution itself.</p></li>
+      <li><span>05</span><strong>Publish</strong><p>State only the workload-specific conclusion the evidence supports and preserve supersession.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="fpl-rawnode-next" aria-labelledby="rawnode-benchmarks-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div><p class="fpl-kicker fpl-kicker--inverse">Related evidence</p><h2 id="rawnode-benchmarks-next-title">See what has actually been observed in an application.</h2></div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/production-validation">Production validation <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/evidence">Evidence standard <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

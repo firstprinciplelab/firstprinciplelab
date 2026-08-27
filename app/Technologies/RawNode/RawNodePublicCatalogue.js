@@ -4,6 +4,7 @@ import {
   RAWNODE_PRIMITIVE_GROUPS,
   RAWNODE_PRIMITIVE_MODULES,
 } from '#configs/docs/menus/primitives/catalog.js';
+import { rawNodePrimitiveRelationship } from './Records/RawNodeSourceRelationships.js';
 
 const EXPECTED_CANONICAL_PRIMITIVE_COUNT = 37;
 
@@ -189,6 +190,8 @@ function createPrimitiveFamilies() {
         seenSlugs.add(slug);
         seenPackages.add(packageName);
 
+        const relationship = rawNodePrimitiveRelationship(module);
+
         return deepFreeze({
           id: String(module.id || `primitive-${slug}`),
           slug,
@@ -199,6 +202,11 @@ function createPrimitiveFamilies() {
           badgeTone: module.badgeTone ? String(module.badgeTone) : null,
           aliases: Object.freeze([...(module.aliases || [])].map(String)),
           keywords: Object.freeze([...(module.keywords || [])].map(String)),
+          recordPath: `/technologies/rawnode/primitives/${slug}`,
+          package: relationship.package,
+          documentation: relationship.documentation,
+          source: relationship.source,
+          capabilityAreaIds: Object.freeze([...relationship.capabilityAreaIds]),
         });
       });
 

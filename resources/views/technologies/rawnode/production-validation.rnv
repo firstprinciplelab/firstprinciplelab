@@ -1,0 +1,73 @@
+@extends('layouts.public')
+
+@section('meta')
+<meta property="og:type" content="website" data-rn-head />
+<meta property="og:title" content="{{ title }}" data-rn-head />
+<meta property="og:description" content="{{ description }}" data-rn-head />
+@endsection
+
+@section('content')
+@include('technologies.rawnode._navigation')
+
+<section class="fpl-rawnode-page-hero" aria-labelledby="rawnode-production-validation-title">
+  <div class="fpl-container fpl-rawnode-page-hero__grid">
+    <div>
+      <p class="fpl-eyebrow fpl-eyebrow--inverse">RawNode production-validation register</p>
+      <h1 id="rawnode-production-validation-title">Production validation belongs to a version, a workload, and an environment—not to a brand forever.</h1>
+      <p>The register distinguishes actual Production Validated records from local, staging, reference, or pre-production integration evidence.</p>
+    </div>
+    <div class="fpl-rawnode-page-hero__aside">
+      <span>Current public state</span>
+      <strong>{{ recordSummary.productionValidatedCount }} Production Validated · {{ recordSummary.preProductionValidationCount }} pre-production</strong>
+      <p>The current First Principle Lab record is useful integration evidence, but it is not represented as a production deployment.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section" aria-labelledby="production-register-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
+      <div><p class="fpl-kicker">Validation records</p><h2 id="production-register-title">Operational truth includes failures, corrections, and what was never exercised.</h2></div>
+      <p>Every record carries system class, technology version, source, environment, workload, observations, failures, confidentiality, and limitations.</p>
+    </div>
+
+    <div class="fpl-record-register">
+      @foreach(productionValidationRecords as record)
+      <article>
+        <div class="fpl-record-register__meta"><span>{{ record.status }}</span><code>{{ record.id }}</code></div>
+        <h3><a href="{{ record.canonicalPath }}">{{ record.title }}</a></h3>
+        <p>{{ record.summary }}</p>
+        <dl>
+          <div><dt>Environment</dt><dd>{{ record.data.environment }}</dd></div>
+          <div><dt>Production validated</dt><dd>{{ record.data.productionValidated ? 'Yes' : 'No' }}</dd></div>
+          <div><dt>System class</dt><dd>{{ record.data.systemClass }}</dd></div>
+        </dl>
+      </article>
+      @endforeach
+    </div>
+  </div>
+</section>
+
+<section class="fpl-record-section fpl-record-section--night" aria-labelledby="production-standard-title">
+  <div class="fpl-container">
+    <div class="fpl-rawnode-heading fpl-rawnode-heading--inverse"><p class="fpl-kicker fpl-kicker--inverse">Production evidence standard</p><h2 id="production-standard-title">A public record must explain what the system endured and what remains unknown.</h2></div>
+    <div class="fpl-record-standard-grid">
+      <article><span>Identity</span><h3>Version and source</h3><p>The exact release, source revision, build, configuration profile, and deployment identity.</p></article>
+      <article><span>Reality</span><h3>Environment and workload</h3><p>Infrastructure, topology, traffic, duration, data conditions, constraints, and user impact.</p></article>
+      <article><span>Behavior</span><h3>Observations and failures</h3><p>Metrics, incidents, degraded modes, recovery, regressions, and consequences.</p></article>
+      <article><span>Trust</span><h3>Confidentiality and sanitization</h3><p>What may be public, what remains restricted, and which details were generalized.</p></article>
+      <article><span>Boundary</span><h3>Limitations and revalidation</h3><p>What the record cannot establish and which changes require the evidence to be repeated.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="fpl-rawnode-next" aria-labelledby="rawnode-production-next-title">
+  <div class="fpl-container fpl-rawnode-next__inner">
+    <div><p class="fpl-kicker fpl-kicker--inverse">Open boundary</p><h2 id="rawnode-production-next-title">See the capability gaps that remain.</h2></div>
+    <div class="fpl-actions">
+      <a class="fpl-button fpl-button--light" href="/technologies/rawnode/capability-gaps">Capability gaps <span aria-hidden="true">→</span></a>
+      <a class="fpl-button fpl-button--ghost" href="/technologies/rawnode/records">Record graph <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+@endsection

@@ -2,6 +2,7 @@
 
 import Controller from '#routes-http/controller/Controller.js';
 import RAWNODE_PUBLIC_CATALOGUE from '#app/Technologies/RawNode/RawNodePublicCatalogue.js';
+import RAWNODE_RECORD_REGISTRY from '#app/Technologies/RawNode/Records/RawNodeRecordRegistry.js';
 
 export const RAWNODE_PUBLIC_PAGES = Object.freeze({
   overview: Object.freeze({
@@ -23,7 +24,7 @@ export const RAWNODE_PUBLIC_PAGES = Object.freeze({
   primitives: Object.freeze({
     view: 'technologies.rawnode.primitives',
     title: 'RawNode Primitives — First Principle Lab',
-    description: 'Explore the canonical RawNode primitive catalogue: 37 source-verified modules organized into seven architectural families.',
+    description: 'Explore the canonical RawNode primitive catalogue: 37 source-verified modules organized into seven architectural families, each with a durable public record.',
     bodyClass: 'fpl-page fpl-page--rawnode fpl-rawnode-page fpl-rawnode-page--primitives',
     themeColor: '#0a111b',
     rawnodePage: 'primitives',
@@ -47,7 +48,7 @@ export const RAWNODE_PUBLIC_PAGES = Object.freeze({
   releases: Object.freeze({
     view: 'technologies.rawnode.releases',
     title: 'RawNode Releases — First Principle Lab',
-    description: 'Learn how RawNode release records will preserve version, source revision, compatibility, evidence, security, limitations, and rollback authority.',
+    description: 'Review RawNode release authority records joining version, source revision, compatibility, evidence, limitations, rollback, and approval.',
     bodyClass: 'fpl-page fpl-page--rawnode fpl-rawnode-page fpl-rawnode-page--releases',
     themeColor: '#0a111b',
     rawnodePage: 'releases',
@@ -55,10 +56,58 @@ export const RAWNODE_PUBLIC_PAGES = Object.freeze({
   evidence: Object.freeze({
     view: 'technologies.rawnode.evidence',
     title: 'RawNode Evidence — First Principle Lab',
-    description: 'Review the evidence standard for RawNode source claims, tests, benchmarks, production validation, findings, and comparative engineering.',
+    description: 'Review the evidence standard and the current RawNode benchmark and production-validation registers.',
     bodyClass: 'fpl-page fpl-page--rawnode fpl-rawnode-page fpl-rawnode-page--evidence',
     themeColor: '#0a111b',
     rawnodePage: 'evidence',
+  }),
+  benchmarks: Object.freeze({
+    view: 'technologies.rawnode.benchmarks',
+    title: 'RawNode Benchmarks — First Principle Lab',
+    description: 'Review RawNode benchmark methodologies, plans, raw-output status, limitations, and publication authority.',
+    bodyClass: 'fpl-page fpl-page--rawnode fpl-rawnode-page fpl-rawnode-page--benchmarks',
+    themeColor: '#0a111b',
+    rawnodePage: 'records',
+  }),
+  productionValidation: Object.freeze({
+    view: 'technologies.rawnode.production-validation',
+    title: 'RawNode Production Validation — First Principle Lab',
+    description: 'Review version-specific RawNode production-validation and pre-production integration records with explicit scope and limitations.',
+    bodyClass: 'fpl-page fpl-page--rawnode fpl-rawnode-page fpl-rawnode-page--production-validation',
+    themeColor: '#0a111b',
+    rawnodePage: 'records',
+  }),
+  capabilityGaps: Object.freeze({
+    view: 'technologies.rawnode.capability-gaps',
+    title: 'RawNode Capability Gaps — First Principle Lab',
+    description: 'Review RawNode YES, NOT YET, and SHOULD NOT ownership decisions with verification and release paths.',
+    bodyClass: 'fpl-page fpl-page--rawnode fpl-rawnode-page fpl-rawnode-page--capability-gaps',
+    themeColor: '#0a111b',
+    rawnodePage: 'records',
+  }),
+  records: Object.freeze({
+    view: 'technologies.rawnode.records.index',
+    title: 'RawNode Technology Records — First Principle Lab',
+    description: 'Navigate the RawNode record graph across primitives, releases, benchmarks, production validation, capability gaps, governance decisions, and revisions.',
+    bodyClass: 'fpl-page fpl-page--rawnode fpl-rawnode-page fpl-rawnode-page--records',
+    themeColor: '#0a111b',
+    rawnodePage: 'records',
+  }),
+  governance: Object.freeze({
+    view: 'technologies.rawnode.governance',
+    title: 'RawNode Governance — First Principle Lab',
+    description: 'Review accepted RawNode governance decisions, alternatives, rationale, evidence, consequences, and supersession state.',
+    bodyClass: 'fpl-page fpl-page--rawnode fpl-rawnode-page fpl-rawnode-page--governance',
+    themeColor: '#0a111b',
+    rawnodePage: 'governance',
+  }),
+  history: Object.freeze({
+    view: 'technologies.rawnode.history',
+    title: 'RawNode Revision History — First Principle Lab',
+    description: 'Review append-oriented revisions across RawNode primitive, release, evidence, validation, capability-gap, and governance records.',
+    bodyClass: 'fpl-page fpl-page--rawnode fpl-rawnode-page fpl-rawnode-page--history',
+    themeColor: '#0a111b',
+    rawnodePage: 'history',
   }),
   security: Object.freeze({
     view: 'technologies.rawnode.security',
@@ -71,7 +120,7 @@ export const RAWNODE_PUBLIC_PAGES = Object.freeze({
   limitations: Object.freeze({
     view: 'technologies.rawnode.known-limitations',
     title: 'RawNode Known Limitations — First Principle Lab',
-    description: 'Understand the current public limitations, evidence gaps, deployment boundaries, compatibility costs, and unresolved RawNode classification work.',
+    description: 'Understand current RawNode evidence gaps, deployment boundaries, compatibility costs, and governed capability-ownership decisions.',
     bodyClass: 'fpl-page fpl-page--rawnode fpl-rawnode-page fpl-rawnode-page--limitations',
     themeColor: '#0a111b',
     rawnodePage: 'limitations',
@@ -79,52 +128,34 @@ export const RAWNODE_PUBLIC_PAGES = Object.freeze({
 });
 
 /**
- * Public RawNode flagship experience.
+ * Public RawNode flagship index and register pages.
  *
- * This controller performs no request-time I/O. The canonical primitive
- * catalogue is validated once during module evaluation and projected as frozen
- * public data for deterministic server rendering.
+ * The record registry is immutable and validated during module evaluation.
+ * Controller actions perform no request-time discovery, filesystem, database,
+ * cache, or network I/O.
  */
 export default class RawNodeController extends Controller {
-  overview() {
-    return this.page('overview');
-  }
-
-  architecture() {
-    return this.page('architecture');
-  }
-
-  primitives() {
-    return this.page('primitives');
-  }
-
-  capabilities() {
-    return this.page('capabilities');
-  }
-
-  maturity() {
-    return this.page('maturity');
-  }
-
-  releases() {
-    return this.page('releases');
-  }
-
-  evidence() {
-    return this.page('evidence');
-  }
-
-  security() {
-    return this.page('security');
-  }
-
-  knownLimitations() {
-    return this.page('limitations');
-  }
+  overview() { return this.page('overview'); }
+  architecture() { return this.page('architecture'); }
+  primitives() { return this.page('primitives'); }
+  capabilities() { return this.page('capabilities'); }
+  maturity() { return this.page('maturity'); }
+  releases() { return this.page('releases'); }
+  evidence() { return this.page('evidence'); }
+  benchmarks() { return this.page('benchmarks'); }
+  productionValidation() { return this.page('productionValidation'); }
+  capabilityGaps() { return this.page('capabilityGaps'); }
+  records() { return this.page('records'); }
+  governance() { return this.page('governance'); }
+  history() { return this.page('history'); }
+  security() { return this.page('security'); }
+  knownLimitations() { return this.page('limitations'); }
 
   page(name) {
     const page = RAWNODE_PUBLIC_PAGES[name];
     if (!page) throw new TypeError(`Unknown RawNode public page '${name}'.`);
+
+    const revisionRecords = RAWNODE_RECORD_REGISTRY.revisions();
 
     return this.viewResult(page.view, {
       ...page,
@@ -137,6 +168,15 @@ export default class RawNodeController extends Controller {
       platformSystems: RAWNODE_PUBLIC_CATALOGUE.platformSystems,
       capabilityAreas: RAWNODE_PUBLIC_CATALOGUE.capabilityAreas,
       maturityStates: RAWNODE_PUBLIC_CATALOGUE.maturityStates,
+      recordSummary: RAWNODE_RECORD_REGISTRY.snapshot(),
+      primitiveRecords: RAWNODE_RECORD_REGISTRY.all('primitive'),
+      releaseRecords: RAWNODE_RECORD_REGISTRY.all('release'),
+      benchmarkRecords: RAWNODE_RECORD_REGISTRY.all('benchmark'),
+      productionValidationRecords: RAWNODE_RECORD_REGISTRY.all('production-validation'),
+      capabilityGapRecords: RAWNODE_RECORD_REGISTRY.all('capability-gap'),
+      governanceDecisionRecords: RAWNODE_RECORD_REGISTRY.all('governance-decision'),
+      revisionRecords,
+      latestRevisions: Object.freeze(revisionRecords.slice(0, 12)),
     });
   }
 }

@@ -70,7 +70,8 @@
           @if(module.badge)
           <span data-tone="{{ module.badgeTone ?? 'neutral' }}">{{ module.badge }}</span>
           @endif
-          <small>Canonical inventory</small>
+          <small>{{ module.source.status }}</small>
+          <a href="{{ module.recordPath }}">Open record <span aria-hidden="true">→</span></a>
         </div>
       </article>
       @endforeach
@@ -104,17 +105,17 @@
   <div class="fpl-container">
     <div class="fpl-rawnode-heading fpl-rawnode-heading--split">
       <div>
-        <p class="fpl-kicker">Next catalogue depth</p>
-        <h2 id="primitive-record-title">Identity is verified. Individual evidence records come next.</h2>
+        <p class="fpl-kicker">Durable primitive records</p>
+        <h2 id="primitive-record-title">Every canonical primitive now has a stable public record.</h2>
       </div>
-      <p>Each primitive’s future record should expose purpose, public API status, maturity, dependencies, releases, documentation, source, benchmarks, production evidence, and known limitations.</p>
+      <p>Each record joins purpose, package identity, source and documentation relationships, maturity boundaries, related evidence, capability gaps, governance decisions, and revision history.</p>
     </div>
 
     <div class="fpl-rawnode-truth-grid">
-      <article data-state="verified"><span>Verified now</span><h3>Identity and family</h3><p>Slug, label, package name, aliases, description, and family ownership come from the canonical catalogue.</p></article>
-      <article data-state="pending"><span>Pending evidence</span><h3>Module maturity</h3><p>No universal Stable or Production Validated label is inferred from source presence.</p></article>
-      <article data-state="pending"><span>Pending evidence</span><h3>Release lineage</h3><p>Per-module versions, compatibility windows, deprecations, and supersession need canonical release records.</p></article>
-      <article data-state="pending"><span>Pending evidence</span><h3>Production validation</h3><p>Validation must identify the capability, source revision, workload, environment, and limitations.</p></article>
+      <article data-state="verified"><span>Live now</span><h3>{{ recordSummary.primitiveCount }} canonical primitive records</h3><p>Every catalogue entry resolves to a canonical URL under <code>/technologies/rawnode/primitives/</code>.</p></article>
+      <article data-state="verified"><span>Source relationships</span><h3>{{ recordSummary.sourceRelationshipCount }} verified entrypoints</h3><p>Package entrypoints are reconciled where the application import map provides authority.</p></article>
+      <article data-state="pending"><span>Explicit boundary</span><h3>{{ recordSummary.sourceRelationshipUnreconciledCount }} source relationships pending</h3><p>Native, Reactive, and CLI remain visible without guessed public source entrypoints.</p></article>
+      <article data-state="pending"><span>Maturity</span><h3>Evidence classification remains pending</h3><p>No universal Stable or Production Validated label is inferred from source presence.</p></article>
     </div>
   </div>
 </section>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html
+  lang="{{ lang ?? 'en' }}"
+  class="fpl-workspace-no-js"
+  dir="{{ dir ?? 'ltr' }}"
+  data-rn-layout-key="fpl.workspace">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="{{ robots ?? 'noindex, nofollow' }}" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#0c1420" />
+    <title>@yield('title', title ?? 'First Principle Lab Workspace')</title>
+    <meta
+      name="description"
+      content="{{ description ?? 'First Principle Lab authenticated operational workspace.' }}" />
+    @yield('meta')
+    @stack('meta')
+    <link rel="icon" type="image/x-icon" href="{{asset('img/favicon/favicon.ico')}}" />
+    <link rel="stylesheet" href="{{asset('css/fpl-workspace.css')}}" />
+    @yield('pagestyle')
+    @stack('pagestyle')
+    <link rel="stylesheet" href="/assets/css/fpl-identity.css" />
+</head>
+  <body class="fpl-workspace {{ bodyClass ?? '' }}">
+    <a class="fpl-workspace-skip" href="#workspace-main">Skip to workspace content</a>
+
+    <div class="fpl-workspace-shell" data-fpl-workspace-shell>
+      <aside class="fpl-workspace-sidebar" id="workspace-sidebar" data-workspace-sidebar>
+        <div class="fpl-workspace-brand">
+          <a href="/workspace" aria-label="First Principle Lab workspace home">
+            <span class="fpl-workspace-mark" aria-hidden="true">F</span>
+            <span>
+              <strong>First Principle Lab</strong>
+              <small>Institutional Operations</small>
+            </span>
+          </a>
+          <button type="button" data-workspace-close aria-label="Close workspace menu">×</button>
+        </div>
+
+        <nav class="fpl-workspace-nav" aria-label="Workspace navigation">
+          <p>Workspace</p>
+          <a href="/workspace">
+            <span aria-hidden="true">⌂</span>
+            Overview
+          </a>
+          <a href="/workspace/work-queue">
+            <span aria-hidden="true">✓</span>
+            Work queue
+          </a>
+
+          <p>Research</p>
+          <a href="/workspace/research">
+            <span aria-hidden="true">Q</span>
+            Research overview
+          </a>
+          <a href="/workspace/research/work-queue">
+            <span aria-hidden="true">✓</span>
+            Research work queue
+          </a>
+          <a href="/workspace/research/projects/fpl-rp-2026-001">
+            <span aria-hidden="true">F</span>
+            Current finding
+          </a>
+          <a href="/workspace/research/projects/fpl-rp-2026-001/workflow">
+            <span aria-hidden="true">W</span>
+            Research workflow
+          </a>
+
+          <p>RawNode Technology</p>
+          <a href="/workspace/rawnode">
+            <span aria-hidden="true">N</span>
+            Maintainer overview
+          </a>
+          <a href="/workspace/rawnode/work-queue">
+            <span aria-hidden="true">✓</span>
+            Release work queue
+          </a>
+          <a href="/workspace/rawnode/releases/1.0.0">
+            <span aria-hidden="true">1</span>
+            RawNode 1.0.0 candidate
+          </a>
+          <a href="/workspace/rawnode/releases/1.0.0/workflow">
+            <span aria-hidden="true">W</span>
+            Release workflow
+          </a>
+
+          <p>Publication</p>
+          <a href="/workspace/publications/fpl-tr-2026-001">
+            <span aria-hidden="true">P</span>
+            Candidate overview
+          </a>
+          <a href="/workspace/publications/fpl-tr-2026-001/evidence">
+            <span aria-hidden="true">E</span>
+            Evidence
+          </a>
+          <a href="/workspace/publications/fpl-tr-2026-001/reviews">
+            <span aria-hidden="true">R</span>
+            Reviews
+          </a>
+          <a href="/workspace/publications/fpl-tr-2026-001/workflow">
+            <span aria-hidden="true">W</span>
+            Workflow
+          </a>
+          <a href="/workspace/publications/fpl-tr-2026-001/history">
+            <span aria-hidden="true">H</span>
+            History
+          </a>
+        </nav>
+
+        <div class="fpl-workspace-sidebar__footer">
+          <a href="/publications/fpl-tr-2026-001">View public candidate ↗</a>
+          <a href="/workspace/security">Account security</a>
+          <a href="/">Return to institution</a>
+        </div>
+      </aside>
+
+      <div class="fpl-workspace-page">
+        <header class="fpl-workspace-header">
+          <button
+            type="button"
+            class="fpl-workspace-menu"
+            aria-controls="workspace-sidebar"
+            aria-expanded="false"
+            data-workspace-open>
+            <span aria-hidden="true">☰</span>
+            <span class="fpl-visually-hidden">Open workspace menu</span>
+          </button>
+
+          <div class="fpl-workspace-header__context">
+            <span>Operational workspace</span>
+            <strong>{{ title ?? 'First Principle Lab' }}</strong>
+          </div>
+
+          <div class="fpl-workspace-actor">
+            <span class="fpl-workspace-avatar" aria-hidden="true">
+              {{ actor?.name?.slice?.(0, 1) ?? 'F' }}
+            </span>
+            <span>
+              <strong>{{ actor?.name ?? 'Authenticated actor' }}</strong>
+              <small>{{ actor?.organizationId ?? 'First Principle Lab' }}</small>
+            </span>
+          </div>
+        </header>
+
+        <main id="workspace-main" class="fpl-workspace-main" tabindex="-1">
+          @yield('content')
+          {!! $slot ?? slot ?? '' !!}
+        </main>
+      </div>
+
+      <button
+        class="fpl-workspace-overlay"
+        type="button"
+        aria-label="Close workspace menu"
+        data-workspace-overlay></button>
+    </div>
+
+    <div class="fpl-workspace-announcer" aria-live="polite" aria-atomic="true" data-workspace-announcer></div>
+    <script type="module" src="{{asset('js/fpl-workflow-workspace.js')}}"></script>
+    @yield('pagescript')
+    @stack('scripts')
+    <script type="module" src="/assets/js/fpl-identity.js"></script>
+</body>
+</html>

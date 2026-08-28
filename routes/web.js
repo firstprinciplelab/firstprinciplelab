@@ -12,6 +12,16 @@ import RawNodeRecordController from '#controllers/RawNodeRecordController.js';
 import WorkspaceController from '#controllers/WorkspaceController.js';
 import PublicationWorkflowController from '#controllers/PublicationWorkflowController.js';
 
+import IdentityController from '#controllers/IdentityController.js';
+import SecureWorkspaceController from '#controllers/SecureWorkspaceController.js';
+import SecurePublicationWorkflowController from '#controllers/SecurePublicationWorkflowController.js';
+import WorkspaceSecurityController from '#controllers/WorkspaceSecurityController.js';
+import GovernanceExceptionController from '#controllers/GovernanceExceptionController.js';
+import SecureResearchWorkspaceController from '#controllers/SecureResearchWorkspaceController.js';
+import SecureResearchWorkflowController from '#controllers/SecureResearchWorkflowController.js';
+import SecureRawNodeMaintainerWorkspaceController from '#controllers/SecureRawNodeMaintainerWorkspaceController.js';
+import SecureRawNodeReleaseWorkflowController from '#controllers/SecureRawNodeReleaseWorkflowController.js';
+import SecureNotificationCenterController from '#controllers/SecureNotificationCenterController.js';
 /* -------------------------------------------------------------------------- */
 /*  First Principle Lab public institutional surface                          */
 /* -------------------------------------------------------------------------- */
@@ -264,25 +274,25 @@ Router.group({
     workflow: 'publication-approval',
   },
 }, (router) => {
-  router.get('/', [WorkspaceController, 'index'])
+  router.get('/', [SecureWorkspaceController, 'index'])
     .name('index')
     .meta({ workspacePage: 'overview' });
 
-  router.get('/work-queue', [WorkspaceController, 'workQueue'])
+  router.get('/work-queue', [SecureWorkspaceController, 'workQueue'])
     .name('work-queue')
     .meta({ workspacePage: 'work-queue' });
 
-  router.get('/publications/:record', [WorkspaceController, 'publication'])
+  router.get('/publications/:record', [SecureWorkspaceController, 'publication'])
     .name('publications.show')
     .meta({ workspacePage: 'publication', recordType: 'publication' });
 
-  router.get('/publications/:record/:section', [WorkspaceController, 'section'])
+  router.get('/publications/:record/:section', [SecureWorkspaceController, 'section'])
     .name('publications.section')
     .meta({ workspacePage: 'publication-section', recordType: 'publication' });
 
   router.post(
     '/workflows/:instance/transitions/:transition',
-    [PublicationWorkflowController, 'transition'],
+    [SecurePublicationWorkflowController, 'transition'],
   )
     .name('workflows.transition')
     .meta({
@@ -290,6 +300,92 @@ Router.group({
       workflow: 'publication-approval',
       csrf: true,
       idempotent: true,
+    });
+});
+
+/* -------------------------------------------------------------------------- */
+/*  Authenticated research workflow workspace                                 */
+/* -------------------------------------------------------------------------- */
+
+Router.group({
+  prefix: '/workspace/research',
+  name: 'workspace.research.',
+  meta: {
+    workspace: true,
+    authenticated: true,
+    workflow: 'research-finding-verification',
+  },
+}, (router) => {
+  router.get('/', [SecureResearchWorkspaceController, 'index'])
+    .name('index')
+    .meta({ workspacePage: 'research-overview', permission: 'research.workspace.access' });
+
+  router.get('/work-queue', [SecureResearchWorkspaceController, 'workQueue'])
+    .name('work-queue')
+    .meta({ workspacePage: 'research-work-queue', permission: 'research.workspace.access' });
+
+  router.get('/projects/:record', [SecureResearchWorkspaceController, 'project'])
+    .name('projects.show')
+    .meta({ workspacePage: 'research-project', recordType: 'research-project' });
+
+  router.get('/projects/:record/:section', [SecureResearchWorkspaceController, 'section'])
+    .name('projects.section')
+    .meta({ workspacePage: 'research-project-section', recordType: 'research-project' });
+
+  router.post(
+    '/workflows/:instance/transitions/:transition',
+    [SecureResearchWorkflowController, 'transition'],
+  )
+    .name('workflows.transition')
+    .meta({
+      workspaceMutation: true,
+      workflow: 'research-finding-verification',
+      csrf: true,
+      idempotent: true,
+      permission: 'research.project.transition',
+    });
+});
+
+/* -------------------------------------------------------------------------- */
+/*  Authenticated RawNode release and evidence workspace                       */
+/* -------------------------------------------------------------------------- */
+
+Router.group({
+  prefix: '/workspace/rawnode',
+  name: 'workspace.rawnode.',
+  meta: {
+    workspace: true,
+    authenticated: true,
+    workflow: 'rawnode-release-evidence-approval',
+  },
+}, (router) => {
+  router.get('/', [SecureRawNodeMaintainerWorkspaceController, 'index'])
+    .name('index')
+    .meta({ workspacePage: 'rawnode-overview', permission: 'technology.workspace.access' });
+
+  router.get('/work-queue', [SecureRawNodeMaintainerWorkspaceController, 'workQueue'])
+    .name('work-queue')
+    .meta({ workspacePage: 'rawnode-work-queue', permission: 'technology.workspace.access' });
+
+  router.get('/releases/:record', [SecureRawNodeMaintainerWorkspaceController, 'release'])
+    .name('releases.show')
+    .meta({ workspacePage: 'rawnode-release', recordType: 'release' });
+
+  router.get('/releases/:record/:section', [SecureRawNodeMaintainerWorkspaceController, 'section'])
+    .name('releases.section')
+    .meta({ workspacePage: 'rawnode-release-section', recordType: 'release' });
+
+  router.post(
+    '/workflows/:instance/transitions/:transition',
+    [SecureRawNodeReleaseWorkflowController, 'transition'],
+  )
+    .name('workflows.transition')
+    .meta({
+      workspaceMutation: true,
+      workflow: 'rawnode-release-evidence-approval',
+      csrf: true,
+      idempotent: true,
+      permission: 'technology.release.transition',
     });
 });
 
@@ -307,9 +403,61 @@ Router.get('/technologies/rawpress', [PublicSiteController, 'rawpress'])
   .withoutSession()
   .meta({ public: true, section: 'technologies', bridge: true });
 
+/* -------------------------------------------------------------------------- */
+/*  Institutional identity, access, and account security                       */
+/* -------------------------------------------------------------------------- */
+
+Router.get('/sign-in', [IdentityController, 'showSignIn'])
+  .name('auth.sign-in')
+  .meta({ public: false, identity: 'guest' });
+
+Router.post('/sign-in', [IdentityController, 'signIn'])
+  .name('auth.authenticate')
+  .meta({ public: false, identity: 'guest', mutation: true });
+
+Router.post('/sign-out', [IdentityController, 'signOut'])
+  .name('auth.sign-out')
+  .meta({ public: false, identity: 'authenticated', mutation: true });
+
+Router.get('/workspace/security', [WorkspaceSecurityController, 'index'])
+  .name('workspace.security')
+  .meta({ public: false, workspace: true, permission: 'workspace.security.read' });
+
+Router.post('/workspace/security/sessions/:session/revoke', [WorkspaceSecurityController, 'revokeSession'])
+  .name('workspace.security.sessions.revoke')
+  .meta({ public: false, workspace: true, mutation: true, permission: 'workspace.sessions.revoke' });
+
+Router.post('/workspace/governance-exceptions', [GovernanceExceptionController, 'issue'])
+  .name('workspace.governance-exceptions.issue')
+  .meta({ public: false, workspace: true, mutation: true, permission: 'governance.exception.issue' });
+
+
+/* -------------------------------------------------------------------------- */
+/*  Durable notification center                                                */
+/* -------------------------------------------------------------------------- */
+
+Router.get('/workspace/notifications', [SecureNotificationCenterController, 'index'])
+  .name('workspace.notifications.index')
+  .meta({ public: false, workspace: true, permission: 'notifications.read' });
+
+Router.post('/workspace/notifications/read-all', [SecureNotificationCenterController, 'markAllRead'])
+  .name('workspace.notifications.read-all')
+  .meta({ public: false, workspace: true, mutation: true, csrf: true, permission: 'notifications.mark-read' });
+
+Router.post('/workspace/notifications/preferences', [SecureNotificationCenterController, 'preferences'])
+  .name('workspace.notifications.preferences')
+  .meta({ public: false, workspace: true, mutation: true, csrf: true, permission: 'notifications.preferences.manage' });
+
+Router.post('/workspace/notifications/:notification/read', [SecureNotificationCenterController, 'markRead'])
+  .name('workspace.notifications.read')
+  .meta({ public: false, workspace: true, mutation: true, csrf: true, permission: 'notifications.mark-read' });
+
 Router.get('/favicon.ico', (_req, res) => res.status(204).send())
   .name('favicon')
   .withoutSession();
+
+
+
 
 /* -------------------------------------------------------------------------- */
 /*  Public HTML fallback                                                       */

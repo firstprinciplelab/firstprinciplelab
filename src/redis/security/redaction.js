@@ -1,66 +1,51 @@
 'use strict';
-// src/redis/security/redaction.js
+
+// Command redaction is catalogue-driven. Unknown commands fail closed: the
+// command name remains visible while every argument is replaced.
+
 import { Buffer } from 'node:buffer';
-
-const SECRET_COMMANDS = new Set(['AUTH', 'HELLO']);
-const VALUE_COMMANDS = new Set(['SET', 'SETEX', 'PSETEX', 'GETSET', 'APPEND', 'PUBLISH', 'SPUBLISH']);
-const PAIR_COMMANDS = new Set(['MSET', 'MSETNX', 'HSET', 'HMSET']);
-
-function commandName(args) {
-  if (!Array.isArray(args) || args.length === 0) return '';
-  const value = args[0];
-  return Buffer.isBuffer(value) ? value.toString('utf8').toUpperCase() : String(value).toUpperCase();
-}
+import {
+  REDACTION_SPECS,
+  applyRedactionSpec,
+  commandArgumentBytes,
+  getCommandCatalogueEntry,
+} from '../commands/catalog/index.js';
 
 export function redactRedisCommand(args, options = {}) {
   if (!Array.isArray(args)) return [];
-  const out = args.slice();
-  const command = commandName(out);
-  const replacement = options.replacement || '[redacted]';
+  const entry = getCommandCatalogueEntry(args);
+  const spec = entry?.redaction || REDACTION_SPECS.all();
+  const output = applyRedactionSpec(args, spec, options);
+  const maxArguments = Number.isSafeInteger(Number(options.maxArguments))
+    ? Math.max(1, Number(options.maxArguments))
+    : 0;
+  const maxArgumentBytes = Number.isSafeInteger(Number(options.maxArgumentBytes))
+    ? Math.max(1, Number(options.maxArgumentBytes))
+    : 0;
 
-  if (SECRET_COMMANDS.has(command)) {
-    if (command === 'AUTH') {
-      for (let i = 1; i < out.length; i++) out[i] = replacement;
-    } else {
-      for (let i = 1; i < out.length; i++) {
-        if (String(out[i]).toUpperCase() === 'AUTH') {
-          if (i + 1 < out.length) out[i + 1] = replacement;
-          if (i + 2 < out.length) out[i + 2] = replacement;
-        }
-      }
+  if (maxArgumentBytes > 0) {
+    for (let index = 1; index < output.length; index++) {
+      const bytes = commandArgumentBytes(output[index]);
+      if (bytes > maxArgumentBytes) output[index] = `[redacted:${bytes}b]`;
     }
-    return out;
   }
 
-  if (VALUE_COMMANDS.has(command) && out.length > 2) out[2] = replacement;
-
-  if (command === 'MSET' || command === 'MSETNX') {
-    for (let i = 2; i < out.length; i += 2) out[i] = replacement;
+  if (maxArguments > 0 && output.length > maxArguments + 1) {
+    return [
+      ...output.slice(0, maxArguments + 1),
+      `[${output.length - maxArguments - 1} arguments omitted]`,
+    ];
   }
-
-  if (command === 'HSET' || command === 'HMSET') {
-    for (let i = 3; i < out.length; i += 2) out[i] = replacement;
-  }
-
-  if (command === 'XADD') {
-    let start = 3;
-    while (start < out.length && ['NOMKSTREAM', 'MAXLEN', 'MINID', '~', '='].includes(String(out[start]).toUpperCase())) start++;
-    for (let i = start + 1; i < out.length; i += 2) out[i] = replacement;
-  }
-
-  if (command === 'EVAL' || command === 'EVAL_RO') out[1] = '[lua]';
-  if (command === 'FUNCTION' && String(out[1]).toUpperCase() === 'LOAD') out[2] = '[function-library]';
-  if (command === 'CONFIG' && String(out[1]).toUpperCase() === 'SET' && out.length > 3) out[3] = replacement;
-
-  return out;
+  return output;
 }
 
 export function redactError(error) {
   if (!error || typeof error !== 'object') return error;
+  const message = redactErrorMessage(error.message || error);
   const out = {
     name: error.name,
     code: error.code,
-    message: String(error.message || error).replace(/(AUTH\s+)(\S+)(?:\s+(\S+))?/gi, '$1[redacted]'),
+    message,
   };
   if (error.command) out.command = error.command;
   if (error.delivery) out.delivery = error.delivery;
@@ -68,12 +53,20 @@ export function redactError(error) {
   return out;
 }
 
+export function redactErrorMessage(value) {
+  return String(value || '')
+    .replace(/\b(AUTH\s+)(\S+)(?:\s+(\S+))?/gi, '$1[redacted]')
+    .replace(/\b(HELLO\s+\d+\s+AUTH\s+)(\S+)\s+(\S+)/gi, '$1[redacted] [redacted]')
+    .replace(/\b(rediss?:\/\/)([^\s/@:]+)(?::[^\s/@]*)?@/gi, '$1[redacted]@')
+    .replace(/\b(AUTH2?\s+)(\S+)(?:\s+(\S+))?/gi, '$1[redacted]');
+}
+
 export function hashKeyForTelemetry(key) {
-  let h = 2166136261;
+  let hash = 2166136261;
   const value = Buffer.isBuffer(key) ? key : Buffer.from(String(key));
-  for (let i = 0; i < value.length; i++) {
-    h ^= value[i];
-    h = Math.imul(h, 16777619) >>> 0;
+  for (let index = 0; index < value.length; index++) {
+    hash ^= value[index];
+    hash = Math.imul(hash, 16777619) >>> 0;
   }
-  return h.toString(16).padStart(8, '0');
+  return hash.toString(16).padStart(8, '0');
 }

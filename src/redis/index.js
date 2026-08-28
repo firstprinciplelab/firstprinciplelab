@@ -78,20 +78,21 @@ function sentinelSeeds(options) {
 export function createClient(input = {}, overrides = undefined) {
   const source = normalizeFactoryInput(input, overrides);
   const driver = normalizeDriver(source.driver || source.cluster?.enabled && 'cluster' || source.sentinel?.enabled && 'sentinel');
+  const options = normalizeRedisOptions({ ...source, driver });
 
   if (driver === 'cluster') {
-    const nodes = clusterSeeds(source);
+    const nodes = clusterSeeds(options);
     if (!nodes.length) {
       throw new RedisConfigurationError('Redis Cluster requires nodes, startupNodes, or cluster.nodes.', {
         code: 'REDIS_CLUSTER_SEEDS_REQUIRED',
       });
     }
-    return new RedisCluster(nodes, { ...source, driver: 'cluster' });
+    return new RedisCluster(nodes, options);
   }
 
   if (driver === 'sentinel') {
-    const sentinels = sentinelSeeds(source);
-    const masterName = source.masterName ?? source.master ?? source.sentinel?.masterName;
+    const sentinels = sentinelSeeds(options);
+    const masterName = options.masterName ?? options.master ?? options.sentinel?.masterName;
     if (!sentinels.length) {
       throw new RedisConfigurationError('Redis Sentinel requires sentinels or sentinel.sentinels.', {
         code: 'REDIS_SENTINEL_ENDPOINTS_REQUIRED',
@@ -102,7 +103,7 @@ export function createClient(input = {}, overrides = undefined) {
         code: 'REDIS_SENTINEL_MASTER_REQUIRED',
       });
     }
-    return new RedisSentinel(sentinels, masterName, { ...source, driver: 'sentinel' });
+    return new RedisSentinel(sentinels, masterName, options);
   }
 
   if (driver !== 'standalone') {
@@ -112,15 +113,17 @@ export function createClient(input = {}, overrides = undefined) {
     });
   }
 
-  return new IoRedisAdapter(normalizeRedisOptions({ ...source, driver: 'standalone' }));
+  return new IoRedisAdapter(options);
 }
 
 export function createCluster(nodes, options = {}) {
-  return new RedisCluster(normalizeSeedList(nodes, 6379), { ...options, driver: 'cluster' });
+  const normalized = normalizeRedisOptions({ ...options, driver: 'cluster', nodes });
+  return new RedisCluster(normalizeSeedList(nodes, 6379), normalized);
 }
 
 export function createSentinel(sentinels, masterName, options = {}) {
-  return new RedisSentinel(normalizeSeedList(sentinels, 26379), masterName, { ...options, driver: 'sentinel' });
+  const normalized = normalizeRedisOptions({ ...options, driver: 'sentinel', sentinels, masterName });
+  return new RedisSentinel(normalizeSeedList(sentinels, 26379), masterName, normalized);
 }
 
 export { RawNodeRedis, RawNodeRedisError, RawNodeRedis as Redis } from './client.js';
@@ -148,5 +151,15 @@ export * from './observability/index.js';
 export { RedisDoctor, RedisDoctor as Doctor, runRedisDoctor, formatDoctorReport } from './doctor/index.js';
 export { RedisRoleManager, RedisRoleManager as RoleManager  } from './pool/RedisRoleManager.js';
 export { RedisNamespaceClient as RedisNamespace } from './features/codecs/index.js';
+export * from './compatibility/index.js';
+export {
+  REDIS_COMMAND_CATALOGUE,
+  REDIS_COMMAND_CATALOGUE_VERSION,
+  commandCatalogueSnapshot,
+  getCommandCatalogueEntry,
+  hasCommandCatalogueEntry,
+  listCommandCatalogueEntries,
+  validateCommandCatalogue,
+} from './commands/catalog/index.js';
 
 export default createClient;

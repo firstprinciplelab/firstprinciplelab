@@ -1,0 +1,100 @@
+/* First Principle Lab — RawNode Maintainer Workspace */
+.fpl-rawnode-maintainer-workspace {
+  --release-night: #07111d;
+  --release-blue: #2c7df0;
+  --release-mint: #3ec7a6;
+  --release-amber: #c48c2e;
+}
+
+.fpl-release-hero {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(44, 125, 240, .22), transparent 28rem),
+    linear-gradient(135deg, #07111d, #101f32 72%);
+  color: #f7fbff;
+}
+
+.fpl-release-hero p { color: rgba(247, 251, 255, .76); }
+.fpl-release-record-header { border-top: .28rem solid var(--release-blue); }
+.fpl-release-tabs { scrollbar-width: thin; }
+
+.fpl-release-readiness {
+  display: grid;
+  gap: .75rem;
+  margin: 1.25rem 0 0;
+}
+.fpl-release-readiness > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, .8fr) minmax(0, 1.2fr);
+  gap: 1rem;
+  padding-block: .7rem;
+  border-bottom: 1px solid rgba(12, 20, 32, .12);
+}
+.fpl-release-readiness dt {
+  color: #697585;
+  font-size: .76rem;
+  font-weight: 760;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.fpl-release-readiness dd { margin: 0; font-weight: 680; overflow-wrap: anywhere; }
+
+.fpl-release-callout--ready {
+  border-color: rgba(62, 199, 166, .45);
+  background: rgba(62, 199, 166, .08);
+}
+
+.fpl-release-readiness-badge {
+  align-self: center;
+  border: 1px solid rgba(12, 20, 32, .15);
+  border-radius: 999px;
+  padding: .35rem .65rem;
+  font-size: .72rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.fpl-workspace-list article[data-ready="true"] {
+  border-inline-start: .25rem solid var(--release-mint);
+}
+.fpl-workspace-list article[data-ready="false"] {
+  border-inline-start: .25rem solid var(--release-amber);
+}
+
+.fpl-release-blockers {
+  margin: .8rem 0;
+  border: 1px solid rgba(196, 140, 46, .35);
+  border-radius: .7rem;
+  background: rgba(196, 140, 46, .08);
+  padding: .8rem;
+}
+.fpl-release-blockers strong { color: #7b5313; }
+.fpl-release-blockers ul { margin: .45rem 0 0 1.1rem; }
+
+.fpl-release-procedure {
+  overflow: auto;
+  border-radius: .8rem;
+  background: #07111d;
+  color: #dbe7f4;
+  padding: 1rem;
+  white-space: pre-wrap;
+}
+
+.fpl-workflow-actions button:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+}
+
+@media (max-width: 48rem) {
+  .fpl-release-readiness > div { grid-template-columns: 1fr; gap: .2rem; }
+  .fpl-release-tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .fpl-release-tabs a { flex: 0 0 auto; }
+}
+
+@media print {
+  .fpl-release-hero { background: none !important; color: #000; }
+  .fpl-release-hero p { color: #333; }
+  .fpl-release-tabs,
+  .fpl-workflow-actions,
+  .fpl-workspace-sidebar,
+  .fpl-workspace-header { display: none !important; }
+}

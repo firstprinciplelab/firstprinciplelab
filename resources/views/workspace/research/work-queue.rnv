@@ -1,0 +1,32 @@
+@extends('layouts.workspace')
+
+@section('title')Research Work Queue — First Principle Lab@endsection
+@section('pagestyle')<link rel="stylesheet" href="/assets/css/fpl-research-workspace.css" />@endsection
+
+@section('content')
+<section class="fpl-workspace-page-heading">
+  <div><p class="fpl-workspace-eyebrow">Research work queue</p><h1>Evidence, review, and decisions requiring your authority.</h1><p>Tasks are derived from committed workflow transitions and filtered by role, organization, assignment, and status.</p></div>
+</section>
+
+<section class="fpl-workspace-panel">
+  <header class="fpl-workspace-panel__header"><div><span class="fpl-workspace-count">{{ queue.tasks.length }}</span><h2>Open research tasks</h2></div></header>
+  @if(queue.tasks.length)
+    <div class="fpl-workspace-list">
+      @foreach(queue.tasks as task)
+        <article><div><span>{{ task.role }}</span><h3>{{ task.label }}</h3><p>{{ task.subjectId }} · {{ task.instanceId }}</p></div><a href="/workspace/research/projects/fpl-rp-2026-001/workflow">Review task →</a></article>
+      @endforeach
+    </div>
+  @else
+    <div class="fpl-workspace-empty"><strong>No research task is currently open for this actor.</strong><p>Submit the proposed research question to create the first triage assignment.</p><a class="fpl-workspace-button" href="/workspace/research/projects/fpl-rp-2026-001/workflow">Open workflow</a></div>
+  @endif
+</section>
+
+<section class="fpl-workspace-panel">
+  <header class="fpl-workspace-panel__header"><h2>Research workflow instances</h2></header>
+  <div class="fpl-workspace-table-wrap"><table class="fpl-workspace-table"><thead><tr><th>Finding</th><th>State</th><th>Version</th><th>Updated</th><th><span class="fpl-visually-hidden">Action</span></th></tr></thead><tbody>
+    @foreach(queue.instances as instance)
+      <tr><td><strong>{{ instance.subjectId }}</strong></td><td><span class="fpl-status">{{ instance.state }}</span></td><td>{{ instance.version }}</td><td>{{ instance.updatedAt }}</td><td><a href="/workspace/research/projects/fpl-rp-2026-001">Open →</a></td></tr>
+    @endforeach
+  </tbody></table></div>
+</section>
+@endsection

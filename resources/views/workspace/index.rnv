@@ -6,56 +6,89 @@
 <section class="fpl-workspace-hero">
   <div>
     <p class="fpl-workspace-eyebrow">Authenticated operations</p>
-    <h1>Publication authority becomes visible, reviewable, and auditable.</h1>
+    <h1>Institutional work, evidence, and authority in one governed queue.</h1>
     <p>
-      This workspace turns First Principle Lab’s publication candidate into a
-      versioned state machine with explicit evidence, review, approval, and
-      publication authority.
+      Research, technology, and publication work remains domain-specific while
+      notifications and assignments are unified around the authenticated actor.
     </p>
   </div>
   <div class="fpl-workspace-hero__status">
-    <span>Driver</span>
-    <strong>{{ runtime.driver }}</strong>
-    <small>{{ runtime.production ? 'Production mode' : 'Development mode' }}</small>
+    <span>Notification worker</span>
+    <strong>{{ dashboard.worker.state }}</strong>
+    <small>{{ runtime.driver }} notification persistence</small>
   </div>
 </section>
 
 <section class="fpl-workspace-summary" aria-label="Workspace summary">
   <article>
-    <span>Workflow instances</span>
-    <strong>{{ queue.instances.length }}</strong>
-    <p>Version-bound operational records.</p>
-  </article>
-  <article>
     <span>Open work</span>
-    <strong>{{ queue.tasks.length }}</strong>
-    <p>Tasks available under the current actor’s roles.</p>
+    <strong>{{ dashboard.queue.tasks.length }}</strong>
+    <p>Role- and organization-authorized tasks.</p>
   </article>
   <article>
-    <span>Definition</span>
-    <strong>{{ runtime.definition.version }}</strong>
-    <p>Publication Approval Workflow.</p>
+    <span>Unread notifications</span>
+    <strong>{{ dashboard.notifications.unread }}</strong>
+    <p>Privacy-safe operational notices.</p>
+  </article>
+  <article>
+    <span>Workflow domains</span>
+    <strong>{{ dashboard.queue.domains.length }}</strong>
+    <p>Publication, Research, and RawNode release authority.</p>
+  </article>
+</section>
+
+<section class="fpl-workspace-grid">
+  <article class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header">
+      <div><p class="fpl-workspace-eyebrow">Unified operations</p><h2>Work queue</h2></div>
+      <a class="fpl-workspace-button" href="/workspace/work-queue">Open queue</a>
+    </header>
+    <p>See only the tasks and workflow instances permitted by your roles, organization, and current authority.</p>
+  </article>
+
+  <article class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header">
+      <div><p class="fpl-workspace-eyebrow">Notifications</p><h2>Institutional inbox</h2></div>
+      <a class="fpl-workspace-button" href="/workspace/notifications">Open notifications</a>
+    </header>
+    <p>Outbox-derived notices are deduplicated, privacy-safe, and linked to the exact operational surface.</p>
+  </article>
+
+  <article class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header">
+      <div><p class="fpl-workspace-eyebrow">Account</p><h2>Session security</h2></div>
+      <a class="fpl-workspace-button" href="/workspace/security">Review security</a>
+    </header>
+    <p>Inspect institutional sessions and revoke access under the current identity authority.</p>
   </article>
 </section>
 
 <section class="fpl-workspace-panel">
   <header class="fpl-workspace-panel__header">
     <div>
-      <p class="fpl-workspace-eyebrow">Current publication</p>
-      <h2>RawNode SDSPA Protocol v3 Representation Alignment</h2>
+      <p class="fpl-workspace-eyebrow">Recent notifications</p>
+      <h2>Latest governed activity</h2>
     </div>
-    <a class="fpl-workspace-button" href="/workspace/publications/fpl-tr-2026-001">
-      Open review workspace
-    </a>
+    <a href="/workspace/notifications">View all →</a>
   </header>
-
-  <div class="fpl-workspace-callout">
-    <strong>Operational boundary</strong>
-    <p>
-      The public candidate remains separate from internal reviews, decisions,
-      tasks, and comments. Only a valid publish transition can compile a public
-      projection.
-    </p>
-  </div>
+  @if(dashboard.notifications.recent.length)
+    <div class="fpl-notification-list fpl-notification-list--compact">
+      @foreach(dashboard.notifications.recent as notification)
+        <article class="fpl-notification-item" data-status="{{ notification.status }}">
+          <div>
+            <span>{{ notification.category }}</span>
+            <h3>{{ notification.title }}</h3>
+            <p>{{ notification.body }}</p>
+          </div>
+          <a href="{{ notification.actionUrl }}">Open →</a>
+        </article>
+      @endforeach
+    </div>
+  @else
+    <div class="fpl-workspace-empty">
+      <strong>No notifications have been delivered.</strong>
+      <p>New notices will appear after committed workflow or identity events are processed by the durable outbox worker.</p>
+    </div>
+  @endif
 </section>
 @endsection

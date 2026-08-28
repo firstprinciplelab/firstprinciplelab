@@ -1,0 +1,89 @@
+@extends('layouts.workspace')
+
+@section('title')Notifications — First Principle Lab@endsection
+
+@section('content')
+<section class="fpl-workspace-page-heading">
+  <div>
+    <p class="fpl-workspace-eyebrow">Institutional notification center</p>
+    <h1>Privacy-safe notices derived from governed events.</h1>
+    <p>
+      Notifications identify the next operational action without exposing
+      restricted evidence, private review comments, or cross-organization data.
+    </p>
+  </div>
+  @if(center.unread)
+    <form method="post" action="/workspace/notifications/read-all">
+      <input type="hidden" name="_csrf" value="{{ center.csrf.markAll }}" />
+      <button class="fpl-workspace-button" type="submit">Mark all read</button>
+    </form>
+  @endif
+</section>
+
+<section class="fpl-workspace-summary" aria-label="Notification summary">
+  <article><span>Unread</span><strong>{{ center.unread }}</strong><p>Notices requiring acknowledgement.</p></article>
+  <article><span>Visible</span><strong>{{ center.notifications.length }}</strong><p>Newest authorized notifications.</p></article>
+  <article><span>Worker</span><strong>{{ center.worker.state }}</strong><p>Durable outbox delivery state.</p></article>
+</section>
+
+<section class="fpl-notification-center-grid">
+  <div class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header"><h2>Notifications</h2></header>
+    @if(center.notifications.length)
+      <div class="fpl-notification-list">
+        @foreach(center.notifications as notification)
+          <article class="fpl-notification-item" data-status="{{ notification.status }}" data-urgency="{{ notification.urgency }}">
+            <div class="fpl-notification-item__content">
+              <span>{{ notification.category }} · {{ notification.createdAt }}</span>
+              <h3>{{ notification.title }}</h3>
+              <p>{{ notification.body }}</p>
+              <a href="{{ notification.actionUrl }}">Open authorized work →</a>
+            </div>
+            @if(notification.status === 'UNREAD')
+              <form method="post" action="/workspace/notifications/{{ notification.id }}/read">
+                <input type="hidden" name="_csrf" value="{{ notification.readToken }}" />
+                <button type="submit" class="fpl-notification-read">Mark read</button>
+              </form>
+            @else
+              <span class="fpl-notification-read-state">Read</span>
+            @endif
+          </article>
+        @endforeach
+      </div>
+    @else
+      <div class="fpl-workspace-empty">
+        <strong>Your notification center is empty.</strong>
+        <p>Only authorized, policy-mapped outbox events create notifications.</p>
+      </div>
+    @endif
+  </div>
+
+  <aside class="fpl-workspace-panel fpl-notification-preferences">
+    <header class="fpl-workspace-panel__header"><h2>Delivery preferences</h2></header>
+    <form method="post" action="/workspace/notifications/preferences">
+      <input type="hidden" name="_csrf" value="{{ center.csrf.preferences }}" />
+      <label class="fpl-notification-option">
+        <input type="checkbox" checked disabled />
+        <span><strong>In-app notifications</strong><small>Required for governed workflow assignments.</small></span>
+      </label>
+      <label class="fpl-notification-option">
+        @if(center.preferences.channels.mail)
+          <input type="checkbox" name="mail" value="true" checked />
+        @else
+          <input type="checkbox" name="mail" value="true" />
+        @endif
+        <span><strong>Email notifications</strong><small>Minimal-content email only when RawNode Mail is configured.</small></span>
+      </label>
+      <button class="fpl-workspace-button" type="submit">Save preferences</button>
+    </form>
+
+    @if(center.owner)
+      <div class="fpl-workspace-callout">
+        <strong>Worker authority</strong>
+        <p>Owner: {{ center.worker.owner }}</p>
+        <p>Claimed {{ center.worker.metrics.claimed }} · Delivered {{ center.worker.metrics.delivered }} · Dead-lettered {{ center.worker.metrics.deadLettered }}</p>
+      </div>
+    @endif
+  </aside>
+</section>
+@endsection

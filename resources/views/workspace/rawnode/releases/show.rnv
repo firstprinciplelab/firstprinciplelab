@@ -1,0 +1,69 @@
+@extends('layouts.workspace')
+
+@section('title'){{ workspace.subject.title }} — RawNode Maintainer Workspace@endsection
+@section('pagestyle')<link rel="stylesheet" href="/assets/css/fpl-rawnode-maintainer.css" />@endsection
+
+@section('content')
+<section class="fpl-workspace-record-header fpl-release-record-header">
+  <div><p class="fpl-workspace-eyebrow">RawNode release · {{ workspace.subject.version }}</p><h1>{{ workspace.subject.title }}</h1><p>{{ workspace.subject.summary }}</p></div>
+  <div class="fpl-workspace-record-header__status"><span>Workflow state</span><strong>{{ workspace.instance.state }}</strong><small>Instance v{{ workspace.instance.version }} · {{ workspace.instance.subjectRevision }}</small></div>
+</section>
+
+<nav class="fpl-workspace-tabs fpl-release-tabs" aria-label="RawNode release workspace sections">
+  @foreach(sections as item)<a href="/workspace/rawnode/releases/{{ workspace.subject.version }}/{{ item }}" @if(section === item) aria-current="page" @endif>{{ item.replaceAll('-', ' ') }}</a>@endforeach
+</nav>
+
+@if(section === 'overview')
+<section class="fpl-workspace-grid">
+  <article class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><h2>Release authority</h2><a href="{{ workspace.subject.canonicalPath }}">Open public candidate ↗</a></header><dl class="fpl-release-readiness"><div><dt>Version</dt><dd>{{ workspace.subject.version }}</dd></div><div><dt>Source revision</dt><dd>{{ workspace.subject.sourceRevision ?? 'Not frozen' }}</dd></div><div><dt>Build identity</dt><dd>{{ workspace.subject.buildIdentity ?? 'Not assigned' }}</dd></div><div><dt>Current record status</dt><dd>{{ workspace.subject.releaseRecord.status }}</dd></div><div><dt>Approval-ready</dt><dd>{{ workspace.subject.approvalReady ? 'Yes' : 'No' }}</dd></div></dl></article>
+  <aside class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><h2>Next authority</h2></header>@if(workspace.transitionControls.length)<p>{{ workspace.transitionControls.length }} transition(s) are authorized for this actor.</p><a class="fpl-workspace-button" href="/workspace/rawnode/releases/{{ workspace.subject.version }}/requirements">Inspect readiness</a>@else<p>No transition is authorized in the current state.</p>@endif</aside>
+</section>
+@endif
+
+@if(section === 'scope')
+<section class="fpl-workspace-grid"><article class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><h2>Included scope</h2><span>{{ workspace.subject.scopeStatus }}</span></header><ul>@foreach(workspace.subject.includedScope as item)<li>{{ item }}</li>@endforeach</ul></article><article class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><h2>Excluded or unresolved scope</h2></header><ul>@foreach(workspace.subject.excludedScope as item)<li>{{ item }}</li>@endforeach</ul></article></section>
+<section class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><h2>Known limitations</h2></header><ul>@foreach(workspace.subject.limitations as limitation)<li>{{ limitation }}</li>@endforeach</ul></section>
+@endif
+
+@if(section === 'compatibility')
+<section class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><div><p class="fpl-workspace-eyebrow">Compatibility contract</p><h2>{{ workspace.subject.compatibilityStatus }}</h2></div></header><dl class="fpl-release-readiness"><div><dt>Compatibility documented</dt><dd>{{ workspace.subject.compatibilityDocumented ? 'Yes' : 'No' }}</dd></div><div><dt>Migration documented</dt><dd>{{ workspace.subject.migrationDocumented ? 'Yes' : 'No' }}</dd></div><div><dt>Migration required</dt><dd>{{ workspace.subject.migrationRequired === null ? 'Undetermined' : workspace.subject.migrationRequired ? 'Yes' : 'No' }}</dd></div></dl>@if(workspace.subject.compatibilityProfiles.length)<h3>Profiles</h3><ul>@foreach(workspace.subject.compatibilityProfiles as profile)<li>{{ profile }}</li>@endforeach</ul>@endif</section>
+@endif
+
+@if(section === 'security')
+<section class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><div><p class="fpl-workspace-eyebrow">Security evidence</p><h2>{{ workspace.subject.securityEvidenceIds.length }} attached record(s)</h2></div></header>@if(workspace.subject.securityEvidenceIds.length)<ul>@foreach(workspace.subject.securityEvidenceIds as evidence)<li><code>{{ evidence }}</code></li>@endforeach</ul>@else<div class="fpl-workspace-empty"><strong>No approved security evidence is attached.</strong><p>Source availability or a security-oriented module does not itself satisfy the release gate.</p></div>@endif</section>
+@endif
+
+@if(section === 'correctness')
+<section class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><div><p class="fpl-workspace-eyebrow">Correctness and regression evidence</p><h2>{{ workspace.subject.correctnessEvidenceIds.length }} attached record(s)</h2></div></header>@if(workspace.subject.correctnessEvidenceIds.length)<ul>@foreach(workspace.subject.correctnessEvidenceIds as evidence)<li><code>{{ evidence }}</code></li>@endforeach</ul>@else<div class="fpl-workspace-empty"><strong>No approved correctness evidence is attached.</strong><p>Release authority requires tests and regression evidence tied to the frozen source revision.</p></div>@endif</section>
+@endif
+
+@if(section === 'benchmarks')
+<section class="fpl-workspace-grid"><article class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><h2>Methodologies</h2><span>{{ workspace.subject.benchmarkMethodologyIds.length }}</span></header><ul>@foreach(workspace.subject.benchmarkMethodologyIds as id)<li><a href="/technologies/rawnode/benchmarks/{{ id.replace('rn-benchmark-', '') }}">{{ id }} ↗</a></li>@endforeach</ul></article><article class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><h2>Approved results</h2><span>{{ workspace.subject.benchmarkResultIds.length }}</span></header>@if(workspace.subject.benchmarkResultIds.length)<ul>@foreach(workspace.subject.benchmarkResultIds as id)<li>{{ id }}</li>@endforeach</ul>@else<div class="fpl-workspace-empty"><strong>No approved public result.</strong><p>The source-verified harness is methodology, not a comparative performance conclusion.</p></div>@endif</article></section>
+@endif
+
+@if(section === 'production-validation')
+<section class="fpl-workspace-grid"><article class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><h2>Recorded validation</h2><span>{{ workspace.subject.productionValidationIds.length }}</span></header><ul>@foreach(workspace.subject.productionValidationIds as id)<li><a href="/technologies/rawnode/production-validation/{{ id.replace('rn-production-', '') }}">{{ id }} ↗</a></li>@endforeach</ul></article><article class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><h2>Approved release evidence</h2><span>{{ workspace.subject.approvedProductionValidationIds.length }}</span></header>@if(workspace.subject.approvedProductionValidationIds.length)<ul>@foreach(workspace.subject.approvedProductionValidationIds as id)<li>{{ id }}</li>@endforeach</ul>@else<div class="fpl-workspace-empty"><strong>No Production Validated record applies.</strong><p>The existing First Principle Lab record is explicitly a local development integration.</p></div>@endif</article></section>
+@endif
+
+@if(section === 'rollback')
+<section class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><div><p class="fpl-workspace-eyebrow">Rollback contract</p><h2>{{ workspace.subject.rollbackStatus }}</h2></div></header>@if(workspace.subject.rollbackProcedure)<pre class="fpl-release-procedure">{{ workspace.subject.rollbackProcedure }}</pre>@else<div class="fpl-workspace-empty"><strong>No rollback procedure is approved.</strong><p>A release must not be issued without an explicit rollback or an approved reason why rollback is not applicable.</p></div>@endif</section>
+@endif
+
+@if(section === 'reviews')
+<section class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><div><p class="fpl-workspace-eyebrow">Evidence review authority</p><h2>{{ workspace.snapshot.reviews.length }} committed reviews</h2></div></header>@if(workspace.snapshot.reviews.length)<div class="fpl-workspace-timeline">@foreach(workspace.snapshot.reviews as review)<article><span>{{ review.stage }}</span><div><h3>{{ review.outcome }}</h3><p>{{ review.actorName }} · {{ review.createdAt }}</p>@if(review.comments)<blockquote>{{ review.comments }}</blockquote>@endif</div></article>@endforeach</div>@else<div class="fpl-workspace-empty"><strong>No release review has been committed.</strong></div>@endif</section>
+@endif
+
+@if(section === 'requirements')
+<section class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><h2>Authorized transition readiness</h2></header>@if(workspace.transitionControls.length)<div class="fpl-workspace-list">@foreach(workspace.transitionControls as control)<article data-ready="{{ control.ready }}"><div><span>{{ control.transition.id }}</span><h3>{{ control.transition.label }}</h3>@if(control.ready)<p>All current domain requirements are satisfied.</p>@else<ul>@foreach(control.failures as failure)<li><code>{{ failure.requirement }}</code> — {{ failure.message }}</li>@endforeach</ul>@endif</div><strong class="fpl-release-readiness-badge">{{ control.ready ? 'Ready' : 'Blocked' }}</strong></article>@endforeach</div>@else<div class="fpl-workspace-empty"><strong>No transition is authorized for this actor.</strong></div>@endif</section>
+@endif
+
+@if(section === 'workflow')
+<section class="fpl-workspace-grid fpl-workspace-grid--workflow"><article class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><div><p class="fpl-workspace-eyebrow">Release state machine</p><h2>{{ workspace.instance.state }}</h2></div><span class="fpl-workspace-count">v{{ workspace.instance.version }}</span></header><ol class="fpl-workflow-stages">@foreach(Object.values(workspace.definition.states) as state)<li @if(state.id === workspace.instance.state) aria-current="step" @endif data-terminal="{{ state.terminal }}"><span></span><div><strong>{{ state.label }}</strong><small>{{ state.publicStatus ?? 'Internal' }}</small></div></li>@endforeach</ol></article>
+<aside class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><h2>Available actions</h2></header>@if(workspace.transitionControls.length)<div class="fpl-workflow-actions">@foreach(workspace.transitionControls as control)<form method="post" action="/workspace/rawnode/workflows/{{ workspace.instance.id }}/transitions/{{ control.transition.id }}" data-workflow-form><input type="hidden" name="_workflow_csrf" value="{{ workspace.csrfToken }}" /><input type="hidden" name="expectedVersion" value="{{ workspace.instance.version }}" /><input type="hidden" name="subjectRevisionId" value="{{ workspace.instance.subjectRevision }}" /><input type="hidden" name="idempotencyKey" value="" data-idempotency-key /><div><strong>{{ control.transition.label }}</strong><small>{{ control.transition.id }} → {{ control.transition.to }}</small></div>@if(!control.ready)<div class="fpl-release-blockers"><strong>Blocked</strong><ul>@foreach(control.failures as failure)<li>{{ failure.message }}</li>@endforeach</ul></div>@endif<label><span>Reason @if(control.transition.reasonRequired)<em>required</em>@endif</span><textarea name="reason" rows="3" @if(control.transition.reasonRequired) required @endif placeholder="Preserve the rationale for this action."></textarea></label><label><span>Governance exception ID <em>only when formally issued</em></span><input name="governanceExceptionId" autocomplete="off" /></label><button class="fpl-workspace-button" type="submit" @if(!control.ready) disabled @endif @if(control.transition.destructive) data-destructive="true" @endif>{{ control.transition.label }}</button></form>@endforeach</div>@else<div class="fpl-workspace-empty"><strong>No action is authorized for this actor in the current state.</strong></div>@endif</aside></section>
+@endif
+
+@if(section === 'history')
+<section class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><div><p class="fpl-workspace-eyebrow">Append-oriented release history</p><h2>{{ workspace.snapshot.transitions.length }} transitions</h2></div><span>Audit head: {{ workspace.snapshot.audit.at(-1)?.hash ?? 'Not established' }}</span></header>@if(workspace.snapshot.transitions.length)<div class="fpl-workspace-timeline">@foreach(workspace.snapshot.transitions as transition)<article><span>{{ transition.sequence }}</span><div><h3>{{ transition.transitionLabel }}</h3><p>{{ transition.from }} → {{ transition.to }} · {{ transition.actorName }} · {{ transition.occurredAt }}</p>@if(transition.reason)<blockquote>{{ transition.reason }}</blockquote>@endif</div></article>@endforeach</div>@else<div class="fpl-workspace-empty"><strong>No release transition has been committed.</strong></div>@endif</section>
+<section class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><h2>Audit chain</h2></header><div class="fpl-workspace-table-wrap"><table class="fpl-workspace-table"><thead><tr><th>Sequence</th><th>Transition</th><th>Actor</th><th>Hash</th></tr></thead><tbody>@foreach(workspace.snapshot.audit as audit)<tr><td>{{ audit.sequence }}</td><td>{{ audit.transitionId }}</td><td>{{ audit.actorId }}</td><td><code>{{ audit.hash }}</code></td></tr>@endforeach</tbody></table></div></section>
+@endif
+@endsection

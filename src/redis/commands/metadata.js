@@ -1,99 +1,114 @@
 'use strict';
 
-// src/redis/commands/metadata.js
+// Compatibility facade over the canonical command catalogue. Existing imports
+// remain stable while metadata, key routing and redaction share one authority.
 
 import { Buffer } from 'node:buffer';
 import { RedisCommandPolicyError } from '../public/errors.js';
-
-const READ_ONLY = new Set([
-  'GET', 'MGET', 'HGET', 'HMGET', 'HGETALL', 'HEXISTS', 'HLEN', 'HKEYS', 'HVALS',
-  'LRANGE', 'LINDEX', 'LLEN', 'SCARD', 'SISMEMBER', 'SMEMBERS', 'SRANDMEMBER',
-  'ZCARD', 'ZCOUNT', 'ZRANGE', 'ZRANGEBYSCORE', 'ZRANK', 'ZSCORE', 'ZMSCORE',
-  'EXISTS', 'TYPE', 'TTL', 'PTTL', 'STRLEN', 'GETRANGE', 'BITCOUNT', 'PFCOUNT',
-  'XREAD', 'XRANGE', 'XREVRANGE', 'XLEN', 'XPENDING', 'XINFO',
-  'PING', 'ECHO', 'INFO', 'TIME', 'DBSIZE', 'SCAN', 'SSCAN', 'HSCAN', 'ZSCAN',
-  'COMMAND', 'ROLE', 'CLUSTER', 'SENTINEL', 'SCRIPT', 'FUNCTION',
-]);
-
-const BLOCKING = new Set([
-  'BLPOP', 'BRPOP', 'BRPOPLPUSH', 'BLMOVE', 'BZPOPMIN', 'BZPOPMAX',
-  'XREAD', 'XREADGROUP', 'WAIT', 'WAITAOF', 'MONITOR',
-]);
-
-const CONNECTION_SCOPED = new Set([
-  'AUTH', 'HELLO', 'SELECT', 'CLIENT', 'READONLY', 'READWRITE', 'ASKING',
-  'WATCH', 'UNWATCH', 'MULTI', 'EXEC', 'DISCARD',
-  'SUBSCRIBE', 'UNSUBSCRIBE', 'PSUBSCRIBE', 'PUNSUBSCRIBE', 'SSUBSCRIBE', 'SUNSUBSCRIBE',
-  'MONITOR', 'QUIT',
-]);
-
-const DANGEROUS = new Set([
-  'FLUSHALL', 'FLUSHDB', 'SHUTDOWN', 'DEBUG', 'MODULE', 'MIGRATE',
-  'REPLICAOF', 'SLAVEOF', 'SWAPDB', 'ACL',
-]);
-
-const IDEMPOTENT_WRITES = new Set([
-  'SET', 'MSET', 'DEL', 'UNLINK', 'EXPIRE', 'PEXPIRE', 'EXPIREAT', 'PEXPIREAT',
-  'PERSIST', 'HSET', 'HMSET', 'HDEL', 'SADD', 'SREM', 'ZADD', 'ZREM', 'LTRIM',
-  'RENAME', 'RENAMENX', 'XACK', 'XDEL', 'XTRIM', 'SCRIPT', 'FUNCTION',
-]);
-
-const NON_IDEMPOTENT_WRITES = new Set([
-  'INCR', 'INCRBY', 'INCRBYFLOAT', 'DECR', 'DECRBY', 'APPEND', 'LPUSH', 'RPUSH',
-  'LPOP', 'RPOP', 'LINSERT', 'SPOP', 'SMOVE', 'ZINCRBY', 'XADD', 'PUBLISH', 'SPUBLISH',
-  'EVAL', 'EVALSHA', 'FCALL',
-]);
+import {
+  EXECUTION_DOMAINS,
+  IDEMPOTENCY,
+  getCommandCatalogueEntry,
+  listCommandCatalogueEntries,
+  resolveBlocking,
+  resolveCommandAccess,
+  resolveDangerous,
+  resolveExecutionDomain,
+  resolveIdempotency,
+} from './catalog/index.js';
 
 export function normalizeCommandName(input) {
   const value = Array.isArray(input) ? input[0] : input;
   if (Buffer.isBuffer(value)) return value.toString('utf8').toUpperCase();
+  if (value instanceof Uint8Array) return Buffer.from(value).toString('utf8').toUpperCase();
   return String(value || '').trim().toUpperCase();
 }
 
 export function getCommandMetadata(input) {
+  const args = Array.isArray(input) ? input : [input];
   const name = normalizeCommandName(input);
-  const readOnly = READ_ONLY.has(name) && !['SCRIPT', 'FUNCTION', 'CLUSTER', 'SENTINEL'].includes(name);
-  const blocking = BLOCKING.has(name) && commandActuallyBlocks(input);
-  const dangerous = DANGEROUS.has(name) || isDangerousSubcommand(input);
-  const connectionScoped = CONNECTION_SCOPED.has(name);
-  const idempotent = readOnly || IDEMPOTENT_WRITES.has(name);
-  const nonIdempotent = NON_IDEMPOTENT_WRITES.has(name);
+  const entry = getCommandCatalogueEntry(args);
+
+  if (!entry) {
+    return Object.freeze({
+      name,
+      known: false,
+      module: null,
+      access: 'unknown',
+      executionDomain: EXECUTION_DOMAINS.SHARED,
+      readOnly: false,
+      write: true,
+      blocking: false,
+      dangerous: false,
+      connectionScoped: false,
+      pipelineSafe: true,
+      transactionSafe: true,
+      idempotency: IDEMPOTENCY.UNKNOWN,
+      idempotent: false,
+      nonIdempotent: false,
+      retryClass: 'non-idempotent-write',
+    });
+  }
+
+  const access = resolveCommandAccess(entry, args);
+  const executionDomain = resolveExecutionDomain(entry, args);
+  const blocking = resolveBlocking(entry, args);
+  const dangerous = resolveDangerous(entry, args);
+  const idempotency = resolveIdempotency(entry, args);
+  const readOnly = access === 'read';
+  const write = ['write', 'mixed', 'admin', 'connection'].includes(access);
+  const connectionScoped = [
+    EXECUTION_DOMAINS.TRANSACTION,
+    EXECUTION_DOMAINS.SUBSCRIBER,
+    EXECUTION_DOMAINS.MONITOR,
+    EXECUTION_DOMAINS.BOOTSTRAP,
+    EXECUTION_DOMAINS.TRACKING,
+    EXECUTION_DOMAINS.CLUSTER_INTERNAL,
+  ].includes(executionDomain);
+  const idempotent = idempotency === IDEMPOTENCY.READ || idempotency === IDEMPOTENCY.IDEMPOTENT_WRITE;
+  const nonIdempotent = idempotency === IDEMPOTENCY.NON_IDEMPOTENT_WRITE;
+  const retryClass = entry.retryClass || (
+    readOnly ? 'read' : (idempotent ? 'idempotent-write' : 'non-idempotent-write')
+  );
 
   return Object.freeze({
     name,
+    known: true,
+    module: entry.module,
+    access,
+    executionDomain,
+    clusterMode: entry.clusterMode,
     readOnly,
-    write: !readOnly && !['PING', 'ECHO', 'INFO', 'TIME', 'COMMAND', 'ROLE'].includes(name),
+    write,
     blocking,
     dangerous,
     connectionScoped,
+    pipelineSafe: entry.pipelineSafe ?? (executionDomain === EXECUTION_DOMAINS.SHARED && !blocking),
+    transactionSafe: entry.transactionSafe ?? ![
+      EXECUTION_DOMAINS.SUBSCRIBER,
+      EXECUTION_DOMAINS.MONITOR,
+      EXECUTION_DOMAINS.BOOTSTRAP,
+      EXECUTION_DOMAINS.CLUSTER_INTERNAL,
+    ].includes(executionDomain),
+    idempotency,
     idempotent,
     nonIdempotent,
-    retryClass: readOnly ? 'read' : (idempotent ? 'idempotent-write' : 'non-idempotent-write'),
+    retryClass,
   });
-}
-
-function commandActuallyBlocks(input) {
-  if (!Array.isArray(input)) return true;
-  const name = normalizeCommandName(input);
-  if (name === 'XREAD' || name === 'XREADGROUP') {
-    return input.some((value) => String(value).toUpperCase() === 'BLOCK');
-  }
-  return true;
-}
-
-function isDangerousSubcommand(input) {
-  if (!Array.isArray(input)) return false;
-  const name = normalizeCommandName(input);
-  const sub = String(input[1] || '').toUpperCase();
-  if (name === 'CONFIG') return ['SET', 'REWRITE', 'RESETSTAT'].includes(sub);
-  if (name === 'SCRIPT') return sub === 'FLUSH' || sub === 'KILL';
-  if (name === 'FUNCTION') return ['FLUSH', 'DELETE', 'RESTORE', 'KILL'].includes(sub);
-  if (name === 'CLUSTER') return ['RESET', 'FAILOVER', 'FORGET', 'MEET', 'REPLICATE', 'SETSLOT'].includes(sub);
-  return false;
 }
 
 export function assertCommandAllowed(args, policy = {}) {
   const meta = getCommandMetadata(args);
+  const unknownPolicy = policy.unknownMetadata || (policy.mode === 'strict' ? 'fallback' : 'fallback');
+  if (!meta.known && unknownPolicy === 'reject') {
+    throw new RedisCommandPolicyError(`Redis command ${meta.name || '(unknown)'} is not present in the canonical command catalogue.`, {
+      code: 'REDIS_COMMAND_METADATA_UNKNOWN',
+      command: meta.name,
+      delivery: 'not_admitted',
+      details: { policy: unknownPolicy },
+    });
+  }
+
   const dangerousPolicy = policy.dangerous || (policy.mode === 'strict' ? 'deny' : 'allow');
   if (meta.dangerous && dangerousPolicy !== 'allow') {
     throw new RedisCommandPolicyError(`Redis command ${meta.name} is denied by the active command policy.`, {
@@ -112,9 +127,23 @@ export function canRetryAfter(error, metadata) {
   return metadata.readOnly || metadata.idempotent;
 }
 
+function setFor(predicate) {
+  return new Set(listCommandCatalogueEntries().filter(predicate).map((entry) => entry.name));
+}
+
 export const commandSets = Object.freeze({
-  readOnly: READ_ONLY,
-  blocking: BLOCKING,
-  connectionScoped: CONNECTION_SCOPED,
-  dangerous: DANGEROUS,
+  readOnly: setFor((entry) => entry.access === 'read'),
+  blocking: setFor((entry) => entry.blocking === true || typeof entry.blocking === 'function'),
+  connectionScoped: setFor((entry) => {
+    const domain = entry.executionDomain;
+    return typeof domain === 'function' || [
+      EXECUTION_DOMAINS.TRANSACTION,
+      EXECUTION_DOMAINS.SUBSCRIBER,
+      EXECUTION_DOMAINS.MONITOR,
+      EXECUTION_DOMAINS.BOOTSTRAP,
+      EXECUTION_DOMAINS.TRACKING,
+      EXECUTION_DOMAINS.CLUSTER_INTERNAL,
+    ].includes(domain);
+  }),
+  dangerous: setFor((entry) => entry.dangerous === true || typeof entry.dangerous === 'function'),
 });

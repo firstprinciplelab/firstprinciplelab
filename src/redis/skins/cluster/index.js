@@ -20,6 +20,7 @@ import { EnterpriseStreams } from '../../features/streams/EnterpriseStreams.js';
 import { RedisNamespaceClient, RedisCodecClient, codecs } from '../../features/codecs/index.js';
 import { TransactionChain } from '../fluent/transaction.js';
 import { RedisObservability } from '../../observability/index.js';
+import { normalizeRedisOptions } from '../../config/options.js';
 
 const TRANSIENT = /^(?:TRYAGAIN|CLUSTERDOWN|LOADING|READONLY)\b/i;
 
@@ -90,6 +91,7 @@ function aggregateSubscription(factory) {
 export class RedisCluster extends EventEmitter {
   constructor(startupNodes, options = {}) {
     super();
+    options = normalizeRedisOptions({ ...options, driver: 'cluster' });
     this.startupNodes = normalizeNodes(startupNodes);
     if (!this.startupNodes.length) throw new RedisTopologyError('Redis Cluster requires at least one startup node.', { code: 'REDIS_CLUSTER_SEEDS_REQUIRED' });
 

@@ -5,13 +5,26 @@
 @section('content')
 <section class="fpl-workspace-page-heading">
   <div>
-    <p class="fpl-workspace-eyebrow">Role-aware work queue</p>
+    <p class="fpl-workspace-eyebrow">Unified role-aware work queue</p>
     <h1>Work that requires your authority.</h1>
     <p>
       Tasks are derived from committed workflow transitions and filtered by
-      actor, role, organization, and status.
+      actor, role, permission, organization, and domain.
     </p>
   </div>
+  <a class="fpl-workspace-button" href="/workspace/notifications">
+    Notifications ({{ queue.unreadNotifications }})
+  </a>
+</section>
+
+<section class="fpl-workspace-summary" aria-label="Domain work summary">
+  @foreach(queue.domains as domain)
+    <article>
+      <span>{{ domain.label }}</span>
+      <strong>{{ domain.tasks }}</strong>
+      <p>{{ domain.instances }} visible workflow instance(s).</p>
+    </article>
+  @endforeach
 </section>
 
 <section class="fpl-workspace-panel">
@@ -23,59 +36,59 @@
   </header>
 
   @if(queue.tasks.length)
-    <div class="fpl-workspace-list">
+    <div class="fpl-workspace-list fpl-unified-work-list">
       @foreach(queue.tasks as task)
         <article>
           <div>
-            <span>{{ task.role }}</span>
+            <span>{{ task.domainLabel }} · {{ task.role }}</span>
             <h3>{{ task.label }}</h3>
-            <p>Instance {{ task.instanceId }}</p>
+            <p>State {{ task.state ?? 'pending' }} · Instance {{ task.instanceId }}</p>
           </div>
-          <a href="/workspace/publications/{{ task.subjectId }}/workflow">Review task →</a>
+          <a href="{{ task.actionUrl }}">Review task →</a>
         </article>
       @endforeach
     </div>
   @else
     <div class="fpl-workspace-empty">
-      <strong>No transition-generated tasks are open.</strong>
-      <p>
-        A draft publication begins without an assigned review task. Submit the
-        candidate to create the first reviewer assignment.
-      </p>
-      <a class="fpl-workspace-button" href="/workspace/publications/fpl-tr-2026-001/workflow">
-        Open workflow
-      </a>
+      <strong>No authorized transition-generated tasks are open.</strong>
+      <p>New assignments appear only after a committed workflow transition creates work for one of your roles.</p>
     </div>
   @endif
 </section>
 
 <section class="fpl-workspace-panel">
   <header class="fpl-workspace-panel__header">
-    <h2>Workflow instances</h2>
+    <h2>Visible workflow instances</h2>
   </header>
-  <div class="fpl-workspace-table-wrap">
-    <table class="fpl-workspace-table">
-      <thead>
-        <tr>
-          <th>Subject</th>
-          <th>State</th>
-          <th>Version</th>
-          <th>Updated</th>
-          <th><span class="fpl-visually-hidden">Action</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        @foreach(queue.instances as instance)
+  @if(queue.instances.length)
+    <div class="fpl-workspace-table-wrap">
+      <table class="fpl-workspace-table">
+        <thead>
           <tr>
-            <td><strong>{{ instance.subjectId }}</strong></td>
-            <td><span class="fpl-status">{{ instance.state }}</span></td>
-            <td>{{ instance.version }}</td>
-            <td>{{ instance.updatedAt }}</td>
-            <td><a href="/workspace/publications/{{ instance.subjectId }}">Open →</a></td>
+            <th>Domain</th>
+            <th>Subject</th>
+            <th>State</th>
+            <th>Version</th>
+            <th>Updated</th>
+            <th><span class="fpl-visually-hidden">Action</span></th>
           </tr>
-        @endforeach
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody>
+          @foreach(queue.instances as instance)
+            <tr>
+              <td>{{ instance.domainLabel }}</td>
+              <td><strong>{{ instance.subjectId }}</strong></td>
+              <td><span class="fpl-status">{{ instance.state }}</span></td>
+              <td>{{ instance.version }}</td>
+              <td>{{ instance.updatedAt }}</td>
+              <td><a href="{{ instance.actionUrl }}">Open →</a></td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @else
+    <div class="fpl-workspace-empty"><strong>No workflow instances are visible under the current authority.</strong></div>
+  @endif
 </section>
 @endsection

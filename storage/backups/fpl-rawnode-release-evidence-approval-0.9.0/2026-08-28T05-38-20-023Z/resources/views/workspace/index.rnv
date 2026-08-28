@@ -1,0 +1,27 @@
+@extends('layouts.workspace')
+
+@section('title')Workspace — First Principle Lab@endsection
+
+@section('content')
+<section class="fpl-workspace-hero">
+  <div>
+    <p class="fpl-workspace-eyebrow">Authenticated operations</p>
+    <h1>Institutional authority becomes visible, reviewable, and auditable.</h1>
+    <p>Research and publication workflows preserve evidence, decisions, exact revisions, authorization, and durable history without exposing private operational state publicly.</p>
+  </div>
+  <div class="fpl-workspace-hero__status"><span>Publication driver</span><strong>{{ runtime.driver }}</strong><small>{{ runtime.production ? 'Production mode' : 'Development mode' }}</small></div>
+</section>
+
+<section class="fpl-workspace-summary" aria-label="Workspace summary">
+  <article><span>Publication instances</span><strong>{{ queue.instances.length }}</strong><p>Version-bound publication records.</p></article>
+  <article><span>Publication work</span><strong>{{ queue.tasks.length }}</strong><p>Tasks available under current roles.</p></article>
+  <article><span>Workflow foundation</span><strong>2 domains</strong><p>Publication and Research.</p></article>
+</section>
+
+<section class="fpl-workspace-grid">
+  <article class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><div><p class="fpl-workspace-eyebrow">Research</p><h2>Finding verification</h2></div><a class="fpl-workspace-button" href="/workspace/research">Open Research workspace</a></header><p>Govern questions, methodology, evidence, technical review, confidentiality, and verified, inconclusive, or refuted outcomes.</p></article>
+  <article class="fpl-workspace-panel"><header class="fpl-workspace-panel__header"><div><p class="fpl-workspace-eyebrow">Publications</p><h2>Publication approval</h2></div><a class="fpl-workspace-button" href="/workspace/publications/fpl-tr-2026-001">Open Publication workspace</a></header><p>Govern evidence, review, disclosure, approval, publication, and immutable public projection authority.</p></article>
+</section>
+
+<section class="fpl-workspace-panel"><div class="fpl-workspace-callout"><strong>Operational boundary</strong><p>Public records are projections of authorized workflow history. Private reviews, tasks, access decisions, and governance exceptions remain internal.</p></div></section>
+@endsection

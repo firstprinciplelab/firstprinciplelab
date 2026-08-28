@@ -2,7 +2,7 @@
 // src/redis/commands/methods.js
 import { Buffer } from 'node:buffer';
 
-const SIMPLE_METHODS = Object.freeze([
+export const SIMPLE_METHODS = Object.freeze([
   'ping','echo','info','time','dbsize','command','role',
   'append','decr','decrby','exists','expire','expireat','getdel','getex','getrange','getset','incr','incrby','incrbyfloat','mget','mset','msetnx','persist','pexpire','pexpireat','pexpiretime','psetex','pttl','setex','setnx','strlen','touch','ttl','expiretime','type','unlink',
   'hdel','hexists','hget','hgetall','hincrby','hincrbyfloat','hkeys','hlen','hmget','hrandfield','hscan','hstrlen','hvals',
@@ -14,7 +14,7 @@ const SIMPLE_METHODS = Object.freeze([
   'getbit','setbit','bitcount','bitfield','bitfield_ro','bitop','bitpos','pfadd','pfcount','pfmerge','scan','randomkey','keys','rename','renamenx','copy','restore','dump','object','memory','sort','sort_ro','wait','waitaof',
 ]);
 
-function commandName(method) { return method.replace(/_ro$/, '_RO').toUpperCase(); }
+export function commandNameForMethod(method) { return method.replace(/_ro$/, '_RO').toUpperCase(); }
 
 function isPlainObject(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Buffer.isBuffer(value)) return false;
@@ -81,7 +81,7 @@ function define(Target, name, value) {
 export function installCommandMethods(Target) {
   for (const method of SIMPLE_METHODS) {
     define(Target, method, function redisGeneratedCommand(...args) {
-      return this.sendCommand([commandName(method), ...args]);
+      return this.sendCommand([commandNameForMethod(method), ...args]);
     });
   }
 

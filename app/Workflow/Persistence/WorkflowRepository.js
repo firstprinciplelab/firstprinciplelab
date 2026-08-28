@@ -46,6 +46,32 @@ export class WorkflowRepository {
   async saveIdempotency(_entry) {
     throw new WorkflowPersistenceError('WorkflowRepository.saveIdempotency() is not implemented.');
   }
+
+  async claimOutbox(_options = {}) {
+    throw new WorkflowPersistenceError('WorkflowRepository.claimOutbox() is not implemented.');
+  }
+
+  async renewOutboxLease(_id, _options = {}) {
+    throw new WorkflowPersistenceError('WorkflowRepository.renewOutboxLease() is not implemented.');
+  }
+
+  async completeOutbox(_id, _options = {}) {
+    throw new WorkflowPersistenceError('WorkflowRepository.completeOutbox() is not implemented.');
+  }
+
+  async retryOutbox(_id, _options = {}) {
+    throw new WorkflowPersistenceError('WorkflowRepository.retryOutbox() is not implemented.');
+  }
+
+  async deadLetterOutbox(_id, _options = {}) {
+    throw new WorkflowPersistenceError('WorkflowRepository.deadLetterOutbox() is not implemented.');
+  }
+
+  async listOutbox(_query = {}) {
+    throw new WorkflowPersistenceError('WorkflowRepository.listOutbox() is not implemented.');
+  }
+
+  async outboxDiagnostics() { return {}; }
 }
 
 export default WorkflowRepository;

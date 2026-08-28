@@ -1,0 +1,41 @@
+@extends('layouts.workspace')
+
+@section('title')Account security — First Principle Lab@endsection
+
+@section('content')
+<section class="fpl-workspace-page" aria-labelledby="security-title">
+  <header class="fpl-workspace-page__header">
+    <div><p class="fpl-workspace-eyebrow">Identity and access</p><h1 id="security-title">Account security</h1></div>
+    <p>Review the institutional sessions associated with {{ actor.email }}. Revocation takes effect before the next authorized workspace action.</p>
+  </header>
+
+  <div class="fpl-security-summary">
+    <article><span>Organization</span><strong>{{ actor.organizationName }}</strong></article>
+    <article><span>Roles</span><strong>{{ actor.roles.length }}</strong></article>
+    <article><span>Permissions</span><strong>{{ actor.permissions.length }}</strong></article>
+  </div>
+
+  <form class="fpl-security-signout" method="post" action="/sign-out" data-fpl-idempotent-form>
+    <input type="hidden" name="_csrf" value="{{ csrf }}" />
+    <button type="submit">Sign out of this session</button>
+  </form>
+
+  <section class="fpl-session-register" aria-labelledby="sessions-title">
+    <div class="fpl-workspace-section-heading"><div><p>Session registry</p><h2 id="sessions-title">Authenticated devices and sessions</h2></div></div>
+    @foreach(sessions as session)
+      <article class="fpl-session-row">
+        <div><strong>{{ session.userAgent || 'Unidentified client' }}</strong><span>{{ session.ip || 'IP unavailable' }}</span><small>Created {{ session.createdAt }} · Last seen {{ session.lastSeenAt }}</small></div>
+        <div class="fpl-session-row__state"><span>{{ session.status }}</span>
+          @if(session.status === 'ACTIVE')
+          <form method="post" action="/workspace/security/sessions/{{ session.id }}/revoke" data-fpl-idempotent-form>
+            <input type="hidden" name="_csrf" value="{{ csrf }}" />
+            <input type="hidden" name="reason" value="USER_REQUEST" />
+            <button type="submit">Revoke</button>
+          </form>
+          @endif
+        </div>
+      </article>
+    @endforeach
+  </section>
+</section>
+@endsection

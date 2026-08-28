@@ -1,0 +1,26 @@
+@extends('layouts.auth')
+
+@section('content')
+<section class="fpl-auth-card" aria-labelledby="sign-in-title">
+  <p class="fpl-auth-eyebrow">Restricted institutional system</p>
+  <h1 id="sign-in-title">Sign in to continue.</h1>
+  <p class="fpl-auth-intro">Access is invitation-only. Authentication, organization membership, permissions, and workflow state are enforced on the server.</p>
+  @if(error)
+    <div class="fpl-auth-error" role="alert">{{ error }}</div>
+  @endif
+  <form class="fpl-auth-form" method="post" action="/sign-in" data-fpl-idempotent-form>
+    <input type="hidden" name="_csrf" value="{{ csrf }}" />
+    <input type="hidden" name="returnTo" value="{{ returnTo }}" />
+    <label>
+      <span>Email address</span>
+      <input name="email" type="email" value="{{ email }}" autocomplete="username" required autofocus />
+    </label>
+    <label>
+      <span>Password</span>
+      <input name="password" type="password" autocomplete="current-password" required />
+    </label>
+    <button type="submit"><span>Sign in</span><span aria-hidden="true">→</span></button>
+  </form>
+  <p class="fpl-auth-note">Sign-in attempts are audited. Approval and publication require recent authentication.</p>
+</section>
+@endsection

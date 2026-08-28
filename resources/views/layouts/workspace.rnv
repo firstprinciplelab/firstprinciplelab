@@ -3,7 +3,7 @@
   lang="{{ lang ?? 'en' }}"
   class="fpl-workspace-no-js"
   dir="{{ dir ?? 'ltr' }}"
-  data-rn-layout-key="fpl.workspace.publication">
+  data-rn-layout-key="fpl.workspace">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -20,7 +20,9 @@
     <link rel="stylesheet" href="{{asset('css/fpl-workspace.css')}}" />
     @yield('pagestyle')
     @stack('pagestyle')
-  </head>
+    <link rel="stylesheet" href="/assets/css/fpl-identity.css" />
+    <link rel="stylesheet" href="/assets/css/fpl-notifications.css" />
+</head>
   <body class="fpl-workspace {{ bodyClass ?? '' }}">
     <a class="fpl-workspace-skip" href="#workspace-main">Skip to workspace content</a>
 
@@ -31,7 +33,7 @@
             <span class="fpl-workspace-mark" aria-hidden="true">F</span>
             <span>
               <strong>First Principle Lab</strong>
-              <small>Publication Review</small>
+              <small>Institutional Operations</small>
             </span>
           </a>
           <button type="button" data-workspace-close aria-label="Close workspace menu">×</button>
@@ -46,6 +48,46 @@
           <a href="/workspace/work-queue">
             <span aria-hidden="true">✓</span>
             Work queue
+          </a>
+          <a href="/workspace/notifications">
+            <span aria-hidden="true">●</span>
+            Notifications
+          </a>
+
+          <p>Research</p>
+          <a href="/workspace/research">
+            <span aria-hidden="true">Q</span>
+            Research overview
+          </a>
+          <a href="/workspace/research/work-queue">
+            <span aria-hidden="true">✓</span>
+            Research work queue
+          </a>
+          <a href="/workspace/research/projects/fpl-rp-2026-001">
+            <span aria-hidden="true">F</span>
+            Current finding
+          </a>
+          <a href="/workspace/research/projects/fpl-rp-2026-001/workflow">
+            <span aria-hidden="true">W</span>
+            Research workflow
+          </a>
+
+          <p>RawNode Technology</p>
+          <a href="/workspace/rawnode">
+            <span aria-hidden="true">N</span>
+            Maintainer overview
+          </a>
+          <a href="/workspace/rawnode/work-queue">
+            <span aria-hidden="true">✓</span>
+            Release work queue
+          </a>
+          <a href="/workspace/rawnode/releases/1.0.0">
+            <span aria-hidden="true">1</span>
+            RawNode 1.0.0 candidate
+          </a>
+          <a href="/workspace/rawnode/releases/1.0.0/workflow">
+            <span aria-hidden="true">W</span>
+            Release workflow
           </a>
 
           <p>Publication</p>
@@ -73,6 +115,7 @@
 
         <div class="fpl-workspace-sidebar__footer">
           <a href="/publications/fpl-tr-2026-001">View public candidate ↗</a>
+          <a href="/workspace/security">Account security</a>
           <a href="/">Return to institution</a>
         </div>
       </aside>
@@ -122,5 +165,6 @@
     <script type="module" src="{{asset('js/fpl-workflow-workspace.js')}}"></script>
     @yield('pagescript')
     @stack('scripts')
-  </body>
+    <script type="module" src="/assets/js/fpl-identity.js"></script>
+</body>
 </html>

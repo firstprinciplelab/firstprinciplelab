@@ -2,64 +2,22 @@
 // src/redis/config/options.js
 import { isIP } from 'node:net';
 import { RedisConfigurationError } from '../public/errors.js';
+import {
+  REDIS_COMPATIBILITY_PROFILES,
+  REDIS_PROFILE_ALIASES,
+  normalizeRedisProfileName,
+  resolveRedisCompatibilityProfile,
+} from '../compatibility/CompatibilityProfile.js';
 
 const BLOCKED_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 const TRUE = new Set(['1', 'true', 'yes', 'on', 'enabled']);
 const FALSE = new Set(['0', 'false', 'no', 'off', 'disabled']);
 
-const COMPAT_PROFILE = Object.freeze({
-  profile: 'compat',
-  protocol: 2,
-  failFastWhenClosed: true,
-  commandPolicy: { mode: 'compat', dangerous: 'allow', unknownClusterKeys: 'fallback' },
-  roles: { enabled: false },
-  timeouts: {
-    defaultMs: 0,
-    maxTombstones: 10_000,
-    maxTombstoneAgeMs: 60_000,
-    disconnectOnTombstonePressure: false,
-  },
-  observability: {
-    enabled: false,
-    metrics: true,
-    historyLimit: 512,
-    slowCommandMs: 100,
-    prometheusPrefix: 'rawnode_redis',
-  },
-  gracefulShutdown: { enabled: false, timeoutMs: 5_000 },
-  security: { redact: true, requireTlsForPassword: false },
-  bootstrap: { hello: false, setInfo: false, ignoreUnsupported: true },
-});
-
-const ENTERPRISE_PROFILE = Object.freeze({
-  profile: 'enterprise',
-  protocol: 2,
-  failFastWhenClosed: true,
-  commandPolicy: { mode: 'strict', dangerous: 'deny', unknownClusterKeys: 'reject' },
-  roles: {
-    enabled: true,
-    transaction: { min: 0, max: 8, acquireTimeoutMs: 5_000, idleTimeoutMs: 30_000, maxWaiters: 2_048 },
-    blocking: { min: 0, max: 16, acquireTimeoutMs: 5_000, idleTimeoutMs: 30_000, maxWaiters: 4_096 },
-    monitor: { min: 0, max: 1, acquireTimeoutMs: 5_000, idleTimeoutMs: 30_000, maxWaiters: 32 },
-    topology: { min: 0, max: 2, acquireTimeoutMs: 5_000, idleTimeoutMs: 30_000, maxWaiters: 128 },
-  },
-  timeouts: {
-    defaultMs: 5_000,
-    maxTombstones: 10_000,
-    maxTombstoneAgeMs: 60_000,
-    disconnectOnTombstonePressure: true,
-  },
-  observability: {
-    enabled: true,
-    metrics: true,
-    historyLimit: 2_048,
-    slowCommandMs: 50,
-    prometheusPrefix: 'rawnode_redis',
-  },
-  gracefulShutdown: { enabled: true, timeoutMs: 15_000 },
-  security: { redact: true, requireTlsForPassword: false },
-  bootstrap: { hello: false, setInfo: true, ignoreUnsupported: true },
-});
+const COMPAT_PROFILE = REDIS_COMPATIBILITY_PROFILES.compat;
+const ENTERPRISE_PROFILE = REDIS_COMPATIBILITY_PROFILES.enterprise;
+const PRODUCTION_PROFILE = REDIS_COMPATIBILITY_PROFILES.production;
+const STRICT_PROFILE = REDIS_COMPATIBILITY_PROFILES.strict;
+const TEST_PROFILE = REDIS_COMPATIBILITY_PROFILES.test;
 
 function isPlainObject(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
@@ -215,12 +173,18 @@ export function normalizeRedisOptions(input = {}) {
     ? { url: input }
     : deepMerge(input || {});
 
-  const profileName = String(source.profile || 'compat').toLowerCase();
-  const profile = profileName === 'enterprise' ? ENTERPRISE_PROFILE : COMPAT_PROFILE;
+  const profile = resolveRedisCompatibilityProfile(
+    source.profile || 'compat',
+    source.compatibilityOverrides || source.profileOverrides || {},
+  );
+  const profileName = profile.name;
+  const profileDefaults = deepMerge(profile);
+  // Compatibility-profile identity must never become Redis CLIENT SETNAME.
+  delete profileDefaults.name;
   const fromUrl = source.url ? parseRedisEndpoint(source.url) : {};
-  const options = deepMerge(profile, fromUrl, source);
+  const options = deepMerge(profileDefaults, fromUrl, source);
 
-  options.profile = profileName === 'enterprise' ? 'enterprise' : 'compat';
+  options.profile = profileName;
   options.driver = String(options.driver || 'standalone').toLowerCase();
   options.protocol = normalizeProtocol(options.protocol, profile.protocol);
   options.host = normalizeHost(options.host, '127.0.0.1');
@@ -259,7 +223,7 @@ export function normalizeRedisOptions(input = {}) {
   options.maxPendingCommands = int(options.maxPendingCommands, 0, 0);
   options.tracking = deepMerge({ enabled: false, mode: 'optin', noloop: true, cache: { maxEntries: 10_000, maxBytes: 64 * 1024 * 1024 } }, options.tracking || {});
   options.health = deepMerge({ maxPendingCommands: options.maxPendingCommands || 10_000, maxTopologyAgeMs: 90_000 }, options.health || {});
-  options.unrefTimers = normalizeBoolean(options.unrefTimers, options.profile === 'enterprise');
+  options.unrefTimers = normalizeBoolean(options.unrefTimers, ['enterprise', 'production', 'strict'].includes(options.profile));
 
   if (options.security.requireTlsForPassword && options.password && !options.tls && !options.path) {
     throw new RedisConfigurationError('Redis password authentication requires TLS under the active security policy.', {
@@ -311,7 +275,17 @@ export function safeRedisOptions(input = {}) {
   return out;
 }
 
-export { COMPAT_PROFILE, ENTERPRISE_PROFILE };
+export {
+  COMPAT_PROFILE,
+  ENTERPRISE_PROFILE,
+  PRODUCTION_PROFILE,
+  STRICT_PROFILE,
+  TEST_PROFILE,
+  REDIS_COMPATIBILITY_PROFILES,
+  REDIS_PROFILE_ALIASES,
+  normalizeRedisProfileName,
+  resolveRedisCompatibilityProfile,
+};
 
 
 export function deepFreeze(value, seen = new Set()) {

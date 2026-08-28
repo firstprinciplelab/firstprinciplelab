@@ -159,6 +159,89 @@ export class RawMongoWorkflowRepository extends WorkflowRepository {
   appendAudit(value) { return this._append('audit', value); }
   appendOutbox(value) { return this._append('outbox', value); }
 
+  async claimOutbox(options = {}) {
+    const owner = String(options.owner || '').trim();
+    if (!owner) throw new WorkflowPersistenceError('Workflow outbox claim requires an owner.');
+    const limit = Math.max(1, Math.min(10_000, Number(options.limit) || 50));
+    const now = String(options.now || new Date().toISOString());
+    const leaseExpiresAt = new Date(Date.parse(now) + Math.max(1_000, Number(options.leaseMs) || 30_000)).toISOString();
+    const claimed = [];
+    for (let index = 0; index < limit; index++) {
+      const result = await this._collection('outbox').findOneAndUpdate(
+        {
+          $and: [
+            { $or: [
+              { status: { $in: ['pending', 'retry'] } },
+              { status: 'processing', leaseExpiresAt: { $lte: now } },
+            ] },
+            { $or: [
+              { nextAttemptAt: { $exists: false } },
+              { nextAttemptAt: null },
+              { nextAttemptAt: { $lte: now } },
+            ] },
+          ],
+        },
+        {
+          $set: { status: 'processing', owner, claimedAt: now, leaseExpiresAt, updatedAt: now },
+          $inc: { fence: 1 },
+        },
+        { ...this._options(), returnDocument: 'after', sort: { nextAttemptAt: 1, createdAt: 1 } },
+      );
+      const document = result?.value || result;
+      if (!document || (!document.id && !document._id)) break;
+      claimed.push(clean(document));
+    }
+    return claimed;
+  }
+
+  async renewOutboxLease(id, options = {}) {
+    const now = String(options.now || new Date().toISOString());
+    return this._updateOutboxLease(id, options, {
+      $set: { leaseExpiresAt: new Date(Date.parse(now) + Math.max(1_000, Number(options.leaseMs) || 30_000)).toISOString(), updatedAt: now },
+    });
+  }
+
+  async completeOutbox(id, options = {}) {
+    const deliveredAt = String(options.deliveredAt || new Date().toISOString());
+    return this._updateOutboxLease(id, options, {
+      $set: { status: 'delivered', deliveredAt, deliveryResult: plain(options.result || null), updatedAt: deliveredAt, owner: null, leaseExpiresAt: null },
+    });
+  }
+
+  async retryOutbox(id, options = {}) {
+    const updatedAt = String(options.updatedAt || new Date().toISOString());
+    return this._updateOutboxLease(id, options, {
+      $set: {
+        status: 'retry', attempts: Math.max(0, Number(options.attempts) || 0),
+        nextAttemptAt: options.nextAttemptAt, lastError: plain(options.error || null),
+        updatedAt, owner: null, leaseExpiresAt: null,
+      },
+    });
+  }
+
+  async deadLetterOutbox(id, options = {}) {
+    const deadLetteredAt = String(options.deadLetteredAt || new Date().toISOString());
+    return this._updateOutboxLease(id, options, {
+      $set: {
+        status: 'dead-letter', attempts: Math.max(0, Number(options.attempts) || 0),
+        lastError: plain(options.error || null), deadLetteredAt, updatedAt: deadLetteredAt,
+        owner: null, leaseExpiresAt: null,
+      },
+    });
+  }
+
+  async listOutbox(query = {}) {
+    const cursor = this._collection('outbox').find(compact({ status: query.status }), this._options()).sort({ createdAt: 1 });
+    const limited = typeof cursor.limit === 'function' ? cursor.limit(Math.max(1, Math.min(10_000, Number(query.limit) || 100))) : cursor;
+    return (await limited.toArray()).map(clean);
+  }
+
+  async outboxDiagnostics() {
+    const statuses = ['pending', 'processing', 'retry', 'delivered', 'dead-letter'];
+    const values = await Promise.all(statuses.map((status) => this._collection('outbox').countDocuments({ status }, this._options())));
+    return { driver: this.name, total: values.reduce((sum, value) => sum + Number(value || 0), 0), states: Object.fromEntries(statuses.map((status, index) => [status, Number(values[index] || 0)])) };
+  }
+
   async completeOpenTasks(instanceId, completedAt, completedBy) {
     const result = await this._collection('tasks').updateMany(
       { instanceId: String(instanceId), status: 'open' },
@@ -248,6 +331,17 @@ export class RawMongoWorkflowRepository extends WorkflowRepository {
       ];
     }
     return await this._findMany('tasks', filter, { createdAt: 1 });
+  }
+
+  async _updateOutboxLease(id, options, update) {
+    const result = await this._collection('outbox').findOneAndUpdate(
+      { id: String(id), status: 'processing', owner: String(options.owner || ''), fence: Number(options.fence) },
+      update,
+      { ...this._options(), returnDocument: 'after' },
+    );
+    const document = result?.value || result;
+    if (document && (document.id || document._id)) return clean(document);
+    throw new WorkflowConflictError('The workflow outbox lease is no longer owned by this worker.', { code: 'WORKFLOW_OUTBOX_LEASE_LOST', details: { id, owner: options.owner, fence: options.fence } });
   }
 
   async _append(table, input) {

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description }}" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="stylesheet" href="/assets/css/fpl-identity.css" />
+</head>
+<body class="fpl-auth-body">
+  <a class="fpl-skip-link" href="#main">Skip to sign-in</a>
+  <main id="main" class="fpl-auth-shell">
+    <a class="fpl-auth-brand" href="/" aria-label="First Principle Lab home">
+      <span class="fpl-auth-brand__mark" aria-hidden="true">×</span>
+      <span><strong>First Principle Lab</strong><small>Institutional workspace</small></span>
+    </a>
+    @yield('content')
+  </main>
+  <script type="module" src="/assets/js/fpl-identity.js"></script>
+</body>
+</html>

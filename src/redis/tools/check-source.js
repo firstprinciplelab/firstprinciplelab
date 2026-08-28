@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 const ROOT = process.cwd();
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'coverage', 'dist']);
 const RUNTIME_DIRS = new Set([
-  'commands', 'config', 'core', 'dispatch', 'doctor', 'features', 'observability',
+  'commands', 'compatibility', 'config', 'core', 'dispatch', 'doctor', 'features', 'observability',
   'pool', 'protocol', 'public', 'security', 'skins', 'topology', 'utils',
 ]);
 const BUILTINS = new Set([

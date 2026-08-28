@@ -158,6 +158,99 @@ export class MemoryWorkflowRepository extends WorkflowRepository {
     return this._insert('outbox', value);
   }
 
+  async claimOutbox(options = {}) {
+    const owner = String(options.owner || '').trim();
+    if (!owner) throw new WorkflowPersistenceError('Workflow outbox claim requires an owner.');
+    const limit = Math.max(1, Math.min(10_000, Number(options.limit) || 50));
+    const now = String(options.now || new Date().toISOString());
+    const leaseExpiresAt = new Date(Date.parse(now) + Math.max(1_000, Number(options.leaseMs) || 30_000)).toISOString();
+    return this.withTransaction(async () => {
+      const eligible = [...this._maps.outbox.values()]
+        .filter((entry) => outboxEligible(entry, now))
+        .sort((left, right) => String(left.nextAttemptAt || left.createdAt).localeCompare(String(right.nextAttemptAt || right.createdAt)))
+        .slice(0, limit);
+      return eligible.map((entry) => {
+        const next = {
+          ...entry,
+          status: 'processing',
+          owner,
+          fence: Math.max(0, Number(entry.fence) || 0) + 1,
+          claimedAt: now,
+          leaseExpiresAt,
+          updatedAt: now,
+        };
+        this._maps.outbox.set(entry.id, next);
+        return clone(next);
+      });
+    });
+  }
+
+  async renewOutboxLease(id, options = {}) {
+    return this.withTransaction(async () => {
+      const current = this._requireOutboxLease(id, options);
+      const now = String(options.now || new Date().toISOString());
+      const next = { ...current, leaseExpiresAt: new Date(Date.parse(now) + Math.max(1_000, Number(options.leaseMs) || 30_000)).toISOString(), updatedAt: now };
+      this._maps.outbox.set(current.id, next);
+      return clone(next);
+    });
+  }
+
+  async completeOutbox(id, options = {}) {
+    return this.withTransaction(async () => {
+      const current = this._requireOutboxLease(id, options);
+      const deliveredAt = String(options.deliveredAt || new Date().toISOString());
+      const next = {
+        ...current, status: 'delivered', deliveredAt, deliveryResult: clone(options.result || null),
+        updatedAt: deliveredAt, owner: null, leaseExpiresAt: null,
+      };
+      this._maps.outbox.set(current.id, next);
+      return clone(next);
+    });
+  }
+
+  async retryOutbox(id, options = {}) {
+    return this.withTransaction(async () => {
+      const current = this._requireOutboxLease(id, options);
+      const updatedAt = String(options.updatedAt || new Date().toISOString());
+      const next = {
+        ...current, status: 'retry', attempts: Math.max(0, Number(options.attempts) || 0),
+        nextAttemptAt: options.nextAttemptAt, lastError: clone(options.error || null), updatedAt,
+        owner: null, leaseExpiresAt: null,
+      };
+      this._maps.outbox.set(current.id, next);
+      return clone(next);
+    });
+  }
+
+  async deadLetterOutbox(id, options = {}) {
+    return this.withTransaction(async () => {
+      const current = this._requireOutboxLease(id, options);
+      const deadLetteredAt = String(options.deadLetteredAt || new Date().toISOString());
+      const next = {
+        ...current, status: 'dead-letter', attempts: Math.max(0, Number(options.attempts) || 0),
+        lastError: clone(options.error || null), deadLetteredAt, updatedAt: deadLetteredAt,
+        owner: null, leaseExpiresAt: null,
+      };
+      this._maps.outbox.set(current.id, next);
+      return clone(next);
+    });
+  }
+
+  async listOutbox(query = {}) {
+    const limit = Math.max(1, Math.min(10_000, Number(query.limit) || 100));
+    return [...this._maps.outbox.values()]
+      .filter((entry) => !query.status || entry.status === query.status)
+      .sort((left, right) => String(left.createdAt).localeCompare(String(right.createdAt)))
+      .slice(0, limit)
+      .map(clone);
+  }
+
+  async outboxDiagnostics() {
+    const states = {};
+    for (const entry of this._maps.outbox.values()) states[entry.status] = (states[entry.status] || 0) + 1;
+    return { driver: this.name, total: this._maps.outbox.size, states };
+  }
+
   async saveProjection(value) {
     return this._insert('projections', value, value.id, { replace: true });
   }
@@ -232,6 +325,15 @@ export class MemoryWorkflowRepository extends WorkflowRepository {
     ));
   }
 
+  _requireOutboxLease(id, options = {}) {
+    const current = this._maps.outbox.get(String(id));
+    if (!current) throw new WorkflowNotFoundError(`Workflow outbox record '${id}' was not found.`);
+    if (current.status !== 'processing' || current.owner !== String(options.owner || '') || Number(current.fence) !== Number(options.fence)) {
+      throw new WorkflowConflictError('The workflow outbox lease is no longer owned by this worker.', { code: 'WORKFLOW_OUTBOX_LEASE_LOST', details: { id, owner: options.owner, fence: options.fence } });
+    }
+    return current;
+  }
+
   _insert(table, input, suppliedKey = null, options = {}) {
     const value = plain(input);
     const key = String(suppliedKey || value.id || '');
@@ -276,6 +378,14 @@ function match(entry, query) {
     if (entry[key] !== expected) return false;
   }
   return true;
+}
+
+function outboxEligible(entry, now) {
+  const status = String(entry.status || '').toLowerCase();
+  const pending = status === 'pending' || status === 'retry';
+  const stale = status === 'processing' && entry.leaseExpiresAt && Date.parse(entry.leaseExpiresAt) <= Date.parse(now);
+  const due = !entry.nextAttemptAt || Date.parse(entry.nextAttemptAt) <= Date.parse(now);
+  return due && (pending || stale);
 }
 
 export default MemoryWorkflowRepository;

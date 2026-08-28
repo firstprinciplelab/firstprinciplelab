@@ -1,0 +1,5977 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "source": "rawnode-redis@2026-08-28/batch-1",
+  "count": 276,
+  "commands": [
+    {
+      "name": "ACL",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "admin",
+      "executionDomain": "admin",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": true,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "from",
+        "start": 3
+      }
+    },
+    {
+      "name": "APPEND",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "ASKING",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "cluster-internal",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "AUTH",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "bootstrap",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "all"
+      }
+    },
+    {
+      "name": "BGREWRITEAOF",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "BGSAVE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "BITCOUNT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "BITFIELD",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "BITFIELD_RO",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "BITOP",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "range",
+        "start": 2,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "BITPOS",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "BLMOVE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "blocking",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1,
+          2
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": true,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "BLMPOP",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "blocking",
+      "keySpec": {
+        "type": "numkeys",
+        "countIndex": 2,
+        "firstKeyIndex": 3
+      },
+      "clusterMode": "routable",
+      "blocking": true,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "BLPOP",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "blocking",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 1
+      },
+      "clusterMode": "routable",
+      "blocking": true,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "BRPOP",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "blocking",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 1
+      },
+      "clusterMode": "routable",
+      "blocking": true,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "BRPOPLPUSH",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "blocking",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1,
+          2
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": true,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "BZMPOP",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "blocking",
+      "keySpec": {
+        "type": "numkeys",
+        "countIndex": 2,
+        "firstKeyIndex": 3
+      },
+      "clusterMode": "routable",
+      "blocking": true,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "BZPOPMAX",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "blocking",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 1
+      },
+      "clusterMode": "routable",
+      "blocking": true,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "BZPOPMIN",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "blocking",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 1
+      },
+      "clusterMode": "routable",
+      "blocking": true,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "CLIENT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "bootstrap",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "CLUSTER",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "admin",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": "dynamic",
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "COMMAND",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "CONFIG",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "admin",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": "dynamic",
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "COPY",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1,
+          2
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "DBSIZE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "DEBUG",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "admin",
+      "executionDomain": "admin",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": true,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "DECR",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "DECRBY",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "DEL",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "DISCARD",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "transaction",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "DUMP",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ECHO",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "EVAL",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "numkeys",
+        "countIndex": 2,
+        "firstKeyIndex": 3
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "eval-arguments"
+      }
+    },
+    {
+      "name": "EVAL_RO",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "numkeys",
+        "countIndex": 2,
+        "firstKeyIndex": 3
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "eval-arguments"
+      }
+    },
+    {
+      "name": "EVALSHA",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "numkeys",
+        "countIndex": 2,
+        "firstKeyIndex": 3
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "fcall-arguments"
+      }
+    },
+    {
+      "name": "EVALSHA_RO",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "numkeys",
+        "countIndex": 2,
+        "firstKeyIndex": 3
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "fcall-arguments"
+      }
+    },
+    {
+      "name": "EXEC",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "transaction",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "EXISTS",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "EXPIRE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "EXPIREAT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "EXPIRETIME",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "FCALL",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "numkeys",
+        "countIndex": 2,
+        "firstKeyIndex": 3
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "fcall-arguments"
+      }
+    },
+    {
+      "name": "FCALL_RO",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "numkeys",
+        "countIndex": 2,
+        "firstKeyIndex": 3
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "fcall-arguments"
+      }
+    },
+    {
+      "name": "FLUSHALL",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "admin",
+      "executionDomain": "admin",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": true,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "FLUSHDB",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "admin",
+      "executionDomain": "admin",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": true,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "FUNCTION",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "admin",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": "dynamic",
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "function"
+      }
+    },
+    {
+      "name": "GEOADD",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "from",
+        "start": 2
+      }
+    },
+    {
+      "name": "GEODIST",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "GEOHASH",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "GEOPOS",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "GEORADIUS",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "dynamic",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "georadius-store"
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "dynamic",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "GEORADIUS_RO",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "georadius-store"
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "GEORADIUSBYMEMBER",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "dynamic",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "georadius-store"
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "dynamic",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "GEORADIUSBYMEMBER_RO",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "georadius-store"
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "GEOSEARCH",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "GEOSEARCHSTORE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1,
+          2
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "GET",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "GETBIT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "GETDEL",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "GETEX",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "GETRANGE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "GETSET",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "HDEL",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HELLO",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "bootstrap",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "hello-auth"
+      }
+    },
+    {
+      "name": "HEXISTS",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HEXPIRE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HEXPIREAT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HEXPIRETIME",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HGET",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HGETALL",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HINCRBY",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "HINCRBYFLOAT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "HKEYS",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HLEN",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HMGET",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HMSET",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "stride",
+        "start": 3,
+        "step": 2
+      }
+    },
+    {
+      "name": "HPERSIST",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HPEXPIRE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HPEXPIREAT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HPEXPIRETIME",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HPTTL",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HRANDFIELD",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HSCAN",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HSET",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "stride",
+        "start": 3,
+        "step": 2
+      }
+    },
+    {
+      "name": "HSETNX",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "HSTRLEN",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HTTL",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "HVALS",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "INCR",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "INCRBY",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "INCRBYFLOAT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "INFO",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "KEYS",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "LASTSAVE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "LCS",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1,
+          2
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "LINDEX",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "LINSERT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "from",
+        "start": 3
+      }
+    },
+    {
+      "name": "LLEN",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "LMOVE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1,
+          2
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "LMPOP",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "numkeys",
+        "countIndex": 1,
+        "firstKeyIndex": 2
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "LPOP",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "LPOS",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "LPUSH",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "from",
+        "start": 2
+      }
+    },
+    {
+      "name": "LPUSHX",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "from",
+        "start": 2
+      }
+    },
+    {
+      "name": "LRANGE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "LREM",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "LSET",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "LTRIM",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "MEMORY",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "memory-usage"
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "MGET",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "MIGRATE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "admin",
+      "executionDomain": "admin",
+      "keySpec": {
+        "type": "migrate"
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": true,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "migrate-auth"
+      }
+    },
+    {
+      "name": "MODULE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "admin",
+      "executionDomain": "admin",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": true,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "MONITOR",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "monitor",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": true,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "MSET",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "stride",
+        "start": 1,
+        "step": 2,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "stride",
+        "start": 2,
+        "step": 2
+      }
+    },
+    {
+      "name": "MSETNX",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "stride",
+        "start": 1,
+        "step": 2,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "stride",
+        "start": 2,
+        "step": 2
+      }
+    },
+    {
+      "name": "MULTI",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "transaction",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "OBJECT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "object-subcommand"
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "PERSIST",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "PEXPIRE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "PEXPIREAT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "PEXPIRETIME",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "PFADD",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "from",
+        "start": 2
+      }
+    },
+    {
+      "name": "PFCOUNT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "PFMERGE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "PING",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "PSETEX",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "PSUBSCRIBE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "subscriber",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "PTTL",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "PUBLISH",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "PUBSUB",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "PUNSUBSCRIBE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "subscriber",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "QUIT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "bootstrap",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "RANDOMKEY",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "READONLY",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "cluster-internal",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "READWRITE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "cluster-internal",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "RENAME",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1,
+          2
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "RENAMENX",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1,
+          2
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "REPLICAOF",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "admin",
+      "executionDomain": "admin",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": true,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "RESTORE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "ROLE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "RPOP",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "RPOPLPUSH",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1,
+          2
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "RPUSH",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "from",
+        "start": 2
+      }
+    },
+    {
+      "name": "RPUSHX",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "from",
+        "start": 2
+      }
+    },
+    {
+      "name": "SADD",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "from",
+        "start": 2
+      }
+    },
+    {
+      "name": "SAVE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SCAN",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SCARD",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SCRIPT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "admin",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": "dynamic",
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "script"
+      }
+    },
+    {
+      "name": "SDIFF",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SDIFFSTORE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SELECT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "bootstrap",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SENTINEL",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SET",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "SETBIT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SETEX",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "SETNX",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "SETRANGE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SHUTDOWN",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "admin",
+      "executionDomain": "admin",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": true,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SINTER",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SINTERCARD",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "numkeys",
+        "countIndex": 1,
+        "firstKeyIndex": 2
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SINTERSTORE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SISMEMBER",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SLAVEOF",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "admin",
+      "executionDomain": "admin",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": true,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SMEMBERS",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SMISMEMBER",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SMOVE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1,
+          2
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "SORT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "dynamic",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "sort-store"
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "dynamic",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SORT_RO",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "sort-store"
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SPOP",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SPUBLISH",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "SRANDMEMBER",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SREM",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "from",
+        "start": 2
+      }
+    },
+    {
+      "name": "SSCAN",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SSUBSCRIBE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "subscriber",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "STRLEN",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SUBSCRIBE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "subscriber",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SUBSTR",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SUNION",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SUNIONSTORE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SUNSUBSCRIBE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "subscriber",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "SWAPDB",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "admin",
+      "executionDomain": "admin",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": true,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "TIME",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "TOUCH",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "TTL",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "TYPE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "UNLINK",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "UNSUBSCRIBE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "subscriber",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "UNWATCH",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "transaction",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "WAIT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "blocking",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": true,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "WAITAOF",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "blocking",
+      "keySpec": {
+        "type": "none"
+      },
+      "clusterMode": "keyless",
+      "blocking": true,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "WATCH",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "connection",
+      "executionDomain": "transaction",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "XACK",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "XADD",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "xadd"
+      }
+    },
+    {
+      "name": "XAUTOCLAIM",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "XCLAIM",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "XDEL",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "XGROUP",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "stream-subcommand"
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "XINFO",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "stream-subcommand"
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "XLEN",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "XPENDING",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "XRANGE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "XREAD",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "dynamic",
+      "keySpec": {
+        "type": "streams"
+      },
+      "clusterMode": "routable",
+      "blocking": "dynamic",
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "XREADGROUP",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "dynamic",
+      "keySpec": {
+        "type": "streams"
+      },
+      "clusterMode": "routable",
+      "blocking": "dynamic",
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "XREVRANGE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "XSETID",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "XTRIM",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZADD",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "zadd-members"
+      }
+    },
+    {
+      "name": "ZCARD",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZCOUNT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZDIFF",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "numkeys",
+        "countIndex": 1,
+        "firstKeyIndex": 2
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZDIFFSTORE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "numkeys-with-prefix",
+        "prefixIndexes": [
+          1
+        ],
+        "countIndex": 2,
+        "firstKeyIndex": 3
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZINCRBY",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "ZINTER",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "numkeys",
+        "countIndex": 1,
+        "firstKeyIndex": 2
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZINTERCARD",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "numkeys",
+        "countIndex": 1,
+        "firstKeyIndex": 2
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZINTERSTORE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "numkeys-with-prefix",
+        "prefixIndexes": [
+          1
+        ],
+        "countIndex": 2,
+        "firstKeyIndex": 3
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZLEXCOUNT",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZMPOP",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "numkeys",
+        "countIndex": 1,
+        "firstKeyIndex": 2
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZMSCORE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZPOPMAX",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZPOPMIN",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZRANDMEMBER",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZRANGE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZRANGEBYLEX",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZRANGEBYSCORE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZRANGESTORE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1,
+          2
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZRANK",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZREM",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "from",
+        "start": 2
+      }
+    },
+    {
+      "name": "ZREMRANGEBYLEX",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZREMRANGEBYRANK",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZREMRANGEBYSCORE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZREVRANGE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZREVRANGEBYLEX",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZREVRANGEBYSCORE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZREVRANK",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZSCAN",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZSCORE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZUNION",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "numkeys",
+        "countIndex": 1,
+        "firstKeyIndex": 2
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "ZUNIONSTORE",
+      "aliases": [],
+      "module": "core",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "numkeys-with-prefix",
+        "prefixIndexes": [
+          1
+        ],
+        "countIndex": 2,
+        "firstKeyIndex": 3
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "FT.SEARCH",
+      "aliases": [],
+      "module": "redisearch",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "from",
+        "start": 2
+      }
+    },
+    {
+      "name": "JSON.ARRAPPEND",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "from",
+        "start": 3
+      }
+    },
+    {
+      "name": "JSON.ARRINDEX",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "JSON.ARRINSERT",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "from",
+        "start": 4
+      }
+    },
+    {
+      "name": "JSON.ARRLEN",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "JSON.ARRPOP",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "JSON.ARRTRIM",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "JSON.CLEAR",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "JSON.DEBUG",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "json-debug"
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "JSON.DEL",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "JSON.FORGET",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "JSON.GET",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "JSON.MERGE",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "JSON.MGET",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "range",
+        "start": 1,
+        "endOffset": 1
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "JSON.MSET",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "stride",
+        "start": 1,
+        "step": 3,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "stride",
+        "start": 3,
+        "step": 3
+      }
+    },
+    {
+      "name": "JSON.NUMINCRBY",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "JSON.NUMMULTBY",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "JSON.OBJKEYS",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "JSON.OBJLEN",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "JSON.RESP",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "JSON.SET",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "JSON.STRAPPEND",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "JSON.STRLEN",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "JSON.TOGGLE",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "JSON.TYPE",
+      "aliases": [],
+      "module": "redisjson",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "TS.ADD",
+      "aliases": [],
+      "module": "redistimeseries",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "TS.ALTER",
+      "aliases": [],
+      "module": "redistimeseries",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "TS.CREATERULE",
+      "aliases": [],
+      "module": "redistimeseries",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1,
+          2
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "TS.DECRBY",
+      "aliases": [],
+      "module": "redistimeseries",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "TS.DEL",
+      "aliases": [],
+      "module": "redistimeseries",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "TS.DELETERULE",
+      "aliases": [],
+      "module": "redistimeseries",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1,
+          2
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "TS.GET",
+      "aliases": [],
+      "module": "redistimeseries",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "TS.INCRBY",
+      "aliases": [],
+      "module": "redistimeseries",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "unknown",
+      "retryClass": null,
+      "redaction": {
+        "type": "indexes",
+        "indexes": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "TS.INFO",
+      "aliases": [],
+      "module": "redistimeseries",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "TS.MADD",
+      "aliases": [],
+      "module": "redistimeseries",
+      "introduced": null,
+      "access": "write",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "stride",
+        "start": 1,
+        "step": 3,
+        "endOffset": 0
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "non-idempotent-write",
+      "retryClass": null,
+      "redaction": {
+        "type": "stride",
+        "start": 3,
+        "step": 3
+      }
+    },
+    {
+      "name": "TS.RANGE",
+      "aliases": [],
+      "module": "redistimeseries",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    },
+    {
+      "name": "TS.REVRANGE",
+      "aliases": [],
+      "module": "redistimeseries",
+      "introduced": null,
+      "access": "read",
+      "executionDomain": "shared",
+      "keySpec": {
+        "type": "fixed",
+        "indexes": [
+          1
+        ]
+      },
+      "clusterMode": "routable",
+      "blocking": false,
+      "dangerous": false,
+      "idempotency": "read",
+      "retryClass": null,
+      "redaction": {
+        "type": "none"
+      }
+    }
+  ]
+}

@@ -64,8 +64,12 @@
     "test:contract": "node --test tests/contract/*.test.js",
     "doctor": "node bin/rawnode-redis.js doctor",
     "bench": "node benchmarks/run.js",
-    "prepack": "npm run check && npm test && npm run check:types",
-    "check:types": "tsc -p tsconfig.types.json"
+    "prepack": "npm run check && npm run check:catalogue && npm run check:public-api && npm test && npm run check:types",
+    "check:types": "tsc -p tsconfig.types.json",
+    "build:catalogue": "node tools/build-command-catalogue.js",
+    "check:catalogue": "node tools/check-command-catalogue.js",
+    "build:public-api": "node tools/build-public-api.js",
+    "check:public-api": "node tools/check-public-api.js"
   },
   "bin": {
     "rawnode-redis": "./bin/rawnode-redis.js"
@@ -110,6 +114,9 @@
     "MIGRATION.md",
     "COMPATIBILITY.md",
     "VALIDATION.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "compatibility",
+    "COMMAND_CATALOGUE.json",
+    "PUBLIC_API.json"
   ]
 }

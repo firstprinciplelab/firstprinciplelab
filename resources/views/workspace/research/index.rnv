@@ -1,0 +1,39 @@
+@extends('layouts.workspace')
+
+@section('title')Research Workspace — First Principle Lab@endsection
+@section('pagestyle')<link rel="stylesheet" href="/assets/css/fpl-research-workspace.css" />@endsection
+
+@section('content')
+<section class="fpl-workspace-hero fpl-research-hero">
+  <div>
+    <p class="fpl-workspace-eyebrow">Research operations</p>
+    <h1>Questions become findings through evidence, review, and preserved uncertainty.</h1>
+    <p>
+      The Research workspace governs the complete lineage from question triage
+      through methodology, evidence, technical, confidentiality, and outcome review.
+    </p>
+  </div>
+  <div class="fpl-workspace-hero__status">
+    <span>Driver</span>
+    <strong>{{ runtime.driver }}</strong>
+    <small>{{ runtime.production ? 'Production mode' : 'Development mode' }}</small>
+  </div>
+</section>
+
+<section class="fpl-workspace-summary" aria-label="Research workspace summary">
+  <article><span>Research instances</span><strong>{{ queue.instances.length }}</strong><p>Revision-bound finding workflows.</p></article>
+  <article><span>Open research work</span><strong>{{ queue.tasks.length }}</strong><p>Tasks filtered by role and organization.</p></article>
+  <article><span>Definition</span><strong>{{ runtime.definition.version }}</strong><p>Research Finding Verification.</p></article>
+</section>
+
+<section class="fpl-workspace-panel">
+  <header class="fpl-workspace-panel__header">
+    <div><p class="fpl-workspace-eyebrow">Current research lineage</p><h2>RawNode SDSPA Protocol v3 Representation Alignment</h2></div>
+    <a class="fpl-workspace-button" href="/workspace/research/projects/fpl-rp-2026-001">Open research workspace</a>
+  </header>
+  <div class="fpl-workspace-callout">
+    <strong>Negative and bounded outcomes remain valid.</strong>
+    <p>Verification is not forced. The workflow preserves verified, inconclusive, refuted, deferred, rejected, archived, and superseded outcomes.</p>
+  </div>
+</section>
+@endsection

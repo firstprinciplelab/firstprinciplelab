@@ -1,0 +1,43 @@
+@extends('layouts.workspace')
+
+@section('title')RawNode Maintainer Workspace — First Principle Lab@endsection
+@section('pagestyle')<link rel="stylesheet" href="/assets/css/fpl-rawnode-maintainer.css" />@endsection
+
+@section('content')
+<section class="fpl-workspace-hero fpl-release-hero">
+  <div>
+    <p class="fpl-workspace-eyebrow">Technology operations · RawNode</p>
+    <h1>Release authority begins with evidence, not a version string.</h1>
+    <p>Scope, compatibility, security, correctness, benchmarks, production validation, rollback, approval, and release history remain separately reviewable.</p>
+  </div>
+  <div class="fpl-workspace-hero__status"><span>Workflow driver</span><strong>{{ runtime.driver }}</strong><small>{{ runtime.production ? 'Production mode' : 'Development mode' }}</small></div>
+</section>
+
+<section class="fpl-workspace-summary" aria-label="RawNode release summary">
+  <article><span>Release candidates</span><strong>{{ queue.instances.length }}</strong><p>Version- and revision-bound workflow instances.</p></article>
+  <article><span>Open tasks</span><strong>{{ queue.tasks.length }}</strong><p>Role-aware evidence and approval work.</p></article>
+  <article><span>Public release authority</span><strong>{{ workspace.publicProjection ? 'Compiled' : 'Not compiled' }}</strong><p>A projection requires complete workflow proof.</p></article>
+</section>
+
+<section class="fpl-workspace-grid">
+  <article class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header"><div><p class="fpl-workspace-eyebrow">Current candidate</p><h2>{{ workspace.subject.title }}</h2></div><a class="fpl-workspace-button" href="/workspace/rawnode/releases/{{ workspace.subject.version }}">Open release workspace</a></header>
+    <p>{{ workspace.subject.summary }}</p>
+    <dl class="fpl-release-readiness">
+      <div><dt>Source revision</dt><dd>{{ workspace.subject.sourceRevision ?? 'Not frozen' }}</dd></div>
+      <div><dt>Scope</dt><dd>{{ workspace.subject.scopeStatus }}</dd></div>
+      <div><dt>Benchmark results</dt><dd>{{ workspace.subject.benchmarkResultIds.length }}</dd></div>
+      <div><dt>Approved production validations</dt><dd>{{ workspace.subject.approvedProductionValidationIds.length }}</dd></div>
+      <div><dt>Rollback</dt><dd>{{ workspace.subject.rollbackStatus }}</dd></div>
+    </dl>
+  </article>
+  <aside class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header"><h2>Truth state</h2></header>
+    @if(workspace.subject.approvalReady)
+      <div class="fpl-workspace-callout fpl-release-callout--ready"><strong>Evidence-ready candidate</strong><p>The subject projection satisfies the release-evidence prerequisites. Workflow reviews and approval remain required.</p></div>
+    @else
+      <div class="fpl-workspace-callout"><strong>Release authority remains blocked</strong><p>The current 1.0.0 record is a source candidate. Missing evidence remains visible rather than being converted into a release claim.</p></div>
+    @endif
+  </aside>
+</section>
+@endsection

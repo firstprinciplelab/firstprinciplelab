@@ -1,0 +1,61 @@
+.fpl-research-hero {
+  background:
+    linear-gradient(135deg, rgba(26, 132, 109, .16), transparent 55%),
+    var(--fpl-workspace-surface, #fff);
+}
+
+.fpl-research-record-header {
+  border-color: rgba(26, 132, 109, .28);
+  background:
+    radial-gradient(circle at top right, rgba(26, 132, 109, .15), transparent 42%),
+    #fff;
+}
+
+.fpl-research-lineage {
+  display: grid;
+  gap: .8rem;
+  margin: 0;
+}
+
+.fpl-research-lineage div {
+  display: grid;
+  grid-template-columns: minmax(8rem, .35fr) 1fr;
+  gap: 1rem;
+  padding-block: .75rem;
+  border-bottom: 1px solid rgba(16, 21, 29, .12);
+}
+
+.fpl-research-lineage dt {
+  color: #68717d;
+  font-size: .78rem;
+  font-weight: 750;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.fpl-research-lineage dd { margin: 0; font-weight: 700; }
+
+.fpl-research-method-list {
+  display: grid;
+  gap: .85rem;
+  padding-left: 1.4rem;
+}
+
+.fpl-research-finding-statement {
+  margin: 1.5rem 0 2rem;
+  border-left: .25rem solid #1a846d;
+  padding: 1rem 0 1rem 1.5rem;
+  color: #152131;
+  font-family: Georgia, serif;
+  font-size: clamp(1.35rem, 2vw, 2rem);
+  line-height: 1.35;
+}
+
+@media (max-width: 46rem) {
+  .fpl-research-lineage div { grid-template-columns: 1fr; gap: .2rem; }
+}
+
+@media print {
+  .fpl-research-hero,
+  .fpl-research-record-header { background: #fff !important; }
+}

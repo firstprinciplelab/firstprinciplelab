@@ -1,0 +1,115 @@
+{
+  "name": "rawnode-redis",
+  "version": "2.0.0-enterprise.1",
+  "description": "Zero-dependency enterprise Redis client and distributed-systems toolkit for RawNode",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {},
+  "optionalDependencies": {},
+  "peerDependencies": {},
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./index.js"
+    },
+    "./client": {
+      "types": "./types/client.d.ts",
+      "import": "./client.js"
+    },
+    "./cluster": {
+      "types": "./types/cluster.d.ts",
+      "import": "./skins/cluster/index.js"
+    },
+    "./sentinel": {
+      "types": "./types/sentinel.d.ts",
+      "import": "./skins/sentinel/index.js"
+    },
+    "./streams": {
+      "types": "./types/streams.d.ts",
+      "import": "./features/streams/index.js"
+    },
+    "./scripts": {
+      "types": "./types/scripts.d.ts",
+      "import": "./utils/scripts.js"
+    },
+    "./functions": {
+      "types": "./types/functions.d.ts",
+      "import": "./features/functions/FunctionManager.js"
+    },
+    "./observability": {
+      "types": "./types/observability.d.ts",
+      "import": "./observability/index.js"
+    },
+    "./testing": {
+      "types": "./types/testing.d.ts",
+      "import": "./testing/index.js"
+    },
+    "./config": {
+      "types": "./types/config.d.ts",
+      "import": "./config/options.js"
+    },
+    "./package.json": "./package.json",
+    "./doctor": {
+      "types": "./types/doctor.d.ts",
+      "import": "./doctor/index.js"
+    }
+  },
+  "scripts": {
+    "check": "node tools/check-source.js",
+    "test": "node --test tests/unit/*.test.js tests/contract/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:contract": "node --test tests/contract/*.test.js",
+    "doctor": "node bin/rawnode-redis.js doctor",
+    "bench": "node benchmarks/run.js",
+    "prepack": "npm run check && npm test && npm run check:types",
+    "check:types": "tsc -p tsconfig.types.json"
+  },
+  "bin": {
+    "rawnode-redis": "./bin/rawnode-redis.js"
+  },
+  "types": "./types/index.d.ts",
+  "keywords": [
+    "redis",
+    "rawnode",
+    "cluster",
+    "sentinel",
+    "streams",
+    "zero-dependency",
+    "resp3"
+  ],
+  "main": "./index.js",
+  "module": "./index.js",
+  "files": [
+    "benchmarks",
+    "bin",
+    "commands",
+    "config",
+    "core",
+    "dispatch",
+    "docs",
+    "doctor",
+    "features",
+    "observability",
+    "pool",
+    "protocol",
+    "public",
+    "security",
+    "skins",
+    "testing",
+    "topology",
+    "types",
+    "utils",
+    "index.js",
+    "client.js",
+    "README.md",
+    "ARCHITECTURE.md",
+    "SECURITY.md",
+    "MIGRATION.md",
+    "COMPATIBILITY.md",
+    "VALIDATION.md",
+    "CHANGELOG.md"
+  ]
+}

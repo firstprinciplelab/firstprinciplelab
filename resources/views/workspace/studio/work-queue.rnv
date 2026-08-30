@@ -1,0 +1,29 @@
+@extends('layouts.workspace')
+@section('title')Studio Work Queue — First Principle Lab@endsection
+@section('content')
+<section class="fpl-workspace-page fpl-studio-page">
+  <header class="fpl-workspace-hero">
+    <p class="fpl-workspace-eyebrow">Studio Work Queue</p>
+    <h1>Work requiring institutional attention.</h1>
+    <p>The queue contains only engagements visible to the current actor and organization.</p>
+  </header>
+  @if(items && items.length)
+    <div class="fpl-studio-list">
+      @foreach(items as item)
+        <a class="fpl-studio-list__item" href="{{ item.url }}">
+          <span>
+            <strong>{{ item.title }}</strong>
+            <small>Updated {{ item.updatedAt }}</small>
+          </span>
+          <span class="fpl-status">{{ item.state }}</span>
+        </a>
+      @endforeach
+    </div>
+  @else
+    <div class="fpl-empty-state">
+      <h2>No assigned Studio work.</h2>
+      <p>There are no authorized engagement records requiring attention.</p>
+    </div>
+  @endif
+</section>
+@endsection

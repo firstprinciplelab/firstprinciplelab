@@ -1,5 +1,8 @@
 'use strict';
 
+// First Principle Lab Studio and Client Portal routes.
+import './studio.js';
+
 // routes/web.js
 
 import { Router } from '#Router';

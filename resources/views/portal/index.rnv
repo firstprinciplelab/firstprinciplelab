@@ -1,0 +1,28 @@
+@extends('layouts.client-portal')
+@section('title')Client Portal — First Principle Lab@endsection
+@section('content')
+<section class="fpl-client-page">
+  <header class="fpl-client-hero">
+    <p>Private Client Workspace</p>
+    <h1>Your active engagements.</h1>
+    <p>Review shared milestones, deliverables, approvals, deployment information, and support records.</p>
+  </header>
+  @if(engagements && engagements.length)
+    <div class="fpl-client-engagements">
+      @foreach(engagements as engagement)
+        <a class="fpl-client-card" href="/portal/engagements/{{ engagement.id }}">
+          <span class="fpl-client-status">{{ engagement.state }}</span>
+          <h2>{{ engagement.title }}</h2>
+          <p>{{ engagement.summary }}</p>
+          <small>Updated {{ engagement.updatedAt }}</small>
+        </a>
+      @endforeach
+    </div>
+  @else
+    <div class="fpl-client-empty">
+      <h2>No engagement is available.</h2>
+      <p>This portal never reveals another organization’s work or even its record counts.</p>
+    </div>
+  @endif
+</section>
+@endsection

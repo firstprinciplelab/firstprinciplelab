@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="{{ lang ?? 'en' }}" class="fpl-client-no-js">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="color-scheme" content="light" />
+  <title>@yield('title', 'Client Portal — First Principle Lab')</title>
+  <link rel="stylesheet" href="/assets/css/fpl-client-portal.css" />
+  @yield('head')
+</head>
+<body class="fpl-client-body">
+  <a class="fpl-client-skip" href="#client-main">Skip to content</a>
+  <header class="fpl-client-header">
+    <a class="fpl-client-brand" href="/portal">
+      <span class="fpl-client-brand__mark">FPL</span>
+      <span>
+        <strong>First Principle Lab</strong>
+        <small>Client Portal</small>
+      </span>
+    </a>
+    <nav aria-label="Client portal">
+      <a href="/portal">Engagements</a>
+      <a href="/workspace/security">Security</a>
+      <form method="post" action="/sign-out">
+        <input type="hidden" name="_token" value="{{ signOutCsrf ?? '' }}" />
+        <button type="submit">Sign out</button>
+      </form>
+    </nav>
+  </header>
+  <main id="client-main" class="fpl-client-main">
+    @yield('content')
+  </main>
+  <footer class="fpl-client-footer">
+    <p>Private institutional workspace. Access and activity are audited.</p>
+  </footer>
+  <script type="module" src="/assets/js/fpl-client-portal.js"></script>
+</body>
+</html>

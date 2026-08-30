@@ -1,0 +1,47 @@
+@extends('layouts.workspace')
+@section('title')Studio Operations — First Principle Lab@endsection
+@section('content')
+<section class="fpl-workspace-page fpl-studio-page">
+  <header class="fpl-workspace-hero">
+    <p class="fpl-workspace-eyebrow">Studio Operations</p>
+    <h1>Govern production work without turning clients into experiments.</h1>
+    <p>Manage engagements, evidence, approvals, delivery, support, and sanitized institutional learning from one governed operating surface.</p>
+    <div class="fpl-workspace-actions">
+      <a class="btn btn-primary" href="/workspace/studio/work-queue">Open work queue</a>
+    </div>
+  </header>
+  <div class="fpl-studio-grid">
+    <article class="fpl-studio-card">
+      <span>Engagements</span>
+      <strong>{{ counts.engagements ?? 0 }}</strong>
+      <p>Only records authorized for the current institutional actor are counted.</p>
+    </article>
+    <article class="fpl-studio-card">
+      <span>Operating rule</span>
+      <strong>Client interest first</strong>
+      <p>Research inputs are created only after delivery, consent, confidentiality review, and sanitization.</p>
+    </article>
+  </div>
+  <section aria-labelledby="studio-engagements-title">
+    <h2 id="studio-engagements-title">Engagements</h2>
+    @if(engagements && engagements.length)
+      <div class="fpl-studio-list">
+        @foreach(engagements as engagement)
+          <a class="fpl-studio-list__item" href="/workspace/studio/engagements/{{ engagement.id }}">
+            <span>
+              <strong>{{ engagement.title }}</strong>
+              <small>{{ engagement.clientOrganizationId }}</small>
+            </span>
+            <span class="fpl-status">{{ engagement.state }}</span>
+          </a>
+        @endforeach
+      </div>
+    @else
+      <div class="fpl-empty-state">
+        <h3>No Studio engagement has been created.</h3>
+        <p>This is an honest empty state. A client record should appear only after a governed inquiry is accepted.</p>
+      </div>
+    @endif
+  </section>
+</section>
+@endsection

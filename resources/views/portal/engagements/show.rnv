@@ -1,0 +1,75 @@
+@extends('layouts.client-portal')
+@section('title'){{ title }}@endsection
+@section('content')
+<section class="fpl-client-page">
+  <header class="fpl-client-hero fpl-client-hero--record">
+    <p>Engagement · {{ projection.engagement.id }}</p>
+    <h1>{{ projection.engagement.title }}</h1>
+    <p>{{ projection.engagement.summary }}</p>
+    <span class="fpl-client-status">{{ projection.engagement.state }}</span>
+  </header>
+
+  <nav class="fpl-client-tabs" aria-label="Engagement navigation">
+    @foreach(['overview','milestones','deliverables','files','messages','reviews','approvals','deployment','support','history'] as tab)
+      <a href="/portal/engagements/{{ projection.engagement.id }}/{{ tab }}"
+        aria-current="{{ activeSection === tab ? 'page' : 'false' }}">{{ tab }}</a>
+    @endforeach
+  </nav>
+
+  <section class="fpl-client-panel">
+    <h2>{{ activeSection }}</h2>
+
+    @if(activeSection === 'overview')
+      <p>This projection contains only information explicitly approved for your organization.</p>
+    @endif
+
+    @if(activeSection === 'milestones')
+      @include('portal.engagements._records', { records: projection.milestones })
+    @endif
+    @if(activeSection === 'deliverables')
+      @include('portal.engagements._records', { records: projection.deliverables })
+    @endif
+    @if(activeSection === 'files')
+      @include('portal.engagements._records', { records: projection.files })
+    @endif
+    @if(activeSection === 'messages')
+      @include('portal.engagements._records', { records: projection.messages })
+    @endif
+    @if(activeSection === 'reviews')
+      @include('portal.engagements._records', { records: projection.reviews })
+    @endif
+    @if(activeSection === 'approvals')
+      @include('portal.engagements._records', { records: projection.approvals })
+    @endif
+    @if(activeSection === 'deployment')
+      @include('portal.engagements._records', { records: projection.deployments })
+    @endif
+    @if(activeSection === 'support')
+      @include('portal.engagements._records', { records: projection.supportCases })
+    @endif
+    @if(activeSection === 'history')
+      <p>Client-visible history is derived only from shared milestones, approvals, deployments, and support records.</p>
+    @endif
+  </section>
+
+  @if(activeSection === 'messages' || activeSection === 'reviews' || activeSection === 'approvals' || activeSection === 'support')
+    <section class="fpl-client-panel">
+      <h2>Record an action</h2>
+      <form method="post"
+        action="/portal/engagements/{{ projection.engagement.id }}/actions/{{ activeSection === 'messages' ? 'message' : activeSection === 'reviews' ? 'review' : activeSection === 'approvals' ? 'approval' : 'support' }}"
+        data-client-form>
+        <input type="hidden" name="_token" value="{{ clientCsrf }}" />
+        <label>
+          <span>Title</span>
+          <input name="title" maxlength="500" required />
+        </label>
+        <label>
+          <span>Details</span>
+          <textarea name="body" rows="6" maxlength="10000" required></textarea>
+        </label>
+        <button type="submit">Submit securely</button>
+      </form>
+    </section>
+  @endif
+</section>
+@endsection

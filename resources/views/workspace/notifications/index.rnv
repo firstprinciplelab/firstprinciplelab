@@ -12,12 +12,15 @@
       restricted evidence, private review comments, or cross-organization data.
     </p>
   </div>
-  @if(center.unread)
-    <form method="post" action="/workspace/notifications/read-all">
-      <input type="hidden" name="_csrf" value="{{ center.csrf.markAll }}" />
-      <button class="fpl-workspace-button" type="submit">Mark all read</button>
-    </form>
-  @endif
+  <div class="fpl-operations-actions">
+    <a class="fpl-workspace-button fpl-workspace-button--secondary" href="/workspace/notifications/operations">Operations</a>
+    @if(center.unread)
+      <form method="post" action="/workspace/notifications/read-all">
+        <input type="hidden" name="_csrf" value="{{ center.csrf.markAll }}" />
+        <button class="fpl-workspace-button" type="submit">Mark all read</button>
+      </form>
+    @endif
+  </div>
 </section>
 
 <section class="fpl-workspace-summary" aria-label="Notification summary">

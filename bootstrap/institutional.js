@@ -4,6 +4,7 @@ import bootFirstPrincipleLabWorkflow from './workflow.js';
 import bootFirstPrincipleLabResearchWorkflow from './research-workflow.js';
 import bootFirstPrincipleLabRawNodeReleaseWorkflow from './rawnode-release-workflow.js';
 import bootFirstPrincipleLabNotifications from './notifications.js';
+import bootFirstPrincipleLabOnboarding from './institutional-onboarding.js';
 import { bootInstitutionalRuntime, setInstitutionalWorkflow } from '../app/Identity/Runtime/InstitutionalRuntime.js';
 
 export default async function bootFirstPrincipleLabInstitutionalRuntime(options = {}) {
@@ -23,11 +24,18 @@ export default async function bootFirstPrincipleLabInstitutionalRuntime(options 
     rawnode: rawNodeReleaseWorkflow,
     startWorker: options.startNotificationWorker === true,
   });
+  const onboarding = options.onboarding ?? await bootFirstPrincipleLabOnboarding({
+    ...options,
+    database,
+    institutional: await bootInstitutionalRuntime(),
+    notifications,
+  });
   return {
     institutional: await bootInstitutionalRuntime(),
     workflow,
     researchWorkflow,
     rawNodeReleaseWorkflow,
     notifications,
+    onboarding,
   };
 }

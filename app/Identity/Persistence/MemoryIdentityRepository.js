@@ -37,6 +37,55 @@ export default class MemoryIdentityRepository extends IdentityRepository {
     return copy(bundle);
   }
 
+  async createPerson(record) {
+    if (this.state.people.has(record.id)) throw new IdentityConflictError('The person already exists.');
+    this.state.people.set(record.id, copy(record));
+    return copy(record);
+  }
+
+  async createAccount(record) {
+    if (this.state.accounts.has(record.id)
+      || [...this.state.accounts.values()].some((item) => item.normalizedEmail === record.normalizedEmail)) {
+      throw new IdentityConflictError('An account already exists for this email address.');
+    }
+    this.state.accounts.set(record.id, copy(record));
+    return copy(record);
+  }
+
+  async createMembership(record) {
+    if (this.state.memberships.has(record.id)
+      || [...this.state.memberships.values()].some((item) => item.organizationId === record.organizationId && item.accountId === record.accountId)) {
+      throw new IdentityConflictError('The organization membership already exists.');
+    }
+    this.state.memberships.set(record.id, copy(record));
+    return copy(record);
+  }
+
+  async findMembership(query = {}) {
+    if (typeof query === 'string') return copy(this.state.memberships.get(query) || null);
+    return copy([...this.state.memberships.values()].find((item) => matches(item, query)) || null);
+  }
+
+  async listMemberships(query = {}) {
+    return copy([...this.state.memberships.values()].filter((item) => matches(item, query)));
+  }
+
+  async updateMembership(id, patch, expectedVersion = null) {
+    const current = this.state.memberships.get(String(id));
+    if (!current) return null;
+    if (expectedVersion != null && Number(current.version) !== Number(expectedVersion)) {
+      throw new IdentityConflictError('The membership changed before the operation completed.');
+    }
+    const next = {
+      ...current,
+      ...copy(patch),
+      version: Math.max(1, Number(current.version) || 1) + 1,
+      updatedAt: patch.updatedAt || new Date().toISOString(),
+    };
+    this.state.memberships.set(String(id), next);
+    return copy(next);
+  }
+
   async findAccountByEmail(email) {
     return copy([...this.state.accounts.values()].find((item) => item.normalizedEmail === email) || null);
   }
@@ -181,18 +230,86 @@ export default class MemoryIdentityRepository extends IdentityRepository {
     });
   }
 
+  async getOutbox(id) {
+    return copy(this.state.outbox.get(String(id)) || null);
+  }
+
   async listOutbox(query = {}) {
     const limit = Math.max(1, Math.min(10_000, Number(query.limit) || 100));
+    const statuses = normalizeIdentityStatuses(query.status, query.statuses);
+    const now = Date.parse(String(query.now || new Date().toISOString()));
     return copy([...this.state.outbox.values()]
-      .filter((entry) => !query.status || entry.status === query.status)
-      .sort((left, right) => String(left.createdAt).localeCompare(String(right.createdAt)))
+      .filter((entry) => {
+        if (statuses.length && !statuses.includes(String(entry.status))) return false;
+        if (query.before && identityRecordTimestamp(entry) >= Date.parse(String(query.before))) return false;
+        if (query.after && identityRecordTimestamp(entry) <= Date.parse(String(query.after))) return false;
+        if (query.leaseExpired === true && !(entry.status === 'PROCESSING' && Date.parse(entry.leaseExpiresAt || 0) <= now)) return false;
+        return true;
+      })
+      .sort((left, right) => query.newest === true
+        ? identityRecordTimestamp(right) - identityRecordTimestamp(left)
+        : identityRecordTimestamp(left) - identityRecordTimestamp(right))
       .slice(0, limit));
   }
 
-  async outboxDiagnostics() {
+  async replayOutbox(id, options = {}) {
+    return this.transaction(async () => {
+      const current = this.state.outbox.get(String(id));
+      if (!current) throw new IdentityConflictError(`Identity outbox record '${id}' was not found.`);
+      if (current.status !== 'DEAD_LETTER') throw new IdentityConflictError('Only dead-letter identity outbox records may be replayed.');
+      if (options.expectedUpdatedAt && String(current.updatedAt || '') !== String(options.expectedUpdatedAt)) throw new IdentityConflictError('The identity outbox record changed before replay.');
+      const replayedAt = String(options.replayedAt || new Date().toISOString());
+      const next = {
+        ...current,
+        status: 'RETRY',
+        attempts: 0,
+        nextAttemptAt: replayedAt,
+        owner: null,
+        leaseExpiresAt: null,
+        claimedAt: null,
+        replayCount: Math.max(0, Number(current.replayCount) || 0) + 1,
+        replayedAt,
+        replayedBy: String(options.actorId || ''),
+        replayReason: String(options.reason || '').slice(0, 4_096),
+        previousDeadLetter: copy({ at: current.deadLetteredAt || current.updatedAt || null, error: current.lastError || null, attempts: current.attempts || 0 }),
+        deadLetteredAt: null,
+        updatedAt: replayedAt,
+      };
+      this.state.outbox.set(current.id, next);
+      return copy(next);
+    });
+  }
+
+  async purgeOutbox(options = {}) {
+    const status = String(options.status || '').trim();
+    const before = Date.parse(String(options.before || ''));
+    const limit = Math.max(1, Math.min(100_000, Number(options.limit) || 1_000));
+    const matches = [...this.state.outbox.values()]
+      .filter((entry) => (!status || entry.status === status) && Number.isFinite(before) && identityRecordTimestamp(entry) < before)
+      .sort((left, right) => identityRecordTimestamp(left) - identityRecordTimestamp(right))
+      .slice(0, limit);
+    if (options.dryRun !== true) for (const entry of matches) this.state.outbox.delete(entry.id);
+    return { matched: matches.length, deleted: options.dryRun === true ? 0 : matches.length, dryRun: options.dryRun === true };
+  }
+
+  async outboxDiagnostics(options = {}) {
     const states = {};
-    for (const entry of this.state.outbox.values()) states[entry.status] = (states[entry.status] || 0) + 1;
-    return { driver: 'memory', total: this.state.outbox.size, states };
+    const values = [...this.state.outbox.values()];
+    for (const entry of values) states[entry.status] = (states[entry.status] || 0) + 1;
+    const now = Date.parse(String(options.now || new Date().toISOString()));
+    const pending = values.filter((entry) => ['PENDING', 'RETRY'].includes(entry.status));
+    const dead = values.filter((entry) => entry.status === 'DEAD_LETTER');
+    const due = pending.filter((entry) => !entry.nextAttemptAt || Date.parse(entry.nextAttemptAt) <= now).length;
+    const expiredLeases = values.filter((entry) => entry.status === 'PROCESSING' && Date.parse(entry.leaseExpiresAt || 0) <= now).length;
+    const oldestPendingAt = oldestIdentityTimestamp(pending);
+    const oldestDeadLetterAt = oldestIdentityTimestamp(dead);
+    return {
+      driver: 'memory', total: values.length, states, due, expiredLeases,
+      oldestPendingAt,
+      oldestPendingAgeMs: oldestPendingAt ? Math.max(0, now - Date.parse(oldestPendingAt)) : 0,
+      oldestDeadLetterAt,
+      oldestDeadLetterAgeMs: oldestDeadLetterAt ? Math.max(0, now - Date.parse(oldestDeadLetterAt)) : 0,
+    };
   }
 
   requireOutboxLease(id, options = {}) {
@@ -247,6 +364,24 @@ export default class MemoryIdentityRepository extends IdentityRepository {
       outboxStates: (await this.outboxDiagnostics()).states,
     };
   }
+}
+
+
+function matches(record, query = {}) {
+  return Object.entries(query || {}).every(([key, value]) => value == null || record?.[key] === value);
+}
+
+function normalizeIdentityStatuses(status, statuses) {
+  return [...new Set((Array.isArray(statuses) ? statuses : status ? [status] : []).map((value) => String(value)))];
+}
+function identityRecordTimestamp(entry) {
+  const value = entry.deliveredAt || entry.deadLetteredAt || entry.updatedAt || entry.createdAt || 0;
+  const parsed = Date.parse(String(value));
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+function oldestIdentityTimestamp(entries) {
+  const values = entries.map((entry) => entry.createdAt || entry.updatedAt).filter(Boolean).sort();
+  return values[0] || null;
 }
 
 function identityOutboxEligible(entry, now) {

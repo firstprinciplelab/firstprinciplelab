@@ -1,0 +1,13 @@
+
+@extends('layouts.auth')
+@section('title')Verify sensitive action — First Principle Lab@endsection
+@section('content')
+<section class="fpl-onboarding-auth" data-fpl-step-up>
+  <p class="fpl-eyebrow">Step-up authentication</p>
+  <h1>Verify this sensitive action.</h1>
+  <p>The verification is bound to <strong>{{ action }}</strong>, the current session, and revision <code>{{ subjectRevision }}</code>.</p>
+  <div data-fpl-step-up-status aria-live="polite"></div>
+  @if(factors.passkey)<button type="button" data-fpl-passkey-step-up data-action="{{ action }}" data-subject="{{ subjectId }}" data-revision="{{ subjectRevision }}" data-return="{{ returnTo }}" data-csrf="{{ csrf }}">Verify with passkey</button>@endif
+  @if(factors.mfa)<button type="button" data-fpl-mfa-step-up data-action="{{ action }}" data-subject="{{ subjectId }}" data-revision="{{ subjectRevision }}" data-return="{{ returnTo }}" data-csrf="{{ csrf }}">Verify with MFA</button>@endif
+</section>
+@endsection

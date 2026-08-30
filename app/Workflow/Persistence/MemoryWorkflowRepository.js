@@ -236,19 +236,96 @@ export class MemoryWorkflowRepository extends WorkflowRepository {
     });
   }
 
+  async getOutbox(id) {
+    const value = this._maps.outbox.get(String(id));
+    return value ? clone(value) : null;
+  }
+
   async listOutbox(query = {}) {
     const limit = Math.max(1, Math.min(10_000, Number(query.limit) || 100));
+    const statuses = normalizeStatuses(query.status, query.statuses);
+    const now = Date.parse(String(query.now || new Date().toISOString()));
     return [...this._maps.outbox.values()]
-      .filter((entry) => !query.status || entry.status === query.status)
-      .sort((left, right) => String(left.createdAt).localeCompare(String(right.createdAt)))
+      .filter((entry) => {
+        if (statuses.length && !statuses.includes(String(entry.status))) return false;
+        if (query.before && recordTimestamp(entry) >= Date.parse(String(query.before))) return false;
+        if (query.after && recordTimestamp(entry) <= Date.parse(String(query.after))) return false;
+        if (query.leaseExpired === true && !(entry.status === 'processing' && Date.parse(entry.leaseExpiresAt || 0) <= now)) return false;
+        return true;
+      })
+      .sort((left, right) => query.newest === true
+        ? recordTimestamp(right) - recordTimestamp(left)
+        : recordTimestamp(left) - recordTimestamp(right))
       .slice(0, limit)
       .map(clone);
   }
 
-  async outboxDiagnostics() {
+  async replayOutbox(id, options = {}) {
+    return this.withTransaction(async () => {
+      const current = this._maps.outbox.get(String(id));
+      if (!current) throw new WorkflowNotFoundError(`Workflow outbox record '${id}' was not found.`);
+      if (current.status !== 'dead-letter') {
+        throw new WorkflowConflictError('Only dead-letter workflow outbox records may be replayed.', { code: 'WORKFLOW_OUTBOX_REPLAY_STATUS_INVALID' });
+      }
+      if (options.expectedUpdatedAt && String(current.updatedAt || '') !== String(options.expectedUpdatedAt)) {
+        throw new WorkflowConflictError('The workflow outbox record changed before replay.', { code: 'WORKFLOW_OUTBOX_REPLAY_STALE' });
+      }
+      const replayedAt = String(options.replayedAt || new Date().toISOString());
+      const next = {
+        ...current,
+        status: 'retry',
+        attempts: 0,
+        nextAttemptAt: replayedAt,
+        owner: null,
+        leaseExpiresAt: null,
+        claimedAt: null,
+        replayCount: Math.max(0, Number(current.replayCount) || 0) + 1,
+        replayedAt,
+        replayedBy: String(options.actorId || ''),
+        replayReason: String(options.reason || '').slice(0, 4_096),
+        previousDeadLetter: clone({ at: current.deadLetteredAt || current.updatedAt || null, error: current.lastError || null, attempts: current.attempts || 0 }),
+        deadLetteredAt: null,
+        updatedAt: replayedAt,
+      };
+      this._maps.outbox.set(current.id, next);
+      return clone(next);
+    });
+  }
+
+  async purgeOutbox(options = {}) {
+    const status = String(options.status || '').trim();
+    const before = Date.parse(String(options.before || ''));
+    const limit = Math.max(1, Math.min(100_000, Number(options.limit) || 1_000));
+    const matches = [...this._maps.outbox.values()]
+      .filter((entry) => (!status || entry.status === status) && Number.isFinite(before) && recordTimestamp(entry) < before)
+      .sort((left, right) => recordTimestamp(left) - recordTimestamp(right))
+      .slice(0, limit);
+    if (options.dryRun !== true) for (const entry of matches) this._maps.outbox.delete(entry.id);
+    return { matched: matches.length, deleted: options.dryRun === true ? 0 : matches.length, dryRun: options.dryRun === true };
+  }
+
+  async outboxDiagnostics(options = {}) {
     const states = {};
-    for (const entry of this._maps.outbox.values()) states[entry.status] = (states[entry.status] || 0) + 1;
-    return { driver: this.name, total: this._maps.outbox.size, states };
+    const values = [...this._maps.outbox.values()];
+    for (const entry of values) states[entry.status] = (states[entry.status] || 0) + 1;
+    const now = Date.parse(String(options.now || new Date().toISOString()));
+    const pending = values.filter((entry) => ['pending', 'retry'].includes(entry.status));
+    const dead = values.filter((entry) => entry.status === 'dead-letter');
+    const due = pending.filter((entry) => !entry.nextAttemptAt || Date.parse(entry.nextAttemptAt) <= now).length;
+    const expiredLeases = values.filter((entry) => entry.status === 'processing' && Date.parse(entry.leaseExpiresAt || 0) <= now).length;
+    const oldestPendingAt = oldestTimestamp(pending);
+    const oldestDeadLetterAt = oldestTimestamp(dead);
+    return {
+      driver: this.name,
+      total: values.length,
+      states,
+      due,
+      expiredLeases,
+      oldestPendingAt,
+      oldestPendingAgeMs: oldestPendingAt ? Math.max(0, now - Date.parse(oldestPendingAt)) : 0,
+      oldestDeadLetterAt,
+      oldestDeadLetterAgeMs: oldestDeadLetterAt ? Math.max(0, now - Date.parse(oldestDeadLetterAt)) : 0,
+    };
   }
 
   async saveProjection(value) {
@@ -378,6 +455,21 @@ function match(entry, query) {
     if (entry[key] !== expected) return false;
   }
   return true;
+}
+
+function normalizeStatuses(status, statuses) {
+  return [...new Set((Array.isArray(statuses) ? statuses : status ? [status] : []).map((value) => String(value)))];
+}
+
+function recordTimestamp(entry) {
+  const value = entry.deliveredAt || entry.deadLetteredAt || entry.updatedAt || entry.createdAt || 0;
+  const parsed = Date.parse(String(value));
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function oldestTimestamp(entries) {
+  const values = entries.map((entry) => entry.createdAt || entry.updatedAt).filter(Boolean).sort();
+  return values[0] || null;
 }
 
 function outboxEligible(entry, now) {

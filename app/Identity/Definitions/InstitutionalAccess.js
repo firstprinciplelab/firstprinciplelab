@@ -65,7 +65,20 @@ export const INSTITUTIONAL_PERMISSIONS = deepFreeze([
   'notifications.mark-read',
   'notifications.preferences.manage',
   'notifications.operations.read',
+  'notifications.worker.health',
+  'notifications.dead-letter.read',
+  'notifications.dead-letter.replay',
+  'notifications.outbox.maintain',
+  'notifications.operations.audit.read',
   'notifications.worker.manage',
+  'identity.invitations.manage',
+  'identity.members.offboard',
+  'identity.factors.manage',
+  'identity.step-up.perform',
+  'review.assignments.manage',
+  'review.conflicts.declare',
+  'review.conflicts.manage',
+  'review.governance.read',
 ]);
 
 export const INSTITUTIONAL_ROLES = deepFreeze({
@@ -103,6 +116,9 @@ export const INSTITUTIONAL_ROLES = deepFreeze({
   TECHNOLOGY_GOVERNANCE: 'technology.governance',
   NOTIFICATION_OPERATOR: 'notifications.operator',
   NOTIFICATION_ADMINISTRATOR: 'notifications.administrator',
+  ONBOARDING_ADMINISTRATOR: 'identity.onboarding-administrator',
+  REVIEW_ASSIGNMENT_MANAGER: 'review.assignment-manager',
+  REVIEWER: 'reviewer',
 });
 
 const all = [...INSTITUTIONAL_PERMISSIONS];
@@ -152,12 +168,18 @@ export const ROLE_PERMISSION_GRANTS = deepFreeze({
   [INSTITUTIONAL_ROLES.NOTIFICATION_OPERATOR]: [
     'workspace.access', 'notifications.read', 'notifications.mark-read',
     'notifications.preferences.manage', 'notifications.operations.read',
+    'notifications.worker.health', 'notifications.dead-letter.read',
+    'notifications.operations.audit.read',
   ],
   [INSTITUTIONAL_ROLES.NOTIFICATION_ADMINISTRATOR]: [
     'workspace.access', 'notifications.read', 'notifications.mark-read',
     'notifications.preferences.manage', 'notifications.operations.read',
-    'notifications.worker.manage',
-  ],
+    'notifications.worker.health', 'notifications.dead-letter.read',
+    'notifications.dead-letter.replay', 'notifications.outbox.maintain',
+    'notifications.operations.audit.read', 'notifications.worker.manage',
+  ],  [INSTITUTIONAL_ROLES.ONBOARDING_ADMINISTRATOR]: ['workspace.access','identity.invitations.manage','identity.members.offboard','identity.factors.manage','identity.step-up.perform','review.governance.read'],
+  [INSTITUTIONAL_ROLES.REVIEW_ASSIGNMENT_MANAGER]: ['workspace.access','review.assignments.manage','review.conflicts.manage','review.governance.read'],
+  [INSTITUTIONAL_ROLES.REVIEWER]: ['workspace.access','review.conflicts.declare','identity.factors.manage','identity.step-up.perform','review.governance.read'],
 });
 
 export const OWNER_INITIAL_ROLES = deepFreeze(Object.values(INSTITUTIONAL_ROLES));

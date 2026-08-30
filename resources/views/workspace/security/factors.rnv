@@ -1,0 +1,27 @@
+
+@extends('layouts.workspace')
+@section('title')Security factors — First Principle Lab@endsection
+@section('content')
+<section class="fpl-workspace-page">
+  <header class="fpl-workspace-page__header">
+    <div><p class="fpl-workspace-eyebrow">Strong authentication</p><h1>Passkeys and MFA</h1></div>
+    <p>High-risk approvals may require a recent factor verification bound to the exact institutional action.</p>
+  </header>
+  <div class="fpl-onboarding-grid">
+    <section class="fpl-onboarding-panel">
+      <h2>Passkeys</h2>
+      <p>Use phishing-resistant WebAuthn credentials through RawNode Auth.</p>
+      <button type="button" data-fpl-passkey-enroll data-csrf="{{ csrf.passkey }}">Enroll a passkey</button>
+      <ul>@foreach(passkeys as factor)<li>{{ factor.name ?? factor.credentialId ?? factor.id }}</li>@endforeach</ul>
+    </section>
+    <section class="fpl-onboarding-panel">
+      <h2>Multi-factor authentication</h2>
+      <p>Enroll a RawNode Auth authenticator factor for step-up verification.</p>
+      <button type="button" data-fpl-mfa-enroll data-csrf="{{ csrf.mfa }}">Begin MFA enrollment</button>
+      <ul>@foreach(mfa as factor)<li>{{ factor.name ?? factor.method ?? factor.id ?? 'Authenticator factor' }}</li>@endforeach</ul>
+      <pre data-fpl-mfa-enrollment hidden></pre>
+    </section>
+  </div>
+  <div data-fpl-factor-status aria-live="polite"></div>
+</section>
+@endsection

@@ -1,0 +1,36 @@
+
+@extends('layouts.workspace')
+@section('title')Institutional invitations — First Principle Lab@endsection
+@section('content')
+<section class="fpl-workspace-page">
+  <header class="fpl-workspace-page__header">
+    <div><p class="fpl-workspace-eyebrow">Identity governance</p><h1>Institutional invitations</h1></div>
+    <p>Access begins with an authorized, expiring, least-privilege invitation.</p>
+  </header>
+  <div class="fpl-onboarding-grid">
+    <form class="fpl-onboarding-panel" method="post" action="/workspace/governance/invitations">
+      <input type="hidden" name="_csrf" value="{{ csrfCreate }}" />
+      <h2>Create invitation</h2>
+      <label>Email<input type="email" name="email" required /></label>
+      <label>Name<input name="name" /></label>
+      <label>Roles<input name="roles" placeholder="reviewer, publication.technical-reviewer" required /></label>
+      <button type="submit">Create invitation</button>
+    </form>
+    <section class="fpl-onboarding-panel">
+      <h2>Invitation register</h2>
+      @foreach(invitations as invitation)
+        <article class="fpl-onboarding-row">
+          <div><strong>{{ invitation.email }}</strong><small>{{ invitation.status }} · expires {{ invitation.expiresAt }}</small></div>
+          @if(invitation.status === 'PENDING')
+            <form method="post" action="/workspace/governance/invitations/{{ invitation.id }}/revoke">
+              <input type="hidden" name="_csrf" value="{{ invitation.csrfRevoke }}" />
+              <input type="hidden" name="reason" value="Invitation revoked by an authorized institutional administrator." />
+              <button type="submit">Revoke</button>
+            </form>
+          @endif
+        </article>
+      @endforeach
+    </section>
+  </div>
+</section>
+@endsection

@@ -63,6 +63,161 @@ export default class InstitutionalIdentityService {
     return this.publicIdentity(bundle);
   }
 
+  async provisionInvitedMember({ invitationId, organizationId, email, name, roles = [], password }) {
+    const normalizedEmail = normalizeEmail(email);
+    const displayName = normalizeName(name || email);
+    const normalizedRoles = [...new Set((roles || []).map(String).map((value) => value.trim()).filter(Boolean))];
+    const invitationKey = invitationId == null ? null : String(invitationId);
+    if (!EMAIL.test(normalizedEmail)) throw new IdentityValidationError('A valid invitation email address is required.');
+    if (!displayName) throw new IdentityValidationError('The invited member name is required.');
+    if (!organizationId) throw new IdentityValidationError('The invited member organization is required.');
+    if (!normalizedRoles.length) throw new IdentityValidationError('At least one institutional role is required.');
+    if (String(password || '').length < this.config.security.minimumPasswordLength) {
+      throw new IdentityValidationError(`The invited-member password must contain at least ${this.config.security.minimumPasswordLength} characters.`);
+    }
+
+    // Recover safely from a cross-repository partial acceptance. The identity
+    // bundle is authoritative by invitation ID, so a retry can finalize the
+    // invitation without creating a second account or membership.
+    if (invitationKey) {
+      const existingMembership = await this.repository.findMembership({ invitationId: invitationKey });
+      if (existingMembership) {
+        const identity = await this.repository.findIdentityByAccountId(existingMembership.accountId);
+        const existingRoles = new Set(existingMembership.roles || []);
+        const sameRoles = existingRoles.size === normalizedRoles.length
+          && normalizedRoles.every((role) => existingRoles.has(role));
+        const valid = identity?.account
+          && String(existingMembership.organizationId) === String(organizationId)
+          && normalizeEmail(identity.account.email) === normalizedEmail
+          && String(existingMembership.status || '').toUpperCase() === 'ACTIVE'
+          && sameRoles;
+        if (!valid) {
+          throw new IdentityValidationError('Existing invitation provisioning authority conflicts with the requested identity or membership.');
+        }
+        const permissions = [...(existingMembership.permissions || permissionsForRoles(normalizedRoles))];
+        await this.access.synchronize({
+          actorId: identity.account.id,
+          organizationId: existingMembership.organizationId,
+          roles: normalizedRoles,
+          permissions,
+        });
+        return {
+          account: identity.account,
+          person: identity.person,
+          membership: existingMembership,
+          organization: identity.organization || null,
+          created: false,
+          recovered: true,
+        };
+      }
+    }
+
+    if (await this.repository.findAccountByEmail(normalizedEmail)) {
+      throw new IdentityValidationError('An institutional account already exists for this email address. Sign in before accepting additional membership authority.');
+    }
+
+    const recordedAt = nowIso(this.clock);
+    const passwordHash = await this.hash.hash(String(password));
+    const permissions = permissionsForRoles(normalizedRoles);
+    const person = {
+      id: stableId('fpl-person'), displayName, email: normalizedEmail, status: 'ACTIVE',
+      createdAt: recordedAt, updatedAt: recordedAt, version: 1,
+    };
+    const account = {
+      id: stableId('fpl-account'), personId: person.id, email: normalizedEmail,
+      normalizedEmail, passwordHash, status: 'ACTIVE', emailVerifiedAt: recordedAt,
+      credentialVersion: 1, createdAt: recordedAt, updatedAt: recordedAt, version: 1,
+    };
+    const membership = {
+      id: stableId('fpl-membership'), organizationId: String(organizationId), accountId: account.id,
+      personId: person.id, status: 'ACTIVE', roles: normalizedRoles, permissions,
+      invitationId: invitationKey, joinedAt: recordedAt, createdAt: recordedAt,
+      updatedAt: recordedAt, version: 1,
+    };
+
+    await this.repository.transaction(async ({ session }) => {
+      await this.repository.createPerson(person, { session });
+      await this.repository.createAccount(account, { session });
+      await this.repository.createMembership(membership, { session });
+      await this.audit.append({
+        type: 'identity.invitation.accepted', actorId: account.id,
+        organizationId: membership.organizationId, subjectType: 'membership',
+        subjectId: membership.id, details: { invitationId: invitationKey, roles: normalizedRoles },
+      }, { session });
+      await this.repository.appendOutbox({
+        id: stableId('fpl-outbox'), type: 'InstitutionMemberOnboarded', status: 'PENDING',
+        aggregateId: membership.id, payload: {
+          accountId: account.id, membershipId: membership.id,
+          organizationId: membership.organizationId, roles: normalizedRoles,
+        }, attempts: 0, createdAt: recordedAt,
+      }, { session });
+    });
+
+    await this.access.synchronize({
+      actorId: account.id, organizationId: membership.organizationId,
+      roles: normalizedRoles, permissions,
+    });
+    const identity = await this.repository.findIdentityByAccountId(account.id);
+    return { account, person, membership, organization: identity?.organization || null, created: true, recovered: false };
+  }
+
+  async acceptInvitation(input) {
+    return this.provisionInvitedMember(input);
+  }
+
+  async findMembership(idOrQuery) {
+    return this.repository.findMembership(typeof idOrQuery === 'string' ? { id: idOrQuery } : idOrQuery);
+  }
+
+  async offboardMembership(actor, { membershipId, reason }) {
+    await this.authorize(actor, 'identity.members.offboard');
+    this.requireRecentAuthentication(actor);
+    const normalizedReason = String(reason || '').trim();
+    if (normalizedReason.length < 20) throw new IdentityValidationError('The offboarding reason must contain at least 20 characters.');
+    const current = await this.repository.findMembership({ id: String(membershipId) });
+    if (!current) return null;
+    if (String(current.organizationId) !== String(actor.organizationId)) throw new AuthorizationDeniedError();
+    if (String(current.accountId) === String(actor.id)) throw new AuthorizationDeniedError('Self-offboarding is not permitted through the routine membership lifecycle.');
+    if ((current.roles || []).includes(INSTITUTIONAL_ROLES.OWNER)) {
+      throw new AuthorizationDeniedError('Institution-owner offboarding requires a separately governed ownership-transfer procedure.');
+    }
+    if (String(current.status || '').toUpperCase() === 'REVOKED') {
+      await this.access.synchronize({ actorId: current.accountId, organizationId: current.organizationId, roles: [], permissions: [] });
+      return { membership: current, sessionsRevoked: 0, alreadyRevoked: true };
+    }
+
+    const revokedAt = nowIso(this.clock);
+    const result = await this.repository.transaction(async ({ session }) => {
+      const membership = await this.repository.updateMembership(current.id, {
+        status: 'REVOKED', revokedAt, revokedBy: actor.id, revocationReason: normalizedReason,
+      }, current.version, { session });
+      const sessions = await this.repository.listSessions(current.accountId, { session });
+      let sessionsRevoked = 0;
+      for (const record of sessions) {
+        if (record.status !== 'ACTIVE') continue;
+        await this.repository.revokeSession(record.id, {
+          revokedAt, revokedBy: actor.id, reason: 'MEMBER_OFFBOARDED',
+        }, { session });
+        sessionsRevoked += 1;
+      }
+      await this.audit.append({
+        type: 'identity.membership.offboarded', actorId: actor.id,
+        organizationId: current.organizationId, subjectType: 'membership',
+        subjectId: current.id, details: { reason: normalizedReason, sessionsRevoked },
+      }, { session });
+      await this.repository.appendOutbox({
+        id: stableId('fpl-outbox'), type: 'InstitutionMemberOffboarded', status: 'PENDING',
+        aggregateId: current.id, payload: {
+          membershipId: current.id, accountId: current.accountId,
+          organizationId: current.organizationId,
+        }, attempts: 0, createdAt: revokedAt,
+      }, { session });
+      return { membership, sessionsRevoked, alreadyRevoked: false };
+    });
+    await this.access.synchronize({ actorId: current.accountId, organizationId: current.organizationId, roles: [], permissions: [] });
+    return result;
+  }
+
   publicIdentity(identity) {
     if (!identity) return null;
     const membership = identity.membership ?? identity.memberships?.[0];

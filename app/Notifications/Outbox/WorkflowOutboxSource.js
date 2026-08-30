@@ -89,9 +89,19 @@ export class WorkflowOutboxSource extends OutboxSource {
     }));
   }
 
+  get(id) { return this.repository.getOutbox(id); }
+  list(query = {}) { return this.repository.listOutbox({ ...query, status: nativeStatus(query.status) }); }
+  replay(id, options = {}) { return this.repository.replayOutbox(id, options); }
+  purge(options = {}) { return this.repository.purgeOutbox({ ...options, status: nativeStatus(options.status) }); }
+
   async diagnostics() {
     return { id: this.id, type: 'workflow', ...(await this.repository.outboxDiagnostics()) };
   }
+}
+
+function nativeStatus(value) {
+  if (!value) return value;
+  return String(value).trim().toLowerCase().replace(/_/g, '-');
 }
 
 async function leaseGuard(operation) {

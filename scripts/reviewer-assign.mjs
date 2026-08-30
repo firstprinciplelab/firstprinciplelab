@@ -1,0 +1,6 @@
+#!/usr/bin/env node
+'use strict';
+import { loadInstitutionalContext } from '../app/Identity/Runtime/contextLoader.js';
+import config from '../config/institutional-onboarding.js';
+import bootFirstPrincipleLabOnboarding from '../bootstrap/institutional-onboarding.js';
+const argv=process.argv.slice(2);const get=(name)=>{const i=argv.indexOf(`--${name}`);return i>=0?argv[i+1]:null;};for(const name of ['workflow','subject','revision','role','account','membership'])if(!get(name))throw new Error(`Missing --${name}`);const context=await loadInstitutionalContext();const runtime=await bootFirstPrincipleLabOnboarding({...context,config});const organizationId=get('organization')||'first-principle-lab';const result=await runtime.assignments.assign({organizationId,domain:get('domain')||'publication',workflowInstanceId:get('workflow'),subjectId:get('subject'),subjectRevision:get('revision'),currentSubjectRevision:get('revision'),reviewRole:get('role'),reviewerAccountId:get('account'),reviewerMembershipId:get('membership'),membership:{id:get('membership'),organizationId,status:'ACTIVE',roles:[get('role')]}},{id:get('actor')||'cli:review-assignment-manager',organizationId});process.stdout.write(`${JSON.stringify(result,null,2)}\n`);

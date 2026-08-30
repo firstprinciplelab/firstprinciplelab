@@ -22,6 +22,15 @@ import SecureResearchWorkflowController from '#controllers/SecureResearchWorkflo
 import SecureRawNodeMaintainerWorkspaceController from '#controllers/SecureRawNodeMaintainerWorkspaceController.js';
 import SecureRawNodeReleaseWorkflowController from '#controllers/SecureRawNodeReleaseWorkflowController.js';
 import SecureNotificationCenterController from '#controllers/SecureNotificationCenterController.js';
+import SecureNotificationOperationsController from '#controllers/SecureNotificationOperationsController.js';
+import InvitationAcceptanceController from '#controllers/InvitationAcceptanceController.js';
+import SecureInvitationAdminController from '#controllers/SecureInvitationAdminController.js';
+import SecureSecurityFactorController from '#controllers/SecureSecurityFactorController.js';
+import StepUpController from '#controllers/StepUpController.js';
+import SecureReviewGovernanceController from '#controllers/SecureReviewGovernanceController.js';
+import GovernedPublicationWorkflowController from '#controllers/GovernedPublicationWorkflowController.js';
+import GovernedResearchWorkflowController from '#controllers/GovernedResearchWorkflowController.js';
+import GovernedRawNodeReleaseWorkflowController from '#controllers/GovernedRawNodeReleaseWorkflowController.js';
 /* -------------------------------------------------------------------------- */
 /*  First Principle Lab public institutional surface                          */
 /* -------------------------------------------------------------------------- */
@@ -292,7 +301,7 @@ Router.group({
 
   router.post(
     '/workflows/:instance/transitions/:transition',
-    [SecurePublicationWorkflowController, 'transition'],
+    [GovernedPublicationWorkflowController, 'transition'],
   )
     .name('workflows.transition')
     .meta({
@@ -334,7 +343,7 @@ Router.group({
 
   router.post(
     '/workflows/:instance/transitions/:transition',
-    [SecureResearchWorkflowController, 'transition'],
+    [GovernedResearchWorkflowController, 'transition'],
   )
     .name('workflows.transition')
     .meta({
@@ -377,7 +386,7 @@ Router.group({
 
   router.post(
     '/workflows/:instance/transitions/:transition',
-    [SecureRawNodeReleaseWorkflowController, 'transition'],
+    [GovernedRawNodeReleaseWorkflowController, 'transition'],
   )
     .name('workflows.transition')
     .meta({
@@ -448,6 +457,30 @@ Router.post('/workspace/notifications/preferences', [SecureNotificationCenterCon
   .name('workspace.notifications.preferences')
   .meta({ public: false, workspace: true, mutation: true, csrf: true, permission: 'notifications.preferences.manage' });
 
+Router.get('/workspace/notifications/operations', [SecureNotificationOperationsController, 'index'])
+  .name('workspace.notifications.operations')
+  .meta({ public: false, workspace: true, permission: 'notifications.operations.read' });
+
+Router.get('/workspace/notifications/operations/health', [SecureNotificationOperationsController, 'health'])
+  .name('workspace.notifications.operations.health')
+  .meta({ public: false, workspace: true, format: 'json', permission: 'notifications.worker.health' });
+
+Router.post('/workspace/notifications/operations/retention', [SecureNotificationOperationsController, 'retention'])
+  .name('workspace.notifications.operations.retention')
+  .meta({ public: false, workspace: true, mutation: true, csrf: true, permission: 'notifications.outbox.maintain' });
+
+Router.get('/workspace/notifications/dead-letters', [SecureNotificationOperationsController, 'deadLetters'])
+  .name('workspace.notifications.dead-letters')
+  .meta({ public: false, workspace: true, permission: 'notifications.dead-letter.read' });
+
+Router.get('/workspace/notifications/dead-letters/:source/:record', [SecureNotificationOperationsController, 'deadLetter'])
+  .name('workspace.notifications.dead-letter')
+  .meta({ public: false, workspace: true, permission: 'notifications.dead-letter.read' });
+
+Router.post('/workspace/notifications/dead-letters/:source/:record/replay', [SecureNotificationOperationsController, 'replay'])
+  .name('workspace.notifications.dead-letter.replay')
+  .meta({ public: false, workspace: true, mutation: true, csrf: true, recentAuth: true, permission: 'notifications.dead-letter.replay' });
+
 Router.post('/workspace/notifications/:notification/read', [SecureNotificationCenterController, 'markRead'])
   .name('workspace.notifications.read')
   .meta({ public: false, workspace: true, mutation: true, csrf: true, permission: 'notifications.mark-read' });
@@ -458,6 +491,61 @@ Router.get('/favicon.ico', (_req, res) => res.status(204).send())
 
 
 
+
+
+/* -------------------------------------------------------------------------- */
+/*  Invitation-only onboarding and multi-actor governance                     */
+/* -------------------------------------------------------------------------- */
+
+Router.get('/invitations/:token', [InvitationAcceptanceController, 'show'])
+  .name('invitations.show')
+  .meta({ public: true, onboarding: true });
+Router.post('/invitations/:token/accept', [InvitationAcceptanceController, 'accept'])
+  .name('invitations.accept')
+  .meta({ public: true, onboarding: true, mutation: true, csrf: true });
+
+Router.get('/step-up', [StepUpController, 'show']).name('auth.step-up');
+Router.post('/step-up/begin', [StepUpController, 'begin']).name('auth.step-up.begin').meta({ mutation: true, csrf: true });
+Router.post('/step-up/verify', [StepUpController, 'verify']).name('auth.step-up.verify').meta({ mutation: true, csrf: true, recentAuth: true });
+
+Router.get('/workspace/governance/invitations', [SecureInvitationAdminController, 'index'])
+  .name('workspace.governance.invitations');
+Router.post('/workspace/governance/invitations', [SecureInvitationAdminController, 'create'])
+  .name('workspace.governance.invitations.create')
+  .meta({ mutation: true, csrf: true, permission: 'identity.invitations.manage' });
+Router.post('/workspace/governance/invitations/:invitation/revoke', [SecureInvitationAdminController, 'revoke'])
+  .name('workspace.governance.invitations.revoke')
+  .meta({ mutation: true, csrf: true, permission: 'identity.invitations.manage' });
+
+Router.get('/workspace/governance/reviewers', [SecureReviewGovernanceController, 'index'])
+  .name('workspace.governance.reviewers');
+Router.post('/workspace/governance/reviewers/assign', [SecureReviewGovernanceController, 'assign'])
+  .name('workspace.governance.reviewers.assign')
+  .meta({ mutation: true, csrf: true, permission: 'review.assignments.manage' });
+Router.post('/workspace/governance/reviewers/:assignment/revoke', [SecureReviewGovernanceController, 'revoke'])
+  .name('workspace.governance.reviewers.revoke')
+  .meta({ mutation: true, csrf: true, permission: 'review.assignments.manage' });
+Router.post('/workspace/governance/conflicts', [SecureReviewGovernanceController, 'declare'])
+  .name('workspace.governance.conflicts.declare')
+  .meta({ mutation: true, csrf: true, permission: 'review.conflicts.declare' });
+Router.post('/workspace/governance/members/:membership/offboard', [SecureReviewGovernanceController, 'offboard'])
+  .name('workspace.governance.members.offboard')
+  .meta({ mutation: true, csrf: true, recentAuth: true, permission: 'identity.members.offboard' });
+
+Router.get('/workspace/security/factors', [SecureSecurityFactorController, 'index'])
+  .name('workspace.security.factors');
+Router.post('/workspace/security/factors/passkeys/options', [SecureSecurityFactorController, 'passkeyOptions'])
+  .name('workspace.security.passkeys.options')
+  .meta({ mutation: true, csrf: true, permission: 'identity.factors.manage' });
+Router.post('/workspace/security/factors/passkeys', [SecureSecurityFactorController, 'passkeyRegister'])
+  .name('workspace.security.passkeys.register')
+  .meta({ mutation: true, csrf: true, permission: 'identity.factors.manage' });
+Router.post('/workspace/security/factors/mfa', [SecureSecurityFactorController, 'mfaBegin'])
+  .name('workspace.security.mfa.begin')
+  .meta({ mutation: true, csrf: true, permission: 'identity.factors.manage' });
+Router.post('/workspace/security/factors/mfa/verify', [SecureSecurityFactorController, 'mfaVerify'])
+  .name('workspace.security.mfa.verify')
+  .meta({ mutation: true, csrf: true, permission: 'identity.factors.manage' });
 
 /* -------------------------------------------------------------------------- */
 /*  Public HTML fallback                                                       */

@@ -16,6 +16,7 @@ import MailNotificationChannel from '../Channels/MailNotificationChannel.js';
 import NotificationDeliveryService from '../Services/NotificationDeliveryService.js';
 import RoleAwareWorkQueueService from '../Services/RoleAwareWorkQueueService.js';
 import NotificationApplicationService from '../Services/NotificationApplicationService.js';
+import NotificationOperationsService from '../Operations/NotificationOperationsService.js';
 import NotificationCsrf from '../Security/NotificationCsrf.js';
 import OutboxSourceRegistry from '../Outbox/OutboxSourceRegistry.js';
 import WorkflowOutboxSource from '../Outbox/WorkflowOutboxSource.js';
@@ -61,14 +62,17 @@ export async function bootNotificationRuntime(options = {}) {
 
   const delivery = options.delivery || new NotificationDeliveryService({ repository, policies, recipients, channels, config, clock: options.clock });
   const sources = options.sources || buildSources({ institutional, publication, research, rawnode, config });
-  const worker = options.worker || new OutboxWorker({ sources, delivery, config: config.worker, clock: options.clock });
+  const worker = options.worker || new OutboxWorker({ sources, delivery, config: config.worker, clock: options.clock, healthRepository: repository });
   const queue = options.queue || new RoleAwareWorkQueueService({ publication, research, rawnode, notifications: repository });
   const csrf = options.csrf || new NotificationCsrf({ ...config.csrf, production: config.production });
   const service = options.service || new NotificationApplicationService({ repository, queue, worker, csrf, config, clock: options.clock });
+  const operations = options.operations || new NotificationOperationsService({
+    sources, repository, worker, csrf, events, config: config.operations, clock: options.clock,
+  });
 
   const runtime = Object.freeze({
     config, institutional, publication, research, rawnode, repository, recipients,
-    policies, channels, delivery, sources, worker, queue, csrf, service,
+    policies, channels, delivery, sources, worker, queue, csrf, service, operations,
     async snapshot() {
       return Object.freeze({
         enabled: config.enabled,
@@ -76,6 +80,7 @@ export async function bootNotificationRuntime(options = {}) {
         production: config.production,
         repository: await repository.diagnostics(),
         worker: await worker.diagnostics(),
+        operations: await operations.health({ id: 'runtime-snapshot', isOwner: true, assertAuthenticated() {}, can() { return true; }, hasRole() { return true; } }),
         policies: policies.snapshot(),
         channels: channels.snapshot(),
         sources: sources.snapshot(),
@@ -141,7 +146,12 @@ function mergeConfig(input) {
   return Object.freeze({
     ...defaultConfig,
     ...input,
-    worker: Object.freeze({ ...defaultConfig.worker, ...(input.worker || {}), retry: Object.freeze({ ...defaultConfig.worker.retry, ...(input.worker?.retry || {}) }) }),
+    worker: Object.freeze({
+      ...defaultConfig.worker,
+      ...(input.worker || {}),
+      retry: Object.freeze({ ...defaultConfig.worker.retry, ...(input.worker?.retry || {}) }),
+      health: Object.freeze({ ...defaultConfig.worker.health, ...(input.worker?.health || {}) }),
+    }),
     channels: Object.freeze({
       ...defaultConfig.channels,
       ...(input.channels || {}),
@@ -152,6 +162,17 @@ function mergeConfig(input) {
     csrf: Object.freeze({ ...defaultConfig.csrf, ...(input.csrf || {}) }),
     persistence: Object.freeze({ ...defaultConfig.persistence, ...(input.persistence || {}) }),
     workspace: Object.freeze({ ...defaultConfig.workspace, ...(input.workspace || {}) }),
+    operations: Object.freeze({
+      ...defaultConfig.operations,
+      ...(input.operations || {}),
+      replay: Object.freeze({ ...defaultConfig.operations.replay, ...(input.operations?.replay || {}) }),
+      health: Object.freeze({
+        ...defaultConfig.operations.health,
+        ...(input.operations?.health || {}),
+        alerts: Object.freeze({ ...defaultConfig.operations.health.alerts, ...(input.operations?.health?.alerts || {}) }),
+      }),
+      retention: Object.freeze({ ...defaultConfig.operations.retention, ...(input.operations?.retention || {}) }),
+    }),
     collections: Object.freeze({ ...defaultConfig.collections, ...(input.collections || {}) }),
   });
 }

@@ -47,6 +47,17 @@ export class NotificationAuthorizationError extends NotificationError {
   }
 }
 
+export class NotificationNotFoundError extends NotificationError {
+  constructor(message = 'The notification resource was not found.', options = {}) {
+    super(message, { ...options, code: options.code || 'NOTIFICATION_NOT_FOUND', status: 404 });
+  }
+}
+
+export class NotificationConflictError extends NotificationError {
+  constructor(message = 'The notification operation conflicts with the current state.', options = {}) {
+    super(message, { ...options, code: options.code || 'NOTIFICATION_CONFLICT', status: 409 });
+  }
+}
 
 export class NotificationCsrfError extends NotificationError {
   constructor(message = 'The notification security token is invalid or expired.', options = {}) {

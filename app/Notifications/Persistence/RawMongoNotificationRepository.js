@@ -14,6 +14,8 @@ export class RawMongoNotificationRepository extends NotificationRepository {
       notifications: 'fpl_notifications',
       deliveries: 'fpl_notification_deliveries',
       preferences: 'fpl_notification_preferences',
+      workers: 'fpl_notification_workers',
+      operationsAudit: 'fpl_notification_operations_audit',
       ...(options.collections || {}),
     });
     this.session = options.session || null;
@@ -118,14 +120,61 @@ export class RawMongoNotificationRepository extends NotificationRepository {
     return clean(result?.value || result || await this.c('preferences').findOne(filter, this.options()));
   }
 
+  async saveWorkerHeartbeat(record) {
+    const value = plain(record);
+    const result = await this.c('workers').findOneAndUpdate(
+      { owner: value.owner },
+      { $set: value },
+      { ...this.options(), upsert: true, returnDocument: 'after' },
+    );
+    return clean(result?.value || result || await this.c('workers').findOne({ owner: value.owner }, this.options()));
+  }
+
+  async listWorkerHeartbeats(query = {}) {
+    const filter = compact({ state: query.state });
+    if (query.activeAt) filter.expiresAt = { $gt: String(query.activeAt) };
+    const cursor = this.c('workers').find(filter, this.options()).sort({ heartbeatAt: -1 });
+    const limited = typeof cursor.limit === 'function' ? cursor.limit(Math.max(1, Math.min(10_000, Number(query.limit) || 100))) : cursor;
+    return (await limited.toArray()).map(clean);
+  }
+
+  async appendOperationsAudit(record) {
+    const value = plain(record);
+    try {
+      await this.c('operationsAudit').insertOne(value, this.options());
+      return value;
+    } catch (error) {
+      if (!duplicate(error)) throw error;
+      return clean(await this.c('operationsAudit').findOne({ id: value.id }, this.options()));
+    }
+  }
+
+  async listOperationsAudit(query = {}) {
+    const filter = compact({ operation: query.operation, source: query.source, actorId: query.actorId });
+    const cursor = this.c('operationsAudit').find(filter, this.options()).sort({ createdAt: -1 });
+    const limited = typeof cursor.limit === 'function' ? cursor.limit(Math.max(1, Math.min(10_000, Number(query.limit) || 100))) : cursor;
+    return (await limited.toArray()).map(clean);
+  }
+
+  async purgeOperationsAudit(before, options = {}) {
+    const filter = { createdAt: { $lt: String(before) } };
+    const records = await this.c('operationsAudit').find(filter, this.options()).sort({ createdAt: 1 }).limit(Math.max(1, Number(options.limit) || 10_000)).toArray();
+    const ids = records.map((entry) => entry.id).filter(Boolean);
+    if (options.dryRun === true || !ids.length) return { matched: ids.length, deleted: 0, dryRun: options.dryRun === true };
+    const result = await this.c('operationsAudit').deleteMany({ id: { $in: ids } }, this.options());
+    return { matched: ids.length, deleted: Number(result?.deletedCount || 0), dryRun: false };
+  }
+
   async diagnostics() {
-    const [notifications, unread, deliveries, preferences] = await Promise.all([
+    const [notifications, unread, deliveries, preferences, workers, operationsAudit] = await Promise.all([
       this.c('notifications').countDocuments({}, this.options()),
       this.c('notifications').countDocuments({ status: 'UNREAD' }, this.options()),
       this.c('deliveries').countDocuments({}, this.options()),
       this.c('preferences').countDocuments({}, this.options()),
+      this.c('workers').countDocuments({}, this.options()),
+      this.c('operationsAudit').countDocuments({}, this.options()),
     ]);
-    return { driver: this.name, notifications, unread, deliveries, preferences };
+    return { driver: this.name, notifications, unread, deliveries, preferences, workers, operationsAudit };
   }
 
   c(key) {
@@ -149,5 +198,6 @@ export class RawMongoNotificationRepository extends NotificationRepository {
 function plain(value) { return clone(value?.toJSON?.() || value); }
 function clean(value) { if (!value) return null; const result = clone(value); delete result._id; return result; }
 function compact(value) { return Object.fromEntries(Object.entries(value || {}).filter(([, item]) => item !== undefined && item !== null)); }
+function duplicate(error) { return Number(error?.code) === 11000 || /duplicate key/i.test(String(error?.message || '')); }
 
 export default RawMongoNotificationRepository;

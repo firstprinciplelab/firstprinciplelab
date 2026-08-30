@@ -1,0 +1,45 @@
+@extends('layouts.workspace')
+
+@section('title')Notification Dead Letters — First Principle Lab@endsection
+
+@section('content')
+<section class="fpl-workspace-page-heading">
+  <div>
+    <p class="fpl-workspace-eyebrow">Outbox failure register</p>
+    <h1>Dead letters remain visible, governed, and recoverable.</h1>
+    <p>
+      The register shows operational metadata and sanitized errors only. Event
+      payload values are not disclosed on this surface.
+    </p>
+  </div>
+  <a class="fpl-workspace-button fpl-workspace-button--secondary" href="/workspace/notifications/operations">Operations overview</a>
+</section>
+
+<section class="fpl-workspace-panel">
+  <header class="fpl-workspace-panel__header"><h2>Dead-letter records</h2></header>
+  @if(records.length)
+    <div class="fpl-operations-table-wrap">
+      <table class="fpl-operations-table">
+        <thead><tr><th>Source</th><th>Event</th><th>Attempts</th><th>Failed</th><th>Error</th><th></th></tr></thead>
+        <tbody>
+          @foreach(records as record)
+            <tr>
+              <td>{{ record.source }}</td>
+              <td><code>{{ record.event }}</code></td>
+              <td>{{ record.attempts }}</td>
+              <td>{{ record.deadLetteredAt ?? record.updatedAt }}</td>
+              <td>{{ record.lastError?.code ?? 'UNKNOWN' }}</td>
+              <td><a href="/workspace/notifications/dead-letters/{{ record.source }}/{{ record.id }}">Inspect →</a></td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @else
+    <div class="fpl-workspace-empty">
+      <strong>No dead letters are visible.</strong>
+      <p>This means no record has exhausted the governed delivery policy for the selected source.</p>
+    </div>
+  @endif
+</section>
+@endsection

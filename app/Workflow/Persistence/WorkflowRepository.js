@@ -67,8 +67,20 @@ export class WorkflowRepository {
     throw new WorkflowPersistenceError('WorkflowRepository.deadLetterOutbox() is not implemented.');
   }
 
+  async getOutbox(_id) {
+    throw new WorkflowPersistenceError('WorkflowRepository.getOutbox() is not implemented.');
+  }
+
   async listOutbox(_query = {}) {
     throw new WorkflowPersistenceError('WorkflowRepository.listOutbox() is not implemented.');
+  }
+
+  async replayOutbox(_id, _options = {}) {
+    throw new WorkflowPersistenceError('WorkflowRepository.replayOutbox() is not implemented.');
+  }
+
+  async purgeOutbox(_options = {}) {
+    throw new WorkflowPersistenceError('WorkflowRepository.purgeOutbox() is not implemented.');
   }
 
   async outboxDiagnostics() { return {}; }

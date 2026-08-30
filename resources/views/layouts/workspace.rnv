@@ -22,6 +22,8 @@
     @stack('pagestyle')
     <link rel="stylesheet" href="/assets/css/fpl-identity.css" />
     <link rel="stylesheet" href="/assets/css/fpl-notifications.css" />
+    <link rel="stylesheet" href="/assets/css/fpl-notification-operations.css" />
+    <link rel="stylesheet" href="/assets/css/fpl-onboarding.css" />
 </head>
   <body class="fpl-workspace {{ bodyClass ?? '' }}">
     <a class="fpl-workspace-skip" href="#workspace-main">Skip to workspace content</a>
@@ -53,6 +55,19 @@
             <span aria-hidden="true">●</span>
             Notifications
           </a>
+          <a href="/workspace/notifications/operations">
+            <span aria-hidden="true">⚙</span>
+            Notification operations
+          </a>
+          <a href="/workspace/notifications/dead-letters">
+            <span aria-hidden="true">!</span>
+            Dead letters
+          </a>
+
+          <p>Governance</p>
+          <a href="/workspace/governance/invitations"><span aria-hidden="true">I</span> Invitations</a>
+          <a href="/workspace/governance/reviewers"><span aria-hidden="true">R</span> Reviewers</a>
+          <a href="/workspace/security/factors"><span aria-hidden="true">K</span> Security factors</a>
 
           <p>Research</p>
           <a href="/workspace/research">
@@ -166,5 +181,6 @@
     @yield('pagescript')
     @stack('scripts')
     <script type="module" src="/assets/js/fpl-identity.js"></script>
+    <script type="module" src="/assets/js/fpl-webauthn.js"></script>
 </body>
 </html>

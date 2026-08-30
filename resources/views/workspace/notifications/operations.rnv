@@ -1,0 +1,142 @@
+@extends('layouts.workspace')
+
+@section('title')Notification Operations — First Principle Lab@endsection
+
+@section('content')
+<section class="fpl-workspace-page-heading">
+  <div>
+    <p class="fpl-workspace-eyebrow">Durable notification operations</p>
+    <h1>Know whether work is moving, delayed, stalled, or dead-lettered.</h1>
+    <p>
+      Worker heartbeats, queue depth, claim age, delivery latency, retention,
+      and replay authority are presented without exposing private event payloads.
+    </p>
+  </div>
+  <div class="fpl-operations-actions">
+    <a class="fpl-workspace-button" href="/workspace/notifications/dead-letters">Inspect dead letters</a>
+    <a class="fpl-workspace-button fpl-workspace-button--secondary" href="/workspace/notifications/operations/health">JSON health</a>
+  </div>
+</section>
+
+<section class="fpl-workspace-summary" aria-label="Notification operations summary">
+  <article data-health="{{ operations.health.status }}">
+    <span>Health</span>
+    <strong>{{ operations.health.status }}</strong>
+    <p>Computed from workers, queues, leases, age, and dead letters.</p>
+  </article>
+  <article>
+    <span>Active workers</span>
+    <strong>{{ operations.health.activeWorkers }}</strong>
+    <p>{{ operations.health.staleWorkers }} stale heartbeat records.</p>
+  </article>
+  <article>
+    <span>Dead letters</span>
+    <strong>{{ operations.deadLetters.length }}</strong>
+    <p>Newest governed failures visible to this actor.</p>
+  </article>
+</section>
+
+@if(operations.health.alerts.length)
+<section class="fpl-operations-alerts" aria-labelledby="notification-alerts-title">
+  <header class="fpl-workspace-panel__header"><h2 id="notification-alerts-title">Operational alerts</h2></header>
+  @foreach(operations.health.alerts as alert)
+    <article class="fpl-operations-alert" data-severity="{{ alert.severity }}">
+      <span>{{ alert.code }}</span>
+      <strong>{{ alert.message }}</strong>
+      <p>Severity: {{ alert.severity }}</p>
+    </article>
+  @endforeach
+</section>
+@endif
+
+<section class="fpl-operations-grid">
+  <article class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header"><h2>Worker registry</h2></header>
+    @if(operations.health.workers.length)
+      <div class="fpl-operations-table-wrap">
+        <table class="fpl-operations-table">
+          <thead><tr><th>Owner</th><th>State</th><th>Heartbeat</th><th>Claimed</th><th>Delivered</th></tr></thead>
+          <tbody>
+            @foreach(operations.health.workers as worker)
+              <tr>
+                <td><code>{{ worker.owner }}</code></td>
+                <td>{{ worker.state }}</td>
+                <td>{{ worker.heartbeatAt }}</td>
+                <td>{{ worker.metrics.claimed ?? 0 }}</td>
+                <td>{{ worker.metrics.delivered ?? 0 }}</td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    @else
+      <div class="fpl-workspace-empty"><strong>No worker heartbeat is active.</strong><p>Start the separately supervised notification worker.</p></div>
+    @endif
+  </article>
+
+  <article class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header"><h2>Delivery latency</h2></header>
+    <dl class="fpl-operations-metrics">
+      <div><dt>Processing p50</dt><dd>{{ operations.health.latency.processing.quantiles.p50Ms }} ms</dd></div>
+      <div><dt>Processing p95</dt><dd>{{ operations.health.latency.processing.quantiles.p95Ms }} ms</dd></div>
+      <div><dt>Processing p99</dt><dd>{{ operations.health.latency.processing.quantiles.p99Ms }} ms</dd></div>
+      <div><dt>End-to-end p50</dt><dd>{{ operations.health.latency.endToEnd.quantiles.p50Ms }} ms</dd></div>
+      <div><dt>End-to-end p95</dt><dd>{{ operations.health.latency.endToEnd.quantiles.p95Ms }} ms</dd></div>
+      <div><dt>End-to-end p99</dt><dd>{{ operations.health.latency.endToEnd.quantiles.p99Ms }} ms</dd></div>
+    </dl>
+  </article>
+</section>
+
+<section class="fpl-workspace-panel">
+  <header class="fpl-workspace-panel__header"><h2>Outbox sources</h2></header>
+  <div class="fpl-operations-source-grid">
+    @foreach(operations.health.sources as source)
+      <article>
+        <span>{{ source.type }} · {{ source.driver }}</span>
+        <h3>{{ source.id }}</h3>
+        <dl>
+          <div><dt>Total</dt><dd>{{ source.total }}</dd></div>
+          <div><dt>Due</dt><dd>{{ source.due }}</dd></div>
+          <div><dt>Stalled leases</dt><dd>{{ source.expiredLeases }}</dd></div>
+          <div><dt>Oldest pending</dt><dd>{{ source.oldestPendingAgeMs }} ms</dd></div>
+        </dl>
+      </article>
+    @endforeach
+  </div>
+</section>
+
+<section class="fpl-operations-grid">
+  <article class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header"><h2>Retention plan</h2></header>
+    <p>
+      Delivered records are eligible for bounded retention cleanup. Dead letters
+      remain preserved unless the separate dead-letter purge policy is enabled.
+    </p>
+    <form method="post" action="/workspace/notifications/operations/retention" class="fpl-operations-form">
+      <input type="hidden" name="_csrf" value="{{ operations.csrf.retention }}" />
+      <label>
+        <span>Operational reason</span>
+        <textarea name="reason" rows="4" minlength="30" placeholder="Explain why this retention operation is being executed."></textarea>
+      </label>
+      <label class="fpl-notification-option">
+        <input type="checkbox" name="apply" value="true" />
+        <span><strong>Apply deletion</strong><small>Unchecked performs a dry run.</small></span>
+      </label>
+      <button class="fpl-workspace-button" type="submit">Run retention</button>
+    </form>
+  </article>
+
+  <article class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header"><h2>Recent operations audit</h2></header>
+    @if(operations.audit.length)
+      <ol class="fpl-operations-audit">
+        @foreach(operations.audit as entry)
+          <li><span>{{ entry.createdAt }}</span><strong>{{ entry.operation }}</strong><p>{{ entry.source }} · {{ entry.recordId }} · {{ entry.actorId }}</p></li>
+        @endforeach
+      </ol>
+    @else
+      <div class="fpl-workspace-empty"><strong>No governed operation has been recorded.</strong></div>
+    @endif
+  </article>
+</section>
+@endsection

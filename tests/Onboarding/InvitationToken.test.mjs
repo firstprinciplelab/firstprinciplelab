@@ -1,0 +1,3 @@
+'use strict';
+import test from 'node:test';import assert from 'node:assert/strict';import InvitationTokenService from '../../app/Onboarding/Security/InvitationTokenService.js';
+test('invitation proof is integrity protected and scoped',()=>{const service=new InvitationTokenService({secret:'x'.repeat(64),issuer:'test'});const token=service.issue({id:'i1',organizationId:'o1',email:'Reviewer@Example.test',tokenVersion:2,expiresAt:Date.now()+60000});const proof=service.verify(token,{invitationId:'i1',organizationId:'o1',email:'reviewer@example.test',tokenVersion:2});assert.equal(proof.email,'reviewer@example.test');assert.throws(()=>service.verify(`${token}x`));});

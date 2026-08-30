@@ -1,0 +1,3 @@
+'use strict';
+import test from 'node:test';import assert from 'node:assert/strict';import ReviewerAssignmentPolicy from '../../app/Onboarding/Policies/ReviewerAssignmentPolicy.js';
+test('assignment policy binds organization role and revision',()=>{const policy=new ReviewerAssignmentPolicy();assert.equal(policy.validate({organizationId:'o1',reviewRole:'reviewer',subjectRevision:'r1',currentSubjectRevision:'r1',membership:{organizationId:'o1',status:'ACTIVE',roles:['reviewer']}}),true);assert.throws(()=>policy.validate({organizationId:'o1',reviewRole:'reviewer',subjectRevision:'r1',currentSubjectRevision:'r2',membership:{organizationId:'o1',status:'ACTIVE',roles:['reviewer']}}));});

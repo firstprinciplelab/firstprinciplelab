@@ -80,9 +80,19 @@ export class IdentityOutboxSource extends OutboxSource {
     }));
   }
 
+  get(id) { return this.repository.getOutbox(id); }
+  list(query = {}) { return this.repository.listOutbox({ ...query, status: nativeStatus(query.status) }); }
+  replay(id, options = {}) { return this.repository.replayOutbox(id, options); }
+  purge(options = {}) { return this.repository.purgeOutbox({ ...options, status: nativeStatus(options.status) }); }
+
   async diagnostics() {
     return { id: this.id, type: 'identity', ...(await this.repository.outboxDiagnostics()) };
   }
+}
+
+function nativeStatus(value) {
+  if (!value) return value;
+  return String(value).trim().toUpperCase().replace(/-/g, '_');
 }
 
 async function leaseGuard(operation) {

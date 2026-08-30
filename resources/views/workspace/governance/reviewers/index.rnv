@@ -1,0 +1,67 @@
+
+@extends('layouts.workspace')
+@section('title')Reviewer governance — First Principle Lab@endsection
+@section('content')
+<section class="fpl-workspace-page">
+  <header class="fpl-workspace-page__header">
+    <div><p class="fpl-workspace-eyebrow">Multi-actor governance</p><h1>Reviewer assignments</h1></div>
+    <p>Roles define eligibility; assignments define authority for a specific workflow and revision.</p>
+  </header>
+  <div class="fpl-onboarding-grid">
+    <form class="fpl-onboarding-panel" method="post" action="/workspace/governance/reviewers/assign">
+      <input type="hidden" name="_csrf" value="{{ csrfAssign }}" />
+      <h2>Assign reviewer</h2>
+      <label>Domain<input name="domain" required /></label>
+      <label>Workflow instance<input name="workflowInstanceId" required /></label>
+      <label>Subject ID<input name="subjectId" required /></label>
+      <label>Revision<input name="subjectRevision" required /></label>
+      <label>Review role<input name="reviewRole" required /></label>
+      <label>Reviewer account<input name="reviewerAccountId" required /></label>
+      <label>Membership<input name="reviewerMembershipId" required /></label>
+      <button type="submit">Assign reviewer</button>
+    </form>
+    <section class="fpl-onboarding-panel">
+      <h2>Current assignments</h2>
+      @foreach(assignments as assignment)
+        <article class="fpl-onboarding-row">
+          <div><strong>{{ assignment.reviewRole }}</strong><small>{{ assignment.reviewerAccountId }} · {{ assignment.status }} · revision {{ assignment.subjectRevision }}</small></div>
+          @if(assignment.status === 'ACTIVE')
+            <form method="post" action="/workspace/governance/reviewers/{{ assignment.id }}/revoke">
+              <input type="hidden" name="_csrf" value="{{ assignment.csrfRevoke }}" />
+              <input type="hidden" name="reason" value="Reviewer assignment revoked by an authorized governance actor." />
+              <button type="submit">Revoke</button>
+            </form>
+          @endif
+        </article>
+      @endforeach
+    </section>
+    <form class="fpl-onboarding-panel" method="post" action="/workspace/governance/conflicts">
+      <input type="hidden" name="_csrf" value="{{ csrfConflict }}" />
+      <h2>Declare conflict</h2>
+      <label>Workflow instance<input name="workflowInstanceId" required /></label>
+      <label>Subject ID<input name="subjectId" required /></label>
+      <label>Revision<input name="subjectRevision" required /></label>
+      <label>Status<select name="status"><option>NONE</option><option>POTENTIAL</option><option>CONFIRMED</option><option>RECUSED</option></select></label>
+      <button type="submit">Record declaration</button>
+    </form>
+    <section class="fpl-onboarding-panel">
+      <h2>Membership authority</h2>
+      @foreach(memberships as membership)
+        <article class="fpl-onboarding-row">
+          <div><strong>{{ membership.accountId }}</strong><small>{{ membership.status }} · {{ membership.roles.join(', ') }}</small></div>
+          @if(membership.status === 'ACTIVE' && !membership.roles.includes('institution.owner'))
+            <div>
+              <a href="/step-up?action=identity%3Amember.offboard&subject={{ membership.id }}&revision={{ membership.version }}&return=%2Fworkspace%2Fgovernance%2Freviewers">Verify offboarding</a>
+              <form method="post" action="/workspace/governance/members/{{ membership.id }}/offboard">
+                <input type="hidden" name="_csrf" value="{{ membership.csrfOffboard }}" />
+                <label>Reason<textarea name="reason" minlength="20" required></textarea></label>
+                <button type="submit">Offboard member</button>
+              </form>
+            </div>
+          @endif
+        </article>
+      @endforeach
+    </section>
+  </div>
+</section>
+@endsection

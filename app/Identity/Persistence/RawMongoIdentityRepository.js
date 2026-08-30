@@ -52,6 +52,52 @@ export default class RawMongoIdentityRepository extends IdentityRepository {
     }
   }
 
+
+  async createPerson(record, { session } = {}) {
+    try { await this.c('people').insertOne(record, this.options(session)); return clean(record); }
+    catch (error) { if (duplicate(error)) throw new IdentityConflictError('The person already exists.'); throw error; }
+  }
+
+  async createAccount(record, { session } = {}) {
+    try { await this.c('accounts').insertOne(record, this.options(session)); return clean(record); }
+    catch (error) { if (duplicate(error)) throw new IdentityConflictError('An account already exists for this email address.'); throw error; }
+  }
+
+  async createMembership(record, { session } = {}) {
+    try { await this.c('memberships').insertOne(record, this.options(session)); return clean(record); }
+    catch (error) { if (duplicate(error)) throw new IdentityConflictError('The organization membership already exists.'); throw error; }
+  }
+
+  async findMembership(query = {}, { session } = {}) {
+    const filter = typeof query === 'string' ? { id: query } : compact(query);
+    const value = await this.c('memberships').findOne(filter, this.options(session));
+    return clean(value);
+  }
+
+  async listMemberships(query = {}, { session } = {}) {
+    const cursor = this.c('memberships').find(compact(query), this.options(session)).sort({ createdAt: -1 });
+    return (await cursor.toArray()).map(clean);
+  }
+
+  async updateMembership(id, patch, expectedVersion = null, { session } = {}) {
+    const filter = { id: String(id) };
+    if (expectedVersion != null) filter.version = Number(expectedVersion);
+    const result = await this.c('memberships').findOneAndUpdate(
+      filter,
+      {
+        $set: { ...structuredClone(patch), updatedAt: patch.updatedAt || new Date().toISOString() },
+        $inc: { version: 1 },
+      },
+      { ...this.options(session), returnDocument: 'after' },
+    );
+    const value = result?.value || result;
+    if (!value || (!value.id && !value._id)) {
+      if (expectedVersion != null) throw new IdentityConflictError('The membership changed before the operation completed.');
+      return null;
+    }
+    return clean(value);
+  }
+
   async findAccountByEmail(email, { session } = {}) { return this.c('accounts').findOne({ normalizedEmail: email }, this.options(session)); }
   async findIdentityByAccountId(accountId, { session } = {}) {
     const options = this.options(session);
@@ -169,16 +215,98 @@ export default class RawMongoIdentityRepository extends IdentityRepository {
     return this.updateOutboxLease(id, options, { $set: { status: 'DEAD_LETTER', attempts: Math.max(0, Number(options.attempts) || 0), lastError: options.error || null, deadLetteredAt, updatedAt: deadLetteredAt, owner: null, leaseExpiresAt: null } });
   }
 
+  async getOutbox(id) {
+    const value = await this.c('outbox').findOne({ id: String(id) });
+    return value ? clean(value) : null;
+  }
+
   async listOutbox(query = {}) {
-    const cursor = this.c('outbox').find(compact({ status: query.status })).sort({ createdAt: 1 });
+    const filter = {};
+    const statuses = normalizeIdentityStatuses(query.status, query.statuses);
+    if (statuses.length === 1) filter.status = statuses[0];
+    else if (statuses.length > 1) filter.status = { $in: statuses };
+    if (query.before || query.after) {
+      filter.updatedAt = {};
+      if (query.before) filter.updatedAt.$lt = String(query.before);
+      if (query.after) filter.updatedAt.$gt = String(query.after);
+    }
+    if (query.leaseExpired === true) {
+      filter.status = 'PROCESSING';
+      filter.leaseExpiresAt = { $lte: String(query.now || new Date().toISOString()) };
+    }
+    const cursor = this.c('outbox').find(filter).sort({ createdAt: query.newest === true ? -1 : 1 });
     const limited = typeof cursor.limit === 'function' ? cursor.limit(Math.max(1, Math.min(10_000, Number(query.limit) || 100))) : cursor;
     return (await limited.toArray()).map(clean);
   }
 
-  async outboxDiagnostics() {
+  async replayOutbox(id, options = {}) {
+    const replayedAt = String(options.replayedAt || new Date().toISOString());
+    const filter = { id: String(id), status: 'DEAD_LETTER' };
+    if (options.expectedUpdatedAt) filter.updatedAt = String(options.expectedUpdatedAt);
+    const existing = await this.c('outbox').findOne(filter);
+    if (!existing) {
+      const current = await this.getOutbox(id);
+      if (!current) throw new IdentityConflictError(`Identity outbox record '${id}' was not found.`);
+      throw new IdentityConflictError('The identity outbox record is not replayable or changed before replay.');
+    }
+    const result = await this.c('outbox').findOneAndUpdate(
+      filter,
+      {
+        $set: {
+          status: 'RETRY', attempts: 0, nextAttemptAt: replayedAt,
+          owner: null, leaseExpiresAt: null, claimedAt: null,
+          replayedAt, replayedBy: String(options.actorId || ''),
+          replayReason: String(options.reason || '').slice(0, 4_096),
+          previousDeadLetter: { at: existing.deadLetteredAt || existing.updatedAt || null, error: existing.lastError || null, attempts: existing.attempts || 0 },
+          deadLetteredAt: null, updatedAt: replayedAt,
+        },
+        $inc: { replayCount: 1 },
+      },
+      { returnDocument: 'after' },
+    );
+    const document = result?.value || result;
+    if (!document || (!document.id && !document._id)) throw new IdentityConflictError('The identity outbox record changed during replay.');
+    return clean(document);
+  }
+
+  async purgeOutbox(options = {}) {
+    const status = String(options.status || '').trim();
+    const before = String(options.before || '');
+    const limit = Math.max(1, Math.min(100_000, Number(options.limit) || 1_000));
+    const timestampField = status === 'DELIVERED' ? 'deliveredAt' : status === 'DEAD_LETTER' ? 'deadLetteredAt' : 'updatedAt';
+    const filter = compact({ status });
+    if (before) filter[timestampField] = { $lt: before };
+    const records = await this.c('outbox').find(filter).sort({ [timestampField]: 1 }).limit(limit).toArray();
+    const ids = records.map((entry) => entry.id).filter(Boolean);
+    if (options.dryRun === true || !ids.length) return { matched: ids.length, deleted: 0, dryRun: options.dryRun === true };
+    const result = await this.c('outbox').deleteMany({ id: { $in: ids } });
+    return { matched: ids.length, deleted: Number(result?.deletedCount || 0), dryRun: false };
+  }
+
+  async outboxDiagnostics(options = {}) {
     const statuses = ['PENDING', 'PROCESSING', 'RETRY', 'DELIVERED', 'DEAD_LETTER'];
-    const counts = await Promise.all(statuses.map((status) => this.c('outbox').countDocuments({ status })));
-    return { driver: 'rawmongo', total: counts.reduce((sum, value) => sum + Number(value || 0), 0), states: Object.fromEntries(statuses.map((status, index) => [status, Number(counts[index] || 0)])) };
+    const now = String(options.now || new Date().toISOString());
+    const collection = this.c('outbox');
+    const [counts, due, expiredLeases, oldestPending, oldestDead] = await Promise.all([
+      Promise.all(statuses.map((status) => collection.countDocuments({ status }))),
+      collection.countDocuments({ status: { $in: ['PENDING', 'RETRY'] }, $or: [{ nextAttemptAt: { $exists: false } }, { nextAttemptAt: null }, { nextAttemptAt: { $lte: now } }] }),
+      collection.countDocuments({ status: 'PROCESSING', leaseExpiresAt: { $lte: now } }),
+      collection.find({ status: { $in: ['PENDING', 'RETRY'] } }).sort({ createdAt: 1 }).limit(1).toArray(),
+      collection.find({ status: 'DEAD_LETTER' }).sort({ deadLetteredAt: 1, createdAt: 1 }).limit(1).toArray(),
+    ]);
+    const oldestPendingAt = oldestPending[0]?.createdAt || oldestPending[0]?.updatedAt || null;
+    const oldestDeadLetterAt = oldestDead[0]?.deadLetteredAt || oldestDead[0]?.createdAt || null;
+    const nowMs = Date.parse(now);
+    return {
+      driver: 'rawmongo',
+      total: counts.reduce((sum, value) => sum + Number(value || 0), 0),
+      states: Object.fromEntries(statuses.map((status, index) => [status, Number(counts[index] || 0)])),
+      due: Number(due || 0), expiredLeases: Number(expiredLeases || 0),
+      oldestPendingAt,
+      oldestPendingAgeMs: oldestPendingAt ? Math.max(0, nowMs - Date.parse(oldestPendingAt)) : 0,
+      oldestDeadLetterAt,
+      oldestDeadLetterAgeMs: oldestDeadLetterAt ? Math.max(0, nowMs - Date.parse(oldestDeadLetterAt)) : 0,
+    };
   }
 
   async updateOutboxLease(id, options, update) {
@@ -231,6 +359,11 @@ export default class RawMongoIdentityRepository extends IdentityRepository {
     result.outboxStates = (await this.outboxDiagnostics()).states;
     return result;
   }
+}
+
+
+function normalizeIdentityStatuses(status, statuses) {
+  return [...new Set((Array.isArray(statuses) ? statuses : status ? [status] : []).map((value) => String(value)))];
 }
 
 function clean(value) { if (!value) return null; const copy = structuredClone(value); delete copy._id; return copy; }

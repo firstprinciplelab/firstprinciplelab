@@ -230,16 +230,100 @@ export class RawMongoWorkflowRepository extends WorkflowRepository {
     });
   }
 
+  async getOutbox(id) {
+    const value = await this._collection('outbox').findOne({ id: String(id) }, this._options());
+    return value ? clean(value) : null;
+  }
+
   async listOutbox(query = {}) {
-    const cursor = this._collection('outbox').find(compact({ status: query.status }), this._options()).sort({ createdAt: 1 });
+    const filter = {};
+    const statuses = normalizeStatuses(query.status, query.statuses);
+    if (statuses.length === 1) filter.status = statuses[0];
+    else if (statuses.length > 1) filter.status = { $in: statuses };
+    if (query.before || query.after) {
+      filter.updatedAt = {};
+      if (query.before) filter.updatedAt.$lt = String(query.before);
+      if (query.after) filter.updatedAt.$gt = String(query.after);
+    }
+    if (query.leaseExpired === true) {
+      filter.status = 'processing';
+      filter.leaseExpiresAt = { $lte: String(query.now || new Date().toISOString()) };
+    }
+    const cursor = this._collection('outbox').find(filter, this._options()).sort({ createdAt: query.newest === true ? -1 : 1 });
     const limited = typeof cursor.limit === 'function' ? cursor.limit(Math.max(1, Math.min(10_000, Number(query.limit) || 100))) : cursor;
     return (await limited.toArray()).map(clean);
   }
 
-  async outboxDiagnostics() {
+  async replayOutbox(id, options = {}) {
+    const replayedAt = String(options.replayedAt || new Date().toISOString());
+    const filter = { id: String(id), status: 'dead-letter' };
+    if (options.expectedUpdatedAt) filter.updatedAt = String(options.expectedUpdatedAt);
+    const existing = await this._collection('outbox').findOne(filter, this._options());
+    if (!existing) {
+      const current = await this.getOutbox(id);
+      if (!current) throw new WorkflowNotFoundError(`Workflow outbox record '${id}' was not found.`);
+      throw new WorkflowConflictError('The workflow outbox record is not replayable or changed before replay.', { code: 'WORKFLOW_OUTBOX_REPLAY_CONFLICT' });
+    }
+    const result = await this._collection('outbox').findOneAndUpdate(
+      filter,
+      {
+        $set: {
+          status: 'retry', attempts: 0, nextAttemptAt: replayedAt,
+          owner: null, leaseExpiresAt: null, claimedAt: null,
+          replayedAt, replayedBy: String(options.actorId || ''),
+          replayReason: String(options.reason || '').slice(0, 4_096),
+          previousDeadLetter: plain({ at: existing.deadLetteredAt || existing.updatedAt || null, error: existing.lastError || null, attempts: existing.attempts || 0 }),
+          deadLetteredAt: null, updatedAt: replayedAt,
+        },
+        $inc: { replayCount: 1 },
+      },
+      { ...this._options(), returnDocument: 'after' },
+    );
+    const document = result?.value || result;
+    if (!document || (!document.id && !document._id)) throw new WorkflowConflictError('The workflow outbox record changed during replay.', { code: 'WORKFLOW_OUTBOX_REPLAY_CONFLICT' });
+    return clean(document);
+  }
+
+  async purgeOutbox(options = {}) {
+    const status = String(options.status || '').trim();
+    const before = String(options.before || '');
+    const limit = Math.max(1, Math.min(100_000, Number(options.limit) || 1_000));
+    const timestampField = status === 'delivered' ? 'deliveredAt' : status === 'dead-letter' ? 'deadLetteredAt' : 'updatedAt';
+    const filter = compact({ status });
+    if (before) filter[timestampField] = { $lt: before };
+    const cursor = this._collection('outbox').find(filter, this._options()).sort({ [timestampField]: 1 }).limit(limit);
+    const records = await cursor.toArray();
+    const ids = records.map((entry) => entry.id).filter(Boolean);
+    if (options.dryRun === true || !ids.length) return { matched: ids.length, deleted: 0, dryRun: options.dryRun === true };
+    const result = await this._collection('outbox').deleteMany({ id: { $in: ids } }, this._options());
+    return { matched: ids.length, deleted: Number(result?.deletedCount || 0), dryRun: false };
+  }
+
+  async outboxDiagnostics(options = {}) {
     const statuses = ['pending', 'processing', 'retry', 'delivered', 'dead-letter'];
-    const values = await Promise.all(statuses.map((status) => this._collection('outbox').countDocuments({ status }, this._options())));
-    return { driver: this.name, total: values.reduce((sum, value) => sum + Number(value || 0), 0), states: Object.fromEntries(statuses.map((status, index) => [status, Number(values[index] || 0)])) };
+    const now = String(options.now || new Date().toISOString());
+    const collection = this._collection('outbox');
+    const [counts, due, expiredLeases, oldestPending, oldestDead] = await Promise.all([
+      Promise.all(statuses.map((status) => collection.countDocuments({ status }, this._options()))),
+      collection.countDocuments({ status: { $in: ['pending', 'retry'] }, $or: [{ nextAttemptAt: { $exists: false } }, { nextAttemptAt: null }, { nextAttemptAt: { $lte: now } }] }, this._options()),
+      collection.countDocuments({ status: 'processing', leaseExpiresAt: { $lte: now } }, this._options()),
+      collection.find({ status: { $in: ['pending', 'retry'] } }, this._options()).sort({ createdAt: 1 }).limit(1).toArray(),
+      collection.find({ status: 'dead-letter' }, this._options()).sort({ deadLetteredAt: 1, createdAt: 1 }).limit(1).toArray(),
+    ]);
+    const oldestPendingAt = oldestPending[0]?.createdAt || oldestPending[0]?.updatedAt || null;
+    const oldestDeadLetterAt = oldestDead[0]?.deadLetteredAt || oldestDead[0]?.createdAt || null;
+    const nowMs = Date.parse(now);
+    return {
+      driver: this.name,
+      total: counts.reduce((sum, value) => sum + Number(value || 0), 0),
+      states: Object.fromEntries(statuses.map((status, index) => [status, Number(counts[index] || 0)])),
+      due: Number(due || 0),
+      expiredLeases: Number(expiredLeases || 0),
+      oldestPendingAt,
+      oldestPendingAgeMs: oldestPendingAt ? Math.max(0, nowMs - Date.parse(oldestPendingAt)) : 0,
+      oldestDeadLetterAt,
+      oldestDeadLetterAgeMs: oldestDeadLetterAt ? Math.max(0, nowMs - Date.parse(oldestDeadLetterAt)) : 0,
+    };
   }
 
   async completeOpenTasks(instanceId, completedAt, completedBy) {
@@ -394,6 +478,11 @@ export class RawMongoWorkflowRepository extends WorkflowRepository {
       session,
     });
   }
+}
+
+
+function normalizeStatuses(status, statuses) {
+  return [...new Set((Array.isArray(statuses) ? statuses : status ? [status] : []).map((value) => String(value)))];
 }
 
 function plain(value) {

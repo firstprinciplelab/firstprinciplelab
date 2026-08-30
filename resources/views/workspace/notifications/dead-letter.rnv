@@ -1,0 +1,48 @@
+@extends('layouts.workspace')
+
+@section('title')Dead Letter — First Principle Lab@endsection
+
+@section('content')
+<section class="fpl-workspace-page-heading">
+  <div>
+    <p class="fpl-workspace-eyebrow">Governed dead-letter record</p>
+    <h1>{{ detail.record.event }}</h1>
+    <p>{{ detail.record.source }} · {{ detail.record.id }}</p>
+  </div>
+  <a class="fpl-workspace-button fpl-workspace-button--secondary" href="/workspace/notifications/dead-letters">Back to dead letters</a>
+</section>
+
+<section class="fpl-operations-grid">
+  <article class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header"><h2>Failure evidence</h2></header>
+    <dl class="fpl-operations-definition-list">
+      <div><dt>Status</dt><dd>{{ detail.record.status }}</dd></div>
+      <div><dt>Attempts</dt><dd>{{ detail.record.attempts }}</dd></div>
+      <div><dt>Replay count</dt><dd>{{ detail.record.replayCount }}</dd></div>
+      <div><dt>Dead-lettered</dt><dd>{{ detail.record.deadLetteredAt }}</dd></div>
+      <div><dt>Error code</dt><dd>{{ detail.record.lastError?.code ?? 'UNKNOWN' }}</dd></div>
+      <div><dt>Error</dt><dd>{{ detail.record.lastError?.message ?? 'No sanitized error message.' }}</dd></div>
+      <div><dt>Aggregate</dt><dd>{{ detail.record.aggregateType }} · {{ detail.record.aggregateId }}</dd></div>
+      <div><dt>Payload keys</dt><dd>{{ detail.record.payloadKeys.join(', ') }}</dd></div>
+      <div><dt>Updated</dt><dd>{{ detail.record.updatedAt }}</dd></div>
+    </dl>
+  </article>
+
+  <article class="fpl-workspace-panel">
+    <header class="fpl-workspace-panel__header"><h2>Replay</h2></header>
+    <p>
+      Replay creates a new retry cycle. It does not erase the prior failure,
+      attempts, or operations audit.
+    </p>
+    <form method="post" action="/workspace/notifications/dead-letters/{{ detail.record.source }}/{{ detail.record.id }}/replay" class="fpl-operations-form">
+      <input type="hidden" name="_csrf" value="{{ detail.csrf.replay }}" />
+      <input type="hidden" name="expectedUpdatedAt" value="{{ detail.record.updatedAt }}" />
+      <label>
+        <span>Replay reason</span>
+        <textarea name="reason" rows="6" minlength="30" required placeholder="Explain what changed, why replay is safe, and how the failure will be observed."></textarea>
+      </label>
+      <button class="fpl-workspace-button" type="submit">Replay dead letter</button>
+    </form>
+  </article>
+</section>
+@endsection

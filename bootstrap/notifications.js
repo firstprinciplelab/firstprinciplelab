@@ -11,6 +11,7 @@ export default async function bootFirstPrincipleLabNotifications(options = {}) {
   bindInstance(app, 'notifications.repository', runtime.repository);
   bindInstance(app, 'notifications.service', runtime.service);
   bindInstance(app, 'notifications.queue', runtime.queue);
+  bindInstance(app, 'notifications.operations', runtime.operations);
   return runtime;
 }
 

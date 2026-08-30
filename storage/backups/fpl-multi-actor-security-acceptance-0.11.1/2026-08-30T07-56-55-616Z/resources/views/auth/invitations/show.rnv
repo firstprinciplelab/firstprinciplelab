@@ -1,0 +1,8 @@
+@extends('layouts.auth')
+@section('title')Institutional invitation — First Principle Lab@endsection
+@section('content')
+<section class="fpl-onboarding-auth" aria-labelledby="invitation-title"><p class="fpl-eyebrow">Invitation-only access</p><h1 id="invitation-title">Join First Principle Lab</h1>
+@if(error)<p class="fpl-form-error" role="alert">{{ error }}</p>@endif
+@if(invitation)<p>This invitation is for <strong>{{ invitation.email }}</strong> and grants only the approved roles shown below.</p><ul>@foreach(invitation.roles as role)<li>{{ role }}</li>@endforeach</ul>
+<form method="post" action="/invitations/{{ token }}/accept" data-fpl-idempotent-form><label>Full name<input name="name" autocomplete="name" required /></label><label>Email<input name="email" type="email" value="{{ invitation.email }}" readonly /></label><label>Create password<input name="password" type="password" autocomplete="new-password" minlength="14" required /></label><button type="submit">Accept invitation</button></form>@endif</section>
+@endsection

@@ -15,6 +15,8 @@
     <article><span>Permissions</span><strong>{{ actor.permissions.length }}</strong></article>
   </div>
 
+  <p><a class="fpl-workspace-link" href="/workspace/security/factors">Manage passkeys and multi-factor authentication →</a></p>
+
   <form class="fpl-security-signout" method="post" action="/sign-out" data-fpl-idempotent-form>
     <input type="hidden" name="_csrf" value="{{ csrf }}" />
     <button type="submit">Sign out of this session</button>

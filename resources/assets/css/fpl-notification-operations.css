@@ -1,0 +1,171 @@
+.fpl-operations-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.fpl-operations-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+.fpl-operations-alerts {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+
+.fpl-operations-alert {
+  display: grid;
+  gap: 0.25rem;
+  border: 1px solid var(--fpl-workspace-line, rgba(16, 21, 29, 0.14));
+  border-inline-start-width: 0.35rem;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  background: #fff;
+}
+
+.fpl-operations-alert[data-severity="warning"] { border-inline-start-color: #b9842f; }
+.fpl-operations-alert[data-severity="critical"] { border-inline-start-color: #b42318; }
+.fpl-operations-alert span { color: #68717d; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.fpl-operations-alert p { margin: 0; color: #68717d; }
+
+.fpl-operations-table-wrap {
+  overflow-x: auto;
+}
+
+.fpl-operations-table {
+  width: 100%;
+  min-width: 44rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.fpl-operations-table th,
+.fpl-operations-table td {
+  border-bottom: 1px solid rgba(16, 21, 29, 0.12);
+  padding: 0.8rem;
+  text-align: start;
+  vertical-align: top;
+}
+
+.fpl-operations-table th {
+  color: #68717d;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fpl-operations-table code {
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
+}
+
+.fpl-operations-metrics,
+.fpl-operations-definition-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.fpl-operations-metrics div,
+.fpl-operations-definition-list div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.8fr) minmax(0, 1.2fr);
+  gap: 1rem;
+  border-bottom: 1px solid rgba(16, 21, 29, 0.1);
+  padding-block: 0.75rem;
+}
+
+.fpl-operations-metrics dt,
+.fpl-operations-definition-list dt { color: #68717d; }
+.fpl-operations-metrics dd,
+.fpl-operations-definition-list dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+
+.fpl-operations-source-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.85rem;
+}
+
+.fpl-operations-source-grid article {
+  border: 1px solid rgba(16, 21, 29, 0.12);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  background: #fff;
+}
+
+.fpl-operations-source-grid article > span {
+  color: #68717d;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.fpl-operations-source-grid h3 { margin: 0.3rem 0 0.8rem; }
+.fpl-operations-source-grid dl { display: grid; gap: 0.45rem; margin: 0; }
+.fpl-operations-source-grid dl div { display: flex; justify-content: space-between; gap: 1rem; }
+.fpl-operations-source-grid dt { color: #68717d; }
+.fpl-operations-source-grid dd { margin: 0; font-weight: 700; }
+
+.fpl-operations-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.fpl-operations-form label:not(.fpl-notification-option) {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 650;
+}
+
+.fpl-operations-form textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid rgba(16, 21, 29, 0.2);
+  border-radius: 0.65rem;
+  background: #fff;
+  padding: 0.8rem;
+  line-height: 1.5;
+}
+
+.fpl-operations-audit {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fpl-operations-audit li {
+  border-bottom: 1px solid rgba(16, 21, 29, 0.1);
+  padding-bottom: 0.75rem;
+}
+
+.fpl-operations-audit span { color: #68717d; font-size: 0.78rem; }
+.fpl-operations-audit strong { display: block; margin-top: 0.15rem; }
+.fpl-operations-audit p { margin: 0.2rem 0 0; color: #68717d; }
+
+[data-health="UNHEALTHY"] { border-color: rgba(180, 35, 24, 0.45) !important; }
+[data-health="DEGRADED"] { border-color: rgba(185, 132, 47, 0.5) !important; }
+[data-health="HEALTHY"] { border-color: rgba(26, 132, 109, 0.45) !important; }
+
+@media (max-width: 62rem) {
+  .fpl-operations-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 38rem) {
+  .fpl-operations-actions { align-items: stretch; }
+  .fpl-operations-actions > * { width: 100%; text-align: center; }
+  .fpl-operations-metrics div,
+  .fpl-operations-definition-list div { grid-template-columns: 1fr; gap: 0.15rem; }
+}
+
+@media print {
+  .fpl-operations-actions,
+  .fpl-operations-form { display: none !important; }
+  .fpl-operations-grid { grid-template-columns: 1fr; }
+}

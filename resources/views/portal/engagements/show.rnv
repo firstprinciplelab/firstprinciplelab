@@ -48,21 +48,49 @@
       @include('portal.engagements._records', { records: projection.supportCases })
     @endif
     @if(activeSection === 'history')
-      <p>Client-visible history is derived only from shared milestones, approvals, deployments, and support records.</p>
+      @if(projection.history && projection.history.length)
+        <ol class="fpl-client-history">
+          @foreach(projection.history as entry)
+            <li>
+              <span>{{ entry.action }}</span>
+              <strong>{{ entry.title }}</strong>
+              <small>{{ entry.at }}</small>
+            </li>
+          @endforeach
+        </ol>
+      @else
+        <div class="fpl-client-empty">
+          <h3>No client-visible history yet.</h3>
+          <p>Internal audit and workflow details remain private unless explicitly projected.</p>
+        </div>
+      @endif
     @endif
   </section>
 
-  @if(activeSection === 'messages' || activeSection === 'reviews' || activeSection === 'approvals' || activeSection === 'support')
+  @if(clientAction)
     <section class="fpl-client-panel">
       <h2>Record an action</h2>
       <form method="post"
-        action="/portal/engagements/{{ projection.engagement.id }}/actions/{{ activeSection === 'messages' ? 'message' : activeSection === 'reviews' ? 'review' : activeSection === 'approvals' ? 'approval' : 'support' }}"
+        action="/portal/engagements/{{ projection.engagement.id }}/actions/{{ clientAction.action }}"
         data-client-form>
-        <input type="hidden" name="_token" value="{{ clientCsrf }}" />
+        <input type="hidden" name="_token" value="{{ clientAction.token }}" />
+        <input type="hidden" name="expectedVersion" value="{{ clientAction.expectedVersion }}" />
+        <input type="hidden" name="idempotencyKey" value="{{ clientAction.idempotencyKey }}" />
         <label>
           <span>Title</span>
           <input name="title" maxlength="500" required />
         </label>
+        @if(clientAction.decisions && clientAction.decisions.length)
+          <label>
+            <span>Decision</span>
+            <select name="decision" required>
+              <option value="">Select a decision</option>
+              @foreach(clientAction.decisions as decision)
+                <option value="{{ decision }}">{{ decision.replaceAll('_', ' ') }}</option>
+              @endforeach
+            </select>
+          </label>
+        @endif
         <label>
           <span>Details</span>
           <textarea name="body" rows="6" maxlength="10000" required></textarea>

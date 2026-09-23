@@ -1,0 +1,31 @@
+@extends('layouts.workspace')
+@section('title'){{ title }}@endsection
+@section('content')
+<section class="fpl-workspace-page fpl-file-operations-page">
+  <header class="fpl-workspace-hero">
+    <p class="fpl-workspace-eyebrow">File-processing failures</p>
+    <h1>Dead letters remain evidence until an authorized operator resolves them.</h1>
+    <p>Only sanitized operational fields and payload key names are shown.</p>
+    <div class="fpl-workspace-actions"><a class="btn btn-secondary" href="/workspace/studio/file-operations">Back to operations</a></div>
+  </header>
+
+  @if(records && records.length)
+    <div class="fpl-file-dead-letter-list">
+      @foreach(records as record)
+        <a href="/workspace/studio/file-operations/dead-letters/{{ record.id }}">
+          <span>
+            <strong>{{ record.event }}</strong>
+            <small>{{ record.aggregateType }} · {{ record.aggregateId }}</small>
+          </span>
+          <span>
+            <b>{{ record.attempts }} attempts</b>
+            <small>{{ record.deadLetteredAt }}</small>
+          </span>
+        </a>
+      @endforeach
+    </div>
+  @else
+    <div class="fpl-empty-state"><h2>No file-processing dead letter is present.</h2><p>This is a real operational empty state.</p></div>
+  @endif
+</section>
+@endsection

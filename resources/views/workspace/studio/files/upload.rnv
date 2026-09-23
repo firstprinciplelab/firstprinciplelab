@@ -1,0 +1,31 @@
+@extends('layouts.workspace')
+@section('title'){{ title }}@endsection
+@section('content')
+<section class="fpl-workspace-page fpl-studio-page fpl-files-page">
+  <header class="fpl-workspace-hero">
+    <p class="fpl-workspace-eyebrow">Upload Intent · {{ version.id }}</p>
+    <h1>Transmit the exact file content.</h1>
+    <p>The content is streamed into quarantine with backpressure, byte limits, and a SHA-256 digest. It is not client-visible after upload.</p>
+  </header>
+
+  <div class="fpl-file-security-note">
+    <strong>Server-side processing remains mandatory.</strong>
+    <p>Type validation, independent integrity verification, malware/content scanning, classification, internal review, and client-share approval follow asynchronously.</p>
+  </div>
+
+  <form class="fpl-file-form" method="post" enctype="multipart/form-data"
+    action="/workspace/studio/artifacts/{{ asset.id }}/content" data-file-upload-form>
+    <input type="hidden" name="uploadToken" value="{{ uploadToken }}" />
+    <label class="fpl-file-drop" data-file-drop>
+      <span>Select the file matching this intent</span>
+      <input type="file" name="file" required data-file-input />
+      <small data-file-summary>Maximum size is enforced by the server.</small>
+    </label>
+    <div class="fpl-file-form__actions">
+      <button type="submit" class="btn btn-primary">Upload into quarantine</button>
+      <a class="btn btn-secondary" href="/workspace/studio/engagements/{{ engagementId }}/files">Cancel</a>
+    </div>
+  </form>
+  <script type="module" src="/assets/js/fpl-files.js"></script>
+</section>
+@endsection

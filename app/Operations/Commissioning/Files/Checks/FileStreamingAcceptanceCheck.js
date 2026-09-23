@@ -1,0 +1,5 @@
+'use strict';
+import CommissioningCheck from '../../Contracts/CommissioningCheck.js';
+import { blocked,fail,fileRuntime,pass } from '../Support/fileContext.js';
+import { runStreamingProbe } from '../Support/streaming.js';
+export default class FileStreamingAcceptanceCheck extends CommissioningCheck{constructor(){super({id:'files.streaming-acceptance',title:'Large streaming write and event-loop acceptance',modes:['acceptance'],timeoutMs:1800000});}async run(context){if(!context.config.allowMutations)return blocked('Streaming acceptance requires FPL_FILE_COMMISSIONING_ALLOW_MUTATIONS=true.',{requestedBytes:context.config.streamingBytes});const result=await runStreamingProbe({store:fileRuntime(context).store,bytes:context.config.streamingBytes,chunkBytes:context.config.streamingChunkBytes,maximumEventLoopP99Ms:context.config.maximumEventLoopP99Ms});return result.status==='PASS'?pass('The large-file streaming probe completed within the event-loop budget.',result):fail('The large-file streaming probe violated integrity or event-loop requirements.',result);}}

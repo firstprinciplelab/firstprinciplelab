@@ -1,0 +1,88 @@
+@extends('layouts.workspace')
+@section('title'){{ title }}@endsection
+@section('content')
+<section class="fpl-workspace-page fpl-file-operations-page">
+  <header class="fpl-workspace-hero">
+    <p class="fpl-workspace-eyebrow">Secure artifact operations</p>
+    <h1>Know whether bytes, metadata, scanners, workers, and handoffs remain trustworthy.</h1>
+    <p>Operational evidence is derived from durable worker heartbeats, outbox state, scanner health, capacity, and metadata-to-storage reconciliation.</p>
+    <div class="fpl-workspace-actions">
+      <a class="btn btn-primary" href="/workspace/studio/file-operations/reconciliation">Storage reconciliation</a>
+      <a class="btn btn-secondary" href="/workspace/studio/file-operations/dead-letters">Dead letters</a>
+      <a class="btn btn-secondary" href="/workspace/studio/file-operations/health">JSON health</a>
+    </div>
+  </header>
+
+  <div class="fpl-file-operations-grid">
+    <article class="fpl-file-operation-card" data-status="{{ operations.health.status }}">
+      <span>Worker health</span>
+      <strong>{{ operations.health.status }}</strong>
+      <p>{{ operations.health.activeWorkers.length ?? 0 }} active worker heartbeat(s).</p>
+    </article>
+    <article class="fpl-file-operation-card" data-status="{{ operations.reconciliation.status }}">
+      <span>Storage reconciliation</span>
+      <strong>{{ operations.reconciliation.status }}</strong>
+      <p>Fingerprint: <code>{{ operations.reconciliation.inventory.fingerprint }}</code></p>
+    </article>
+    <article class="fpl-file-operation-card">
+      <span>Dead letters</span>
+      <strong>{{ operations.deadLetters.length ?? 0 }}</strong>
+      <p>Payload values remain hidden from this overview.</p>
+    </article>
+    <article class="fpl-file-operation-card" data-status="{{ operations.health.capacity.status }}">
+      <span>Capacity</span>
+      <strong>{{ operations.health.capacity.status }}</strong>
+      <p>{{ operations.health.capacity.usedPercent ?? 'Unknown' }}% used.</p>
+    </article>
+  </div>
+
+  @if(operations.health.issues && operations.health.issues.length)
+    <section class="fpl-file-operations-panel" aria-labelledby="file-operation-alerts">
+      <h2 id="file-operation-alerts">Operational alerts</h2>
+      <div class="fpl-file-alerts">
+        @foreach(operations.health.issues as issue)
+          <article data-severity="{{ issue.severity }}">
+            <strong>{{ issue.code }}</strong>
+            <span>{{ issue.severity }}</span>
+          </article>
+        @endforeach
+      </div>
+    </section>
+  @endif
+
+  <section class="fpl-file-operations-panel">
+    <h2>Worker registry</h2>
+    @if(operations.health.workers && operations.health.workers.length)
+      <div class="fpl-file-table-wrap">
+        <table class="fpl-file-operations-table">
+          <thead><tr><th>Worker</th><th>State</th><th>Updated</th><th>Claimed</th><th>Delivered</th><th>Reclaimed</th></tr></thead>
+          <tbody>
+            @foreach(operations.health.workers as worker)
+              <tr>
+                <td><code>{{ worker.owner }}</code></td>
+                <td>{{ worker.state }}</td>
+                <td>{{ worker.updatedAt }}</td>
+                <td>{{ worker.metrics.claimed ?? 0 }}</td>
+                <td>{{ worker.metrics.delivered ?? 0 }}</td>
+                <td>{{ worker.metrics.reclaimed ?? 0 }}</td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    @else
+      <div class="fpl-empty-state"><h3>No active worker heartbeat.</h3><p>Start the separately supervised file-processing worker before production acceptance.</p></div>
+    @endif
+  </section>
+
+  <section class="fpl-file-operations-panel">
+    <h2>Recovery readiness</h2>
+    <dl class="fpl-file-operation-facts">
+      <div><dt>Metadata backup</dt><dd>{{ operations.recovery.requirements.metadataBackup }}</dd></div>
+      <div><dt>Byte backup</dt><dd>{{ operations.recovery.requirements.byteBackup }}</dd></div>
+      <div><dt>Isolated restore</dt><dd>{{ operations.recovery.requirements.isolatedRestore }}</dd></div>
+      <div><dt>Snapshot fingerprint</dt><dd><code>{{ operations.recovery.fingerprint }}</code></dd></div>
+    </dl>
+  </section>
+</section>
+@endsection

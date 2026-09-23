@@ -1,0 +1,39 @@
+@extends('layouts.workspace')
+@section('title'){{ title }}@endsection
+@section('content')
+<section class="fpl-workspace-page fpl-studio-page fpl-files-page">
+  <header class="fpl-workspace-hero fpl-workspace-hero--record">
+    <p class="fpl-workspace-eyebrow">Studio Engagement · {{ engagementId }}</p>
+    <h1>Files, deliverables, and governed artifacts.</h1>
+    <p>Every version carries classification, integrity, scan, review, client-grant, retention, and audit authority.</p>
+    <div class="fpl-workspace-actions">
+      <a class="btn btn-primary" href="/workspace/studio/engagements/{{ engagementId }}/files/new">Create upload intent</a>
+      <a class="btn btn-secondary" href="/workspace/studio/engagements/{{ engagementId }}/handoffs">Handoff packages</a>
+      <a class="btn btn-secondary" href="/workspace/studio/engagements/{{ engagementId }}">Engagement overview</a>
+    </div>
+  </header>
+
+  @if(items && items.length)
+    <div class="fpl-file-grid">
+      @foreach(items as item)
+        <a class="fpl-file-card" href="/workspace/studio/artifacts/{{ item.asset.id }}">
+          <span class="fpl-file-card__kind">{{ item.asset.kind }}</span>
+          <h2>{{ item.asset.title }}</h2>
+          <p>{{ item.asset.description }}</p>
+          <dl>
+            <div><dt>State</dt><dd>{{ item.version.state }}</dd></div>
+            <div><dt>Version</dt><dd>{{ item.version.sequence }}</dd></div>
+            <div><dt>Classification</dt><dd>{{ item.version.classification }}</dd></div>
+            <div><dt>Bytes</dt><dd>{{ item.version.bytes ?? 0 }}</dd></div>
+          </dl>
+        </a>
+      @endforeach
+    </div>
+  @else
+    <div class="fpl-empty-state">
+      <h2>No governed file asset exists for this engagement.</h2>
+      <p>Create an upload intent instead of accepting an untracked attachment.</p>
+    </div>
+  @endif
+</section>
+@endsection

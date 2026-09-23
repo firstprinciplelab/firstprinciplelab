@@ -1,0 +1,59 @@
+@extends('layouts.client-portal')
+@section('title'){{ title }}@endsection
+@section('content')
+<section class="fpl-client-page fpl-files-page">
+  <header class="fpl-client-hero fpl-client-hero--record">
+    <p>{{ asset.kind }} · {{ asset.id }}</p>
+    <h1>{{ asset.title }}</h1>
+    <p>{{ asset.description }}</p>
+    <span class="fpl-client-status">{{ version.state }}</span>
+  </header>
+
+  <section class="fpl-client-panel">
+    <h2>Verified version</h2>
+    <dl class="fpl-file-integrity">
+      <div><dt>Filename</dt><dd>{{ version.safeName }}</dd></div>
+      <div><dt>Version</dt><dd>{{ version.sequence }}</dd></div>
+      <div><dt>Content type</dt><dd>{{ version.detectedMimeType }}</dd></div>
+      <div><dt>Bytes</dt><dd>{{ version.bytes }}</dd></div>
+      <div><dt>SHA-256</dt><dd><code>{{ version.sha256 }}</code></dd></div>
+      <div><dt>Classification</dt><dd>{{ version.classification }}</dd></div>
+    </dl>
+    <form method="post" action="/portal/engagements/{{ asset.scopeId }}/artifacts/{{ asset.id }}/download-intents">
+      <input type="hidden" name="_token" value="{{ downloadCsrf }}" />
+      <input type="hidden" name="disposition" value="attachment" />
+      <button type="submit">Create one-time download</button>
+    </form>
+  </section>
+
+  @if(version.state === 'CLIENT_AVAILABLE')
+    <section class="fpl-client-panel">
+      <h2>Acknowledge this exact version</h2>
+      <form method="post" action="/portal/engagements/{{ asset.scopeId }}/artifacts/{{ asset.id }}/acknowledgements" data-client-form>
+        <input type="hidden" name="_token" value="{{ acknowledgementCsrf }}" />
+        <input type="hidden" name="expectedVersion" value="{{ workflowVersion }}" />
+        <input type="hidden" name="idempotencyKey" value="{{ idempotencyKey }}" />
+        <label><span>Decision</span>
+          <select name="decision" required>
+            <option value="">Select</option>
+            <option value="RECEIVED">Received</option>
+            <option value="ACCEPTED">Accepted</option>
+            <option value="REVISION_REQUESTED">Revision requested</option>
+          </select>
+        </label>
+        <label><span>Notes</span><textarea name="notes" rows="5" maxlength="5000"></textarea></label>
+        <button type="submit">Record acknowledgement</button>
+      </form>
+    </section>
+  @endif
+
+  <section class="fpl-client-panel">
+    <h2>Version history</h2>
+    <ol class="fpl-client-history">
+      @foreach(versions as item)
+        <li><span>v{{ item.sequence }}</span><strong>{{ item.state }}</strong><small>{{ item.createdAt }}</small></li>
+      @endforeach
+    </ol>
+  </section>
+</section>
+@endsection

@@ -4,46 +4,50 @@ import Controller from '#routes-http/controller/Controller.js';
 import { getFirstPrincipleLabStudio } from '#app/Studio/Runtime/StudioRuntime.js';
 import { input, routeParam } from '#app/Studio/Http/studioRequest.js';
 
-const ACTION_TYPES = Object.freeze({
-  message: 'CLIENT_MESSAGE',
-  review: 'CLIENT_REVIEW',
-  approval: 'CLIENT_APPROVAL',
-  support: 'SUPPORT_CASE',
+const REDIRECT_SECTIONS = Object.freeze({
+  message: 'messages',
+  review: 'reviews',
+  approval: 'approvals',
+  support: 'support',
 });
 
 export default class ClientPortalMutationController extends Controller {
   async create(req) {
     const runtime = await getFirstPrincipleLabStudio();
     const engagementId = routeParam(req, 'engagement');
-    const action = String(routeParam(req, 'action') || '');
-    const type = ACTION_TYPES[action];
-    if (!type) return this.redirectResult(`/portal/engagements/${engagementId}`, 303);
+    const action = String(routeParam(req, 'action') || '').toLowerCase();
+    if (!REDIRECT_SECTIONS[action]) {
+      return this.redirectResult(`/portal/engagements/${encodeURIComponent(engagementId)}`, 303);
+    }
 
-    const engagement = await runtime.engagementService.getEngagement(engagementId);
     const values = await input(req);
+    const expectedVersion = Number(values.expectedVersion);
+    const engagement = await runtime.engagementService.getEngagement(engagementId);
+
     runtime.clientCsrf.verify(values._token || values.csrf, {
       purpose: `client:${action}`,
       actorId: req.studioActor.id,
       sessionId: req.studioActor.sessionId,
       organizationId: req.studioActor.organizationId,
       resourceId: engagement.id,
-      version: engagement.version,
+      version: expectedVersion,
     });
 
-    await runtime.clientPortal.createClientRecord(engagement.id, {
-      type,
+    await runtime.clientPortal.performAction(engagement.id, action, {
       title: values.title || action,
       body: values.body || values.message || values.reason || '',
+      reason: values.reason || values.body || '',
       status: values.status || 'ACTIVE',
-      data: {
-        decision: values.decision || null,
-        deliverableId: values.deliverableId || null,
-        milestoneId: values.milestoneId || null,
-      },
+      decision: values.decision || null,
+      deliverableId: values.deliverableId || null,
+      milestoneId: values.milestoneId || null,
+      expectedVersion,
+      idempotencyKey: values.idempotencyKey,
+      correlationId: values.correlationId || null,
     }, req.studioActor);
 
     return this.redirectResult(
-      `/portal/engagements/${encodeURIComponent(engagement.id)}/${action === 'message' ? 'messages' : `${action}s`}`,
+      `/portal/engagements/${encodeURIComponent(engagement.id)}/${REDIRECT_SECTIONS[action]}`,
       303,
     );
   }

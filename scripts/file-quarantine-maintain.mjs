@@ -1,0 +1,5 @@
+#!/usr/bin/env node
+'use strict';
+import { getFileRuntime } from '../app/Files/Runtime/FileRuntime.js';
+function value(name){const i=process.argv.indexOf(name);return i<0?null:process.argv[i+1];}
+const runtime=await getFileRuntime();const plan=await runtime.quarantine.plan();if(!process.argv.includes('--apply')){console.log(JSON.stringify({dryRun:true,plan},null,2));process.exit(0);}const reason=String(value('--reason')||'');if(reason.length<30)throw new Error('--apply requires a reason containing at least 30 characters.');const actor={id:String(process.env.FPL_FILE_OPERATOR_ID||'file-operator-cli'),organizationId:String(process.env.FPL_INSTITUTION_ORGANIZATION_ID||runtime.config.institutionOrganizationId),authenticated:true};if(typeof runtime.identity?.requireRecentAuthentication==='function')await runtime.identity.requireRecentAuthentication(actor);else if(process.env.NODE_ENV==='production')throw new Error('Production quarantine cleanup requires a real authenticated operator.');const result=await runtime.quarantine.apply(plan,actor,reason);console.log(JSON.stringify({dryRun:false,plan,result},null,2));

@@ -1,0 +1,46 @@
+@extends('layouts.workspace')
+@section('title'){{ title }}@endsection
+@section('content')
+<section class="fpl-workspace-page fpl-studio-page fpl-files-page">
+  <header class="fpl-workspace-hero">
+    <p class="fpl-workspace-eyebrow">Studio File Intake</p>
+    <h1>Create a bounded upload intent.</h1>
+    <p>The intent binds the uploader, engagement, classification, expected metadata, expiry, and first immutable version.</p>
+  </header>
+
+  <form class="fpl-file-form" method="post" action="/workspace/studio/engagements/{{ engagementId }}/files/intents">
+    <input type="hidden" name="_token" value="{{ csrf }}" />
+    <div class="fpl-file-form__grid">
+      <label><span>Artifact kind</span>
+        <select name="kind" required>
+          <option value="FILE">File</option>
+          <option value="DELIVERABLE">Deliverable</option>
+          <option value="ARCHITECTURE_ARTIFACT">Architecture artifact</option>
+          <option value="QUALITY_EVIDENCE">Quality evidence</option>
+          <option value="DEPLOYMENT_ARTIFACT">Deployment artifact</option>
+        </select>
+      </label>
+      <label><span>Classification</span>
+        <select name="classification" required>
+          <option value="CLIENT_CONFIDENTIAL">Client confidential</option>
+          <option value="CONFIDENTIAL">Confidential</option>
+          <option value="INTERNAL">Internal</option>
+          <option value="PUBLIC">Public</option>
+        </select>
+      </label>
+      <label class="fpl-file-form__wide"><span>Title</span><input name="title" maxlength="300" required /></label>
+      <label class="fpl-file-form__wide"><span>Description</span><textarea name="description" rows="4" maxlength="5000"></textarea></label>
+      <label><span>Original filename</span><input name="originalName" maxlength="255" required /></label>
+      <label><span>Declared content type</span><input name="declaredMimeType" value="application/pdf" maxlength="200" required /></label>
+      <label><span>Expected bytes (optional)</span><input name="expectedBytes" type="number" min="1" step="1" /></label>
+      <label><span>Retention until (optional)</span><input name="retentionUntil" type="datetime-local" /></label>
+      <label><span>Existing asset ID for a revision (optional)</span><input name="assetId" maxlength="200" /></label>
+      <label><span>Superseded version ID (optional)</span><input name="supersedesVersionId" maxlength="200" /></label>
+    </div>
+    <div class="fpl-file-form__actions">
+      <button type="submit" class="btn btn-primary">Create upload intent</button>
+      <a class="btn btn-secondary" href="/workspace/studio/engagements/{{ engagementId }}/files">Cancel</a>
+    </div>
+  </form>
+</section>
+@endsection

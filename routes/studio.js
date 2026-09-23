@@ -6,6 +6,10 @@ import SecureStudioWorkspaceController from '#controllers/SecureStudioWorkspaceC
 import SecureStudioWorkflowController from '#controllers/SecureStudioWorkflowController.js';
 import SecureClientPortalController from '#controllers/SecureClientPortalController.js';
 import SecureClientPortalMutationController from '#controllers/SecureClientPortalMutationController.js';
+import registerArtifactRoutes from './artifacts.js';
+
+// Register specialized file routes before generic engagement section routes.
+registerArtifactRoutes(Router);
 
 Router.group({
   prefix: '/workspace/studio',

@@ -16,6 +16,11 @@ function resultValue(result) {
   return result?.value ?? result;
 }
 
+async function countDocuments(target, query = {}) {
+  if (typeof target.countDocuments === 'function') return target.countDocuments(query);
+  return (await target.find(query).toArray()).length;
+}
+
 export class RawMongoStudioRepository extends StudioRepository {
   constructor(database, options = {}) {
     super();
@@ -110,6 +115,25 @@ export class RawMongoStudioRepository extends StudioRepository {
     }
   }
 
+  async getRecord(id, options = {}) {
+    return collection(this.database, this.names.records).findOne({ id: String(id) }, options);
+  }
+
+  async updateRecord(id, expectedVersion, patch, options = {}) {
+    const result = await collection(this.database, this.names.records).findOneAndUpdate(
+      { id: String(id), version: Number(expectedVersion) },
+      { $set: { ...patch, updatedAt: new Date().toISOString() }, $inc: { version: 1 } },
+      { ...options, returnDocument: 'after' },
+    );
+    const value = resultValue(result);
+    if (!value) {
+      const exists = await this.getRecord(id, options);
+      if (!exists) throw new StudioNotFoundError('Studio record was not found.');
+      throw new StudioConflictError('Studio record version conflict.');
+    }
+    return value;
+  }
+
   async listRecords(engagementId, options = {}) {
     const query = { engagementId: String(engagementId) };
     if (options.types?.length) query.type = { $in: options.types };
@@ -121,13 +145,48 @@ export class RawMongoStudioRepository extends StudioRepository {
   }
 
   async appendAudit(record, options = {}) {
-    await collection(this.database, this.names.audit).insertOne(record, options);
-    return record;
+    try {
+      await collection(this.database, this.names.audit).insertOne(record, options);
+      return record;
+    } catch (error) {
+      if (error?.code === 11000) {
+        return collection(this.database, this.names.audit).findOne({ id: record.id }, options);
+      }
+      throw new StudioPersistenceError('Unable to append Studio audit.', { cause: error });
+    }
+  }
+
+  async listAudit(engagementId, options = {}) {
+    const query = { engagementId: String(engagementId) };
+    if (options.clientOrganizationId) query.clientOrganizationId = String(options.clientOrganizationId);
+    if (options.visibility) query.visibility = options.visibility;
+    return collection(this.database, this.names.audit)
+      .find(query, options)
+      .sort({ at: 1 })
+      .toArray();
   }
 
   async appendOutbox(record, options = {}) {
-    await collection(this.database, this.names.outbox).insertOne(record, options);
-    return record;
+    try {
+      await collection(this.database, this.names.outbox).insertOne(record, options);
+      return record;
+    } catch (error) {
+      if (error?.code === 11000) {
+        return collection(this.database, this.names.outbox).findOne({ id: record.id }, options);
+      }
+      throw new StudioPersistenceError('Unable to append Studio outbox.', { cause: error });
+    }
+  }
+
+  async listOutbox(query = {}, options = {}) {
+    const filter = {};
+    if (query.aggregateId) filter.aggregateId = String(query.aggregateId);
+    if (query.event) filter.event = String(query.event);
+    if (query.status) filter.status = String(query.status);
+    return collection(this.database, this.names.outbox)
+      .find(filter, options)
+      .sort({ createdAt: 1 })
+      .toArray();
   }
 
   async saveClientProjection(projection, options = {}) {
@@ -142,6 +201,14 @@ export class RawMongoStudioRepository extends StudioRepository {
   async getClientProjection(engagementId, options = {}) {
     return collection(this.database, this.names.projections)
       .findOne({ 'engagement.id': String(engagementId) }, options);
+  }
+
+  async diagnostics() {
+    const entries = await Promise.all(Object.entries(this.names).map(async ([key, name]) => {
+      const target = collection(this.database, name);
+      return [key, await countDocuments(target)];
+    }));
+    return Object.freeze({ driver: 'rawmongo', collections: this.names, counts: Object.fromEntries(entries) });
   }
 }
 

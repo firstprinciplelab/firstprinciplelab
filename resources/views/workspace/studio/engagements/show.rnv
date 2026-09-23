@@ -19,6 +19,8 @@
       <a href="/workspace/studio/engagements/{{ engagement.id }}/{{ tab }}"
         aria-current="{{ activeSection === tab ? 'page' : 'false' }}">{{ tab }}</a>
     @endforeach
+    <a href="/workspace/studio/engagements/{{ engagement.id }}/files">files</a>
+    <a href="/workspace/studio/engagements/{{ engagement.id }}/handoffs">handoffs</a>
   </nav>
 
   <section class="fpl-studio-panel">

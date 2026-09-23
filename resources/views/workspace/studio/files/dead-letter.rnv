@@ -1,0 +1,35 @@
+@extends('layouts.workspace')
+@section('title'){{ title }}@endsection
+@section('content')
+<section class="fpl-workspace-page fpl-file-operations-page">
+  <header class="fpl-workspace-hero fpl-workspace-hero--record">
+    <p class="fpl-workspace-eyebrow">Dead Letter · {{ record.id }}</p>
+    <h1>{{ record.event }}</h1>
+    <p>Replay is bounded, requires recent authentication, and preserves the previous failure.</p>
+  </header>
+
+  <section class="fpl-file-operations-panel">
+    <dl class="fpl-file-operation-facts">
+      <div><dt>Status</dt><dd>{{ record.status }}</dd></div>
+      <div><dt>Attempts</dt><dd>{{ record.attempts }}</dd></div>
+      <div><dt>Replay count</dt><dd>{{ record.replayCount }}</dd></div>
+      <div><dt>Aggregate</dt><dd>{{ record.aggregateType }} · {{ record.aggregateId }}</dd></div>
+      <div><dt>Updated</dt><dd>{{ record.updatedAt }}</dd></div>
+      <div><dt>Payload keys</dt><dd>{{ record.payloadKeys.join(', ') }}</dd></div>
+    </dl>
+    @if(record.error)
+      <div class="fpl-file-error-summary"><strong>{{ record.error.code }}</strong><p>{{ record.error.message }}</p></div>
+    @endif
+  </section>
+
+  <section class="fpl-file-operations-panel">
+    <h2>Governed replay</h2>
+    <form method="post" action="/workspace/studio/file-operations/dead-letters/{{ record.id }}/replay" class="fpl-file-operation-form">
+      <input type="hidden" name="_token" value="{{ replayCsrf }}" />
+      <input type="hidden" name="expectedUpdatedAt" value="{{ record.updatedAt }}" />
+      <label><span>Operational reason</span><textarea name="reason" minlength="30" maxlength="3000" rows="5" required></textarea></label>
+      <button class="btn btn-primary" type="submit">Replay once</button>
+    </form>
+  </section>
+</section>
+@endsection

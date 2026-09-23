@@ -2,6 +2,7 @@
 
 import { deepFreeze, sha256 } from '../Support/canonical.js';
 import ClientIsolationGuard from '../Security/ClientIsolationGuard.js';
+import ClientPortalAuditProjectionCompiler from './ClientPortalAuditProjectionCompiler.js';
 
 const CLIENT_VISIBLE_TYPES = Object.freeze([
   'MILESTONE', 'DELIVERABLE', 'FILE', 'CLIENT_MESSAGE', 'CLIENT_REVIEW',
@@ -11,9 +12,10 @@ const CLIENT_VISIBLE_TYPES = Object.freeze([
 export class ClientPortalProjectionCompiler {
   constructor(options = {}) {
     this.guard = options.guard || new ClientIsolationGuard();
+    this.auditCompiler = options.auditCompiler || new ClientPortalAuditProjectionCompiler();
   }
 
-  compile({ engagement, records = [], actor = null }) {
+  compile({ engagement, records = [], audit = [], actor = null, historyLimit = 250 }) {
     if (actor) this.guard.assertActor(actor, engagement);
 
     const visibleRecords = records
@@ -23,6 +25,13 @@ export class ClientPortalProjectionCompiler {
         && record.visibility !== 'INTERNAL'
       ))
       .map((record) => this.guard.sanitizeRecord(record));
+
+    const history = this.auditCompiler.compile({
+      engagement,
+      audit,
+      records: visibleRecords,
+      limit: historyLimit,
+    });
 
     const projection = {
       schema: 'fpl.client-engagement-projection.v1',
@@ -43,6 +52,8 @@ export class ClientPortalProjectionCompiler {
       approvals: visibleRecords.filter((record) => record.type === 'CLIENT_APPROVAL'),
       deployments: visibleRecords.filter((record) => record.type === 'DEPLOYMENT'),
       supportCases: visibleRecords.filter((record) => record.type === 'SUPPORT_CASE'),
+      history: history.items,
+      historyFingerprint: history.fingerprint,
     };
 
     this.guard.assertProjection(projection);

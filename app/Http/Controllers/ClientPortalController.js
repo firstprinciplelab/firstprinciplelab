@@ -1,5 +1,6 @@
 'use strict';
 
+import { randomUUID } from 'node:crypto';
 import Controller from '#routes-http/controller/Controller.js';
 import { getFirstPrincipleLabStudio } from '#app/Studio/Runtime/StudioRuntime.js';
 import { routeParam } from '#app/Studio/Http/studioRequest.js';
@@ -17,16 +18,28 @@ function actionForSection(section) {
   return null;
 }
 
-function csrfFor(runtime, actor, engagement, section) {
+function actionModel(runtime, actor, engagement, section) {
   const action = actionForSection(section);
   if (!action) return null;
-  return runtime.clientCsrf.issue({
+  const idempotencyKey = `client-${action}-${randomUUID()}`;
+  const token = runtime.clientCsrf.issue({
     purpose: `client:${action}`,
     actorId: actor.id,
     sessionId: actor.sessionId,
     organizationId: actor.organizationId,
     resourceId: engagement.id,
     version: engagement.version,
+  });
+  return Object.freeze({
+    action,
+    token,
+    idempotencyKey,
+    expectedVersion: engagement.version,
+    decisions: action === 'review'
+      ? ['COMMENT', 'CHANGES_REQUESTED', 'ACCEPTED']
+      : action === 'approval'
+        ? ['APPROVED', 'CHANGES_REQUESTED']
+        : [],
   });
 }
 
@@ -49,7 +62,7 @@ export default class ClientPortalController extends Controller {
       title: `${projection.engagement.title} — Client Portal`,
       actor: req.studioActor,
       activeSection: 'overview',
-      clientCsrf: null,
+      clientAction: null,
       projection,
     });
   }
@@ -64,7 +77,7 @@ export default class ClientPortalController extends Controller {
       title: `${projection.engagement.title} — Client Portal`,
       actor: req.studioActor,
       activeSection,
-      clientCsrf: csrfFor(runtime, req.studioActor, projection.engagement, activeSection),
+      clientAction: actionModel(runtime, req.studioActor, projection.engagement, activeSection),
       projection,
     });
   }

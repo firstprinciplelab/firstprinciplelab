@@ -105,10 +105,21 @@ export class StudioEngagementService {
 
   async compileClientProjection(id) {
     const engagement = await this.getEngagement(id);
-    const records = await this.repository.listRecords(id, {
-      clientOrganizationId: engagement.clientOrganizationId,
+    const [records, audit] = await Promise.all([
+      this.repository.listRecords(id, {
+        clientOrganizationId: engagement.clientOrganizationId,
+      }),
+      this.repository.listAudit(id, {
+        clientOrganizationId: engagement.clientOrganizationId,
+        visibility: 'CLIENT',
+      }),
+    ]);
+    const projection = this.runtime.clientProjectionCompiler.compile({
+      engagement,
+      records,
+      audit,
+      historyLimit: this.runtime.config.clientHistoryLimit,
     });
-    const projection = this.runtime.clientProjectionCompiler.compile({ engagement, records });
     await this.repository.saveClientProjection(projection);
     return projection;
   }

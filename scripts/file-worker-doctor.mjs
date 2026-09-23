@@ -1,0 +1,4 @@
+#!/usr/bin/env node
+'use strict';
+import { getFileRuntime } from '../app/Files/Runtime/FileRuntime.js';
+const runtime=await getFileRuntime();const [diagnostics,health,reconciliation,scannerHealth,probe]=await Promise.all([runtime.repository.diagnostics(),runtime.workerHealth.snapshot(),runtime.reconciler.inspect(),runtime.scanners.health(),runtime.store.probe()]);const output={ok:health.status!=='UNHEALTHY'&&reconciliation.status!=='UNHEALTHY'&&scannerHealth.status!=='UNHEALTHY',driver:runtime.config.driver,storageDriver:runtime.config.storageDriver,requireTransactions:runtime.config.requireTransactions,repository:runtime.repository.constructor.name,storage:runtime.store.constructor.name,probe,scannerHealth,worker:runtime.worker.snapshot(),workerHealth:health,reconciliation,diagnostics,workflow:{id:'studio-artifact',version:'1.0.0'}};console.log(JSON.stringify(output,null,2));process.exitCode=output.ok?0:2;

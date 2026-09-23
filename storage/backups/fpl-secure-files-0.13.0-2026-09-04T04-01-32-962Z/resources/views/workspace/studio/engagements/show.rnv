@@ -1,0 +1,58 @@
+@extends('layouts.workspace')
+@section('title'){{ title }}@endsection
+@section('content')
+<section class="fpl-workspace-page fpl-studio-page">
+  <header class="fpl-workspace-hero fpl-workspace-hero--record">
+    <p class="fpl-workspace-eyebrow">Studio Engagement · {{ engagement.id }}</p>
+    <h1>{{ engagement.title }}</h1>
+    <p>{{ engagement.summary }}</p>
+    <dl class="fpl-record-facts">
+      <div><dt>State</dt><dd>{{ engagement.state }}</dd></div>
+      <div><dt>Client organization</dt><dd>{{ engagement.clientOrganizationId }}</dd></div>
+      <div><dt>Version</dt><dd>{{ engagement.version }}</dd></div>
+      <div><dt>Classification</dt><dd>{{ engagement.classification }}</dd></div>
+    </dl>
+  </header>
+
+  <nav class="fpl-record-tabs" aria-label="Engagement sections">
+    @foreach(['overview','discovery','requirements','architecture','risks','proposal','agreement','engineering','quality','client-review','deployment','support','retrospective','sanitization','workflow','history'] as tab)
+      <a href="/workspace/studio/engagements/{{ engagement.id }}/{{ tab }}"
+        aria-current="{{ activeSection === tab ? 'page' : 'false' }}">{{ tab }}</a>
+    @endforeach
+  </nav>
+
+  <section class="fpl-studio-panel">
+    <h2>{{ activeSection }}</h2>
+    @if(records && records.length)
+      <div class="fpl-studio-list">
+        @foreach(records as record)
+          @if(
+            activeSection === 'overview'
+            || activeSection === 'history'
+            || record.type.toLowerCase().includes(activeSection.replace('-', '_'))
+          )
+            <article class="fpl-studio-record">
+              <span>{{ record.type }}</span>
+              <h3>{{ record.title }}</h3>
+              <p>{{ record.body }}</p>
+              <small>{{ record.updatedAt }}</small>
+            </article>
+          @endif
+        @endforeach
+      </div>
+    @else
+      <div class="fpl-empty-state">
+        <h3>No records in this section.</h3>
+        <p>Required records must be created and reviewed before the workflow can advance.</p>
+      </div>
+    @endif
+  </section>
+
+  @if(activeSection === 'workflow')
+    <section class="fpl-studio-panel">
+      <h2>Transition authority</h2>
+      <p>Transitions are evaluated server-side against role, permission, organization, evidence, current version, and client authority.</p>
+    </section>
+  @endif
+</section>
+@endsection

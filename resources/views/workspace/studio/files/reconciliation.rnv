@@ -1,0 +1,43 @@
+@extends('layouts.workspace')
+@section('title'){{ title }}@endsection
+@section('content')
+<section class="fpl-workspace-page fpl-file-operations-page">
+  <header class="fpl-workspace-hero">
+    <p class="fpl-workspace-eyebrow">Metadata ↔ byte authority</p>
+    <h1>Reconcile what RawMongo says exists with what storage actually contains.</h1>
+    <p>Missing approved bytes are critical. Orphan bytes are preserved for investigation until a governed cleanup decision is made.</p>
+    <div class="fpl-workspace-actions"><a class="btn btn-secondary" href="/workspace/studio/file-operations">Back to operations</a></div>
+  </header>
+
+  <div class="fpl-file-operations-grid">
+    <article class="fpl-file-operation-card" data-status="{{ report.status }}"><span>Status</span><strong>{{ report.status }}</strong></article>
+    <article class="fpl-file-operation-card"><span>Missing stored bytes</span><strong>{{ report.inventory.counts.missingStored }}</strong></article>
+    <article class="fpl-file-operation-card"><span>Orphan stored bytes</span><strong>{{ report.inventory.counts.orphanStored }}</strong></article>
+    <article class="fpl-file-operation-card"><span>Orphan quarantine</span><strong>{{ report.inventory.counts.orphanQuarantine }}</strong></article>
+    <article class="fpl-file-operation-card"><span>Size mismatches</span><strong>{{ report.inventory.counts.sizeMismatches }}</strong></article>
+    <article class="fpl-file-operation-card"><span>Bounded</span><strong>{{ report.inventory.bounded }}</strong></article>
+  </div>
+
+  <section class="fpl-file-operations-panel">
+    <h2>Inventory fingerprint</h2>
+    <code class="fpl-file-fingerprint">{{ report.inventory.fingerprint }}</code>
+  </section>
+
+  <section class="fpl-file-operations-panel">
+    <h2>Stale orphan quarantine cleanup</h2>
+    <p>{{ plan.candidates.length }} candidate(s), {{ plan.totalBytes }} byte(s). Cleanup is a dry run unless explicitly applied.</p>
+    <form method="post" action="/workspace/studio/file-operations/reconciliation/quarantine-cleanup" class="fpl-file-operation-form">
+      <input type="hidden" name="_token" value="{{ cleanupCsrf }}" />
+      <label><span>Operational reason</span><textarea name="reason" minlength="30" maxlength="3000" rows="5" required></textarea></label>
+      <label class="fpl-file-checkbox"><input type="checkbox" name="apply" value="true" /><span>Apply deletion to the exact inventory fingerprint</span></label>
+      <button class="btn btn-primary" type="submit">Run governed cleanup</button>
+    </form>
+  </section>
+
+  @if(report.inventory.missingStored && report.inventory.missingStored.length)
+    <section class="fpl-file-operations-panel"><h2>Missing stored versions</h2>
+      <ul class="fpl-file-issue-list">@foreach(report.inventory.missingStored as item)<li><code>{{ item.id }}</code> · {{ item.storageKey }}</li>@endforeach</ul>
+    </section>
+  @endif
+</section>
+@endsection

@@ -1,0 +1,28 @@
+@extends('layouts.client-portal')
+@section('title'){{ title }}@endsection
+@section('content')
+<section class="fpl-client-page fpl-files-page">
+  <header class="fpl-client-hero">
+    <p>Engagement Files · {{ engagementId }}</p>
+    <h1>Shared files and deliverables.</h1>
+    <p>Only versions explicitly granted to your organization appear here.</p>
+  </header>
+  @if(items && items.length)
+    <div class="fpl-client-engagements">
+      @foreach(items as item)
+        <a class="fpl-client-card" href="/portal/engagements/{{ engagementId }}/artifacts/{{ item.asset.id }}">
+          <span class="fpl-client-status">{{ item.version.state }}</span>
+          <h2>{{ item.asset.title }}</h2>
+          <p>{{ item.asset.description }}</p>
+          <small>v{{ item.version.sequence }} · {{ item.version.safeName }}</small>
+        </a>
+      @endforeach
+    </div>
+  @else
+    <div class="fpl-client-empty">
+      <h2>No file has been shared with your organization.</h2>
+      <p>Internal files and other clients’ file counts are not disclosed.</p>
+    </div>
+  @endif
+</section>
+@endsection

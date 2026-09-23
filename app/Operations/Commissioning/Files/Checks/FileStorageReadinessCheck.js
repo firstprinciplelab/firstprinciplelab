@@ -1,0 +1,4 @@
+'use strict';
+import CommissioningCheck from '../../Contracts/CommissioningCheck.js';
+import { fileRuntime, fail, pass } from '../Support/fileContext.js';
+export default class FileStorageReadinessCheck extends CommissioningCheck{constructor(){super({id:'files.storage-readiness',title:'Byte-storage readiness and capacity',modes:['preflight','acceptance','crash','recovery']});}async run(context){const runtime=fileRuntime(context);const [probe,capacity]=await Promise.all([runtime.store.probe(),runtime.store.capacity()]);const evaluated=runtime.capacityPolicy.evaluate(capacity);const ok=probe?.available!==false&&probe?.readable!==false&&probe?.writable!==false&&evaluated.status!=='UNHEALTHY';const evidence={store:runtime.store.constructor.name,probe,capacity:evaluated};return ok?pass('The byte store is readable, writable, and within the configured capacity gate.',evidence):fail('The byte store is unavailable or beyond the critical capacity threshold.',evidence);}}

@@ -7,6 +7,9 @@ import StudioEngagementService from '../Services/StudioEngagementService.js';
 import ClientPortalApplicationService from '../Services/ClientPortalApplicationService.js';
 import StudioAccessProvisioningService from '../Services/StudioAccessProvisioningService.js';
 import StudioCsrf from '../Security/StudioCsrf.js';
+import ClientIsolationGuard from '../Security/ClientIsolationGuard.js';
+import ClientActionPolicy from '../Authorization/ClientActionPolicy.js';
+import ClientPortalAuditProjectionCompiler from './ClientPortalAuditProjectionCompiler.js';
 
 let applicationRuntime = null;
 
@@ -27,6 +30,9 @@ export async function bootFirstPrincipleLabStudio(options = {}) {
     engagementService: null,
     clientPortal: null,
     accessProvisioning: null,
+    clientIsolationGuard: new ClientIsolationGuard(),
+    clientActionPolicy: new ClientActionPolicy(),
+    clientAuditCompiler: new ClientPortalAuditProjectionCompiler(),
     studioCsrf: new StudioCsrf(
       workflow.config.csrfSecret || 'development-studio-csrf-secret-change-me',
     ),

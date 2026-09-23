@@ -1,0 +1,5 @@
+#!/usr/bin/env node
+'use strict';
+import { getFileRuntime } from '../app/Files/Runtime/FileRuntime.js';
+function arg(name){const i=process.argv.indexOf(name);return i<0?null:process.argv[i+1];}
+const runtime=await getFileRuntime();const handoffId=arg('--handoff')||process.env.FPL_FILE_HANDOFF_ID;if(!handoffId){console.error('Usage: node scripts/file-handoff-integrity-probe.mjs --handoff <id>');process.exit(2);}const handoff=await runtime.repository.getHandoff(handoffId);if(!handoff?.generatedVersionId)throw new Error('Handoff or generated version is unavailable.');const version=await runtime.repository.getVersion(handoff.generatedVersionId);const stream=version.storageKey?await runtime.store.openRead(version.storageKey):await runtime.store.openQuarantineRead(version.quarantineKey);const result=await runtime.handoffVerifier.verify(stream,{expectedManifestFingerprint:handoff.manifestFingerprint});console.log(JSON.stringify({handoffId,versionId:version.id,archiveSha256:version.sha256,result},null,2));

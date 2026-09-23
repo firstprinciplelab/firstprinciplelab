@@ -1,0 +1,9 @@
+<form class="fpl-file-transition" method="post"
+  action="/workspace/studio/artifacts/{{ asset.id }}/transitions/{{ transition }}"
+  data-sensitive-submit>
+  <input type="hidden" name="_token" value="{{ token }}" />
+  <input type="hidden" name="expectedVersion" value="{{ expectedVersion }}" />
+  <input type="hidden" name="idempotencyKey" value="{{ idempotencyKey }}" />
+  <label><span>Reason</span><textarea name="reason" rows="3" maxlength="3000" required></textarea></label>
+  <button type="submit" class="btn btn-primary">{{ label }}</button>
+</form>

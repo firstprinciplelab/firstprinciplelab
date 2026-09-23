@@ -1,0 +1,109 @@
+@extends('layouts.workspace')
+@section('title'){{ title }}@endsection
+@section('content')
+<section class="fpl-workspace-page fpl-studio-page fpl-files-page">
+  <header class="fpl-workspace-hero fpl-workspace-hero--record">
+    <p class="fpl-workspace-eyebrow">{{ asset.kind }} · {{ asset.id }}</p>
+    <h1>{{ asset.title }}</h1>
+    <p>{{ asset.description }}</p>
+    <dl class="fpl-record-facts">
+      <div><dt>State</dt><dd>{{ version.state }}</dd></div>
+      <div><dt>Version</dt><dd>{{ version.sequence }}</dd></div>
+      <div><dt>Classification</dt><dd>{{ version.classification }}</dd></div>
+      <div><dt>Scan</dt><dd>{{ version.scanStatus }}</dd></div>
+      <div><dt>Content type</dt><dd>{{ version.detectedMimeType ?? version.declaredMimeType }}</dd></div>
+      <div><dt>Bytes</dt><dd>{{ version.bytes ?? 0 }}</dd></div>
+    </dl>
+  </header>
+
+  <div class="fpl-workspace-actions">
+    <a class="btn btn-secondary" href="/workspace/studio/engagements/{{ asset.scopeId }}/files">All engagement files</a>
+    @if(version.storageKey)
+      <form method="post" action="/workspace/studio/artifacts/{{ asset.id }}/download-intents">
+        <input type="hidden" name="_token" value="{{ downloadCsrf }}" />
+        <input type="hidden" name="disposition" value="attachment" />
+        <button class="btn btn-secondary" type="submit">Create one-time download</button>
+      </form>
+    @endif
+  </div>
+
+  <section class="fpl-studio-panel">
+    <h2>Integrity and storage authority</h2>
+    <dl class="fpl-file-integrity">
+      <div><dt>SHA-256</dt><dd><code>{{ version.sha256 ?? 'Pending' }}</code></dd></div>
+      <div><dt>Original name</dt><dd>{{ version.originalName }}</dd></div>
+      <div><dt>Safe name</dt><dd>{{ version.safeName }}</dd></div>
+      <div><dt>Preview policy</dt><dd>{{ version.previewMode }}</dd></div>
+      <div><dt>Retention</dt><dd>{{ asset.retentionUntil ?? 'Not set' }}</dd></div>
+      <div><dt>Storage promoted</dt><dd>{{ version.promotedAt ?? 'Not yet' }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="fpl-studio-panel">
+    <h2>Governed next actions</h2>
+    @if(version.state === 'INTERNAL_REVIEW')
+      @include('workspace.studio.files._transition', {
+        asset: asset, transition: 'approve_internal_review', label: 'Approve internal review',
+        token: transitionCsrf, expectedVersion: workflowVersion, idempotencyKey: idempotencyKey
+      })
+    @elseif(version.state === 'CLIENT_SHARE_APPROVAL')
+      @include('workspace.studio.files._transition', {
+        asset: asset, transition: 'publish_to_client', label: 'Approve and share with client',
+        token: transitionCsrf, expectedVersion: workflowVersion, idempotencyKey: idempotencyKey
+      })
+    @elseif(version.state === 'CLIENT_AVAILABLE' || version.state === 'CLIENT_ACKNOWLEDGED')
+      @include('workspace.studio.files._transition', {
+        asset: asset, transition: 'revoke', label: 'Revoke client access',
+        token: transitionCsrf, expectedVersion: workflowVersion, idempotencyKey: idempotencyKey
+      })
+    @elseif(version.state === 'REVOKED' || version.state === 'REJECTED')
+      @include('workspace.studio.files._transition', {
+        asset: asset, transition: 'retain', label: 'Place under retention',
+        token: transitionCsrf, expectedVersion: workflowVersion, idempotencyKey: idempotencyKey
+      })
+    @elseif(version.state === 'RETAINED')
+      @include('workspace.studio.files._transition', {
+        asset: asset, transition: 'delete', label: 'Permanently delete retained bytes',
+        token: transitionCsrf, expectedVersion: workflowVersion, idempotencyKey: idempotencyKey
+      })
+    @else
+      <div class="fpl-empty-state">
+        <h3>No manual transition is currently available.</h3>
+        <p>Automated processing or a new revision may be required.</p>
+      </div>
+    @endif
+  </section>
+
+  <section class="fpl-studio-panel">
+    <h2>Version lineage</h2>
+    <ol class="fpl-file-timeline">
+      @foreach(versions as item)
+        <li>
+          <span>v{{ item.sequence }}</span>
+          <strong>{{ item.state }}</strong>
+          <small>{{ item.createdAt }}</small>
+          <code>{{ item.sha256 ?? 'digest pending' }}</code>
+        </li>
+      @endforeach
+    </ol>
+  </section>
+
+  <section class="fpl-studio-panel">
+    <h2>Client grants and acknowledgements</h2>
+    <p>{{ grants.length }} grant(s) · {{ acknowledgements.length }} acknowledgement(s)</p>
+  </section>
+
+  <section class="fpl-studio-panel">
+    <h2>Audit history</h2>
+    @if(audit && audit.length)
+      <ol class="fpl-file-timeline">
+        @foreach(audit as entry)
+          <li><span>{{ entry.action }}</span><strong>{{ entry.actorId }}</strong><small>{{ entry.createdAt }}</small></li>
+        @endforeach
+      </ol>
+    @else
+      <p>No file audit record is available.</p>
+    @endif
+  </section>
+</section>
+@endsection

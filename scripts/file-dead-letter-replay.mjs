@@ -1,0 +1,5 @@
+#!/usr/bin/env node
+'use strict';
+import { getFileRuntime } from '../app/Files/Runtime/FileRuntime.js';
+function arg(name){const i=process.argv.indexOf(name);return i<0?null:process.argv[i+1];}
+const id=arg('--id');const reason=arg('--reason');if(!id){console.error('Usage: node scripts/file-dead-letter-replay.mjs --id <id> [--reason "..."] --apply');process.exit(2);}const runtime=await getFileRuntime();const record=await runtime.outboxOperations.get(id);if(!process.argv.includes('--apply')){console.log(JSON.stringify({dryRun:true,record},null,2));process.exit(0);}if(String(reason||'').length<30)throw new Error('--apply requires a reason of at least 30 characters.');const actor={id:String(process.env.FPL_FILE_OPERATOR_ID||'file-operator-cli'),organizationId:String(process.env.FPL_INSTITUTION_ORGANIZATION_ID||runtime.config.institutionOrganizationId),authenticated:true};const result=await runtime.outboxOperations.replay({id,expectedUpdatedAt:record.updatedAt,reason},actor);console.log(JSON.stringify({dryRun:false,result},null,2));

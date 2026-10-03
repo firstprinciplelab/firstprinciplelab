@@ -89,8 +89,18 @@ export class RawRequest extends http.IncomingMessage {
     this._parsedUrl = null;
     this.body = undefined;
     this.context = null;
-    this.id = null;
-    this.signal = null;
+    // this.id = null;
+    // this.signal = null;
+    // this.abortController = null;
+
+        this.id = null;
+    // Own data property: do not assign through IncomingMessage's getter.
+    Object.defineProperty(this, 'signal', {
+      value: null,
+      writable: true,
+      enumerable: true,
+      configurable: true,
+    });
     this.abortController = null;
     this.route = null;
     this.routeName = null;

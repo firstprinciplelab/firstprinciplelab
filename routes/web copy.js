@@ -3,6 +3,14 @@
 // routes/web.js
 
 import { Router } from "#Router";
+
+import Counter from '#Live/Counter.js'
+
+
+Router.live('/counter', Counter)
+
+
+
 import HomeController from "#controllers/HomeController.js";
 
   // import DocumentationPage from '#app/Sdspa/Pages/DocumentationPage.js';

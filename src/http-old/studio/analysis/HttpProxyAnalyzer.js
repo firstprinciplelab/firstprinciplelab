@@ -1,0 +1,3 @@
+'use strict';
+export class HttpProxyAnalyzer { analyze(context={}){const settings=context.runtimeSettings||{};const issues=[];const proxy=settings.trustedProxy||settings.security?.trustedProxy||{};if(proxy.enabled===true&&proxy.trust===true)issues.push({code:'HTTP_TRUST_PROXY_ALL',severity:'warning',message:'All proxies are trusted.'});if(settings.security?.headers?.hsts===true&&!settings.server?.tls?.enabled&&proxy.enabled!==true)issues.push({code:'HTTP_HSTS_WITHOUT_HTTPS',severity:'warning',message:'HSTS is enabled without local TLS or trusted HTTPS proxy.'});return{ok:issues.every((entry)=>entry.severity!=='error'),issues};} }
+export default HttpProxyAnalyzer;

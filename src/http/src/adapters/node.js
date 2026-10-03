@@ -16,9 +16,20 @@ export function prepareNodeRequestResponse(req, res, app = null) {
     req.originalUrl ||= req.url || '';
     req._parsedUrl ||= null;
     if (!Object.prototype.hasOwnProperty.call(req, 'body')) req.body = undefined;
-    req.context ||= null;
+    // req.context ||= null;
+    // req.id ||= null;
+    // req.signal ||= null;
+    // req.abortController ||= null;
+
+        req.context ||= null;
     req.id ||= null;
-    req.signal ||= null;
+    // Adapted requests bypass the RawRequest constructor.
+    Object.defineProperty(req, 'signal', {
+      value: req.signal ?? null,
+      writable: true,
+      enumerable: true,
+      configurable: true,
+    });
     req.abortController ||= null;
     req.route ||= null;
     req.routeName ||= null;

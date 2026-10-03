@@ -138,8 +138,16 @@ export class RequestContextManager {
   bindRequest(req, res, context) {
     req.id = context.id;
     req.context = context;
-    req.abortController = context.abortController;
-    req.signal = context.signal;
+    // req.abortController = context.abortController;
+    // req.signal = context.signal;
+        req.abortController = context.abortController;
+    // Also support native IncomingMessage instances without a writable signal.
+    Object.defineProperty(req, 'signal', {
+      value: context.signal,
+      writable: true,
+      enumerable: true,
+      configurable: true,
+    });
     if (res) {
       res.context = context;
       if (!res.locals) res.locals = Object.create(null);

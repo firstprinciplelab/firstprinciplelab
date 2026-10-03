@@ -1,0 +1,4 @@
+'use strict';
+export class HttpCorsAnalyzer { analyze(context={}){const issues=[];const settings=context.runtimeSettings?.cors||{};if(settings.credentials===true&&(settings.origins==='*'||settings.origins?.includes?.('*')))issues.push({code:'HTTP_CORS_WILDCARD_CREDENTIALS',severity:'error',message:'Credentialed CORS cannot use wildcard origins.'});for(const endpoint of (context.contracts?.definitions||[]).filter((entry)=>entry.kind==='endpoint'))if(endpoint.security?.cors==null&&endpoint.security?.sameOrigin!==true&&endpoint.endpointKind==='api')issues.push({code:'HTTP_CORS_POLICY_IMPLICIT',severity:'warning',endpoint:endpoint.id,message:'API endpoint has no explicit CORS or same-origin policy.'});return summarize(issues);} }
+function summarize(issues){const errors=issues.filter((entry)=>entry.severity==='error').length;return{ok:errors===0,errors,warnings:issues.length-errors,issues};}
+export default HttpCorsAnalyzer;

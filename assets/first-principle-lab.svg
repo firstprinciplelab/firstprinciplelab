@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 1440 448" width="1440" height="448" role="img" aria-labelledby="title desc">
+  <title id="title">First Principle Lab</title>
+  <desc id="desc">Research, engineering, and technology. An ellipse repeated at three-degree intervals around a shared origin forms a tilted ring.</desc>
+  <defs>
+    <linearGradient id="base" x2="1" y2=".36">
+      <stop stop-color="#071326"/>
+      <stop offset=".67" stop-color="#091d38"/>
+      <stop offset="1" stop-color="#06152f"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#0863a5" stop-opacity=".55"/>
+      <stop offset=".77" stop-color="#104789" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#104789" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wire" x1=".18" y1="0" x2=".72" y2="1">
+      <stop stop-color="#c7fff9"/>
+      <stop offset=".34" stop-color="#52edd7"/>
+      <stop offset=".68" stop-color="#49bbff"/>
+      <stop offset="1" stop-color="#676dff"/>
+    </linearGradient>
+    <pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1.1" fill="#96caff" opacity=".28"/>
+    </pattern>
+    <path id="cross" d="M-7 0H7 M0 -7V7" stroke="#87b4db" stroke-width="1.6"/>
+    <ellipse id="section" cx="148" cy="0" rx="88" ry="196" transform="rotate(36 148 0)"/>
+    <g id="arc">
+      <use xlink:href="#section"/>
+      <use xlink:href="#section" transform="rotate(3)"/>
+      <use xlink:href="#section" transform="rotate(6)"/>
+      <use xlink:href="#section" transform="rotate(9)"/>
+      <use xlink:href="#section" transform="rotate(12)"/>
+    </g>
+    <g id="quadrant">
+      <use xlink:href="#arc"/>
+      <use xlink:href="#arc" transform="rotate(15)"/>
+      <use xlink:href="#arc" transform="rotate(30)"/>
+      <use xlink:href="#arc" transform="rotate(45)"/>
+      <use xlink:href="#arc" transform="rotate(60)"/>
+      <use xlink:href="#arc" transform="rotate(75)"/>
+    </g>
+  </defs>
+  <rect width="1440" height="448" fill="url(#base)"/>
+  <ellipse cx="1081" cy="235" rx="478" ry="435" fill="url(#halo)"/>
+  <rect x="710" width="730" height="448" fill="url(#dots)"/>
+  <g fill="none" stroke="#6db4ee" stroke-width="1" opacity=".36">
+    <path d="M680 224H1440 M1081 0V448 M710 377L1440 76" stroke-dasharray="5 8"/>
+    <circle cx="1081" cy="224" r="215" stroke-dasharray="2 7"/>
+  </g>
+  <use xlink:href="#cross" x="751" y="61"/>
+  <use xlink:href="#cross" x="1381" y="61"/>
+  <use xlink:href="#cross" x="751" y="391"/>
+  <use xlink:href="#cross" x="1381" y="391"/>
+  <g transform="translate(1081 224) rotate(-21) scale(.97 .58)" fill="none" stroke="url(#wire)" stroke-width="1.55">
+    <use xlink:href="#quadrant"/>
+    <use xlink:href="#quadrant" transform="rotate(90)"/>
+    <use xlink:href="#quadrant" transform="rotate(180)"/>
+    <use xlink:href="#quadrant" transform="rotate(270)"/>
+  </g>
+  <circle cx="1081" cy="224" r="5" fill="#b2fff2"/>
+  <g transform="translate(77 61)">
+    <path fill="#69f0d4" d="M0 0H64L52 15H0Z M0 23H44L32 38H0Z M0 46H23L11 61H0Z"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="105" font-weight="700" letter-spacing="-5" fill="#f3f9ff">
+    <text x="71" y="229">First Principle</text>
+    <text x="71" y="326">Lab<tspan fill="#69f0d4">.</tspan></text>
+  </g>
+  <text x="78" y="393" font-family="ui-monospace, 'Courier New', monospace" font-size="21" letter-spacing="3" fill="#a0d7e8">RESEARCH  /  ENGINEERING  /  TECHNOLOGY</text>
+</svg>

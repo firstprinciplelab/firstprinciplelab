@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 352" width="1120" height="352"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Backlog over one minute</title>
+  <desc id="desc">The burst builds a queue of 1,200 jobs in 20 seconds. The queue drains by 40 seconds. The steady stream leaves zero jobs waiting at every second boundary.</desc>
+  <defs>
+    <linearGradient id="paper" x2="1" y2=".4">
+      <stop stop-color="#071326"/>
+      <stop offset="1" stop-color="#0a213b"/>
+    </linearGradient>
+    <linearGradient id="area" x2="0" y2="1">
+      <stop stop-color="#57efd7" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#57efd7" stop-opacity=".02"/>
+    </linearGradient>
+    <pattern id="rule" width="160" height="84" patternUnits="userSpaceOnUse" x="100" y="92">
+      <path d="M0 84V0H160" stroke="#35506a" stroke-width="1.6" fill="none"/>
+    </pattern>
+  </defs>
+  <rect width="1120" height="352" fill="url(#paper)"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#e9f4ff">
+    <text x="38" y="49" font-weight="700">Jobs waiting</text>
+    <path stroke="#63f1d5" stroke-width="4" d="M714 40h44"/>
+    <text x="773" y="48">Burst</text>
+    <path stroke="#ffc577" stroke-width="4" stroke-dasharray="9 6" d="M900 40h45"/>
+    <text x="960" y="48">Steady</text>
+    <rect x="100" y="92" width="960" height="168" fill="url(#rule)" stroke="#334c68"/>
+    <g text-anchor="end" fill="#bcd2e7">
+      <text x="83" y="100">1,200</text>
+      <text x="83" y="184">600</text>
+      <text x="83" y="268">0</text>
+    </g>
+    <g text-anchor="middle" fill="#bcd2e7">
+      <text x="100" y="308">0 s</text>
+      <text x="260" y="308">10 s</text>
+      <text x="420" y="308">20 s</text>
+      <text x="580" y="308">30 s</text>
+      <text x="740" y="308">40 s</text>
+      <text x="900" y="308">50 s</text>
+      <text x="1060" y="308">60 s</text>
+    </g>
+    <path d="M100 260 420 92 740 260Z" fill="url(#area)"/>
+    <g stroke="#63f1d5">
+      <path d="M420 92V260" stroke-width="2" stroke-dasharray="4 6"/>
+      <path d="M100 260 420 92 740 260H1060" fill="none" stroke-width="5" stroke-linejoin="round"/>
+    </g>
+    <path d="M100 260H1060" stroke="#ffc577" stroke-width="5" stroke-dasharray="11 8"/>
+    <g fill="#63f1d5" stroke="#071326" stroke-width="3">
+      <circle cx="420" cy="92" r="8"/>
+      <circle cx="740" cy="260" r="8"/>
+    </g>
+    <g font-weight="700" fill="#91ffeb">
+      <text x="420" y="66" text-anchor="middle">1,200 jobs</text>
+      <text x="811" y="223" text-anchor="middle">Queue clears</text>
+    </g>
+  </g>
+</svg>
